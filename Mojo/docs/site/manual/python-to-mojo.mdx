@@ -297,6 +297,21 @@ def check(value: Int):
 Mojo also supports typed errors when callers need to know the specific error
 type a function can raise.
 
+## Want Python-style `def` alongside strict `fn`? Use `.jojo`
+
+When you want untyped Python-style `def` functions and explicit strict `fn`
+functions in the same file, save the file with a `.jojo` extension and run or
+build it with `jojo`:
+
+- In `.jojo` files, `def` defaults untyped arguments and value-returning bodies
+  without `->` to `PythonObject`, and behaves as `raises` when `raises` is
+  omitted.
+- In `.jojo` files, `fn` requires explicit argument types, defaults an omitted
+  `->` return type to `None`, and is non-raising unless marked `raises`.
+- Your `.jojo` files can still `import` any `.mojo` module or package
+  (including the entire Mojo standard library) with zero changes. See
+  [Jojo (`.jojo`) mode](/docs/manual/jojo/).
+
 ## Memory uses ownership
 
 Python largely manages object lifetimes for you. In Mojo, ownership and
