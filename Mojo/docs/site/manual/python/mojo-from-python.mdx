@@ -668,6 +668,17 @@ def foo(x: PythonObject, y: PythonObject, z: PythonObject) -> PythonObject:
     x = y + z
 ```
 
+If you write your module as a `.jojo` file and compile it with `jojo build`,
+omitted argument types and value-returning bodies on `def` default to
+`PythonObject` and `raises` is implied automatically:
+
+```mojo title="foo.jojo"
+def foo(var x, y, z):
+    x[y] = Python.int(z)
+    x = y + z
+    return x
+```
+
 ## Building Mojo extension modules
 
 You can create and distribute your Mojo modules for Python in the following
