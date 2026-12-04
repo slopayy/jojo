@@ -116,14 +116,15 @@ These keywords structure error propagation and recovery.
 
 These keywords introduce functions, types, and bindings.
 
-| Keyword  | Purpose                                  |
-|----------|------------------------------------------|
-| `def`    | Function declaration                     |
-| `lambda` | Anonymous single-expression function     |
-| `struct` | Struct type declaration                  |
-| `trait`  | Trait declaration                        |
-| `var`    | Scoped variable binding                  |
-| `ref`    | Scoped reference binding                 |
+| Keyword  | Purpose                                                                      |
+|----------|------------------------------------------------------------------------------|
+| `def`    | Function declaration (strict in `.mojo`; `PythonObject`/`raises` in `.jojo`) |
+| `fn`     | Strict function declaration in `.jojo` files (rejected in `.mojo` files)     |
+| `lambda` | Anonymous single-expression function                                         |
+| `struct` | Struct type declaration                                                      |
+| `trait`  | Trait declaration                                                            |
+| `var`    | Scoped variable binding                                                      |
+| `ref`    | Scoped reference binding                                                     |
 
 ### Keyword operators
 
@@ -178,7 +179,6 @@ can't be used as names unless escaped.
 |------------|--------------------------|
 | `class`    | Use `struct`             |
 | `del`      |                          |
-| `fn`       | Removed; use `def`       |
 | `global`   |                          |
 | `nonlocal` |                          |
 | `yield`    |                          |
