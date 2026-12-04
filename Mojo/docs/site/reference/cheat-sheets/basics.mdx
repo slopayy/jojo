@@ -228,9 +228,12 @@ def nothing():
     pass # do-nothing body
 ```
 
-No return arrow means a function returns `None`.
+No return arrow means a `.mojo` `def` (or `.jojo` `fn`) returns `None`, and it
+can raise only if marked `raises`.
 
-`def` can raise only if marked `raises`, so callers can see it coming.
+In `.jojo` files (`jojo` CLI), `fn` is strict and non-raising by default, while
+`def` defaults untyped arguments and value-returning bodies to `PythonObject`
+and raises by default.
 
 </Panel>
 
