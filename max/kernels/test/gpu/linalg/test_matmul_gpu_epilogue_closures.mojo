@@ -32,7 +32,7 @@ from linalg.matmul.gpu import _matmul_gpu
 from std.testing import assert_equal
 
 
-def test_epilogues[
+fn test_epilogues[
     dtype: DType,
     N: Int,
     K: Int,
@@ -64,7 +64,7 @@ def test_epilogues[
     # A raw-pointer tile: `@__copy_capture` byte-copies its capture.
     var d = TileTensor(d_dev.unsafe_ptr(), row_major(m, Idx[N]))
 
-    def identity_fn[
+    fn identity_fn[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) -> SIMD[_dtype, width]:
         return val
@@ -81,7 +81,7 @@ def test_epilogues[
     @__parameter
     @inline(.always)
     @__copy_capture(d)
-    def store_lambda[
+    fn store_lambda[
         _dtype: DType, width: SIMDLength, *, alignment: Int = 1
     ](idx: Coord, val: SIMD[_dtype, width]) capturing -> None:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -92,14 +92,14 @@ def test_epilogues[
 
     @__parameter
     @inline(.always)
-    def compute_lambda[
+    fn compute_lambda[
         _dtype: DType, width: SIMDLength, *, alignment: Int = 1
     ](idx: Coord, val: SIMD[_dtype, width]) capturing -> SIMD[_dtype, width]:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
         var row_scale = -2 if Int(idx[0].value()) % 2 == 1 else 2
         return val * SIMD[_dtype, width](row_scale)
 
-    def compute_fn[
+    fn compute_fn[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) -> SIMD[_dtype, width]:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -137,7 +137,7 @@ def test_epilogues[
             assert_equal(h_c[i], h_ref[i] * Scalar[dtype](row_scale))
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_epilogues[.bfloat16, 4096, 4096](ctx, 1)
         test_epilogues[.bfloat16, 384, 7168](ctx, 28)

@@ -65,7 +65,7 @@ struct Inner_matmul_vnni[saturated_vnni: Bool](InnerMatmulKernel, Movable):
     # Parameters for global reference.
 
     @inline(.always)
-    def _accumulate[
+    fn _accumulate[
         is_tail: Bool,
         simd_size: Int,
         kernel_rows: Int,
@@ -191,7 +191,7 @@ struct Inner_matmul_vnni[saturated_vnni: Bool](InnerMatmulKernel, Movable):
                 c_local[idx0, idx1] = c_val
 
     @inline(.always)
-    def __inner_matmul__[
+    fn __inner_matmul__[
         kernel_rows: Int,
         kernel_cols: Int,
         simd_size: Int,

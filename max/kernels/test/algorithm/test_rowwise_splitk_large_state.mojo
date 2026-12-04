@@ -33,11 +33,11 @@ struct BigSum[dtype: DType, W: Int](ReduceOp):
     var acc: SIMD[Self.dtype, Self.W]
     var ballast: SIMD[DType.float32, 64]
 
-    def __init__(out self):
+    fn __init__(out self):
         self.acc = 0
         self.ballast = 0
 
-    def accumulate[
+    fn accumulate[
         val_dtype: DType, w: Int
     ](
         mut self,
@@ -46,19 +46,19 @@ struct BigSum[dtype: DType, W: Int](ReduceOp):
     ):
         self.acc += Self.pad[Self.W, Self.dtype, 0](val)
 
-    def join(mut self, other: Self):
+    fn join(mut self, other: Self):
         self.acc += other.acc
 
-    def __getitem__(self, j: Int) -> Self.Single:
+    fn __getitem__(self, j: Int) -> Self.Single:
         var r = Self.Single()
         r.acc[0] = self.acc[j]
         return r
 
-    def __setitem__(mut self, j: Int, s: Self.Single):
+    fn __setitem__(mut self, j: Int, s: Self.Single):
         self.acc[j] = s.acc[0]
 
 
-def _row_sums(rows: Int, cols: Int) raises -> List[Scalar[dtype]]:
+fn _row_sums(rows: Int, cols: Int) raises -> List[Scalar[dtype]]:
     var x = List[Scalar[dtype]](length=rows * cols, fill=0)
     for i in range(rows * cols):
         x[i] = Scalar[dtype](i % 3)
@@ -68,7 +68,7 @@ def _row_sums(rows: Int, cols: Int) raises -> List[Scalar[dtype]]:
     var shape = Coord(Index(rows, cols))
 
     @inline(.always)
-    def body[
+    fn body[
         params: rowwise.ContextParams
     ](row_coords: Coord, mut ctx: rowwise.Context[params]) {
         var cols, var x_ptr, var out_ptr
@@ -76,7 +76,7 @@ def _row_sums(rows: Int, cols: Int) raises -> List[Scalar[dtype]]:
         comptime rank = row_coords.rank
 
         @inline(.always)
-        def load[
+        fn load[
             width: Int, alignment: Int
         ](idx: RowCoord[rank]) {var x_ptr, var cols} -> SIMD[dtype, width]:
             var i = Int(idx.coord[0].value()) * cols + Int(idx.coord[1].value())
@@ -87,7 +87,7 @@ def _row_sums(rows: Int, cols: Int) raises -> List[Scalar[dtype]]:
         )
 
         @inline(.always)
-        def ident[
+        fn ident[
             w: Int
         ](tile: SIMD[dtype, w], idx: RowCoord[rank]) {} -> SIMD[dtype, w]:
             return tile
@@ -95,7 +95,7 @@ def _row_sums(rows: Int, cols: Int) raises -> List[Scalar[dtype]]:
         var acc = row.reduce[BigSum[dtype, params.simd_width]](ident, load).acc
 
         @inline(.always)
-        def write(oc: RowCoord[rank]) {var acc, var out_ptr}:
+        fn write(oc: RowCoord[rank]) {var acc, var out_ptr}:
             out_ptr.unsafe_offset(Int(oc.coord[0].value())).unsafe_store(acc[0])
 
         row.emit(write)
@@ -107,7 +107,7 @@ def _row_sums(rows: Int, cols: Int) raises -> List[Scalar[dtype]]:
     return out^
 
 
-def _check(rows: Int, cols: Int) raises:
+fn _check(rows: Int, cols: Int) raises:
     var out = _row_sums(rows, cols)
     for r in range(rows):
         var expected = Scalar[dtype](0)
@@ -116,18 +116,18 @@ def _check(rows: Int, cols: Int) raises:
         assert_equal(out[r], expected)
 
 
-def test_state_is_larger_than_the_slot() raises:
+fn test_state_is_larger_than_the_slot() raises:
     assert_true(size_of[BigSum[dtype, 1]]() > 128)
 
 
-def test_split_axis_shapes() raises:
+fn test_split_axis_shapes() raises:
     _check(1, 524288)
     _check(2, 524288)
 
 
-def test_cooperative_shape() raises:
+fn test_cooperative_shape() raises:
     _check(64, 1024)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -187,7 +187,7 @@ comptime _field_annotation_of[
 # that takes a per-index generator, so this mirrors how `Tuple.__init__`
 # itself fills its storage.
 @inline(.nodebug)
-def _struct_annotations_tuple[
+fn _struct_annotations_tuple[
     T: AnyType
 ](out result: Tuple[*_struct_annotation_types_of[T]()]):
     __mlir_op.`lit.ownership.mark_initialized`(__get_mvalue_as_litref(result))
@@ -200,7 +200,7 @@ def _struct_annotations_tuple[
 
 
 @inline(.nodebug)
-def _field_annotations_tuple[
+fn _field_annotations_tuple[
     T: AnyType, field_index: Int
 ](out result: Tuple[*_field_annotation_types_of[T, field_index]()]):
     __mlir_op.`lit.ownership.mark_initialized`(__get_mvalue_as_litref(result))
@@ -299,7 +299,7 @@ struct Reflected[T: AnyType]:
 
     @staticmethod
     @always_inline("builtin")
-    def is_struct() -> Bool:
+    fn is_struct() -> Bool:
         """Returns `True` if `T` is a Mojo struct type, `False` otherwise.
 
         This distinguishes Mojo struct types from MLIR primitive types (such as
@@ -323,7 +323,7 @@ struct Reflected[T: AnyType]:
         return __mlir_attr[`#kgen.is_struct_type<`, Self.T, `> : i1`]
 
     @staticmethod
-    def name[*, qualified_builtins: Bool = False]() -> StaticString:
+    fn name[*, qualified_builtins: Bool = False]() -> StaticString:
         """Returns the struct name of `T`.
 
         Parameters:
@@ -355,7 +355,7 @@ struct Reflected[T: AnyType]:
         )
 
     @staticmethod
-    def base_name() -> StaticString:
+    fn base_name() -> StaticString:
         """Returns the name of the base type of a parameterized type.
 
         For parameterized types like `List[Int]`, this returns `"List"`.
@@ -387,7 +387,7 @@ struct Reflected[T: AnyType]:
 
     @staticmethod
     @always_inline("builtin")
-    def field_count() -> Int:
+    fn field_count() -> Int:
         """Returns the number of fields in struct `T`.
 
         Constraints:
@@ -399,7 +399,7 @@ struct Reflected[T: AnyType]:
         return _field_types_of[Self.T]().length
 
     @staticmethod
-    def field_types() -> _field_types_of[Self.T]:
+    fn field_types() -> _field_types_of[Self.T]:
         """Returns the types of all fields in struct `T` as a `TypeList`.
 
         For nested structs this returns the struct type itself, not its
@@ -426,7 +426,7 @@ struct Reflected[T: AnyType]:
         return {}
 
     @staticmethod
-    def field_names() -> Array[StaticString, _field_types_of[Self.T]().length]:
+    fn field_names() -> Array[StaticString, _field_types_of[Self.T]().length]:
         """Returns the names of all fields in struct `T`.
 
         Constraints:
@@ -447,7 +447,7 @@ struct Reflected[T: AnyType]:
         return result^
 
     @staticmethod
-    def field_index[name: StringLiteral]() -> Int:
+    fn field_index[name: StringLiteral]() -> Int:
         """Returns the index of the field with the given name in struct `T`.
 
         Note: `T` must be a concrete type, not a generic type parameter, when
@@ -540,7 +540,7 @@ struct Reflected[T: AnyType]:
     # MLIR op, which is not legal inside a `@always_inline("builtin")` function.
     @staticmethod
     @inline(.nodebug)
-    def field_ref[
+    fn field_ref[
         idx: Int
     ](ref s: Self.T) -> ref[s] _field_types_of[Self.T]()[idx]:
         """Returns a reference to the field at the given index in `s`.
@@ -591,7 +591,7 @@ struct Reflected[T: AnyType]:
         )
 
     @staticmethod
-    def field_offset[
+    fn field_offset[
         *,
         name: StringLiteral,
         target: CompilationTarget = CompilationTarget.current(),
@@ -636,7 +636,7 @@ struct Reflected[T: AnyType]:
         )
 
     @staticmethod
-    def field_offset[
+    fn field_offset[
         *,
         index: Int,
         target: CompilationTarget = CompilationTarget.current(),
@@ -670,7 +670,7 @@ struct Reflected[T: AnyType]:
         )
 
     @staticmethod
-    def annotations() -> Tuple[*_struct_annotation_types_of[Self.T]()]:
+    fn annotations() -> Tuple[*_struct_annotation_types_of[Self.T]()]:
         """Returns the `@__annotation` values on struct `T` as a `Tuple`.
 
         Repeated decorators accumulate into one list in source order. Each
@@ -702,7 +702,7 @@ struct Reflected[T: AnyType]:
         return _struct_annotations_tuple[Self.T]()
 
     @staticmethod
-    def field_annotations[
+    fn field_annotations[
         field_index: Int
     ]() -> Tuple[*_field_annotation_types_of[Self.T, field_index]()]:
         """Returns the `@__annotation` values on a field of `T` as a `Tuple`.

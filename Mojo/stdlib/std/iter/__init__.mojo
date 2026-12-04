@@ -81,7 +81,7 @@ trait Iterable:
     can yield references tied to the source collection's origin.
     """
 
-    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         """Borrows the collection and returns an iterator over its elements.
 
         Returns:
@@ -104,7 +104,7 @@ trait IterableOwned:
     comptime IteratorOwnedType: Iterator
     """The iterator type returned when the collection is consumed."""
 
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         """Consumes the collection and returns an iterator over its elements.
 
         Returns:
@@ -122,7 +122,7 @@ trait IterableOwned:
 struct StopIteration(TrivialRegisterPassable, Writable):
     """A custom error type for Iterator's that run out of elements."""
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """This always writes "StopIteration".
 
         Args:
@@ -138,7 +138,7 @@ trait Iterator(Deinitable, Movable):
 
     comptime Element: Movable
 
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         """Returns the next element from the iterator.
 
         Raises:
@@ -149,7 +149,7 @@ trait Iterator(Deinitable, Movable):
         """
         ...
 
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         """Returns bounds `[lower, upper]` for the remaining iterator length.
 
         This helps collections pre-allocate memory when constructed from iterators.
@@ -178,7 +178,7 @@ trait Iterator(Deinitable, Movable):
         """
         return (0, None)
 
-    def nth(var self, n: Int) -> Optional[Self.Element]:
+    fn nth(var self, n: Int) -> Optional[Self.Element]:
         """Advances the iterator by `n` elements (destroying them) and returns
         the next element, or `None` if the iterator is exhausted first.
 
@@ -219,7 +219,7 @@ trait Iterator(Deinitable, Movable):
 
 
 @inline(.always)
-def iter(
+fn iter(
     var iterable: Some[IterableOwned],
 ) -> type_of(iterable).IteratorOwnedType:
     """Constructs an owned iterator from an iterable.
@@ -234,7 +234,7 @@ def iter(
 
 
 @inline(.always)
-def iter[
+fn iter[
     IterableType: Iterable
 ](ref iterable: IterableType) -> IterableType.IteratorType[origin_of(iterable)]:
     """Constructs a borrowed iterator from an iterable.
@@ -252,7 +252,7 @@ def iter[
 
 
 @inline(.always)
-def next[
+fn next[
     IteratorType: Iterator
 ](mut iterator: IteratorType) raises StopIteration -> IteratorType.Element:
     """Advances the iterator and returns the next element.
@@ -294,21 +294,21 @@ struct _Empty[T: Movable](
 
     comptime IteratorOwnedType: Iterator = Self
 
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
-    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self.copy()
 
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         raise StopIteration()
 
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         return Tuple(0, Optional(0))
 
 
 @inline(.always)
-def empty[T: Movable]() -> _Empty[T]:
+fn empty[T: Movable]() -> _Empty[T]:
     """Creates an iterator that yields nothing.
 
     Parameters:
@@ -345,27 +345,27 @@ struct _Once[T: Movable & Deinitable](
 
     var _inner: Optional[Self.T]
 
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
-    def __iter__(
+    fn __iter__(
         ref self,
     ) -> Self.IteratorType[origin_of(self)] where conforms_to(
         Self.Element, Copyable
     ):
         return self.copy()
 
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         if not self._inner:
             raise StopIteration()
         return self._inner.unsafe_take()
 
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         return self._inner.bounds()
 
 
 @inline(.always)
-def once[T: Movable & Deinitable, //](var element: T, /) -> _Once[T]:
+fn once[T: Movable & Deinitable, //](var element: T, /) -> _Once[T]:
     """Creates an iterator that yields an element exactly once.
 
     Parameters:
@@ -403,13 +403,13 @@ struct _Enumerate[InnerIteratorType: Iterator](
     var _inner: Self.InnerIteratorType
     var _count: Int
 
-    def __init__(
+    fn __init__(
         out self, var iterator: Self.InnerIteratorType, *, start: Int = 0
     ):
         self._inner = iterator^
         self._count = start
 
-    def __iter__(
+    fn __iter__(
         ref self,
     ) -> Self.IteratorType[origin_of(self)] where conforms_to(
         Self.InnerIteratorType, Copyable
@@ -417,22 +417,22 @@ struct _Enumerate[InnerIteratorType: Iterator](
         return self.copy()
 
     @inline(.always)
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         # This raises on error.
         var elt = next(self._inner)
         var count = self._count
         self._count += 1
         return count, elt^
 
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         return self._inner.bounds()
 
 
 @inline(.always)
-def enumerate[
+fn enumerate[
     IterableType: Iterable
 ](ref iterable: IterableType, *, start: Int = 0) -> _Enumerate[
     IterableType.IteratorType[origin_of(iterable)]
@@ -462,7 +462,7 @@ def enumerate[
 
 
 @inline(.always)
-def enumerate(
+fn enumerate(
     var iterable: Some[IterableOwned], *, start: Int = 0
 ) -> _Enumerate[type_of(iterable).IteratorOwnedType]:
     """Returns an iterator that yields tuples of the index and the element of
@@ -519,7 +519,7 @@ struct _ZipIterator[origin: Origin, *Ts: Iterator](
     ]
 
     @inline(.always)
-    def __iter__(
+    fn __iter__(
         ref self,
     ) -> Self.IteratorType[origin_of(self)] where conforms_to(
         Tuple[*Self.Ts], Copyable
@@ -527,10 +527,10 @@ struct _ZipIterator[origin: Origin, *Ts: Iterator](
         return self.copy()
 
     @inline(.always)
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         var initialized = 0
         var res: Self.Element
         __mlir_op.`lit.ownership.mark_initialized`(__get_mvalue_as_litref(res))
@@ -550,7 +550,7 @@ struct _ZipIterator[origin: Origin, *Ts: Iterator](
             std.memory.forget_deinit(res^)
             raise StopIteration
 
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         var res_lower = Int.MAX
         var res_upper = Optional[Int](None)
         comptime for i in range(Self._InjectedValues.__len__()):
@@ -562,7 +562,7 @@ struct _ZipIterator[origin: Origin, *Ts: Iterator](
         return (res_lower, res_upper)
 
 
-def zip[
+fn zip[
     *Ts: Iterable
 ](
     *iterables: *Ts,
@@ -599,7 +599,7 @@ def zip[
         )
 
 
-def zip[
+fn zip[
     *Ts: IterableOwned
 ](
     var *iterables: *Ts,
@@ -628,7 +628,7 @@ def zip[
     """
     __mlir_op.`lit.ownership.mark_initialized`(__get_mvalue_as_litref(res))
 
-    def init_elt[idx: Int](var elt: iterables.Ts[idx]) {mut res}:
+    fn init_elt[idx: Int](var elt: iterables.Ts[idx]) {mut res}:
         Pointer(to=res._values[idx]).unsafe_write(
             rebind_var[type_of(res._values[idx])](iter(elt^))
         )
@@ -661,7 +661,7 @@ struct _MapIterator[
 
     var _inner: Self.InnerIteratorType
 
-    def __iter__(
+    fn __iter__(
         ref self,
     ) -> Self.IteratorType[origin_of(self)] where conforms_to(
         Self.InnerIteratorType, Copyable
@@ -669,18 +669,18 @@ struct _MapIterator[
         return self.copy()
 
     @inline(.always)
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         return Self.function(next(self._inner))
 
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         return self._inner.bounds()
 
 
 @inline(.always)
-def map[
+fn map[
     origin: ImmOrigin,
     IterableType: Iterable,
     ResultType: Copyable,
@@ -727,7 +727,7 @@ def map[
 
 
 @inline(.always)
-def map[
+fn map[
     IterableType: IterableOwned,
     ResultType: Copyable,
     //,
@@ -782,11 +782,11 @@ struct _PeekableIterator[InnerIterator: Iterator](
     var _inner: Self.InnerIterator
     var _next: Optional[Self.Element]
 
-    def __init__(out self, var inner: Self.InnerIterator):
+    fn __init__(out self, var inner: Self.InnerIterator):
         self._inner = inner^
         self._next = None
 
-    def __iter__(
+    fn __iter__(
         ref self,
     ) -> Self.IteratorType[origin_of(self)] where conforms_to(
         Self.InnerIterator, Copyable
@@ -794,15 +794,15 @@ struct _PeekableIterator[InnerIterator: Iterator](
         return self.copy()
 
     @inline(.always)
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         if self._next:
             return self._next.unsafe_take()
         return next(self._inner)
 
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         var peek_len = 1 if self._next else 0
         var lower, upper = self._inner.bounds()
         if case .Some(upper) = upper:
@@ -810,7 +810,7 @@ struct _PeekableIterator[InnerIterator: Iterator](
         else:
             return (lower + peek_len, None)
 
-    def peek(
+    fn peek(
         mut self,
     ) -> Optional[Pointer[Self.Element, ImmOrigin(origin_of(self._next[]))]]:
         if not self._next:
@@ -821,7 +821,7 @@ struct _PeekableIterator[InnerIterator: Iterator](
         return ImmPointer[Self.Element](to=self._next.unsafe_value())
 
 
-def peekable(
+fn peekable(
     ref iterable: Some[Iterable],
 ) -> _PeekableIterator[
     type_of(iterable).IteratorType[origin_of(iterable)]
@@ -841,7 +841,7 @@ def peekable(
     return {iter(iterable)}
 
 
-def peekable(
+fn peekable(
     var iterable: Some[IterableOwned],
 ) -> _PeekableIterator[type_of(iterable).IteratorOwnedType] where conforms_to(
     type_of(iterable).IteratorOwnedType.Element,
@@ -896,18 +896,18 @@ struct _ChainedIterator[*Ts: Iterator](
     comptime IteratorOwnedType: Iterator = Self
     comptime Element = Self.Ts[0].Element
 
-    def __iter__(
+    fn __iter__(
         ref self,
     ) -> Self.IteratorType[origin_of(self)] where conforms_to(
         Tuple[*Self.Ts], Copyable
     ):
         return self.copy()
 
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
     @inline(.always)
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         comptime for i in range(Self._Iterators.__len__()):
             if self._idx <= i:
                 try:
@@ -916,7 +916,7 @@ struct _ChainedIterator[*Ts: Iterator](
                     self._idx += 1
         raise StopIteration()
 
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         var final_lb = 0
         var final_ub = Optional(0)
         comptime for i in range(Self._Iterators.__len__()):
@@ -934,7 +934,7 @@ struct _ChainedIterator[*Ts: Iterator](
         return final_lb, final_ub
 
 
-def chain[
+fn chain[
     *Ts: Iterable
 ](
     *iterables: *Ts,
@@ -960,7 +960,7 @@ def chain[
         )
 
 
-def chain[
+fn chain[
     *Ts: IterableOwned
 ](
     var *iterables: *Ts,
@@ -980,7 +980,7 @@ def chain[
     __mlir_op.`lit.ownership.mark_initialized`(__get_mvalue_as_litref(res))
     res._idx = 0
 
-    def init_elt[idx: Int](var elt: iterables.Ts[idx]) {mut res}:
+    fn init_elt[idx: Int](var elt: iterables.Ts[idx]) {mut res}:
         Pointer(to=res._iterators[idx]).unsafe_write(
             rebind_var[type_of(res._iterators[idx])](iter(elt^))
         )

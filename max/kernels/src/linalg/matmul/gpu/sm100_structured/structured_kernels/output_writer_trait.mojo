@@ -96,7 +96,7 @@ trait OutputWriter:
     `c_tma_ops` (1 for the standard local store)."""
 
     @staticmethod
-    def write_batched[
+    fn write_batched[
         EpilogueFnType: ElementwiseEpilogueFn,
         ComputeFnType: ElementwiseComputeFn,
         //,

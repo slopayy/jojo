@@ -20,7 +20,7 @@ from std.sys.defines import get_defined_int
 from std.testing import assert_equal
 
 
-def test_alloc_zst_count_negative_fails() raises:
+fn test_alloc_zst_count_negative_fails() raises:
     comptime ZST = Array[Int, 0]
     comptime assert (
         size_of[ZST]() == 0
@@ -36,7 +36,7 @@ def test_alloc_zst_count_negative_fails() raises:
     dealloc(ThinAllocation(unsafe_owned_ptr=ptr).unsafe_with_layout(layout))
 
 
-def main() raises:
+fn main() raises:
     comptime test = get_defined_int["test"]()
     comptime if test == 1:
         test_alloc_zst_count_negative_fails()

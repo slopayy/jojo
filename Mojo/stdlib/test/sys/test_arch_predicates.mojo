@@ -37,7 +37,7 @@ from std.sys import is_defined
 from std.sys.info import CompilationTarget
 
 
-def main():
+fn main():
     comptime expect_arm = is_defined["EXPECT_ARM"]()
     comptime expect_x86 = is_defined["EXPECT_X86"]()
     comptime expect_sse4 = is_defined["EXPECT_SSE4"]()

@@ -45,7 +45,7 @@ trait SharedMemoryBasePtr:
 
     @inline(.always)
     @staticmethod
-    def ptr() -> UnsafePointer[Int8, MutUntrackedOrigin, address_space=.SHARED]:
+    fn ptr() -> UnsafePointer[Int8, MutUntrackedOrigin, address_space=.SHARED]:
         ...
 
 
@@ -68,7 +68,7 @@ struct NVIDIASharedMemoryBasePtr[
 
     @inline(.always)
     @staticmethod
-    def ptr() -> UnsafePointer[Int8, MutUntrackedOrigin, address_space=.SHARED]:
+    fn ptr() -> UnsafePointer[Int8, MutUntrackedOrigin, address_space=.SHARED]:
         return external_memory[
             Int8,
             address_space=.SHARED,
@@ -104,13 +104,13 @@ struct SharedMemoryManager[SMBP: SharedMemoryBasePtr]:
     var offset: Int
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Initialize the shared memory manager."""
         self.base_ptr = Self.SMBP.ptr()
         self.offset = 0
 
     @inline(.always)
-    def build[
+    fn build[
         dtype: DType,
         layout: Layout,
         //,
@@ -135,7 +135,7 @@ struct SharedMemoryManager[SMBP: SharedMemoryBasePtr]:
         return result
 
     @inline(.always)
-    def build[
+    fn build[
         dtype: DType,
         layout: Layout,
         num_tiles: Int,
@@ -160,7 +160,7 @@ struct SharedMemoryManager[SMBP: SharedMemoryBasePtr]:
         return result
 
     @inline(.always)
-    def build[
+    fn build[
         type: TrivialRegisterPassable,
         size: Int,
         //,

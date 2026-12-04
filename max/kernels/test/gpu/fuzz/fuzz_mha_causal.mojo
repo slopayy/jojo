@@ -90,7 +90,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var num_keys: Int
     var valid_length: Int
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(
             "seq_len=",
             self.seq_len,
@@ -101,7 +101,7 @@ struct CaseSpec(Copyable, Movable, Writable):
         )
 
 
-def gen_specs(n: Int, safe: Bool) -> List[CaseSpec]:
+fn gen_specs(n: Int, safe: Bool) -> List[CaseSpec]:
     """Generate `n` boundary-aware cases (decode-biased).
 
     When `safe` is True, excludes the degenerate num_keys==1 / valid_length==0
@@ -141,7 +141,7 @@ def gen_specs(n: Int, safe: Bool) -> List[CaseSpec]:
     return specs^
 
 
-def run_one_case(
+fn run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False
 ) raises:
     """Allocate, fill with random data, and launch attention once."""
@@ -233,7 +233,7 @@ def run_one_case(
     _ = vl_dev
 
 
-def run_schedule_case(ctx: DeviceContext, spec: CaseSpec, repeats: Int) raises:
+fn run_schedule_case(ctx: DeviceContext, spec: CaseSpec, repeats: Int) raises:
     """Schedule amplification: force split-K decode (num_partitions=2) and run
     `repeats` times on the same input, flagging any non-bit-exact output. A
     difference means the inter-block split-K reduction is order-dependent (a
@@ -305,7 +305,7 @@ def run_schedule_case(ctx: DeviceContext, spec: CaseSpec, repeats: Int) raises:
     _ = vl_dev
 
 
-def run_determinism_case(
+fn run_determinism_case(
     ctx: DeviceContext, spec: CaseSpec, repeats: Int
 ) raises:
     """Run-to-run determinism under the DEFAULT decode partition heuristic.
@@ -410,7 +410,7 @@ def run_determinism_case(
 # MUST change across batch sizes (proving the oracle has teeth).
 
 
-def _bit_equal[
+fn _bit_equal[
     dtype: DType
 ](a: Span[Scalar[dtype], _], b: Span[Scalar[dtype], _]) -> Bool:
     """Bit-exact element comparison with NO output side effect.
@@ -429,7 +429,7 @@ def _bit_equal[
     return True
 
 
-def _run_mha_composition(
+fn _run_mha_composition(
     ctx: DeviceContext,
     batch_size: Int,
     num_keys: Int,
@@ -523,7 +523,7 @@ def _run_mha_composition(
     return probe_host^
 
 
-def run_batch_invariance_case(ctx: DeviceContext, spec: CaseSpec) raises:
+fn run_batch_invariance_case(ctx: DeviceContext, spec: CaseSpec) raises:
     """Batch-invariance gate for MHA decode with PINNED num_partitions.
 
     The same probe (slot 0) runs under two co-batch compositions that differ in
@@ -557,7 +557,7 @@ def run_batch_invariance_case(ctx: DeviceContext, spec: CaseSpec) raises:
     _ = probe_b^
 
 
-def run_batch_variance_negctl_case(ctx: DeviceContext, spec: CaseSpec) raises:
+fn run_batch_variance_negctl_case(ctx: DeviceContext, spec: CaseSpec) raises:
     """Negative control: MHA decode across batch sizes under the DEFAULT
     heuristic.
 
@@ -627,7 +627,7 @@ def run_batch_variance_negctl_case(ctx: DeviceContext, spec: CaseSpec) raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def main() raises:
+fn main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

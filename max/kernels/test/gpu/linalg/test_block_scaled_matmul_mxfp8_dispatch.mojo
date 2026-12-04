@@ -61,7 +61,7 @@ from linalg.matmul.gpu.sm100.block_scaled_dispatch import (
 from linalg.utils import _as_compute_fn
 
 
-def test_mxfp8_dispatch[
+fn test_mxfp8_dispatch[
     NType: CoordLike,
     KType: CoordLike,
     //,
@@ -226,7 +226,7 @@ def test_mxfp8_dispatch[
 
     if expect_heuristic_hit:
 
-        def store_fn[
+        fn store_fn[
             _dtype: DType, width: SIMDLength, *, alignment: Int
         ](idx: Coord, val: SIMD[_dtype, width]) {var c}:
             comptime assert (
@@ -234,7 +234,7 @@ def test_mxfp8_dispatch[
             ), "the matmul epilogue contract is rank 2"
             c.store[width=width](idx, rebind[SIMD[output_type, width]](val))
 
-        def identity_fn[
+        fn identity_fn[
             _dtype: DType, width: SIMDLength, *, alignment: Int
         ](idx: Coord, val: SIMD[_dtype, width]) -> SIMD[_dtype, width]:
             comptime assert (
@@ -284,7 +284,7 @@ def test_mxfp8_dispatch[
     _ = b_scales_device^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Heuristic-covered shape (M <= 8192): exercises the Mojo block-scaled
         # kernel path and guards against a regression there.

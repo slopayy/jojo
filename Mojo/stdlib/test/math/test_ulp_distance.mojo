@@ -16,7 +16,7 @@ from test_utils.math import ulp_distance
 from std.testing import assert_equal, assert_true, TestSuite
 
 
-def test_ulp_distance() raises:
+fn test_ulp_distance() raises:
     var a: Float64 = 1.0
     var b: Float64 = 1.0
     var ulp = ulp_distance(a, b)
@@ -53,7 +53,7 @@ def test_ulp_distance() raises:
     assert_true(ulp == 13)
 
 
-def _check_class_and_sign_safe[dtype: DType]() raises:
+fn _check_class_and_sign_safe[dtype: DType]() raises:
     comptime S = Scalar[dtype]
     var one = S(1.0)
     var infinity = inf[dtype]()
@@ -79,7 +79,7 @@ def _check_class_and_sign_safe[dtype: DType]() raises:
     assert_equal(ulp_distance(S(-0.0), S(-0.0)), 0)
 
 
-def test_ulp_distance_class_and_sign_safe() raises:
+fn test_ulp_distance_class_and_sign_safe() raises:
     _check_class_and_sign_safe[.float16]()
     _check_class_and_sign_safe[.bfloat16]()
     _check_class_and_sign_safe[.float32]()
@@ -89,5 +89,5 @@ def test_ulp_distance_class_and_sign_safe() raises:
     assert_true(ulp_distance(Float32(-1), Float32(4)) == Int.MAX)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

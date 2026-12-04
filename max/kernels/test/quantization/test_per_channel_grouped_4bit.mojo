@@ -21,7 +21,7 @@ from layout import TileTensor, row_major
 from std.utils import IndexList
 
 
-def _run_test_quant[group_size: Int, tolerance: Float32]() -> Bool:
+fn _run_test_quant[group_size: Int, tolerance: Float32]() -> Bool:
     var uniform = SIMD[.float32, group_size]()
     for i in range(group_size):
         uniform[i] = Float32(i)
@@ -34,7 +34,7 @@ def _run_test_quant[group_size: Int, tolerance: Float32]() -> Bool:
     var big_range = uniform * 1000
     var unitary = SIMD[.float32, group_size](1.0)
 
-    def run_fake_quant(input_vec: SIMD[.float32, group_size]) -> Bool:
+    fn run_fake_quant(input_vec: SIMD[.float32, group_size]) -> Bool:
         var packed_result = Q4sym[group_size, .float32](input_vec)
         var decoded_result = packed_result.decode_fully()
         print("input_vec        :", input_vec)
@@ -65,7 +65,7 @@ def _run_test_quant[group_size: Int, tolerance: Float32]() -> Bool:
     return allPass
 
 
-def test_fake_quant_error[l2_tolerance: Float32]() raises:
+fn test_fake_quant_error[l2_tolerance: Float32]() raises:
     # Tests round-trippability of encoding/decoding groups of numbers
     print("------------test_fake_quant_error------------")
     print("********** GROUP SIZE 08 **********")
@@ -88,7 +88,7 @@ def test_fake_quant_error[l2_tolerance: Float32]() raises:
     assert_true(g32_result)
 
 
-def test_alignment_and_size():
+fn test_alignment_and_size():
     # Tests the total size and alignment of structs is as expected
     print("-------test_alignment_and_size-------")
     print("StructType, size_of, Alignment")
@@ -131,7 +131,7 @@ def test_alignment_and_size():
     print()
 
 
-def _read_write_to_tensors[
+fn _read_write_to_tensors[
     group_size: Int,
     rtol: Float32,
     atol: Float32,
@@ -199,7 +199,7 @@ def _read_write_to_tensors[
     return allClose
 
 
-def test_read_write_to_tensors[rtol: FloatLiteral, atol: FloatLiteral]() raises:
+fn test_read_write_to_tensors[rtol: FloatLiteral, atol: FloatLiteral]() raises:
     print("------------test_read_write_to_tensors------------")
 
     print("********** GROUP SIZE 08 **********")
@@ -224,7 +224,7 @@ def test_read_write_to_tensors[rtol: FloatLiteral, atol: FloatLiteral]() raises:
     print()
 
 
-def main() raises:
+fn main() raises:
     comptime l2_tolerance = 0.1
 
     test_fake_quant_error[l2_tolerance]()

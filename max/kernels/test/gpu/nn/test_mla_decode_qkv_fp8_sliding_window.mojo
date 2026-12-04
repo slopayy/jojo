@@ -51,7 +51,7 @@ from max.gpu.host.info import _is_sm10x_gpu
 
 
 @inline(.always)
-def host_cast_fp8_to_bf16[
+fn host_cast_fp8_to_bf16[
     fp8_t: DType,
     bf16_t: DType,
 ](
@@ -65,7 +65,7 @@ def host_cast_fp8_to_bf16[
 
 
 @inline(.always)
-def host_quantize_bf16_to_fp8[
+fn host_quantize_bf16_to_fp8[
     bf16_t: DType,
     fp8_t: DType,
 ](
@@ -78,7 +78,7 @@ def host_quantize_bf16_to_fp8[
         dst[i] = src[i].cast[fp8_t]()
 
 
-def test[
+fn test[
     window_size: Int,
     q_type: DType,
     kv_type: DType,
@@ -198,7 +198,7 @@ def test[
     var scalar_args_buf_tt = mla_args.gpu_tile_tensor()
 
     @inline(.always)
-    def kernel_launch(
+    fn kernel_launch(
         ctx: DeviceContext,
     ) raises {
         var q_fp8_tt, var k_fp8_tt, var out_tt, var scalar_args_buf_tt, imm
@@ -307,7 +307,7 @@ def test[
     ref_full_output_ptr.free()
 
 
-def test_decoding[
+fn test_decoding[
     batch_size: Int,
     num_heads: Int,
     window_size: Int,
@@ -330,7 +330,7 @@ def test_decoding[
 # Varies: cache_len in {16, 31, 32, 63, 64, 65, 100}.
 # Note: cache_len must be > 0 when seq_len=1 to have any reference output.
 # ============================================================================
-def test_sliding_window_small_cache(ctx: DeviceContext) raises:
+fn test_sliding_window_small_cache(ctx: DeviceContext) raises:
     print("=== Sub-sweep: small_cache ===")
     test_decoding[1, 64, 128](ctx, 1, 16)
     test_decoding[1, 64, 128](ctx, 1, 31)
@@ -346,7 +346,7 @@ def test_sliding_window_small_cache(ctx: DeviceContext) raises:
 # Fixed: batch=1, num_heads=64, seq_len=1, W=128.
 # Varies: cache_len in {127, 128, 129, 256, 511, 512, 1024}.
 # ============================================================================
-def test_sliding_window_medium_cache(ctx: DeviceContext) raises:
+fn test_sliding_window_medium_cache(ctx: DeviceContext) raises:
     print("=== Sub-sweep: medium_cache ===")
     test_decoding[1, 64, 128](ctx, 1, 127)
     test_decoding[1, 64, 128](ctx, 1, 128)
@@ -362,7 +362,7 @@ def test_sliding_window_medium_cache(ctx: DeviceContext) raises:
 # Fixed: batch=1, num_heads=64, seq_len=1, W=512.
 # Varies: cache_len in {2048, 4096, 8192, 16384, 32768}.
 # ============================================================================
-def test_sliding_window_large_cache(ctx: DeviceContext) raises:
+fn test_sliding_window_large_cache(ctx: DeviceContext) raises:
     print("=== Sub-sweep: large_cache ===")
     test_decoding[1, 64, 512](ctx, 1, 2048)
     test_decoding[1, 64, 512](ctx, 1, 4096)
@@ -379,7 +379,7 @@ def test_sliding_window_large_cache(ctx: DeviceContext) raises:
 #   - num_heads=8,  seq_len=8  (64 <= 64 -> fold)
 #   - num_heads=4,  seq_len=16 (64 <= 64 -> fold)
 # ============================================================================
-def test_sliding_window_fold_variations(ctx: DeviceContext) raises:
+fn test_sliding_window_fold_variations(ctx: DeviceContext) raises:
     print("=== Sub-sweep: fold_variations ===")
     test_decoding[1, 16, 128](ctx, 1, 256)
     test_decoding[1, 16, 128](ctx, 2, 256)
@@ -394,7 +394,7 @@ def test_sliding_window_fold_variations(ctx: DeviceContext) raises:
 # Varies: num_heads in {16, 64, 128} -> num_heads*16 in {256, 1024, 2048} > 64
 #         so fold is NOT active; exercises the non-fold seq_len=16 path.
 # ============================================================================
-def test_sliding_window_non_fold_seq16(ctx: DeviceContext) raises:
+fn test_sliding_window_non_fold_seq16(ctx: DeviceContext) raises:
     print("=== Sub-sweep: non_fold_seq16 ===")
     test_decoding[1, 16, 128](ctx, 16, 256)
     test_decoding[1, 64, 128](ctx, 16, 256)
@@ -412,7 +412,7 @@ def test_sliding_window_non_fold_seq16(ctx: DeviceContext) raises:
 # - W >= cache+seq    sliding window degenerates to causal (W=2048, cache=256)
 # Plus a W=1 stress at large cache to exercise short effective_split_len.
 # ============================================================================
-def test_sliding_window_w_edges(ctx: DeviceContext) raises:
+fn test_sliding_window_w_edges(ctx: DeviceContext) raises:
     print("=== Sub-sweep: w_edges ===")
     test_decoding[1, 64, 1](ctx, 1, 256)
     test_decoding[1, 64, 256](ctx, 1, 256)
@@ -433,7 +433,7 @@ def test_sliding_window_w_edges(ctx: DeviceContext) raises:
 # page_size_64 cases: batch=32, W small enough that W+seq <= 512.
 # page_size_128 cases: batch < 32 OR W large.
 # ============================================================================
-def test_sliding_window_page_sizes(ctx: DeviceContext) raises:
+fn test_sliding_window_page_sizes(ctx: DeviceContext) raises:
     print("=== Sub-sweep: page_sizes ===")
     # split_page_size=64 path: bs=32, cache=256, W=256 -> eff=256 <= 512 ok.
     test_decoding[32, 64, 256](ctx, 1, 256)
@@ -450,7 +450,7 @@ def test_sliding_window_page_sizes(ctx: DeviceContext) raises:
 # DeepSeek V3/R1: num_heads=128, kv_lora_rank=512 (depth=576).
 # Kimi K2.5:      num_heads=64,  kv_lora_rank=512 (depth=576).
 # ============================================================================
-def test_sliding_window_production_configs(ctx: DeviceContext) raises:
+fn test_sliding_window_production_configs(ctx: DeviceContext) raises:
     print("=== Sub-sweep: production_configs ===")
     # DeepSeek V3/R1 (h=128).
     test_decoding[1, 128, 256](ctx, 1, 1024)
@@ -470,7 +470,7 @@ def test_sliding_window_production_configs(ctx: DeviceContext) raises:
 # Exercises batch-bound vs split-bound regimes; bs=32 hits page_size=64 path
 # when combined with short effective_split_len.
 # ============================================================================
-def test_sliding_window_batch_variations(ctx: DeviceContext) raises:
+fn test_sliding_window_batch_variations(ctx: DeviceContext) raises:
     print("=== Sub-sweep: batch_variations ===")
     test_decoding[1, 64, 256](ctx, 1, 1024)
     test_decoding[4, 64, 256](ctx, 1, 1024)
@@ -478,7 +478,7 @@ def test_sliding_window_batch_variations(ctx: DeviceContext) raises:
     test_decoding[32, 64, 256](ctx, 1, 1024)
 
 
-def main() raises:
+fn main() raises:
     print("Starting test_mla_decode_qkv_fp8_sliding_window...")
     with DeviceContext() as ctx:
         comptime if ctx.target.is_nvidia_gpu() and _is_sm10x_gpu(

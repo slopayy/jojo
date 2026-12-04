@@ -121,7 +121,7 @@ struct Attribute(Equatable, TrivialRegisterPassable, Writable):
     CUclusterSchedulingPolicy / cudaClusterSchedulingPolicy."""
 
     @inline(.nodebug)
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         """Checks if two Attribute instances are equal.
 
         Args:
@@ -133,7 +133,7 @@ struct Attribute(Equatable, TrivialRegisterPassable, Writable):
         return self.code == other.code
 
     @inline(.nodebug)
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         """Checks if two Attribute instances are not equal.
 
         Args:
@@ -144,7 +144,7 @@ struct Attribute(Equatable, TrivialRegisterPassable, Writable):
         """
         return not (self == other)
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes a string representation of the `Attribute` to the provided writer.
 
             This method converts the `Attribute` enum value to its corresponding string name
@@ -201,7 +201,7 @@ struct FuncAttribute(Equatable, TrivialRegisterPassable):
     """A null/invalid function attribute constant."""
 
     @inline(.nodebug)
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         """Checks if two `FuncAttribute` instances are equal.
 
         Args:
@@ -213,7 +213,7 @@ struct FuncAttribute(Equatable, TrivialRegisterPassable):
         return self.attribute == other.attribute and self.value == other.value
 
     @inline(.nodebug)
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         """Checks if two `FuncAttribute` instances are not equal.
 
         Args:
@@ -226,7 +226,7 @@ struct FuncAttribute(Equatable, TrivialRegisterPassable):
 
     @inline(.always)
     @staticmethod
-    def CACHE_MODE_CA(val: Bool) -> FuncAttribute:
+    fn CACHE_MODE_CA(val: Bool) -> FuncAttribute:
         """Creates a CACHE_MODE_CA function attribute.
 
         Indicates whether the function has been compiled with user specified
@@ -242,7 +242,7 @@ struct FuncAttribute(Equatable, TrivialRegisterPassable):
 
     @inline(.always)
     @staticmethod
-    def MAX_DYNAMIC_SHARED_SIZE_BYTES(val: UInt32) -> FuncAttribute:
+    fn MAX_DYNAMIC_SHARED_SIZE_BYTES(val: UInt32) -> FuncAttribute:
         """Creates a MAX_DYNAMIC_SHARED_SIZE_BYTES function attribute.
 
         The maximum size in bytes of dynamically-allocated shared memory that
@@ -261,7 +261,7 @@ struct FuncAttribute(Equatable, TrivialRegisterPassable):
 
     @inline(.always)
     @staticmethod
-    def PREFERRED_SHARED_MEMORY_CARVEOUT(val: Int32) -> FuncAttribute:
+    fn PREFERRED_SHARED_MEMORY_CARVEOUT(val: Int32) -> FuncAttribute:
         """Creates a PREFERRED_SHARED_MEMORY_CARVEOUT function attribute.
 
         On devices where the L1 cache and shared memory use the same hardware

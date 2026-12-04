@@ -76,7 +76,7 @@ trait PipelineBackend(TrivialRegisterPassable):
     comptime Handle: TrivialRegisterPassable
 
     @inline(.always)
-    def __init__[
+    fn __init__[
         num_stages: Int
     ](
         out self,
@@ -96,7 +96,7 @@ trait PipelineBackend(TrivialRegisterPassable):
         ...
 
     @staticmethod
-    def storage_elems[num_stages: Int]() -> Int:
+    fn storage_elems[num_stages: Int]() -> Int:
         """Return the number of `BarrierStorage` elements to reserve in SMEM.
 
         Parameters:
@@ -109,7 +109,7 @@ trait PipelineBackend(TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def init_barriers[
+    fn init_barriers[
         num_stages: Int
     ](self, producer_arrive_count: Int32, consumer_arrive_count: Int32,):
         """Initialize all `full`/`empty` signals for the ring.
@@ -127,7 +127,7 @@ trait PipelineBackend(TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def wait_full[
+    fn wait_full[
         ticks: Optional[UInt32] = None
     ](self, stage: UInt32, phase: UInt32):
         """Block until the producer has filled `stage` on the given lap.
@@ -143,7 +143,7 @@ trait PipelineBackend(TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def wait_empty[
+    fn wait_empty[
         ticks: Optional[UInt32] = None
     ](self, stage: UInt32, phase: UInt32):
         """Block until the consumer has drained `stage` on the given lap.
@@ -159,7 +159,7 @@ trait PipelineBackend(TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def try_full(self, stage: UInt32, phase: UInt32) -> Bool:
+    fn try_full(self, stage: UInt32, phase: UInt32) -> Bool:
         """Return whether the producer has filled `stage` (non-blocking).
 
         Args:
@@ -172,7 +172,7 @@ trait PipelineBackend(TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def try_empty(self, stage: UInt32, phase: UInt32) -> Bool:
+    fn try_empty(self, stage: UInt32, phase: UInt32) -> Bool:
         """Return whether the consumer has drained `stage` (non-blocking).
 
         Args:
@@ -185,7 +185,7 @@ trait PipelineBackend(TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def arrive_full(self, stage: UInt32):
+    fn arrive_full(self, stage: UInt32):
         """Raise the `full` signal for `stage` (producer side).
 
         Args:
@@ -194,7 +194,7 @@ trait PipelineBackend(TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def arrive_empty(self, stage: UInt32):
+    fn arrive_empty(self, stage: UInt32):
         """Raise the `empty` signal for `stage` (consumer side).
 
         Args:
@@ -203,7 +203,7 @@ trait PipelineBackend(TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def full_handle(self, stage: UInt32) -> Self.Handle:
+    fn full_handle(self, stage: UInt32) -> Self.Handle:
         """Return the `full` signal handle for `stage`.
 
         Args:
@@ -215,7 +215,7 @@ trait PipelineBackend(TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def empty_handle(self, stage: UInt32) -> Self.Handle:
+    fn empty_handle(self, stage: UInt32) -> Self.Handle:
         """Return the `empty` signal handle for `stage`.
 
         Args:
@@ -252,7 +252,7 @@ struct NvidiaMbarBackend[num_stages: Int](PipelineBackend):
     var empty: MbarPtr
 
     @inline(.always)
-    def __init__[passed_num_stages: Int](out self, ptr: MbarPtr):
+    fn __init__[passed_num_stages: Int](out self, ptr: MbarPtr):
         """Construct from the base pointer of the backing barrier array.
 
         Parameters:
@@ -271,7 +271,7 @@ struct NvidiaMbarBackend[num_stages: Int](PipelineBackend):
 
     @staticmethod
     @inline(.always)
-    def storage_elems[passed_num_stages: Int]() -> Int:
+    fn storage_elems[passed_num_stages: Int]() -> Int:
         comptime assert passed_num_stages == Self.num_stages, (
             "num_stages passed to NvidiaMbarBackend.storage_elems must match"
             " NvidiaMbarBackend's own num_stages"
@@ -279,7 +279,7 @@ struct NvidiaMbarBackend[num_stages: Int](PipelineBackend):
         return 2 * Self.num_stages
 
     @inline(.always)
-    def init_barriers[
+    fn init_barriers[
         passed_num_stages: Int
     ](self, producer_arrive_count: Int32, consumer_arrive_count: Int32,):
         comptime assert passed_num_stages == Self.num_stages, (
@@ -291,40 +291,40 @@ struct NvidiaMbarBackend[num_stages: Int](PipelineBackend):
             self.empty[i].init(consumer_arrive_count)
 
     @inline(.always)
-    def wait_full[
+    fn wait_full[
         ticks: Optional[UInt32] = None
     ](self, stage: UInt32, phase: UInt32):
         # mbarrier tracks a single parity bit; `& 1` reduces the lap to it.
         self.full[stage].wait[ticks=ticks](phase & 1)
 
     @inline(.always)
-    def wait_empty[
+    fn wait_empty[
         ticks: Optional[UInt32] = None
     ](self, stage: UInt32, phase: UInt32):
         self.empty[stage].wait[ticks=ticks](phase & 1)
 
     @inline(.always)
-    def try_full(self, stage: UInt32, phase: UInt32) -> Bool:
+    fn try_full(self, stage: UInt32, phase: UInt32) -> Bool:
         return self.full[stage].try_wait(phase & 1)
 
     @inline(.always)
-    def try_empty(self, stage: UInt32, phase: UInt32) -> Bool:
+    fn try_empty(self, stage: UInt32, phase: UInt32) -> Bool:
         return self.empty[stage].try_wait(phase & 1)
 
     @inline(.always)
-    def arrive_full(self, stage: UInt32):
+    fn arrive_full(self, stage: UInt32):
         _ = self.full[stage].arrive()
 
     @inline(.always)
-    def arrive_empty(self, stage: UInt32):
+    fn arrive_empty(self, stage: UInt32):
         _ = self.empty[stage].arrive()
 
     @inline(.always)
-    def full_handle(self, stage: UInt32) -> Self.Handle:
+    fn full_handle(self, stage: UInt32) -> Self.Handle:
         return self.full + stage
 
     @inline(.always)
-    def empty_handle(self, stage: UInt32) -> Self.Handle:
+    fn empty_handle(self, stage: UInt32) -> Self.Handle:
         return self.empty + stage
 
 
@@ -337,7 +337,7 @@ comptime AmdCounterPtr = UnsafePointer[
 
 
 @always_inline
-def _amd_wait_for_counter(counter: AmdCounterPtr, threshold: Int64):
+fn _amd_wait_for_counter(counter: AmdCounterPtr, threshold: Int64):
     """Spin-wait until counter reaches threshold."""
     while Atomic.load(counter) < threshold:
         inlined_assembly[
@@ -346,13 +346,13 @@ def _amd_wait_for_counter(counter: AmdCounterPtr, threshold: Int64):
 
 
 @always_inline
-def _amd_counter_try(counter: AmdCounterPtr, threshold: Int64) -> Bool:
+fn _amd_counter_try(counter: AmdCounterPtr, threshold: Int64) -> Bool:
     """Non-blocking counter check."""
     return Atomic.load(counter) >= threshold
 
 
 @always_inline
-def _amd_increment_if_warp_leader(counter: AmdCounterPtr):
+fn _amd_increment_if_warp_leader(counter: AmdCounterPtr):
     """Atomically increment counter, but only from the first thread in warp."""
     if lane_id() == 0:
         _ = Atomic.fetch_add(counter, Int64(1))
@@ -389,17 +389,17 @@ struct AmdCounterBackend[
     var empty: AmdCounterPtr
 
     @always_inline
-    def __init__[num_stages: Int](out self, ptr: AmdCounterPtr):
+    fn __init__[num_stages: Int](out self, ptr: AmdCounterPtr):
         self.full = ptr
         self.empty = ptr + num_stages
 
     @staticmethod
     @always_inline
-    def storage_elems[num_stages: Int]() -> Int:
+    fn storage_elems[num_stages: Int]() -> Int:
         return 2 * num_stages
 
     @always_inline
-    def init_barriers[
+    fn init_barriers[
         num_stages: Int
     ](self, producer_arrive_count: Int32, consumer_arrive_count: Int32,):
         # Counts come from comptime params; the runtime args are redundant.
@@ -427,7 +427,7 @@ struct AmdCounterBackend[
     #       (phase 1 -> threshold 0 -> passes trivially so it can fill first)
 
     @always_inline
-    def wait_full[
+    fn wait_full[
         ticks: Optional[UInt32] = None
     ](self, stage: UInt32, phase: UInt32):
         # `ticks` are ignored on AMD.
@@ -437,7 +437,7 @@ struct AmdCounterBackend[
         )
 
     @always_inline
-    def wait_empty[
+    fn wait_empty[
         ticks: Optional[UInt32] = None
     ](self, stage: UInt32, phase: UInt32):
         _amd_wait_for_counter(
@@ -446,31 +446,31 @@ struct AmdCounterBackend[
         )
 
     @always_inline
-    def try_full(self, stage: UInt32, phase: UInt32) -> Bool:
+    fn try_full(self, stage: UInt32, phase: UInt32) -> Bool:
         return _amd_counter_try(
             self.full + Int(stage),
             Int64(phase + 1) * Int64(Self.producer_arrivals),
         )
 
     @always_inline
-    def try_empty(self, stage: UInt32, phase: UInt32) -> Bool:
+    fn try_empty(self, stage: UInt32, phase: UInt32) -> Bool:
         return _amd_counter_try(
             self.empty + Int(stage),
             Int64(phase - 1) * Int64(Self.consumer_arrivals),
         )
 
     @always_inline
-    def arrive_full(self, stage: UInt32):
+    fn arrive_full(self, stage: UInt32):
         _amd_increment_if_warp_leader(self.full + Int(stage))
 
     @always_inline
-    def arrive_empty(self, stage: UInt32):
+    fn arrive_empty(self, stage: UInt32):
         _amd_increment_if_warp_leader(self.empty + Int(stage))
 
     @always_inline
-    def full_handle(self, stage: UInt32) -> Self.Handle:
+    fn full_handle(self, stage: UInt32) -> Self.Handle:
         return self.full + Int(stage)
 
     @always_inline
-    def empty_handle(self, stage: UInt32) -> Self.Handle:
+    fn empty_handle(self, stage: UInt32) -> Self.Handle:
         return self.empty + Int(stage)

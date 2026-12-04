@@ -24,7 +24,7 @@ from nn.attention.mha_operand import TileTensorMHAOperand, MHAOperand
 from nn.attention.mha_utils import FlashAttentionAlgorithm, MHAConfig
 
 
-def _mla_prefill_kernel[
+fn _mla_prefill_kernel[
     dtype: DType,
     k_t: MHAOperand,
     v_t: MHAOperand,
@@ -60,7 +60,7 @@ def _mla_prefill_kernel[
     )
 
 
-def _check_mla_prefill[
+fn _check_mla_prefill[
     dtype: DType, queries: Int, keys: Int
 ](ctx: DeviceContext) raises:
     comptime heads = 2
@@ -218,7 +218,7 @@ def _check_mla_prefill[
         assert_equal(out_host[i], Scalar[dtype](42))
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         _check_mla_prefill[.bfloat16, 32, 128](ctx)
         _check_mla_prefill[.bfloat16, 33, 129](ctx)

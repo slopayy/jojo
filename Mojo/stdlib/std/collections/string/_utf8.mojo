@@ -103,19 +103,19 @@ comptime UTF8_CHAR_WIDTHS: Array[Byte, 256] = [
 
 
 @inline(.always)
-def _utf8_char_width(b: Byte) -> Int:
+fn _utf8_char_width(b: Byte) -> Int:
     return Int(materialize[UTF8_CHAR_WIDTHS]()[Int(b)])
 
 
 @inline(.always)
-def _extract_vector[
+fn _extract_vector[
     width: SIMDLength, //, offset: Int
 ](a: SIMD[.uint8, width], b: SIMD[.uint8, width]) -> SIMD[.uint8, width]:
     # generates a single `vpalignr` on x86 with AVX
     return a.join(b).slice[width, offset=offset]()
 
 
-def validate_chunk[
+fn validate_chunk[
     simd_size: Int
 ](
     current_block: SIMD[.uint8, simd_size],
@@ -146,7 +146,7 @@ def validate_chunk[
     return must23_as_80 ^ sc
 
 
-def _is_valid_utf8_runtime(span: ImmSpan[Byte, _]) -> Bool:
+fn _is_valid_utf8_runtime(span: ImmSpan[Byte, _]) -> Bool:
     """Fast utf-8 validation using SIMD instructions.
 
     References for this algorithm:
@@ -189,7 +189,7 @@ def _is_valid_utf8_runtime(span: ImmSpan[Byte, _]) -> Bool:
     return all(has_error.eq(0))
 
 
-def _is_valid_utf8_comptime(span: ImmSpan[Byte, _]) -> Bool:
+fn _is_valid_utf8_comptime(span: ImmSpan[Byte, _]) -> Bool:
     var ptr = span.unsafe_ptr()
     var length = Int(len(span))
     var offset = 0
@@ -231,7 +231,7 @@ def _is_valid_utf8_comptime(span: ImmSpan[Byte, _]) -> Bool:
 
 
 @inline(.nodebug)
-def _is_valid_utf8(span: ImmSpan[Byte, _]) -> Bool:
+fn _is_valid_utf8(span: ImmSpan[Byte, _]) -> Bool:
     """Verify that the bytes are valid UTF-8.
 
     Args:
@@ -268,14 +268,14 @@ def _is_valid_utf8(span: ImmSpan[Byte, _]) -> Bool:
 
 
 @inline(.always)
-def _is_utf8_continuation_byte[
+fn _is_utf8_continuation_byte[
     w: SIMDLength
 ](vec: SIMD[.uint8, w]) -> SIMD[.bool, w]:
     return vec.cast[.int8]().lt(-(0b1000_0000 >> 1))
 
 
 @inline(.always)
-def _is_utf8_start_byte(w: Byte) -> Bool:
+fn _is_utf8_start_byte(w: Byte) -> Bool:
     """Determine if `w` is either an ASCII character or the start
     of a UTF-8 multibyte character. This does _not_ validate `w` in
     any other way, for example `_is_utf8_start_byte(0b1111_1000)`
@@ -285,12 +285,12 @@ def _is_utf8_start_byte(w: Byte) -> Bool:
 
 
 @inline(.always)
-def _count_utf8_continuation_bytes(span: Span[Byte, _]) -> Int:
+fn _count_utf8_continuation_bytes(span: Span[Byte, _]) -> Int:
     return Int(span.count(_is_utf8_continuation_byte))
 
 
 @inline(.always)
-def _utf8_first_byte_sequence_length(b: Byte) -> Int:
+fn _utf8_first_byte_sequence_length(b: Byte) -> Int:
     """Get the length of the sequence starting with given byte. Do note that
     this does not work correctly if given a continuation byte."""
 
@@ -301,7 +301,7 @@ def _utf8_first_byte_sequence_length(b: Byte) -> Int:
     return Int(count_leading_zeros(~b) | b.lt(0b1000_0000).cast[.uint8]())
 
 
-def _utf8_byte_type(b: SIMD[.uint8, _], /) -> type_of(b):
+fn _utf8_byte_type(b: SIMD[.uint8, _], /) -> type_of(b):
     """UTF-8 byte type.
 
     Returns:
@@ -320,7 +320,7 @@ def _utf8_byte_type(b: SIMD[.uint8, _], /) -> type_of(b):
 
 
 @inline(.always)
-def _is_newline_char_utf8[
+fn _is_newline_char_utf8[
     include_r_n: Bool = False
 ](p: ImmPointer[Byte, ...], eol_start: Int, b0: Byte, char_len: Int,) -> Bool:
     """Returns whether the char is a newline char.
@@ -368,7 +368,7 @@ struct UTF8Chunk[origin: ImmOrigin](ImplicitlyCopyable):
     """The invalid UTF-8 bytes."""
 
     @doc_hidden
-    def __init__(
+    fn __init__(
         out self,
         *,
         valid: StringSlice[Self.origin],
@@ -391,26 +391,26 @@ struct UTF8Chunks[origin: ImmOrigin](ImplicitlyCopyable, Iterable, Iterator):
 
     var _bytes: Span[Byte, Self.origin]
 
-    def __init__(out self, bytes: Span[Byte, Self.origin]):
+    fn __init__(out self, bytes: Span[Byte, Self.origin]):
         self._bytes = bytes
 
-    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self
 
-    def __next__(mut self) raises StopIteration -> UTF8Chunk[Self.origin]:
+    fn __next__(mut self) raises StopIteration -> UTF8Chunk[Self.origin]:
         if len(self._bytes) == 0:
             raise StopIteration()
 
         @inline(.always)
-        def safe_get(i: Int) {imm self} -> Byte:
+        fn safe_get(i: Int) {imm self} -> Byte:
             return self._bytes[i] if i < len(self._bytes) else Byte(0)
 
         @inline(.always)
-        def in_range(byte: Byte, *, start: Byte, end: Byte) -> Bool:
+        fn in_range(byte: Byte, *, start: Byte, end: Byte) -> Bool:
             return start <= byte <= end
 
         @inline(.always)
-        def is_continuation_byte(byte: Byte) -> Bool:
+        fn is_continuation_byte(byte: Byte) -> Bool:
             # Check if byte has the pattern 10xxxxxx (continuation byte).
             return byte & 192 == TWO_CONTS
 

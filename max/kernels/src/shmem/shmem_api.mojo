@@ -155,10 +155,10 @@ struct SHMEMUniqueID(ImplicitlyCopyable):
 
     var data: Array[Byte, 128]
 
-    def __init__(out self):
+    fn __init__(out self):
         self.data = Array[Byte, 128](fill=0)
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         self.data = copy.data.copy()
 
 
@@ -167,7 +167,7 @@ struct SHMEMUniqueID(ImplicitlyCopyable):
 # ===----------------------------------------------------------------------=== #
 
 
-def shmem_init() raises:
+fn shmem_init() raises:
     """A collective operation that allocates and initializes the resources used
     by the SHMEM library.
 
@@ -197,7 +197,7 @@ def shmem_init() raises:
         ]()
 
 
-def shmem_init_thread_mpi(ctx: DeviceContext, gpus_per_node: Int = -1) raises:
+fn shmem_init_thread_mpi(ctx: DeviceContext, gpus_per_node: Int = -1) raises:
     """Modular-specific init that enables initializing SHMEM on one GPU per
     thread.
 
@@ -219,7 +219,7 @@ def shmem_init_thread_mpi(ctx: DeviceContext, gpus_per_node: Int = -1) raises:
         ]()
 
 
-def shmem_create_uniqueid(
+fn shmem_create_uniqueid(
     server_ip: String, server_port: c_int
 ) raises -> SHMEMUniqueID:
     """Create a unique ID for rocSHMEM TCP bootstrap.
@@ -244,7 +244,7 @@ def shmem_create_uniqueid(
         ]()
 
 
-def shmem_init_thread_tcp(
+fn shmem_init_thread_tcp(
     ctx: DeviceContext,
     var node_id: Int = -1,
     var total_nodes: Int = -1,
@@ -330,7 +330,7 @@ def shmem_init_thread_tcp(
         ]()
 
 
-def shmem_finalize():
+fn shmem_finalize():
     """A collective operation that releases all resources used by SHMEM.
 
     `shmem_finalize` ends the SHMEM portion of a program previously initialized
@@ -368,7 +368,7 @@ def shmem_finalize():
         ]()
 
 
-def shmem_my_pe() -> c_int:
+fn shmem_my_pe() -> c_int:
     """Returns the number of the calling PE.
 
     Returns:
@@ -387,7 +387,7 @@ def shmem_my_pe() -> c_int:
         ]()
 
 
-def shmem_n_pes() -> c_int:
+fn shmem_n_pes() -> c_int:
     """Returns the number of PEs running in a program.
 
     Returns:
@@ -409,7 +409,7 @@ def shmem_n_pes() -> c_int:
 # ===----------------------------------------------------------------------=== #
 
 
-def shmem_malloc[
+fn shmem_malloc[
     dtype: DType
 ](size: Int) raises -> UnsafePointer[Scalar[dtype], MutUntrackedOrigin]:
     """Collectively allocate symmetric memory.
@@ -451,7 +451,7 @@ def shmem_malloc[
         ]()
 
 
-def shmem_calloc[
+fn shmem_calloc[
     dtype: DType
 ](count: Int, size: Int = Int(size_of[dtype]())) raises -> UnsafePointer[
     Scalar[dtype], MutUntrackedOrigin
@@ -497,7 +497,7 @@ def shmem_calloc[
         ]()
 
 
-def shmem_free[
+fn shmem_free[
     dtype: DType, //
 ](ptr: UnsafePointer[Scalar[dtype], MutUntrackedOrigin]):
     """Collectively deallocate symmetric memory.
@@ -533,7 +533,7 @@ def shmem_free[
 # ===----------------------------------------------------------------------=== #
 
 
-def shmem_team_my_pe(team: shmem_team_t = SHMEM_TEAM_NODE) -> c_int:
+fn shmem_team_my_pe(team: shmem_team_t = SHMEM_TEAM_NODE) -> c_int:
     """Returns the number of the calling PE within a specified team.
 
     When team specifies a valid team, the shmem_team_my_pe routine returns the
@@ -568,7 +568,7 @@ def shmem_team_my_pe(team: shmem_team_t = SHMEM_TEAM_NODE) -> c_int:
 # ===----------------------------------------------------------------------=== #
 
 
-def shmem_get[
+fn shmem_get[
     dtype: DType,
     scope: SHMEMScope = SHMEMScope.default,
 ](
@@ -600,7 +600,7 @@ def shmem_get[
         ]()
 
 
-def shmem_get_nbi[
+fn shmem_get_nbi[
     dtype: DType,
     scope: SHMEMScope = SHMEMScope.default,
 ](
@@ -635,7 +635,7 @@ def shmem_get_nbi[
         ]()
 
 
-def shmem_g[
+fn shmem_g[
     dtype: DType
 ](source: UnsafePointer[Scalar[dtype], _], pe: c_int) -> Scalar[dtype]:
     """Copies one data item from a remote PE.
@@ -661,7 +661,7 @@ def shmem_g[
         ]()
 
 
-def shmem_put[
+fn shmem_put[
     dtype: DType,
     //,
     kind: SHMEMScope = SHMEMScope.default,
@@ -698,7 +698,7 @@ def shmem_put[
         ]()
 
 
-def shmem_put_nbi[
+fn shmem_put_nbi[
     dtype: DType,
     //,
     kind: SHMEMScope = SHMEMScope.default,
@@ -737,7 +737,7 @@ def shmem_put_nbi[
         ]()
 
 
-def shmem_p[
+fn shmem_p[
     dtype: DType
 ](
     dest: UnsafePointer[Scalar[dtype], MutAnyOrigin],
@@ -773,7 +773,7 @@ def shmem_p[
 # ===----------------------------------------------------------------------=== #
 
 
-def shmem_put_signal_nbi[
+fn shmem_put_signal_nbi[
     dtype: DType
 ](
     dest: UnsafePointer[Scalar[dtype], _],
@@ -853,7 +853,7 @@ def shmem_put_signal_nbi[
 # ===----------------------------------------------------------------------=== #
 
 
-def shmem_barrier_all():
+fn shmem_barrier_all():
     """Registers the arrival of a PE at a barrier and blocks the PE until all
     other PEs arrive at the barrier and all local updates and remote memory
     updates on the default context are completed.
@@ -884,7 +884,7 @@ def shmem_barrier_all():
 # ===----------------------------------------------------------------------=== #
 
 
-def shmem_signal_wait_until(
+fn shmem_signal_wait_until(
     sig_addr: UnsafePointer[mut=True, UInt64, _], cmp: c_int, cmp_value: UInt64
 ):
     """Wait for a variable on the local PE to change from a signaling operation.
@@ -925,7 +925,7 @@ def shmem_signal_wait_until(
 # ===----------------------------------------------------------------------=== #
 
 
-def shmem_fence():
+fn shmem_fence():
     """Ensures ordering of delivery of operations on symmetric data objects.
 
     All operations on symmetric data objects issued to a particular PE on the
@@ -956,7 +956,7 @@ def shmem_fence():
 # be generalized to support both NVSHMEM and ROCSHMEM where possible.
 
 
-def shmem_signal_op(
+fn shmem_signal_op(
     sig_addr: UnsafePointer[mut=True, UInt64, _],
     signal: UInt64,
     sig_op: c_int,
@@ -984,7 +984,7 @@ def shmem_signal_op(
         ]()
 
 
-def shmem_barrier_all_on_stream(stream: DeviceStream) raises:
+fn shmem_barrier_all_on_stream(stream: DeviceStream) raises:
     """
     Mechanism for synchronizing all PEs at once. This routine blocks the calling
     PE until all PEs have called nvshmem_barrier_all. In a multithreaded NVSHMEM
@@ -1012,7 +1012,7 @@ def shmem_barrier_all_on_stream(stream: DeviceStream) raises:
         ]()
 
 
-def shmem_module_init(device_function: DeviceFunction) raises:
+fn shmem_module_init(device_function: DeviceFunction) raises:
     """
     Initializes the device state in the compiled function module so that it's
     able to perform SHMEM operations. Must have completed device
@@ -1042,7 +1042,7 @@ def shmem_module_init(device_function: DeviceFunction) raises:
         ]()
 
 
-def shmem_module_finalize(device_function: DeviceFunction) raises:
+fn shmem_module_finalize(device_function: DeviceFunction) raises:
     """
     Finalizes the device state in the compiled function module and cleans up
     NVSHMEM operations. This should be called when NVSHMEM operations are no

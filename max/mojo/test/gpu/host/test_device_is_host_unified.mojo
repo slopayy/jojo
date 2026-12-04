@@ -21,18 +21,18 @@ from max.gpu.host import DeviceContext
 from std.testing import assert_true, TestSuite
 
 
-def test_apple_gpus_are_unified() raises:
+fn test_apple_gpus_are_unified() raises:
     with DeviceContext() as ctx:
         if ctx.api() != "metal":
             return
         assert_true(ctx.is_host_unified())
 
 
-def test_query_succeeds_on_any_device() raises:
+fn test_query_succeeds_on_any_device() raises:
     # Catches a backend that reaches the unimplemented default and raises.
     with DeviceContext() as ctx:
         assert_true(ctx.is_host_unified() == ctx.is_host_unified())
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

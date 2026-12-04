@@ -24,7 +24,7 @@ from std.utils import IndexList
 from kv_cache_test_utils import PagedLookupTable
 
 
-def test_kv_cache_radd[
+fn test_kv_cache_radd[
     dtype: DType,
     num_heads: Int,
     head_dim: Int,
@@ -229,7 +229,7 @@ def test_kv_cache_radd[
     _ = paged_lut^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_kv_cache_radd[.float32, 8, 128, 128](
             IndexList[4](10, 20, 30, 40),

@@ -16,21 +16,21 @@ from std.testing import TestSuite, assert_equal, assert_raises
 from std.iter import once
 
 
-def test_once() raises:
+fn test_once() raises:
     var it = once(10)
     assert_equal(next(it), 10)
     with assert_raises():
         _ = next(it)
 
 
-def test_once_owned() raises:
+fn test_once_owned() raises:
     var it = iter(once(10))
     assert_equal(next(it), 10)
     with assert_raises():
         _ = next(it)
 
 
-def test_once_iter_copyable() raises:
+fn test_once_iter_copyable() raises:
     var it = once(10)
     var it_copy = iter(it)
 
@@ -43,7 +43,7 @@ def test_once_iter_copyable() raises:
         _ = next(it_copy)
 
 
-def test_once_bounds() raises:
+fn test_once_bounds() raises:
     var it = once(10)
 
     var lower, upper = it.bounds()
@@ -57,5 +57,5 @@ def test_once_bounds() raises:
     assert_equal(upper, Optional(0))
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

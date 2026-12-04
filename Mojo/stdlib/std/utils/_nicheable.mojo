@@ -29,7 +29,7 @@ struct NicheIndex(Equatable, TrivialRegisterPassable):
     var _index: Int
 
     @inline(.always)
-    def __init__(out self, index: Int):
+    fn __init__(out self, index: Int):
         """Construct a `NicheIndex` with the given index value. Must be in the
         range (`0` <= index <= `Int.MAX`).
 
@@ -39,7 +39,7 @@ struct NicheIndex(Equatable, TrivialRegisterPassable):
         self._index = index
 
     @inline(.always)
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         """Returns whether two `NicheIndex` values are equal.
 
         Args:
@@ -142,7 +142,7 @@ trait UnsafeNicheable:
     """
 
     @staticmethod
-    def niche_count() -> Int:
+    fn niche_count() -> Int:
         """Returns the number of invalid bit patterns available as niches.
 
         Returns:
@@ -151,7 +151,7 @@ trait UnsafeNicheable:
         ...
 
     @staticmethod
-    def write_niche[index: Int](memory: MutPointer[MaybeUninit[Self], _]):
+    fn write_niche[index: Int](memory: MutPointer[MaybeUninit[Self], _]):
         """Writes niche bit pattern `index` into the pointed-to storage.
 
         On entry, `memory` points to properly aligned, correctly sized storage
@@ -172,7 +172,7 @@ trait UnsafeNicheable:
         ...
 
     @staticmethod
-    def classify_niche(memory: ImmPointer[MaybeUninit[Self], _]) -> NicheIndex:
+    fn classify_niche(memory: ImmPointer[MaybeUninit[Self], _]) -> NicheIndex:
         """Classifies the bit pattern at `memory` as either a niche or a real value.
 
         The storage is initialized: it either holds a genuine `Self` value or
@@ -248,7 +248,7 @@ trait UnsafeSingleNicheable(UnsafeNicheable):
     """
 
     @staticmethod
-    def write_niche(memory: MutPointer[MaybeUninit[Self], _]):
+    fn write_niche(memory: MutPointer[MaybeUninit[Self], _]):
         """Writes the single niche bit pattern into the pointed-to storage.
 
         On entry, `memory` points to properly aligned, correctly sized storage
@@ -263,7 +263,7 @@ trait UnsafeSingleNicheable(UnsafeNicheable):
         ...
 
     @staticmethod
-    def isa_niche(memory: ImmPointer[MaybeUninit[Self], _]) -> Bool:
+    fn isa_niche(memory: ImmPointer[MaybeUninit[Self], _]) -> Bool:
         """Returns whether the bit pattern at `memory` is the niche value.
 
         Args:
@@ -279,7 +279,7 @@ trait UnsafeSingleNicheable(UnsafeNicheable):
     @staticmethod
     @inline(.always)
     @doc_hidden
-    def niche_count() -> Int:
+    fn niche_count() -> Int:
         """Returns `1`, since this type has exactly one niche.
 
         Returns:
@@ -290,7 +290,7 @@ trait UnsafeSingleNicheable(UnsafeNicheable):
     @staticmethod
     @inline(.always)
     @doc_hidden
-    def write_niche[index: Int](memory: MutPointer[MaybeUninit[Self], _]):
+    fn write_niche[index: Int](memory: MutPointer[MaybeUninit[Self], _]):
         """Implements `UnsafeNicheable.write_niche` by delegating to the
         index-free `write_niche` overload.
 
@@ -306,7 +306,7 @@ trait UnsafeSingleNicheable(UnsafeNicheable):
     @staticmethod
     @inline(.always)
     @doc_hidden
-    def classify_niche(memory: ImmPointer[MaybeUninit[Self], _]) -> NicheIndex:
+    fn classify_niche(memory: ImmPointer[MaybeUninit[Self], _]) -> NicheIndex:
         """Implements `UnsafeNicheable.classify_niche` by delegating to
         `isa_niche`.
 

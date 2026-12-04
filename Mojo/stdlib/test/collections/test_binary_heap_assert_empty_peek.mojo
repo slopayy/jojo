@@ -13,7 +13,7 @@
 from std.collections import BinaryHeap
 
 
-def main():
+fn main():
     var heap = BinaryHeap[Int]()
     # CHECK: Assert Error: BinaryHeap.peek
     var _ = heap.peek()

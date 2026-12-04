@@ -28,9 +28,9 @@ from std.benchmark import Bench, BenchConfig, Bencher, BenchId, black_box, keep
 comptime SIZES = [64, 1024, 16384]
 
 
-def bench_append[size: Int](mut b: Bencher) raises:
+fn bench_append[size: Int](mut b: Bencher) raises:
     @inline(.always)
-    def call_fn():
+    fn call_fn():
         var n = black_box(size)
         var list = List[Int]()
         for i in range(n):
@@ -40,11 +40,11 @@ def bench_append[size: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-def bench_extend_owned[size: Int](mut b: Bencher) raises:
+fn bench_extend_owned[size: Int](mut b: Bencher) raises:
     # Extending in a loop is the shape that turns an exact-reserve `extend`
     # into quadratic work.
     @inline(.always)
-    def call_fn():
+    fn call_fn():
         var n = black_box(size)
         var list = List[Int]()
         for i in range(n // 4):
@@ -55,9 +55,9 @@ def bench_extend_owned[size: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-def bench_insert_front[size: Int](mut b: Bencher) raises:
+fn bench_insert_front[size: Int](mut b: Bencher) raises:
     @inline(.always)
-    def call_fn():
+    fn call_fn():
         var n = black_box(size)
         var list = List[Int]()
         for i in range(n):
@@ -67,9 +67,9 @@ def bench_insert_front[size: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-def bench_pop_back[size: Int](mut b: Bencher) raises:
+fn bench_pop_back[size: Int](mut b: Bencher) raises:
     @inline(.always)
-    def call_fn():
+    fn call_fn():
         var n = black_box(size)
         var list = List[Int](length=n, fill=0)
         var total = 0
@@ -80,11 +80,11 @@ def bench_pop_back[size: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-def bench_iterate_sum[size: Int](mut b: Bencher) raises:
+fn bench_iterate_sum[size: Int](mut b: Bencher) raises:
     var list = List[Int](length=black_box(size), fill=1)
 
     @inline(.always)
-    def call_fn() {imm list}:
+    fn call_fn() {imm list}:
         var total = 0
         for element in list:
             total += element
@@ -94,13 +94,13 @@ def bench_iterate_sum[size: Int](mut b: Bencher) raises:
     _ = list^
 
 
-def bench_reverse[size: Int](mut b: Bencher) raises:
+fn bench_reverse[size: Int](mut b: Bencher) raises:
     # Reversal walks the elements through `self._data`, so it is the clearest
     # measure of whether that load stays hoisted out of the loop.
     var list = List[Int](length=black_box(size), fill=1)
 
     @inline(.always)
-    def call_fn() {mut list}:
+    fn call_fn() {mut list}:
         list.reverse()
         keep(list)
 
@@ -108,13 +108,13 @@ def bench_reverse[size: Int](mut b: Bencher) raises:
     _ = list^
 
 
-def bench_resize_grow[size: Int](mut b: Bencher) raises:
+fn bench_resize_grow[size: Int](mut b: Bencher) raises:
     # Growing by a fixed increment is the `resize` shape an exact reserve turns
     # quadratic. `bench_byte_resize_fill` reaches its length in one step, where
     # an exact reserve and an amortized one allocate the same amount, so it
     # cannot see that difference.
     @inline(.always)
-    def call_fn():
+    fn call_fn():
         var n = black_box(size)
         var list = List[Int]()
         for length in range(4, n + 1, 4):
@@ -124,9 +124,9 @@ def bench_resize_grow[size: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-def bench_byte_resize_fill[size: Int](mut b: Bencher) raises:
+fn bench_byte_resize_fill[size: Int](mut b: Bencher) raises:
     @inline(.always)
-    def call_fn():
+    fn call_fn():
         var list = List[Byte]()
         list.resize(black_box(size), 0)
         keep(list)
@@ -134,7 +134,7 @@ def bench_byte_resize_fill[size: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-def main() raises:
+fn main() raises:
     var m = Bench(BenchConfig(min_runtime_secs=0.01, max_iters=1_000_000))
     comptime for size in SIZES:
         m.bench_function(

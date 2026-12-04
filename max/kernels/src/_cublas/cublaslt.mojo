@@ -43,7 +43,7 @@ comptime CUDA_CUBLASLT_LIBRARY_PATHS: List[Path] = [
 ]
 
 
-def _on_error_msg() -> Error:
+fn _on_error_msg() -> Error:
     return Error(
         (
             "Cannot find the cuBLASLT libraries. Please make sure that "
@@ -63,14 +63,14 @@ comptime CUDA_CUBLASLT_LIBRARY = _Global[
 ]
 
 
-def _init_dylib() -> OwnedDLHandle:
+fn _init_dylib() -> OwnedDLHandle:
     return _find_dylib[abort_on_failure=False](
         materialize[CUDA_CUBLASLT_LIBRARY_PATHS]()
     )
 
 
 @inline(.always)
-def _get_dylib_function[
+fn _get_dylib_function[
     func_name: StaticString, result_type: TrivialRegisterPassable
 ]() raises -> result_type:
     return _ffi_get_dylib_function[
@@ -85,7 +85,7 @@ def _get_dylib_function[
 # ===-----------------------------------------------------------------------===#
 
 
-def cublasLtMatmulAlgoConfigSetAttribute(
+fn cublasLtMatmulAlgoConfigSetAttribute(
     algo: UnsafePointer[MatmulAlgorithm, MutAnyOrigin],
     attr: AlgorithmConfig,
     buf: OpaquePointer[ImmutAnyOrigin],
@@ -113,7 +113,7 @@ def cublasLtMatmulAlgoConfigSetAttribute(
     ]()(algo, attr, buf, size_in_bytes)
 
 
-def cublasLtCreate(
+fn cublasLtCreate(
     light_handle: UnsafePointer[OpaquePointer[AnyOrigin[mut=True]], _],
 ) raises -> Result:
     return _get_dylib_function[
@@ -122,7 +122,7 @@ def cublasLtCreate(
     ]()(light_handle)
 
 
-def cublasLtMatrixTransformDescCreate(
+fn cublasLtMatrixTransformDescCreate(
     transform_desc: UnsafePointer[
         UnsafePointer[Transform, MutAnyOrigin], MutAnyOrigin
     ],
@@ -178,17 +178,17 @@ struct Order(TrivialRegisterPassable, Writable):
     32-wide group of columns. E.g. if matrix has 33 columns and 1 row, ld must be at least (32*32)*1 = 1024.
     """
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self == Self.COL:
             writer.write_string("COL")
             return
@@ -206,11 +206,11 @@ struct Order(TrivialRegisterPassable, Writable):
             return
         abort("invalid Order entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasLtMatrixLayoutSetAttribute(
+fn cublasLtMatrixLayoutSetAttribute(
     mat_layout: cublasLtMatrixLayout_t,
     attr: LayoutAttribute,
     buf: OpaquePointer[ImmutAnyOrigin],
@@ -403,17 +403,17 @@ struct ClusterShape(TrivialRegisterPassable, Writable):
     """Let library pick cluster shape automatically.
     """
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self:
             case .SHAPE_AUTO:
                 writer.write_string("SHAPE_AUTO")
@@ -522,11 +522,11 @@ struct ClusterShape(TrivialRegisterPassable, Writable):
             case _:
                 abort("invalid ClusterShape entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasLtHeuristicsCacheSetCapacity(capacity: Int) raises -> Result:
+fn cublasLtHeuristicsCacheSetCapacity(capacity: Int) raises -> Result:
     return _get_dylib_function[
         "cublasLtHeuristicsCacheSetCapacity", def(Int) thin -> Result
     ]()(capacity)
@@ -659,17 +659,17 @@ struct MatmulAlgorithmCapability(TrivialRegisterPassable, Writable):
     int32_t.
     """
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self:
             case .SPLITK_SUPPORT:
                 writer.write_string("SPLITK_SUPPORT")
@@ -716,11 +716,11 @@ struct MatmulAlgorithmCapability(TrivialRegisterPassable, Writable):
             case _:
                 abort("invalid MatmulAlgorithmCapability entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasLtGetStatusString(
+fn cublasLtGetStatusString(
     status: Result,
 ) raises -> UnsafePointer[Int8, ImmutAnyOrigin]:
     return _get_dylib_function[
@@ -752,17 +752,17 @@ struct PointerMode(TrivialRegisterPassable, Writable):
     """Alpha pointer targets an array in device memory, beta is a single value in host memory.
     """
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self:
             case .HOST:
                 writer.write_string("HOST")
@@ -777,11 +777,11 @@ struct PointerMode(TrivialRegisterPassable, Writable):
             case _:
                 abort("invalid PointerMode entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasLtMatmulDescGetAttribute(
+fn cublasLtMatmulDescGetAttribute(
     matmul_desc: cublasLtMatmulDesc_t,
     attr: cublasLtMatmulDescAttributes_t,
     buf: OpaquePointer[MutAnyOrigin],
@@ -823,7 +823,7 @@ comptime cublasLtMatrixLayout_t = OptionalPointer[MatrixLayout, MutAnyOrigin]
 comptime cublasLtMatrixTransformDesc_t = UnsafePointer[Transform, MutAnyOrigin]
 
 
-def cublasLtMatmulAlgoCheck(
+fn cublasLtMatmulAlgoCheck(
     light_handle: cublasLtHandle_t,
     operation_desc: cublasLtMatmulDesc_t,
     _adesc: cublasLtMatrixLayout_t,
@@ -911,17 +911,17 @@ struct Search(TrivialRegisterPassable, Writable):
     """Reserved for future use.
     """
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self:
             case .BEST_FIT:
                 writer.write_string("BEST_FIT")
@@ -946,7 +946,7 @@ struct Search(TrivialRegisterPassable, Writable):
             case _:
                 abort("invalid Search entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -973,17 +973,17 @@ struct ReductionScheme(TrivialRegisterPassable, Writable):
     """Intermediate results are stored in output type in the workspace and reduced in a separate step.
     """
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self:
             case .NONE:
                 writer.write_string("NONE")
@@ -998,11 +998,11 @@ struct ReductionScheme(TrivialRegisterPassable, Writable):
             case _:
                 abort("invalid ReductionScheme entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasLtLoggerSetCallback(
+fn cublasLtLoggerSetCallback(
     callback: def(
         Int16, UnsafePointer[Int8, ImmutAnyOrigin], OpaquePointer[MutAnyOrigin]
     ) thin raises -> None
@@ -1025,7 +1025,7 @@ def cublasLtLoggerSetCallback(
     ]()(callback)
 
 
-def cublasLtGetProperty(
+fn cublasLtGetProperty(
     type: Property, value: UnsafePointer[Int16, MutAnyOrigin]
 ) raises -> Result:
     return _get_dylib_function[
@@ -1034,11 +1034,11 @@ def cublasLtGetProperty(
     ]()(type, value)
 
 
-def cublasLtGetVersion() raises -> Int:
+fn cublasLtGetVersion() raises -> Int:
     return _get_dylib_function["cublasLtGetVersion", def() thin -> Int]()()
 
 
-def cublasLtMatrixLayoutGetAttribute(
+fn cublasLtMatrixLayoutGetAttribute(
     mat_layout: cublasLtMatrixLayout_t,
     attr: LayoutAttribute,
     buf: OpaquePointer[MutAnyOrigin],
@@ -1405,17 +1405,17 @@ struct cublasLtMatmulDescAttributes_t(TrivialRegisterPassable, Writable):
     int32_t, default: 0.
     """
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self:
             case .CUBLASLT_MATMUL_DESC_COMPUTE_TYPE:
                 writer.write_string("CUBLASLT_MATMUL_DESC_COMPUTE_TYPE")
@@ -1512,11 +1512,11 @@ struct cublasLtMatmulDescAttributes_t(TrivialRegisterPassable, Writable):
             case _:
                 abort("invalid cublasLtMatmulDescAttributes_t entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasLtMatrixTransformDescInit_internal(
+fn cublasLtMatrixTransformDescInit_internal(
     transform_desc: cublasLtMatrixTransformDesc_t,
     size: Int,
     scale_type: DataType,
@@ -1529,7 +1529,7 @@ def cublasLtMatrixTransformDescInit_internal(
     ]()(transform_desc, size, scale_type)
 
 
-def cublasLtMatrixLayoutDestroy(
+fn cublasLtMatrixLayoutDestroy(
     mat_layout: cublasLtMatrixLayout_t,
 ) raises -> Result:
     """Destroy matrix layout descriptor.
@@ -1553,7 +1553,7 @@ comptime cublasLtMatmulPreference_t = OptionalPointer[
 ]
 
 
-def cublasLtMatmul(
+fn cublasLtMatmul(
     light_handle: cublasLtHandle_t,
     compute_desc: cublasLtMatmulDesc_t,
     alpha: OpaquePointer[ImmutAnyOrigin],
@@ -1623,7 +1623,7 @@ def cublasLtMatmul(
     )
 
 
-def cublasLtMatrixTransformDescDestroy(
+fn cublasLtMatrixTransformDescDestroy(
     transform_desc: cublasLtMatrixTransformDesc_t,
 ) raises -> Result:
     """Destroy matrix transform operation descriptor.
@@ -1636,7 +1636,7 @@ def cublasLtMatrixTransformDescDestroy(
     ]()(transform_desc)
 
 
-def cublasLtMatmulAlgoCapGetAttribute(
+fn cublasLtMatmulAlgoCapGetAttribute(
     algo: UnsafePointer[MatmulAlgorithm, ImmutAnyOrigin],
     attr: MatmulAlgorithmCapability,
     buf: OpaquePointer[MutAnyOrigin],
@@ -1676,7 +1676,7 @@ def cublasLtMatmulAlgoCapGetAttribute(
     ]()(algo, attr, buf, size_in_bytes, size_written)
 
 
-def cublasLtMatmulDescSetAttribute(
+fn cublasLtMatmulDescSetAttribute(
     matmul_desc: cublasLtMatmulDesc_t,
     attr: cublasLtMatmulDescAttributes_t,
     buf: OpaquePointer[ImmutAnyOrigin],
@@ -1704,7 +1704,7 @@ def cublasLtMatmulDescSetAttribute(
     ]()(matmul_desc, attr, buf, size_in_bytes)
 
 
-def cublasLtMatmulPreferenceSetAttribute(
+fn cublasLtMatmulPreferenceSetAttribute(
     pref: cublasLtMatmulPreference_t,
     attr: Preference,
     buf: OpaquePointer[ImmutAnyOrigin],
@@ -1741,7 +1741,7 @@ comptime cublasLtLoggerCallback_t = def(
 ) thin -> None
 
 
-def cublasLtMatrixLayoutInit_internal(
+fn cublasLtMatrixLayoutInit_internal(
     mat_layout: cublasLtMatrixLayout_t,
     size: Int,
     type: DataType,
@@ -1835,17 +1835,17 @@ struct Preference(TrivialRegisterPassable, Writable):
     uint64_t, default: uint64_t(-1) (allow everything).
     """
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self:
             case .SEARCH_MODE:
                 writer.write_string("SEARCH_MODE")
@@ -1868,7 +1868,7 @@ struct Preference(TrivialRegisterPassable, Writable):
             case _:
                 abort("invalid Preference entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -1881,7 +1881,7 @@ struct MatmulAlgorithm(Defaultable, TrivialRegisterPassable):
 
     var data: StaticTuple[UInt64, 8]  # uint64_t data[8]
 
-    def __init__(out self):
+    fn __init__(out self):
         self.data = StaticTuple[UInt64, 8](0)
 
 
@@ -1950,17 +1950,17 @@ struct AlgorithmConfig(TrivialRegisterPassable, Writable):
     uint16_t, default: 0 (SHAPE_AUTO).
     """
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self:
             case .ID:
                 writer.write_string("ID")
@@ -1983,11 +1983,11 @@ struct AlgorithmConfig(TrivialRegisterPassable, Writable):
             case _:
                 abort("invalid AlgorithmConfig entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasLtMatmulPreferenceDestroy(
+fn cublasLtMatmulPreferenceDestroy(
     pref: cublasLtMatmulPreference_t,
 ) raises -> Result:
     """Destroy matmul heuristic search preference descriptor.
@@ -2000,7 +2000,7 @@ def cublasLtMatmulPreferenceDestroy(
     ]()(pref)
 
 
-def cublasLtMatmulAlgoGetHeuristic(
+fn cublasLtMatmulAlgoGetHeuristic(
     light_handle: cublasLtHandle_t,
     operation_desc: cublasLtMatmulDesc_t,
     _adesc: cublasLtMatrixLayout_t,
@@ -2079,17 +2079,17 @@ struct InnerShape(TrivialRegisterPassable, Writable):
     comptime MMA16816 = Self(4)
     comptime END = Self(5)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self:
             case .UNDEFINED:
                 writer.write_string("UNDEFINED")
@@ -2106,7 +2106,7 @@ struct InnerShape(TrivialRegisterPassable, Writable):
             case _:
                 abort("invalid InnerShape entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -2145,17 +2145,17 @@ struct cublasLtMatmulMatrixScale_t(TrivialRegisterPassable, Writable):
     """
     comptime MATRIX_SCALE_END = Self(6)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self:
             case .MATRIX_SCALE_SCALAR_32F:
                 writer.write_string("MATRIX_SCALE_SCALAR_32F")
@@ -2174,7 +2174,7 @@ struct cublasLtMatmulMatrixScale_t(TrivialRegisterPassable, Writable):
             case _:
                 abort("invalid MatmulMatrixScale entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -2193,17 +2193,17 @@ struct cublasLtBatchMode_t(TrivialRegisterPassable, Writable):
     The address of the matrix of each instance of the batch are read from arrays of pointers.
     """
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self == Self.STRIDED:
             writer.write_string("BATCH_MODE_STRIDED")
         elif self == Self.POINTER_ARRAY:
@@ -2211,7 +2211,7 @@ struct cublasLtBatchMode_t(TrivialRegisterPassable, Writable):
         else:
             abort("invalid cublasLtBatchMode_t entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -2289,17 +2289,17 @@ struct LayoutAttribute(TrivialRegisterPassable, Writable):
     uint32_t, default: 0 - 0 means that batch mode is CUBLASLT_BATCH_MODE_STRIDED.
     """
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self:
             case .TYPE:
                 writer.write_string("TYPE")
@@ -2322,23 +2322,23 @@ struct LayoutAttribute(TrivialRegisterPassable, Writable):
             case _:
                 abort("invalid LayoutAttribute entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasLtDestroy(light_handle: cublasLtHandle_t) raises -> Result:
+fn cublasLtDestroy(light_handle: cublasLtHandle_t) raises -> Result:
     return _get_dylib_function[
         "cublasLtDestroy", def(type_of(light_handle)) thin -> Result
     ]()(light_handle)
 
 
-def cublasLtGetCudartVersion() raises -> Int:
+fn cublasLtGetCudartVersion() raises -> Int:
     return _get_dylib_function[
         "cublasLtGetCudartVersion", def() thin -> Int
     ]()()
 
 
-def cublasLtMatmulAlgoConfigGetAttribute(
+fn cublasLtMatmulAlgoConfigGetAttribute(
     algo: UnsafePointer[MatmulAlgorithm, ImmutAnyOrigin],
     attr: AlgorithmConfig,
     buf: OpaquePointer[MutAnyOrigin],
@@ -2371,7 +2371,7 @@ def cublasLtMatmulAlgoConfigGetAttribute(
     ]()(algo, attr, buf, size_in_bytes, size_written)
 
 
-def cublasLtLoggerForceDisable() raises -> Result:
+fn cublasLtLoggerForceDisable() raises -> Result:
     """Experimental: Disable logging for the entire session.
 
     \retval     CUBLAS_STATUS_SUCCESS        if disabled logging
@@ -2384,7 +2384,7 @@ def cublasLtLoggerForceDisable() raises -> Result:
     ]()()
 
 
-def cublasLtHeuristicsCacheGetCapacity(
+fn cublasLtHeuristicsCacheGetCapacity(
     capacity: UnsafePointer[Int, MutAnyOrigin],
 ) raises -> Result:
     return _get_dylib_function[
@@ -2393,7 +2393,7 @@ def cublasLtHeuristicsCacheGetCapacity(
     ]()(capacity)
 
 
-def cublasLtDisableCpuInstructionsSetMask(mask: Int16) raises -> Int16:
+fn cublasLtDisableCpuInstructionsSetMask(mask: Int16) raises -> Int16:
     """Restricts usage of CPU instructions (ISA) specified by the flags in the mask.
 
     Flags can be combined with bitwise OR(|) operator. Supported flags:
@@ -2412,7 +2412,7 @@ def cublasLtDisableCpuInstructionsSetMask(mask: Int16) raises -> Int16:
     ]()(mask)
 
 
-def cublasLtLoggerSetLevel(level: Int16) raises -> Result:
+fn cublasLtLoggerSetLevel(level: Int16) raises -> Result:
     """Experimental: Log level setter.
 
     level                        log level, should be one of the following:
@@ -2481,17 +2481,17 @@ struct Stages(TrivialRegisterPassable, Writable):
     comptime STAGES_256xAUTO = Self(37)
     comptime STAGES_END = Self(38)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self:
             case .STAGES_UNDEFINED:
                 writer.write_string("STAGES_UNDEFINED")
@@ -2570,11 +2570,11 @@ struct Stages(TrivialRegisterPassable, Writable):
             case _:
                 abort("invalid Stages entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasLtMatmulDescDestroy(
+fn cublasLtMatmulDescDestroy(
     matmul_desc: cublasLtMatmulDesc_t,
 ) raises -> Result:
     """Destroy matmul operation descriptor.
@@ -2587,7 +2587,7 @@ def cublasLtMatmulDescDestroy(
     ]()(matmul_desc)
 
 
-def cublasLtMatrixTransformDescSetAttribute(
+fn cublasLtMatrixTransformDescSetAttribute(
     transform_desc: cublasLtMatrixTransformDesc_t,
     attr: TransformDescriptor,
     buf: OpaquePointer[ImmutAnyOrigin],
@@ -2615,7 +2615,7 @@ def cublasLtMatrixTransformDescSetAttribute(
     ]()(transform_desc, attr, buf, size_in_bytes)
 
 
-def cublasLtMatmulPreferenceGetAttribute(
+fn cublasLtMatmulPreferenceGetAttribute(
     pref: cublasLtMatmulPreference_t,
     attr: Preference,
     buf: OpaquePointer[MutAnyOrigin],
@@ -2648,7 +2648,7 @@ def cublasLtMatmulPreferenceGetAttribute(
     ]()(pref, attr, buf, size_in_bytes, size_written)
 
 
-def cublasLtMatmulAlgoInit(
+fn cublasLtMatmulAlgoInit(
     light_handle: cublasLtHandle_t,
     compute_type: ComputeType,
     scale_type: DataType,
@@ -2784,17 +2784,17 @@ struct Epilogue(TrivialRegisterPassable, Writable):
     (see CUBLASLT_MATMUL_DESC_BIAS_POINTER).
     """
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self:
             case .DEFAULT:
                 writer.write_string("DEFAULT")
@@ -2831,7 +2831,7 @@ struct Epilogue(TrivialRegisterPassable, Writable):
             case _:
                 abort("invalid Epilogue entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -2842,7 +2842,7 @@ struct Descriptor(TrivialRegisterPassable):
     var data: StaticTuple[UInt64, 32]
 
 
-def cublasLtMatrixLayoutCreate(
+fn cublasLtMatrixLayoutCreate(
     mat_layout: UnsafePointer[cublasLtMatrixLayout_t, MutAnyOrigin],
     type: DataType,
     rows: UInt64,
@@ -2882,16 +2882,16 @@ struct PointerModeMask(TrivialRegisterPassable, Writable):
     comptime ALPHA_DEVICE_VECTOR_BETA_HOST = Self(16)
     """See ALPHA_DEVICE_VECTOR_BETA_HOST."""
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self:
             case .HOST:
                 writer.write_string("HOST")
@@ -2906,7 +2906,7 @@ struct PointerModeMask(TrivialRegisterPassable, Writable):
             case _:
                 abort("invalid PointerModeMask entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -2917,7 +2917,7 @@ struct MatrixLayout(TrivialRegisterPassable):
     var data: StaticTuple[UInt64, 8]
 
 
-def cublasLtMatmulDescCreate(
+fn cublasLtMatmulDescCreate(
     matmul_desc: UnsafePointer[cublasLtMatmulDesc_t, MutAnyOrigin],
     compute_type: ComputeType,
     scale_type: DataType,
@@ -3583,17 +3583,17 @@ struct Tile(TrivialRegisterPassable, Writable):
 
     comptime TILE_END = Self(635)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self:
             case .TILE_UNDEFINED:
                 writer.write_string("TILE_UNDEFINED")
@@ -3672,11 +3672,11 @@ struct Tile(TrivialRegisterPassable, Writable):
             case _:
                 abort("invalid Tile entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasLtGetStatusName(
+fn cublasLtGetStatusName(
     status: Result,
 ) raises -> UnsafePointer[Int8, ImmutAnyOrigin]:
     return _get_dylib_function[
@@ -3685,7 +3685,7 @@ def cublasLtGetStatusName(
     ]()(status)
 
 
-def cublasLtMatmulPreferenceCreate(
+fn cublasLtMatmulPreferenceCreate(
     pref: UnsafePointer[cublasLtMatmulPreference_t, MutAnyOrigin],
 ) raises -> Result:
     """Create new matmul heuristic search preference descriptor.
@@ -3727,7 +3727,7 @@ struct cublasLtMatmulHeuristicResult_t(Defaultable, TrivialRegisterPassable):
     var wavesCount: Float32
     var reserved: StaticTuple[Int32, 4]
 
-    def __init__(out self):
+    fn __init__(out self):
         self.algo = MatmulAlgorithm()
         self.workspaceSize = 0
         self.state = Result.NOT_INITIALIZED
@@ -3735,7 +3735,7 @@ struct cublasLtMatmulHeuristicResult_t(Defaultable, TrivialRegisterPassable):
         self.reserved = StaticTuple[Int32, 4](0)
 
 
-def cublasLtLoggerSetFile(file: OpaquePointer[MutAnyOrigin]) raises -> Result:
+fn cublasLtLoggerSetFile(file: OpaquePointer[MutAnyOrigin]) raises -> Result:
     """Experimental: Log file setter.
 
     file                         an open file with write permissions
@@ -3750,7 +3750,7 @@ def cublasLtLoggerSetFile(file: OpaquePointer[MutAnyOrigin]) raises -> Result:
     ]()(file)
 
 
-def cublasLtLoggerOpenFile(
+fn cublasLtLoggerOpenFile(
     log_file: UnsafePointer[Int8, ImmutAnyOrigin]
 ) raises -> Result:
     """Experimental: Open log file.
@@ -3765,7 +3765,7 @@ def cublasLtLoggerOpenFile(
     ]()(log_file)
 
 
-def cublasLtMatrixTransform(
+fn cublasLtMatrixTransform(
     light_handle: cublasLtHandle_t,
     transform_desc: cublasLtMatrixTransformDesc_t,
     alpha: OpaquePointer[ImmutAnyOrigin],
@@ -3821,7 +3821,7 @@ def cublasLtMatrixTransform(
     )
 
 
-def cublasLtLoggerSetMask(mask: Int16) raises -> Result:
+fn cublasLtLoggerSetMask(mask: Int16) raises -> Result:
     """Experimental: Log mask setter.
 
     mask                         log mask, should be a combination of the following masks:
@@ -3845,7 +3845,7 @@ def cublasLtLoggerSetMask(mask: Int16) raises -> Result:
 # Opaque structure holding CUBLASLT context (typedef defined at top of file)
 
 
-def cublasLtMatrixTransformDescGetAttribute(
+fn cublasLtMatrixTransformDescGetAttribute(
     transform_desc: cublasLtMatrixTransformDesc_t,
     attr: TransformDescriptor,
     buf: OpaquePointer[MutAnyOrigin],
@@ -3878,7 +3878,7 @@ def cublasLtMatrixTransformDescGetAttribute(
     ]()(transform_desc, attr, buf, size_in_bytes, size_written)
 
 
-def cublasLtMatmulDescInit_internal(
+fn cublasLtMatmulDescInit_internal(
     matmul_desc: cublasLtMatmulDesc_t,
     size: Int,
     compute_type: ComputeType,
@@ -3897,7 +3897,7 @@ def cublasLtMatmulDescInit_internal(
     ]()(matmul_desc, size, compute_type, scale_type)
 
 
-def cublasLtMatmulPreferenceInit_internal(
+fn cublasLtMatmulPreferenceInit_internal(
     pref: cublasLtMatmulPreference_t, size: Int
 ) raises -> Result:
     """Internal. Do not use directly.
@@ -3943,17 +3943,17 @@ struct TransformDescriptor(TrivialRegisterPassable, Writable):
     int32_t, default: CUBLAS_OP_N.
     """
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self:
             case .SCALE_TYPE:
                 writer.write_string("SCALE_TYPE")
@@ -3966,7 +3966,7 @@ struct TransformDescriptor(TrivialRegisterPassable, Writable):
             case _:
                 abort("invalid TransformDescriptor entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 

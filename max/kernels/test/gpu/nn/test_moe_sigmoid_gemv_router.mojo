@@ -20,7 +20,7 @@ from nn.moe import sigmoid_gemv_single_group_router
 from std.testing import assert_almost_equal, assert_equal, assert_true
 
 
-def test_sigmoid_gemv_router[
+fn test_sigmoid_gemv_router[
     num_tokens: Int,
     n_experts: Int,
     topk: Int,
@@ -117,7 +117,7 @@ def test_sigmoid_gemv_router[
             )
 
 
-def test_sigmoid_gemv_router_no_tokens(ctx: DeviceContext) raises:
+fn test_sigmoid_gemv_router_no_tokens(ctx: DeviceContext) raises:
     """A zero-token batch, as in warmup, must not launch or write anything."""
     comptime n_experts = 128
     comptime topk = 6
@@ -156,7 +156,7 @@ def test_sigmoid_gemv_router_no_tokens(ctx: DeviceContext) raises:
         assert_equal(weights_host[i], Float32.MAX)
 
 
-def test_sigmoid_gemv_router_bf16_weight[
+fn test_sigmoid_gemv_router_bf16_weight[
     num_tokens: Int, n_experts: Int, topk: Int, hidden_size: Int
 ](ctx: DeviceContext) raises:
     """Runs a bf16 gate weight whose shared-memory rows are 8- not 16-byte
@@ -204,7 +204,7 @@ def test_sigmoid_gemv_router_bf16_weight[
             assert_almost_equal(total, 1, rtol=2e-2, msg=String("token ", t))
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Nemotron-3.5-Lightning: 128 experts, top-6, hidden 2688.
         test_sigmoid_gemv_router[1, 128, 6, 2688](ctx)

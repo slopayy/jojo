@@ -19,7 +19,7 @@ compile-time constants without materializing entire data structures in memory.
 from std.traits import IsTriviallyCopyable, IsTriviallyDeinitable
 
 
-def global_constant[
+fn global_constant[
     T: Copyable & Deinitable, //, value: T
 ]() -> ref[ImmStaticOrigin] T:
     """Creates a reference to a compile-time constant value stored in static memory.

@@ -32,7 +32,7 @@ from std._plugin._overlay import TARGETS
 
 
 @always_inline("builtin")
-def get_gpu_target[
+fn get_gpu_target[
     # TODO: Ideally this is an Optional[StaticString] but blocked by MOCO-1039
     target_arch: StaticString = _accelerator_arch(),
 ]() -> CompilationTarget[_mlir_value=_gpu_mlir_target[target_arch]()]:
@@ -51,7 +51,7 @@ def get_gpu_target[
 # `accelerator_arch` is only resolved at elaboration time, so the table lookup
 # can't fold while types are parsed; inlining it would embed the whole
 # accelerator table in every type and symbol name that mentions the target.
-def _gpu_mlir_target[target_arch: StaticString]() -> _TargetType:
+fn _gpu_mlir_target[target_arch: StaticString]() -> _TargetType:
     return TargetAccelerator.from_arch[target_arch].mlir_target
 
 
@@ -116,7 +116,7 @@ struct _LookupTargetAccelerator[
     )
 
     @staticmethod
-    def _error_non_single_result() -> (
+    fn _error_non_single_result() -> (
         TargetAcceleratorType
     ) where Self.results.length != 1:
         comptime if Self.results.length == 0:
@@ -173,7 +173,7 @@ struct TargetAccelerator[
         Self.gpu_info_, Self.target_, values
     ]
 
-    def __init__(out self):
+    fn __init__(out self):
         pass
 
     comptime default_accelerator = Self.from_arch[_accelerator_arch()]
@@ -212,11 +212,11 @@ trait TargetAcceleratorCollection:
     comptime TARGETS = TypeList[Trait=TargetAcceleratorType, Self.RAW_TARGETS]()
 
     @staticmethod
-    def normalize_target_arch(target_arch0: StaticString) -> String:
+    fn normalize_target_arch(target_arch0: StaticString) -> String:
         ...
 
     @staticmethod
-    def supported_archs_message() -> String:
+    fn supported_archs_message() -> String:
         """Describes this collection's targets for the unsupported-arch error.
 
         Returns:
@@ -235,7 +235,7 @@ comptime _encode_device_types_with_host_layout: Bool = TARGETS.any[
 ]()
 
 
-def _target_accelerator_values[
+fn _target_accelerator_values[
     C: TargetAcceleratorCollection
 ]() -> List[String]:
     """Values recognizable by `--target-accelerator` from this target collection.
@@ -251,7 +251,7 @@ def _target_accelerator_values[
     return list^
 
 
-def _supported_archs_line[C: TargetAcceleratorCollection]() -> String:
+fn _supported_archs_line[C: TargetAcceleratorCollection]() -> String:
     var string = String(t"{C.vendor_name}: ")
 
     comptime for idx in range(C.TARGETS.length):
@@ -374,7 +374,7 @@ struct GPUInfo(Copyable, Equatable, Movable, RegisterPassable, Writable):
     """Maximum number of threads allowed in a thread block."""
 
     @staticmethod
-    def from_target[target: CompilationTarget]() -> Self:
+    fn from_target[target: CompilationTarget]() -> Self:
         """Creates a `GPUInfo` instance from an MLIR target.
 
         Parameters:
@@ -386,7 +386,7 @@ struct GPUInfo(Copyable, Equatable, Movable, RegisterPassable, Writable):
         return Self.from_name[target._arch()]()
 
     @staticmethod
-    def default_accelerator() -> Self:
+    fn default_accelerator() -> Self:
         """Gets `GPUInfo` for the default target accelerator.
 
         Returns:
@@ -395,7 +395,7 @@ struct GPUInfo(Copyable, Equatable, Movable, RegisterPassable, Writable):
         return GPUInfo.from_name[_accelerator_arch()]()
 
     @staticmethod
-    def from_name[target_arch0: StaticString, /]() -> Self:
+    fn from_name[target_arch0: StaticString, /]() -> Self:
         """Gets `GPUInfo` for a specific target architecture.
 
         Maps target architecture strings to corresponding `GPUInfo` instances.
@@ -413,7 +413,7 @@ struct GPUInfo(Copyable, Equatable, Movable, RegisterPassable, Writable):
         return materialize[result.gpu_info]()
 
     @staticmethod
-    def from_family(
+    fn from_family(
         family: AcceleratorArchitectureFamily,
         name: StaticString,
         api: StaticString,
@@ -454,7 +454,7 @@ struct GPUInfo(Copyable, Equatable, Movable, RegisterPassable, Writable):
             max_thread_block_size=family.max_thread_block_size,
         )
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         """Checks if two `GPUInfo` instances represent the same GPU model.
 
         Args:
@@ -465,7 +465,7 @@ struct GPUInfo(Copyable, Equatable, Movable, RegisterPassable, Writable):
         """
         return self.name == other.name
 
-    def __eq__(self, other: TargetAccelerator[_, _, _]) -> Bool:
+    fn __eq__(self, other: TargetAccelerator[_, _, _]) -> Bool:
         """Compares this GPU information with a target accelerator.
 
         Compares against the accelerator's associated `GPUInfo`, allowing
@@ -488,7 +488,7 @@ struct GPUInfo(Copyable, Equatable, Movable, RegisterPassable, Writable):
         return self == materialize[other.gpu_info]()
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes GPU information to a writer.
 
         Outputs all GPU specifications and capabilities to the provided writer
@@ -527,7 +527,7 @@ struct GPUInfo(Copyable, Equatable, Movable, RegisterPassable, Writable):
 # ===-----------------------------------------------------------------------===#
 
 
-def _build_unsupported_arch_error[
+fn _build_unsupported_arch_error[
     Collections: TypeList[Trait=TargetAcceleratorCollection, ...],
     target_arch: StaticString,
 ]() -> String:
@@ -567,7 +567,7 @@ def _build_unsupported_arch_error[
 # SYNC: This list must stay in sync with the TargetTraits accelerator tables
 #       in Mojo/lib/Target/. Run the following test to verify:
 #       bazel test //Mojo/test/mojo-tool:build/internal/verify_supported_accelerators_sync.mojo.test
-def _all_target_accelerators() -> List[String]:
+fn _all_target_accelerators() -> List[String]:
     var list = List[String]()
     comptime for idx in range(TARGETS.length):
         list.extend(_target_accelerator_values[TARGETS[idx]]())
@@ -580,7 +580,7 @@ def _all_target_accelerators() -> List[String]:
 # ===-----------------------------------------------------------------------===#
 
 
-def is_gpu[target: StringSlice]() -> Bool:
+fn is_gpu[target: StringSlice]() -> Bool:
     """Checks if the target is a GPU (compile-time version).
 
     Parameters:
@@ -592,7 +592,7 @@ def is_gpu[target: StringSlice]() -> Bool:
     return is_gpu(target)
 
 
-def is_gpu(target: StringSlice) -> Bool:
+fn is_gpu(target: StringSlice) -> Bool:
     """Checks if the target is a GPU (runtime version).
 
     Args:
@@ -604,7 +604,7 @@ def is_gpu(target: StringSlice) -> Bool:
     return target == "gpu"
 
 
-def is_cpu[target: StringSlice]() -> Bool:
+fn is_cpu[target: StringSlice]() -> Bool:
     """Checks if the target is a CPU (compile-time version).
 
     Parameters:
@@ -616,7 +616,7 @@ def is_cpu[target: StringSlice]() -> Bool:
     return is_cpu(target)
 
 
-def is_cpu(target: StringSlice) -> Bool:
+fn is_cpu(target: StringSlice) -> Bool:
     """Checks if the target is a CPU (runtime version).
 
     Args:
@@ -628,7 +628,7 @@ def is_cpu(target: StringSlice) -> Bool:
     return target == "cpu"
 
 
-def is_accelerator[target: StringSlice]() -> Bool:
+fn is_accelerator[target: StringSlice]() -> Bool:
     """Checks if the target is an accelerator (compile-time version).
 
     True for any non-CPU compute target.
@@ -642,7 +642,7 @@ def is_accelerator[target: StringSlice]() -> Bool:
     return is_accelerator(target)
 
 
-def is_accelerator(target: StringSlice) -> Bool:
+fn is_accelerator(target: StringSlice) -> Bool:
     """Checks if the target is an accelerator (runtime version).
 
     True for any non-CPU compute target.
@@ -656,7 +656,7 @@ def is_accelerator(target: StringSlice) -> Bool:
     return is_gpu(target)
 
 
-def is_valid_target[target: StringSlice]() -> Bool:
+fn is_valid_target[target: StringSlice]() -> Bool:
     """Checks if the target is valid (compile-time version).
 
     Parameters:
@@ -668,7 +668,7 @@ def is_valid_target[target: StringSlice]() -> Bool:
     return is_valid_target(target)
 
 
-def is_valid_target(target: StringSlice) -> Bool:
+fn is_valid_target(target: StringSlice) -> Bool:
     """Checks if the target is valid (runtime version).
 
     Args:

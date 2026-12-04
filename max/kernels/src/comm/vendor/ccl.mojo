@@ -51,13 +51,13 @@ struct ncclResult_t(Equatable, TrivialRegisterPassable, Writable):
     var _value: Int32
     comptime ncclSuccess = Self(0)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("ncclResult_t(", Int(self._value), ")")
 
 
@@ -72,7 +72,7 @@ struct ncclRedOp_t(TrivialRegisterPassable):
     var _value: Int32
     comptime ncclSum = Self(0)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
 
@@ -90,7 +90,7 @@ struct ncclDataType_t(TrivialRegisterPassable):
     comptime ncclFloat32 = Self(7)
     comptime ncclBfloat16 = Self(9)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
 
@@ -111,7 +111,7 @@ comptime NCCL_LIBRARY_PATHS: List[Path] = [
 
 
 # Unified CCL loader (selects RCCL/NCCL at compile time)
-def _init_ccl_dylib() -> OwnedDLHandle:
+fn _init_ccl_dylib() -> OwnedDLHandle:
     comptime if default_accelerator().is_amd_gpu():
         return _find_dylib["RCCL"](materialize[RCCL_LIBRARY_PATHS]())
     else:
@@ -122,7 +122,7 @@ comptime CCL_LIBRARY = _Global["CCL_LIBRARY", _init_ccl_dylib]
 
 
 @inline(.always)
-def _get_ccl_function[
+fn _get_ccl_function[
     func_name: StaticString, result_type: TrivialRegisterPassable
 ]() raises -> result_type:
     return _ffi_get_dylib_function[CCL_LIBRARY(), func_name, result_type]()
@@ -130,21 +130,21 @@ def _get_ccl_function[
 
 # Paired wrappers grouped RCCl/NCCL for comparison
 struct _Group:
-    def __init__(out self):
+    fn __init__(out self):
         pass
 
-    def __enter__(self) raises:
+    fn __enter__(self) raises:
         _check_ccl_ok(
             _get_ccl_function["ncclGroupStart", def() thin -> ncclResult_t]()()
         )
 
-    def __exit__(self) raises:
+    fn __exit__(self) raises:
         _check_ccl_ok(
             _get_ccl_function["ncclGroupEnd", def() thin -> ncclResult_t]()()
         )
 
 
-def group() -> _Group:
+fn group() -> _Group:
     """Returns a context manager that groups NCCL/RCCL collective calls.
 
     Use as a `with` statement to bracket a series of collective API calls
@@ -158,7 +158,7 @@ def group() -> _Group:
     return _Group()
 
 
-def ncclCommInitAll(
+fn ncclCommInitAll(
     comms: UnsafePointer[ncclComm_t, _],
     ndev: Int,
     devlist: UnsafePointer[Int32, _],
@@ -189,7 +189,7 @@ def ncclCommInitAll(
 
 
 @inline(.always)
-def _ccl_allreduce(
+fn _ccl_allreduce(
     sendbuff: OpaquePointer,
     recvbuff: OpaquePointer,
     count: Int,
@@ -215,7 +215,7 @@ def _ccl_allreduce(
 
 # === AllGather binding (unified) ===
 @inline(.always)
-def _ccl_allgather(
+fn _ccl_allgather(
     sendbuff: OpaquePointer,
     recvbuff: OpaquePointer,
     count: Int,
@@ -239,7 +239,7 @@ def _ccl_allgather(
 
 # === Broadcast binding (unified) ===
 @inline(.always)
-def _ccl_broadcast(
+fn _ccl_broadcast(
     sendbuff: OpaquePointer,
     recvbuff: OpaquePointer,
     count: Int,
@@ -272,7 +272,7 @@ def _ccl_broadcast(
 
 
 @inline(.always)
-def _ccl_stream_ptr(
+fn _ccl_stream_ptr(
     ctx: DeviceContext,
 ) raises -> OptionalPointer[NoneType, UntrackedOrigin[mut=True]]:
     comptime if ctx.target.is_amd_gpu():
@@ -297,12 +297,12 @@ struct Communicators(ImplicitlyCopyable):
     var comms: Array[ncclComm_t, MAX_GPUS]
     """Per-GPU communicator handles, valid for indices `0..ngpus-1`."""
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         self.ngpus = copy.ngpus
         self.comms = copy.comms.copy()
 
 
-def _dtype_to_ccl[dtype: DType]() raises -> ncclDataType_t:
+fn _dtype_to_ccl[dtype: DType]() raises -> ncclDataType_t:
     comptime match dtype:
         case .float32:
             return ncclDataType_t.ncclFloat32
@@ -315,12 +315,12 @@ def _dtype_to_ccl[dtype: DType]() raises -> ncclDataType_t:
 
 
 @inline(.always)
-def _check_ccl_ok(status: ncclResult_t) raises:
+fn _check_ccl_ok(status: ncclResult_t) raises:
     if status != ncclResult_t.ncclSuccess:
         raise Error("CCL call failed with status ", Int(status._value))
 
 
-def _get_global_comms(ngpus: Int) raises -> Communicators:
+fn _get_global_comms(ngpus: Int) raises -> Communicators:
     var NAME = String(t"COMM_VENDOR_CCL_{ngpus}")
     var global_ptr = _get_global_or_null(NAME)
     if case .Some(global_ptr) = global_ptr:
@@ -348,7 +348,7 @@ def _get_global_comms(ngpus: Int) raises -> Communicators:
     return ptr[]
 
 
-def init_comms(ngpus: Int) raises:
+fn init_comms(ngpus: Int) raises:
     """Pre-initialize NCCL/RCCL communicators.
 
     Must be called from a single thread before using allreduce
@@ -362,7 +362,7 @@ def init_comms(ngpus: Int) raises:
     _ = _get_global_comms(ngpus)
 
 
-def wait_for_comms(ngpus: Int):
+fn wait_for_comms(ngpus: Int):
     """Spin-wait until communicators for ngpus have been initialized.
 
     Use from non-zero device threads while device 0 calls init_comms.
@@ -372,7 +372,7 @@ def wait_for_comms(ngpus: Int):
         pass
 
 
-def allreduce[
+fn allreduce[
     dtype: DType,
     in_layout: TensorLayout,
     in_origin: ImmOrigin,
@@ -425,7 +425,7 @@ def allreduce[
     )
 
 
-def allreduce[
+fn allreduce[
     dtype: DType,
     in_layout: TensorLayout,
     in_origin: ImmOrigin,
@@ -479,7 +479,7 @@ def allreduce[
 
     comptime simd_size = simd_width_of[dtype, target=ctx.target]()
 
-    def epilogue_wrapper[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
+    fn epilogue_wrapper[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
         var flat_idx = idx[0].value()
         var val = reduced.raw_load[
             width=simd_width,
@@ -499,7 +499,7 @@ def allreduce[
     _ = scratch^
 
 
-def _is_ccl_symbol_available[name: StaticString]() -> Bool:
+fn _is_ccl_symbol_available[name: StaticString]() -> Bool:
     # Resolve a CCL symbol by name from the appropriate vendor DSO.
     # We intentionally cast to a trivial signature and do not call it.
     try:
@@ -509,7 +509,7 @@ def _is_ccl_symbol_available[name: StaticString]() -> Bool:
         return False
 
 
-def is_allreduce_available() -> Bool:
+fn is_allreduce_available() -> Bool:
     """Reports whether the vendor CCL allreduce symbol is loadable at runtime.
 
     Probes the NCCL/RCCL shared library for the `ncclAllReduce` symbol without
@@ -522,7 +522,7 @@ def is_allreduce_available() -> Bool:
     return _is_ccl_symbol_available["ncclAllReduce"]()
 
 
-def is_allgather_available() -> Bool:
+fn is_allgather_available() -> Bool:
     """Reports whether the vendor CCL allgather symbol is loadable at runtime.
 
     Probes the NCCL/RCCL shared library for the `ncclAllGather` symbol without
@@ -535,7 +535,7 @@ def is_allgather_available() -> Bool:
     return _is_ccl_symbol_available["ncclAllGather"]()
 
 
-def is_broadcast_available() -> Bool:
+fn is_broadcast_available() -> Bool:
     """Reports whether the vendor CCL broadcast symbol is loadable at runtime.
 
     Probes the NCCL/RCCL shared library for the `ncclBroadcast` symbol without
@@ -548,7 +548,7 @@ def is_broadcast_available() -> Bool:
     return _is_ccl_symbol_available["ncclBroadcast"]()
 
 
-def allgather[
+fn allgather[
     dtype: DType,
     in_layout: TensorLayout,
     in_origin: ImmOrigin,
@@ -642,7 +642,7 @@ def allgather[
             ctx.enqueue_copy(dest_db, src_db)
 
 
-def broadcast[
+fn broadcast[
     dtype: DType,
     in_layout: TensorLayout,
     in_origin: Origin,

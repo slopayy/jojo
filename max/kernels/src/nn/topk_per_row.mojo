@@ -56,7 +56,7 @@ struct _PerRowSink[dtype: DType](TopkSink):
     """Number of picks the row keeps."""
 
     @inline(.always)
-    def store(self, idx: Int, col: Int32):
+    fn store(self, idx: Int, col: Int32):
         """Writes output slot `idx` from the selected column `col`.
 
         Args:
@@ -96,7 +96,7 @@ struct _PerRowBound[dtype: DType](RowBound):
     """Output slots per row."""
 
     @inline(.always)
-    def row(
+    fn row(
         self, row: Int, out_idxs: UnsafePointer[Int32, MutAnyOrigin]
     ) -> Tuple[Int, Self.Sink]:
         """Returns the row's column count and its sink.
@@ -121,13 +121,13 @@ struct _PerRowBound[dtype: DType](RowBound):
             ),
         )
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         """Returns the type name for runtime diagnostics.
 
         Returns:
@@ -136,7 +136,7 @@ struct _PerRowBound[dtype: DType](RowBound):
         return "_PerRowBound"
 
 
-def topk_per_row_gpu[
+fn topk_per_row_gpu[
     dtype: DType, //
 ](
     ctx: DeviceContext,

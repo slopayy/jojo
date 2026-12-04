@@ -29,7 +29,7 @@ comptime tN = 4
 comptime NUM_THREADS = 128
 
 
-def mm_tiled_kernel_double_buffer(
+fn mm_tiled_kernel_double_buffer(
     A: UnsafePointer[Float32, ImmutAnyOrigin],
     B: UnsafePointer[Float32, ImmutAnyOrigin],
     C: UnsafePointer[Float32, MutAnyOrigin],
@@ -216,7 +216,7 @@ def mm_tiled_kernel_double_buffer(
                 C[out_row * Int(N) + out_col] = val[0]
 
 
-def cpu_mm(
+fn cpu_mm(
     A: UnsafePointer[Float32, _],
     B: UnsafePointer[Float32, _],
     C: UnsafePointer[mut=True, Float32, _],
@@ -241,7 +241,7 @@ def cpu_mm(
         C[i * N + j] = sum
 
 
-def main() raises:
+fn main() raises:
     comptime M = 1024
     comptime N = 1024
     comptime K = 1024

@@ -32,14 +32,14 @@ from layout.math import outer_product_acc
 from layout.tile_io import copy_dram_to_sram_async, copy_local_to_dram
 
 
-def is_benchmark() -> Bool:
+fn is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark" or arg == "-benchmark":
             return True
     return False
 
 
-def gemm_kernel[
+fn gemm_kernel[
     c_dtype: DType,
     CLayoutType: TensorLayout,
     a_dtype: DType,
@@ -143,7 +143,7 @@ def gemm_kernel[
     copy_local_to_dram[thread_layout=warp_layout](c_warp_tile, c_reg)
 
 
-def test_gemm_kernel_dynamic(ctx: DeviceContext) raises:
+fn test_gemm_kernel_dynamic(ctx: DeviceContext) raises:
     comptime NUM_THREADS = 256
     comptime BM = 64
     comptime BN = 64
@@ -248,7 +248,7 @@ def test_gemm_kernel_dynamic(ctx: DeviceContext) raises:
         comptime nwarmup = 2
 
         @inline(.always)
-        def run_func(ctx: DeviceContext) raises {imm}:
+        fn run_func(ctx: DeviceContext) raises {imm}:
             ctx.enqueue_function[kernel](
                 mat_c,
                 mat_a.as_imm(),
@@ -278,7 +278,7 @@ def test_gemm_kernel_dynamic(ctx: DeviceContext) raises:
     _ = b_device
 
 
-def test_gemm_kernel_minimal(ctx: DeviceContext) raises:
+fn test_gemm_kernel_minimal(ctx: DeviceContext) raises:
     """Minimal debug test with small dimensions to isolate bugs.
 
     Uses single block (64x64) and single K-tile (16) for easier debugging.
@@ -452,7 +452,7 @@ def test_gemm_kernel_minimal(ctx: DeviceContext) raises:
     _ = b_device
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Run minimal test first for debugging
         var run_minimal = False
@@ -469,7 +469,7 @@ def main() raises:
             test_gemm_kernel_dynamic(ctx)
 
 
-def matmul_kernel_naive[
+fn matmul_kernel_naive[
     c_dtype: DType,
     CLayoutType: TensorLayout,
     a_dtype: DType,

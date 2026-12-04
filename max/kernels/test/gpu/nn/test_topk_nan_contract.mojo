@@ -48,7 +48,7 @@ comptime MAX_IDX = 8 * (
 )
 
 
-def check_nan_does_not_hide_max(ctx: DeviceContext, batch_size: Int) raises:
+fn check_nan_does_not_hide_max(ctx: DeviceContext, batch_size: Int) raises:
     var in_buf = ctx.enqueue_create_buffer[DTYPE](batch_size * N)
     var out_vals = ctx.enqueue_create_buffer[DTYPE](batch_size)
     var out_idxs = ctx.enqueue_create_buffer[IDX](batch_size)
@@ -85,7 +85,7 @@ def check_nan_does_not_hide_max(ctx: DeviceContext, batch_size: Int) raises:
     _ = out_idxs^
 
 
-def check_all_nan_row_is_in_range(ctx: DeviceContext) raises:
+fn check_all_nan_row_is_in_range(ctx: DeviceContext) raises:
     """An all-NaN row has no real maximum; the reported index must still be a
     legal offset, since callers use it to index the vocabulary."""
     var in_buf = ctx.enqueue_create_buffer[DTYPE](N)
@@ -123,7 +123,7 @@ def check_all_nan_row_is_in_range(ctx: DeviceContext) raises:
     _ = out_idxs^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         check_nan_does_not_hide_max(ctx, 1)
         check_nan_does_not_hide_max(ctx, 4)

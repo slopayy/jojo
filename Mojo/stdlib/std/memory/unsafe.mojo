@@ -30,7 +30,7 @@ from std.builtin.dtype import _uint_type_of_width
 
 
 @inline(.nodebug)
-def bitcast[
+fn bitcast[
     src_dtype: DType,
     src_width: SIMDLength,
     //,
@@ -113,7 +113,7 @@ def bitcast[
     return SIMD(mlir_value=res)
 
 
-def _llvm_bitwidth(dtype: DType) -> Int:
+fn _llvm_bitwidth(dtype: DType) -> Int:
     # fmt: off
     return (
         1 if dtype == ._uint1 else
@@ -131,7 +131,7 @@ def _llvm_bitwidth(dtype: DType) -> Int:
 
 
 @inline(.nodebug)
-def pack_bits[
+fn pack_bits[
     src_width: SIMDLength,
     //,
     dtype: DType = _uint_type_of_width[src_width](),

@@ -31,7 +31,7 @@ comptime length = 8192
 comptime seed = 1234
 
 
-def _check[
+fn _check[
     dtype: DType, //
 ](
     got: Scalar[dtype],
@@ -55,7 +55,7 @@ def _check[
         )
 
 
-def run_remainder[
+fn run_remainder[
     dtype: DType, //
 ](
     ctx: DeviceContext,
@@ -70,7 +70,7 @@ def run_remainder[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=length)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var x_buffer, var y_buffer}:
         var idx = Int(idx0[0].value())
@@ -91,7 +91,7 @@ def run_remainder[
             _check(remainder(x, y), expected, x, y, "host", i)
 
 
-def _fill_pairs[
+fn _fill_pairs[
     dtype: DType
 ](
     x_device: DeviceBuffer[dtype],
@@ -107,7 +107,7 @@ def _fill_pairs[
             y_host[i] = pairs[1][i]
 
 
-def _run_all[
+fn _run_all[
     dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     var x = ctx.enqueue_create_buffer[dtype](length)
@@ -123,7 +123,7 @@ def _run_all[
         run_remainder(ctx, x, y)
 
 
-def test_remainder() raises:
+fn test_remainder() raises:
     with DeviceContext() as ctx:
         _run_all[.float32](ctx)
         _run_all[.float16](ctx)
@@ -142,7 +142,7 @@ comptime f64_min = Float64(from_bits=UInt64(1))  # 2^-1074
 comptime f64_max_sub = Float64(from_bits=UInt64(0x000FFFFFFFFFFFFF))
 
 
-def _run_unary[
+fn _run_unary[
     dtype: DType, //, math_fn: UnaryFn
 ](ctx: DeviceContext, xs: List[Scalar[dtype]]) raises -> List[
     Scalar[dtype]
@@ -161,7 +161,7 @@ def _run_unary[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=padded)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -179,7 +179,7 @@ def _run_unary[
     return out^
 
 
-def _check_exact[
+fn _check_exact[
     dtype: DType, //
 ](
     xs: List[Scalar[dtype]],
@@ -192,7 +192,7 @@ def _check_exact[
             raise Error(t"gpu {name}({xs[i]}) = {got[i]}, expected {want[i]}")
 
 
-def _remainder_by_min[
+fn _remainder_by_min[
     dtype: DType, width: SIMDLength
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     comptime y = SIMD[dtype, width](
@@ -201,7 +201,7 @@ def _remainder_by_min[
     return remainder(x, y)
 
 
-def _remainder_by_min_normal[
+fn _remainder_by_min_normal[
     dtype: DType, width: SIMDLength
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     comptime y = SIMD[dtype, width](
@@ -212,7 +212,7 @@ def _remainder_by_min_normal[
     return remainder(x, y)
 
 
-def _remainder_of_one[
+fn _remainder_of_one[
     dtype: DType, width: SIMDLength
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     return remainder(SIMD[dtype, width](1.0), x)
@@ -221,7 +221,7 @@ def _remainder_of_one[
 # Remainders by a subnormal divisor, and of a subnormal dividend by a small
 # divisor, have subnormal results; they must survive targets that flush
 # subnormals (Apple GPUs in float32).
-def test_remainder_subnormal_f32() raises:
+fn test_remainder_subnormal_f32() raises:
     with DeviceContext() as ctx:
         var xs: List[Float32] = [f32_min, f32_min * 4, -f32_max_sub, 8.0]
         # Every input is a multiple of 2^-149, so each remainder is a zero of
@@ -262,7 +262,7 @@ def test_remainder_subnormal_f32() raises:
         )
 
 
-def test_remainder_subnormal_f64() raises:
+fn test_remainder_subnormal_f64() raises:
     comptime if not default_accelerator().is_apple_gpu():
         with DeviceContext() as ctx:
             var xs: List[Float64] = [f64_min, -f64_max_sub, 8.0]
@@ -274,5 +274,5 @@ def test_remainder_subnormal_f64() raises:
             )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -41,7 +41,7 @@ struct DataType(TrivialRegisterPassable):
     comptime TFLOAT32_FTZ = Self(12)
 
     @staticmethod
-    def from_dtype[dtype: DType]() -> Self:
+    fn from_dtype[dtype: DType]() -> Self:
         """
         Convert a DType to a DataType enum value.
 
@@ -109,7 +109,7 @@ struct SwizzleMode(
     comptime _128B = Self(3)
 
     @inline(.nodebug)
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         """Convert SwizzleMode to integer representation.
 
         Returns:
@@ -118,7 +118,7 @@ struct SwizzleMode(
         return Int(self._value)
 
     @inline(.always)
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         """Check equality between two SwizzleMode instances.
 
         Args:
@@ -130,7 +130,7 @@ struct SwizzleMode(
         return self._value == other._value
 
     @inline(.always)
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         """Check inequality between two SwizzleMode instances.
 
         Args:
@@ -142,7 +142,7 @@ struct SwizzleMode(
         return self._value != other._value
 
     @inline(.always)
-    def bytes(self) -> Int:
+    fn bytes(self) -> Int:
         """Get the swizzle size in bytes.
 
         Returns:
@@ -155,7 +155,7 @@ struct SwizzleMode(
         return Int((2**self._value) * 16)
 
     @inline(.always)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Write a human-readable representation of the SwizzleMode to a writer.
 
         Args:
@@ -225,7 +225,7 @@ struct TensorMap(DevicePassable, ImplicitlyCopyable):
     comptime device_type: AnyType = Self
     """The device-side type for this tensor map."""
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         """Copies the opaque descriptor bytes to the device unchanged.
@@ -237,7 +237,7 @@ struct TensorMap(DevicePassable, ImplicitlyCopyable):
         encoder.encode(self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         """Gets the type name for this tensor map.
 
         Returns:
@@ -246,7 +246,7 @@ struct TensorMap(DevicePassable, ImplicitlyCopyable):
         return "TensorMap"
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Initialize an empty TensorMap descriptor.
 
         Creates a zero-initialized 128-byte tensor map descriptor.
@@ -257,7 +257,7 @@ struct TensorMap(DevicePassable, ImplicitlyCopyable):
 
 
 @inline(.always)
-def create_tensormap[
+fn create_tensormap[
     dtype: DType,
     rank: Int,
     //,
@@ -347,7 +347,7 @@ def create_tensormap[
 
 
 @inline(.always)
-def create_tensormap_im2col[
+fn create_tensormap_im2col[
     dtype: DType,
     rank: Int,
     spatial_rank: Int,

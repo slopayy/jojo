@@ -36,13 +36,13 @@ from std.testing import assert_equal
 from std.utils import IndexList, StaticTuple
 
 
-def align_of_simd[dtype: DType, simd_target: CompilationTarget]() -> Int:
+fn align_of_simd[dtype: DType, simd_target: CompilationTarget]() -> Int:
     # TODO: move this utility function to a module.
     comptime pack_size = simd_width_of[dtype, target=simd_target]()
     return align_of[SIMD[dtype, pack_size]]()
 
 
-def run_reduce[
+fn run_reduce[
     reduce_fn: def[dtype: DType, width: SIMDLength](
         SIMD[dtype, width], SIMD[dtype, width]
     ) capturing[_] -> SIMD[dtype, width],
@@ -89,7 +89,7 @@ def run_reduce[
     ctx.enqueue_copy(cb_in.device_buffer(), in_host)
 
     @inline(.always)
-    def reduce_wrapper[
+    fn reduce_wrapper[
         dtype: DType, width: SIMDLength, reduction_idx: Int
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[dtype, width]:
         comptime assert reduction_idx < num_reductions, "invalid reduction idx"
@@ -98,7 +98,7 @@ def run_reduce[
 
     @__copy_capture(res_device)
     @__parameter
-    def output_fn[
+    fn output_fn[
         _dtype: DType, width: SIMDLength
     ](coords: Coord, val: StaticTuple[SIMD[_dtype, width], num_reductions],):
         res_device.store[width=width, alignment=align_of[dtype]()](
@@ -106,7 +106,7 @@ def run_reduce[
             rebind[SIMD[dtype, width]](val[0]),
         )
 
-    def kernel_launch(
+    fn kernel_launch(
         ctx: DeviceContext, iteration: Int
     ) raises {mut cb_in, mut res_device, imm}:
         var input_tile = TileTensor(
@@ -116,7 +116,7 @@ def run_reduce[
 
         @__copy_capture(input_tile)
         @__parameter
-        def input_fn[
+        fn input_fn[
             dtype: DType,
             width: Int,
         ](coords: Coord) -> SIMD[dtype, width]:
@@ -137,7 +137,7 @@ def run_reduce[
         ](shape, StaticTuple[_, num_reductions](init), ctx)
 
     @inline(.always)
-    def bench_func(mut b: Bencher) raises {imm}:
+    fn bench_func(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, kernel_launch, ctx)
 
     m.bench_function(
@@ -171,14 +171,14 @@ def run_reduce[
     _ = res_host^
 
 
-def reduce_add[
+fn reduce_add[
     dtype: DType,
     width: SIMDLength,
 ](x: SIMD[dtype, width], y: SIMD[dtype, width]) -> SIMD[dtype, width]:
     return x + y
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = DType._from_str(
         get_defined_string["dtype", "DType.float16"]()
     ).value()

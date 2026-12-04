@@ -18,7 +18,7 @@ from linalg.matmul.gpu.tile_scheduler import TileScheduler
 from std.utils.index import Index
 
 
-def test_kernel():
+fn test_kernel():
     var problem_shape = Index(12, 12, 20)
 
     var scheduler = TileScheduler[
@@ -51,7 +51,7 @@ def test_kernel():
 # CHECK-DAG: 1 (8, 12, 0, 5, False)
 # CHECK-DAG: 2 (12, 8, 0, 5, False)
 # CHECK-DAG: 3 (12, 12, 0, 5, False)
-def test(ctx: DeviceContext) raises:
+fn test(ctx: DeviceContext) raises:
     comptime kernel = test_kernel
 
     ctx.enqueue_function[kernel](
@@ -62,6 +62,6 @@ def test(ctx: DeviceContext) raises:
     ctx.synchronize()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test(ctx)

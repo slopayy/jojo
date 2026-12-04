@@ -35,7 +35,7 @@ from ..mma import _has_shape, _unsupported_mma_op
 
 
 @inline(.always)
-def _apple_frag_layout(tid: Int) -> Tuple[Int, Int]:
+fn _apple_frag_layout(tid: Int) -> Tuple[Int, Int]:
     """Returns (row_lo, col_base) for the given simdgroup thread."""
     return (
         ((tid & 7) // 2) + ((tid & 16) >> 2),
@@ -44,7 +44,7 @@ def _apple_frag_layout(tid: Int) -> Tuple[Int, Int]:
 
 
 @inline(.always)
-def _apple_frag_layout_8x8(tid: Int) -> Tuple[Int, Int]:
+fn _apple_frag_layout_8x8(tid: Int) -> Tuple[Int, Int]:
     """Returns (row_lo, col_base) for the given simdgroup thread (8x8).
 
     The lane owns (row_lo, col_base) and (row_lo, col_base + 1) -- two
@@ -58,7 +58,7 @@ def _apple_frag_layout_8x8(tid: Int) -> Tuple[Int, Int]:
 
 
 @inline(.always)
-def apple_mma_load[
+fn apple_mma_load[
     dtype: DType,
 ](
     ptr: Pointer[Scalar[dtype], ...],
@@ -102,7 +102,7 @@ def apple_mma_load[
 
 
 @inline(.always)
-def apple_mma_store[
+fn apple_mma_store[
     dtype: DType,
 ](
     ptr: Pointer[mut=True, Scalar[dtype], ...],
@@ -142,7 +142,7 @@ def apple_mma_store[
 
 
 @inline(.always)
-def apple_mma_load_8x8[
+fn apple_mma_load_8x8[
     dtype: DType,
 ](
     ptr: Pointer[Scalar[dtype], ...],
@@ -180,7 +180,7 @@ def apple_mma_load_8x8[
 
 
 @inline(.always)
-def apple_mma_store_8x8[
+fn apple_mma_store_8x8[
     dtype: DType,
 ](
     ptr: Pointer[mut=True, Scalar[dtype], ...],
@@ -213,12 +213,12 @@ def apple_mma_store_8x8[
 
 
 @inline(.always)
-def _mma_apple(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
+fn _mma_apple(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
     _mma_apple_transposable(d, a, b, c, False, False)
 
 
 @inline(.always)
-def _mma_apple_transposable(
+fn _mma_apple_transposable(
     mut d: SIMD,
     a: SIMD,
     b: SIMD,
@@ -291,7 +291,7 @@ def _mma_apple_transposable(
 
 
 @inline(.always)
-def _mma_apple_8x8(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
+fn _mma_apple_8x8(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
     """Performs an 8x8 simdgroup_matrix multiply-accumulate: D = A @ B + C.
 
     Available on all Apple GPU generations (M1-M5). Float-only: inputs in

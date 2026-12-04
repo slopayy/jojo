@@ -24,7 +24,7 @@ from std.utils.coord import Coord
 comptime length = 8192
 
 
-def run_elementwise[
+fn run_elementwise[
     dtype: DType,
     math_fn: def[fn_dtype: DType, fn_width: SIMDLength](
         SIMD[fn_dtype, fn_width]
@@ -40,7 +40,7 @@ def run_elementwise[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=length)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -65,7 +65,7 @@ def run_elementwise[
             )
 
 
-def _test_exp[
+fn _test_exp[
     dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     var input = ctx.enqueue_create_buffer[dtype](length)
@@ -76,7 +76,7 @@ def _test_exp[
     run_elementwise[dtype, exp](ctx, input)
 
 
-def _test_exp2[
+fn _test_exp2[
     dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     var input = ctx.enqueue_create_buffer[dtype](length)
@@ -87,7 +87,7 @@ def _test_exp2[
     run_elementwise[dtype, exp2](ctx, input)
 
 
-def _test_cosh[
+fn _test_cosh[
     dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     var input = ctx.enqueue_create_buffer[dtype](length)
@@ -97,7 +97,7 @@ def _test_cosh[
     run_elementwise[dtype, cosh](ctx, input)
 
 
-def _test_sinh[
+fn _test_sinh[
     dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     var input = ctx.enqueue_create_buffer[dtype](length)
@@ -107,7 +107,7 @@ def _test_sinh[
     run_elementwise[dtype, sinh](ctx, input)
 
 
-def test_math_accuracy() raises:
+fn test_math_accuracy() raises:
     with DeviceContext() as ctx:
         _test_exp[.float32](ctx)
         _test_exp[.float16](ctx)
@@ -123,5 +123,5 @@ def test_math_accuracy() raises:
         _test_sinh[.bfloat16](ctx)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

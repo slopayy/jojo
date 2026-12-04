@@ -16,7 +16,7 @@ from max.gpu import block_idx, thread_idx
 from layout import *
 
 
-def gpu_kernel(
+fn gpu_kernel(
     dst: MutPointer[Float32, MutAnyOrigin],
     rhs: ImmPointer[Float32, ImmutAnyOrigin],
     lhs: ImmPointer[Float32, ImmutAnyOrigin],
@@ -29,7 +29,7 @@ def gpu_kernel(
     _ = TileTensor(dst, row_major[16, 1]())
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         var vec_a_ptr = alloc[Float32](16)
         var vec_b_ptr = alloc[Float32](16)

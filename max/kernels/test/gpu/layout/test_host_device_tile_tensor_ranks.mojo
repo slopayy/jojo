@@ -17,7 +17,7 @@ from layout._host_device_tile_tensor import HostDeviceTileTensor
 from std.testing import assert_equal
 
 
-def test_host_device_tile_tensor_1d() raises:
+fn test_host_device_tile_tensor_1d() raises:
     """Checks rank and dimensions of 1D host and device views."""
     comptime layout_1d = row_major[10]()
 
@@ -33,7 +33,7 @@ def test_host_device_tile_tensor_1d() raises:
     assert_equal(device_tensor_1d.dim[0](), 10)
 
 
-def test_host_device_tile_tensor_2d() raises:
+fn test_host_device_tile_tensor_2d() raises:
     """Checks rank and dimensions of 2D host and device views."""
     comptime layout_2d = col_major[4, 6]()
 
@@ -51,7 +51,7 @@ def test_host_device_tile_tensor_2d() raises:
     assert_equal(device_tensor_2d.dim[1](), 6)
 
 
-def test_host_device_tile_tensor_3d() raises:
+fn test_host_device_tile_tensor_3d() raises:
     """Checks rank and dimensions of 3D host and device views."""
     comptime layout_3d = col_major[2, 3, 4]()
 
@@ -71,7 +71,7 @@ def test_host_device_tile_tensor_3d() raises:
     assert_equal(device_tensor_3d.dim[2](), 4)
 
 
-def test_host_device_tile_tensor_dynamic() raises:
+fn test_host_device_tile_tensor_dynamic() raises:
     """Checks views with two dynamic dimensions and a static inner dimension."""
     var runtime_layout = row_major((5, 8, Idx[4]))
 
@@ -91,7 +91,7 @@ def test_host_device_tile_tensor_dynamic() raises:
     assert_equal(device_tensor_dynamic.dim[2](), 4)
 
 
-def main() raises:
+fn main() raises:
     test_host_device_tile_tensor_1d()
     test_host_device_tile_tensor_2d()
     test_host_device_tile_tensor_3d()

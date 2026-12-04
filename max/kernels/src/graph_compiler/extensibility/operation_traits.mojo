@@ -32,7 +32,7 @@ trait ElementwiseUnaryOp:
     """
 
     @staticmethod
-    def elementwise[
+    fn elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -48,7 +48,7 @@ trait ElementwiseUnaryMixedOp:
     """
 
     @staticmethod
-    def elementwise[
+    fn elementwise[
         dtype: DType,
         out_dtype: DType,
         width: SIMDLength,
@@ -65,7 +65,7 @@ trait ElementwiseBinaryOp:
     """
 
     @staticmethod
-    def elementwise[
+    fn elementwise[
         dtype: DType,
         width: SIMDLength,
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -81,7 +81,7 @@ trait ElementwiseBinaryComparisonOp:
     """
 
     @staticmethod
-    def elementwise[
+    fn elementwise[
         dtype: DType,
         width: SIMDLength,
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[

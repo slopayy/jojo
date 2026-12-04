@@ -112,7 +112,7 @@ trait AOperandLoader:
     comptime num_n_mmas: Int
 
     @inline(.always)
-    def accumulate_strip[
+    fn accumulate_strip[
         bounded: Bool, b_layout: TensorLayout
     ](
         mut self,
@@ -196,7 +196,7 @@ struct DenseALoader[
     var a_slab: TileTensor[Self.dtype, Self.a_layout, ImmUntrackedOrigin]
 
     @inline(.always)
-    def accumulate_strip[
+    fn accumulate_strip[
         bounded: Bool, b_layout: TensorLayout
     ](
         mut self,  # stateless for dense; `mut` only to satisfy the trait
@@ -293,7 +293,7 @@ struct Im2colALoader[
     var s: Int32
     var k_total: Int32  # R*S*C, prebaked once (the partial-K bound)
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         self.input_ptr = copy.input_ptr
         self.h_base = copy.h_base.copy()
         self.w_base = copy.w_base.copy()
@@ -305,7 +305,7 @@ struct Im2colALoader[
         self.k_total = copy.k_total
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         input_ptr: UnsafePointer[Scalar[Self.dtype], ImmUntrackedOrigin],
         row_base: Int32,
@@ -362,7 +362,7 @@ struct Im2colALoader[
         self.c0 = sc % conv.C
 
     @inline(.always)
-    def accumulate_strip[
+    fn accumulate_strip[
         bounded: Bool, b_layout: TensorLayout
     ](
         mut self,
@@ -576,7 +576,7 @@ struct AppleM5MatMul[
     # === Morton (Z-order) tile scheduling ================================== #
 
     @staticmethod
-    def morton_decode_2d(flat_idx: UInt32) -> Tuple[UInt32, UInt32]:
+    fn morton_decode_2d(flat_idx: UInt32) -> Tuple[UInt32, UInt32]:
         """Decode a linear index to (tile_m, tile_n) via Morton Z-order.
 
         Even bits of flat_idx -> tile_n, odd bits -> tile_m. The decoded pair
@@ -608,7 +608,7 @@ struct AppleM5MatMul[
         return (y, x)
 
     @staticmethod
-    def morton_decode_2d_rect(
+    fn morton_decode_2d_rect(
         flat_idx: UInt32,
         log2_m: UInt32,
         log2_n: UInt32,
@@ -649,7 +649,7 @@ struct AppleM5MatMul[
     )
 
     @staticmethod
-    def _pick_b_mat_layout(
+    fn _pick_b_mat_layout(
         k: Int,
         n: Int,
         out result: Self._PickBMatLayoutResult,
@@ -678,7 +678,7 @@ struct AppleM5MatMul[
 
     @inline(.always)
     @staticmethod
-    def _sg_row_base(log2_grid_m: UInt32, log2_grid_n: UInt32) -> Int32:
+    fn _sg_row_base(log2_grid_m: UInt32, log2_grid_n: UInt32) -> Int32:
         """This simdgroup's absolute M-row base: `tile_m*BM + sg_m_idx*SG_M`.
 
         Used by the `run` wrapper to build the loop-invariant A slab BEFORE the
@@ -699,7 +699,7 @@ struct AppleM5MatMul[
 
     @inline(.always)
     @staticmethod
-    def _run_gemm_body[
+    fn _run_gemm_body[
         L: AOperandLoader,
         EpilogueFnType: ElementwiseEpilogueFn,
         ComputeFnType: ElementwiseComputeFn,
@@ -961,7 +961,7 @@ struct AppleM5MatMul[
         # arithmetic. The epilogue contract matches AMD's: it receives
         # `SIMD[c_type, width]` at absolute (row, col).
         @inline(.always)
-        def _apply_epilogue[
+        fn _apply_epilogue[
             bounded: Bool
         ](tile_row_base: Int, tile_col_base: Int) {imm}:
             var c_sub = TileTensor[linear_idx_type=Self.linear_idx_type](
@@ -974,7 +974,7 @@ struct AppleM5MatMul[
             var c_vec = c_sub.vectorize[1, 4]()
 
             @inline(.always)
-            def _write4(
+            fn _write4(
                 lrow: Int,
                 lcol: Int,
                 acol: Int,
@@ -1089,7 +1089,7 @@ struct AppleM5MatMul[
         # is only entered when `c_type == fp32` (use_epilogue_path is False),
         # so the rebind is a no-op at runtime.
         @inline(.always)
-        def _fast_path_store[
+        fn _fast_path_store[
             bounded: Bool
         ](valid_rows: Int = 0, valid_cols: Int = 0) {imm}:
             var c_ptr_fp32 = rebind[UnsafePointer[Float32, MutAnyOrigin]](
@@ -1153,7 +1153,7 @@ struct AppleM5MatMul[
         else:
 
             @inline(.always)
-            def _full_strip(
+            fn _full_strip(
                 k_strip: Int32,
             ) {mut loader, mut mma_op, mut accum, imm}:
                 var b_sub = b_slab.tile[BK, SG_N](Int(k_strip), 0)
@@ -1213,7 +1213,7 @@ struct AppleM5MatMul[
         t"apple_matmul_run_{Self.in_type}_{Self.c_type}_tb{Self.transpose_b}_b{Self.b_type}"
     )
     @staticmethod
-    def run[
+    fn run[
         c_layout: TensorLayout,
         a_layout: TensorLayout,
         b_layout: TensorLayout,
@@ -1266,7 +1266,7 @@ struct AppleM5MatMul[
         t"apple_matmul_run_epilogue_fn_{Self.in_type}_{Self.c_type}_tb{Self.transpose_b}_b{Self.b_type}"
     )
     @staticmethod
-    def run_with_epilogue_fn[
+    fn run_with_epilogue_fn[
         c_layout: TensorLayout,
         a_layout: TensorLayout,
         b_layout: TensorLayout,
@@ -1312,7 +1312,7 @@ struct AppleM5MatMul[
         t"apple_matmul_run_compute_fn_{Self.in_type}_{Self.c_type}_tb{Self.transpose_b}_b{Self.b_type}"
     )
     @staticmethod
-    def run_with_compute_fn[
+    fn run_with_compute_fn[
         c_layout: TensorLayout,
         a_layout: TensorLayout,
         b_layout: TensorLayout,
@@ -1357,7 +1357,7 @@ struct AppleM5MatMul[
 
     @staticmethod
     @inline(.always)
-    def _run[
+    fn _run[
         c_layout: TensorLayout,
         a_layout: TensorLayout,
         b_layout: TensorLayout,
@@ -1434,7 +1434,7 @@ struct AppleM5MatMul[
         t"apple_matmul_run_chained_{Self.in_type}_{Self.c_type}_tb{Self.transpose_b}_sfo{seed_from_output}"
     )
     @staticmethod
-    def run_chained[
+    fn run_chained[
         c_layout: TensorLayout,
         a_layout: TensorLayout,
         b_layout: TensorLayout,
@@ -1529,7 +1529,7 @@ struct AppleM5MatMul[
 
     @__name(t"apple_conv2d_run_{Self.in_type}_{Self.c_type}_ca{c_aligned}")
     @staticmethod
-    def run_conv[
+    fn run_conv[
         c_layout: TensorLayout,
         input_layout: TensorLayout,
         b_layout: TensorLayout,
@@ -1596,7 +1596,7 @@ struct AppleM5MatMul[
         t"apple_conv2d_run_epilogue_fn_{Self.in_type}_{Self.c_type}_ca{c_aligned}"
     )
     @staticmethod
-    def run_conv_with_epilogue_fn[
+    fn run_conv_with_epilogue_fn[
         c_layout: TensorLayout,
         input_layout: TensorLayout,
         b_layout: TensorLayout,
@@ -1646,7 +1646,7 @@ struct AppleM5MatMul[
 
     @staticmethod
     @inline(.always)
-    def _run_conv[
+    fn _run_conv[
         c_layout: TensorLayout,
         input_layout: TensorLayout,
         b_layout: TensorLayout,
@@ -1725,7 +1725,7 @@ struct AppleM5MatMul[
 
     @__name(t"apple_matmul_split_k_partial_{Self.in_type}_tb{Self.transpose_b}")
     @staticmethod
-    def run_split_k_partial[
+    fn run_split_k_partial[
         a_layout: TensorLayout,
         b_layout: TensorLayout,
         a_engine: TensorEngine,
@@ -1872,7 +1872,7 @@ struct AppleM5MatMul[
         else:
 
             @inline(.always)
-            def _full_strip(gstrip: Int32) {mut accum, imm}:
+            fn _full_strip(gstrip: Int32) {mut accum, imm}:
                 var a_sub = a_slab.tile[SG_M, BK](0, Int(gstrip))
                 var b_sub = b_slab.tile[BK, SG_N](Int(gstrip), 0)
                 comptime if Self.use_x2:
@@ -1912,7 +1912,7 @@ struct AppleM5MatMul[
 
     @__name(t"apple_matmul_split_k_reduce_{Self.c_type}")
     @staticmethod
-    def run_split_k_reduce[
+    fn run_split_k_reduce[
         c_layout: TensorLayout,
         c_engine: TensorEngine,
     ](
@@ -1942,7 +1942,7 @@ struct AppleM5MatMul[
 
     @__name(t"apple_matmul_split_k_reduce_epilogue_fn_{Self.c_type}")
     @staticmethod
-    def run_split_k_reduce_with_epilogue_fn[
+    fn run_split_k_reduce_with_epilogue_fn[
         c_layout: TensorLayout,
         c_engine: TensorEngine,
         EpilogueFnType: ElementwiseEpilogueFn,
@@ -1974,7 +1974,7 @@ struct AppleM5MatMul[
 
     @__name(t"apple_matmul_split_k_reduce_compute_fn_{Self.c_type}")
     @staticmethod
-    def run_split_k_reduce_with_compute_fn[
+    fn run_split_k_reduce_with_compute_fn[
         c_layout: TensorLayout,
         c_engine: TensorEngine,
         ComputeFnType: ElementwiseComputeFn,
@@ -2006,7 +2006,7 @@ struct AppleM5MatMul[
 
     @staticmethod
     @inline(.always)
-    def _run_split_k_reduce[
+    fn _run_split_k_reduce[
         c_layout: TensorLayout,
         c_engine: TensorEngine,
         EpilogueFnType: ElementwiseEpilogueFn,
@@ -2056,7 +2056,7 @@ struct AppleM5MatMul[
 
 
 @inline(.always)
-def enqueue_apple_matmul[
+fn enqueue_apple_matmul[
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
     ComputeFnType: ElementwiseComputeFn = type_of(no_compute_fn),
     //,
@@ -2269,7 +2269,7 @@ def enqueue_apple_matmul[
     )
 
     @inline(.always)
-    def _launch[linear_idx_type: DType]() raises {imm}:
+    fn _launch[linear_idx_type: DType]() raises {imm}:
         comptime MMT = AppleM5MatMul[
             in_type,
             c_type,
@@ -2345,7 +2345,7 @@ def enqueue_apple_matmul[
 
 
 @inline(.always)
-def enqueue_apple_conv2d[
+fn enqueue_apple_conv2d[
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
     //,
     in_type: DType,
@@ -2472,7 +2472,7 @@ def enqueue_apple_conv2d[
     # alignment can be lifted to a comptime kernel parameter without a per-shape
     # recompile. `c_aligned` lets the kernel DCE the per-element slow gather on
     # the interior strips (see `_load_a_im2col_fragment_x2`).
-    def _launch[c_aligned: Bool]() raises {imm}:
+    fn _launch[c_aligned: Bool]() raises {imm}:
         comptime if has_epilogue_fn:
             comptime kernel = MM.run_conv_with_epilogue_fn[
                 type_of(c).LayoutType,
@@ -2523,7 +2523,7 @@ def enqueue_apple_conv2d[
 
 
 @inline(.always)
-def enqueue_apple_matmul_split_k[
+fn enqueue_apple_matmul_split_k[
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
     ComputeFnType: ElementwiseComputeFn = type_of(no_compute_fn),
     //,
@@ -2738,7 +2738,7 @@ def enqueue_apple_matmul_split_k[
 
 
 @inline(.always)
-def enqueue_apple_matmul_clamp_chain[
+fn enqueue_apple_matmul_clamp_chain[
     in_type: DType,
     c_type: DType = .float32,
 ](

@@ -31,7 +31,7 @@ from test_utils import (
 )
 
 
-def test_basic() raises:
+fn test_basic() raises:
     # Assign to vars to remove compiler warnings.
     var false = False
     var true = True
@@ -78,7 +78,7 @@ def test_basic() raises:
     assert_equal(a2.value(), 2)
 
 
-def test_optional_reg_basic() raises:
+fn test_optional_reg_basic() raises:
     # Assign to vars to remove compiler warnings
     var false = False
     var true = True
@@ -101,7 +101,7 @@ def test_optional_reg_basic() raises:
     assert_equal(OptionalReg[Int](42).or_else(33), 42)
 
 
-def test_optional_is() raises:
+fn test_optional_is() raises:
     var a = Optional(1)
     assert_false(a is None)
 
@@ -109,7 +109,7 @@ def test_optional_is() raises:
     assert_true(a is None)
 
 
-def test_optional_isnot() raises:
+fn test_optional_isnot() raises:
     var a = Optional(1)
     assert_true(a is not None)
 
@@ -117,7 +117,7 @@ def test_optional_isnot() raises:
     assert_false(a is not None)
 
 
-def test_optional_reg_is() raises:
+fn test_optional_reg_is() raises:
     var a = OptionalReg(1)
     assert_false(a is None)
 
@@ -125,7 +125,7 @@ def test_optional_reg_is() raises:
     assert_true(a is None)
 
 
-def test_optional_reg_isnot() raises:
+fn test_optional_reg_isnot() raises:
     var a = OptionalReg(1)
     assert_true(a is not None)
 
@@ -133,7 +133,7 @@ def test_optional_reg_isnot() raises:
     assert_false(a is not None)
 
 
-def _describe_optional_reg[
+fn _describe_optional_reg[
     T: TrivialRegisterPassable & Writable
 ](value: OptionalReg[T]) -> String:
     match value:
@@ -143,7 +143,7 @@ def _describe_optional_reg[
             return "none"
 
 
-def test_optional_reg_pattern_matching() raises:
+fn test_optional_reg_pattern_matching() raises:
     assert_equal(_describe_optional_reg(OptionalReg(7)), "some:7")
     assert_equal(_describe_optional_reg(OptionalReg[Int]()), "none")
 
@@ -165,7 +165,7 @@ def test_optional_reg_pattern_matching() raises:
         raise Error("expected no pointer")
 
 
-def test_optional_take_mutates() raises:
+fn test_optional_take_mutates() raises:
     var opt1 = Optional[Int](5)
 
     assert_true(opt1)
@@ -177,7 +177,7 @@ def test_optional_take_mutates() raises:
     assert_false(opt1)
 
 
-def test_optional_explicit_copy() raises:
+fn test_optional_explicit_copy() raises:
     var v1 = Optional[String]("test")
 
     var v2 = v1.copy()
@@ -191,7 +191,7 @@ def test_optional_explicit_copy() raises:
     assert_equal(v2.value(), "testing")
 
 
-def test_optional_conformance() raises:
+fn test_optional_conformance() raises:
     assert_true(conforms_to(Optional[Int], Writable))
 
 
@@ -204,7 +204,7 @@ struct _NonWritable(Movable):
     var n: Int
 
 
-def test_optional_conditional_conformances() raises:
+fn test_optional_conditional_conformances() raises:
     assert_true(conforms_to(Optional[Int], Writable))
     assert_true(conforms_to(Optional[String], Writable))
     assert_false(conforms_to(Optional[_NonWritable], Writable))
@@ -221,17 +221,17 @@ def test_optional_conditional_conformances() raises:
 
 
 struct _NonTrivial(Copyable):
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         pass
 
-    def __init__(out self, *, deinit move: Self):
+    fn __init__(out self, *, deinit move: Self):
         pass
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         pass
 
 
-def test_optional_triviality() raises:
+fn test_optional_triviality() raises:
     comptime trivial = Optional[Int]
     assert_true(IsTriviallyCopyable[trivial])
     assert_true(IsTriviallyMovable[trivial])
@@ -243,12 +243,12 @@ def test_optional_triviality() raises:
     assert_false(IsTriviallyDeinitable[not_trivial])
 
 
-def test_optional_write_to() raises:
+fn test_optional_write_to() raises:
     check_write_to(Optional[Int](None), expected="None", is_repr=False)
     check_write_to(Optional[Int](42), expected="42", is_repr=False)
 
 
-def test_optional_write_repr_to() raises:
+fn test_optional_write_repr_to() raises:
     check_write_to(
         Optional[Int](None),
         expected="Optional[SIMD[DType.int, 1]](None)",
@@ -261,7 +261,7 @@ def test_optional_write_repr_to() raises:
     )
 
 
-def test_optional_hash() raises:
+fn test_optional_hash() raises:
     # Equal optionals should produce the same hash.
     assert_equal(hash(Optional(1)), hash(Optional(1)))
     assert_equal(hash(Optional("hello")), hash(Optional("hello")))
@@ -280,7 +280,7 @@ def test_optional_hash() raises:
     assert_not_equal(hash(1), hash(Optional(1)))
 
 
-def test_optional_equality() raises:
+fn test_optional_equality() raises:
     var o = Optional(10)
     var n = Optional[Int]()
     assert_true(o == 10)
@@ -292,7 +292,7 @@ def test_optional_equality() raises:
     assert_true(n == None)
 
 
-def test_optional_copied() raises:
+fn test_optional_copied() raises:
     var data = "foo"
 
     var opt_ref: Optional[Pointer[String, origin_of(data)]] = Optional(
@@ -305,7 +305,7 @@ def test_optional_copied() raises:
     assert_equal(opt_owned.value(), "foo")
 
 
-def test_optional_unwrap() raises:
+fn test_optional_unwrap() raises:
     var a = Optional(123)
     assert_true(a)
     assert_equal(123, a[])
@@ -314,14 +314,14 @@ def test_optional_unwrap() raises:
         _ = a[]
 
 
-def test_optional_repr_wrap() raises:
+fn test_optional_repr_wrap() raises:
     var o = Optional(10)
     assert_equal(repr(o), "Optional[SIMD[DType.int, 1]](Int(10))")
     o = None
     assert_equal(repr(o), "Optional[SIMD[DType.int, 1]](None)")
 
 
-def test_optional_iter() raises:
+fn test_optional_iter() raises:
     var o = Optional(10)
     var it = o.__iter__()
     assert_equal(it.bounds()[0], 1)
@@ -337,7 +337,7 @@ def test_optional_iter() raises:
     assert_true(called)
 
 
-def test_optional_iter_empty() raises:
+fn test_optional_iter_empty() raises:
     var o = Optional[Int](None)
     var it = o.__iter__()
     assert_equal(it.bounds()[0], 0)
@@ -352,7 +352,7 @@ def test_optional_iter_empty() raises:
     assert_false(called)
 
 
-def test_optional_of_move_only_type() raises:
+fn test_optional_of_move_only_type() raises:
     var opt1 = Optional(MoveOnly[Int](5))
     # Test moving the optional
     var opt2 = opt1^
@@ -367,21 +367,21 @@ def test_optional_of_move_only_type() raises:
     assert_equal(val.data, 10)
 
 
-def test_nicheable_size() raises:
+fn test_nicheable_size() raises:
     comptime PointerType = Pointer[Int, AnyOrigin[mut=True]]
 
     assert_equal(size_of[Optional[PointerType]](), size_of[PointerType]())
     assert_true(size_of[Optional[Int]]() > size_of[Int]())
 
 
-def test_optional_reg_nicheable_size() raises:
+fn test_optional_reg_nicheable_size() raises:
     comptime PointerType = Pointer[Int, AnyOrigin[mut=True]]
 
     assert_equal(size_of[OptionalReg[PointerType]](), size_of[PointerType]())
     assert_true(size_of[OptionalReg[Int]]() > size_of[Int]())
 
 
-def test_optional_to_optional_reg_implicit_conversion() raises:
+fn test_optional_to_optional_reg_implicit_conversion() raises:
     var optional = Optional[Int](42)
     var optional_reg: OptionalReg[Int] = optional
     assert_equal(optional_reg.value(), 42)
@@ -391,19 +391,19 @@ struct NotEquatable(Movable):
     pass
 
 
-def test_optional_conforms_to_equatable() raises:
+fn test_optional_conforms_to_equatable() raises:
     assert_true(conforms_to(Optional[Int], Equatable))
     assert_false(conforms_to(Optional[NotEquatable], Equatable))
 
 
-def test_optional_conditional_register_passable() raises:
+fn test_optional_conditional_register_passable() raises:
     assert_true(conforms_to(Optional[Int], RegisterPassable))
     assert_true(conforms_to(Optional[Bool], RegisterPassable))
     assert_false(conforms_to(Optional[List[Int]], RegisterPassable))
     assert_false(conforms_to(Optional[String], RegisterPassable))
 
 
-def test_optional_conditional_device_passable() raises:
+fn test_optional_conditional_device_passable() raises:
     assert_true(conforms_to(Optional[Int], DevicePassable))
     assert_true(conforms_to(Optional[Float32], DevicePassable))
     assert_false(conforms_to(Optional[Bool], DevicePassable))
@@ -411,7 +411,7 @@ def test_optional_conditional_device_passable() raises:
     assert_false(conforms_to(Optional[MoveOnly[Int]], DevicePassable))
 
 
-def test_optional_iter_owned() raises:
+fn test_optional_iter_owned() raises:
     var count = 0
     var opt = Optional(42)
     for elem in opt^:
@@ -420,7 +420,7 @@ def test_optional_iter_owned() raises:
     assert_equal(count, 1)
 
 
-def test_optional_iter_owned_none() raises:
+fn test_optional_iter_owned_none() raises:
     var count = 0
     var opt = Optional[Int](None)
     for elem in opt^:
@@ -429,7 +429,7 @@ def test_optional_iter_owned_none() raises:
     assert_equal(count, 0)
 
 
-def test_optional_iter_owned_bounds() raises:
+fn test_optional_iter_owned_bounds() raises:
     var opt = Optional(42)
     var it = opt^.__iter__()
     assert_equal(it.bounds()[0], 1)
@@ -437,72 +437,72 @@ def test_optional_iter_owned_bounds() raises:
     assert_equal(it.bounds()[0], 0)
 
 
-def double(var x: Int) -> Float64:
+fn double(var x: Int) -> Float64:
     return Float64(x) * 2.0
 
 
-def test_map_with_value() raises:
+fn test_map_with_value() raises:
     var opt = Optional(21)
     var result = opt^.map(double)
     assert_true(result)
     assert_equal(result.value(), 42.0)
 
 
-def test_map_with_none() raises:
+fn test_map_with_none() raises:
     var opt = Optional[Int](None)
     var result = opt^.map(double)
     assert_false(result)
 
 
-def test_map_with_closure_that_takes_by_read() raises:
+fn test_map_with_closure_that_takes_by_read() raises:
     var opt = Optional[String]("hello")
 
-    def closure_by_read(s: String) -> String:
+    fn closure_by_read(s: String) -> String:
         return s + "42"
 
     var result1 = opt.map(closure_by_read)
     assert_equal(result1[], "hello42")
 
 
-def try_parse_int(var s: String) -> Optional[Int]:
+fn try_parse_int(var s: String) -> Optional[Int]:
     try:
         return Int(s)
     except:
         return None
 
 
-def test_and_then_with_value() raises:
+fn test_and_then_with_value() raises:
     var opt = Optional("42")
     var result = opt^.and_then(try_parse_int)
     assert_true(result)
     assert_equal(result.value(), 42)
 
 
-def test_and_then_with_value_returns_none() raises:
+fn test_and_then_with_value_returns_none() raises:
     var opt = Optional("not_a_number")
     var result = opt^.and_then(try_parse_int)
     assert_false(result)
 
 
-def test_and_then_with_none() raises:
+fn test_and_then_with_none() raises:
     var opt = Optional[String](None)
     var result = opt^.and_then(try_parse_int)
     assert_false(result)
 
 
-def _unwrap_linear(var x: ExplicitDelOnly) -> Int:
+fn _unwrap_linear(var x: ExplicitDelOnly) -> Int:
     var data = x.data
     x^.destroy()
     return data
 
 
-def _unwrap_linear_opt(var x: ExplicitDelOnly) -> Optional[Int]:
+fn _unwrap_linear_opt(var x: ExplicitDelOnly) -> Optional[Int]:
     var data = x.data
     x^.destroy()
     return data
 
 
-def test_map_linear_type() raises:
+fn test_map_linear_type() raises:
     # `map` moves the linear value out and consumes the `Optional`; the
     # emptied `Optional` is destroyed without instantiating `Variant.__deinit__`.
     var opt = Optional(ExplicitDelOnly(5))
@@ -514,7 +514,7 @@ def test_map_linear_type() raises:
     assert_false(empty^.map(_unwrap_linear))
 
 
-def test_and_then_linear_type() raises:
+fn test_and_then_linear_type() raises:
     var opt = Optional(ExplicitDelOnly(7))
     var result = opt^.and_then(_unwrap_linear_opt)
     assert_equal(result.value(), 7)
@@ -523,7 +523,7 @@ def test_and_then_linear_type() raises:
     assert_false(empty^.and_then(_unwrap_linear_opt))
 
 
-def test_optional_linear_type_deinit_with() raises:
+fn test_optional_linear_type_deinit_with() raises:
     # `Optional` holding a linear value is destroyed via `deinit_with`.
     var v1 = Optional(ExplicitDelOnly(5))
     v1^.deinit_with(ExplicitDelOnly.destroy)
@@ -534,18 +534,18 @@ def test_optional_linear_type_deinit_with() raises:
     v2^.deinit_with(ExplicitDelOnly.destroy)
 
 
-def test_optional_linear_type_deinit_assert_empty() raises:
+fn test_optional_linear_type_deinit_assert_empty() raises:
     # An empty `Optional` holding a linear type is destroyed without a
     # caller-provided deinitializer via `deinit_assert_empty`.
     var v = Optional[ExplicitDelOnly](None)
     v^.deinit_assert_empty()
 
 
-def test_optional_deinit_with_runs_exactly_once() raises:
+fn test_optional_deinit_with_runs_exactly_once() raises:
     # Verify `deinit_func` runs exactly once on the contained value.
     var counter = 0
 
-    def increment_counter(var _value: Int) {mut counter}:
+    fn increment_counter(var _value: Int) {mut counter}:
         counter += 1
 
     var opt = Optional[Int](42)
@@ -553,11 +553,11 @@ def test_optional_deinit_with_runs_exactly_once() raises:
     assert_equal(counter, 1)
 
 
-def test_optional_deinit_with_none_does_not_call_destroy() raises:
+fn test_optional_deinit_with_none_does_not_call_destroy() raises:
     # Verify `deinit_func` is not called when the `Optional` is empty.
     var counter = 0
 
-    def increment_counter(var _value: Int) {mut counter}:
+    fn increment_counter(var _value: Int) {mut counter}:
         counter += 1
 
     var opt = Optional[Int](None)
@@ -570,18 +570,18 @@ def test_optional_deinit_with_none_does_not_call_destroy() raises:
 struct _NotMovable(Deinitable, not Movable):
     var x: Int
 
-    def __init__(out self, x: Int):
+    fn __init__(out self, x: Int):
         self.x = x
 
 
-def test_optional_non_movable_element_type() raises:
+fn test_optional_non_movable_element_type() raises:
     # `Optional` of a non-`Movable` element type is now a valid type.
     var empty = Optional[_NotMovable]()
     assert_false(empty)
     assert_equal(empty.bounds()[0], 0)
 
 
-def test_optional_non_movable_construct_in_place() raises:
+fn test_optional_non_movable_construct_in_place() raises:
     # `init_with=` populates an `Optional` with a non-`Movable` value in place.
     var opt = Optional[_NotMovable](
         init_with=lambda () -> _NotMovable: _NotMovable(7)
@@ -591,14 +591,14 @@ def test_optional_non_movable_construct_in_place() raises:
     assert_equal(opt.value().x, 7)
 
 
-def test_optional_pinned_linear_type_deinit_with() raises:
+fn test_optional_pinned_linear_type_deinit_with() raises:
     var counter = 0
 
-    def destroy(var value: PinnedExplicitDelOnly) {mut counter}:
+    fn destroy(var value: PinnedExplicitDelOnly) {mut counter}:
         counter += 1
         value^.destroy()
 
-    def make() -> PinnedExplicitDelOnly:
+    fn make() -> PinnedExplicitDelOnly:
         return PinnedExplicitDelOnly(7)
 
     var opt = Optional[PinnedExplicitDelOnly](init_with=make)
@@ -616,12 +616,12 @@ def test_optional_pinned_linear_type_deinit_with() raises:
     assert_equal(counter, 1)
 
 
-def test_optional_pinned_linear_type_deinit_assert_empty() raises:
+fn test_optional_pinned_linear_type_deinit_assert_empty() raises:
     var empty = Optional[PinnedExplicitDelOnly](None)
     empty^.deinit_assert_empty()
 
 
-def test_optional_niched_storage_deinit_with() raises:
+fn test_optional_niched_storage_deinit_with() raises:
     comptime PointerType = Pointer[Int, AnyOrigin[mut=True]]
 
     var x = 42
@@ -637,10 +637,10 @@ def test_optional_niched_storage_deinit_with() raises:
     empty2^.deinit_assert_empty()
 
 
-def test_optional_construct_in_place_calls_closure_once() raises:
+fn test_optional_construct_in_place_calls_closure_once() raises:
     var calls = 0
 
-    def make() {mut calls} -> Int:
+    fn make() {mut calls} -> Int:
         calls += 1
         return 7
 
@@ -649,14 +649,14 @@ def test_optional_construct_in_place_calls_closure_once() raises:
     assert_equal(calls, 1)
 
 
-def test_optional_construct_in_place_destroys_value_once() raises:
+fn test_optional_construct_in_place_destroys_value_once() raises:
     # `init_with=` marks the storage's active type by hand before emplacing, so check
     # that teardown runs the element's destructor exactly once.
     var del_count = 0
     var counter_ptr = Pointer(to=del_count)
     comptime Counter = DelCounter[origin_of(del_count)]
 
-    def make() {counter_ptr} -> Counter:
+    fn make() {counter_ptr} -> Counter:
         return Counter(counter_ptr)
 
     var opt = Optional[Counter](init_with=make)
@@ -665,7 +665,7 @@ def test_optional_construct_in_place_destroys_value_once() raises:
     assert_equal(del_count, 1)
 
 
-def _assert_simd_bool_round_trips[width: SIMDLength]() raises:
+fn _assert_simd_bool_round_trips[width: SIMDLength]() raises:
     var all_true = Optional(SIMD[DType.bool, width](fill=True))
     assert_true(all_true.value().reduce_and())
 
@@ -679,7 +679,7 @@ def _assert_simd_bool_round_trips[width: SIMDLength]() raises:
     assert_equal(Optional(mixed).value(), mixed)
 
 
-def test_optional_simd_bool() raises:
+fn test_optional_simd_bool() raises:
     # A `SIMD[bool, N]` payload is N bytes to the compiler's own layout but
     # lowers to `vector<N x i1>`, which LLVM allocates in ceil(N/8). Sizing the
     # union from the lowered type undersized it and crashed the compiler
@@ -690,5 +690,5 @@ def test_optional_simd_bool() raises:
     _assert_simd_bool_round_trips[16]()
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

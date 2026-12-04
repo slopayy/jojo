@@ -21,7 +21,7 @@ from std.testing import assert_equal, assert_true
 from std.utils import IndexList
 
 
-def execute_index_tensor_test[
+fn execute_index_tensor_test[
     data_type: DType,
     //,
     batch_dims: Int,
@@ -69,7 +69,7 @@ def execute_index_tensor_test[
                 assert_equal(actual_output_host[i], expected_output_host[i])
 
 
-def test_index_tensor_DLRM(ctx: DeviceContext) raises:
+fn test_index_tensor_DLRM(ctx: DeviceContext) raises:
     print("== test_index_tensor_DLRM")
 
     comptime input_type = DType.int32
@@ -135,7 +135,7 @@ def test_index_tensor_DLRM(ctx: DeviceContext) raises:
     )
 
 
-def test_index_tensor_DLRM_batch(ctx: DeviceContext) raises:
+fn test_index_tensor_DLRM_batch(ctx: DeviceContext) raises:
     print("== test_index_tensor_DLRM_batch")
 
     comptime input_type = DType.int32
@@ -211,7 +211,7 @@ def test_index_tensor_DLRM_batch(ctx: DeviceContext) raises:
     )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_index_tensor_DLRM(ctx)
         test_index_tensor_DLRM_batch(ctx)

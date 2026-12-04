@@ -22,11 +22,11 @@ from std.utils import IndexList
 
 
 @inline(.always)
-def add(x: SIMD, y: type_of(x)) -> type_of(x):
+fn add(x: SIMD, y: type_of(x)) -> type_of(x):
     return x + y
 
 
-def bench_gather_reduce(mut b: Bencher):
+fn bench_gather_reduce(mut b: Bencher):
     comptime type = DType.float32
     var num_rows = 500000
     var embedding_dim = 32
@@ -55,7 +55,7 @@ def bench_gather_reduce(mut b: Bencher):
         for j in range(Int(indices.dim[1]())):
             indices[i, j] = random_si64(0, num_rows).cast[.int32]()
 
-    def to_bench() {imm}:
+    fn to_bench() {imm}:
         gather_reduce[type, 0, 1, simd_width_of[type](), add](
             output,
             input,
@@ -68,7 +68,7 @@ def bench_gather_reduce(mut b: Bencher):
     print(output[0, 0])
 
 
-def main() raises:
+fn main() raises:
     var m = Bench()
     m.bench_function(
         bench_gather_reduce, BenchId("gather_reduce_dlrm1_multihot")

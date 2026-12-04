@@ -41,11 +41,11 @@ struct RasterOrder(EnumLike, TrivialRegisterPassable):
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -53,11 +53,11 @@ struct RasterOrder(EnumLike, TrivialRegisterPassable):
         comptime assert False, "RasterOrder has no payload"
 
     @inline(.always)
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
     @inline(.always)
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return self._value != other._value
 
 
@@ -74,7 +74,7 @@ struct WorkInfo(TrivialRegisterPassable, Writable):
     var terminate: Bool
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
     ):
         self.m = 0
@@ -83,15 +83,15 @@ struct WorkInfo(TrivialRegisterPassable, Writable):
         self.terminate = False
 
     @inline(.always)
-    def is_valid(self) -> Bool:
+    fn is_valid(self) -> Bool:
         return self.is_valid_tile
 
     @inline(.always)
-    def is_done(self) -> Bool:
+    fn is_done(self) -> Bool:
         return self.terminate
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(
             "(",
             self.m,
@@ -168,7 +168,7 @@ struct TileScheduler[
     comptime kNum1DBlocksPerGroup: UInt32 = 16
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         num_active_experts: Int,
         group_offsets: ImmTileTensor[
@@ -209,7 +209,7 @@ struct TileScheduler[
         self.block_idx_start = 0
 
     @inline(.always)
-    def fetch_next_work(mut self) -> WorkInfo:
+    fn fetch_next_work(mut self) -> WorkInfo:
         self.current_iter += 1
         var next_block_idx = UInt32(self.current_iter) * UInt32(
             grid_dim.x
@@ -277,7 +277,7 @@ struct TileScheduler[
         )
 
     @inline(.always)
-    def _get_swizzled_block_idx(
+    fn _get_swizzled_block_idx(
         self,
         num_n_blocks: UInt32,
         _block_idx: UInt32,

@@ -217,7 +217,7 @@ struct MLA_SM100_Decode_KV_BF16[
     @__name(
         t"sm100_mla_decode_kv_bf16_{Self.q_type}_{Self.kv_type}_{Self.output_type}_nqh{Self.config.num_q_heads}_nkvh{Self.config.num_kv_heads}",
     )
-    def kernel(
+    fn kernel(
         q_tma: QOTMATile[
             dtype=Self.q_type,
             BM=Self.config.BM,  # tile_m =64
@@ -537,7 +537,7 @@ struct MLA_SM100_Decode_KV_BF16[
     # --------------------------------------------------------------------------
     @staticmethod
     @inline(.always)
-    def load(
+    fn load(
         q_tma: QOTMATile[
             dtype=Self.q_type,
             BM=Self.config.BM,  # tile_m =64
@@ -717,7 +717,7 @@ struct MLA_SM100_Decode_KV_BF16[
 
     @staticmethod
     @inline(.always)
-    def mmaQK(
+    fn mmaQK(
         tmem_addr: UInt32,
         q_smem: SharedMemPointer[Scalar[Self.q_type]],
         kv_smem: SharedMemPointer[Scalar[Self.q_type]],
@@ -789,7 +789,7 @@ struct MLA_SM100_Decode_KV_BF16[
 
     @staticmethod
     @inline(.always)
-    def mmaPV(
+    fn mmaPV(
         tmem_addr: UInt32,
         kv_smem: SharedMemPointer[Scalar[Self.q_type]],
         p_bars: DecodeSM100MiscMBars[

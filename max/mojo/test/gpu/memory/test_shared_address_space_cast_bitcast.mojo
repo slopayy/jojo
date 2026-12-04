@@ -23,7 +23,7 @@ from max.gpu.host import DeviceContext
 from std.memory import unsafe_stack_allocation
 
 
-def _kernel(out_ptr: Pointer[UInt16, MutAnyOrigin]):
+fn _kernel(out_ptr: Pointer[UInt16, MutAnyOrigin]):
     # Keep the buffer as an `Pointer`: this test pins the
     # `Pointer` address-space-cast and bitcast codegen path.
     var smem = unsafe_stack_allocation[
@@ -46,7 +46,7 @@ def _kernel(out_ptr: Pointer[UInt16, MutAnyOrigin]):
 
 
 # CHECK-LABEL: == test_shared_address_space_cast_bitcast
-def main() raises:
+fn main() raises:
     print("== test_shared_address_space_cast_bitcast")
 
     with DeviceContext() as ctx:

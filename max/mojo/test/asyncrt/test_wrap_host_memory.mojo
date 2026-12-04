@@ -27,7 +27,7 @@ comptime _PageLayout = Layout[Float32, alignment=.of_bytes[_PAGE_BYTES]()]
 comptime _COUNT = _PAGE_BYTES // size_of[Float32]()
 
 
-def test_wrap_host_memory_round_trip() raises:
+fn test_wrap_host_memory_round_trip() raises:
     var ctx = create_test_device_context()
 
     var src_alloc = alloc(_PageLayout(count=_COUNT)).into_managed()
@@ -66,7 +66,7 @@ def test_wrap_host_memory_round_trip() raises:
     print("Done")
 
 
-def test_wrap_host_memory_leaves_pages_to_caller() raises:
+fn test_wrap_host_memory_leaves_pages_to_caller() raises:
     var ctx = create_test_device_context()
 
     var allocation = alloc(_PageLayout(count=_COUNT)).into_managed()
@@ -87,7 +87,7 @@ def test_wrap_host_memory_leaves_pages_to_caller() raises:
     print("Done")
 
 
-def _vec_add(
+fn _vec_add(
     in0: Pointer[Float32, ImmutAnyOrigin],
     in1: Pointer[Float32, ImmutAnyOrigin],
     output: Pointer[Float32, MutAnyOrigin],
@@ -101,7 +101,7 @@ def _vec_add(
     output[unsafe_offset=tid] = in0[unsafe_offset=tid] + in1[unsafe_offset=tid]
 
 
-def test_wrap_host_memory_feeds_kernel_via_device_pointer() raises:
+fn test_wrap_host_memory_feeds_kernel_via_device_pointer() raises:
     """A wrapped range is a kernel operand, reached through a `DevicePointer`.
 
     The kernel writes through it and the caller reads the result from its own
@@ -151,7 +151,7 @@ def test_wrap_host_memory_feeds_kernel_via_device_pointer() raises:
     print("Done")
 
 
-def main() raises:
+fn main() raises:
     # TODO(MOCO-2556): Use automatic discovery when it can handle global_idx.
     var suite = TestSuite()
 

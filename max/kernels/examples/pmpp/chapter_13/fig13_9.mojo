@@ -18,12 +18,12 @@ from max.gpu.host import DeviceContext
 from std.math import min, max
 
 
-def ceildiv(a: Int, b: Int) -> Int:
+fn ceildiv(a: Int, b: Int) -> Int:
     """Ceiling division."""
     return (a + b - 1) // b
 
 
-def co_rank(
+fn co_rank(
     k: Int,
     m: Int,
     n: Int,
@@ -66,7 +66,7 @@ def co_rank(
     return i
 
 
-def local_subset_merge(
+fn local_subset_merge(
     A: UnsafePointer[Int32, _],
     m_local: Int,
     B: UnsafePointer[Int32, _],
@@ -98,7 +98,7 @@ def local_subset_merge(
             j += 1
 
 
-def merge_basic_kernel(
+fn merge_basic_kernel(
     A: UnsafePointer[Int32, ImmutAnyOrigin],
     m_dev: Int32,
     B: UnsafePointer[Int32, ImmutAnyOrigin],
@@ -141,7 +141,7 @@ def merge_basic_kernel(
     local_subset_merge(A + a_idx, m_local, B + b_idx, n_local, C + k_begin)
 
 
-def cpu_merge(
+fn cpu_merge(
     A: UnsafePointer[Int32, _],
     m: Int,
     B: UnsafePointer[Int32, _],
@@ -182,7 +182,7 @@ def cpu_merge(
         j += 1
 
 
-def main() raises:
+fn main() raises:
     var m = 5000  # Size of A
     var n = 5000  # Size of B
     var total = m + n

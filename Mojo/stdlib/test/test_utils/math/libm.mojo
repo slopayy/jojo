@@ -17,7 +17,7 @@ from std.simd import _simd_apply
 
 
 @inline(.always)
-def libm_call[
+fn libm_call[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -40,13 +40,13 @@ def libm_call[
     """
 
     @inline(.nodebug)
-    def _float32_dispatch[
+    fn _float32_dispatch[
         input_type: DType, result_type: DType
     ](arg: Scalar[input_type]) -> Scalar[result_type]:
         return external_call[fn_fp32, Scalar[result_type]](arg)
 
     @inline(.nodebug)
-    def _float64_dispatch[
+    fn _float64_dispatch[
         input_type: DType, result_type: DType
     ](arg: Scalar[input_type]) -> Scalar[result_type]:
         return external_call[fn_fp64, Scalar[result_type]](arg)
@@ -60,7 +60,7 @@ def libm_call[
             comptime assert False, "input dtype must be float32 or float64"
 
 
-def libm_call_binary[
+fn libm_call_binary[
     dtype: DType, //, fn_fp32: StaticString, fn_fp64: StaticString
 ](x: Scalar[dtype], y: Scalar[dtype]) -> Scalar[
     dtype

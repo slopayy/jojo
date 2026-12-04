@@ -18,7 +18,7 @@ comptime tN = 4
 
 
 @inline(.always)
-def clear(C_r: SIMD[.float32, tM * tN]) -> SIMD[.float32, tM * tN]:
+fn clear(C_r: SIMD[.float32, tM * tN]) -> SIMD[.float32, tM * tN]:
     """Clear accumulator array (initialize to zero).
 
     Args:
@@ -30,7 +30,7 @@ def clear(C_r: SIMD[.float32, tM * tN]) -> SIMD[.float32, tM * tN]:
     return SIMD[.float32, tM * tN](0.0)
 
 
-def main():
+fn main():
     print("Figure 15.4 - Clear function for accumulator arrays")
     print("This is a helper function used in matrix multiplication kernels.")
 

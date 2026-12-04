@@ -346,7 +346,7 @@ struct TileLoaderLDSIm2col[
     var rt_spatial_dhw: Int  # d_out * h_out * w_out
 
     @staticmethod
-    def _validate_geometry():
+    fn _validate_geometry():
         """Tier 2/3 sanity asserts on the loader's derived counts.
 
         The class body computes a chain of integer divisions
@@ -394,7 +394,7 @@ struct TileLoaderLDSIm2col[
         )
 
     @inline(.always)
-    def __init__[
+    fn __init__[
         InLayout: TensorLayout,
         InEngine: TensorEngine,
     ](
@@ -591,7 +591,7 @@ struct TileLoaderLDSIm2col[
         self.rt_spatial_dhw = 0
 
     @inline(.always)
-    def __init__[
+    fn __init__[
         InLayout: TensorLayout,
         InEngine: TensorEngine,
     ](
@@ -711,7 +711,7 @@ struct TileLoaderLDSIm2col[
         self.rt_spatial_dhw = 0
 
     @inline(.always)
-    def __init__[
+    fn __init__[
         InLayout: TensorLayout,
         InEngine: TensorEngine,
     ](
@@ -834,7 +834,7 @@ struct TileLoaderLDSIm2col[
         self.rt_spatial_dhw = runtime_d_out * runtime_h_out * runtime_w_out
 
     @inline(.always)
-    def load_tile(
+    fn load_tile(
         self,
         dst: SMemTile[Self.dtype, _, _, ...],
         m_offset: Int,

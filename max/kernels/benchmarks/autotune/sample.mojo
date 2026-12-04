@@ -28,13 +28,13 @@ from std.time import sleep
 # mpirun -n 8 ./sample -o output.csv
 
 
-def bench_func[
+fn bench_func[
     dtype: DType, M: Int, N: Int, K: Int, stages: Int
 ](mut m: Bench, mode: Mode, pe_rank: Int) raises:
     @inline(.always)
-    def bench_iter(mut b: Bencher):
+    fn bench_iter(mut b: Bencher):
         @inline(.always)
-        def call_fn():
+        fn call_fn():
             sleep(0.01)
 
         b.iter(call_fn)
@@ -58,7 +58,7 @@ def bench_func[
         print("pretending to run the kernel...PASS")
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = get_defined_dtype["dtype", .float16]()
     comptime shape_int_list = get_defined_shape["shape", "1024x1024x1024"]()
     comptime shape = int_list_to_tuple[shape_int_list]()

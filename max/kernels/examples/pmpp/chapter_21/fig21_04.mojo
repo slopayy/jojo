@@ -23,7 +23,7 @@ from std.math import sqrt
 from dcs_utils import GridDim, init_atoms, compute_total_energy
 
 
-def cenergy_cpu_optimized(
+fn cenergy_cpu_optimized(
     energygrid: UnsafePointer[mut=True, Float32, _],
     grid: GridDim,
     gridspacing: Float32,
@@ -71,7 +71,7 @@ def cenergy_cpu_optimized(
                 )
 
 
-def main() raises:
+fn main() raises:
     print("Figure 21.4: CPU Optimized DCS")
 
     var grid = GridDim(64, 64, 1)

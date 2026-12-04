@@ -19,7 +19,7 @@ from std.testing import assert_almost_equal
 
 
 @inline(.never)
-def test_roi_align_gpu[
+fn test_roi_align_gpu[
     dtype: DType,
     aligned: Bool,
     mode: StaticString,
@@ -143,7 +143,7 @@ def test_roi_align_gpu[
     _ = out_device
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = DType.float32
     with DeviceContext() as ctx:
         # 10x10 input, 1 channel, 4 ROIs, 5x5 pooled output.

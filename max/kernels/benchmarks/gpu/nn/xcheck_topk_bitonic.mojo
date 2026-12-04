@@ -45,7 +45,7 @@ from layout import TileTensor, row_major
 from nn.topk_bitonic import persistent_topk_block_split
 
 
-def _hash32(a: UInt32, b: UInt32) -> UInt32:
+fn _hash32(a: UInt32, b: UInt32) -> UInt32:
     """Wrapping-uint32 mixer, reproducible in CUDA C and NumPy."""
     var h = a * UInt32(0x9E3779B1) + b * UInt32(0x85EBCA77)
     h ^= h >> 16
@@ -56,7 +56,7 @@ def _hash32(a: UInt32, b: UInt32) -> UInt32:
     return h
 
 
-def _launch[
+fn _launch[
     in_dtype: DType, deterministic: Bool
 ](
     ctx: DeviceContext,
@@ -76,7 +76,7 @@ def _launch[
     )
 
 
-def _run[
+fn _run[
     in_dtype: DType, deterministic: Bool
 ](
     ctx: DeviceContext,
@@ -147,7 +147,7 @@ def _run[
     _ = idxs_buf
 
 
-def main() raises:
+fn main() raises:
     var rows = arg_parse("rows", 48)
     var N = arg_parse("N", 107228)
     var K = arg_parse("K", 2048)

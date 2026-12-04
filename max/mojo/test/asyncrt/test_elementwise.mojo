@@ -23,7 +23,7 @@ from std.utils import IndexList
 from std.utils.coord import Coord, coord_to_index_list
 
 
-def run_elementwise[dtype: DType](ctx: DeviceContext) raises:
+fn run_elementwise[dtype: DType](ctx: DeviceContext) raises:
     print("-")
     print("run_elementwise[", dtype, "]:")
 
@@ -47,7 +47,7 @@ def run_elementwise[dtype: DType](ctx: DeviceContext) raises:
     var out_buffer = Span(unsafe_ptr=out.unsafe_ptr(), length=length)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var in_buffer, var out_buffer}:
         var idx = rebind[IndexList[2]](coord_to_index_list(idx0))
@@ -80,25 +80,25 @@ def run_elementwise[dtype: DType](ctx: DeviceContext) raises:
             )
 
 
-def test_elementwise_float32() raises:
+fn test_elementwise_float32() raises:
     var ctx = create_test_device_context()
     run_elementwise[.float32](ctx)
 
 
-def test_elementwise_bfloat16() raises:
+fn test_elementwise_bfloat16() raises:
     var ctx = create_test_device_context()
     run_elementwise[.bfloat16](ctx)
 
 
-def test_elementwise_float16() raises:
+fn test_elementwise_float16() raises:
     var ctx = create_test_device_context()
     run_elementwise[.float16](ctx)
 
 
-def test_elementwise_int8() raises:
+fn test_elementwise_int8() raises:
     var ctx = create_test_device_context()
     run_elementwise[.int8](ctx)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

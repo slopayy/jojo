@@ -24,7 +24,7 @@ from std.utils import IndexList
 
 
 @inline(.always)
-def get_batch_from_row_offsets(
+fn get_batch_from_row_offsets(
     row_offsets: TileTensor[mut=False, .uint32, ...], tok_idx: Int
 ) -> Int:
     """Calculate the batch_idx for the given flattened token_idx using row_offsets.
@@ -51,7 +51,7 @@ def get_batch_from_row_offsets(
 
 
 @inline(.always)
-def get_batch_and_token_idx_from_row_offsets(
+fn get_batch_and_token_idx_from_row_offsets(
     row_offsets: TileTensor[mut=False, .uint32, ...], tok_idx: Int
 ) -> Tuple[Int, Int]:
     """Calculate the batch_idx for the given flattened token_idx using row_offsets.
@@ -66,7 +66,7 @@ def get_batch_and_token_idx_from_row_offsets(
     return batch_idx, Int(UInt32(tok_idx) - batch_start)
 
 
-def merge_ragged_tensors[
+fn merge_ragged_tensors[
     rank: Int,
     dtype: DType,
     //,
@@ -94,7 +94,7 @@ def merge_ragged_tensors[
     ), "b_row_offsets.flat_rank must be 1"
 
     @inline(.always)
-    def merge_fn[width: Int, alignment: Int = 1](idx: Coord) {var}:
+    fn merge_fn[width: Int, alignment: Int = 1](idx: Coord) {var}:
         comptime assert idx.rank == rank, "Invalid rank passed to the kernel"
 
         var a_tensor_size = Int(a.dim[0]())
@@ -164,7 +164,7 @@ def merge_ragged_tensors[
     ](merge_fn, c.layout.shape_coord(), ctx)
 
 
-def eagle_prefill_shift_tokens[
+fn eagle_prefill_shift_tokens[
     dtype: DType,
     //,
     target: StaticString = "cpu",
@@ -182,7 +182,7 @@ def eagle_prefill_shift_tokens[
     comptime assert shift_next_tokens.flat_rank == 1
 
     @inline(.always)
-    def shift_fn[width: Int, alignment: Int = 1](idx: Coord) {var}:
+    fn shift_fn[width: Int, alignment: Int = 1](idx: Coord) {var}:
         comptime assert idx.rank == 1
 
         var i = Int(idx[0].value())

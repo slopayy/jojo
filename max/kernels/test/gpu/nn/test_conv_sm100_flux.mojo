@@ -34,7 +34,7 @@ from nn.conv.conv import conv_gpu, conv_cudnn
 from std.utils.index import IndexList
 
 
-def test_flux_conv_layer[
+fn test_flux_conv_layer[
     # Input NHWC
     N: Int,
     H: Int,
@@ -199,7 +199,7 @@ def test_flux_conv_layer[
     _ = out_cudnn_dev^
 
 
-def main() raises:
+fn main() raises:
     print("=" * 60)
     print("FLUX VAE Decoder Conv2D Integration Test")
     print("SM100 dispatch through conv_gpu vs cuDNN reference")

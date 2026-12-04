@@ -56,7 +56,7 @@ from std.utils.index import StaticTuple
 
 
 @inline(.always)
-def _per_gpu_value[
+fn _per_gpu_value[
     dtype: DType,
 ](gpu_rank: Int, j: Int) -> Scalar[dtype]:
     # 251 is the largest prime < 256; using a prime avoids power-of-two aliasing.
@@ -64,7 +64,7 @@ def _per_gpu_value[
 
 
 # TODO: convert 'ngpus' to runtime variable
-def bench_reduce[
+fn bench_reduce[
     dtype: DType,
     ngpus: Int,
     *,
@@ -224,11 +224,11 @@ def bench_reduce[
         vendor_ccl.init_comms(ngpus)
 
     @inline(.always)
-    def bench_iter(
+    fn bench_iter(
         mut b: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {mut in_tensors, imm}:
         @inline(.always)
-        def call_fn(
+        fn call_fn(
             ctx_inner: DeviceContext, cache_iter: Int
         ) raises {mut in_tensors, imm}:
             comptime if not use_multimem:
@@ -337,7 +337,7 @@ def bench_reduce[
     _ = signal_buffers^
 
 
-def _get_test_str[
+fn _get_test_str[
     dtype: DType,
     use_multimem: Bool,
     use_vendorccl: Bool,
@@ -363,7 +363,7 @@ def _get_test_str[
     )
 
 
-def main() raises:
+fn main() raises:
     var num_bytes = arg_parse("num_bytes", 16 * 1024)
 
     comptime dtype = get_defined_dtype["dtype", .bfloat16]()

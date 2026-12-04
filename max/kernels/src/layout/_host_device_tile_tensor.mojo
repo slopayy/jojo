@@ -36,7 +36,7 @@ struct HostDeviceTileTensor[dtype: DType, LayoutType: TensorLayout](Movable):
     var _device: Optional[DeviceBuffer[Self.dtype]]
     var _ctx: Optional[DeviceContext]
 
-    def __init__(out self, layout: Self.LayoutType):
+    fn __init__(out self, layout: Self.LayoutType):
         """Allocates host memory only.
 
         Args:
@@ -47,7 +47,7 @@ struct HostDeviceTileTensor[dtype: DType, LayoutType: TensorLayout](Movable):
         self._device = None
         self._ctx = None
 
-    def __init__(out self, layout: Self.LayoutType, ctx: DeviceContext) raises:
+    fn __init__(out self, layout: Self.LayoutType, ctx: DeviceContext) raises:
         """Allocates host memory and a device buffer on `ctx`.
 
         Args:
@@ -61,10 +61,10 @@ struct HostDeviceTileTensor[dtype: DType, LayoutType: TensorLayout](Movable):
         self._device = device
         self._ctx = ctx
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         dealloc(self._host^)
 
-    def host_tensor(
+    fn host_tensor(
         ref self,
     ) -> TileTensor[Self.dtype, Self.LayoutType, origin_of(self)]:
         """Returns a view of the host memory without copying.
@@ -77,7 +77,7 @@ struct HostDeviceTileTensor[dtype: DType, LayoutType: TensorLayout](Movable):
             layout=self._layout,
         )
 
-    def device_tensor(
+    fn device_tensor(
         ref self,
     ) raises -> TileTensor[Self.dtype, Self.LayoutType, origin_of(self)]:
         """Returns a view of the device buffer without copying.
@@ -98,7 +98,7 @@ struct HostDeviceTileTensor[dtype: DType, LayoutType: TensorLayout](Movable):
             layout=self._layout,
         )
 
-    def to_device(self) raises:
+    fn to_device(self) raises:
         """Copies host memory to the device buffer and waits for the copy.
 
         Does nothing if there is no device buffer.
@@ -109,7 +109,7 @@ struct HostDeviceTileTensor[dtype: DType, LayoutType: TensorLayout](Movable):
             )
             ctx.synchronize()
 
-    def to_host(mut self) raises:
+    fn to_host(mut self) raises:
         """Copies the device buffer to host memory and waits for the copy.
 
         Does nothing if there is no device buffer.
@@ -119,7 +119,7 @@ struct HostDeviceTileTensor[dtype: DType, LayoutType: TensorLayout](Movable):
             ctx.synchronize()
 
 
-def _cosize[L: TensorLayout](layout: L) -> Int:
+fn _cosize[L: TensorLayout](layout: L) -> Int:
     var n = layout.product()
     if n == 0:
         return 0

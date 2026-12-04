@@ -19,7 +19,7 @@ from nn.conv.conv import Naive2dConvolution
 from std.utils.index import Index
 
 
-def winograd_1d_convolution_3[
+fn winograd_1d_convolution_3[
     dtype: DType, //, filter_len: Int
 ](
     input: ImmPointer[Scalar[dtype], _],
@@ -54,7 +54,7 @@ def winograd_1d_convolution_3[
 
 
 # CHECK-LABEL: test_conv1d_winograd
-def test[dtype: DType](C: Int):  # Input Len
+fn test[dtype: DType](C: Int):  # Input Len
     print("== test_conv1d_winograd")
 
     # TODO: make assert dynamic
@@ -127,7 +127,7 @@ def test[dtype: DType](C: Int):  # Input Len
     _ = input_ptr^
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = DType.float32
 
     # Make sure to test both even and odd

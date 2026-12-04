@@ -47,7 +47,7 @@ from ..structured_kernels.config import (
 from .tuning_configs import TuningConfigSwiGLU, _get_tuning_list_swiglu_bf16
 
 
-def swiglu_extra_fixed_smem[
+fn swiglu_extra_fixed_smem[
     c_type: DType,
 ](mma_shape: IndexList[3], cta_group: Int, AB_swapped: Bool = False) -> Int:
     """Compute extra fixed SMEM bytes for the SwiGLU SMEM-path half tiles.
@@ -124,7 +124,7 @@ struct FusedSwiGLUMatmulConfig[
 
     comptime accum_type = get_accum_type[Self.a_type]()
 
-    def __init__(
+    fn __init__(
         out self,
         *,
         mma_shape: IndexList[3],
@@ -204,7 +204,7 @@ struct FusedSwiGLUMatmulConfig[
         else:
             self.num_pipeline_stages = align_down(max_stages, k_group_size)
 
-    def get_kernel_name(self) -> String:
+    fn get_kernel_name(self) -> String:
         return (
             "SM100_swiglu_"
             + _get_dtype_name(Self.a_type)
@@ -254,14 +254,14 @@ struct FusedSwiGLUMatmulConfig[
             + ("rbe_" if self.register_swiglu else "sbe_")
         )
 
-    def write_to[W: Writer](self, mut writer: W):
+    fn write_to[W: Writer](self, mut writer: W):
         writer.write(self.get_kernel_name())
 
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         self.write_to(writer)
 
 
-def swiglu_matmul_config[
+fn swiglu_matmul_config[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -332,7 +332,7 @@ def swiglu_matmul_config[
     )
 
 
-def build_sm100_matmul_configs[
+fn build_sm100_matmul_configs[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -401,7 +401,7 @@ def build_sm100_matmul_configs[
     return set^
 
 
-def choose_swiglu_config[
+fn choose_swiglu_config[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -469,7 +469,7 @@ def choose_swiglu_config[
     else:
 
         @inline(.always)
-        def select_mma_mn(
+        fn select_mma_mn(
             M: Int, N: Int, _swapAB: Bool = False
         ) {mut min_num_waves, mut mma_mn, mut swapAB, imm}:
             var N_aligned = align_up(N, 16)
@@ -536,7 +536,7 @@ def choose_swiglu_config[
     )
 
 
-def build_sm100_swiglu_heuristic_configs[
+fn build_sm100_swiglu_heuristic_configs[
     a_type: DType,
     b_type: DType,
     c_type: DType,

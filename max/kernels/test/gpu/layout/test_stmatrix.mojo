@@ -28,7 +28,7 @@ from std.testing import assert_almost_equal
 from std.utils.numerics import get_accum_type
 
 
-def test_stmatrix(
+fn test_stmatrix(
     c_ptr: MutPointer[Float32, MutAnyOrigin],
     a_ptr: ImmPointer[Float32, ImmutAnyOrigin],
     b_ptr: ImmPointer[Float32, ImmutAnyOrigin],
@@ -94,7 +94,7 @@ def test_stmatrix(
         c_ptr[d] = c_shared[src]
 
 
-def test_stmatrix_gen[
+fn test_stmatrix_gen[
     input_type: DType, output_type: DType
 ](
     c_ptr: MutPointer[Scalar[output_type], MutAnyOrigin],
@@ -158,7 +158,7 @@ def test_stmatrix_gen[
         c_ptr[d] = c_shared[src].cast[output_type]()
 
 
-def check_stmatrix_gen[
+fn check_stmatrix_gen[
     input_type: DType,
     output_type: DType,
 ](ctx: DeviceContext) raises:
@@ -269,7 +269,7 @@ def check_stmatrix_gen[
     _ = c_host_ref
 
 
-def check_stmatrix(
+fn check_stmatrix(
     M: Int, N: Int, K: Int, rand_min: Int64, rand_max: Int64, ctx: DeviceContext
 ) raises:
     print("== test stmatrix instruction")
@@ -383,7 +383,7 @@ def check_stmatrix(
     _ = c_host_ref
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         check_stmatrix(16, 8, 8, -100, 100, ctx)
         check_stmatrix_gen[.bfloat16, DType.bfloat16](ctx)

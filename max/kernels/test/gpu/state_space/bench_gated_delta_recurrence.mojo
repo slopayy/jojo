@@ -34,7 +34,7 @@ comptime WARMUP: Int = 5
 comptime ITERS: Int = 30
 
 
-def _median(times: List[Float64]) -> Float64:
+fn _median(times: List[Float64]) -> Float64:
     var s = List[Float64]()
     for t in times:
         var inserted = False
@@ -48,7 +48,7 @@ def _median(times: List[Float64]) -> Float64:
     return s[len(s) // 2]
 
 
-def _bench(
+fn _bench(
     ctx: DeviceContext,
     num_value_heads: Int,
     num_key_heads: Int,
@@ -126,7 +126,7 @@ def _bench(
 
     var num_blocks = num_seqs * num_value_heads
 
-    def launch(
+    fn launch(
         lctx: DeviceContext,
     ) raises {
         imm out_tt,
@@ -212,7 +212,7 @@ def _bench(
     _ = out_d^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         print("gated_delta_recurrence_fwd_gpu (sequential), median ms")
         # Shapes shared with bench_kda_chunk_parallel.mojo.

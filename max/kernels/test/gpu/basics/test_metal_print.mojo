@@ -15,10 +15,10 @@ from max.gpu.host import DeviceContext
 
 
 # CHECK-LABEL: test_metal_print_basic
-def test_metal_print_basic() raises:
+fn test_metal_print_basic() raises:
     print("test_metal_print_basic")
 
-    def do_print():
+    fn do_print():
         print("Hello from Metal GPU")
 
     with DeviceContext() as ctx:
@@ -29,10 +29,10 @@ def test_metal_print_basic() raises:
 
 
 # CHECK-LABEL: test_metal_print_int
-def test_metal_print_int() raises:
+fn test_metal_print_int() raises:
     print("test_metal_print_int")
 
-    def do_print(x_dev: Int32):
+    fn do_print(x_dev: Int32):
         var x = Int(x_dev)
         print("x =", x)
 
@@ -44,11 +44,11 @@ def test_metal_print_int() raises:
 
 
 # CHECK-LABEL: test_metal_print_float32
-def test_metal_print_float32() raises:
+fn test_metal_print_float32() raises:
     print("test_metal_print_float32")
 
     # Note: Apple GPU does not support Float64. Use Float32.
-    def do_print(y: Float32):
+    fn do_print(y: Float32):
         print("y =", y)
 
     with DeviceContext() as ctx:
@@ -59,10 +59,10 @@ def test_metal_print_float32() raises:
 
 
 # CHECK-LABEL: test_metal_print_empty
-def test_metal_print_empty() raises:
+fn test_metal_print_empty() raises:
     print("test_metal_print_empty")
 
-    def do_print():
+    fn do_print():
         print("")
 
     with DeviceContext() as ctx:
@@ -71,12 +71,12 @@ def test_metal_print_empty() raises:
 
 
 # CHECK-LABEL: test_metal_print_string_slice
-def test_metal_print_string_slice() raises:
+fn test_metal_print_string_slice() raises:
     print("test_metal_print_string_slice")
 
     # Exercises static_string globals passed as {ptr, i64} slices — the form
     # that was left unrewritten before this fix.
-    def do_print(x: Int32):
+    fn do_print(x: Int32):
         var label = "value"
         print(label, "=", Int(x))
 
@@ -88,10 +88,10 @@ def test_metal_print_string_slice() raises:
 
 
 # CHECK-LABEL: test_metal_print_multiple_strings
-def test_metal_print_multiple_strings() raises:
+fn test_metal_print_multiple_strings() raises:
     print("test_metal_print_multiple_strings")
 
-    def do_print():
+    fn do_print():
         print("a =", 1)
         print("b =", 2)
         print("c =", 3)
@@ -105,7 +105,7 @@ def test_metal_print_multiple_strings() raises:
     # CHECK: c = 3
 
 
-def main() raises:
+fn main() raises:
     test_metal_print_basic()
     test_metal_print_int()
     test_metal_print_float32()

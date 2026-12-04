@@ -492,24 +492,24 @@ struct Attention[
 
     @staticmethod
     @inline(.always)
-    def q_head_idx() -> Int:
+    fn q_head_idx() -> Int:
         return Self.amd_structured_config.q_head_idx()
 
     @staticmethod
     @inline(.always)
-    def q_tile_idx() -> Int:
+    fn q_tile_idx() -> Int:
         return Self.amd_structured_config.q_tile_idx()
 
     @staticmethod
     @inline(.always)
-    def kv_head_idx() -> Int:
+    fn kv_head_idx() -> Int:
         return Self.amd_structured_config.kv_head_idx()
 
     # --- KV tile factory ---
 
     @staticmethod
     @inline(.always)
-    def make_kv_tile[
+    fn make_kv_tile[
         operand_t: MHAOperand,
         //,
     ](
@@ -540,7 +540,7 @@ struct Attention[
     # --- Constructor ---
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         output_ptr: UnsafePointer[Scalar[Self.output_type], MutAnyOrigin],
         q: UnsafePointer[Scalar[Self.q_type], ImmutAnyOrigin],
@@ -749,16 +749,16 @@ struct Attention[
     # --- Buffer operations ---
 
     @inline(.always)
-    def zero_p_buffer[stage: Int = 0](self):
+    fn zero_p_buffer[stage: Int = 0](self):
         self.p_reg_buffer.zero[stage]()
 
     @inline(.always)
-    def scale_q_buffer(self):
+    fn scale_q_buffer(self):
         """Pre-scale Q registers by scale factor (scale * log2e)."""
         self.q_buffer.scale[Self.accum_type](self.scale)
 
     @inline(.always)
-    def scale_p_reg[stage: Int = 0](self):
+    fn scale_p_reg[stage: Int = 0](self):
         var p_vec = self.p_reg_buffer.stage_tile[stage]().vectorize[
             1, Self.output_frag_size
         ]()
@@ -771,7 +771,7 @@ struct Attention[
     # --- Mask operations ---
 
     @inline(.always)
-    def mask_status(
+    fn mask_status(
         self,
         kv_tile_start_row: UInt32,
     ) -> TileMaskStatus:
@@ -803,17 +803,17 @@ struct Attention[
             )
 
     @inline(.always)
-    def mask_advance(mut self):
+    fn mask_advance(mut self):
         # Decode: no-op (kv_tile_start_row added directly in MaskTileOp.apply).
         comptime if not Self.token_gen:
             self.mask_warp_col += UInt32(Self.BN)
 
     @inline(.always)
-    def mask_skip_tile(self, status: TileMaskStatus) -> Bool:
+    fn mask_skip_tile(self, status: TileMaskStatus) -> Bool:
         return status == TileMaskStatus.FULL_MASK
 
     @inline(.always)
-    def mask_skip_and_advance(
+    fn mask_skip_and_advance(
         mut self,
         kv_tile_start_row: UInt32,
     ) -> Bool:
@@ -825,7 +825,7 @@ struct Attention[
         return False
 
     @inline(.always)
-    def mask_apply[
+    fn mask_apply[
         stage: Int = 0
     ](
         mut self,
@@ -834,7 +834,7 @@ struct Attention[
         not_last_iter: Bool,
     ):
         @inline(.always)
-        def _mask_apply_impl(masked: Bool) {imm}:
+        fn _mask_apply_impl(masked: Bool) {imm}:
             MaskTileOp[
                 accum_type=Self.accum_type,
                 token_gen=Self.token_gen,
@@ -881,7 +881,7 @@ struct Attention[
         self.mask_advance()
 
     @inline(.always)
-    def get_num_rows(self) -> UInt32:
+    fn get_num_rows(self) -> UInt32:
         var end = min(
             self.kv_start_row + UInt32(Self.BN), UInt32(self.num_keys)
         )
@@ -891,7 +891,7 @@ struct Attention[
         return UInt32(num_rows)
 
     @inline(.always)
-    def apply_mask[
+    fn apply_mask[
         stage: Int, scale: Bool = True
     ](mut self, not_last_iter: Bool = False):
         comptime if scale:
@@ -903,7 +903,7 @@ struct Attention[
     # --- Softmax ---
 
     @inline(.always)
-    def warp_scratch_tile(self) -> Self._WarpScratchTileType:
+    fn warp_scratch_tile(self) -> Self._WarpScratchTileType:
         """Warp-reduction scratch tile (decode only)."""
         return Self._WarpScratchTileType(
             self.warp_scratch_ptr.as_unsafe_any_origin(),
@@ -911,7 +911,7 @@ struct Attention[
         )
 
     @inline(.always)
-    def online_softmax[stage: Int = 0](mut self):
+    fn online_softmax[stage: Int = 0](mut self):
         var warp_scratch = self.warp_scratch_tile().tile[
             2 * Int(Self.num_warps_n), Int(Self.WM)
         ](0, self.warp_row)
@@ -923,7 +923,7 @@ struct Attention[
         )
 
     @inline(.always)
-    def _seed_inv_scale(self) -> Scalar[Self.accum_type]:
+    fn _seed_inv_scale(self) -> Scalar[Self.accum_type]:
         # A zero scale (uniform attention) makes any seed consistent; avoid
         # `recip(0)` turning the seed into NaN.
         if self.scale == 0:
@@ -933,7 +933,7 @@ struct Attention[
     # --- Split online softmax (for MLA double-buffered kernel) ---
 
     @inline(.always)
-    def online_softmax_step_0[stage: Int, mask: Bool = True](mut self):
+    fn online_softmax_step_0[stage: Int, mask: Bool = True](mut self):
         """Step 0: mask + max + exp(even tiles).
 
         Parameters:
@@ -951,7 +951,7 @@ struct Attention[
         self.softmax.exp[start=0, stride=2](score_tile)
 
     @inline(.always)
-    def online_softmax_step_1[stage: Int](mut self):
+    fn online_softmax_step_1[stage: Int](mut self):
         """Step 1: exp(odd tiles) + sum + correction + update max/sum.
 
         Parameters:
@@ -968,7 +968,7 @@ struct Attention[
         self.softmax.update_sum()
 
     @inline(.always)
-    def online_softmax_step_0_fma[stage: Int, mask: Bool = True](mut self):
+    fn online_softmax_step_0_fma[stage: Int, mask: Bool = True](mut self):
         """Step 0 with deferred scaling: mask (no scale), max, exp_scaled.
 
         Avoids pre-scaling all scores by deferring the scale multiply into the
@@ -994,7 +994,7 @@ struct Attention[
         self.softmax.exp_scaled[start=0, stride=2](score_tile, self.scale)
 
     @inline(.always)
-    def online_softmax_step_1_fma[stage: Int](mut self):
+    fn online_softmax_step_1_fma[stage: Int](mut self):
         """Step 1 with deferred scaling for odd-indexed tiles.
 
         Processes remaining score tiles with exp_scaled, then scales the
@@ -1016,7 +1016,7 @@ struct Attention[
         self.softmax.update_sum()
 
     @inline(.always)
-    def online_softmax_step_0_pkfma[stage: Int, mask: Bool = True](mut self):
+    fn online_softmax_step_0_pkfma[stage: Int, mask: Bool = True](mut self):
         """Step 0 deferred-scale variant that emits `v_pk_fma_f32`.
 
         Like `_fma`, but uses `Softmax.exp_pkfma` which folds the
@@ -1042,7 +1042,7 @@ struct Attention[
         self.softmax.exp_pkfma[start=0, stride=2](score_tile, self.scale)
 
     @inline(.always)
-    def online_softmax_step_1_pkfma[stage: Int](mut self):
+    fn online_softmax_step_1_pkfma[stage: Int](mut self):
         """Step 1 pkfma counterpart of `_fma` step 1.
 
         Parameters:
@@ -1060,7 +1060,7 @@ struct Attention[
         self.softmax.update_sum()
 
     @inline(.always)
-    def online_softmax_step_0_prescaled[
+    fn online_softmax_step_0_prescaled[
         stage: Int, mask: Bool = True
     ](mut self):
         """Softmax step 0 for pre-scaled Q: no scale needed on scores.
@@ -1083,7 +1083,7 @@ struct Attention[
         self.softmax.exp[start=0, stride=2](score_tile)
 
     @inline(.always)
-    def online_softmax_step_1_prescaled[stage: Int](mut self):
+    fn online_softmax_step_1_prescaled[stage: Int](mut self):
         """Softmax step 1 for pre-scaled Q: no scale needed on scores.
 
         Parameters:
@@ -1100,14 +1100,14 @@ struct Attention[
         self.softmax.update_sum()
 
     @inline(.always)
-    def online_softmax_update_output(mut self):
+    fn online_softmax_update_output(mut self):
         """Apply correction to output accumulator."""
         self.softmax.update_output(self.out_reg_buffer.reg_tile)
 
     # --- Output store ---
 
     @inline(.always)
-    def store_output(self):
+    fn store_output(self):
         var output_warp_tile = self.output_tile.tile[
             Self.WM, Self.output_depth // Self.num_warps_n
         ](self.warp_row, self.warp_col)
@@ -1192,14 +1192,14 @@ struct Attention[
     # --- Decode-specific methods ---
 
     @inline(.always)
-    def copy_fragment_to_smem(self):
+    fn copy_fragment_to_smem(self):
         """Copy P scores from registers to shared memory (decode only)."""
         comptime if not Self.token_gen:
             return
         self.p_reg_buffer.copy_to_shared()
 
     @inline(.always)
-    def store_partition_info(
+    fn store_partition_info(
         self,
         num_partitions: Int,
         exp_sum_ptr: UnsafePointer[Scalar[Self.accum_type], MutAnyOrigin],

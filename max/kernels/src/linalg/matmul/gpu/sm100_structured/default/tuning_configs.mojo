@@ -56,7 +56,7 @@ struct TuningConfigSM100(TrivialRegisterPassable, TuningConfig):
 
     var batch_size: Int
 
-    def __init__(
+    fn __init__(
         out self,
         M: Int,
         N: Int,
@@ -95,7 +95,7 @@ struct TuningConfigSM100(TrivialRegisterPassable, TuningConfig):
         self.is_small_bn = is_small_bn
         self.batch_size = batch_size
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes the tuning config as a string.
 
         Args:
@@ -113,7 +113,7 @@ struct TuningConfigSM100(TrivialRegisterPassable, TuningConfig):
             self.batch_size,
         )
 
-    def __init__(
+    fn __init__(
         out self,
         M: Int,
         M_end: Int,
@@ -177,7 +177,7 @@ struct TuningConfigSmallMNGemms(TrivialRegisterPassable, TuningConfig):
     var tile_k: Int
     var swapAB: Bool
 
-    def __init__(
+    fn __init__(
         out self,
         M: Int,
         M_end: Int,
@@ -203,7 +203,7 @@ struct TuningConfigSmallMNGemms(TrivialRegisterPassable, TuningConfig):
         self.tile_k = tile_k
         self.swapAB = swapAB
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(
             "small_mn_config: ",
             "kernel:",
@@ -244,7 +244,7 @@ struct TuningConfigSmallMNGemms(TrivialRegisterPassable, TuningConfig):
 # ===----------------------------------------------------------------------=== #
 
 
-def _get_tuning_list_sm100_bf16() -> List[TuningConfigSM100]:
+fn _get_tuning_list_sm100_bf16() -> List[TuningConfigSM100]:
     return [
         # ----------------BEGIN-TUNING-LIST-SM100-BF16----------------
         # Automatically generated from [tuning_table_sm100_bf16.yaml]
@@ -1075,7 +1075,7 @@ def _get_tuning_list_sm100_bf16() -> List[TuningConfigSM100]:
 # ===----------------------------------------------------------------------=== #
 
 
-def _get_tuning_list_sm100_fp32() -> List[TuningConfigSM100]:
+fn _get_tuning_list_sm100_fp32() -> List[TuningConfigSM100]:
     return List[TuningConfigSM100]()
 
 
@@ -1084,7 +1084,7 @@ def _get_tuning_list_sm100_fp32() -> List[TuningConfigSM100]:
 # ===----------------------------------------------------------------------=== #
 
 
-def _get_tuning_list_sm100_fp8[
+fn _get_tuning_list_sm100_fp8[
     mma_k: Int, bk: Int
 ]() -> List[TuningConfigSM100]:
     comptime config_list: List[TuningConfigSM100] = [
@@ -2273,7 +2273,7 @@ def _get_tuning_list_sm100_fp8[
     return materialize[config_list]()
 
 
-def _get_tuning_list_sm100_nvfp4() -> List[TuningConfigSM100]:
+fn _get_tuning_list_sm100_nvfp4() -> List[TuningConfigSM100]:
     comptime config_list: List[TuningConfigSM100] = [
         # ----------------BEGIN-TUNING-LIST-SM100-NVFP4----------------
         # Automatically generated from [tuning_table_sm100_nvfp4.yaml]
@@ -2534,7 +2534,7 @@ def _get_tuning_list_sm100_nvfp4() -> List[TuningConfigSM100]:
     return materialize[config_list]()
 
 
-def _get_tuning_list_sm100_mxfp4() -> List[TuningConfigSM100]:
+fn _get_tuning_list_sm100_mxfp4() -> List[TuningConfigSM100]:
     # MXFP4 uses SF_VEC=32 like MXFP8 and KIND_MXF4 at the hardware level.
     # Start with MXFP8 tuning configs; tune later.
     comptime config_list: List[TuningConfigSM100] = [
@@ -2566,7 +2566,7 @@ def _get_tuning_list_sm100_mxfp4() -> List[TuningConfigSM100]:
     return materialize[config_list]()
 
 
-def _get_tuning_list_sm100_mxfp8() -> List[TuningConfigSM100]:
+fn _get_tuning_list_sm100_mxfp8() -> List[TuningConfigSM100]:
     comptime config_list: List[TuningConfigSM100] = [
         # ----------------BEGIN-TUNING-LIST-SM100-MXFP8----------------
         # Automatically generated from [tuning_table_sm100_mxfp8.yaml]
@@ -2596,7 +2596,7 @@ def _get_tuning_list_sm100_mxfp8() -> List[TuningConfigSM100]:
     return materialize[config_list]()
 
 
-def _get_tuning_list_sm100_batched_bf16() -> List[TuningConfigSM100]:
+fn _get_tuning_list_sm100_batched_bf16() -> List[TuningConfigSM100]:
     comptime config_list: List[TuningConfigSM100] = [
         # ----------------BEGIN-TUNING-LIST-SM100-BATCHED-BF16----------------
         # Automatically generated from [tuning_table_sm100_batched_bf16.yaml]
@@ -2626,7 +2626,7 @@ def _get_tuning_list_sm100_batched_bf16() -> List[TuningConfigSM100]:
     return materialize[config_list]()
 
 
-def _get_tuning_list_sm100_batched_fp8() -> List[TuningConfigSM100]:
+fn _get_tuning_list_sm100_batched_fp8() -> List[TuningConfigSM100]:
     comptime config_list: List[TuningConfigSM100] = [
         # ----------------BEGIN-TUNING-LIST-SM100-BATCHED-FP8----------------
         # Automatically generated from [tuning_table_sm100_batched_fp8.yaml]
@@ -2661,7 +2661,7 @@ def _get_tuning_list_sm100_batched_fp8() -> List[TuningConfigSM100]:
 # ===----------------------------------------------------------------------=== #
 
 
-def _get_tuning_list_sm100_batched_fp32() -> List[TuningConfigSM100]:
+fn _get_tuning_list_sm100_batched_fp32() -> List[TuningConfigSM100]:
     return List[TuningConfigSM100]()
 
 
@@ -2670,7 +2670,7 @@ def _get_tuning_list_sm100_batched_fp32() -> List[TuningConfigSM100]:
 # ===----------------------------------------------------------------------=== #
 
 
-def _get_tuning_list_small_MN_gemms_bf16() -> List[TuningConfigSmallMNGemms]:
+fn _get_tuning_list_small_MN_gemms_bf16() -> List[TuningConfigSmallMNGemms]:
     return [
         # ----------------BEGIN-TUNING-LIST-SM100-SMALL-MN-BF16----------------
         # Automatically generated from [tuning_table_sm100_small_mn_bf16.yaml]

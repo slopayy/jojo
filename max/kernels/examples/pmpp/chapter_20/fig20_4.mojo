@@ -23,20 +23,20 @@ comptime WARP_SIZE = 32
 
 
 @inline(.always)
-def max_op(a: Float32, b: Float32) -> Float32:
+fn max_op(a: Float32, b: Float32) -> Float32:
     if a > b:
         return a
     return b
 
 
 @inline(.always)
-def sum_op(a: Float32, b: Float32) -> Float32:
+fn sum_op(a: Float32, b: Float32) -> Float32:
     return a + b
 
 
 # Robust Block Reduce using Shared Memory (No Shuffle)
 @inline(.always)
-def block_reduce[
+fn block_reduce[
     op: def(Float32, Float32) thin -> Float32
 ](
     val: Float32,
@@ -62,7 +62,7 @@ def block_reduce[
     return res
 
 
-def softmax_kernel(
+fn softmax_kernel(
     S: UnsafePointer[Float32, MutAnyOrigin],
     D: UnsafePointer[Float32, MutAnyOrigin],
     P: UnsafePointer[Float32, MutAnyOrigin],
@@ -142,7 +142,7 @@ def softmax_kernel(
         D_ptr[row] = sum_row
 
 
-def cpu_softmax(
+fn cpu_softmax(
     h_S: UnsafePointer[mut=False, Float32, _],
     h_P: UnsafePointer[mut=True, Float32, _],
     N: Int,
@@ -168,7 +168,7 @@ def cpu_softmax(
                 P_ptr[i * N + j] = 0.0
 
 
-def main() raises:
+fn main() raises:
     print("Running Softmax Test (Mojo)")
     var device = DeviceContext()
 

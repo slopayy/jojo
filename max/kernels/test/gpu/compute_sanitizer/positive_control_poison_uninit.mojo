@@ -33,7 +33,7 @@ from max.gpu.host import DeviceContext
 from std.math import isnan
 
 
-def copy_uninitialized(
+fn copy_uninitialized(
     src: ImmPointer[Float32, ImmutAnyOrigin],
     dst: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -43,7 +43,7 @@ def copy_uninitialized(
     dst[tid] = src[tid]
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         var n = 16
         var src = ctx.enqueue_create_buffer[.float32](n)  # never initialized

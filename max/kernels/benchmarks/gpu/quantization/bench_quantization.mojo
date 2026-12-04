@@ -50,7 +50,7 @@ from linalg.block_scaled_quantization import (
 from internal_utils import arg_parse
 
 
-def bench_1d1d_quantization[
+fn bench_1d1d_quantization[
     in_dtype: DType, cols: Int, use_async: Bool, is_fp4: Bool
 ](ctx: DeviceContext, mut b: Bench, fn_name: String, rows: Int) raises:
     comptime out_dtype = DType.uint8 if is_fp4 else DType.float8_e4m3fn
@@ -94,11 +94,11 @@ def bench_1d1d_quantization[
         random(in_host_tensor)
 
     @inline(.always)
-    def bench_fn(
+    fn bench_fn(
         mut b: Bencher,
     ) raises {var input_tensor, var output_tensor, var scales_tensor, imm,}:
         @inline(.always)
-        def kernel_launch(ctx: DeviceContext) raises {imm}:
+        fn kernel_launch(ctx: DeviceContext) raises {imm}:
             # Run the quantization kernel
             comptime if use_async:
                 quantize_dynamic_scaled_fp4_async[
@@ -155,7 +155,7 @@ def bench_1d1d_quantization[
     ctx.synchronize()
 
 
-def bench_grouped_quantization[
+fn bench_grouped_quantization[
     in_dtype: DType, cols: Int, num_experts: Int, spread: Bool = True
 ](ctx: DeviceContext, mut b: Bench, rows: Int) raises:
     """Times the grouped NVFP4 quantize across expert-occupancy shapes.
@@ -250,7 +250,7 @@ def bench_grouped_quantization[
     var sf_t = TileTensor(dev_sf, row_major(Idx[num_experts]))
 
     @inline(.always)
-    def bench_fn(
+    fn bench_fn(
         mut b: Bencher,
     ) raises {
         var out_tensor,
@@ -263,7 +263,7 @@ def bench_grouped_quantization[
         imm,
     }:
         @inline(.always)
-        def kernel_launch(ctx: DeviceContext) raises {imm}:
+        fn kernel_launch(ctx: DeviceContext) raises {imm}:
             grouped_quantize_dynamic_scaled_fp4_async(
                 out_tensor,
                 scales_tensor,
@@ -300,7 +300,7 @@ def bench_grouped_quantization[
     ctx.synchronize()
 
 
-def main() raises:
+fn main() raises:
     comptime in_dtype = get_defined_dtype["dtype", .bfloat16]()
 
     var rows = Int(arg_parse("M", 1))

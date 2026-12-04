@@ -139,7 +139,7 @@ struct MLAKPoolExpandTopK:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         *,
         kpool: Int,
         pool_topk: Int,
@@ -220,7 +220,7 @@ struct MLAKPoolCompress:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         *,
         head_dim: Int,
         kpool: Int,
@@ -312,7 +312,7 @@ struct MLAKPoolSeedTail:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         *,
         head_dim: Int,
         kpool: Int,
@@ -408,7 +408,7 @@ struct MLAKPoolRingClose:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         *,
         head_dim: Int,
         kpool: Int,
@@ -518,7 +518,7 @@ struct MLAKPoolRingClose:
 
 
 @inline(.always)
-def _mla_indexer_ragged_float8_paged_execute[
+fn _mla_indexer_ragged_float8_paged_execute[
     R: SparseIndexRemap,
     //,
     *,
@@ -605,7 +605,7 @@ struct MLAIndexerRaggedFloat8Paged:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         *,
         num_heads: Int,
         depth: Int,
@@ -713,7 +713,7 @@ struct MLAIndexerRaggedFloat8PagedRemap:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         *,
         num_heads: Int,
         depth: Int,
@@ -820,7 +820,7 @@ struct MaskedFlashAttentionGPU:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString, rank: Int
     ](
         output: OutputTensor[rank=rank, ...],
@@ -907,7 +907,7 @@ struct FlashAttentionGPU:
     """Registers the `mo.mha.no_cache` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         rank: Int,
         //,
         target: StaticString,
@@ -985,7 +985,7 @@ struct FlashAttentionGPU:
         var k_buffer = k.to_tile_tensor()
         var v_buffer = v.to_tile_tensor()
 
-        def _dispatch_flash_attention[
+        fn _dispatch_flash_attention[
             mask_t: MHAMask
         ](mask: mask_t) raises {
             var output_buffer,
@@ -1013,7 +1013,7 @@ struct PaddedFlashAttentionGPU:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         rank: Int,
         //,
         target: StaticString,
@@ -1040,7 +1040,7 @@ struct PaddedFlashAttentionGPU:
             valid_length.unsafe_ptr(), valid_length.dim_size(0)
         )
 
-        def _dispatch_flash_attention[
+        fn _dispatch_flash_attention[
             mask_t: MHAMask
         ](mask: mask_t) raises {
             var output_buffer,
@@ -1072,7 +1072,7 @@ struct RaggedFlashAttentionGPU:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         rank: Int,
         //,
         target: StaticString,
@@ -1125,7 +1125,7 @@ struct RaggedFlashAttentionGPU:
 
         var _input_row_offsets = input_row_offsets.to_tile_tensor()
 
-        def _dispatch_flash_attention[
+        fn _dispatch_flash_attention[
             mask_t: MHAMask
         ](mask: mask_t) raises {
             var output_buffer,
@@ -1155,7 +1155,7 @@ struct NoMaskFlashAttentionCPU:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -1170,7 +1170,7 @@ struct NoMaskFlashAttentionCPU:
         comptime assert is_cpu[target](), "only valid on CPUs"
 
         @inline(.always)
-        def k_input_fn[
+        fn k_input_fn[
             width: Int, rank: Int
         ](coords: IndexList[rank]) {imm} -> SIMD[k.dtype, width]:
             return k._lambda_load[width=width](
@@ -1178,7 +1178,7 @@ struct NoMaskFlashAttentionCPU:
             )
 
         @inline(.always)
-        def v_input_fn[
+        fn v_input_fn[
             width: Int, rank: Int
         ](coords: IndexList[rank]) {imm} -> SIMD[v.dtype, width]:
             return v._lambda_load[width=width](
@@ -1186,7 +1186,7 @@ struct NoMaskFlashAttentionCPU:
             )
 
         @inline(.always)
-        def mask_input_fn[
+        fn mask_input_fn[
             width: Int, _rank: Int
         ](idx: IndexList[_rank]) -> SIMD[dtype, width]:
             return SIMD[dtype, width](0)
@@ -1211,7 +1211,7 @@ struct WithMaskFlashAttentionSplitKVCPU:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -1229,7 +1229,7 @@ struct WithMaskFlashAttentionSplitKVCPU:
         comptime assert is_cpu[target](), "only valid on CPUs"
 
         @inline(.always)
-        def k_input_fn[
+        fn k_input_fn[
             width: Int, rank: Int
         ](coords: IndexList[rank]) {imm} -> SIMD[k.dtype, width]:
             return k._lambda_load[width=width](
@@ -1237,7 +1237,7 @@ struct WithMaskFlashAttentionSplitKVCPU:
             )
 
         @inline(.always)
-        def v_input_fn[
+        fn v_input_fn[
             width: Int, rank: Int
         ](coords: IndexList[rank]) {imm} -> SIMD[v.dtype, width]:
             return v._lambda_load[width=width](
@@ -1245,7 +1245,7 @@ struct WithMaskFlashAttentionSplitKVCPU:
             )
 
         @inline(.always)
-        def k_cache_input_fn[
+        fn k_cache_input_fn[
             width: Int, rank: Int
         ](coords: IndexList[rank]) {imm} -> SIMD[k_cache.dtype, width]:
             return k_cache._lambda_load[width=width](
@@ -1253,7 +1253,7 @@ struct WithMaskFlashAttentionSplitKVCPU:
             )
 
         @inline(.always)
-        def v_cache_input_fn[
+        fn v_cache_input_fn[
             width: Int, rank: Int
         ](coords: IndexList[rank]) {imm} -> SIMD[v_cache.dtype, width]:
             return v_cache._lambda_load[width=width](
@@ -1261,7 +1261,7 @@ struct WithMaskFlashAttentionSplitKVCPU:
             )
 
         @inline(.always)
-        def mask_input_fn[
+        fn mask_input_fn[
             width: Int, rank: Int
         ](coords: IndexList[rank]) {imm} -> SIMD[mask.dtype, width]:
             return mask._lambda_load[width=width](
@@ -1287,7 +1287,7 @@ struct WithMaskFlashAttentionSplitKVCPU:
 
 
 @extensibility.register_shape_function("with_mask_flash_attention_split_kv_cpu")
-def with_mask_flash_attention_split_kv_cpu_shape(
+fn with_mask_flash_attention_split_kv_cpu_shape(
     q: Some[Tensor],
     k: Some[Tensor],
     v: Some[Tensor],
@@ -1336,7 +1336,7 @@ struct WithMaskFlashAttentionCPU:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -1352,7 +1352,7 @@ struct WithMaskFlashAttentionCPU:
         comptime assert is_cpu[target](), "only valid on CPUs"
 
         @inline(.always)
-        def k_input_fn[
+        fn k_input_fn[
             width: Int, rank: Int
         ](coords: IndexList[rank]) {imm} -> SIMD[k.dtype, width]:
             return k._lambda_load[width=width](
@@ -1360,7 +1360,7 @@ struct WithMaskFlashAttentionCPU:
             )
 
         @inline(.always)
-        def v_input_fn[
+        fn v_input_fn[
             width: Int, rank: Int
         ](coords: IndexList[rank]) {imm} -> SIMD[v.dtype, width]:
             return v._lambda_load[width=width](
@@ -1368,7 +1368,7 @@ struct WithMaskFlashAttentionCPU:
             )
 
         @inline(.always)
-        def mask_input_fn[
+        fn mask_input_fn[
             width: Int, rank: Int
         ](coords: IndexList[rank]) {imm} -> SIMD[mask.dtype, width]:
             return mask._lambda_load[width=width](
@@ -1396,7 +1396,7 @@ struct Struct_fused_qkv_matmul_padded_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         //,
         target: StaticString,
@@ -1441,7 +1441,7 @@ struct Struct_fused_qkv_matmul_padded_ragged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         kv_type: DType,
         //,
@@ -1488,7 +1488,7 @@ struct Struct_fused_qkv_matmul_padded_ragged_quantized:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         weight_type: DType,
         group_size: Int,
@@ -1543,7 +1543,7 @@ struct Struct_fused_qkv_matmul_padded_ragged_bias:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         kv_type: DType,
         //,
@@ -1592,7 +1592,7 @@ struct Struct_fused_qkv_matmul_padded_ragged_scale:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         scale_type: DType,
         output_type: DType,
@@ -1652,7 +1652,7 @@ struct Struct_fused_qkv_matmul_padded_ragged_scale_float4:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         scale_type: DType,
         output_type: DType,
@@ -1719,7 +1719,7 @@ struct Struct_fused_qkv_matmul_padded_ragged_scale_mxfp8:
     # MXFP8 path.
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         scale_type: DType,
         output_type: DType,
@@ -1787,7 +1787,7 @@ struct Struct_fused_qkv_matmul_padded_ragged_scale_mxfp8_amd:
     # Everything below the entry point is shared.
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         scale_type: DType,
         output_type: DType,
@@ -1850,7 +1850,7 @@ struct Struct_fused_qkv_matmul_padded_ragged_scale_mxfp6_amd:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         scale_type: DType,
         output_type: DType,
@@ -1936,7 +1936,7 @@ struct Struct_fused_qkv_index_matmul_padded_ragged_scale_mxfp8:
     # from the index cache's `num_heads` (== 1 for the single latent head).
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         scale_type: DType,
         output_type: DType,
@@ -2037,7 +2037,7 @@ struct Struct_fused_qkv_index_matmul_padded_ragged_scale_mxfp8_amd:
     # from the index cache's `num_heads` (== 1 for the single latent head).
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         scale_type: DType,
         output_type: DType,
@@ -2124,7 +2124,7 @@ struct Struct_fused_qkv_index_matmul_padded_ragged_scale_mxfp6_amd:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         scale_type: DType,
         output_type: DType,
@@ -2229,7 +2229,7 @@ struct Struct_fused_qkv_index_matmul_padded_ragged:
     # from the index cache's `num_heads` (== 1 for the single latent head).
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         kv_type: DType,
         index_kv_type: DType,
@@ -2294,7 +2294,7 @@ struct Struct_fused_qkv_matmul_padded_ragged_scale_bias:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         scale_type: DType,
         output_type: DType,
@@ -2365,7 +2365,7 @@ struct Struct_fused_qkv_matmul_padded_ragged_bias_quantized:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         weight_type: DType,
         group_size: Int,
@@ -2422,7 +2422,7 @@ struct Struct_fused_qk_rope_ragged_paged_with_position_id[interleaved: Bool]:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         freq_dtype: DType,
         //,
@@ -2478,7 +2478,7 @@ struct Struct_fused_qk_rope_ragged_paged[interleaved: Bool]:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         freq_dtype: DType,
         //,
@@ -2533,7 +2533,7 @@ struct Struct_mha_padded_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         //,
         target: StaticString,
@@ -2584,7 +2584,7 @@ struct Struct_mha_decode_num_partitions:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         *, n_kv_heads: Int
     ](
         num_partitions: OutputTensor[dtype=.int64, rank=1, ...],
@@ -2630,7 +2630,7 @@ struct Struct_mha_ragged_paged_scalar_args:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         out_dtype: DType,
         q_dtype: DType,
         cache_dtype: DType,
@@ -2685,7 +2685,7 @@ struct Struct_mha_ragged_paged_sink_weights_scalar_args:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         //,
         target: StaticString,
@@ -2750,7 +2750,7 @@ struct Struct_mha_ragged_paged_rel_logits:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         out_dtype: DType,
         q_dtype: DType,
         cache_dtype: DType,
@@ -2805,7 +2805,7 @@ struct Struct_mla_decode_ragged_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         q_dtype: DType,
         kv_dtype: DType,
@@ -2860,7 +2860,7 @@ struct Struct_mla_decode_ragged_paged_scaled:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         q_dtype: DType,
         kv_dtype: DType,
@@ -2945,7 +2945,7 @@ struct Struct_mla_prefill_ragged_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         qkv_dtype: DType,
         //,
@@ -3002,7 +3002,7 @@ struct Struct_mla_prefill_ragged_plan:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         //,
         target: StaticString,
@@ -3052,7 +3052,7 @@ struct Struct_mla_decompress_k_cache_ragged_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         //,
         target: StaticString,
@@ -3100,7 +3100,7 @@ struct Struct_mla_prefill_graph_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         freq_dtype: DType,
         gamma_dtype: DType,
@@ -3152,7 +3152,7 @@ struct Struct_mla_prefill_graph_paged:
 
         @__parameter
         @inline(.always)
-        def kv_input_fn[
+        fn kv_input_fn[
             width: Int
         ](coords: IndexList[2]) -> SIMD[.bfloat16, width]:
             return kv._lambda_load[width=width, element_alignment=width](coords)
@@ -3192,7 +3192,7 @@ struct Struct_mla_compute_dispatch_args_scalar:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         num_heads: Int,
         is_fp8_kv: Bool,
         target: StaticString,
@@ -3249,7 +3249,7 @@ struct Struct_mla_decode_graph_paged_fp8:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         freq_dtype: DType,
         gamma_dtype: DType,
@@ -3300,7 +3300,7 @@ struct Struct_mla_decode_graph_paged_fp8:
 
         @__parameter
         @inline(.always)
-        def kv_input_fn[
+        fn kv_input_fn[
             width: Int
         ](coords: IndexList[2]) -> SIMD[.bfloat16, width]:
             return kv._lambda_load[width=width, element_alignment=width](coords)
@@ -3339,7 +3339,7 @@ struct Struct_mla_decode_graph_paged_fp8:
 
 
 @inline(.always)
-def _sparse_indices_ptr[
+fn _sparse_indices_ptr[
     indices_stride: Int
 ](
     sparse_indices: InputTensor[dtype=.int32, rank=2, ...],
@@ -3359,7 +3359,7 @@ def _sparse_indices_ptr[
 
 
 @inline(.always)
-def _sparse_gather_indices[
+fn _sparse_gather_indices[
     target: StaticString,
     page_size: Int,
     indices_stride: Int,
@@ -3391,7 +3391,7 @@ def _sparse_gather_indices[
 
 
 @inline(.always)
-def _sparse_decode_indices[
+fn _sparse_decode_indices[
     target: StaticString,
     page_size: Int,
     indices_stride: Int,
@@ -3430,14 +3430,14 @@ def _sparse_decode_indices[
 
 
 @inline(.always)
-def _sparse_decode_physical[physical_indices: Bool]() -> Bool:
+fn _sparse_decode_physical[physical_indices: Bool]() -> Bool:
     """Returns whether the indices from `_sparse_decode_indices` are physical.
     """
     return physical_indices or DeviceContext.target.is_amd_gpu()
 
 
 @inline(.always)
-def _sparse_prefill_indices[
+fn _sparse_prefill_indices[
     target: StaticString,
     page_size: Int,
     indices_stride: Int,
@@ -3483,7 +3483,7 @@ struct Struct_mla_decode_graph_paged_fp8_sparse:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         freq_dtype: DType,
         gamma_dtype: DType,
@@ -3567,7 +3567,7 @@ struct Struct_mla_decode_graph_paged_fp8_sparse:
 
         @__parameter
         @inline(.always)
-        def kv_input_fn[
+        fn kv_input_fn[
             width: Int
         ](coords: IndexList[2]) -> SIMD[.bfloat16, width]:
             return kv._lambda_load[width=width, element_alignment=width](coords)
@@ -3655,7 +3655,7 @@ struct Struct_mla_prefill_graph_bf16_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         kv_dtype: DType,
         freq_dtype: DType,
         gamma_dtype: DType,
@@ -3700,7 +3700,7 @@ struct Struct_mla_prefill_graph_bf16_paged:
 
         @__parameter
         @inline(.always)
-        def kv_input_fn[
+        fn kv_input_fn[
             width: Int
         ](coords: IndexList[2]) -> SIMD[.bfloat16, width]:
             return kv._lambda_load[width=width, element_alignment=width](coords)
@@ -3735,7 +3735,7 @@ struct Struct_mla_decode_graph_bf16_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         kv_dtype: DType,
         freq_dtype: DType,
         gamma_dtype: DType,
@@ -3779,7 +3779,7 @@ struct Struct_mla_decode_graph_bf16_paged:
 
         @__parameter
         @inline(.always)
-        def kv_input_fn[
+        fn kv_input_fn[
             width: Int
         ](coords: IndexList[2]) -> SIMD[.bfloat16, width]:
             return kv._lambda_load[width=width, element_alignment=width](coords)
@@ -3819,7 +3819,7 @@ struct Struct_mla_decode_graph_bf16_paged_sparse:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         kv_dtype: DType,
         freq_dtype: DType,
         gamma_dtype: DType,
@@ -3883,7 +3883,7 @@ struct Struct_mla_decode_graph_bf16_paged_sparse:
 
         @__parameter
         @inline(.always)
-        def kv_input_fn[
+        fn kv_input_fn[
             width: Int
         ](coords: IndexList[2]) -> SIMD[.bfloat16, width]:
             return kv._lambda_load[width=width, element_alignment=width](coords)
@@ -3959,7 +3959,7 @@ struct Struct_mla_prefill_graph_decode_paged_fp8:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         freq_dtype: DType,
         gamma_dtype: DType,
@@ -4016,7 +4016,7 @@ struct Struct_mla_prefill_graph_decode_paged_fp8:
 
         @__parameter
         @inline(.always)
-        def kv_input_fn[
+        fn kv_input_fn[
             width: Int
         ](coords: IndexList[2]) -> SIMD[.bfloat16, width]:
             return kv._lambda_load[width=width, element_alignment=width](coords)
@@ -4067,7 +4067,7 @@ struct Struct_mla_prefill_graph_decode_paged_fp8_sparse:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         freq_dtype: DType,
         gamma_dtype: DType,
@@ -4149,7 +4149,7 @@ struct Struct_mla_prefill_graph_decode_paged_fp8_sparse:
 
         @__parameter
         @inline(.always)
-        def kv_input_fn[
+        fn kv_input_fn[
             width: Int
         ](coords: IndexList[2]) -> SIMD[.bfloat16, width]:
             return kv._lambda_load[width=width, element_alignment=width](coords)
@@ -4247,7 +4247,7 @@ struct Struct_mla_prefill_sparse_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         cache_dtype: DType,
         //,
@@ -4359,7 +4359,7 @@ struct Struct_mla_prefill_sparse_paged_fp8:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         //,
         target: StaticString,
@@ -4467,7 +4467,7 @@ struct Struct_mla_prefill_graph_decode_bf16_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         kv_dtype: DType,
         freq_dtype: DType,
         gamma_dtype: DType,
@@ -4515,7 +4515,7 @@ struct Struct_mla_prefill_graph_decode_bf16_paged:
 
         @__parameter
         @inline(.always)
-        def kv_input_fn[
+        fn kv_input_fn[
             width: Int
         ](coords: IndexList[2]) -> SIMD[.bfloat16, width]:
             return kv._lambda_load[width=width, element_alignment=width](coords)
@@ -4557,7 +4557,7 @@ struct Struct_mla_prefill_graph_decode_bf16_paged:
 struct Struct_mla_prefill_graph_decode_paged_sparse:
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         freq_dtype: DType,
         gamma_dtype: DType,
         cache_dtype: DType,
@@ -4626,7 +4626,7 @@ struct Struct_mla_prefill_graph_decode_paged_sparse:
 
         @__parameter
         @inline(.always)
-        def kv_input_fn[
+        fn kv_input_fn[
             width: Int
         ](coords: IndexList[2]) -> SIMD[.bfloat16, width]:
             return kv._lambda_load[width=width, element_alignment=width](coords)
@@ -4732,7 +4732,7 @@ struct Struct_mla_prefill_graph_decode_bf16_paged_quantized:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         kv_dtype: DType,
         freq_dtype: DType,
         gamma_dtype: DType,
@@ -4783,7 +4783,7 @@ struct Struct_mla_prefill_graph_decode_bf16_paged_quantized:
 
         @__parameter
         @inline(.always)
-        def kv_input_fn[
+        fn kv_input_fn[
             width: Int
         ](coords: IndexList[2]) -> SIMD[.bfloat16, width]:
             return kv._lambda_load[width=width, element_alignment=width](coords)
@@ -4828,7 +4828,7 @@ struct Struct_cross_attention_ragged_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         out_dtype: DType,
         q_dtype: DType,
         cache_dtype: DType,
@@ -4895,7 +4895,7 @@ struct Struct_latent_sparse_attention_ragged_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         q_type: DType,
         swa_type: DType,
         comp_type: DType,
@@ -4972,7 +4972,7 @@ struct Struct_indexer_score_ragged_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         q_type: DType,
         kv_type: DType,
         //,
@@ -5025,7 +5025,7 @@ struct Struct_compress_windows_ragged_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         //,
         rotate: Bool,

@@ -19,14 +19,14 @@ from std.benchmark import Bench, BenchConfig, Bencher, BenchId, black_box, keep
 # ===-----------------------------------------------------------------------===#
 # Benchmark Data
 # ===-----------------------------------------------------------------------===#
-def make_int_set[size: Int]() -> Set[Int]:
+fn make_int_set[size: Int]() -> Set[Int]:
     var s = Set[Int]()
     for i in range(size):
         s.add(i)
     return s^
 
 
-def make_string_set[size: Int]() -> Set[String]:
+fn make_string_set[size: Int]() -> Set[String]:
     var s = Set[String]()
     for i in range(size):
         s.add(String("key_") + String(i))
@@ -36,13 +36,13 @@ def make_string_set[size: Int]() -> Set[String]:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Set.__eq__ (Int keys)
 # ===-----------------------------------------------------------------------===#
-def bench_set_eq_int[size: Int](mut b: Bencher) raises:
+fn bench_set_eq_int[size: Int](mut b: Bencher) raises:
     """Benchmark equality check of two equal Int sets."""
     var s1 = make_int_set[size]()
     var s2 = make_int_set[size]()
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         keep(black_box(s1) == black_box(s2))
 
     b.iter(call_fn)
@@ -51,13 +51,13 @@ def bench_set_eq_int[size: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Set.__eq__ (String keys - expensive hash)
 # ===-----------------------------------------------------------------------===#
-def bench_set_eq_string[size: Int](mut b: Bencher) raises:
+fn bench_set_eq_string[size: Int](mut b: Bencher) raises:
     """Benchmark equality check of two equal String sets."""
     var s1 = make_string_set[size]()
     var s2 = make_string_set[size]()
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         keep(black_box(s1) == black_box(s2))
 
     b.iter(call_fn)
@@ -66,13 +66,13 @@ def bench_set_eq_string[size: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Set.__eq__ early exit (different sizes)
 # ===-----------------------------------------------------------------------===#
-def bench_set_eq_diff_size[size: Int](mut b: Bencher) raises:
+fn bench_set_eq_diff_size[size: Int](mut b: Bencher) raises:
     """Benchmark equality fast-path rejection when sizes differ."""
     var s1 = make_int_set[size]()
     var s2 = make_int_set[size + 1]()
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         keep(black_box(s1) == black_box(s2))
 
     b.iter(call_fn)
@@ -81,7 +81,7 @@ def bench_set_eq_diff_size[size: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Set.__eq__ early exit (same size, different elements)
 # ===-----------------------------------------------------------------------===#
-def bench_set_eq_diff_elems[size: Int](mut b: Bencher) raises:
+fn bench_set_eq_diff_elems[size: Int](mut b: Bencher) raises:
     """Benchmark equality when sets have same size but different elements."""
     var s1 = make_int_set[size]()
     var s2 = Set[Int]()
@@ -89,7 +89,7 @@ def bench_set_eq_diff_elems[size: Int](mut b: Bencher) raises:
         s2.add(i + size)
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         keep(black_box(s1) == black_box(s2))
 
     b.iter(call_fn)
@@ -98,12 +98,12 @@ def bench_set_eq_diff_elems[size: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Set.__contains__
 # ===-----------------------------------------------------------------------===#
-def bench_set_contains[size: Int](mut b: Bencher) raises:
+fn bench_set_contains[size: Int](mut b: Bencher) raises:
     """Benchmark membership check for 10 elements."""
     var s = make_int_set[size]()
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         ref int_set = black_box(s)
         for key in range(10):
             keep(black_box(key) in int_set)
@@ -114,12 +114,12 @@ def bench_set_contains[size: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Set.add
 # ===-----------------------------------------------------------------------===#
-def bench_set_add[size: Int](mut b: Bencher) raises:
+fn bench_set_add[size: Int](mut b: Bencher) raises:
     """Benchmark adding 10 existing elements (duplicate check) to a set."""
     var s = make_int_set[size]()
 
     @inline(.always)
-    def call_fn() {mut s}:
+    fn call_fn() {mut s}:
         ref int_set = black_box(s)
         for key in range(10):
             int_set.add(black_box(key))
@@ -130,7 +130,7 @@ def bench_set_add[size: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Set.union
 # ===-----------------------------------------------------------------------===#
-def bench_set_union[size: Int](mut b: Bencher) raises:
+fn bench_set_union[size: Int](mut b: Bencher) raises:
     """Benchmark union of two sets with 50% overlap."""
     var s1 = make_int_set[size]()
     var s2 = Set[Int]()
@@ -139,7 +139,7 @@ def bench_set_union[size: Int](mut b: Bencher) raises:
         s2.add(i)
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         keep(black_box(s1) | black_box(s2))
 
     b.iter(call_fn)
@@ -148,7 +148,7 @@ def bench_set_union[size: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Set.intersection
 # ===-----------------------------------------------------------------------===#
-def bench_set_intersection[size: Int](mut b: Bencher) raises:
+fn bench_set_intersection[size: Int](mut b: Bencher) raises:
     """Benchmark intersection of two sets with 50% overlap."""
     var s1 = make_int_set[size]()
     var s2 = Set[Int]()
@@ -157,7 +157,7 @@ def bench_set_intersection[size: Int](mut b: Bencher) raises:
         s2.add(i)
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         keep(black_box(s1) & black_box(s2))
 
     b.iter(call_fn)
@@ -166,7 +166,7 @@ def bench_set_intersection[size: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Set.difference
 # ===-----------------------------------------------------------------------===#
-def bench_set_difference[size: Int](mut b: Bencher) raises:
+fn bench_set_difference[size: Int](mut b: Bencher) raises:
     """Benchmark difference of two sets with 50% overlap."""
     var s1 = make_int_set[size]()
     var s2 = Set[Int]()
@@ -175,7 +175,7 @@ def bench_set_difference[size: Int](mut b: Bencher) raises:
         s2.add(i)
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         keep(black_box(s1) - black_box(s2))
 
     b.iter(call_fn)
@@ -184,7 +184,7 @@ def bench_set_difference[size: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Set.intersection_update (50% overlap, destructive)
 # ===-----------------------------------------------------------------------===#
-def bench_set_intersection_update[size: Int](mut b: Bencher) raises:
+fn bench_set_intersection_update[size: Int](mut b: Bencher) raises:
     """Benchmark in-place intersection with 50% overlap.
 
     Uses iter_preproc to reset s1 between iterations since
@@ -198,11 +198,11 @@ def bench_set_intersection_update[size: Int](mut b: Bencher) raises:
         s2.add(i)
 
     @inline(.always)
-    def reset(mut s1: Set[Int]) {imm s1_orig}:
+    fn reset(mut s1: Set[Int]) {imm s1_orig}:
         s1 = s1_orig.copy()
 
     @inline(.always)
-    def call_fn(mut s1: Set[Int]) {imm s2}:
+    fn call_fn(mut s1: Set[Int]) {imm s2}:
         black_box(s1).intersection_update(black_box(s2))
         keep(len(s1))
 
@@ -212,7 +212,7 @@ def bench_set_intersection_update[size: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Set.intersection_update (asymmetric: large self, small other)
 # ===-----------------------------------------------------------------------===#
-def bench_set_intersection_update_asymmetric[
+fn bench_set_intersection_update_asymmetric[
     size: Int
 ](mut b: Bencher,) raises:
     """Benchmark in-place intersection where self >> other.
@@ -227,11 +227,11 @@ def bench_set_intersection_update_asymmetric[
         s2.add(i)
 
     @inline(.always)
-    def reset(mut s1: Set[Int]) {imm s1_orig}:
+    fn reset(mut s1: Set[Int]) {imm s1_orig}:
         s1 = s1_orig.copy()
 
     @inline(.always)
-    def call_fn(mut s1: Set[Int]) {s2}:
+    fn call_fn(mut s1: Set[Int]) {s2}:
         black_box(s1).intersection_update(black_box(s2))
         keep(s1)
 
@@ -241,7 +241,7 @@ def bench_set_intersection_update_asymmetric[
 # ===-----------------------------------------------------------------------===#
 # Benchmark Main
 # ===-----------------------------------------------------------------------===#
-def main() raises:
+fn main() raises:
     var m = Bench(BenchConfig(num_repetitions=10))
     comptime sizes = (10, 100, 1000, 10_000)
 

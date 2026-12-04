@@ -17,7 +17,7 @@
 # invalidated when the string is mutated.
 
 
-def main():
+fn main():
     var s = String("  hello world  ")
     var trimmed = s.strip()
     s += "some more text to force a reallocation"

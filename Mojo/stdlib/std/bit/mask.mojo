@@ -23,7 +23,7 @@ from std.sys.info import bit_width_of
 
 
 @inline(.always)
-def is_negative[dtype: DType, //](value: SIMD[dtype, _]) -> type_of(value):
+fn is_negative[dtype: DType, //](value: SIMD[dtype, _]) -> type_of(value):
     """Get a bitmask of whether the value is negative.
 
     Parameters:
@@ -43,7 +43,7 @@ def is_negative[dtype: DType, //](value: SIMD[dtype, _]) -> type_of(value):
 
 
 @inline(.always)
-def splat[
+fn splat[
     size: SIMDLength, //, dtype: DType
 ](value: SIMD[.bool, size]) -> SIMD[dtype, size]:
     """Elementwise splat the boolean value of each element in the SIMD vector
@@ -65,7 +65,7 @@ def splat[
 
 
 @inline(.always)
-def splat(value: Bool) -> Int:
+fn splat(value: Bool) -> Int:
     """Get a bitmask of whether the value is `True`.
 
     Args:

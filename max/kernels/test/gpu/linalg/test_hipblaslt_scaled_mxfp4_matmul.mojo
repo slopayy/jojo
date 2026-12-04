@@ -29,7 +29,7 @@ from linalg.matmul.vendor.blas import matmul
 from linalg.fp4_utils import MXFP4_SF_VECTOR_SIZE
 
 
-def block_scaled_matmul_ref[
+fn block_scaled_matmul_ref[
     output_dtype: DType
 ](
     a_ptr: ImmPointer[UInt8, ImmutAnyOrigin],
@@ -47,7 +47,7 @@ def block_scaled_matmul_ref[
     var K = Int(K_dev)
 
     @inline(.always)
-    def cast_fp2em1x2_to_fp32x2[
+    fn cast_fp2em1x2_to_fp32x2[
         byte_select: Int
     ](packed: Int32, scale: Float32) -> SIMD[.float32, 2]:
         return llvm_intrinsic[
@@ -90,7 +90,7 @@ def block_scaled_matmul_ref[
     c_ptr[m * N + n] = accum.reduce_add().cast[output_dtype]()
 
 
-def test_block_scaled_mxfp4_hipblaslt[
+fn test_block_scaled_mxfp4_hipblaslt[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -214,7 +214,7 @@ def test_block_scaled_mxfp4_hipblaslt[
     )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_block_scaled_mxfp4_hipblaslt[.bfloat16](
             ctx, Idx[128], Idx[128], Idx[256]

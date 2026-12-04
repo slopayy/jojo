@@ -54,7 +54,7 @@ from linalg.matmul.gpu.sm100_structured.grouped_block_scaled.grouped_block_scale
 )
 
 
-def launch_grouped_gemm_with_templates[
+fn launch_grouped_gemm_with_templates[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -163,7 +163,7 @@ def launch_grouped_gemm_with_templates[
         )
 
 
-def test_grouped_kernel_nvfp4_single_group[
+fn test_grouped_kernel_nvfp4_single_group[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -479,7 +479,7 @@ def test_grouped_kernel_nvfp4_single_group[
         raise Error("Grouped kernel NVFP4 output does not match cuBLAS")
 
 
-def test_grouped_kernel_nvfp4_multi_group[
+fn test_grouped_kernel_nvfp4_multi_group[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -869,7 +869,7 @@ def test_grouped_kernel_nvfp4_multi_group[
         raise Error("Multi-group NVFP4 different pointers test failed")
 
 
-def main() raises:
+fn main() raises:
     print("\n" + "=" * 60)
     print("Test: Grouped Block-Scaled GEMM with NVFP4 Execution")
     print("=" * 60)

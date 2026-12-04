@@ -52,7 +52,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var inner: Int  # the softmax axis (rank - 1)
     var dist: Int  # value-distribution id (see _fuzz: VD_*)
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(
             "d0=",
             self.d0,
@@ -65,7 +65,7 @@ struct CaseSpec(Copyable, Movable, Writable):
         )
 
 
-def gen_specs(n: Int) -> List[CaseSpec]:
+fn gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         var d0 = boundary_int(1, 32, 8)
@@ -81,7 +81,7 @@ def gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-def _softmax_ref(
+fn _softmax_ref(
     src: Span[Scalar[sm_type], _],
     dst: Span[mut=True, Scalar[sm_type], _],
     rows: Int,
@@ -103,7 +103,7 @@ def _softmax_ref(
             dst[base + c] = (e / s).cast[sm_type]()
 
 
-def _check_softmax_contract(vals: Span[Scalar[sm_type], _]) -> Bool:
+fn _check_softmax_contract(vals: Span[Scalar[sm_type], _]) -> Bool:
     """softmax contract, robust to NaN/Inf inputs: every output is NaN (legit
     propagation) or in [0, 1]; it is never +-Inf and never out of range. A
     violation (an Inf, a negative, or a >1 probability) is a real bug regardless
@@ -123,7 +123,7 @@ def _check_softmax_contract(vals: Span[Scalar[sm_type], _]) -> Bool:
     return True
 
 
-def run_one_case(
+fn run_one_case(
     ctx: DeviceContext,
     spec: CaseSpec,
     check: Bool = False,
@@ -148,7 +148,7 @@ def run_one_case(
 
     @__parameter
     @__copy_capture(in_tt)
-    def input_fn_device[
+    fn input_fn_device[
         _simd_width: Int
     ](coords: Coord) -> SIMD[sm_type, _simd_width]:
         return in_tt.load[width=_simd_width](coords)
@@ -183,7 +183,7 @@ def run_one_case(
     _ = in_tt
 
 
-def main() raises:
+fn main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

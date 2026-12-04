@@ -35,7 +35,7 @@ from graph_utils import (
 comptime BLOCK_SIZE = 256
 
 
-def bfs_kernel(
+fn bfs_kernel(
     coo_src: UnsafePointer[UInt32, MutAnyOrigin],
     coo_dst: UnsafePointer[UInt32, MutAnyOrigin],
     num_edges_dev: Int32,
@@ -57,7 +57,7 @@ def bfs_kernel(
                 _ = Atomic.fetch_add(new_vertex_visited, UInt32(1))
 
 
-def main() raises:
+fn main() raises:
     print("Figure 18.10: Edge-Centric BFS (COO Graph)")
     var ctx = DeviceContext()
 

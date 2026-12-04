@@ -22,7 +22,7 @@ from std.reflection import SourceLocation, call_location
 
 
 # CHECK-LABEL: test_fail
-def main():
+fn main():
     print("== test_fail")
     # CHECK: test_debug_assert_location.mojo:28:10: Assert Error: forcing failure
     outer()
@@ -31,10 +31,10 @@ def main():
 
 
 @inline(.always)
-def outer():
+fn outer():
     inner(call_location())
 
 
 @inline(.always)
-def inner(location: SourceLocation):
+fn inner(location: SourceLocation):
     debug_assert(False, "forcing failure", location=location)

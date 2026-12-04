@@ -46,14 +46,14 @@ from layout import Idx, TileTensor, row_major
 from max.gpu.compute.arch.mma_nvidia_sm100 import UMMAKind
 
 
-def simple_init() -> Bool:
+fn simple_init() -> Bool:
     for arg in argv():
         if arg == "--simple-init":
             return True
     return False
 
 
-def _test_kernel_impl_base[
+fn _test_kernel_impl_base[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -532,7 +532,7 @@ def _test_kernel_impl_base[
     _ = expert_scales_device^
 
 
-def run_grouped_matmul_sm100_block_fp4_suite[
+fn run_grouped_matmul_sm100_block_fp4_suite[
     suite_scales_dtype: DType,
     suite_sf_vector_size: Int,
     suite_scaling_kind: UMMAKind,
@@ -552,7 +552,7 @@ def run_grouped_matmul_sm100_block_fp4_suite[
         # Wrapper which forwards suite-level scales_dtype, SF_VECTOR_SIZE,
         # and scaling_kind, so call sites don't have to pass them explicitly.
         @inline(.always)
-        def _test_kernel_impl[
+        fn _test_kernel_impl[
             a_type: DType,
             b_type: DType,
             c_type: DType,
@@ -1774,7 +1774,7 @@ def run_grouped_matmul_sm100_block_fp4_suite[
         print("========================================")
 
 
-def main() raises:
+fn main() raises:
     run_grouped_matmul_sm100_block_fp4_suite[
         NVFP4_SF_DTYPE, NVFP4_SF_VECTOR_SIZE, UMMAKind.KIND_MXF4NVF4
     ]()

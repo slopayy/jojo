@@ -134,7 +134,7 @@ struct MatmulFusedPartialRMSNorm:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -195,7 +195,7 @@ struct MatmulFusedPartialRMSNorm:
 @extensibility.register_shape_function(
     "mo.composite.matmul_fused_partial_rms_norm"
 )
-def composite_matmul_fused_partial_rms_norm_shape(
+fn composite_matmul_fused_partial_rms_norm_shape(
     input: Some[Tensor],
     weight: Some[Tensor],
     gamma: Some[Tensor],
@@ -230,7 +230,7 @@ struct MatmulCPU:
     """Registers the `mo.matmul` graph op for CPU devices."""
 
     @staticmethod
-    def execute[
+    fn execute[
         transpose_b: Bool,
         packed_b: Bool,
         has_epilogue_fusion: Bool,
@@ -249,7 +249,7 @@ struct MatmulCPU:
 
         @__parameter
         @inline(.always)
-        def epilogue_fn[
+        fn epilogue_fn[
             _dtype: DType, _width: SIMDLength, *, alignment: Int = 1
         ](coords: Coord, val: SIMD[_dtype, _width]):
             comptime assert (
@@ -282,7 +282,7 @@ struct MatmulGPU:
     """Registers the `mo.matmul` graph op for GPU devices."""
 
     @staticmethod
-    def execute[
+    fn execute[
         transpose_b: Bool,
         packed_b: Bool,
         has_epilogue_fusion: Bool,
@@ -298,7 +298,7 @@ struct MatmulGPU:
 
         @__parameter
         @inline(.always)
-        def epilogue_fn[
+        fn epilogue_fn[
             _dtype: DType, _width: SIMDLength, *, alignment: Int = 1
         ](coords: Coord, val: SIMD[_dtype, _width]):
             comptime assert (
@@ -311,7 +311,7 @@ struct MatmulGPU:
 
         @__parameter
         @inline(.always)
-        def output_compute_fn[
+        fn output_compute_fn[
             _dtype: DType, _width: SIMDLength, *, alignment: Int = 1
         ](coords: Coord, val: SIMD[_dtype, _width]) -> SIMD[_dtype, _width]:
             comptime assert (
@@ -357,7 +357,7 @@ struct BatchMatmulCPU:
     """Registers the `mo.batch_matmul` graph op for CPU devices."""
 
     @staticmethod
-    def execute[
+    fn execute[
         has_epilogue_fusion: Bool,
         rank: Int,
         transpose_b: Bool,
@@ -370,7 +370,7 @@ struct BatchMatmulCPU:
     ) capturing raises:
         @__parameter
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             _type: DType, _width: SIMDLength, *, alignment: Int = 1
         ](coords: Coord, val: SIMD[_type, _width]):
             # TODO(GEX-4375): `batched_matmul` only takes a store epilogue, so
@@ -407,7 +407,7 @@ struct BatchMatmulGPU:
     """Registers the `mo.batch_matmul` graph op for GPU devices."""
 
     @staticmethod
-    def execute[
+    fn execute[
         has_epilogue_fusion: Bool,
         rank: Int,
         transpose_b: Bool,
@@ -420,7 +420,7 @@ struct BatchMatmulGPU:
     ) capturing raises:
         @__parameter
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             _type: DType, _width: SIMDLength, *, alignment: Int = 1
         ](coords: Coord, val: SIMD[_type, _width]):
             # TODO(GEX-4375): `batched_matmul` only takes a store epilogue, so
@@ -453,7 +453,7 @@ struct BatchMatmulGPU:
 
 
 @extensibility.register_shape_function("mo.batch_matmul")
-def batch_matmul_shape(
+fn batch_matmul_shape(
     a: Some[TileTensorable], b: Some[TileTensorable]
 ) raises -> IndexList[type_of(a).rank]:
     """Computes the output shape for the `mo.batch_matmul` graph op.
@@ -480,7 +480,7 @@ struct FusedMatmulAdd:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         transpose_b: Bool,
         target: StaticString,
         _trace_name: StaticString,
@@ -525,7 +525,7 @@ struct LinalgBandPart:
     """Registers the `mo.linalg.band_part` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         dtype: DType,
         int_type: DType,
@@ -539,7 +539,7 @@ struct LinalgBandPart:
         ctx: DeviceContext,
     ) capturing raises:
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             width: Int
         ](coords: Coord) {var input} -> SIMD[output.dtype, width]:
             return input._lambda_load[width=width](coords)
@@ -570,7 +570,7 @@ struct Struct_grouped_matmul_ragged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         a_type: DType,
         b_type: DType,
@@ -589,7 +589,7 @@ struct Struct_grouped_matmul_ragged:
         comptime assert is_gpu[target](), "grouped matmul only support GPUs"
 
         @inline(.always)
-        def epilogue_fn[
+        fn epilogue_fn[
             _dtype: DType, _width: SIMDLength, *, alignment: Int
         ](coords: Coord, val: SIMD[_dtype, _width]) {var c}:
             comptime assert (
@@ -601,7 +601,7 @@ struct Struct_grouped_matmul_ragged:
             )
 
         @inline(.always)
-        def output_compute_fn[
+        fn output_compute_fn[
             _dtype: DType, _width: SIMDLength, *, alignment: Int
         ](coords: Coord, val: SIMD[_dtype, _width]) {var c} -> SIMD[
             _dtype, _width
@@ -643,7 +643,7 @@ struct Struct_grouped_matmul_block_scaled:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         a_type: DType,
         b_type: DType,
@@ -775,7 +775,7 @@ struct Struct_grouped_matmul_swiglu_nvfp4:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         a_type: DType,
         b_type: DType,
@@ -918,7 +918,7 @@ struct Struct_grouped_matmul_dynamic_scaled_fp8:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         a_type: DType,
         b_type: DType,
@@ -985,7 +985,7 @@ struct Struct_grouped_matmul_rowwise_dynamic_scaled_fp8:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         a_type: DType,
         b_type: DType,
@@ -1045,7 +1045,7 @@ struct Struct_grouped_matmul_block_scaled_mxfp6[FP6_FORMAT: Int = 0]:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         a_type: DType,
         b_type: DType,
@@ -1150,7 +1150,7 @@ struct Struct_grouped_matmul_block_scaled_amd[
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         a_type: DType,
         b_type: DType,
@@ -1292,7 +1292,7 @@ struct Struct_grouped_matmul_block_scaled_amd_swiglu_quant[
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         a_type: DType,
         b_type: DType,
         //,
@@ -1393,7 +1393,7 @@ struct Struct_batched_matmul_dynamic_scaled_fp8:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         a_type: DType,
         b_type: DType,
@@ -1446,7 +1446,7 @@ struct Struct_matmul_dynamic_block_scaled:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         a_type: DType,
         b_type: DType,
@@ -1475,7 +1475,7 @@ struct Struct_matmul_dynamic_block_scaled:
         # so the conversion is correct on both the structured Mojo path (f32
         # accumulator) and the vendor path (`_dtype == c.dtype`).
         @inline(.always)
-        def epilogue_fn[
+        fn epilogue_fn[
             _dtype: DType, _width: SIMDLength, *, alignment: Int
         ](coords: Coord, val: SIMD[_dtype, _width]) {var c}:
             comptime assert (
@@ -1487,7 +1487,7 @@ struct Struct_matmul_dynamic_block_scaled:
             )
 
         @inline(.always)
-        def output_compute_fn[
+        fn output_compute_fn[
             _dtype: DType, _width: SIMDLength, *, alignment: Int
         ](coords: Coord, val: SIMD[_dtype, _width]) {var c} -> SIMD[
             _dtype, _width
@@ -1533,7 +1533,7 @@ struct Struct_matmul_dynamic_block_scaled_amd[lane_bytes: Int = 16]:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         a_type: DType,
         b_type: DType,
@@ -1590,7 +1590,7 @@ struct Struct_matmul_dynamic_block_scaled_mxfp6[
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         a_type: DType,
         b_type: DType,
@@ -1637,7 +1637,7 @@ struct Struct_matmul_mxfp4_dequant_fp8:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         a_type: DType,
         b_type: DType,
@@ -1694,7 +1694,7 @@ struct Struct_matmul_weight_only_block_scaled_apple:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         //,
         target: StaticString,
@@ -1739,7 +1739,7 @@ struct Struct_matmul_weight_only_scaled_float8_apple:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         //,
         target: StaticString,
@@ -1766,7 +1766,7 @@ struct Struct_matmul_weight_only_scaled_float8_apple:
 
 
 @inline(.always)
-def _apple_int8_w8a8_dispatch[
+fn _apple_int8_w8a8_dispatch[
     c_type: DType, has_bias: Bool, target: StaticString
 ](
     c_tt: TileTensor[mut=True, c_type, ...],
@@ -1840,7 +1840,7 @@ struct Struct_matmul_int8_w8a8_apple:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         //,
         target: StaticString,
@@ -1878,7 +1878,7 @@ struct Struct_matmul_int8_w8a8_apple_bias:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         //,
         target: StaticString,
@@ -1907,7 +1907,7 @@ struct LayoutTransformMatmulKN2KNkni:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         a_type: DType,
         a_shape: IntTuple,
         b_type: DType,
@@ -1941,7 +1941,7 @@ struct LayoutTransformMatmulNK2KNkni:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         a_type: DType,
         a_shape: IntTuple,
         b_type: DType,
@@ -1975,12 +1975,12 @@ struct PackMatmulBShapeFunc:
 
     @inline(.always)
     @staticmethod
-    def execute(b_input: InputTensor) raises:
+    fn execute(b_input: InputTensor) raises:
         raise Error("Only meant to be used for shape function!")
 
 
 @extensibility.register_shape_function("pack_matmul_b_shape_func")
-def pack_matmul_b_shape_func_shape[
+fn pack_matmul_b_shape_func_shape[
     a_type: DType,
     a_shape: IntTuple,
     b_shape: IntTuple,
@@ -2028,7 +2028,7 @@ struct MatmulDynamicScaledFloat8:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         input_type: DType,
         scales_type: DType,
         output_type: DType,
@@ -2074,7 +2074,7 @@ struct MatmulStaticScaledFloat8:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         output_type: DType,
         input_dtype: DType,
         scale_type: DType,
@@ -2107,7 +2107,7 @@ struct MatmulStaticScaledFloat8:
             @__parameter
             @__copy_capture(input_scale, weight_scale)
             @inline(.always)
-            def scaled_compute_fn[
+            fn scaled_compute_fn[
                 dtype: DType,
                 width: SIMDLength,
                 *,
@@ -2139,7 +2139,7 @@ struct MatmulStaticScaledFloat8:
             @__parameter
             @__copy_capture(output_tt, input_scale, weight_scale)
             @inline(.always)
-            def scaled_output_fn[
+            fn scaled_output_fn[
                 dtype: DType, width: SIMDLength, *, alignment: Int = 1
             ](idx: Coord, val: SIMD[dtype, width]):
                 comptime assert (
@@ -2188,7 +2188,7 @@ struct MergeRaggedTensors:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         //,
@@ -2219,7 +2219,7 @@ struct Struct_lora_sgmv_ragged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         a_type: DType,
         b_type: DType,
@@ -2258,7 +2258,7 @@ struct Struct_lora_sgmv_qkv_shrink_ragged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         c_type: DType,
         a_type: DType,
         b_type: DType,
@@ -2305,7 +2305,7 @@ struct MatmulSwiGLU:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         output: OutputTensor[dtype=.bfloat16, rank=2, ...],
@@ -2333,7 +2333,7 @@ struct MatmulSwiGLUBias:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         output: OutputTensor[dtype=.bfloat16, rank=2, ...],
@@ -2359,7 +2359,7 @@ struct MatmulSwiGLUBias:
 struct Struct_lora_sgmv_qkv_expand_ragged:
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         q_type: DType,
         kv_type: DType,
         p_type: DType,
@@ -2425,7 +2425,7 @@ struct Struct_router_gate_mixed_gemv:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         c: OutputTensor[dtype=.float32, rank=2, ...],
@@ -2489,7 +2489,7 @@ struct Struct_router_gate_mixed_gemv:
         var a_f32_tt = TileTensor(a_f32, row_major(M, Idx[K]))
 
         @inline(.always)
-        def _cast_bf16_to_fp32[
+        fn _cast_bf16_to_fp32[
             width: Int, alignment: Int = 1
         ](idx: Coord) {var a_bf16_tt, var a_f32_tt}:
             var il = coord_to_index_list(idx)
@@ -2528,7 +2528,7 @@ struct Struct_smallm_streaming_matmul:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         c: OutputTensor[dtype=.bfloat16, rank=2, ...],

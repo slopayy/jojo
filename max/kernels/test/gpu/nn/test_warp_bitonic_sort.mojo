@@ -23,7 +23,7 @@ from nn.moe import (
 from std.testing import assert_equal
 
 
-def test_warp_bitonic_sort_interleaved[
+fn test_warp_bitonic_sort_interleaved[
     n_experts: Int,
     n_groups: Int,
     topk_experts: Int,
@@ -156,7 +156,7 @@ def test_warp_bitonic_sort_interleaved[
                 )
 
 
-def test_router_group_limited_fused_scores[
+fn test_router_group_limited_fused_scores[
     n_experts: Int,
     n_groups: Int,
     topk_experts: Int,
@@ -203,7 +203,7 @@ def test_router_group_limited_fused_scores[
     # Descends strictly with the expert index, so group 0 wins the group stage
     # and its experts come back in index order.
     @inline(.always)
-    def scores_input_fn[
+    fn scores_input_fn[
         width: Int
     ](coords: Coord) capturing -> SIMD[.float32, width]:
         comptime assert (
@@ -250,7 +250,7 @@ def test_router_group_limited_fused_scores[
             )
 
 
-def test_single_group_router_fused_scores[
+fn test_single_group_router_fused_scores[
     n_experts: Int,
     topk_experts: Int,
 ](ctx: DeviceContext) raises:
@@ -302,7 +302,7 @@ def test_single_group_router_fused_scores[
     var bias_tensor = TileTensor(bias_dev, row_major[n_experts]())
 
     @inline(.always)
-    def scores_input_fn[
+    fn scores_input_fn[
         width: Int
     ](coords: Coord) capturing -> SIMD[.float32, width]:
         comptime assert (
@@ -366,7 +366,7 @@ def test_single_group_router_fused_scores[
             )
 
 
-def test_single_group_router_eplb_fused_scores[
+fn test_single_group_router_eplb_fused_scores[
     n_experts: Int,
     topk_experts: Int,
 ](ctx: DeviceContext) raises:
@@ -438,7 +438,7 @@ def test_single_group_router_eplb_fused_scores[
     var layer_idx = TileTensor(layer_idx_dev, row_major[1]())
 
     @inline(.always)
-    def scores_input_fn[
+    fn scores_input_fn[
         width: Int
     ](coords: Coord) capturing -> SIMD[.float32, width]:
         comptime assert (
@@ -508,7 +508,7 @@ def test_single_group_router_eplb_fused_scores[
             )
 
 
-def test_single_group_router[
+fn test_single_group_router[
     n_experts: Int,
     topk_experts: Int,
     bias_val: Float32,
@@ -589,7 +589,7 @@ def test_single_group_router[
                 )
 
 
-def test_single_group_router_raw_score_used_for_weights[
+fn test_single_group_router_raw_score_used_for_weights[
     n_experts: Int,
     topk_experts: Int,
 ](ctx: DeviceContext) raises:
@@ -663,7 +663,7 @@ def test_single_group_router_raw_score_used_for_weights[
             )
 
 
-def test_single_group_router_scores_from_layout_and_lambda[
+fn test_single_group_router_scores_from_layout_and_lambda[
     n_experts: Int,
     topk_experts: Int,
 ](ctx: DeviceContext) raises:
@@ -687,7 +687,7 @@ def test_single_group_router_scores_from_layout_and_lambda[
     var weights_tensor = TileTensor(weights_dev, out_layout)
     var bias_tensor = TileTensor(bias_dev, row_major[n_experts]())
 
-    def scores_fn[width: Int](coords: Coord) capturing -> SIMD[.float32, width]:
+    fn scores_fn[width: Int](coords: Coord) capturing -> SIMD[.float32, width]:
         comptime assert (
             coords.rank == 2
         ), "the expert-scores lambda contract is rank 2"
@@ -720,7 +720,7 @@ def test_single_group_router_scores_from_layout_and_lambda[
                 assert_equal(wgt_map[i], Float32(n_experts - r) / raw_sum)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # academic-ds-9b: 64 experts, 8 groups, 8 experts/group
         test_warp_bitonic_sort_interleaved[64, 8, 8, 4](ctx)

@@ -28,7 +28,7 @@ from linalg.utils_gpu import MatmulConfig, MatmulKernels
 from std.testing import assert_equal
 
 
-def _runtime_config[
+fn _runtime_config[
     a_type: DType, c_type: DType
 ](num_k_partitions: Int) -> MatmulConfig[a_type, a_type, c_type, True]:
     comptime base = MatmulKernels[
@@ -42,7 +42,7 @@ def _runtime_config[
     )
 
 
-def test_compute_fn[
+fn test_compute_fn[
     a_type: DType, c_type: DType, N: Int, K: Int, *, num_k_partitions: Int = 0
 ](ctx: DeviceContext, m: Int) raises:
     """Checks that a compute closure's result is what the kernel stores
@@ -70,7 +70,7 @@ def test_compute_fn[
 
     var scale: Int = 2
 
-    def scale_odd_rows_negated[
+    fn scale_odd_rows_negated[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var scale} -> SIMD[dtype, width]:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -97,7 +97,7 @@ def test_compute_fn[
             assert_equal(h_c[i], h_ref[i] * Scalar[c_type](row_scale))
 
 
-def test_epilogue_fn[
+fn test_epilogue_fn[
     a_type: DType, c_type: DType, N: Int, K: Int, *, num_k_partitions: Int = 0
 ](ctx: DeviceContext, m: Int) raises:
     """Checks that a store closure receives each output at its index and that
@@ -128,7 +128,7 @@ def test_epilogue_fn[
     var c = TileTensor(c_dev, row_major(m, Idx[N]))
     var d = TileTensor(d_dev, row_major(m, Idx[N]))
 
-    def store_odd_rows_negated[
+    fn store_odd_rows_negated[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var d}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -159,7 +159,7 @@ def test_epilogue_fn[
             assert_equal(h_c[i], Scalar[c_type](0))
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_compute_fn[.bfloat16, .bfloat16, 512, 512](ctx, 130)
         test_compute_fn[.float32, .float32, 512, 512](ctx, 130)

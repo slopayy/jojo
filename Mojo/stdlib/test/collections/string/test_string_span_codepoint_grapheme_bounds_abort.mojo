@@ -31,7 +31,7 @@
 from std.sys import get_defined_int
 
 
-def main() raises:
+fn main() raises:
     comptime TEST = get_defined_int["test"]()
     comptime if TEST == 1:
         # 3 codepoints: one flag emoji per codepoint slot.

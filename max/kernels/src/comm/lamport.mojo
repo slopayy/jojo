@@ -79,7 +79,7 @@ struct Lamport:
 
 
 @inline(.always)
-def _sentinel_bits[
+fn _sentinel_bits[
     dtype: DType
 ]() -> Scalar[_unsigned_integral_type_of[dtype]()]:
     """Returns the per-lane raw-bit negative-zero sentinel for `dtype`.
@@ -106,7 +106,7 @@ def _sentinel_bits[
 
 
 @inline(.always)
-def remove_neg_zero[
+fn remove_neg_zero[
     dtype: DType, width: Int
 ](v: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Maps every `-0.0` lane to `+0.0`, leaving all other lanes bit-identical.
@@ -136,7 +136,7 @@ def remove_neg_zero[
 
 
 @inline(.always)
-def has_neg_zero[dtype: DType, width: Int](v: SIMD[dtype, width]) -> Bool:
+fn has_neg_zero[dtype: DType, width: Int](v: SIMD[dtype, width]) -> Bool:
     """Returns True if any lane of `v` holds the `-0.0` sentinel bit pattern.
 
     This is the consumer-side readiness poll: a pack that still contains a
@@ -160,7 +160,7 @@ def has_neg_zero[dtype: DType, width: Int](v: SIMD[dtype, width]) -> Bool:
 
 
 @inline(.always)
-def set_neg_zero[dtype: DType, width: Int]() -> SIMD[dtype, width]:
+fn set_neg_zero[dtype: DType, width: Int]() -> SIMD[dtype, width]:
     """Returns the universal "not ready" sentinel pack.
 
     The pack is the fp32 `-0.0` bit pattern (`0x80000000`) tiled over every 4
@@ -215,7 +215,7 @@ struct LamportGeneration:
 
     @staticmethod
     @inline(.always)
-    def data_index(flag: Int) -> Int:
+    fn data_index(flag: Int) -> Int:
         """Returns the generation index written and read on this call.
 
         Args:
@@ -228,7 +228,7 @@ struct LamportGeneration:
 
     @staticmethod
     @inline(.always)
-    def clear_index(flag: Int) -> Int:
+    fn clear_index(flag: Int) -> Int:
         """Returns the generation index cleared to the sentinel on this call.
 
         This is the generation that will next be written two calls from now;
@@ -245,7 +245,7 @@ struct LamportGeneration:
 
     @staticmethod
     @inline(.always)
-    def advance(flag: Int) -> Int:
+    fn advance(flag: Int) -> Int:
         """Returns the next call's counter value, mod `NUM_GENERATIONS`.
 
         Args:

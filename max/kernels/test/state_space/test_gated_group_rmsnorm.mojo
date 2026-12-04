@@ -27,12 +27,12 @@ from state_space.gated_group_rmsnorm import (
 from std.testing import assert_almost_equal
 
 
-def main() raises:
+fn main() raises:
     test_cpu_contiguous_gate()
     test_cpu_strided_bf16_gate()
 
 
-def run_cpu[
+fn run_cpu[
     y_dtype: DType, gate_dtype: DType
 ](n_rows: Int, num_groups: Int, group_size: Int, gate_stride: Int) raises:
     var eps = Float32(1e-5)
@@ -60,7 +60,7 @@ def run_cpu[
     var weight_t = TileTensor(weight_heap, row_major(intermediate))
     var out_t = TileTensor(out_heap, row_major(n_rows, intermediate))
 
-    def gate_fn[
+    fn gate_fn[
         width: Int, alignment: Int
     ](n: Int, col: Int) {var gate_t} -> SIMD[gate_dtype, width]:
         return gate_t.load[
@@ -101,10 +101,10 @@ def run_cpu[
                 )
 
 
-def test_cpu_contiguous_gate() raises:
+fn test_cpu_contiguous_gate() raises:
     run_cpu[.bfloat16, DType.float32](3, 4, 100, 400)
 
 
-def test_cpu_strided_bf16_gate() raises:
+fn test_cpu_strided_bf16_gate() raises:
     """The gate is a column slice of a wider tensor, at an odd row stride."""
     run_cpu[.bfloat16, DType.bfloat16](3, 4, 100, 517)

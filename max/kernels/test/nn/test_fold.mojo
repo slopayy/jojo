@@ -59,7 +59,7 @@ from std.utils.index import Index, IndexList
 
 
 # CHECK-LABEL: test_fold
-def test[
+fn test[
     dtype: DType,
     //,
     input_shape: IndexList[3],
@@ -144,7 +144,7 @@ def test[
     print("Succeed")
 
 
-def _copy_values_to_tile_tensor[
+fn _copy_values_to_tile_tensor[
     dtype: DType,
 ](
     tensor: TileTensor[mut=True, dtype, ...],
@@ -159,7 +159,7 @@ def _copy_values_to_tile_tensor[
         tensor.raw_store(i, values[i])
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = DType.float32
     # fmt: off
     test[

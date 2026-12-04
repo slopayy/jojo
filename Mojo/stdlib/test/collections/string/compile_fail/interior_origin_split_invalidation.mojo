@@ -17,7 +17,7 @@
 # its elements are invalidated when the source string is mutated.
 
 
-def main():
+fn main():
     var s = String("alpha,beta,gamma")
     var parts = s.split(",")
     s += "some more text to force a reallocation"

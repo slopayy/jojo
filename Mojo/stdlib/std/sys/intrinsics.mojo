@@ -35,7 +35,7 @@ from .info import is_amd_gpu, is_apple_gpu, is_nvidia_gpu, size_of
 
 
 @inline(.nodebug)
-def llvm_intrinsic[
+fn llvm_intrinsic[
     intrin: StaticString,
     type: TrivialRegisterPassable,
     *types: AnyType,
@@ -83,7 +83,7 @@ def llvm_intrinsic[
 
 
 @inline(.nodebug)
-def gather[
+fn gather[
     dtype: DType,
     size: SIMDLength,
     //,
@@ -181,7 +181,7 @@ def gather[
 
 
 @inline(.nodebug)
-def scatter[
+fn scatter[
     dtype: DType,
     size: SIMDLength,
     //,
@@ -283,7 +283,7 @@ struct PrefetchLocality(TrivialRegisterPassable):
     """Extremely local locality (keep in cache)."""
 
     @inline(.nodebug)
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         """Constructs a prefetch locality option.
 
         Args:
@@ -304,7 +304,7 @@ struct PrefetchRW(TrivialRegisterPassable):
     """Write prefetch."""
 
     @inline(.nodebug)
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         """Constructs a prefetch read-write option.
 
         Args:
@@ -314,7 +314,7 @@ struct PrefetchRW(TrivialRegisterPassable):
         self.value = Int32(value)
 
     @inline(.always)
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         """Checks if two prefetch read-write options are equal.
 
         Args:
@@ -338,7 +338,7 @@ struct PrefetchCache(TrivialRegisterPassable):
     """The data prefetching option."""
 
     @inline(.nodebug)
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         """Constructs a prefetch option.
 
         Args:
@@ -372,14 +372,14 @@ struct PrefetchOptions(Defaultable, TrivialRegisterPassable):
     """Indicates i-cache or d-cache prefetching."""
 
     @inline(.nodebug)
-    def __init__(out self):
+    fn __init__(out self):
         """Constructs an instance of PrefetchOptions with default params."""
         self.rw = PrefetchRW.READ
         self.locality = PrefetchLocality.HIGH
         self.cache = PrefetchCache.DATA
 
     @inline(.nodebug)
-    def for_read(self) -> Self:
+    fn for_read(self) -> Self:
         """
         Sets the prefetch purpose to read.
 
@@ -391,7 +391,7 @@ struct PrefetchOptions(Defaultable, TrivialRegisterPassable):
         return updated
 
     @inline(.nodebug)
-    def for_write(self) -> Self:
+    fn for_write(self) -> Self:
         """
         Sets the prefetch purpose to write.
 
@@ -403,7 +403,7 @@ struct PrefetchOptions(Defaultable, TrivialRegisterPassable):
         return updated
 
     @inline(.nodebug)
-    def no_locality(self) -> Self:
+    fn no_locality(self) -> Self:
         """
         Sets the prefetch locality to none.
 
@@ -415,7 +415,7 @@ struct PrefetchOptions(Defaultable, TrivialRegisterPassable):
         return updated
 
     @inline(.nodebug)
-    def low_locality(self) -> Self:
+    fn low_locality(self) -> Self:
         """
         Sets the prefetch locality to low.
 
@@ -427,7 +427,7 @@ struct PrefetchOptions(Defaultable, TrivialRegisterPassable):
         return updated
 
     @inline(.nodebug)
-    def medium_locality(self) -> Self:
+    fn medium_locality(self) -> Self:
         """
         Sets the prefetch locality to medium.
 
@@ -439,7 +439,7 @@ struct PrefetchOptions(Defaultable, TrivialRegisterPassable):
         return updated
 
     @inline(.nodebug)
-    def high_locality(self) -> Self:
+    fn high_locality(self) -> Self:
         """
         Sets the prefetch locality to high.
 
@@ -451,7 +451,7 @@ struct PrefetchOptions(Defaultable, TrivialRegisterPassable):
         return updated
 
     @inline(.nodebug)
-    def to_data_cache(self) -> Self:
+    fn to_data_cache(self) -> Self:
         """
         Sets the prefetch target to data cache.
 
@@ -463,7 +463,7 @@ struct PrefetchOptions(Defaultable, TrivialRegisterPassable):
         return updated
 
     @inline(.nodebug)
-    def to_instruction_cache(self) -> Self:
+    fn to_instruction_cache(self) -> Self:
         """
         Sets the prefetch target to instruction cache.
 
@@ -476,7 +476,7 @@ struct PrefetchOptions(Defaultable, TrivialRegisterPassable):
 
 
 @inline(.nodebug)
-def prefetch[
+fn prefetch[
     dtype: DType, //, params: PrefetchOptions = PrefetchOptions()
 ](addr: Pointer[Scalar[dtype], ...]):
     """Prefetches an instruction or data into cache before it is used.
@@ -521,7 +521,7 @@ def prefetch[
 
 
 @inline(.nodebug)
-def masked_load[
+fn masked_load[
     dtype: DType,
     //,
     size: SIMDLength,
@@ -570,7 +570,7 @@ def masked_load[
 
 
 @inline(.nodebug)
-def masked_store[
+fn masked_store[
     size: SIMDLength,
     alignment: Int = 1,
 ](
@@ -610,7 +610,7 @@ def masked_store[
 
 
 @inline(.nodebug)
-def compressed_store[
+fn compressed_store[
     dtype: DType, size: SIMDLength
 ](
     value: SIMD[dtype, size],
@@ -648,7 +648,7 @@ def compressed_store[
 
 
 @inline(.nodebug)
-def strided_load[
+fn strided_load[
     dtype: DType, //, simd_width: SIMDLength, *, invariant: Bool = False
 ](
     addr: ImmPointer[Scalar[dtype], ...],
@@ -703,7 +703,7 @@ def strided_load[
 
 
 @inline(.nodebug)
-def strided_store[
+fn strided_store[
     dtype: DType, //, simd_width: SIMDLength
 ](
     value: SIMD[dtype, simd_width],
@@ -750,7 +750,7 @@ struct _RegisterPackType[*Ts: TrivialRegisterPassable](TrivialRegisterPassable):
     var _mlir_value: Self._mlir_type
 
     @inline(.nodebug)
-    def __getitem_param__[i: Int](self) -> Self.Ts[i]:
+    fn __getitem_param__[i: Int](self) -> Self.Ts[i]:
         """Get the element.
 
         Parameters:
@@ -770,7 +770,7 @@ struct _RegisterPackType[*Ts: TrivialRegisterPassable](TrivialRegisterPassable):
 
 
 @inline(.nodebug)
-def expect[T: TrivialRegisterPassable, //, expected_val: T](val: T) -> T:
+fn expect[T: TrivialRegisterPassable, //, expected_val: T](val: T) -> T:
     """Provides information about expected (the most probable) value of `val`,
     which can be used by optimizers.
 
@@ -800,7 +800,7 @@ def expect[T: TrivialRegisterPassable, //, expected_val: T](val: T) -> T:
 
 
 @inline(.nodebug)
-def likely(val: Bool) -> Bool:
+fn likely(val: Bool) -> Bool:
     """Provides information that the most probable value of `val` is going to be
     `True`. This information can be used by optimizers.
 
@@ -819,7 +819,7 @@ def likely(val: Bool) -> Bool:
 
 
 @inline(.nodebug)
-def unlikely(val: Bool) -> Bool:
+fn unlikely(val: Bool) -> Bool:
     """Provides information that the most probable value of `val` is going to be
     `False`. This information can be used by optimizers.
 
@@ -838,7 +838,7 @@ def unlikely(val: Bool) -> Bool:
 
 
 @inline(.nodebug)
-def assume(val: Bool):
+fn assume(val: Bool):
     """Signals to the optimizer that the condition is always true. This allows
     the optimizer to optimize the code.
 
@@ -856,7 +856,7 @@ def assume(val: Bool):
 
 
 @inline(.always)
-def implicitarg_ptr(
+fn implicitarg_ptr(
     out result: Pointer[UInt8, MutUntrackedOrigin, address_space=.CONSTANT]
 ):
     """
@@ -878,7 +878,7 @@ def implicitarg_ptr(
 
 
 @inline(.always)
-def readfirstlane[T: AnyType, //](value: Pointer[T, ...]) -> type_of(value):
+fn readfirstlane[T: AnyType, //](value: Pointer[T, ...]) -> type_of(value):
     """
     Get the value in the lowest active lane of the input operand.
 
@@ -898,7 +898,7 @@ def readfirstlane[T: AnyType, //](value: Pointer[T, ...]) -> type_of(value):
 
 
 @inline(.always)
-def readfirstlane[dtype: DType](value: Scalar[dtype]) -> Scalar[dtype]:
+fn readfirstlane[dtype: DType](value: Scalar[dtype]) -> Scalar[dtype]:
     """Gets the value in the lowest active lane of the input operand.
 
     Constraints:
@@ -928,7 +928,7 @@ def readfirstlane[dtype: DType](value: Scalar[dtype]) -> Scalar[dtype]:
 
 
 @inline(.always)
-def sendmsg(opcode: Int32, msg: Int32):
+fn sendmsg(opcode: Int32, msg: Int32):
     """
     Send a message to fixed function hardware.
     Refer to the specific ISA manual for the ops and messages.
@@ -949,7 +949,7 @@ def sendmsg(opcode: Int32, msg: Int32):
 
 
 @inline(.always)
-def ballot[dtype: DType](value: Bool) -> Scalar[dtype]:
+fn ballot[dtype: DType](value: Bool) -> Scalar[dtype]:
     """
     Returns a bitfield(Int32 or Int64) containing the result
     of its Bool argument in all active lanes, and zero in all inactive lanes.

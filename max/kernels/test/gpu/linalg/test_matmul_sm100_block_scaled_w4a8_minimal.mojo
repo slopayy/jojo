@@ -22,7 +22,7 @@ from max.gpu.host import DeviceContext
 from w4a8_block_scaled_matmul_harness import run_w4a8_block_scaled_matmul
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         run_w4a8_block_scaled_matmul[
             N=1024, K=1152, mma_n=128, cta_group=1, cluster_shape=(1, 1, 1)

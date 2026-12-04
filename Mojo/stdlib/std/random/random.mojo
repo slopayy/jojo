@@ -36,7 +36,7 @@ from std.time import perf_counter_ns
 from ._rng import _get_global_random_state
 
 
-def seed():
+fn seed():
     """Seeds the random number generator using a time-based value.
 
     Example:
@@ -50,7 +50,7 @@ def seed():
     seed(perf_counter_ns())
 
 
-def seed(a: Int):
+fn seed(a: Int):
     """Seeds the random number generator using the value provided.
 
     Args:
@@ -67,7 +67,7 @@ def seed(a: Int):
     _get_global_random_state()[].seed(UInt64(a))
 
 
-def random_float64(min: Float64 = 0, max: Float64 = 1) -> Float64:
+fn random_float64(min: Float64 = 0, max: Float64 = 1) -> Float64:
     """Returns a random `Float64` number from the given range [min, max).
 
     Args:
@@ -89,7 +89,7 @@ def random_float64(min: Float64 = 0, max: Float64 = 1) -> Float64:
     return _get_global_random_state()[].random_float64(min, max)
 
 
-def random_si64(min: Int64, max: Int64) -> Int64:
+fn random_si64(min: Int64, max: Int64) -> Int64:
     """Returns a random `Int64` number from the given range [min, max].
 
     Args:
@@ -112,7 +112,7 @@ def random_si64(min: Int64, max: Int64) -> Int64:
     return _get_global_random_state()[].random_int64(min, max)
 
 
-def random_ui64(min: UInt64, max: UInt64) -> UInt64:
+fn random_ui64(min: UInt64, max: UInt64) -> UInt64:
     """Returns a random `UInt64` number from the given range [min, max].
 
     Args:
@@ -135,7 +135,7 @@ def random_ui64(min: UInt64, max: UInt64) -> UInt64:
     return _get_global_random_state()[].random_uint64(min, max)
 
 
-def randint[
+fn randint[
     dtype: DType
 ](
     span: MutSpan[Scalar[dtype], _],
@@ -158,7 +158,7 @@ def randint[
     randint(span.unsafe_ptr(), len(span), low, high)
 
 
-def randint[
+fn randint[
     dtype: DType
 ](
     ptr: MutPointer[Scalar[dtype], _],
@@ -205,7 +205,7 @@ def randint[
             ).cast[dtype]()
 
 
-def rand[
+fn rand[
     dtype: DType
 ](
     span: MutSpan[Scalar[dtype], _],
@@ -235,7 +235,7 @@ def rand[
     rand(span.unsafe_ptr(), len(span), min=min, max=max, int_scale=int_scale)
 
 
-def rand[
+fn rand[
     dtype: DType
 ](
     ptr: MutPointer[Scalar[dtype], ...],
@@ -315,7 +315,7 @@ def rand[
         return
 
 
-def randn_float64(
+fn randn_float64(
     mean: Float64 = 0.0, standard_deviation: Float64 = 1.0
 ) -> Float64:
     """Returns a random `Float64` sampled from a normal distribution.
@@ -339,7 +339,7 @@ def randn_float64(
     return _get_global_random_state()[].normal_float64(mean, standard_deviation)
 
 
-def randn[
+fn randn[
     dtype: DType
 ](
     span: MutSpan[Scalar[dtype], _],
@@ -362,7 +362,7 @@ def randn[
     randn(span.unsafe_ptr(), len(span), mean, standard_deviation)
 
 
-def randn[
+fn randn[
     dtype: DType
 ](
     ptr: MutPointer[Scalar[dtype], ...],
@@ -405,7 +405,7 @@ def randn[
     return
 
 
-def shuffle[T: Copyable, //](mut list: List[T]):
+fn shuffle[T: Copyable, //](mut list: List[T]):
     """Shuffles the elements of the list randomly.
 
     Performs an in-place Fisher-Yates shuffle on the provided list.

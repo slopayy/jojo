@@ -15,7 +15,7 @@ from std.sys.intrinsics import llvm_intrinsic
 
 
 @inline(.always)
-def roundeven_to_int32[
+fn roundeven_to_int32[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width]) -> SIMD[.int32, simd_width]:
     comptime native_width = simd_width_of[dtype]()

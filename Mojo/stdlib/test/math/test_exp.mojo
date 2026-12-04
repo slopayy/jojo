@@ -18,13 +18,13 @@ from test_utils.math import libm_call
 from std.testing import assert_almost_equal, assert_equal, TestSuite
 
 
-def test_exp_bfloat16() raises:
+fn test_exp_bfloat16() raises:
     assert_equal(exp(BFloat16(2.0)), 7.375)
     assert_equal(exp(5.0) * exp(6.0), exp(5.0 + 6.0))
     assert_equal(exp(5.0) / exp(2.0), exp(5.0 - 2.0))
 
 
-def test_exp_float16() raises:
+fn test_exp_float16() raises:
     assert_almost_equal(exp(Float16(-0.1)), 0.9047)
     assert_almost_equal(exp(Float16(0.1)), 1.105)
     assert_almost_equal(exp(Float16(2)), 7.389)
@@ -32,7 +32,7 @@ def test_exp_float16() raises:
     assert_equal(String(exp(Float16(108.5230))), "inf")
 
 
-def test_exp_float32() raises:
+fn test_exp_float32() raises:
     assert_almost_equal(exp(Float32(-0.1)), 0.90483)
     assert_almost_equal(exp(Float32(0.1)), 1.10517)
     assert_almost_equal(exp(Float32(2)), 7.38905)
@@ -40,7 +40,7 @@ def test_exp_float32() raises:
     assert_equal(String(exp(Float32(108.5230))), "inf")
 
 
-def test_exp_float64() raises:
+fn test_exp_float64() raises:
     assert_almost_equal(exp(Float64(-0.1)), 0.90483)
     assert_almost_equal(exp(Float64(0.1)), 1.10517)
     assert_almost_equal(exp(Float64(2)), 7.38905)
@@ -50,13 +50,13 @@ def test_exp_float64() raises:
 
 
 @inline(.always)
-def exp_libm[
+fn exp_libm[
     dtype: DType, simd_width: SIMDLength
 ](arg: SIMD[dtype, simd_width]) raises -> SIMD[dtype, simd_width]:
     return libm_call["expf", "exp"](arg)
 
 
-def _test_exp_libm[dtype: DType]() raises where dtype.is_floating_point():
+fn _test_exp_libm[dtype: DType]() raises where dtype.is_floating_point():
     seed(0)
     comptime N = 8192
     for _i in range(N):
@@ -66,7 +66,7 @@ def _test_exp_libm[dtype: DType]() raises where dtype.is_floating_point():
         )
 
 
-def test_exp_libm() raises:
+fn test_exp_libm() raises:
     _test_exp_libm[.float32]()
     _test_exp_libm[.float64]()
 
@@ -77,16 +77,16 @@ struct Float32Expable(Equatable, Writable, _Expable):
 
     var x: Float32
 
-    def __exp__(self) -> Self:
+    fn __exp__(self) -> Self:
         return Self(exp(self.x))
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self.x == other.x
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return self.x != other.x
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         t"Float32Expable({self.x})".write_to(writer)
 
 
@@ -96,19 +96,19 @@ struct FakeExpable(Equatable, Writable, _Expable):
 
     var x: Int
 
-    def __exp__(self) -> Self:
+    fn __exp__(self) -> Self:
         return Self(99)
 
     # Uses default reflection-based __eq__ from Equatable trait
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         t"FakeExpable({self.x})".write_to(writer)
 
 
-def test_exapble_trait() raises:
+fn test_exapble_trait() raises:
     assert_equal(exp(Float32Expable(1.0)), Float32Expable(exp(Float32(1.0))))
     assert_equal(exp(FakeExpable(1)), FakeExpable(99))
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

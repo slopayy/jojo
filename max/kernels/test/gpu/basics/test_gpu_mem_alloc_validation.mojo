@@ -28,7 +28,7 @@ from max.gpu.host import DeviceContext
 from std.time import sleep
 
 
-def main() raises:
+fn main() raises:
     var ctx = DeviceContext()
     # Allocate 100 MiB — fits within the default MAX memory manager budget
     # (~205 MiB).  NVML will report the full manager chunk (~205 MiB).

@@ -14,7 +14,7 @@
 import std.sys
 
 
-def main():
+fn main():
     # CHECK: Running...
     print("Running...")
     std.sys.exit(1)

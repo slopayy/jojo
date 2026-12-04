@@ -37,7 +37,7 @@ from .matmul_swiglu import _blackwell_matmul_swiglu
 from .tuning_configs import TuningConfigSwiGLU, _get_tuning_list_swiglu_bf16
 
 
-def matmul_swiglu_dispatch_sm100[
+fn matmul_swiglu_dispatch_sm100[
     config: FusedSwiGLUMatmulConfig[_, _, _, True],
     pdl_level: PDLLevel = PDLLevel(0),
 ](
@@ -97,7 +97,7 @@ def matmul_swiglu_dispatch_sm100[
         ](c_out, a, b, ctx, OptionalReg(bias_tile))
 
 
-def matmul_swiglu_dispatch_sm100_bf16[
+fn matmul_swiglu_dispatch_sm100_bf16[
     pdl_level: PDLLevel = PDLLevel(0),
     has_bias: Bool = False,
 ](

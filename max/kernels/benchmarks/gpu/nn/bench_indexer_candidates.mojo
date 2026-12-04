@@ -22,7 +22,7 @@ from nn.indexer_candidates import (
 )
 
 
-def bench_candidates[
+fn bench_candidates[
     ratio: Int
 ](ctx: DeviceContext, mut bench: Bench, rows: Int) raises:
     comptime candidates = 2048
@@ -56,7 +56,7 @@ def bench_candidates[
     var output = TileTensor(d_output, row_major(rows, selected))
     var blocks_imm = blocks.as_imm()
 
-    def launch(c: DeviceContext) raises {imm}:
+    fn launch(c: DeviceContext) raises {imm}:
         indexer_expand_candidates[candidates, ratio, block_kv](
             TileTensor(d_input, row_major(rows, candidates)),
             TileTensor(d_starts, row_major(rows, 1)),
@@ -75,7 +75,7 @@ def bench_candidates[
             c,
         )
 
-    def measure(mut b: Bencher) raises {imm}:
+    fn measure(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, launch, ctx)
 
     bench.bench_function(
@@ -88,7 +88,7 @@ def bench_candidates[
     ctx.synchronize()
 
 
-def main() raises:
+fn main() raises:
     var ctx = DeviceContext()
     var bench = Bench(BenchConfig(max_iters=10000))
     comptime for ratio in range(1, 3):

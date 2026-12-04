@@ -58,7 +58,7 @@ from std.utils.numerics import get_accum_type
 from std.utils.static_tuple import StaticTuple
 
 
-def cpu_matmul_naive[
+fn cpu_matmul_naive[
     *, transpose_a: Bool, transpose_b: Bool
 ](C: TileTensor[mut=True, ...], A: TileTensor, B: TileTensor):
     var M = Int(C.dim[0]())
@@ -92,7 +92,7 @@ def cpu_matmul_naive[
 
 @__llvm_metadata(`nvvm.cluster_dim`=cluster_shape)
 @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
-def tma_umma_kernel_sgs[
+fn tma_umma_kernel_sgs[
     a_type: DType,  # A type in gmem and smem (bfloat16)
     b_gmem_type: DType,  # B type in gmem (float8_e4m3fn)
     c_type: DType,  # Output type (bfloat16)
@@ -407,7 +407,7 @@ def tma_umma_kernel_sgs[
                     )
 
 
-def test_tma_umma_fp8_b[
+fn test_tma_umma_fp8_b[
     a_type: DType,  # bfloat16
     b_gmem_type: DType,  # float8_e4m3fn
     c_type: DType,  # bfloat16
@@ -566,7 +566,7 @@ def test_tma_umma_fp8_b[
             )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Test FP8 B with gmem->cast->smem pattern (sgs kernel)
         # A: bfloat16 via TMA, B: FP8 in gmem -> cast to BF16 -> smem, MMA: BF16

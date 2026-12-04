@@ -25,7 +25,7 @@ comptime _AssertMode[
 
 
 @inline(.always)
-def check_bounds[
+fn check_bounds[
     cpu_default: Bool = True,
 ](idx: Some[Indexer], size: Int, location: Optional[SourceLocation] = None):
     """Bounds check which is on by default for CPU, and off by default for GPU.
@@ -69,7 +69,7 @@ def check_bounds[
 
 
 @inline(.always)
-def check_slice_bounds[
+fn check_slice_bounds[
     cpu_default: Bool = True,
 ](
     slice: ContiguousSlice,
@@ -104,7 +104,7 @@ def check_slice_bounds[
     var end = slice.end.or_else(len)
 
     @inline(.never)
-    def do_asserts(location: SourceLocation) {imm}:
+    fn do_asserts(location: SourceLocation) {imm}:
         debug_assert[assert_mode=mode](
             UInt(start) <= UInt(len),
             "slice start index ",

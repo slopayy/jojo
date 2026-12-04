@@ -82,45 +82,45 @@ struct WarpRole[has_scheduler: Bool = True](TrivialRegisterPassable):
     comptime Epilogue = Self(3)
 
     @inline(.always)
-    def __eq__(self, other: Int) -> Bool:
+    fn __eq__(self, other: Int) -> Bool:
         return self._role == Int32(other)
 
     @inline(.always)
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._role == other._role
 
     @inline(.always)
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return self._role != other._role
 
     @inline(.always)
-    def __ge__(self, other: Int) -> Bool:
+    fn __ge__(self, other: Int) -> Bool:
         return self._role >= Int32(other)
 
     @staticmethod
     @inline(.always)
-    def is_main_load() -> Bool:
+    fn is_main_load() -> Bool:
         return Self.MainLoad == warp_id()
 
     @staticmethod
     @inline(.always)
-    def is_mma() -> Bool:
+    fn is_mma() -> Bool:
         return Self.Mma == warp_id()
 
     @staticmethod
     @inline(.always)
-    def is_epilogue() -> Bool:
+    fn is_epilogue() -> Bool:
         return Self.Epilogue >= warp_id()
 
     @staticmethod
     @inline(.always)
-    def is_scheduler() -> Bool:
+    fn is_scheduler() -> Bool:
         comptime assert Self.has_scheduler, "Scheduler warp is not enabled"
         return Self.Scheduler == warp_id()
 
 
 @inline(.always)
-def consumer_main_loop[
+fn consumer_main_loop[
     accum_type: DType,
     c_type: DType,
     a_type: DType,
@@ -204,7 +204,7 @@ comptime RLayout32Bits[layout: Layout] = RuntimeLayout[
 
 
 @inline(.always)
-def f32_frag_to_smem[
+fn f32_frag_to_smem[
     swizzle_mode: TensorMapSwizzle,
     vec_dtype: DType,
     vec_size: Int,
@@ -258,7 +258,7 @@ def f32_frag_to_smem[
 
 
 @inline(.always)
-def stsm_helper[
+fn stsm_helper[
     swizzle: Swizzle,
     stageN: Int,
     vec_dtype: DType,
@@ -361,7 +361,7 @@ def stsm_helper[
 
 
 @inline(.always)
-def shared_memory_epilogue[
+fn shared_memory_epilogue[
     MMA_M: Int,
     data_paths: Int,
     num_stages: Int,
@@ -556,7 +556,7 @@ def shared_memory_epilogue[
 
 
 @inline(.always)
-def _compute_register_lambda_fn[
+fn _compute_register_lambda_fn[
     epilogue_dtype: DType,
     frag_size: Int,
     inc: Int,
@@ -617,7 +617,7 @@ def _compute_register_lambda_fn[
 
 
 @inline(.always)
-def register_epilogue[
+fn register_epilogue[
     MMA_M: Int,
     data_paths: Int,
     num_stages: Int,
@@ -756,7 +756,7 @@ def register_epilogue[
 
 
 @inline(.always)
-def accum_arrive[
+fn accum_arrive[
     cta_group: Int
 ](mma_output_pipeline: ProducerConsumerPipeline, mma_output_stage: UInt32):
     """Signals arrival at the MMA output pipeline barrier for a given stage.

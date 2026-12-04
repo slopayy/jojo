@@ -27,7 +27,7 @@ comptime NUM_WARPS = BLOCK_DIM // WARP_SIZE
 
 
 # ========================== DEVICE FUNCTIONS ==========================
-def warp_scan(val: Float32) -> Float32:
+fn warp_scan(val: Float32) -> Float32:
     """Warp-level inclusive scan using shuffle operations.
 
     Args:
@@ -50,7 +50,7 @@ def warp_scan(val: Float32) -> Float32:
 
 
 # ========================== TEST CODE ==========================
-def test_interblock_scan(
+fn test_interblock_scan(
     input: UnsafePointer[Float32, MutAnyOrigin],
     output: UnsafePointer[Float32, MutAnyOrigin],
     partial_sums: UnsafePointer[Float32, MutAnyOrigin],
@@ -133,7 +133,7 @@ def test_interblock_scan(
         output[i] = val
 
 
-def cpu_scan(
+fn cpu_scan(
     input: UnsafePointer[mut=False, Float32, _],
     output: UnsafePointer[mut=True, Float32, _],
     N: UInt32,
@@ -150,7 +150,7 @@ def cpu_scan(
         output[i] = output[i - 1] + input[i]
 
 
-def main() raises:
+fn main() raises:
     """Example usage of inter-block scan."""
     comptime num_blocks = 4
     comptime N = BLOCK_DIM * num_blocks

@@ -29,7 +29,7 @@ from .mma import rdna_mma
 
 __extension AttentionRDNA:
     @inline(.always)
-    def mha_decode(
+    fn mha_decode(
         mut self,
         exp_sum_ptr: UnsafePointer[
             Scalar[get_accum_type[Self.q_type]()], MutAnyOrigin
@@ -45,7 +45,7 @@ __extension AttentionRDNA:
         ), "RDNA decode requires output_depth == depth (no MLA)"
 
         @inline(.always)
-        def loop_over_kvcache[
+        fn loop_over_kvcache[
             tile_size: Int
         ](kv_tile_start_row: Int, end: Int, not_last_iter: Bool) {
             mut self, imm

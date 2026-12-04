@@ -18,12 +18,12 @@ from std.io.io import _fdopen
 from std.testing import testing, TestSuite
 
 
-def test_stdin() raises:
+fn test_stdin() raises:
     # "Hello, World" piped from RUN command above
     var stdin = _fdopen["r"](std.sys.stdin)
     testing.assert_equal(stdin.read_until_delimiter(","), "Hello")
     testing.assert_equal(stdin.readline(), " World")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

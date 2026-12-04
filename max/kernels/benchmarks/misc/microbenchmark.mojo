@@ -13,33 +13,33 @@
 
 
 trait Benchmarkable:
-    def global_pre_run(self):
+    fn global_pre_run(self):
         """Function that runs once during the start of the entire Benchmark trace.
         """
         ...
 
-    def pre_run(self):
+    fn pre_run(self):
         """Function that runs before the Target Function during every benchmark iteration.
         """
         ...
 
-    def run(self):
+    fn run(self):
         """The target Function that is to be benchmarked."""
         ...
 
-    def post_run(self):
+    fn post_run(self):
         """Function that runs after the Target Function during every benchmark iteration.
         """
         ...
 
-    def global_post_run(self):
+    fn global_post_run(self):
         """Function that runs once during the end of the entire Benchmark trace.
         """
         ...
 
 
 @inline(.always)
-def run[
+fn run[
     T: Benchmarkable
 ](benchmark_obj: T, name: String, num_iters: Int = 10) -> None:
     benchmark_obj.global_pre_run()

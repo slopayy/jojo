@@ -69,26 +69,26 @@ from shmem.ep_comm import fused_silu_mxfp8_interleaved_kernel
 
 
 @inline(.always)
-def e8m0(x: Float32) -> Float8_e8m0fnu:
+fn e8m0(x: Float32) -> Float8_e8m0fnu:
     """Construct an E8M0 scalar from a Float32 via cast."""
     return x.cast[.float8_e8m0fnu]()
 
 
-def _make_uniform(value: Int, count: Int) -> List[Int]:
+fn _make_uniform(value: Int, count: Int) -> List[Int]:
     var r = List[Int]()
     for _ in range(count):
         r.append(value)
     return r^
 
 
-def _make_range(count: Int) -> List[Int]:
+fn _make_range(count: Int) -> List[Int]:
     var r = List[Int]()
     for i in range(count):
         r.append(i)
     return r^
 
 
-def _make_ragged(head: Int, tail_value: Int, tail_count: Int) -> List[Int]:
+fn _make_ragged(head: Int, tail_value: Int, tail_count: Int) -> List[Int]:
     var r = List[Int]()
     r.append(head)
     for _ in range(tail_count):
@@ -107,7 +107,7 @@ struct _SharedB(Movable):
     var b_scales_perm: DeviceBuffer[MXFP8_SF_DTYPE]
     var expert_scales: DeviceBuffer[.float32]
 
-    def __init__(
+    fn __init__(
         out self,
         var b_perm: DeviceBuffer[.float8_e4m3fn],
         var b_scales_perm: DeviceBuffer[MXFP8_SF_DTYPE],
@@ -118,7 +118,7 @@ struct _SharedB(Movable):
         self.expert_scales = expert_scales^
 
 
-def _build_shared_b[
+fn _build_shared_b[
     num_experts: Int,
     N: Int,
     K: Int,
@@ -252,7 +252,7 @@ def _build_shared_b[
     )
 
 
-def _test_swiglu_mxfp8_dispatch[
+fn _test_swiglu_mxfp8_dispatch[
     num_experts: Int,
     N: Int,
     K: Int,
@@ -614,7 +614,7 @@ def _test_swiglu_mxfp8_dispatch[
     print("    OK  (byte-exact: O and S match across fused vs reference)")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # EP=8 GMM shape: 128 total experts / 8 EP ranks = 16 per
         # rank. hidden_size=6144, intermediate_size=3072, so N=2*3072

@@ -19,6 +19,6 @@
 # `SCRATCHPAD`, this same access resolves to that backend's value.)
 
 
-def main():
+fn main():
     # CHECK: unknown address space: 'SCRATCHPAD'
     _ = AddressSpace.SCRATCHPAD

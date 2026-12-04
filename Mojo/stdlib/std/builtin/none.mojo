@@ -30,13 +30,13 @@ struct NoneType(
     var _value: Self._mlir_type
 
     @always_inline("builtin")
-    def __init__(out self):
+    fn __init__(out self):
         """Construct an instance of the `None` type."""
         self._value = None
 
     @always_inline("builtin")
     @implicit
-    def __init__(out self, value: Self._mlir_type):
+    fn __init__(out self, value: Self._mlir_type):
         """Construct an instance of the `None` type.
 
         Args:
@@ -45,7 +45,7 @@ struct NoneType(
         self._value = value
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes `None` to a writer.
 
         Args:
@@ -54,7 +54,7 @@ struct NoneType(
         writer.write_string("None")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """Writes `None` to a writer.
 
         Args:

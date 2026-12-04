@@ -18,7 +18,7 @@
 
 
 # CHECK-LABEL: test_negative_index_list
-def main():
+fn main():
     print("== test_negative_index_list")
     var l = [1, 2, 3]
     var i = -1

@@ -41,7 +41,7 @@ from nn.fused_qk_rope import fused_qk_rope_ragged
 from std.utils.index import IndexList
 
 
-def _get_run_name[
+fn _get_run_name[
     dtype: DType,
     num_q_heads: Int,
     num_kv_heads: Int,
@@ -63,7 +63,7 @@ def _get_run_name[
     # fmt: on
 
 
-def execute_kv_cache_ragged_rope[
+fn execute_kv_cache_ragged_rope[
     dtype: DType, head_dim: Int, num_q_heads: Int, num_kv_heads: Int
 ](
     ctx: DeviceContext,
@@ -198,7 +198,7 @@ def execute_kv_cache_ragged_rope[
     var flop_count = num_flops_per_elem * num_elems
 
     @inline(.always)
-    def bench_func(
+    fn bench_func(
         mut b: Bencher,
     ) raises {
         var q_device,
@@ -209,7 +209,7 @@ def execute_kv_cache_ragged_rope[
         imm,
     }:
         @inline(.always)
-        def kernel_launch(ctx: DeviceContext) raises {imm}:
+        fn kernel_launch(ctx: DeviceContext) raises {imm}:
             fused_qk_rope_ragged[
                 kv_collection_device.CacheType,
                 interleaved=False,
@@ -240,7 +240,7 @@ def execute_kv_cache_ragged_rope[
     )
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = get_defined_dtype["dtype", .bfloat16]()
 
     comptime head_dim = get_defined_int["head_dim", 128]()

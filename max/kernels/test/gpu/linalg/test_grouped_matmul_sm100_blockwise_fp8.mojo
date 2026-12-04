@@ -33,7 +33,7 @@ from std.testing import assert_almost_equal, assert_equal
 from std.utils.index import Index, IndexList
 
 
-def test_grouped_matmul_sm100_blockwise_scaled_fp8[
+fn test_grouped_matmul_sm100_blockwise_scaled_fp8[
     in_type: DType,
     out_type: DType,
     num_experts: Int,
@@ -188,7 +188,7 @@ def test_grouped_matmul_sm100_blockwise_scaled_fp8[
     var c_tensor = c_device_tt
 
     @inline(.always)
-    def epilogue_fn[
+    fn epilogue_fn[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var c_tensor}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -310,7 +310,7 @@ def test_grouped_matmul_sm100_blockwise_scaled_fp8[
         assert_equal(c_host_ptr[i], inf[c_type]())
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Exercise the non-persistent kernel independently of the dispatch path.
         test_grouped_matmul_sm100_blockwise_scaled_fp8[

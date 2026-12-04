@@ -31,7 +31,7 @@ from test_utils.math import (
 comptime length = 1 << 12
 
 
-def _run[dtype: DType, width: Int]() raises where dtype.is_floating_point():
+fn _run[dtype: DType, width: Int]() raises where dtype.is_floating_point():
     # remainder is exact, so it must match libm bit for bit, including the
     # sign of a zero result.
     var modes: List[PairMode] = [
@@ -69,11 +69,11 @@ def _run[dtype: DType, width: Int]() raises where dtype.is_floating_point():
                     )
 
 
-def _f32_from_bits(bits: UInt64) -> Float32:
+fn _f32_from_bits(bits: UInt64) -> Float32:
     return Float32(from_bits=bits.cast[DType.uint32]())
 
 
-def test_is_zero_bits() raises:
+fn test_is_zero_bits() raises:
     var rng = SplitMix64(7)
     for _ in range(512):
         var x = rng.bits[.float32]()
@@ -85,7 +85,7 @@ def test_is_zero_bits() raises:
     assert_false(_is_zero_bits(_f32_from_bits(0x80000001)))
 
 
-def _check_scale_up[shift: Int]() raises:
+fn _check_scale_up[shift: Int]() raises:
     var rng = SplitMix64(11 + UInt64(shift))
     for i in range(512):
         var bits = rng.next() & 0x807FFFFF
@@ -103,13 +103,13 @@ def _check_scale_up[shift: Int]() raises:
         assert_equal(got.to_bits(), expected.to_bits())
 
 
-def test_scale_up_subnormal() raises:
+fn test_scale_up_subnormal() raises:
     _check_scale_up[23]()
     _check_scale_up[46]()
     _check_scale_up[100]()
 
 
-def _check_scale_down[shift: Int]() raises:
+fn _check_scale_down[shift: Int]() raises:
     var rng = SplitMix64(13 + UInt64(shift))
     for i in range(1024):
         var bits = rng.next() & 0xFFFFFFFF
@@ -131,14 +131,14 @@ def _check_scale_down[shift: Int]() raises:
         assert_equal(got.to_bits(), expected.to_bits())
 
 
-def test_scale_down_bits() raises:
+fn test_scale_down_bits() raises:
     _check_scale_down[1]()
     _check_scale_down[23]()
     _check_scale_down[46]()
     _check_scale_down[100]()
 
 
-def test_narrow_f32_to_bf16_bits() raises:
+fn test_narrow_f32_to_bf16_bits() raises:
     var rng = SplitMix64(17)
     for i in range(2048):
         var bits = rng.next() & 0xFFFFFFFF
@@ -158,25 +158,25 @@ def test_narrow_f32_to_bf16_bits() raises:
             assert_equal(got.to_bits(), expected.to_bits())
 
 
-def test_float32() raises:
+fn test_float32() raises:
     _run[.float32, 1]()
     _run[.float32, 4]()
 
 
-def test_float64() raises:
+fn test_float64() raises:
     _run[.float64, 1]()
     _run[.float64, 4]()
 
 
-def test_float16() raises:
+fn test_float16() raises:
     _run[.float16, 1]()
     _run[.float16, 4]()
 
 
-def test_bfloat16() raises:
+fn test_bfloat16() raises:
     _run[.bfloat16, 1]()
     _run[.bfloat16, 4]()
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

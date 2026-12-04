@@ -16,7 +16,7 @@ from std.testing import assert_equal, TestSuite
 from test_utils import ObservableDel, Pinned
 
 
-def test_deinit_results_in_deinitializer_being_run() raises:
+fn test_deinit_results_in_deinitializer_being_run() raises:
     var is_deinitialized = False
     var observe = ObservableDel(Pointer(to=is_deinitialized))
     assert_equal(is_deinitialized, False)
@@ -24,10 +24,10 @@ def test_deinit_results_in_deinitializer_being_run() raises:
     assert_equal(is_deinitialized, True)
 
 
-def test_deinit_works_with_non_movable_types() raises:
+fn test_deinit_works_with_non_movable_types() raises:
     var pinned = Pinned()
     deinit(pinned^)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

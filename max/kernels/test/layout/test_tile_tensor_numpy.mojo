@@ -22,7 +22,7 @@ from std.testing import (
 )
 
 
-def test_from_numpy_shape_and_values() raises:
+fn test_from_numpy_shape_and_values() raises:
     var np = Python.import_module("numpy")
     var array = np.arange(6, dtype="float64").reshape(2, 3)
     var tensor = from_numpy[.float64, 2](array)
@@ -34,7 +34,7 @@ def test_from_numpy_shape_and_values() raises:
     _ = array
 
 
-def test_from_numpy_rank3() raises:
+fn test_from_numpy_rank3() raises:
     var np = Python.import_module("numpy")
     var array = np.arange(24, dtype="int64").reshape(2, 3, 4)
     var tensor = from_numpy[.int64, 3](array)
@@ -44,7 +44,7 @@ def test_from_numpy_rank3() raises:
     _ = array
 
 
-def test_from_numpy_aliases() raises:
+fn test_from_numpy_aliases() raises:
     # The borrow is zero-copy, so writes are visible on both sides.
     var np = Python.import_module("numpy")
     var array = np.zeros(Python.tuple(2, 2), dtype="float64")
@@ -54,7 +54,7 @@ def test_from_numpy_aliases() raises:
     _ = array
 
 
-def test_from_numpy_wrong_rank_raises() raises:
+fn test_from_numpy_wrong_rank_raises() raises:
     var np = Python.import_module("numpy")
     var array = np.arange(6, dtype="float64").reshape(2, 3)
     with assert_raises(contains="expected a 3-D array"):
@@ -62,7 +62,7 @@ def test_from_numpy_wrong_rank_raises() raises:
     _ = array
 
 
-def test_from_numpy_non_contiguous_raises() raises:
+fn test_from_numpy_non_contiguous_raises() raises:
     var np = Python.import_module("numpy")
     var array = np.arange(12, dtype="float64").reshape(3, 4)[:, ::2]
     with assert_raises(contains="C-contiguous"):
@@ -70,7 +70,7 @@ def test_from_numpy_non_contiguous_raises() raises:
     _ = array
 
 
-def test_to_numpy_contiguous() raises:
+fn test_to_numpy_contiguous() raises:
     var storage = Array[Float32, 6](
         fill_with=lambda (i: Int) -> Float32: Float32(i)
     )
@@ -86,7 +86,7 @@ def test_to_numpy_contiguous() raises:
             assert_almost_equal(Float64(py=array[r][c]), Float64(r * 3 + c))
 
 
-def test_to_numpy_is_independent() raises:
+fn test_to_numpy_is_independent() raises:
     var storage = Array[Float32, 4](
         fill_with=lambda (i: Int) -> Float32: Float32(i)
     )
@@ -96,7 +96,7 @@ def test_to_numpy_is_independent() raises:
     assert_almost_equal(Float64(py=array[0][0]), 0.0)
 
 
-def test_to_numpy_gathers_non_contiguous() raises:
+fn test_to_numpy_gathers_non_contiguous() raises:
     # A tile has the parent's strides, so it is not row-major contiguous and
     # must be gathered element by element.
     var storage = Array[Float32, 24](
@@ -116,7 +116,7 @@ def test_to_numpy_gathers_non_contiguous() raises:
     assert_almost_equal(Float64(py=array[0][1][1]), 5.0)
 
 
-def test_numpy_roundtrip() raises:
+fn test_numpy_roundtrip() raises:
     var np = Python.import_module("numpy")
     var array = np.arange(12, dtype="int32").reshape(3, 4)
     var tensor = from_numpy[.int32, 2](array)
@@ -131,5 +131,5 @@ def test_numpy_roundtrip() raises:
     _ = array
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

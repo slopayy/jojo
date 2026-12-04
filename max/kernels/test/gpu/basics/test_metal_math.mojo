@@ -36,36 +36,36 @@ comptime _UnaryFn = def[dtype: DType, width: SIMDLength, //](
 comptime _InputFn = def[dtype: DType](Int) thin -> Scalar[dtype]
 
 
-def _input[dtype: DType](i: Int) -> Scalar[dtype]:
+fn _input[dtype: DType](i: Int) -> Scalar[dtype]:
     return Scalar[dtype](i + 1) * 0.5
 
 
-def _subnormal_input[dtype: DType](i: Int) -> Scalar[dtype]:
+fn _subnormal_input[dtype: DType](i: Int) -> Scalar[dtype]:
     # The `i + 1`-th smallest subnormal, built from bits because arithmetic
     # would flush it. These exercise the paths `std.math` takes when the
     # plugin's `flushes_subnormals` hook is set.
     return Scalar[dtype](from_bits=Scalar[FPUtils[dtype].integral_type](i + 1))
 
 
-def _hypot_self[
+fn _hypot_self[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     return hypot(x, x)
 
 
-def _remainder_tiny[
+fn _remainder_tiny[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     return remainder(x, SIMD[dtype, width](_subnormal_input[dtype](2)))
 
 
-def _scalb_double[
+fn _scalb_double[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     return scalb(x, SIMD[dtype, width](1))
 
 
-def _kernel[
+fn _kernel[
     func: _UnaryFn, input: _InputFn, dtype: DType
 ](
     output: MutPointer[Scalar[dtype], MutAnyOrigin]
@@ -73,7 +73,7 @@ def _kernel[
     output[thread_idx.x] = func(input[dtype](thread_idx.x))
 
 
-def _check[
+fn _check[
     func: _UnaryFn, name: StaticString, dtype: DType, input: _InputFn
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     var out_device = ctx.enqueue_create_buffer[dtype](_N)
@@ -91,7 +91,7 @@ def _check[
             )
 
 
-def _check_all[
+fn _check_all[
     func: _UnaryFn, name: StaticString, input: _InputFn = _input
 ](ctx: DeviceContext) raises:
     _check[func, name, .float32, input](ctx)
@@ -99,7 +99,7 @@ def _check_all[
     _check[func, name, .bfloat16, input](ctx)
 
 
-def _comptime_kernel[
+fn _comptime_kernel[
     func: _UnaryFn, dtype: DType
 ](
     output: MutPointer[Scalar[dtype], MutAnyOrigin]
@@ -110,7 +110,7 @@ def _comptime_kernel[
     output[0] = result
 
 
-def _check_comptime[
+fn _check_comptime[
     func: _UnaryFn, name: StaticString, dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     var out_device = ctx.enqueue_create_buffer[dtype](1)
@@ -127,7 +127,7 @@ def _check_comptime[
         )
 
 
-def _check_comptime_all[
+fn _check_comptime_all[
     func: _UnaryFn, name: StaticString
 ](ctx: DeviceContext) raises:
     _check_comptime[func, name, .float32](ctx)
@@ -135,7 +135,7 @@ def _check_comptime_all[
     _check_comptime[func, name, .bfloat16](ctx)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # TODO(MSTDL-3288): Use `_check_comptime_all` for `sqrt` and `rsqrt`
         # once the interpreter can evaluate them for 16-bit floats.

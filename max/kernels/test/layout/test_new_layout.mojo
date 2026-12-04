@@ -32,11 +32,11 @@ from test_utils import check_write_to
 from std.testing import assert_equal, assert_true, TestSuite
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()
 
 
-def test_size_cosize() raises:
+fn test_size_cosize() raises:
     # Row-major 3x4: last element (2,3) -> 11, cosize = 12
     var layout1 = Layout(
         shape=(Idx[3], Idx[4]),
@@ -51,7 +51,7 @@ def test_size_cosize() raises:
     assert_equal(layout2.cosize(), 12)
 
 
-def test_crd2idx() raises:
+fn test_crd2idx() raises:
     var layout = Layout(
         shape=(Idx[4], Idx[2]),
         stride=(Idx[1], Idx[4]),
@@ -70,7 +70,7 @@ def test_crd2idx() raises:
     assert_equal(layout.product(), 8)
 
 
-def test_row_major() raises:
+fn test_row_major() raises:
     var shape = Coord(Idx[3], Idx[4])
     var layout = row_major(shape)
     assert_true(layout.shape_coord() == shape)
@@ -92,13 +92,13 @@ def test_row_major() raises:
     )
 
 
-def test_row_major_static_constructor_empty() raises:
+fn test_row_major_static_constructor_empty() raises:
     var layout = row_major[]()
     assert_equal(len(layout.shape_coord()), 0)
     assert_equal(len(layout.stride_coord()), 0)
 
 
-def test_row_major_static_constructor_() raises:
+fn test_row_major_static_constructor_() raises:
     var layout = row_major[1, 2, 3]()
     assert_equal(len(layout.shape_coord()), 3)
     assert_equal(len(layout.stride_coord()), 3)
@@ -110,7 +110,7 @@ def test_row_major_static_constructor_() raises:
     assert_equal(layout.stride[2]().value(), 1)
 
 
-def test_zipped_divide_layout() raises:
+fn test_zipped_divide_layout() raises:
     # row_major[8, 16]() has shape_types = (ComptimeInt[8], ComptimeInt[16])
     # and stride_types = (ComptimeInt[16], ComptimeInt[1])
     comptime a = row_major[8, 16]()
@@ -131,7 +131,7 @@ def test_zipped_divide_layout() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_tile_tensor_reshape_static() raises:
+fn test_tile_tensor_reshape_static() raises:
     """Test reshaping a TileTensor with compile-time dimensions."""
     var storage = Array[Float32, 12](fill={})
     var tensor = TileTensor(storage, row_major[3, 4]()).fill(1.0)
@@ -166,7 +166,7 @@ def test_tile_tensor_reshape_static() raises:
     assert_equal(reshaped_3d.num_elements(), 12)
 
 
-def test_tile_tensor_reshape_preserves_data() raises:
+fn test_tile_tensor_reshape_preserves_data() raises:
     """Test that reshape preserves the underlying data."""
     var storage = Array[Float32, 6](fill={})
     var tensor = TileTensor(storage, row_major[2, 3]())
@@ -200,7 +200,7 @@ def test_tile_tensor_reshape_preserves_data() raises:
     assert_equal(reshaped_1d[5], 5.0)
 
 
-def test_tile_tensor_reshape_with_coord() raises:
+fn test_tile_tensor_reshape_with_coord() raises:
     """Test reshaping with a Coord argument (potentially runtime dims)."""
     var storage = Array[Float32, 12](fill={})
     var tensor = TileTensor(storage, row_major[3, 4]()).fill(2.0)
@@ -220,7 +220,7 @@ def test_tile_tensor_reshape_with_coord() raises:
     assert_equal(reshaped_runtime.num_elements(), 12)
 
 
-def test_tile_tensor_reshape_strides() raises:
+fn test_tile_tensor_reshape_strides() raises:
     """Test that reshaped tensor has correct row-major strides."""
     var storage = Array[Float32, 24](fill={})
     var tensor = TileTensor(storage, row_major[4, 6]()).fill(0.0)
@@ -234,7 +234,7 @@ def test_tile_tensor_reshape_strides() raises:
     assert_equal(reshaped.layout.stride[2]().value(), 1)
 
 
-def test_tile_tensor_reshape_is_view() raises:
+fn test_tile_tensor_reshape_is_view() raises:
     """Test that reshape creates a view, not a copy."""
     var storage = Array[Float32, 6](fill={})
     var tensor = TileTensor(storage, row_major[2, 3]()).fill(0.0)
@@ -254,7 +254,7 @@ def test_tile_tensor_reshape_is_view() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_tile_tensor_tile_with_int_coords() raises:
+fn test_tile_tensor_tile_with_int_coords() raises:
     """Test tile method with variadic Int coordinates (LayoutTensor compatible).
     """
     var storage = Array[Float32, 16](fill={})
@@ -289,7 +289,7 @@ def test_tile_tensor_tile_with_int_coords() raises:
     assert_equal(tile_01[1, 1], 7.0)
 
 
-def test_tile_tensor_tile_is_view() raises:
+fn test_tile_tensor_tile_is_view() raises:
     """Test that tile creates a view, not a copy."""
     var storage = Array[Float32, 16](fill={})
     var tensor = TileTensor(storage, row_major[4, 4]()).fill(0.0)
@@ -309,7 +309,7 @@ def test_tile_tensor_tile_is_view() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_blocked_product_basic() raises:
+fn test_blocked_product_basic() raises:
     """Test blocked_product creates correct hierarchical layout.
 
     Example from legacy layout docs:
@@ -339,7 +339,7 @@ def test_blocked_product_basic() raises:
     assert_equal(blocked.stride[1]()[1].value(), 4)
 
 
-def test_blocked_product_type_alias() raises:
+fn test_blocked_product_type_alias() raises:
     """Test BlockedProductLayout type alias directly."""
     comptime block = row_major[2, 2]()
     comptime tiler = row_major[2, 3]()
@@ -369,7 +369,7 @@ def test_blocked_product_type_alias() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_col_major_2d() raises:
+fn test_col_major_2d() raises:
     """Test column-major layout for 2D shapes.
 
     For shape (M, N):
@@ -387,7 +387,7 @@ def test_col_major_2d() raises:
     assert_equal(layout.stride[1]().value(), 3)
 
 
-def test_col_major_3d() raises:
+fn test_col_major_3d() raises:
     """Test column-major layout for 3D shapes.
 
     For shape (M, N, K):
@@ -410,7 +410,7 @@ def test_col_major_3d() raises:
     assert_equal(layout.stride[2]().value(), 6)
 
 
-def test_col_major_vs_row_major() raises:
+fn test_col_major_vs_row_major() raises:
     """Test that col_major and row_major produce different strides."""
     var row = row_major[3, 4]()
     var col = col_major[3, 4]()
@@ -429,7 +429,7 @@ def test_col_major_vs_row_major() raises:
     assert_equal(col.stride[1]().value(), 3)
 
 
-def test_col_major_with_coord() raises:
+fn test_col_major_with_coord() raises:
     """Test col_major with Coord argument."""
     var shape = Coord(Idx[3], Idx[4])
     var layout = col_major(shape)
@@ -440,7 +440,7 @@ def test_col_major_with_coord() raises:
     assert_equal(layout.stride[1]().value(), 3)
 
 
-def test_col_major_with_runtime_dims() raises:
+fn test_col_major_with_runtime_dims() raises:
     """Test col_major with runtime dimensions."""
     var m = 3
     var n = 4
@@ -458,7 +458,7 @@ def test_col_major_with_runtime_dims() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_coord_flatten_non_nested() raises:
+fn test_coord_flatten_non_nested() raises:
     """Test flatten on a non-nested Coord (should be identity)."""
     var coord = Coord(Idx[1], Idx[2], Idx[3])
     var flat = coord.flatten()
@@ -469,7 +469,7 @@ def test_coord_flatten_non_nested() raises:
     assert_equal(flat[2].value(), 3)
 
 
-def test_coord_flatten_single_nested() raises:
+fn test_coord_flatten_single_nested() raises:
     """Test flatten on a Coord with one nested Coord."""
     var nested = Coord(Idx[5], Coord(Idx[3], Idx[2]), Idx[7])
     var flat = nested.flatten()
@@ -482,7 +482,7 @@ def test_coord_flatten_single_nested() raises:
     assert_equal(flat[3].value(), 7)
 
 
-def test_coord_flatten_nested_at_start() raises:
+fn test_coord_flatten_nested_at_start() raises:
     """Test flatten with nested Coord at the beginning."""
     var nested = Coord(Coord(Idx[1], Idx[2]), Idx[3])
     var flat = nested.flatten()
@@ -494,7 +494,7 @@ def test_coord_flatten_nested_at_start() raises:
     assert_equal(flat[2].value(), 3)
 
 
-def test_coord_flatten_nested_at_end() raises:
+fn test_coord_flatten_nested_at_end() raises:
     """Test flatten with nested Coord at the end."""
     var nested = Coord(Idx[1], Coord(Idx[2], Idx[3]))
     var flat = nested.flatten()
@@ -506,7 +506,7 @@ def test_coord_flatten_nested_at_end() raises:
     assert_equal(flat[2].value(), 3)
 
 
-def test_coord_flatten_depth2() raises:
+fn test_coord_flatten_depth2() raises:
     """Test flatten on a depth-2 nested Coord."""
     # Coord(Coord(Coord(1, 2), 3), 4) — depth 2
     var nested = Coord(Coord(Coord(Idx[1], Idx[2]), Idx[3]), Idx[4])
@@ -520,7 +520,7 @@ def test_coord_flatten_depth2() raises:
     assert_equal(flat[3].value(), 4)
 
 
-def test_coord_flatten_depth3() raises:
+fn test_coord_flatten_depth3() raises:
     """Test flatten on a depth-3 nested Coord."""
     # Coord(Coord(Coord(Coord(1, 2), 3), 4), 5) — depth 3
     var nested = Coord(
@@ -538,7 +538,7 @@ def test_coord_flatten_depth3() raises:
     assert_equal(flat[4].value(), 5)
 
 
-def test_coord_flatten_depth2_multiple_nested() raises:
+fn test_coord_flatten_depth2_multiple_nested() raises:
     """Test flatten with multiple depth-2 nested subtrees."""
     # Coord(Coord(Coord(1, 2), Coord(3, 4)), Coord(Coord(5, 6), 7))
     var nested = Coord(
@@ -558,7 +558,7 @@ def test_coord_flatten_depth2_multiple_nested() raises:
     assert_equal(flat[6].value(), 7)
 
 
-def test_coord_flat_rank_deep_nesting() raises:
+fn test_coord_flat_rank_deep_nesting() raises:
     """Test that flat_rank is correct for deeply nested Coords."""
     # Depth 1: Coord(Coord(1, 2), 3) -> flat_rank = 3
     comptime depth1 = Coord[
@@ -594,7 +594,7 @@ def test_coord_flat_rank_deep_nesting() raises:
     comptime assert depth3.flat_rank == 5
 
 
-def test_coord_flatten_blocked_product_shape() raises:
+fn test_coord_flatten_blocked_product_shape() raises:
     """Test flatten on shape from blocked_product."""
     var block = row_major[2, 2]()
     var tiler = row_major[2, 3]()
@@ -611,7 +611,7 @@ def test_coord_flatten_blocked_product_shape() raises:
     assert_equal(flat_shape[3].value(), 3)
 
 
-def test_coord_flatten_blocked_product_stride() raises:
+fn test_coord_flatten_blocked_product_stride() raises:
     """Test flatten on stride from blocked_product."""
     var block = row_major[2, 2]()
     var tiler = row_major[2, 3]()
@@ -633,7 +633,7 @@ def test_coord_flatten_blocked_product_stride() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_tile_tensor_flat_rank() raises:
+fn test_tile_tensor_flat_rank() raises:
     """Test that flat_rank is computed correctly for nested and non-nested layouts.
     """
     # Non-nested layout: flat_rank == rank
@@ -655,7 +655,7 @@ def test_tile_tensor_flat_rank() raises:
     comptime assert tensor2.flat_rank == 4  # Four scalar dimensions
 
 
-def test_tile_tensor_flat_indexing_blocked() raises:
+fn test_tile_tensor_flat_indexing_blocked() raises:
     """Test flat indexing on a tensor with blocked_product layout."""
     # Create a blocked layout: 2x2 blocks arranged in 2x3 grid
     # Total size: 4 * 6 = 24 elements
@@ -690,7 +690,7 @@ def test_tile_tensor_flat_indexing_blocked() raises:
     assert_equal(tensor[Idx[1], Idx[1], Idx[1], Idx[2]], 1112.0)
 
 
-def test_layout_reverse() raises:
+fn test_layout_reverse() raises:
     """Test Layout.reverse() swaps shape and stride dimensions."""
     # row_major[3,4] has shape (3,4), strides (4,1).
     # Reversed: shape (4,3), strides (1,4) — column-major ordering.
@@ -720,7 +720,7 @@ def test_layout_reverse() raises:
     assert_equal(rev1d.stride[0]().value(), 1)
 
 
-def test_layout_transpose() raises:
+fn test_layout_transpose() raises:
     """Test Layout.transpose() reverses dimensions (same as reverse)."""
     # row_major[3,4] has shape (3,4), strides (4,1).
     # Transposed: shape (4,3), strides (1,4).
@@ -759,7 +759,7 @@ def test_layout_transpose() raises:
     assert_equal(trans1d.stride[0]().value(), 1)
 
 
-def test_tile_tensor_transpose() raises:
+fn test_tile_tensor_transpose() raises:
     """Test TileTensor.transpose() creates a transposed view."""
     var storage = Array[Float32, 6](fill={})
     var tensor = TileTensor(storage, row_major[2, 3]())
@@ -787,7 +787,7 @@ def test_tile_tensor_transpose() raises:
     assert_equal(trans[2, 1], 5.0)
 
 
-def test_tile_tensor_transpose_is_view() raises:
+fn test_tile_tensor_transpose_is_view() raises:
     """Test that transpose creates a view, not a copy."""
     var storage = Array[Float32, 6](fill={})
     var tensor = TileTensor(storage, row_major[2, 3]()).fill(0.0)
@@ -802,7 +802,7 @@ def test_tile_tensor_transpose_is_view() raises:
     assert_equal(tensor[0, 1], 42.0)
 
 
-def test_tile_tensor_hierarchical_indexing_with_coord() raises:
+fn test_tile_tensor_hierarchical_indexing_with_coord() raises:
     """Test hierarchical indexing using nested Coord on nested layout."""
     var block = row_major[2, 2]()
     var tiler = row_major[2, 3]()
@@ -824,7 +824,7 @@ def test_tile_tensor_hierarchical_indexing_with_coord() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_layout_call_hierarchical_exact_match() raises:
+fn test_layout_call_hierarchical_exact_match() raises:
     """Test __call__ with coord structure matching shape structure exactly.
 
     Layout shape (4, (3, 2)) with row-major strides (6, (2, 1)).
@@ -850,7 +850,7 @@ def test_layout_call_hierarchical_exact_match() raises:
     assert_equal(layout(Coord(Idx[3], Coord(Idx[2], Idx[1]))), 23)
 
 
-def test_layout_call_hierarchical_rank_matching() raises:
+fn test_layout_call_hierarchical_rank_matching() raises:
     """Test __call__ with coord rank matching shape rank but flat structure.
 
     Layout shape (4, (3, 2)) with row-major strides (6, (2, 1)).
@@ -879,7 +879,7 @@ def test_layout_call_hierarchical_rank_matching() raises:
     assert_equal(layout(Coord(Idx[0], Idx[5])), 5)
 
 
-def test_layout_call_hierarchical_scalar() raises:
+fn test_layout_call_hierarchical_scalar() raises:
     """Test __call__ with a scalar index on a nested layout.
 
     Layout shape (4, (3, 2)) with strides (6, (2, 1)).
@@ -900,7 +900,7 @@ def test_layout_call_hierarchical_scalar() raises:
     assert_equal(layout(Idx[1]), 6)
 
 
-def test_layout_call_hierarchical_flat_coords() raises:
+fn test_layout_call_hierarchical_flat_coords() raises:
     """Test __call__ with more coord elements than shape dimensions.
 
     Layout shape (4, (3, 2)) has rank 2, flat_rank 3.
@@ -926,7 +926,7 @@ def test_layout_call_hierarchical_flat_coords() raises:
     assert_equal(layout(Coord(Idx[3], Idx[2], Idx[1])), 23)
 
 
-def test_layout_call_hierarchical_consistency() raises:
+fn test_layout_call_hierarchical_consistency() raises:
     """Test that all three indexing forms give consistent results.
 
     For layout shape (4, (3, 2)) strides (6, (2, 1)):
@@ -961,7 +961,7 @@ def test_layout_call_hierarchical_consistency() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_tile_tensor_hierarchical_load_store() raises:
+fn test_tile_tensor_hierarchical_load_store() raises:
     """Test TileTensor load/store with coords of varying flat_rank.
 
     Uses a blocked layout to create a nested shape, then indexes with
@@ -998,7 +998,7 @@ def test_tile_tensor_hierarchical_load_store() raises:
     assert_equal(val, 99.0)
 
 
-def test_tile_tensor_hierarchical_getitem_setitem() raises:
+fn test_tile_tensor_hierarchical_getitem_setitem() raises:
     """Test TileTensor __getitem__/__setitem__ with hierarchical Coord."""
     var storage = Array[Float32, 24](fill=0.0)
 
@@ -1020,7 +1020,7 @@ def test_tile_tensor_hierarchical_getitem_setitem() raises:
     assert_equal(val, 77.0)
 
 
-def test_tile_tensor_hierarchical_scalar_index() raises:
+fn test_tile_tensor_hierarchical_scalar_index() raises:
     """Test TileTensor load with a single scalar coord."""
     var storage = Array[Float32, 24](fill=0.0)
 
@@ -1041,7 +1041,7 @@ def test_tile_tensor_hierarchical_scalar_index() raises:
     assert_equal(val, 55.0)
 
 
-def test_static_product_flat() raises:
+fn test_static_product_flat() raises:
     # row_major[3, 4]() -> product = 12
     comptime flat = row_major[3, 4]()
     assert_equal(flat.static_product, 12)
@@ -1055,7 +1055,7 @@ def test_static_product_flat() raises:
     assert_equal(one_d.static_product, 7)
 
 
-def test_static_product_nested() raises:
+fn test_static_product_nested() raises:
     # Nested layout matching tile_layout_k_major_typed structure:
     # shape ((8, 16), (64, 2)) -> product = 8 * 16 * 64 * 2 = 16384
     comptime nested = Layout(
@@ -1085,7 +1085,7 @@ def test_static_product_nested() raises:
     assert_equal(deep.static_product, 1024)
 
 
-def test_upcast_row_major_2d() raises:
+fn test_upcast_row_major_2d() raises:
     """Upcast a row-major (4, 8) layout by factor 2.
 
     stride (8, 1) → new_stride: (shape_div(8,2)=4, shape_div(1,2)=1)
@@ -1109,7 +1109,7 @@ def test_upcast_row_major_2d() raises:
     comptime assert UpType.static_stride[1] == 1
 
 
-def test_upcast_row_major_factor4() raises:
+fn test_upcast_row_major_factor4() raises:
     """Upcast a row-major (4, 8) layout by factor 4.
 
     Result: shape (4, 2), stride (2, 1).
@@ -1123,7 +1123,7 @@ def test_upcast_row_major_factor4() raises:
     assert_equal(up.stride[1]().value(), 1)
 
 
-def test_upcast_1d() raises:
+fn test_upcast_1d() raises:
     """Upcast a 1D layout (16,) stride (1,) by factor 4 → (4,) stride (1,)."""
     var layout = row_major[16]()
     var up = upcast[factor=4](layout)
@@ -1132,7 +1132,7 @@ def test_upcast_1d() raises:
     assert_equal(up.stride[0]().value(), 1)
 
 
-def test_upcast_col_major() raises:
+fn test_upcast_col_major() raises:
     """Upcast a column-major (4, 8) layout by factor 2.
 
     col_major strides: (1, 4).
@@ -1151,7 +1151,7 @@ def test_upcast_col_major() raises:
     assert_equal(up.stride[1]().value(), 2)
 
 
-def test_upcast_factor1_identity() raises:
+fn test_upcast_factor1_identity() raises:
     """Upcast by factor 1 should be the identity operation."""
     var layout = row_major[3, 5]()
     var up = upcast[factor=1](layout)
@@ -1162,7 +1162,7 @@ def test_upcast_factor1_identity() raises:
     assert_equal(up.stride[1]().value(), 1)
 
 
-def test_upcast_runtime_dims() raises:
+fn test_upcast_runtime_dims() raises:
     """Upcast with runtime dimensions produces Scalar results."""
     var layout = row_major(Int(4), Idx[8])
     var up = upcast[factor=2](layout)
@@ -1173,7 +1173,7 @@ def test_upcast_runtime_dims() raises:
     assert_equal(up.stride[1]().value(), 1)
 
 
-def test_upcast_preserves_element_access() raises:
+fn test_upcast_preserves_element_access() raises:
     """Verify that upcast layout correctly maps coarser indices.
 
     For a row-major (2, 8) tensor upcast by 4: result is (2, 2).
@@ -1198,7 +1198,7 @@ def test_upcast_preserves_element_access() raises:
     assert_equal(Int(up(Coord(Idx[1], Idx[1]))), 3)
 
 
-def test_upcast_layout_type_level() raises:
+fn test_upcast_layout_type_level() raises:
     """UpcastLayout can be used purely at the type level for static layouts.
 
     For row_major[4, 8] (strides (8, 1)) upcast by 4:
@@ -1227,7 +1227,7 @@ def test_upcast_layout_type_level() raises:
     assert_equal(Int(layout(Coord(Idx[3], Idx[1]))), 7)
 
 
-def test_upcast_layout_col_major_type_level() raises:
+fn test_upcast_layout_col_major_type_level() raises:
     """UpcastLayout at the type level for a column-major layout.
 
     col_major[4, 8] has strides (1, 4). Upcast by 2:
@@ -1244,7 +1244,7 @@ def test_upcast_layout_col_major_type_level() raises:
     comptime assert Up.static_stride[1] == 2
 
 
-def test_zipped_divide_layout_type_level() raises:
+fn test_zipped_divide_layout_type_level() raises:
     """ZippedDivideLayout can be used at the type level for static layouts.
 
     row_major[8, 16] tiled by (2, 4):
@@ -1281,7 +1281,7 @@ def test_zipped_divide_layout_type_level() raises:
     assert_equal(layout.shape[1]()[1].value(), 4)
 
 
-def test_upcast_then_zipped_divide_type_level() raises:
+fn test_upcast_then_zipped_divide_type_level() raises:
     """Chain UpcastLayout and ZippedDivideLayout purely at the type level.
 
     Start with row_major[4, 16] (strides (16, 1)).
@@ -1316,7 +1316,7 @@ def test_upcast_then_zipped_divide_type_level() raises:
     comptime assert ZD._stride_types[1].ParamListType[1].static_value == 2
 
 
-def test_coalesced_blocked_product_1d() raises:
+fn test_coalesced_blocked_product_1d() raises:
     """CoalescedBlockedProductLayout on 1D layouts fully coalesces.
 
     block = (4,) stride (1,), tiler = (3,) stride (1,), cosize = 4.
@@ -1335,7 +1335,7 @@ def test_coalesced_blocked_product_1d() raises:
     assert_equal(layout.stride[0]().value(), 1)
 
 
-def test_coalesced_blocked_product_no_coalesce() raises:
+fn test_coalesced_blocked_product_no_coalesce() raises:
     """CoalescedBlockedProductLayout when no modes coalesce.
 
     block = row_major[2, 2] strides (2, 1), tiler = row_major[2, 3] strides (3, 1).
@@ -1361,7 +1361,7 @@ def test_coalesced_blocked_product_no_coalesce() raises:
     comptime assert C._stride_types[1].ParamListType[1].static_value == 4
 
 
-def test_coalesced_blocked_product_partial() raises:
+fn test_coalesced_blocked_product_partial() raises:
     """CoalescedBlockedProductLayout with partial coalescing.
 
     block = row_major[2, 4] strides (4, 1),
@@ -1384,17 +1384,17 @@ def test_coalesced_blocked_product_partial() raises:
     comptime assert C._stride_types[1].ParamListType[1].static_value == 24
 
 
-def test_write_to_static() raises:
+fn test_write_to_static() raises:
     var layout = row_major(Idx[3], Idx[4])
     check_write_to(layout, expected="((3, 4):(4, 1))", is_repr=False)
 
 
-def test_write_to_dynamic() raises:
+fn test_write_to_dynamic() raises:
     var layout = row_major(Int(3), Idx[4])
     check_write_to(layout, expected="((3, 4):(4, 1))", is_repr=False)
 
 
-def test_weakly_compatible_scalar_coord() raises:
+fn test_weakly_compatible_scalar_coord() raises:
     """Scalar coord elements are always compatible with any layout."""
     comptime L = type_of(row_major[3, 4]())
     comptime assert WeaklyCompatible[
@@ -1407,7 +1407,7 @@ def test_weakly_compatible_scalar_coord() raises:
     ]
 
 
-def test_weakly_compatible_flat_match() raises:
+fn test_weakly_compatible_flat_match() raises:
     """Flat coord types with matching rank is compatible."""
     comptime L = type_of(row_major[3, 4]())
     comptime assert WeaklyCompatible[
@@ -1416,7 +1416,7 @@ def test_weakly_compatible_flat_match() raises:
     ]
 
 
-def test_weakly_compatible_flat_mismatch() raises:
+fn test_weakly_compatible_flat_mismatch() raises:
     """Flat coord types with wrong rank is incompatible."""
     comptime L = type_of(row_major[3, 4]())
     comptime assert not WeaklyCompatible[
@@ -1425,7 +1425,7 @@ def test_weakly_compatible_flat_mismatch() raises:
     ]
 
 
-def test_weakly_compatible_1d_layout() raises:
+fn test_weakly_compatible_1d_layout() raises:
     """1D layout vs 1-element and 2-element coord types."""
     comptime L = type_of(row_major[8]())
     comptime assert WeaklyCompatible[L, Coord[ComptimeInt[4]].element_types]
@@ -1435,7 +1435,7 @@ def test_weakly_compatible_1d_layout() raises:
     ]
 
 
-def test_weakly_compatible_nested_depth2() raises:
+fn test_weakly_compatible_nested_depth2() raises:
     """Depth-2 nesting: nested coord types match nested layout shape."""
     # blocked_product produces nested shapes like ((2, 3), (4, 2))
     comptime Block = type_of(row_major[2, 4]())
@@ -1465,7 +1465,7 @@ def test_weakly_compatible_nested_depth2() raises:
     ]
 
 
-def test_weakly_compatible_mixed_scalar_and_tuple() raises:
+fn test_weakly_compatible_mixed_scalar_and_tuple() raises:
     """Scalar sub-coord types are always compatible, even when layout has tuples.
     """
     comptime Block = type_of(row_major[2, 4]())
@@ -1479,7 +1479,7 @@ def test_weakly_compatible_mixed_scalar_and_tuple() raises:
     ]
 
 
-def test_weakly_compatible_nested_inner_mismatch() raises:
+fn test_weakly_compatible_nested_inner_mismatch() raises:
     """Inner rank mismatch at depth 2 is caught."""
     comptime Block = type_of(row_major[2, 4]())
     comptime Tiler = type_of(row_major[3, 2]())
@@ -1495,7 +1495,7 @@ def test_weakly_compatible_nested_inner_mismatch() raises:
     ]
 
 
-def test_weakly_compatible_coord_tuple_vs_layout_scalar() raises:
+fn test_weakly_compatible_coord_tuple_vs_layout_scalar() raises:
     """Tuple coord type against a scalar layout shape element is incompatible.
     """
     comptime L = type_of(row_major[3, 4]())
@@ -1511,7 +1511,7 @@ def test_weakly_compatible_coord_tuple_vs_layout_scalar() raises:
     ]
 
 
-def test_weakly_compatible_not_symmetric() raises:
+fn test_weakly_compatible_not_symmetric() raises:
     """WeaklyCompatible is not symmetric: swapping layout and coord can flip
     the result.
 

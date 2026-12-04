@@ -41,7 +41,7 @@ trait Reducer:
     `ReduceOp` via its `join` (slower; dtype-agnostic).
     """
 
-    def sum[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
+    fn sum[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
         """Returns the sum of `val` across all participants.
 
         Parameters:
@@ -55,7 +55,7 @@ trait Reducer:
         """
         ...
 
-    def max[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
+    fn max[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
         """Returns the maximum of `val` across all participants.
 
         Parameters:
@@ -69,7 +69,7 @@ trait Reducer:
         """
         ...
 
-    def min[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
+    fn min[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
         """Returns the minimum of `val` across all participants.
 
         Parameters:
@@ -83,7 +83,7 @@ trait Reducer:
         """
         ...
 
-    def generic[S: ReduceOp](self, mut state: S):
+    fn generic[S: ReduceOp](self, mut state: S):
         """Combines `state` across all participants using only `join` —
         the multi-field path for monoids whose state isn't decomposable
         into scalar `sum`/`max`/`min` (Welford, ArgMax, ArgMin, …).
@@ -156,11 +156,11 @@ trait ReduceOp(TrivialRegisterPassable):
     """The SIMD width `W` of the state, exposed so the trait's default
     `reduce` / broadcast iterate the lanes generically."""
 
-    def __init__(out self):
+    fn __init__(out self):
         """Returns the identity element."""
         ...
 
-    def __init__(out self, s: Self.Single):
+    fn __init__(out self, s: Self.Single):
         """Broadcasts a width-1 result across all `W` lanes — the inverse of
         `reduce`, so the body can read `result.slice[w]` uniformly. Default:
         write every lane via `__setitem__`."""
@@ -168,7 +168,7 @@ trait ReduceOp(TrivialRegisterPassable):
         comptime for j in range(Self.width):
             self[j] = s
 
-    def accumulate[
+    fn accumulate[
         val_dtype: DType, w: Int
     ](
         mut self,
@@ -200,7 +200,7 @@ trait ReduceOp(TrivialRegisterPassable):
         """
         ...
 
-    def join(mut self, other: Self):
+    fn join(mut self, other: Self):
         """Combines `self` with `other` associatively (sequential).
 
         Args:
@@ -208,15 +208,15 @@ trait ReduceOp(TrivialRegisterPassable):
         """
         ...
 
-    def __getitem__(self, j: Int) -> Self.Single:
+    fn __getitem__(self, j: Int) -> Self.Single:
         """Returns lane `j` of the state as a width-1 monoid."""
         ...
 
-    def __setitem__(mut self, j: Int, s: Self.Single):
+    fn __setitem__(mut self, j: Int, s: Self.Single):
         """Writes the width-1 monoid `s` into lane `j` of the state."""
         ...
 
-    def reduce(self) -> Self.Single:
+    fn reduce(self) -> Self.Single:
         """Collapses the `W` lane-wise partials of one output into a single
         width-1 result.
 
@@ -237,7 +237,7 @@ trait ReduceOp(TrivialRegisterPassable):
         return acc
 
     @inline(.always)
-    def join_parallel[R: Reducer](mut self, reducer: R):
+    fn join_parallel[R: Reducer](mut self, reducer: R):
         """Combines `self` across all participants via `reducer`,
         leaving the combined value on every participant (and, for SIMD
         states, every lane).
@@ -261,7 +261,7 @@ trait ReduceOp(TrivialRegisterPassable):
 
     @staticmethod
     @inline(.always)
-    def pad[
+    fn pad[
         Wout: Int,
         Tout: DType,
         identity: Scalar[Tout],

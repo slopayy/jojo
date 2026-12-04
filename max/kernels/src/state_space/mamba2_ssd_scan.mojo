@@ -73,7 +73,7 @@ comptime LOG2E = 1.4426950408889634
 
 
 @inline(.always)
-def _strides[rank: Int](t: TileTensor[...]) -> IndexList[rank]:
+fn _strides[rank: Int](t: TileTensor[...]) -> IndexList[rank]:
     """Returns the strides of `t`, read from its layout."""
     var result = IndexList[rank]()
     comptime for i in range(rank):
@@ -95,7 +95,7 @@ struct _HeadScalars(TrivialRegisterPassable):
 
     @staticmethod
     @inline(.always)
-    def load[
+    fn load[
         dtype: DType
     ](
         A: TileTensor[dtype, ...],
@@ -114,7 +114,7 @@ struct _HeadScalars(TrivialRegisterPassable):
         )
 
     @inline(.always)
-    def delta[dt_softplus: Bool](self, dt: Float32) -> Float32:
+    fn delta[dt_softplus: Bool](self, dt: Float32) -> Float32:
         """Returns the step size for one token's raw `dt`."""
         var delta = dt + self.dt_bias
         comptime if dt_softplus:
@@ -122,13 +122,13 @@ struct _HeadScalars(TrivialRegisterPassable):
         return delta
 
     @inline(.always)
-    def decay(self, delta: Float32) -> Float32:
+    fn decay(self, delta: Float32) -> Float32:
         """Returns `exp(A * delta)`."""
         return exp2(self.A * delta)
 
 
 @inline(.always)
-def _group_id(y: TileTensor[...], ngroups: Int32, h: Int) -> Int:
+fn _group_id(y: TileTensor[...], ngroups: Int32, h: Int) -> Int:
     """Returns the `B`/`C` group that head `h` reads."""
     # 64-bit division is a long software sequence on GPUs, and the decode
     # kernels run this once per thread for a single token.
@@ -137,7 +137,7 @@ def _group_id(y: TileTensor[...], ngroups: Int32, h: Int) -> Int:
 
 
 @inline(.always)
-def _use_initial_state(
+fn _use_initial_state(
     has_initial_state: TileTensor[DType.bool, ...], b: Int
 ) -> Bool:
     return Int(has_initial_state.dim[0]()) > 0 and Bool(
@@ -146,7 +146,7 @@ def _use_initial_state(
 
 
 @inline(.always)
-def _write_final_state(
+fn _write_final_state(
     update_state: TileTensor[DType.bool, ...], b: Int
 ) -> Bool:
     """Whether sequence `b` writes its final state back to the pool.
@@ -159,13 +159,13 @@ def _write_final_state(
     )
 
 
-def _scatter_width(n: Int, lanes: Int) -> Int:
+fn _scatter_width(n: Int, lanes: Int) -> Int:
     """Returns how many of `n` sums each of `lanes` lanes keeps."""
     return n // lanes if n >= lanes else 1
 
 
 @inline(.always)
-def _scatter_sum[
+fn _scatter_sum[
     n: Int, lanes: Int
 ](v: SIMD[.float32, n], lane: Int) -> SIMD[.float32, _scatter_width(n, lanes)]:
     """Sums `v` across a `lanes`-lane group and splits the `n` sums over it.
@@ -226,7 +226,7 @@ def _scatter_sum[
         <= 32 else SIMDLength(1)
     )
 )
-def mamba2_ssd_chunk_scan_varlen_fwd_inplace_gpu_dstate_split[
+fn mamba2_ssd_chunk_scan_varlen_fwd_inplace_gpu_dstate_split[
     kernel_dtype: DType,
     state_dtype: DType,
     DSTATE: Int,
@@ -593,7 +593,7 @@ def mamba2_ssd_chunk_scan_varlen_fwd_inplace_gpu_dstate_split[
                 )
 
 
-def mamba2_ssd_chunk_scan_varlen_fwd_inplace_gpu_apple[
+fn mamba2_ssd_chunk_scan_varlen_fwd_inplace_gpu_apple[
     kernel_dtype: DType,
     state_dtype: DType,
     DSTATE: Int,
@@ -771,7 +771,7 @@ def mamba2_ssd_chunk_scan_varlen_fwd_inplace_gpu_apple[
             )
 
 
-def mamba2_ssd_chunk_scan_varlen_fwd_inplace_cpu[
+fn mamba2_ssd_chunk_scan_varlen_fwd_inplace_cpu[
     kernel_dtype: DType,
     state_dtype: DType,
     //,
@@ -863,7 +863,7 @@ def mamba2_ssd_chunk_scan_varlen_fwd_inplace_cpu[
     var batch = Int(query_start_loc.dim[0]()) - 1
     var nheads_per_group = nheads // ngroups
 
-    def worker(idx: Int) {imm}:
+    fn worker(idx: Int) {imm}:
         var b, remaining = divmod(idx, nheads * head_dim)
         var h, p = divmod(remaining, head_dim)
         var group_id = h // nheads_per_group

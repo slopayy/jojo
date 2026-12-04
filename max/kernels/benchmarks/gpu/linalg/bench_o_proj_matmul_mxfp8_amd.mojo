@@ -46,7 +46,7 @@ comptime K = get_defined_int["K", 2048]()
 comptime K_SCALES = K // SF_VECTOR_SIZE
 
 
-def bench_shape(ctx: DeviceContext, mut m: Bench, M: Int) raises:
+fn bench_shape(ctx: DeviceContext, mut m: Bench, M: Int) raises:
     """Build cache-busted operands for `M` rows and register the entry."""
     comptime assert (
         K % SF_VECTOR_SIZE == 0
@@ -68,7 +68,7 @@ def bench_shape(ctx: DeviceContext, mut m: Bench, M: Int) raises:
     var c = TileTensor(c_dev, row_major(M, Idx[N]))
 
     @inline(.always)
-    def launch(
+    fn launch(
         ctx: DeviceContext, iteration: Int
     ) raises {mut cb_a, mut cb_b, mut cb_asf, mut cb_bsf, mut c, imm}:
         var a = TileTensor(cb_a.offset_ptr(iteration), row_major(M, Idx[K]))
@@ -94,7 +94,7 @@ def bench_shape(ctx: DeviceContext, mut m: Bench, M: Int) raises:
         )
 
     @inline(.always)
-    def o_proj_bench(mut b: Bencher) raises {imm}:
+    fn o_proj_bench(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, launch, ctx)
 
     var flops = 2 * M * N * K
@@ -129,7 +129,7 @@ def bench_shape(ctx: DeviceContext, mut m: Bench, M: Int) raises:
     _ = c_dev^
 
 
-def main() raises:
+fn main() raises:
     # M is the only runtime knob; N/K are comptime. Default is the 8k CE chunk.
     var M = Int(arg_parse("M", 8192))
 

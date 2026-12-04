@@ -17,7 +17,7 @@ from layout.tile_layout import Layout
 from std.testing import TestSuite, assert_equal
 
 
-def test_ptr_at_offset_static_2d() raises:
+fn test_ptr_at_offset_static_2d() raises:
     """Tests that ptr_at_offset(Coord) produces correct pointers for 2D layouts.
     """
     comptime layout = row_major[10, 20]()
@@ -38,7 +38,7 @@ def test_ptr_at_offset_static_2d() raises:
     assert_equal(ptr[], 115)
 
 
-def test_ptr_at_offset_static_3d() raises:
+fn test_ptr_at_offset_static_3d() raises:
     """Tests that ptr_at_offset(Coord) produces correct pointers for 3D layouts.
     """
     comptime layout = row_major[5, 10, 20]()
@@ -55,7 +55,7 @@ def test_ptr_at_offset_static_3d() raises:
     assert_equal(ptr[], 243)
 
 
-def test_ptr_at_offset_static_4d() raises:
+fn test_ptr_at_offset_static_4d() raises:
     """Tests that ptr_at_offset(Coord) produces correct pointers for 4D layouts.
     """
     comptime layout = row_major[2, 4, 8, 16]()
@@ -72,7 +72,7 @@ def test_ptr_at_offset_static_4d() raises:
     assert_equal(ptr[], 820)
 
 
-def test_ptr_at_offset_col_major() raises:
+fn test_ptr_at_offset_col_major() raises:
     """Tests that ptr_at_offset(Coord) produces correct pointers for col-major layouts.
     """
     comptime layout = col_major[10, 20]()
@@ -89,7 +89,7 @@ def test_ptr_at_offset_col_major() raises:
     assert_equal(ptr[], 32)
 
 
-def test_ptr_at_offset_with_unknown_stride() raises:
+fn test_ptr_at_offset_with_unknown_stride() raises:
     """Tests mixed static and dynamic strides in one layout."""
     comptime d1 = 8
     comptime d2 = 16
@@ -115,7 +115,7 @@ def test_ptr_at_offset_with_unknown_stride() raises:
     assert_equal(ptr[], Int32(expected_offset))
 
 
-def test_ptr_at_offset_view_tensor() raises:
+fn test_ptr_at_offset_view_tensor() raises:
     """Tests that view tensors use correct runtime strides via ptr_at_offset.
 
     This simulates PagedKVCache-like scenarios where a 4D view's stride[0]
@@ -139,5 +139,5 @@ def test_ptr_at_offset_view_tensor() raises:
     assert_equal(ptr[], Int32(expected_offset))
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

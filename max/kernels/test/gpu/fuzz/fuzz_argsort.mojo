@@ -39,7 +39,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var dist: Int
     var data_seed: Int
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(
             "n=",
             self.n,
@@ -52,7 +52,7 @@ struct CaseSpec(Copyable, Movable, Writable):
         )
 
 
-def gen_specs(n: Int) -> List[CaseSpec]:
+fn gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         specs.append(
@@ -66,7 +66,7 @@ def gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-def _fill_input[
+fn _fill_input[
     dtype: DType
 ](span: Span[mut=True, Scalar[dtype], _], dist: Int):
     comptime if dtype == DType.int64:
@@ -86,7 +86,7 @@ def _fill_input[
         fill_by_dist(span, dist)
 
 
-def _run[
+fn _run[
     dtype: DType, ascending: Bool
 ](ctx: DeviceContext, n: Int, dist: Int, check: Bool) raises:
     var input_h = ctx.enqueue_create_host_buffer[dtype](n)
@@ -128,7 +128,7 @@ def _run[
         for i in range(n):
             reference[i] = input_h[i]
 
-        def compare(lhs: Scalar[dtype], rhs: Scalar[dtype]) -> Bool:
+        fn compare(lhs: Scalar[dtype], rhs: Scalar[dtype]) -> Bool:
             comptime if ascending:
                 return lhs < rhs
             else:
@@ -163,7 +163,7 @@ def _run[
     _ = indices
 
 
-def _run_in_order[
+fn _run_in_order[
     dtype: DType
 ](ctx: DeviceContext, n: Int, dist: Int, ascending: Bool, check: Bool) raises:
     if ascending:
@@ -172,7 +172,7 @@ def _run_in_order[
         _run[dtype, False](ctx, n, dist, check)
 
 
-def run_one_case(
+fn run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False
 ) raises:
     # Shrinking to zero must stay in the kernel's nonempty, finite-key domain.
@@ -185,7 +185,7 @@ def run_one_case(
         _run_in_order[DType.float32](ctx, n, dist, spec.ascending != 0, check)
 
 
-def main() raises:
+fn main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

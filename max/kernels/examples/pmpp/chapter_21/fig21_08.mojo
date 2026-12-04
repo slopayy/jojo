@@ -30,7 +30,7 @@ from dcs_utils import GridDim, init_atoms, verify_grid
 comptime COARSEN_FACTOR = 4
 
 
-def cenergy_coarsening_kernel(
+fn cenergy_coarsening_kernel(
     energygrid: UnsafePointer[Float32, MutAnyOrigin],
     atoms: UnsafePointer[Float32, ImmutAnyOrigin],
     grid_x_dev: Int32,
@@ -103,7 +103,7 @@ def cenergy_coarsening_kernel(
             energygrid[base_idx + 3] += energy3
 
 
-def cenergy_cpu_reference(
+fn cenergy_cpu_reference(
     energygrid: UnsafePointer[mut=True, Float32, _],
     grid: GridDim,
     gridspacing: Float32,
@@ -128,7 +128,7 @@ def cenergy_cpu_reference(
         energygrid[grid.x * grid.y * k + grid.x * j + i] = energy
 
 
-def main() raises:
+fn main() raises:
     print("Figure 21.8: DCS Kernel with Thread Coarsening")
 
     var ctx = DeviceContext()

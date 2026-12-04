@@ -14,13 +14,13 @@
 # RUN: not %mojo %s 2>&1 | FileCheck %s
 
 
-def test_cannot_cast_between_different_address_spaces[
+fn test_cannot_cast_between_different_address_spaces[
     T: AnyType
 ](p: Pointer[T, address_space=AddressSpace(1), ...]):
     pass
 
 
-def main() raises:
+fn main() raises:
     var x = 42
 
     var p = Pointer(to=x).unsafe_address_space_cast[AddressSpace(2)]()

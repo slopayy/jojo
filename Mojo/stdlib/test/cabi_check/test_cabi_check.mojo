@@ -50,7 +50,7 @@ struct ProbeWide:
     var flags: UInt64
 
 
-def test_preamble() raises:
+fn test_preamble() raises:
     var out = preamble(["<errno.h>", "<netinet/in.h>"])
     assert_true(out.startswith("// Generated ABI reference; do not edit."))
     assert_true("#include <errno.h>\n" in out)
@@ -69,7 +69,7 @@ def test_preamble() raises:
     )
 
 
-def test_struct_checks() raises:
+fn test_struct_checks() raises:
     assert_equal(
         struct_checks[Probe](),
         (
@@ -82,7 +82,7 @@ def test_struct_checks() raises:
     )
 
 
-def test_struct_checks_array_field() raises:
+fn test_struct_checks_array_field() raises:
     assert_equal(
         struct_checks[ProbeArray](),
         (
@@ -92,7 +92,7 @@ def test_struct_checks_array_field() raises:
     )
 
 
-def test_struct_checks_nested_struct_field() raises:
+fn test_struct_checks_nested_struct_field() raises:
     assert_equal(
         struct_checks[ProbeNested](),
         (
@@ -104,7 +104,7 @@ def test_struct_checks_nested_struct_field() raises:
     )
 
 
-def test_struct_checks_64_bit_fields() raises:
+fn test_struct_checks_64_bit_fields() raises:
     assert_equal(
         struct_checks[ProbeWide](),
         (
@@ -118,7 +118,7 @@ def test_struct_checks_64_bit_fields() raises:
     )
 
 
-def test_c_scalar_name() raises:
+fn test_c_scalar_name() raises:
     assert_equal(_c_scalar_name[Int8](), Optional[StaticString]("int8_t"))
     assert_equal(_c_scalar_name[UInt8](), Optional[StaticString]("uint8_t"))
     assert_equal(_c_scalar_name[Int16](), Optional[StaticString]("int16_t"))
@@ -129,57 +129,57 @@ def test_c_scalar_name() raises:
     assert_equal(_c_scalar_name[UInt64](), Optional[StaticString]("uint64_t"))
 
 
-def test_c_scalar_name_not_a_fixed_width_scalar() raises:
+fn test_c_scalar_name_not_a_fixed_width_scalar() raises:
     assert_false(_c_scalar_name[String]())
     assert_false(_c_scalar_name[Array[UInt8, 4]]())
     assert_false(_c_scalar_name[SIMD[DType.uint8, 4]]())
 
 
-def test_c_field_decl_scalar() raises:
+fn test_c_field_decl_scalar() raises:
     assert_equal(_c_field_decl[Int32](), Optional[String]("int32_t *ptr"))
     assert_equal(_c_field_decl[UInt16](), Optional[String]("uint16_t *ptr"))
 
 
-def test_c_field_decl_array() raises:
+fn test_c_field_decl_array() raises:
     assert_equal(
         _c_field_decl[Array[UInt16, 16]](),
         Optional[String]("uint16_t (*ptr)[16]"),
     )
 
 
-def test_c_field_decl_struct() raises:
+fn test_c_field_decl_struct() raises:
     assert_equal(_c_field_decl[Probe](), Optional[String]("struct Probe *ptr"))
 
 
-def test_c_field_decl_skips_bytes() raises:
+fn test_c_field_decl_skips_bytes() raises:
     assert_false(_c_field_decl[Int8]())
     assert_false(_c_field_decl[UInt8]())
     assert_false(_c_field_decl[Array[Int8, 14]]())
     assert_false(_c_field_decl[Array[UInt8, 4]]())
 
 
-def test_c_field_decl_array_of_non_scalar() raises:
+fn test_c_field_decl_array_of_non_scalar() raises:
     with assert_raises(contains="unsupported array type"):
         _ = _c_field_decl[Array[Probe, 2]]()
 
 
-def test_c_field_decl_simd_vector() raises:
+fn test_c_field_decl_simd_vector() raises:
     with assert_raises(contains="unexpected SIMD type"):
         _ = _c_field_decl[SIMD[DType.uint8, 4]]()
 
 
-def test_typedef_checks() raises:
+fn test_typedef_checks() raises:
     assert_equal(
         typedef_checks[AbiTypedef["probe_t", UInt16]](),
         "MOJO_CHECK_CABI_LAYOUT(probe_t, probe_t)",
     )
 
 
-def test_constant_checks() raises:
+fn test_constant_checks() raises:
     assert_equal(constant_checks("EPERM"), "MOJO_CHECK_CABI_CONST(EPERM)")
 
 
-def test_emit_cabi_checks_for() raises:
+fn test_emit_cabi_checks_for() raises:
     comptime Typedef = AbiTypedef["probe_t", UInt16]
     assert_equal(
         emit_cabi_checks_for(
@@ -198,5 +198,5 @@ def test_emit_cabi_checks_for() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

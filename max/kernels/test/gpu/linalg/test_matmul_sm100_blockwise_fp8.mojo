@@ -33,7 +33,7 @@ from linalg.utils import _as_compute_fn
 from std.utils.index import Index, IndexList
 
 
-def test_matmul_sm100_blockwise_scaled_fp8[
+fn test_matmul_sm100_blockwise_scaled_fp8[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -137,14 +137,14 @@ def test_matmul_sm100_blockwise_scaled_fp8[
 
     var c_tensor = c_device_nd
 
-    def store_doubled[
+    fn store_doubled[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var c_tensor}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
         var scaled = rebind[SIMD[c_type, width]](val) * Scalar[c_type](2)
         c_tensor.store[alignment=alignment](idx, scaled)
 
-    def double[
+    fn double[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) -> SIMD[_dtype, width]:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -260,7 +260,7 @@ def test_matmul_sm100_blockwise_scaled_fp8[
     # Cleanup
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_matmul_sm100_blockwise_scaled_fp8[
             .float8_e4m3fn,

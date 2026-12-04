@@ -28,10 +28,10 @@ struct MoveOnlyInt(Movable):
 
     var value: Int
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self.value = value
 
-    def __init__(out self, *, other: Self):
+    fn __init__(out self, *, other: Self):
         self.value = other.value
 
 
@@ -54,10 +54,10 @@ struct _RefIter[
     var data: Pointer[Self.T, Self.origin]
     var length: Int
 
-    def __iter__(ref self) -> Self:
+    fn __iter__(ref self) -> Self:
         return self.copy()
 
-    def __next__(
+    fn __next__(
         mut self,
     ) raises StopIteration -> ref[Self.origin] Self.T:
         comptime if Self.forward:
@@ -84,12 +84,12 @@ struct MoveOnlyList[T: Movable & Deinitable]:
     var _len: Int
     var _capacity: Int
 
-    def __init__(out self):
+    fn __init__(out self):
         self._data = Pointer[Self.T, MutUntrackedOrigin].unsafe_dangling()
         self._len = 0
         self._capacity = 0
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         for i in range(self._len):
             self._data.unsafe_offset(i).unsafe_deinit_pointee()
         if self._capacity > 0:
@@ -99,10 +99,10 @@ struct MoveOnlyList[T: Movable & Deinitable]:
                 )
             )
 
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         return self._len
 
-    def append(mut self, var value: Self.T):
+    fn append(mut self, var value: Self.T):
         if self._len >= self._capacity:
             var new_cap = self._capacity * 2 if self._capacity > 0 else 4
             var new_data: Pointer[Self.T, MutUntrackedOrigin] = alloc[Self.T](
@@ -124,20 +124,20 @@ struct MoveOnlyList[T: Movable & Deinitable]:
         self._data.unsafe_offset(self._len).unsafe_write(value^)
         self._len += 1
 
-    def __getitem__(ref self, idx: Int) -> ref[self] Self.T:
+    fn __getitem__(ref self, idx: Int) -> ref[self] Self.T:
         return self._data[unsafe_offset=idx]
 
-    def unsafe_ptr[
+    fn unsafe_ptr[
         origin: Origin, //
     ](ref[origin] self) -> Pointer[Self.T, origin]:
         return self._data.unsafe_mut_cast[origin.mut]().unsafe_origin_cast[
             origin
         ]()
 
-    def __iter__(ref self) -> _RefIter[Self.T, origin_of(self)]:
+    fn __iter__(ref self) -> _RefIter[Self.T, origin_of(self)]:
         return _RefIter(index=0, data=self.unsafe_ptr(), length=self._len)
 
-    def __reversed__(
+    fn __reversed__(
         ref self,
     ) -> _RefIter[Self.T, origin_of(self), forward=False]:
         return _RefIter[forward=False](
@@ -150,7 +150,7 @@ struct MoveOnlyList[T: Movable & Deinitable]:
 # ===-----------------------------------------------------------------------===#
 
 
-def test_ref_iteration_implicitly_copyable_type() raises:
+fn test_ref_iteration_implicitly_copyable_type() raises:
     var list = MoveOnlyList[Int]()
     list.append(10)
     list.append(20)
@@ -162,7 +162,7 @@ def test_ref_iteration_implicitly_copyable_type() raises:
     assert_equal(sum, 60)
 
 
-def test_ref_iteration_copyable_type() raises:
+fn test_ref_iteration_copyable_type() raises:
     var list = MoveOnlyList[ExplicitCopyOnly]()
     list.append(ExplicitCopyOnly(10))
     list.append(ExplicitCopyOnly(20))
@@ -174,7 +174,7 @@ def test_ref_iteration_copyable_type() raises:
     assert_equal(sum, 60)
 
 
-def test_ref_iteration_move_only_type() raises:
+fn test_ref_iteration_move_only_type() raises:
     var list = MoveOnlyList[MoveOnlyInt]()
     list.append(MoveOnlyInt(100))
     list.append(MoveOnlyInt(200))
@@ -186,7 +186,7 @@ def test_ref_iteration_move_only_type() raises:
     assert_equal(sum, 600)
 
 
-def test_mutable_ref_iteration() raises:
+fn test_mutable_ref_iteration() raises:
     var list = MoveOnlyList[Int]()
     list.append(1)
     list.append(2)
@@ -201,7 +201,7 @@ def test_mutable_ref_iteration() raises:
     assert_equal(sum, 36)
 
 
-def test_mutable_ref_iteration_move_only_type() raises:
+fn test_mutable_ref_iteration_move_only_type() raises:
     var list = MoveOnlyList[MoveOnlyInt]()
     list.append(MoveOnlyInt(100))
     list.append(MoveOnlyInt(200))
@@ -216,7 +216,7 @@ def test_mutable_ref_iteration_move_only_type() raises:
     assert_equal(sum, 603)
 
 
-def test_reversed_ref_iteration() raises:
+fn test_reversed_ref_iteration() raises:
     var list = MoveOnlyList[Int]()
     list.append(1)
     list.append(2)
@@ -232,5 +232,5 @@ def test_reversed_ref_iteration() raises:
     assert_equal(result[2], 1)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

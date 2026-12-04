@@ -21,7 +21,7 @@ from nn.moe import moe_create_indices
 from std.testing import assert_equal, assert_true
 
 
-def get_expert_dictionary(
+fn get_expert_dictionary(
     topk_ids: HostBuffer[.uint32], num_tokens: Int
 ) -> Dict[UInt32, UInt32]:
     var expert_dictionary = Dict[UInt32, UInt32]()
@@ -35,7 +35,7 @@ def get_expert_dictionary(
     return expert_dictionary^
 
 
-def check_token_expert_order(
+fn check_token_expert_order(
     token_expert_order: HostBuffer[.uint32],
     topk_ids: HostBuffer[.uint32],
     num_tokens: Int,
@@ -67,7 +67,7 @@ def check_token_expert_order(
         assert_equal(k_v.value, 0, "tokens are grouped incorrectly")
 
 
-def check_expert_stats(
+fn check_expert_stats(
     expert_usage_stats: HostBuffer[.uint32],
     topk_ids: HostBuffer[.uint32],
     num_tokens: Int,
@@ -95,7 +95,7 @@ def check_expert_stats(
     )
 
 
-def check_expert_indices(
+fn check_expert_indices(
     expert_start_indices: HostBuffer[.uint32],
     expert_ids: HostBuffer[.int32],
     token_expert_order: HostBuffer[.uint32],
@@ -121,7 +121,7 @@ def check_expert_indices(
             )
 
 
-def check_total_token_count(
+fn check_total_token_count(
     expert_start_indices: HostBuffer[.uint32],
     num_experts: Int,
     num_tokens: Int,
@@ -137,7 +137,7 @@ def check_total_token_count(
     )
 
 
-def check_expert_ids_permutation(
+fn check_expert_ids_permutation(
     expert_ids: HostBuffer[.int32],
     num_experts: Int,
 ) raises:
@@ -163,7 +163,7 @@ def check_expert_ids_permutation(
         seen.add(expert_id)
 
 
-def check_restore_token_order(
+fn check_restore_token_order(
     restore_token_order: HostBuffer[.uint32],
     token_expert_order: HostBuffer[.uint32],
     num_tokens: Int,
@@ -180,7 +180,7 @@ def check_restore_token_order(
         )
 
 
-def check_scales_offset[
+fn check_scales_offset[
     scale_alignment: Int = 128,
 ](
     scales_offset: HostBuffer[.uint32],
@@ -211,7 +211,7 @@ def check_scales_offset[
         cumulative_aligned += align_up(token_count, UInt32(scale_alignment))
 
 
-def fill_skewed(top_k_buffer_host: HostBuffer[.uint32], num_tokens: Int):
+fn fill_skewed(top_k_buffer_host: HostBuffer[.uint32], num_tokens: Int):
     """
     Routes every token to expert 0, the extreme case of a skewed expert
     distribution the uniform random fill never produces.
@@ -221,7 +221,7 @@ def fill_skewed(top_k_buffer_host: HostBuffer[.uint32], num_tokens: Int):
         top_k_buffer_host[i] = 0
 
 
-def test_moe_create_indices[
+fn test_moe_create_indices[
     num_experts: Int = 256,
     test_scales_offset: Bool = False,
     skewed: Bool = False,
@@ -386,7 +386,7 @@ def test_moe_create_indices[
     )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_moe_create_indices(197, ctx)
         test_moe_create_indices(2500, ctx)

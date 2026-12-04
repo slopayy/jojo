@@ -64,7 +64,7 @@ from linalg.fp4_utils import (
 from linalg.matmul.vendor.blas import matmul
 
 
-def simple_init() -> Bool:
+fn simple_init() -> Bool:
     for arg in argv():
         if arg == "--simple-init":
             return True
@@ -75,7 +75,7 @@ def simple_init() -> Bool:
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(a_scales_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_scales_tma_op, `nvvm.grid_constant`)
-def block_scaled_mxfp8_kernel[
+fn block_scaled_mxfp8_kernel[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -477,7 +477,7 @@ def block_scaled_mxfp8_kernel[
                         )
 
 
-def sm100_block_scaled_mxfp8[
+fn sm100_block_scaled_mxfp8[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -635,7 +635,7 @@ def sm100_block_scaled_mxfp8[
     )
 
 
-def test_block_scaled_mxfp8[
+fn test_block_scaled_mxfp8[
     MType: CoordLike,
     NType: CoordLike,
     //,
@@ -891,7 +891,7 @@ def test_block_scaled_mxfp8[
     )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime dtype = DType.float8_e4m3fn
         comptime swizzle = TensorMapSwizzle.SWIZZLE_128B

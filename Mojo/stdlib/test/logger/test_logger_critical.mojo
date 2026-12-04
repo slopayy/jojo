@@ -15,7 +15,7 @@ from std.logger import Level, Logger
 from std.testing import TestSuite
 
 
-def test_log_critical() raises:
+fn test_log_critical() raises:
     var log = Logger[Level.CRITICAL]()
 
     # CHECK-NOT: DEBUG
@@ -31,5 +31,5 @@ def test_log_critical() raises:
     log.critical("hello")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

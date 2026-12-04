@@ -15,7 +15,7 @@
 from my_complex import Complex
 
 
-def main() raises:
+fn main() raises:
     # Examples of creating Complex instances
     var c1 = Complex(-1.2, 6.5)
     print("c1 =", repr(c1))

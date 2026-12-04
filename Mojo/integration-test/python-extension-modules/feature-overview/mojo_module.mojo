@@ -24,7 +24,7 @@ from std.python.bindings import (
 
 
 @export
-def PyInit_mojo_module() abi("C") -> PythonObject:
+fn PyInit_mojo_module() abi("C") -> PythonObject:
     # ----------------------------------
     # Create a Python module
     # ----------------------------------
@@ -65,13 +65,13 @@ def PyInit_mojo_module() abi("C") -> PythonObject:
 # ===----------------------------------------------------------------------=== #
 
 
-def case_return_arg_tuple(
+fn case_return_arg_tuple(
     py_self: PythonObject, args: PythonObject
 ) -> PythonObject:
     return args
 
 
-def case_raise_empty_error() -> PythonObject:
+fn case_raise_empty_error() -> PythonObject:
     ref cpython = Python().cpython()
 
     var error_type = cpython.get_error_global("PyExc_ValueError")
@@ -81,7 +81,7 @@ def case_raise_empty_error() -> PythonObject:
     return PythonObject(from_owned=PyObjectPtr())
 
 
-def case_raise_string_error() -> PythonObject:
+fn case_raise_string_error() -> PythonObject:
     ref cpython = Python().cpython()
 
     var error_type = cpython.get_error_global("PyExc_ValueError")
@@ -95,17 +95,17 @@ def case_raise_string_error() -> PythonObject:
 
 
 # Returning New Mojo Values
-def create_string() raises -> PythonObject:
+fn create_string() raises -> PythonObject:
     var result = "Hello"
 
     return PythonObject(alloc=result^)
 
 
-def case_mojo_raise() raises -> PythonObject:
+fn case_mojo_raise() raises -> PythonObject:
     raise Error("Mojo error")
 
 
-def case_mojo_mutate(list: PythonObject) raises -> PythonObject:
+fn case_mojo_mutate(list: PythonObject) raises -> PythonObject:
     # this would work even if args was `read`, but we want just to test that
     # the binding API accepts a function that mutates the argument.
     list[0] += 1
@@ -117,7 +117,7 @@ struct NonBoundType:
     pass
 
 
-def case_downcast_unbound_type(value: PythonObject) raises:
+fn case_downcast_unbound_type(value: PythonObject) raises:
     var _ptr = value.downcast_value_ptr[NonBoundType]()
 
 
@@ -131,18 +131,18 @@ struct Person(Defaultable, ImplicitlyCopyable, Writable):
     var name: String
     var age: Int
 
-    def __init__(out self):
+    fn __init__(out self):
         self.name = "John Smith"
         self.age = 123
 
     @staticmethod
-    def obj_name(self_: PythonObject) raises -> PythonObject:
+    fn obj_name(self_: PythonObject) raises -> PythonObject:
         var self0 = self_.downcast_value_ptr[Self]()
 
         return PythonObject(self0[].name)
 
     @staticmethod
-    def change_name(
+    fn change_name(
         self_: PythonObject, new_name: PythonObject
     ) raises -> PythonObject:
         var self0 = Pointer[Self, ...](
@@ -163,10 +163,10 @@ struct Person(Defaultable, ImplicitlyCopyable, Writable):
 
 
 struct FailToInitialize(Defaultable, Movable, Writable):
-    def __init__(out self):
+    fn __init__(out self):
         pass
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         abort("FailToInitialize should never be deinitialized.")
 
 
@@ -179,11 +179,11 @@ struct FailToInitialize(Defaultable, Movable, Writable):
 # ====================================
 
 
-def incr_int(mut arg: Int):
+fn incr_int(mut arg: Int):
     arg += 1
 
 
-def add_to_int(mut arg: Int, var value: Int):
+fn add_to_int(mut arg: Int, var value: Int):
     arg += value
 
 
@@ -192,7 +192,7 @@ def add_to_int(mut arg: Int, var value: Int):
 #
 
 
-def incr_int__wrapper(
+fn incr_int__wrapper(
     py_self: PythonObject, py_args: PythonObject
 ) raises -> PythonObject:
     check_arguments_arity(1, py_args, "incr_int")
@@ -207,7 +207,7 @@ def incr_int__wrapper(
     return PythonObject(None)
 
 
-def add_to_int__wrapper(
+fn add_to_int__wrapper(
     py_self: PythonObject, py_args: PythonObject
 ) raises -> PythonObject:
     check_arguments_arity(2, py_args, "add_to_int")

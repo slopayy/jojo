@@ -34,7 +34,7 @@ from graph_utils import (
 comptime BLOCK_SIZE = 256
 
 
-def bfs_kernel(
+fn bfs_kernel(
     src_ptrs: UnsafePointer[UInt32, MutAnyOrigin],
     dst: UnsafePointer[UInt32, MutAnyOrigin],
     num_vertices_dev: Int32,
@@ -73,7 +73,7 @@ def bfs_kernel(
                     _ = Atomic.fetch_add(new_vertex_visited, UInt32(1))
 
 
-def main() raises:
+fn main() raises:
     print("Figure 18.6: Basic Vertex-Centric BFS (Push-Based)")
     var ctx = DeviceContext()
 

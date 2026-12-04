@@ -25,7 +25,7 @@ comptime num_linear = 1 << 15
 comptime num_geometric = 1 << 14
 
 
-def _ulp_diff[
+fn _ulp_diff[
     dtype: DType
 ](
     got: Scalar[dtype], want: Scalar[dtype]
@@ -47,14 +47,14 @@ def _ulp_diff[
     return Int(max(ma, mb) - min(ma, mb))
 
 
-def _apply[
+fn _apply[
     dtype: DType, width: SIMDLength, //, name: StaticString
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     comptime assert name == "erf"
     return erf(x)
 
 
-def _reference[
+fn _reference[
     dtype: DType, //, name: StaticString
 ](x: Scalar[dtype]) -> Scalar[dtype] where dtype.is_floating_point():
     """Returns host libm in float64, rounded to `dtype`."""
@@ -63,7 +63,7 @@ def _reference[
     return _call_libm[name](x.cast[.float64]()).cast[dtype]()
 
 
-def _inputs[
+fn _inputs[
     dtype: DType, name: StaticString
 ]() -> List[Scalar[dtype]] where dtype.is_floating_point():
     comptime T = Scalar[dtype]
@@ -98,7 +98,7 @@ def _inputs[
     return xs^
 
 
-def _run[
+fn _run[
     dtype: DType, name: StaticString
 ](
     ctx: DeviceContext, max_ulp: Int, abs_tol: Float64 = 0.0
@@ -117,7 +117,7 @@ def _run[
     var out_ptr = out_device.unsafe_ptr()
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_ptr, var in_ptr}:
         var idx = Int(idx0[0].value())
@@ -157,7 +157,7 @@ def _run[
     assert_true(cpu_worst <= max_ulp, cpu_msg)
 
 
-def test_erf_gpu() raises:
+fn test_erf_gpu() raises:
     with DeviceContext() as ctx:
         _run[.float32, "erf"](ctx, max_ulp=2)
         _run[.float16, "erf"](ctx, max_ulp=1)
@@ -167,5 +167,5 @@ def test_erf_gpu() raises:
             _run[.float64, "erf"](ctx, max_ulp=2)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

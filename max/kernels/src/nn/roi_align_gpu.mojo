@@ -29,7 +29,7 @@ from std.utils.numerics import min_or_neg_inf
 
 
 @__name(t"roi_align_{dtype}_{mode}")
-def roi_align_kernel[
+fn roi_align_kernel[
     InputLayoutType: TensorLayout,
     input_origin: ImmOrigin,
     OutputLayoutType: TensorLayout,
@@ -236,7 +236,7 @@ def roi_align_kernel[
                 out_ptr[0] = pool_val
 
 
-def _roi_align_impl[
+fn _roi_align_impl[
     dtype: DType,
     aligned: Bool,
     mode: StaticString,
@@ -304,7 +304,7 @@ def _roi_align_impl[
     )
 
 
-def roi_align_gpu[
+fn roi_align_gpu[
     dtype: DType,
     aligned: Bool,
     mode: StaticString = "AVG",

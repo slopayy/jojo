@@ -18,7 +18,7 @@ from max.gpu.host import DeviceContext
 from std.math import ceildiv
 
 
-def spmv_csr_kernel(
+fn spmv_csr_kernel(
     csrMatrix: CSRMatrix,
     x: UnsafePointer[Float32, ImmutAnyOrigin],
     y: UnsafePointer[Float32, MutAnyOrigin],
@@ -35,7 +35,7 @@ def spmv_csr_kernel(
         y[row] += sum
 
 
-def main() raises:
+fn main() raises:
     var rows = 1024
     var cols = 1024
     var sparsity: Float32 = 0.9

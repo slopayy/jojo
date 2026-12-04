@@ -16,7 +16,7 @@ from std.testing import TestSuite
 
 
 # CHECK-LABEL: test_partial_load_store
-def test_partial_load_store() raises:
+fn test_partial_load_store() raises:
     print("== test_partial_load_store")
     # The total amount of data to allocate
     comptime total_buffer_size: Int = 32
@@ -77,5 +77,5 @@ def test_partial_load_store() raises:
     print(nd_partial_store_data)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

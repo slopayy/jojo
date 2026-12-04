@@ -43,7 +43,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
     # ===-------------------------------------------------------------------===#
 
     @always_inline("builtin")
-    def __init__(out self):
+    fn __init__(out self):
         """Constructor for any value."""
         pass
 
@@ -52,7 +52,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
     # ===-------------------------------------------------------------------===#
 
     @always_inline("builtin")
-    def __lt__(self, rhs: IntLiteral[_]) -> Bool:
+    fn __lt__(self, rhs: IntLiteral[_]) -> Bool:
         """Compare this IntLiteral to the RHS using LT comparison.
 
         Args:
@@ -70,7 +70,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         ]
 
     @always_inline("builtin")
-    def __le__(self, rhs: IntLiteral[_]) -> Bool:
+    fn __le__(self, rhs: IntLiteral[_]) -> Bool:
         """Compare this IntLiteral to the RHS using LE comparison.
 
         Args:
@@ -89,7 +89,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         ]
 
     @always_inline("builtin")
-    def __eq__(self, rhs: IntLiteral[_]) -> Bool:
+    fn __eq__(self, rhs: IntLiteral[_]) -> Bool:
         """Compare this IntLiteral to the RHS using EQ comparison.
 
         Args:
@@ -107,7 +107,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         ]
 
     @always_inline("builtin")
-    def __ne__(self, rhs: IntLiteral[_]) -> Bool:
+    fn __ne__(self, rhs: IntLiteral[_]) -> Bool:
         """Compare this IntLiteral to the RHS using NE comparison.
 
         Args:
@@ -125,7 +125,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         ]
 
     @always_inline("builtin")
-    def __gt__(self, rhs: IntLiteral[_]) -> Bool:
+    fn __gt__(self, rhs: IntLiteral[_]) -> Bool:
         """Compare this IntLiteral to the RHS using GT comparison.
 
         Args:
@@ -143,7 +143,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         ]
 
     @always_inline("builtin")
-    def __ge__(self, rhs: IntLiteral[_]) -> Bool:
+    fn __ge__(self, rhs: IntLiteral[_]) -> Bool:
         """Compare this IntLiteral to the RHS using GE comparison.
 
         Args:
@@ -162,7 +162,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         ]
 
     @always_inline("builtin")
-    def __pos__(self) -> Self:
+    fn __pos__(self) -> Self:
         """Return +self.
 
         Returns:
@@ -171,7 +171,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return self
 
     @always_inline("builtin")
-    def __neg__(self) -> type_of(0 - self):
+    fn __neg__(self) -> type_of(0 - self):
         """Return -self.
 
         Returns:
@@ -180,7 +180,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return 0 - self
 
     @always_inline("builtin")
-    def __invert__(self) -> type_of(self ^ -1):
+    fn __invert__(self) -> type_of(self ^ -1):
         """Return ~self.
 
         Returns:
@@ -189,7 +189,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return {}
 
     @always_inline("builtin")
-    def __add__(
+    fn __add__(
         self,
         rhs: IntLiteral[_],
     ) -> IntLiteral[
@@ -212,7 +212,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return {}
 
     @always_inline("builtin")
-    def __add__(self, rhs: FloatLiteral) -> type_of(FloatLiteral(self) + rhs):
+    fn __add__(self, rhs: FloatLiteral) -> type_of(FloatLiteral(self) + rhs):
         """Return `self + rhs`.
 
         Args:
@@ -224,7 +224,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return {}
 
     @always_inline("builtin")
-    def __sub__(
+    fn __sub__(
         self, rhs: IntLiteral[_]
     ) -> IntLiteral[
         __mlir_attr[
@@ -246,7 +246,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return {}
 
     @always_inline("builtin")
-    def __sub__(self, rhs: FloatLiteral) -> type_of(FloatLiteral(self) - rhs):
+    fn __sub__(self, rhs: FloatLiteral) -> type_of(FloatLiteral(self) - rhs):
         """Return `self - rhs`.
 
         Args:
@@ -258,7 +258,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return {}
 
     @always_inline("builtin")
-    def __mul__(
+    fn __mul__(
         self, rhs: IntLiteral[_]
     ) -> IntLiteral[
         __mlir_attr[
@@ -280,7 +280,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return {}
 
     @always_inline("builtin")
-    def __mul__(self, rhs: FloatLiteral) -> type_of(FloatLiteral(self) * rhs):
+    fn __mul__(self, rhs: FloatLiteral) -> type_of(FloatLiteral(self) * rhs):
         """Return `self * rhs`.
 
         Args:
@@ -292,7 +292,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return {}
 
     @always_inline("builtin")
-    def __truediv__(
+    fn __truediv__(
         self, rhs: FloatLiteral
     ) -> type_of(FloatLiteral(self) / rhs):
         """Return `self / rhs`.
@@ -306,7 +306,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return {}
 
     @always_inline("builtin")
-    def __pow__(
+    fn __pow__(
         self, exp: IntLiteral[_]
     ) -> IntLiteral[
         __mlir_attr[
@@ -328,7 +328,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return {}
 
     @always_inline("builtin")
-    def __floordiv__(
+    fn __floordiv__(
         self, rhs: IntLiteral[_]
     ) -> IntLiteral[
         __mlir_attr[
@@ -350,7 +350,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return {}
 
     @always_inline("builtin")
-    def __mod__(
+    fn __mod__(
         self, rhs: IntLiteral[_]
     ) -> IntLiteral[
         __mlir_attr[
@@ -372,7 +372,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return {}
 
     @always_inline("builtin")
-    def __lshift__(
+    fn __lshift__(
         self, rhs: IntLiteral[_]
     ) -> IntLiteral[
         __mlir_attr[
@@ -394,7 +394,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return {}
 
     @always_inline("builtin")
-    def __rshift__(
+    fn __rshift__(
         self, rhs: IntLiteral[_]
     ) -> IntLiteral[
         __mlir_attr[
@@ -416,7 +416,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return {}
 
     @always_inline("builtin")
-    def __and__(
+    fn __and__(
         self, rhs: IntLiteral[_]
     ) -> IntLiteral[
         __mlir_attr[
@@ -438,7 +438,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return {}
 
     @always_inline("builtin")
-    def __xor__(
+    fn __xor__(
         self, rhs: IntLiteral[_]
     ) -> IntLiteral[
         __mlir_attr[
@@ -460,7 +460,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return {}
 
     @always_inline("builtin")
-    def __or__(
+    fn __or__(
         self, rhs: IntLiteral[_]
     ) -> IntLiteral[
         __mlir_attr[
@@ -486,7 +486,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
     # ===-------------------------------------------------------------------===#
 
     @always_inline("builtin")
-    def __bool__(self) -> Bool:
+    fn __bool__(self) -> Bool:
         """Convert this IntLiteral to Bool.
 
         Returns:
@@ -495,7 +495,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return self != 0
 
     @always_inline("builtin")
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         """Convert from IntLiteral to Int.
 
         Returns:
@@ -504,7 +504,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return Int(SIMDLength(mlir_value=self.__mlir_index__()))
 
     @always_inline("builtin")
-    def __ceil__(self) -> Self:
+    fn __ceil__(self) -> Self:
         """Return the ceiling of the IntLiteral value, which is itself.
 
         Returns:
@@ -513,7 +513,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return self
 
     @always_inline("builtin")
-    def __floor__(self) -> Self:
+    fn __floor__(self) -> Self:
         """Return the floor of the IntLiteral value, which is itself.
 
         Returns:
@@ -522,7 +522,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return self
 
     @always_inline("builtin")
-    def __trunc__(self) -> Self:
+    fn __trunc__(self) -> Self:
         """Return the truncated of the IntLiteral value, which is itself.
 
         Returns:
@@ -531,7 +531,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         return self
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes the IntLiteral in string form.
 
         Args:
@@ -540,7 +540,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         Int(self).write_to(writer)
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """Writes the IntLiteral in repr form.
 
         Args:
@@ -549,7 +549,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
         Int(self).write_repr_to(writer)
 
     @always_inline("builtin")
-    def __ceildiv__(
+    fn __ceildiv__(
         self, denominator: IntLiteral
     ) -> type_of(-(self // -denominator)):
         """Return the rounded-up result of dividing self by denominator.
@@ -569,7 +569,7 @@ struct IntLiteral[value: __mlir_type.`!pop.int_literal`](
 
     @doc_hidden
     @always_inline("builtin")
-    def __mlir_index__(self) -> __mlir_type.index:
+    fn __mlir_index__(self) -> __mlir_type.index:
         """Convert from IntLiteral to index.
 
         Returns:

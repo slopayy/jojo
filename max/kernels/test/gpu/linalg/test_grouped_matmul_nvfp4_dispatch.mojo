@@ -53,7 +53,7 @@ from linalg.fp4_utils import (
 )
 
 
-def _test_dispatch[
+fn _test_dispatch[
     num_experts: Int,
     N: Int,
     K: Int,
@@ -556,7 +556,7 @@ def _test_dispatch[
     _ = expert_scales_device^
 
 
-def test_tuned_stages() raises:
+fn test_tuned_stages() raises:
     """Pins the stage lookup: tuned rows, the decode default, and auto."""
     # An untuned decode shape, and the decode rows the default replaced.
     assert_equal(
@@ -572,7 +572,7 @@ def test_tuned_stages() raises:
     assert_false(Bool(_tuned_stages[2048, 4096, -1]()))
 
 
-def main() raises:
+fn main() raises:
     test_tuned_stages()
     with DeviceContext() as ctx:
         # ============================================================

@@ -19,7 +19,7 @@ from max.gpu.host import DeviceContext, HostBuffer
 from std.testing import assert_equal, TestSuite
 
 
-def simd_add_kernel[
+fn simd_add_kernel[
     width: Int
 ](
     a_span: Pointer[Float32, ImmutAnyOrigin],
@@ -35,7 +35,7 @@ def simd_add_kernel[
     c_span.unsafe_store[width=width](idx, vector_c)
 
 
-def simd_mult_kernel[
+fn simd_mult_kernel[
     width: Int
 ](
     a_span: Pointer[Float32, ImmutAnyOrigin],
@@ -51,7 +51,7 @@ def simd_mult_kernel[
     c_span.unsafe_store[width=width](idx, vector_c)
 
 
-def simd_fma_kernel[
+fn simd_fma_kernel[
     width: Int
 ](
     a_span: Pointer[Float32, ImmutAnyOrigin],
@@ -69,7 +69,7 @@ def simd_fma_kernel[
     c_span.unsafe_store[width=width](idx, vector_c)
 
 
-def host_elementwise_add(
+fn host_elementwise_add(
     a: HostBuffer[.float32],
     b: HostBuffer[.float32],
     mut c: HostBuffer[.float32],
@@ -79,7 +79,7 @@ def host_elementwise_add(
         c[i] = a[i] + b[i]
 
 
-def host_elementwise_mult(
+fn host_elementwise_mult(
     a: HostBuffer[.float32],
     b: HostBuffer[.float32],
     mut c: HostBuffer[.float32],
@@ -89,7 +89,7 @@ def host_elementwise_mult(
         c[i] = a[i] * b[i]
 
 
-def host_elementwise_fma(
+fn host_elementwise_fma(
     a: HostBuffer[.float32],
     b: HostBuffer[.float32],
     mut c: HostBuffer[.float32],
@@ -100,7 +100,7 @@ def host_elementwise_fma(
         c[i] = c_temp
 
 
-def _test_arithmetic[width: Int, mode: String](ctx: DeviceContext) raises:
+fn _test_arithmetic[width: Int, mode: String](ctx: DeviceContext) raises:
     comptime thread_count = 32
     comptime block_count = 1
     comptime buff_size = thread_count * block_count * width
@@ -178,7 +178,7 @@ def _test_arithmetic[width: Int, mode: String](ctx: DeviceContext) raises:
         assert_equal(c_result[i], c_expected[i])
 
 
-def test_arithmetic_sm100() raises:
+fn test_arithmetic_sm100() raises:
     with DeviceContext() as ctx:
         _test_arithmetic[2, "add"](ctx)
         _test_arithmetic[4, "add"](ctx)
@@ -191,5 +191,5 @@ def test_arithmetic_sm100() raises:
         _test_arithmetic[8, "fma"](ctx)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

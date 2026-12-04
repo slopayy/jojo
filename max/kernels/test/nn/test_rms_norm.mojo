@@ -22,7 +22,7 @@ from std.testing import assert_almost_equal
 from std.utils.index import Index, IndexList
 
 
-def compute_rms[
+fn compute_rms[
     dtype: DType
 ](data: TileTensor[dtype, ...], size: Int, eps: Float32) -> Scalar[.float32]:
     comptime assert data.rank == 1, "data.rank must be 1"
@@ -33,7 +33,7 @@ def compute_rms[
     return sqrt((sum_of_squares / Float32(data.num_elements())) + eps)
 
 
-def run_rms_norm_cpu[
+fn run_rms_norm_cpu[
     dtype: DType, rank: Int
 ](shape: IndexList[rank], rtol: Float64 = 0.001) raises:
     var cols = shape[rank - 1]
@@ -61,14 +61,14 @@ def run_rms_norm_cpu[
     comptime weight_offset = Float32(0.0)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int
     ](coords: Coord) {var input_buf} -> SIMD[dtype, width]:
         var idx = input_buf.layout(coords)
         return input_buf.raw_load[width=width](idx)
 
     @inline(.always)
-    def identity_output_fn[
+    fn identity_output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) {var output_buf} -> None:
         var idx = output_buf.layout(coords)
@@ -103,7 +103,7 @@ def run_rms_norm_cpu[
         assert_almost_equal(val, output_ptr[idx], rtol=rtol)
 
 
-def run_rms_norm_tests[dtype: DType](rtol: Float64 = 0.001) raises:
+fn run_rms_norm_tests[dtype: DType](rtol: Float64 = 0.001) raises:
     run_rms_norm_cpu[dtype](Index(15, 11), rtol)
     # run_rms_norm_cpu[dtype](Index(2, 5), rtol)
     # run_rms_norm_cpu[dtype](Index(2, 55), rtol)
@@ -120,7 +120,7 @@ def run_rms_norm_tests[dtype: DType](rtol: Float64 = 0.001) raises:
     # run_rms_norm_cpu[dtype](Index(1, 5, 6, 10, 128), rtol)
 
 
-def main() raises:
+fn main() raises:
     run_rms_norm_tests[.float32]()
 
     comptime if not CompilationTarget.has_neon():

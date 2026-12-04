@@ -40,7 +40,7 @@ struct ROCSHEMIVersion(RegisterPassable):
     var minor: c_int
     var patch: c_int
 
-    def __init__(out self):
+    fn __init__(out self):
         self.major = 3
         self.minor = 4
         self.patch = 5
@@ -49,7 +49,7 @@ struct ROCSHEMIVersion(RegisterPassable):
 comptime ROCSHMEM_LIBRARY = _Global["ROCSHMEM_LIBRARY", _init_rocshmem_dylib]
 
 
-def _init_rocshmem_dylib() -> OwnedDLHandle:
+fn _init_rocshmem_dylib() -> OwnedDLHandle:
     var lib = "librocshmem_host.so"
     # If provided, allow an override directory for nvshmem bootstrap libs.
     # Example:
@@ -69,7 +69,7 @@ def _init_rocshmem_dylib() -> OwnedDLHandle:
 
 
 @inline(.always)
-def _get_rocshmem_function[
+fn _get_rocshmem_function[
     func_name: StaticString, result_type: TrivialRegisterPassable
 ]() -> result_type:
     try:
@@ -171,7 +171,7 @@ struct ROCSHMEMInitAttr(ImplicitlyCopyable):
 
     var mpi_comm: Optional[UnsafePointer[NoneType, ImmUntrackedOrigin]]
 
-    def __init__(out self):
+    fn __init__(out self):
         comptime assert (
             size_of[Self]() == 144
         ), "ROCSHMEMInitAttr must be 144 bytes"
@@ -180,7 +180,7 @@ struct ROCSHMEMInitAttr(ImplicitlyCopyable):
         self.uid = SHMEMUniqueID()
         self.mpi_comm = None
 
-    def __init__(out self, rank: Int32, nranks: Int32, uid: SHMEMUniqueID):
+    fn __init__(out self, rank: Int32, nranks: Int32, uid: SHMEMUniqueID):
         self.rank = rank
         self.nranks = nranks
         self.uid = uid
@@ -188,7 +188,7 @@ struct ROCSHMEMInitAttr(ImplicitlyCopyable):
         self.mpi_comm = None
 
 
-def _dtype_to_rocshmem_type[
+fn _dtype_to_rocshmem_type[
     prefix: StaticString,
     dtype: DType,
     suffix: StaticString,
@@ -264,14 +264,14 @@ def _dtype_to_rocshmem_type[
 # ===-----------------------------------------------------------------------===#
 
 
-def _rocshmem_init() raises:
+fn _rocshmem_init() raises:
     _get_rocshmem_function[
         "rocshmem_init",
         def() thin -> NoneType,
     ]()()
 
 
-def rocshmem_init_thread_tcp(
+fn rocshmem_init_thread_tcp(
     ctx: DeviceContext,
     uid: UnsafePointer[SHMEMUniqueID, MutAnyOrigin],
     node_id: Int = -1,
@@ -319,7 +319,7 @@ def rocshmem_init_thread_tcp(
     )
 
 
-def rocshmem_create_uniqueid(
+fn rocshmem_create_uniqueid(
     var server_ip: String, server_port: c_int
 ) raises -> SHMEMUniqueID:
     """Create a unique ID for rocSHMEM TCP bootstrap.
@@ -347,7 +347,7 @@ def rocshmem_create_uniqueid(
     return uid
 
 
-def rocshmem_set_attr_uniqueid_args(
+fn rocshmem_set_attr_uniqueid_args(
     rank: c_int,
     nranks: c_int,
     uid: UnsafePointer[SHMEMUniqueID, MutAnyOrigin],
@@ -382,7 +382,7 @@ def rocshmem_set_attr_uniqueid_args(
         )
 
 
-def rocshmem_init_attr(
+fn rocshmem_init_attr(
     flags: UInt32,
     attr: UnsafePointer[ROCSHMEMInitAttr, MutAnyOrigin],
 ) raises:
@@ -396,7 +396,7 @@ def rocshmem_init_attr(
         raise Error("rocshmem_init_attr failed with error code:", result)
 
 
-def rocshmem_get_uniqueid(
+fn rocshmem_get_uniqueid(
     uid: UnsafePointer[SHMEMUniqueID, MutAnyOrigin]
 ) raises:
     var result = _get_rocshmem_function[
@@ -407,14 +407,14 @@ def rocshmem_get_uniqueid(
         raise Error("rocshmem_get_uniqueid failed with error code:", result)
 
 
-def rocshmem_finalize():
+fn rocshmem_finalize():
     _get_rocshmem_function[
         "rocshmem_finalize",
         def() thin -> NoneType,
     ]()()
 
 
-def rocshmemx_hipmodule_init[T: AnyType](module: T) raises:
+fn rocshmemx_hipmodule_init[T: AnyType](module: T) raises:
     """Initialize rocSHMEM device state in a dynamically loaded HIP module.
 
     This is the AMD equivalent of NVSHMEM's nvshmemx_cumodule_init().
@@ -438,7 +438,7 @@ def rocshmemx_hipmodule_init[T: AnyType](module: T) raises:
         raise Error("rocshmemx_hipmodule_init failed with error code:", result)
 
 
-def rocshmem_my_pe() -> c_int:
+fn rocshmem_my_pe() -> c_int:
     comptime if is_amd_gpu():
         return external_call["rocshmem_my_pe", c_int]()
     else:
@@ -448,7 +448,7 @@ def rocshmem_my_pe() -> c_int:
         ]()()
 
 
-def rocshmem_n_pes() -> c_int:
+fn rocshmem_n_pes() -> c_int:
     comptime if is_nvidia_gpu():
         return external_call["nvshmem_n_pes", c_int]()
     elif is_amd_gpu():
@@ -465,7 +465,7 @@ def rocshmem_n_pes() -> c_int:
 # ===----------------------------------------------------------------------=== #
 
 
-def rocshmem_malloc[
+fn rocshmem_malloc[
     dtype: DType
 ](size: c_size_t) raises -> UnsafePointer[Scalar[dtype], MutUntrackedOrigin]:
     var ptr = _get_rocshmem_function[
@@ -478,7 +478,7 @@ def rocshmem_malloc[
     return _check_rocshmem_allocation(ptr, "rochsmem_malloc", size)
 
 
-def rocshmem_calloc[
+fn rocshmem_calloc[
     dtype: DType
 ](count: c_size_t, size: c_size_t) raises -> UnsafePointer[
     Scalar[dtype], MutUntrackedOrigin
@@ -493,7 +493,7 @@ def rocshmem_calloc[
     return _check_rocshmem_allocation(ptr, "rochsmem_calloc", count * size)
 
 
-def _check_rocshmem_allocation[
+fn _check_rocshmem_allocation[
     dtype: DType
 ](
     ptr: OptionalPointer[Scalar[dtype], MutUntrackedOrigin],
@@ -515,7 +515,7 @@ def _check_rocshmem_allocation[
     return ptr.unsafe_value()
 
 
-def rocshmem_free[
+fn rocshmem_free[
     dtype: DType, //
 ](ptr: UnsafePointer[Scalar[dtype], MutUntrackedOrigin]):
     _get_rocshmem_function[
@@ -529,7 +529,7 @@ def rocshmem_free[
 # ===----------------------------------------------------------------------=== #
 
 
-def rocshmem_team_my_pe(team: c_int) -> c_int:
+fn rocshmem_team_my_pe(team: c_int) -> c_int:
     return _get_rocshmem_function[
         "rocshmem_team_my_pe",
         def(c_int) thin -> c_int,
@@ -541,7 +541,7 @@ def rocshmem_team_my_pe(team: c_int) -> c_int:
 # ===----------------------------------------------------------------------=== #
 
 
-def rocshmem_put[
+fn rocshmem_put[
     dtype: DType,
     //,
 ](
@@ -554,7 +554,7 @@ def rocshmem_put[
     external_call[symbol, NoneType](dest, source, nelems, pe)
 
 
-def rocshmem_put_nbi[
+fn rocshmem_put_nbi[
     dtype: DType,
     //,
 ](
@@ -567,7 +567,7 @@ def rocshmem_put_nbi[
     external_call[symbol, NoneType](dest, source, nelems, pe)
 
 
-def rocshmem_p[
+fn rocshmem_p[
     dtype: DType
 ](
     dest: UnsafePointer[Scalar[dtype], MutAnyOrigin],
@@ -589,7 +589,7 @@ def rocshmem_p[
         ]()(dest, value, pe)
 
 
-def rocshmem_get[
+fn rocshmem_get[
     dtype: DType,
     //,
 ](
@@ -602,7 +602,7 @@ def rocshmem_get[
     external_call[symbol, NoneType](dest, source, nelems, pe)
 
 
-def rocshmem_get_nbi[
+fn rocshmem_get_nbi[
     dtype: DType,
     //,
 ](
@@ -615,7 +615,7 @@ def rocshmem_get_nbi[
     external_call[symbol, NoneType](dest, source, nelems, pe)
 
 
-def rocshmem_g[
+fn rocshmem_g[
     dtype: DType
 ](source: UnsafePointer[Scalar[dtype], _], pe: c_int) -> Scalar[dtype]:
     comptime symbol = _dtype_to_rocshmem_type["rocshmem_", dtype, "_g"]()
@@ -627,7 +627,7 @@ def rocshmem_g[
 # ===----------------------------------------------------------------------=== #
 
 
-def rocshmem_put_signal_nbi[
+fn rocshmem_put_signal_nbi[
     dtype: DType
 ](
     dest: UnsafePointer[Scalar[dtype], _],
@@ -646,7 +646,7 @@ def rocshmem_put_signal_nbi[
     )
 
 
-def rocshmemx_signal_op(
+fn rocshmemx_signal_op(
     sig_addr: UnsafePointer[UInt64, _],
     signal: UInt64,
     sig_op: c_int,
@@ -674,14 +674,14 @@ def rocshmemx_signal_op(
 # ===----------------------------------------------------------------------=== #
 
 
-def rocshmem_sync_all():
+fn rocshmem_sync_all():
     _get_rocshmem_function[
         "rocshmem_sync_all",
         def() thin -> NoneType,
     ]()()
 
 
-def rocshmem_barrier_all():
+fn rocshmem_barrier_all():
     comptime if is_amd_gpu():
         external_call["rocshmem_barrier_all", NoneType]()
     else:
@@ -691,7 +691,7 @@ def rocshmem_barrier_all():
         ]()()
 
 
-def rocshmem_barrier_all_on_stream(stream: hipStream_t):
+fn rocshmem_barrier_all_on_stream(stream: hipStream_t):
     _get_rocshmem_function[
         "rocshmem_barrier_all_on_stream",
         def(hipStream_t) thin -> NoneType,
@@ -703,7 +703,7 @@ def rocshmem_barrier_all_on_stream(stream: hipStream_t):
 # ===----------------------------------------------------------------------=== #
 
 
-def rocshmem_signal_wait_until[
+fn rocshmem_signal_wait_until[
     dtype: DType
 ](
     sig_addr: UnsafePointer[Scalar[dtype], _],
@@ -722,5 +722,5 @@ def rocshmem_signal_wait_until[
 
 
 @extern("rocshmem_fence")
-def rocshmem_fence() abi("C"):
+fn rocshmem_fence() abi("C"):
     ...

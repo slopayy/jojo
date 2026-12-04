@@ -75,22 +75,22 @@ struct sockaddr_in(ImplicitlyCopyable, SockaddrIn, Writable):
     var sin_zero: Array[UInt8, 8]
     """Padding to the 16-byte `sockaddr` size; always zero."""
 
-    def __init__(out self, *, port: in_port_t, addr: in_addr):
+    fn __init__(out self, *, port: in_port_t, addr: in_addr):
         self.sin_family = AF_INET.cast[sa_family_t.dtype]()
         self.sin_port = port
         self.sin_addr = addr
         self.sin_zero = Array[UInt8, 8](fill=0)
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         self.sin_family = copy.sin_family
         self.sin_port = copy.sin_port
         self.sin_addr = copy.sin_addr
         self.sin_zero = copy.sin_zero.copy()
 
-    def port(self) -> in_port_t:
+    fn port(self) -> in_port_t:
         return self.sin_port
 
-    def addr(self) -> in_addr:
+    fn addr(self) -> in_addr:
         return self.sin_addr
 
 
@@ -109,7 +109,7 @@ struct sockaddr_in6(ImplicitlyCopyable, SockaddrIn6, Writable):
     var sin6_scope_id: UInt32
     """Scope zone index for link-local addresses."""
 
-    def __init__(
+    fn __init__(
         out self,
         *,
         port: in_port_t,
@@ -123,23 +123,23 @@ struct sockaddr_in6(ImplicitlyCopyable, SockaddrIn6, Writable):
         self.sin6_addr = addr^
         self.sin6_scope_id = scope_id
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         self.sin6_family = copy.sin6_family
         self.sin6_port = copy.sin6_port
         self.sin6_flowinfo = copy.sin6_flowinfo
         self.sin6_addr = copy.sin6_addr.copy()
         self.sin6_scope_id = copy.sin6_scope_id
 
-    def port(self) -> in_port_t:
+    fn port(self) -> in_port_t:
         return self.sin6_port
 
-    def addr(self) -> in6_addr:
+    fn addr(self) -> in6_addr:
         return self.sin6_addr.copy()
 
-    def flowinfo(self) -> UInt32:
+    fn flowinfo(self) -> UInt32:
         return self.sin6_flowinfo
 
-    def scope_id(self) -> UInt32:
+    fn scope_id(self) -> UInt32:
         return self.sin6_scope_id
 
 
@@ -180,7 +180,7 @@ struct sockaddr_storage(Copyable, Writable):
     var __ss_align: __ss_aligntype
 
 
-def accept4(
+fn accept4(
     sockfd: c_int,
     addr: OptionalMutPointer[sockaddr, _],
     addrlen: OptionalMutPointer[socklen_t, _],

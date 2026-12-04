@@ -60,7 +60,7 @@ from nn.conv.gpu.nvidia.sm100.qslice_conv3d import (
 from std.utils.index import IndexList
 
 
-def compute_conv3d_flops(
+fn compute_conv3d_flops(
     batch: Int,
     d_out: Int,
     h_out: Int,
@@ -74,7 +74,7 @@ def compute_conv3d_flops(
     return 2 * batch * d_out * h_out * w_out * c_out * c_in * q * r * s
 
 
-def bench_conv3d[
+fn bench_conv3d[
     dtype: DType,
     batch: Int,
     in_depth: Int,
@@ -348,11 +348,11 @@ def bench_conv3d[
     if impl == "im2col":
 
         @inline(.always)
-        def im2col_bench(
+        fn im2col_bench(
             mut bencher: Bencher,
         ) raises {var input_tt, var filter_qrscf_tt, var output_tt, imm,}:
             @inline(.always)
-            def kernel(ctx: DeviceContext) raises {imm}:
+            fn kernel(ctx: DeviceContext) raises {imm}:
                 _ = dispatch_im2col_matmul_conv3d(
                     input_tt,
                     filter_qrscf_tt,
@@ -374,11 +374,11 @@ def bench_conv3d[
     elif impl == "1x1x1":
 
         @inline(.always)
-        def p1x1x1_bench(
+        fn p1x1x1_bench(
             mut bencher: Bencher,
         ) raises {var input_tt, var filter_qrscf_tt, var output_tt, imm,}:
             @inline(.always)
-            def kernel(ctx: DeviceContext) raises {imm}:
+            fn kernel(ctx: DeviceContext) raises {imm}:
                 _ = dispatch_1x1x1_matmul_conv3d(
                     input_tt,
                     filter_qrscf_tt,
@@ -401,11 +401,11 @@ def bench_conv3d[
         comptime if not ctx.target.is_amd_gpu():
 
             @inline(.always)
-            def qslice_bench(
+            fn qslice_bench(
                 mut bencher: Bencher,
             ) raises {var input_tt, var filter_qrscf_tt, var output_tt, imm,}:
                 @inline(.always)
-                def kernel(ctx: DeviceContext) raises {imm}:
+                fn kernel(ctx: DeviceContext) raises {imm}:
                     _ = dispatch_qslice_conv3d_sm100(
                         input_tt,
                         filter_qrscf_tt,
@@ -431,11 +431,11 @@ def bench_conv3d[
             comptime _BK_OVERRIDE = get_defined_int["BK_OVERRIDE", 0]()
 
             @inline(.always)
-            def native_3d_bench(
+            fn native_3d_bench(
                 mut bencher: Bencher,
             ) raises {var input_tt, var filter_qrscf_tt, var output_tt, imm,}:
                 @inline(.always)
-                def kernel(ctx: DeviceContext) raises {imm}:
+                fn kernel(ctx: DeviceContext) raises {imm}:
                     _ = dispatch_amd_4wave_conv3d[
                         input_type=dtype,
                         filter_type=dtype,
@@ -466,11 +466,11 @@ def bench_conv3d[
         comptime if ctx.target.is_amd_gpu():
 
             @inline(.always)
-            def miopen_bench(
+            fn miopen_bench(
                 mut bencher: Bencher,
             ) raises {var filter_qrscf_tt, imm,}:
                 @inline(.always)
-                def kernel(ctx: DeviceContext) raises {imm}:
+                fn kernel(ctx: DeviceContext) raises {imm}:
                     conv_miopen(
                         input_tt,
                         filter_qrscf_tt,
@@ -493,11 +493,11 @@ def bench_conv3d[
         else:
 
             @inline(.always)
-            def cudnn_bench(
+            fn cudnn_bench(
                 mut bencher: Bencher,
             ) raises {var input_tt, var filter_fcqrs_tt, var output_tt, imm,}:
                 @inline(.always)
-                def kernel(ctx: DeviceContext) raises {imm}:
+                fn kernel(ctx: DeviceContext) raises {imm}:
                     conv3d_cudnn(
                         input_tt,
                         filter_fcqrs_tt,
@@ -536,11 +536,11 @@ def bench_conv3d[
         var grid_dim_z = batch
 
         @inline(.always)
-        def naive_bench(
+        fn naive_bench(
             mut bencher: Bencher,
         ) raises {var input_tt, var filter_qrscf_tt, var output_tt, imm,}:
             @inline(.always)
-            def kernel(ctx: DeviceContext) raises {imm}:
+            fn kernel(ctx: DeviceContext) raises {imm}:
                 ctx.enqueue_function[naive_kernel](
                     input_tt.as_unsafe_any_origin(),
                     filter_qrscf_tt.as_unsafe_any_origin(),
@@ -612,7 +612,7 @@ def bench_conv3d[
     _ = input_host^
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = get_defined_dtype["dtype", .bfloat16]()
     comptime N = get_defined_int["N", 1]()
     comptime D = get_defined_int["D", 21]()

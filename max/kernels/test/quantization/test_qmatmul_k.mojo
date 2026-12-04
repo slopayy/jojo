@@ -34,17 +34,17 @@ from quantization.qmatmul_k import (
 comptime MatrixLayout = type_of(row_major(Int(0), Int(0)))
 
 
-def fill_random[dtype: DType](mut array: Array[Scalar[dtype], ...]):
+fn fill_random[dtype: DType](mut array: Array[Scalar[dtype], ...]):
     rand(array)
 
 
-def random_float16(min: Float64 = 0, max: Float64 = 1) -> Float16:
+fn random_float16(min: Float64 = 0, max: Float64 = 1) -> Float16:
     # Avoid pulling in a __truncdfhf2 dependency for a float64->float16
     # conversion by casting through float32 first.
     return random_float64(min=min, max=max).cast[.float32]().cast[.float16]()
 
 
-def quantize_a_Q8[
+fn quantize_a_Q8[
     group_size: Int
 ](a: ImmPointer[Float32, ...], a_quant: MutPointer[Int8, ...]) -> Float32:
     var fp_data = a.load[width=group_size]()
@@ -57,7 +57,7 @@ def quantize_a_Q8[
     return scale
 
 
-def dot_product_QK_K[
+fn dot_product_QK_K[
     b_scales_type: DType,
     *,
     group_size: Int,
@@ -79,24 +79,24 @@ def dot_product_QK_K[
 
 trait QuantizedGemm:
     @staticmethod
-    def k_group_size() -> Int:
+    fn k_group_size() -> Int:
         ...
 
     @staticmethod
-    def build_b_buffer(
+    fn build_b_buffer(
         N: Int, K: Int
     ) -> TileTensor[.uint8, MatrixLayout, MutAnyOrigin]:
         ...
 
     @staticmethod
-    def pack_b_buffer(
+    fn pack_b_buffer(
         b: TileTensor[mut=True, .uint8, MatrixLayout, _],
         b_packed: TileTensor[mut=True, .uint8, MatrixLayout, _],
     ) raises:
         ...
 
     @staticmethod
-    def kernel(
+    fn kernel(
         a: TileTensor[.float32, MatrixLayout, _],
         b: TileTensor[.uint8, MatrixLayout, _],
         c: TileTensor[mut=True, .float32, MatrixLayout, _],
@@ -104,7 +104,7 @@ trait QuantizedGemm:
         ...
 
     @staticmethod
-    def dot_product(
+    fn dot_product(
         a: TileTensor[.float32, MatrixLayout, _],
         b: TileTensor[.uint8, MatrixLayout, _],
         m: Int,
@@ -123,11 +123,11 @@ struct _block_Q4_0:
 
 struct qgemm_Q4_0(QuantizedGemm):
     @staticmethod
-    def k_group_size() -> Int:
+    fn k_group_size() -> Int:
         return _block_Q4_0.group_size
 
     @staticmethod
-    def build_b_buffer(
+    fn build_b_buffer(
         N: Int, K: Int
     ) -> TileTensor[.uint8, MatrixLayout, MutUntrackedOrigin]:
         var k_groups = ceildiv(K, Self.k_group_size())
@@ -145,14 +145,14 @@ struct qgemm_Q4_0(QuantizedGemm):
         )
 
     @staticmethod
-    def pack_b_buffer(
+    fn pack_b_buffer(
         b: TileTensor[mut=True, .uint8, MatrixLayout, _],
         b_packed: TileTensor[mut=True, .uint8, MatrixLayout, _],
     ) raises:
         matmul_qint4_pack_b[_block_Q4_0.group_size](b, b_packed)
 
     @staticmethod
-    def kernel(
+    fn kernel(
         a: TileTensor[.float32, MatrixLayout, _],
         b: TileTensor[.uint8, MatrixLayout, _],
         c: TileTensor[mut=True, .float32, MatrixLayout, _],
@@ -160,7 +160,7 @@ struct qgemm_Q4_0(QuantizedGemm):
         matmul_qint4[_block_Q4_0.group_size](a, b, c)
 
     @staticmethod
-    def dot_product(
+    fn dot_product(
         a: TileTensor[.float32, MatrixLayout, _],
         b: TileTensor[.uint8, MatrixLayout, _],
         m: Int,
@@ -214,11 +214,11 @@ struct qgemm_Q4_0(QuantizedGemm):
 
 struct qgemm_Q4_K(QuantizedGemm):
     @staticmethod
-    def k_group_size() -> Int:
+    fn k_group_size() -> Int:
         return _block_QK_K.quantized_k
 
     @staticmethod
-    def build_b_buffer(
+    fn build_b_buffer(
         N: Int, K: Int
     ) -> TileTensor[.uint8, MatrixLayout, MutUntrackedOrigin]:
         var k_groups = ceildiv(K, Self.k_group_size())
@@ -238,14 +238,14 @@ struct qgemm_Q4_K(QuantizedGemm):
         )
 
     @staticmethod
-    def pack_b_buffer(
+    fn pack_b_buffer(
         b: TileTensor[mut=True, .uint8, MatrixLayout, _],
         b_packed: TileTensor[mut=True, .uint8, MatrixLayout, _],
     ) raises:
         matmul_Q4_K_pack_b(b, b_packed)
 
     @staticmethod
-    def kernel(
+    fn kernel(
         a: TileTensor[.float32, MatrixLayout, _],
         b: TileTensor[.uint8, MatrixLayout, _],
         c: TileTensor[mut=True, .float32, MatrixLayout, _],
@@ -253,7 +253,7 @@ struct qgemm_Q4_K(QuantizedGemm):
         matmul_Q4_K(a, b, c)
 
     @staticmethod
-    def dot_product(
+    fn dot_product(
         a: TileTensor[.float32, MatrixLayout, _],
         b: TileTensor[.uint8, MatrixLayout, _],
         m: Int,
@@ -283,14 +283,14 @@ struct qgemm_Q4_K(QuantizedGemm):
             )
         )
 
-        def b_scale_at(i: Int) {imm} -> UInt8:
+        fn b_scale_at(i: Int) {imm} -> UInt8:
             if i < 4:
                 return block_ptr[].q_scales_and_mins[i] & 63
             return (block_ptr[].q_scales_and_mins[i + 4] & 15) | (
                 (block_ptr[].q_scales_and_mins[i - 4] >> 6) << 4
             )
 
-        def b_min_at(i: Int) {imm} -> UInt8:
+        fn b_min_at(i: Int) {imm} -> UInt8:
             if i < 4:
                 return block_ptr[].q_scales_and_mins[i + 4] & 63
             return (block_ptr[].q_scales_and_mins[i + 4] >> 4) | (
@@ -342,11 +342,11 @@ struct qgemm_Q4_K(QuantizedGemm):
 
 struct qgemm_Q6_K(QuantizedGemm):
     @staticmethod
-    def k_group_size() -> Int:
+    fn k_group_size() -> Int:
         return _block_QK_K.quantized_k
 
     @staticmethod
-    def build_b_buffer(
+    fn build_b_buffer(
         N: Int, K: Int
     ) -> TileTensor[.uint8, MatrixLayout, MutUntrackedOrigin]:
         var k_groups = ceildiv(K, Self.k_group_size())
@@ -366,14 +366,14 @@ struct qgemm_Q6_K(QuantizedGemm):
         )
 
     @staticmethod
-    def pack_b_buffer(
+    fn pack_b_buffer(
         b: TileTensor[mut=True, .uint8, MatrixLayout, _],
         b_packed: TileTensor[mut=True, .uint8, MatrixLayout, _],
     ) raises:
         matmul_Q6_K_pack_b(b, b_packed)
 
     @staticmethod
-    def kernel(
+    fn kernel(
         a: TileTensor[.float32, MatrixLayout, _],
         b: TileTensor[.uint8, MatrixLayout, _],
         c: TileTensor[mut=True, .float32, MatrixLayout, _],
@@ -381,7 +381,7 @@ struct qgemm_Q6_K(QuantizedGemm):
         matmul_Q6_K(a, b, c)
 
     @staticmethod
-    def dot_product(
+    fn dot_product(
         a: TileTensor[.float32, MatrixLayout, _],
         b: TileTensor[.uint8, MatrixLayout, _],
         m: Int,
@@ -443,7 +443,7 @@ struct qgemm_Q6_K(QuantizedGemm):
         return sumf * a_scale
 
 
-def reference_gemm[
+fn reference_gemm[
     qgemm: QuantizedGemm
 ](
     a: TileTensor[.float32, MatrixLayout, _],
@@ -459,7 +459,7 @@ def reference_gemm[
     var total_work = M * N
     var num_workers = ceildiv(total_work, grain_size)
 
-    def task_func(task_id: Int) {var total_work, var N, var K, imm}:
+    fn task_func(task_id: Int) {var total_work, var N, var K, imm}:
         var task_start = task_id * grain_size
         var task_count = min(total_work - task_start, grain_size)
 
@@ -493,7 +493,7 @@ struct GemmContext[qgemm: QuantizedGemm]:
     var c_golden: TileTensor[.float32, MatrixLayout, MutAnyOrigin]
 
     @staticmethod
-    def _build_float_buffer(
+    fn _build_float_buffer(
         M: Int, N: Int
     ) raises -> TileTensor[.float32, MatrixLayout, MutUntrackedOrigin]:
         var ptr = alloc[Float32](M * N)
@@ -502,13 +502,13 @@ struct GemmContext[qgemm: QuantizedGemm]:
         return TileTensor(ptr, row_major(M, N))
 
     @staticmethod
-    def _build_b_buffer(
+    fn _build_b_buffer(
         N: Int, K: Int
     ) raises -> TileTensor[.uint8, MatrixLayout, MutAnyOrigin]:
         return Self.qgemm.build_b_buffer(N, K)
 
     @staticmethod
-    def _pack_b_buffer(
+    fn _pack_b_buffer(
         b: TileTensor[mut=True, .uint8, MatrixLayout, _]
     ) raises -> TileTensor[.uint8, MatrixLayout, MutUntrackedOrigin]:
         var b_packed_buffer = alloc[UInt8](b.num_elements())
@@ -516,14 +516,14 @@ struct GemmContext[qgemm: QuantizedGemm]:
         Self.qgemm.pack_b_buffer(b, b_packed)
         return b_packed
 
-    def __init__(out self, M: Int, N: Int, K: Int) raises:
+    fn __init__(out self, M: Int, N: Int, K: Int) raises:
         self.a = Self._build_float_buffer(M, K)
         self.b = Self._build_b_buffer(N, K)
         self.b_packed = Self._pack_b_buffer(self.b)
         self.c = Self._build_float_buffer(M, N)
         self.c_golden = Self._build_float_buffer(M, N)
 
-    def free(mut self) raises:
+    fn free(mut self) raises:
         self.a.ptr.free()
         self.b.ptr.free()
         self.b_packed.ptr.free()
@@ -531,7 +531,7 @@ struct GemmContext[qgemm: QuantizedGemm]:
         self.c_golden.ptr.free()
 
 
-def test_case[qgemm: QuantizedGemm](M: Int, N: Int, K: Int) raises:
+fn test_case[qgemm: QuantizedGemm](M: Int, N: Int, K: Int) raises:
     var ctx = GemmContext[qgemm](M, N, K)
 
     if K % qgemm.k_group_size() != 0:
@@ -557,7 +557,7 @@ def test_case[qgemm: QuantizedGemm](M: Int, N: Int, K: Int) raises:
     ctx.free()
 
 
-def test_cases[qgemm: QuantizedGemm]() raises:
+fn test_cases[qgemm: QuantizedGemm]() raises:
     for m in range(1, 16):
         test_case[qgemm](m, 128, 256)
         test_case[qgemm](m, 128, 1024)
@@ -570,7 +570,7 @@ def test_cases[qgemm: QuantizedGemm]() raises:
     test_case[qgemm](160, 4096, 4096)
 
 
-def main() raises:
+fn main() raises:
     test_cases[qgemm_Q4_0]()
     test_cases[qgemm_Q4_K]()
     test_cases[qgemm_Q6_K]()

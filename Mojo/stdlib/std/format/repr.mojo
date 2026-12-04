@@ -13,7 +13,7 @@
 """Implements the `repr()` function for producing string representations of values."""
 
 
-def repr[T: Writable](value: T) -> String:
+fn repr[T: Writable](value: T) -> String:
     """Returns the string representation of the given value.
 
     Args:
@@ -30,7 +30,7 @@ def repr[T: Writable](value: T) -> String:
     return string^
 
 
-def repr(value: None) -> String:
+fn repr(value: None) -> String:
     """Returns the string representation of `None`.
 
     Args:

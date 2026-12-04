@@ -36,7 +36,7 @@ from std.utils.numerics import (
 )
 
 
-def test_static_scaled_fp8_quant[
+fn test_static_scaled_fp8_quant[
     out_dtype: DType,
     in_dtype: DType,
 ](ctx: DeviceContext, scale: Float32, m: Int, n: Int) raises:
@@ -89,7 +89,7 @@ def test_static_scaled_fp8_quant[
     out_host_ptr.free()
 
 
-def test_dynamic_scaled_fp8_quant[
+fn test_dynamic_scaled_fp8_quant[
     out_dtype: DType,
     in_dtype: DType,
     scales_dtype: DType,
@@ -130,7 +130,7 @@ def test_dynamic_scaled_fp8_quant[
     var scales_tensor = TileTensor(scales_device, scales_shape)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](row: Int, col: Int) {var in_tensor} -> SIMD[in_dtype, width]:
         return in_tensor.load[width=width, alignment=alignment]((row, col))
@@ -199,7 +199,7 @@ def test_dynamic_scaled_fp8_quant[
     scales_host_ptr.free()
 
 
-def test_dynamic_fp8_quant[
+fn test_dynamic_fp8_quant[
     out_dtype: DType,
     in_dtype: DType,
     scales_dtype: DType,
@@ -236,7 +236,7 @@ def test_dynamic_fp8_quant[
     var scales_tensor = TileTensor(scales_device, scales_shape)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](row: Int, col: Int) {var in_tensor} -> SIMD[in_dtype, width]:
         return in_tensor.load[width=width, alignment=alignment]((row, col))
@@ -309,7 +309,7 @@ def test_dynamic_fp8_quant[
     scales_host_ptr.free()
 
 
-def test_dynamic_fp8_quant_amax_floor[
+fn test_dynamic_fp8_quant_amax_floor[
     out_dtype: DType,
     in_dtype: DType,
     group_size: Int,
@@ -367,7 +367,7 @@ def test_dynamic_fp8_quant_amax_floor[
     var base_scales_tensor = TileTensor(base_scales_device, scales_shape)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](row: Int, col: Int) {var in_tensor} -> SIMD[in_dtype, width]:
         return in_tensor.load[width=width, alignment=alignment]((row, col))
@@ -470,7 +470,7 @@ def test_dynamic_fp8_quant_amax_floor[
     base_scales_host_ptr.free()
 
 
-def test_batched_dynamic_fp8_quant[
+fn test_batched_dynamic_fp8_quant[
     out_dtype: DType,
     in_dtype: DType,
     scales_dtype: DType,
@@ -510,7 +510,7 @@ def test_batched_dynamic_fp8_quant[
     var scales_tensor = TileTensor(scales_device, scales_shape)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](batch: Int, row: Int, col: Int) {var in_tensor} -> SIMD[in_dtype, width]:
         return in_tensor.load[width=width, alignment=alignment](
@@ -583,7 +583,7 @@ def test_batched_dynamic_fp8_quant[
     scales_host_ptr.free()
 
 
-def test_dynamic_fp8_quant_row_bounded[
+fn test_dynamic_fp8_quant_row_bounded[
     out_dtype: DType,
     in_dtype: DType,
     scales_dtype: DType,
@@ -649,7 +649,7 @@ def test_dynamic_fp8_quant_row_bounded[
     var scales_tensor = TileTensor(scales_device, scales_shape)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](row: Int, col: Int) {var in_tensor} -> SIMD[in_dtype, width]:
         return in_tensor.load[width=width, alignment=alignment]((row, col))
@@ -748,7 +748,7 @@ def test_dynamic_fp8_quant_row_bounded[
     offsets_host_ptr.free()
 
 
-def test_dynamic_fp8_quant_near_zero[
+fn test_dynamic_fp8_quant_near_zero[
     out_dtype: DType,
     in_dtype: DType,
     scales_dtype: DType,
@@ -799,7 +799,7 @@ def test_dynamic_fp8_quant_near_zero[
     var scales_tensor = TileTensor(scales_device, scales_shape)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](row: Int, col: Int) {var in_tensor} -> SIMD[in_dtype, width]:
         return in_tensor.load[width=width, alignment=alignment]((row, col))
@@ -840,7 +840,7 @@ def test_dynamic_fp8_quant_near_zero[
     scales_host_ptr.free()
 
 
-def test_dynamic_tensor_fp8_quant_near_zero[
+fn test_dynamic_tensor_fp8_quant_near_zero[
     out_dtype: DType,
     in_dtype: DType,
     scales_dtype: DType,
@@ -891,7 +891,7 @@ def test_dynamic_tensor_fp8_quant_near_zero[
     var scales_tensor = TileTensor(scales_device, scales_shape)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](row: Int, col: Int) {var in_tensor} -> SIMD[in_dtype, width]:
         return in_tensor.load[width=width, alignment=alignment]((row, col))
@@ -932,7 +932,7 @@ def test_dynamic_tensor_fp8_quant_near_zero[
     scales_host_ptr.free()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Row-bounded quantize: same bits below the live count, nothing
         # written above it. `live_rows` deliberately straddles the grid-row

@@ -25,7 +25,7 @@ from std.math import ceildiv
 
 
 # Kernel that uses shared memory for testing occupancy with dynamic shared memory
-def shared_memory_kernel(
+fn shared_memory_kernel(
     input: ImmPointer[Float32, ImmutAnyOrigin],
     output: MutPointer[Float32, MutAnyOrigin],
     len_dev: Int32,
@@ -66,7 +66,7 @@ def shared_memory_kernel(
 
 
 # Simple kernel for testing occupancy calculations
-def occupancy_test_kernel(
+fn occupancy_test_kernel(
     input: ImmPointer[Float32, ImmutAnyOrigin],
     output: MutPointer[Float32, MutAnyOrigin],
     len_dev: Int32,
@@ -80,7 +80,7 @@ def occupancy_test_kernel(
     output[tid] = input[tid] * 2.0
 
 
-def test_occupancy_max_active_blocks(ctx: DeviceContext) raises:
+fn test_occupancy_max_active_blocks(ctx: DeviceContext) raises:
     print(
         "Testing occupancy_max_active_blocks_per_multiprocessor"
         " functionality..."
@@ -220,6 +220,6 @@ def test_occupancy_max_active_blocks(ctx: DeviceContext) raises:
         assert_almost_equal(output_host[i], expected, atol=1e-6)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_occupancy_max_active_blocks(ctx)

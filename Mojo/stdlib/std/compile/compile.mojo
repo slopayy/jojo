@@ -133,7 +133,7 @@ struct CompiledFunctionInfo[
     """
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes the assembly/IR to a writer.
 
         Args:
@@ -142,7 +142,7 @@ struct CompiledFunctionInfo[
         return writer.write(self.asm)
 
     @inline(.never)
-    def write_text[path_like: PathLike](self, path: path_like) raises:
+    fn write_text[path_like: PathLike](self, path: path_like) raises:
         """Writes the assembly/IR to a file.
 
         Parameters:
@@ -158,7 +158,7 @@ struct CompiledFunctionInfo[
         Path(path.__fspath__()).write_text(String(self))
 
     @inline(.never)
-    def __contains__(self, content: String) -> Bool:
+    fn __contains__(self, content: String) -> Bool:
         """Checks if content exists in the assembly/IR.
 
         Args:
@@ -178,7 +178,7 @@ comptime _EMISSION_KIND_LLVM_BITCODE = 4
 comptime _EMISSION_KIND_LLVM_OPT_BITCODE = 5
 
 
-def _get_emission_kind_id[emission_kind: StaticString]() -> Int:
+fn _get_emission_kind_id[emission_kind: StaticString]() -> Int:
     comptime assert emission_kind in [
         "asm",
         "llvm",
@@ -208,7 +208,7 @@ def _get_emission_kind_id[emission_kind: StaticString]() -> Int:
 
 
 @inline(.always)
-def compile_info[
+fn compile_info[
     func_type: TrivialRegisterPassable,
     //,
     func: func_type,

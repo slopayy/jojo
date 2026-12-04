@@ -43,7 +43,7 @@ from std.collections import Span
 
 
 @inline(.always)
-def _is_safe_ascii_for_grapheme(b: Byte) -> Bool:
+fn _is_safe_ascii_for_grapheme(b: Byte) -> Bool:
     """Return `True` if byte `b` is in the safe-ASCII range for grapheme
     iteration.
 
@@ -92,7 +92,7 @@ comptime INCB_LINKER: UInt8 = 3
 
 
 @inline(.always)
-def _range_lookup[
+fn _range_lookup[
     starts_table: Array[UInt32, _],
     values_table: Array[UInt8, _],
     default: UInt8,
@@ -133,7 +133,7 @@ def _range_lookup[
 
 
 @inline(.always)
-def _gbp_lookup(cp: UInt32) -> UInt8:
+fn _gbp_lookup(cp: UInt32) -> UInt8:
     """Look up the Grapheme Break Property for a codepoint.
 
     Args:
@@ -154,7 +154,7 @@ def _gbp_lookup(cp: UInt32) -> UInt8:
 
 
 @inline(.always)
-def _incb_lookup(cp: UInt32) -> UInt8:
+fn _incb_lookup(cp: UInt32) -> UInt8:
     """Look up the Indic_Conjunct_Break property for a codepoint.
 
     Args:
@@ -204,7 +204,7 @@ struct _GraphemeBreakState(ImplicitlyCopyable):
     var in_incb_conjunct: Bool
     """Whether we are in an InCB Consonant [{Extend|InCB_Linker}*] seq."""
 
-    def __init__(out self):
+    fn __init__(out self):
         """Initialize with start-of-text state."""
         # GB4 breaks after Control, so using GBP_CONTROL here ensures the
         # first codepoint always starts a new grapheme cluster (SOT = break).
@@ -216,7 +216,7 @@ struct _GraphemeBreakState(ImplicitlyCopyable):
 
 
 @inline(.always)
-def _reset_grapheme_state_to_other(mut state: _GraphemeBreakState):
+fn _reset_grapheme_state_to_other(mut state: _GraphemeBreakState):
     """Mutate `state` to the configuration after consuming an `Other`
     codepoint.
 
@@ -232,7 +232,7 @@ def _reset_grapheme_state_to_other(mut state: _GraphemeBreakState):
 
 
 @inline(.always)
-def _is_grapheme_break(mut state: _GraphemeBreakState, cp: UInt32) -> Bool:
+fn _is_grapheme_break(mut state: _GraphemeBreakState, cp: UInt32) -> Bool:
     """Determine if there is a grapheme cluster boundary before `cp`.
 
     Implements the full set of UAX #29 grapheme cluster boundary rules.
@@ -363,7 +363,7 @@ def _is_grapheme_break(mut state: _GraphemeBreakState, cp: UInt32) -> Bool:
 
 
 @inline(.always)
-def _decode_previous_codepoint(
+fn _decode_previous_codepoint(
     span: ImmSpan[Byte, _], end: Int
 ) -> Tuple[UInt32, Int]:
     """Decode the codepoint whose last byte is at `end - 1`.
@@ -387,7 +387,7 @@ def _decode_previous_codepoint(
     return (cp.to_u32(), byte_len)
 
 
-def _find_safe_grapheme_start(span: ImmSpan[Byte, _], end: Int) -> Int:
+fn _find_safe_grapheme_start(span: ImmSpan[Byte, _], end: Int) -> Int:
     """Find a byte offset `<= end` that is a guaranteed grapheme boundary.
 
     Used by reverse grapheme iteration: given the end of a range, walk

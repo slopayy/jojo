@@ -111,7 +111,7 @@ comptime SHAPE_SINGLE = 4
 
 
 @inline(.always)
-def _launch_default[
+fn _launch_default[
     dtype: DType,
     c_dtype: DType,
     //,
@@ -161,7 +161,7 @@ def _launch_default[
 
 
 @inline(.always)
-def _kernel_name[kernel_id: Int]() -> String:
+fn _kernel_name[kernel_id: Int]() -> String:
     comptime if kernel_id == KERNEL_DEFAULT:
         return "default"
     comptime if kernel_id == KERNEL_PING_PONG:
@@ -176,7 +176,7 @@ def _kernel_name[kernel_id: Int]() -> String:
 
 
 @inline(.always)
-def _shape_set_label[shape_set_id: Int]() -> String:
+fn _shape_set_label[shape_set_id: Int]() -> String:
     comptime if shape_set_id == SHAPE_LARGE:
         return "large"
     comptime if shape_set_id == SHAPE_PREFILL:
@@ -190,7 +190,7 @@ def _shape_set_label[shape_set_id: Int]() -> String:
     return "unknown"
 
 
-def _get_run_name[
+fn _get_run_name[
     dtype: DType,
     *,
     transpose_b: Bool,
@@ -228,7 +228,7 @@ def _get_run_name[
     )
 
 
-def _bench_one_kernel[
+fn _bench_one_kernel[
     kernel_id: Int,
     dtype: DType,
     c_dtype: DType,
@@ -269,7 +269,7 @@ def _bench_one_kernel[
         split_k_workspace = SplitKWorkspace[num_splits](ctx, 1)
 
     @inline(.always)
-    def bench_func(
+    fn bench_func(
         mut b: Bencher,
     ) {
         var cb_a,
@@ -282,7 +282,7 @@ def _bench_one_kernel[
         imm,
     }:
         @inline(.always)
-        def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             var tensor_a = TileTensor(
                 cb_a.offset_ptr(iteration), row_major(shape_a)
             )
@@ -354,7 +354,7 @@ def _bench_one_kernel[
     )
 
 
-def bench_shape[
+fn bench_shape[
     NType: CoordLike,
     KType: CoordLike,
     //,
@@ -401,7 +401,7 @@ def bench_shape[
     )
 
     @inline(.always)
-    def get_size(shape: Coord) -> Int:
+    fn get_size(shape: Coord) -> Int:
         return Int(shape[0].value()) * Int(shape[1].value())
 
     var cb_a = CacheBustingBuffer[dtype](get_size(shape_a), simd_size, ctx)
@@ -484,7 +484,7 @@ def bench_shape[
         ](ctx, b, cb_a, cb_b, cb_c, shape_c, shape_a, shape_b)
 
 
-def _shape_set_m_values(shape_set_id: Int, N: Int, single_M: Int) -> List[Int]:
+fn _shape_set_m_values(shape_set_id: Int, N: Int, single_M: Int) -> List[Int]:
     """Return the M values to sweep for the given shape bucket.
 
     Caps each M at N (no shapes where M > N).
@@ -517,7 +517,7 @@ def _shape_set_m_values(shape_set_id: Int, N: Int, single_M: Int) -> List[Int]:
     return out^
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = get_defined_dtype["dtype", .float8_e4m3fn]()
     comptime assert (
         dtype.is_float8() or dtype == .bfloat16 or dtype == .float16

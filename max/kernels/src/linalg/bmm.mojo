@@ -122,7 +122,7 @@ below un-collapse it back to the caller's own rank. The one exception is
 # Similar to _get_start_indices_of_nth_subvolume but returns only the batch
 # dimensions for matmul, skipping the last 2 dimsnions.
 @inline(.always)
-def _get_batch_dims[
+fn _get_batch_dims[
     rank: Int
 ](flat_index: Int, shape: IndexList[rank, ...], out res: type_of(shape)):
     res = {}
@@ -167,7 +167,7 @@ dimensions are static, otherwise it's a runtime dimension.
 
 
 @inline(.always)
-def _reshape_tile_tensor_with_batch_to_3d(
+fn _reshape_tile_tensor_with_batch_to_3d(
     tensor: TileTensor,
     out result: TileTensor[
         mut=tensor.mut,
@@ -236,7 +236,7 @@ def _reshape_tile_tensor_with_batch_to_3d(
 
 
 @inline(.always)
-def _batched_matmul_cpu[
+fn _batched_matmul_cpu[
     rank: Int,
     a_type: DType,
     b_type: DType,
@@ -345,7 +345,7 @@ def _batched_matmul_cpu[
     var num_tasks = num_tasks_batch * num_tasks_matmul
 
     @inline(.always)
-    def task_func(
+    fn task_func(
         task_id: Int,
     ) {
         var a,
@@ -390,7 +390,7 @@ def _batched_matmul_cpu[
             )
 
             @__parameter
-            def elementwise_lambda_2d[
+            fn elementwise_lambda_2d[
                 c_type: DType, width: SIMDLength, *, alignment: Int = 1
             ](out_coords: Coord, out_val: SIMD[c_type, width]):
                 comptime assert (
@@ -472,7 +472,7 @@ def _batched_matmul_cpu[
 @__name(
     t"naive_batched_matmul_kernel_{c_type}_{a_type}_{b_type}_{transpose_b}{"_epilogue_fn" if has_epilogue_fn else ""}",
 )
-def naive_batched_matmul_kernel[
+fn naive_batched_matmul_kernel[
     rank: Int,
     c_type: DType,
     a_type: DType,
@@ -566,7 +566,7 @@ def naive_batched_matmul_kernel[
 @__name(
     t"batched_matmul_kernel_gpu_{c_type}_{a_type}_{b_type}_{transpose_b}{"_epilogue_fn" if has_epilogue_fn else ""}",
 )
-def batched_matmul_kernel_gpu[
+fn batched_matmul_kernel_gpu[
     rank: Int,
     c_type: DType,
     a_type: DType,
@@ -652,7 +652,7 @@ def batched_matmul_kernel_gpu[
     )
 
     @inline(.always)
-    def nd_epilogue_fn[
+    fn nd_epilogue_fn[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](out_coords: Coord, val: SIMD[dtype, width]) {
         var epilogue_fn,
@@ -698,7 +698,7 @@ def batched_matmul_kernel_gpu[
 
 
 @inline(.always)
-def _batched_matmul_gpu[
+fn _batched_matmul_gpu[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -714,7 +714,7 @@ def _batched_matmul_gpu[
 ) raises:
     comptime if case .Some(epilogue) = elementwise_epilogue_fn:
 
-        def epilogue_fn[
+        fn epilogue_fn[
             dtype: DType, width: SIMDLength, *, alignment: Int
         ](idx: Coord, val: SIMD[dtype, width]):
             epilogue[dtype, width, alignment=alignment](idx, val)
@@ -733,7 +733,7 @@ def _batched_matmul_gpu[
 
 
 @inline(.always)
-def _batched_matmul_gpu_impl[
+fn _batched_matmul_gpu_impl[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -807,7 +807,7 @@ def _batched_matmul_gpu_impl[
 
                 @__parameter
                 @__copy_capture(c_buf)
-                def elementwise_epilogue_fn_wrapper[
+                fn elementwise_epilogue_fn_wrapper[
                     dtype: DType, width: SIMDLength, *, alignment: Int = 1
                 ](out_coords: Coord, val: SIMD[dtype, width]) capturing -> None:
                     comptime assert (
@@ -866,7 +866,7 @@ def _batched_matmul_gpu_impl[
                 # SM100+ supports 32B load/store to global memory.
                 comptime simd_size = 32 // size_of[c_type]()
 
-                def epilogue_wrapper[
+                fn epilogue_wrapper[
                     simd_width: Int, alignment: Int = 1
                 ](idx: Coord) {var}:
                     var c_val = c_tensor_reshaped.load[
@@ -934,7 +934,7 @@ def _batched_matmul_gpu_impl[
     elif has_static_NK and ctx.target.is_amd_gpu() and transpose_b:
 
         @inline(.always)
-        def kernel_helper[block_m: Int, block_n: Int]() raises {imm}:
+        fn kernel_helper[block_m: Int, block_n: Int]() raises {imm}:
             comptime block_k = 64
             comptime config = MatmulConfig[a_type, b_type, c_type, transpose_b](
                 block_tile_shape=Index(block_m, block_n, block_k),
@@ -1011,7 +1011,7 @@ def _batched_matmul_gpu_impl[
 
 
 @inline(.always)
-def batched_matmul[
+fn batched_matmul[
     *,
     transpose_a: Bool = False,
     transpose_b: Bool = False,
@@ -1076,7 +1076,7 @@ def batched_matmul[
     )
 
     @inline(.always)
-    def description_fn() {var a_shape, var b_shape, var c_shape, imm} -> String:
+    fn description_fn() {var a_shape, var b_shape, var c_shape, imm} -> String:
         # fmt: off
         return String(
             trace_arg("A", a_shape, a_buf.dtype),
@@ -1121,7 +1121,7 @@ def batched_matmul[
 
 
 @inline(.always)
-def batched_matmul_shape[
+fn batched_matmul_shape[
     rank: Int
 ](
     a_buff: TileTensor[mut=False, ...], b_buff: TileTensor[mut=False, ...]
@@ -1174,7 +1174,7 @@ def batched_matmul_shape[
 @__name(
     t"bmm_sm100_blockwise_scaled_fp8_{a_type}_{b_type}_{c_type}{"_epilogue_fn" if has_epilogue_fn else ""}"
 )
-def _bmm_sm100_blockwise_scaled_fp8_kernel[
+fn _bmm_sm100_blockwise_scaled_fp8_kernel[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -1240,7 +1240,7 @@ def _bmm_sm100_blockwise_scaled_fp8_kernel[
     )
 
     @inline(.always)
-    def batched_epilogue_fn[
+    fn batched_epilogue_fn[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](out_coords: Coord, val: SIMD[dtype, width]) {var epilogue_fn}:
         comptime assert (
@@ -1286,7 +1286,7 @@ def _bmm_sm100_blockwise_scaled_fp8_kernel[
     )
 
 
-def bmm_sm100_blockwise_scaled_fp8[
+fn bmm_sm100_blockwise_scaled_fp8[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1344,7 +1344,7 @@ def bmm_sm100_blockwise_scaled_fp8[
     ](c_, a_, b_, a_scales_, b_scales_, no_epilogue_fn, ctx)
 
 
-def bmm_sm100_blockwise_scaled_fp8[
+fn bmm_sm100_blockwise_scaled_fp8[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1407,7 +1407,7 @@ def bmm_sm100_blockwise_scaled_fp8[
     ](c_, a_, b_, a_scales_, b_scales_, epilogue_fn, ctx)
 
 
-def _bmm_sm100_blockwise_scaled_fp8_impl[
+fn _bmm_sm100_blockwise_scaled_fp8_impl[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1595,7 +1595,7 @@ def _bmm_sm100_blockwise_scaled_fp8_impl[
 @__name(
     t"blockwise_scaled_fp8_matmul_amd_batched_BM{BM}_BN{BN}_BK{BK}_WM{WM}_WN{WN}"
 )
-def blockwise_scaled_fp8_matmul_amd_batched_kernel[
+fn blockwise_scaled_fp8_matmul_amd_batched_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1751,7 +1751,7 @@ def blockwise_scaled_fp8_matmul_amd_batched_kernel[
     )
 
 
-def blockwise_scaled_fp8_matmul_amd_batched[
+fn blockwise_scaled_fp8_matmul_amd_batched[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1905,7 +1905,7 @@ def blockwise_scaled_fp8_matmul_amd_batched[
 
 
 @inline(.always)
-def _batched_matmul_dynamic_scaled_fp8_amd_tiled[
+fn _batched_matmul_dynamic_scaled_fp8_amd_tiled[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -2075,7 +2075,7 @@ def _batched_matmul_dynamic_scaled_fp8_amd_tiled[
     return dispatches
 
 
-def batched_matmul_dynamic_scaled_fp8_naive[
+fn batched_matmul_dynamic_scaled_fp8_naive[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -2153,7 +2153,7 @@ def batched_matmul_dynamic_scaled_fp8_naive[
     return dispatches
 
 
-def batched_matmul_dynamic_scaled_fp8[
+fn batched_matmul_dynamic_scaled_fp8[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -2221,7 +2221,7 @@ def batched_matmul_dynamic_scaled_fp8[
     ](c, a, b, a_scales, b_scales, ctx)
 
 
-def _batched_matmul_dynamic_scaled_fp8_impl[
+fn _batched_matmul_dynamic_scaled_fp8_impl[
     c_type: DType,
     a_type: DType,
     b_type: DType,

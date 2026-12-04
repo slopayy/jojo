@@ -26,7 +26,7 @@ from std.utils.index import IndexList
 
 
 @inline(.nodebug)
-def _normalize_and_clamp_dim(start: Int, step: Int, dim_i: Int) -> Int:
+fn _normalize_and_clamp_dim(start: Int, step: Int, dim_i: Int) -> Int:
     # Normalize the start/stop indices
     var normalized_idx = select(start < 0, start + dim_i, start)
 
@@ -44,7 +44,7 @@ def _normalize_and_clamp_dim(start: Int, step: Int, dim_i: Int) -> Int:
 
 
 @inline(.always)
-def slice_dim_as_view[
+fn slice_dim_as_view[
     dtype: DType, dim: Int
 ](
     tensor: TileTensor[dtype, ...], start: Int, end: Int, step: Int
@@ -112,7 +112,7 @@ def slice_dim_as_view[
 
 
 @inline(.always)
-def slice_as_view[
+fn slice_as_view[
     dtype: DType,
     start_type: DType,
     end_type: DType,
@@ -195,7 +195,7 @@ def slice_as_view[
 
 
 @inline(.always)
-def copy_to_slice[
+fn copy_to_slice[
     dtype: DType,
     start_type: DType,
     end_type: DType,
@@ -239,7 +239,7 @@ def copy_to_slice[
     var buffer_slice_view = slice_as_view(buffer, start, end, step)
 
     @inline(.always)
-    def copy[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
+    fn copy[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
         buffer_slice_view.store[width=simd_width](
             idx, in_slice.load[width=simd_width](idx)
         )
@@ -257,7 +257,7 @@ def copy_to_slice[
 
 
 @inline(.always)
-def slice_as_copy[
+fn slice_as_copy[
     dtype: DType,
     index_type: DType,
 ](
@@ -288,7 +288,7 @@ def slice_as_copy[
 
     # Copy lambda sliced view into output buffer.
     @inline(.always)
-    def copy[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
+    fn copy[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
         output.store[width=simd_width](idx, sliced.load[width=simd_width](idx))
 
     # Invoke copy.
@@ -301,7 +301,7 @@ def slice_as_copy[
 
 
 @inline(.always)
-def slice_shape[
+fn slice_shape[
     input_type: DType,
     start_type: DType,
     stop_type: DType,
@@ -375,7 +375,7 @@ def slice_shape[
 # ===-----------------------------------------------------------------------===#
 
 
-def sliced_add[
+fn sliced_add[
     dtype: DType,
     //,
     target: StaticString,
@@ -403,7 +403,7 @@ def sliced_add[
 
     var batch_end_idx = Int(lora_end_idx[0])
 
-    def _sliced_add[width: Int, alignment: Int = 1](idx: Coord) {var}:
+    fn _sliced_add[width: Int, alignment: Int = 1](idx: Coord) {var}:
         var out_val: SIMD[dtype, width]
 
         if Int(idx[0].value()) >= batch_end_idx:

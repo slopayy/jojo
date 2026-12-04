@@ -39,7 +39,7 @@ from testdata.fused_qk_rope_3d_goldens import (
 from std.utils import IndexList
 
 
-def test_fused_qk_rope[
+fn test_fused_qk_rope[
     rope_dim: Int, dtype: DType
 ](ctx: DeviceContext) raises -> None:
     """Verifies fused_qk_rope_ragged with 3D position_ids and mrope sections
@@ -58,7 +58,7 @@ def test_fused_qk_rope[
     comptime pages_per_seq = max_seq_len // page_size
     comptime num_paged_blocks = batch_size * pages_per_seq
 
-    def _max[dtype: DType, items: List[Scalar[dtype]]]() -> Scalar[dtype]:
+    fn _max[dtype: DType, items: List[Scalar[dtype]]]() -> Scalar[dtype]:
         comptime assert len(items) > 0, "empty list in _max"
         var items_dyn = materialize[items]()
         var max_item = items_dyn[0]
@@ -343,7 +343,7 @@ def test_fused_qk_rope[
     _ = start_positions_dyn^
 
 
-def main() raises -> None:
+fn main() raises -> None:
     with DeviceContext(api="cpu") as ctx:
         # Full head RoPE
         test_fused_qk_rope[64, .float32](ctx)

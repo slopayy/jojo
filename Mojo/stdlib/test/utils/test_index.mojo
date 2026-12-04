@@ -17,14 +17,14 @@ from test_utils import check_write_to
 from std.utils import Index, IndexList
 
 
-def test_basics() raises:
+fn test_basics() raises:
     assert_equal(IndexList[2](1, 2), IndexList[2](1, 2))
     assert_equal(IndexList[3](1, 2, 3), IndexList[3](1, 2, 3))
     assert_equal(String(IndexList[3](1, 2, 3)), "(1, 2, 3)")
     assert_equal(IndexList[3](1, 2, 3)[2], 3)
 
 
-def test_cast() raises:
+fn test_cast() raises:
     assert_equal(
         String(IndexList[1](1)),
         "(1,)",
@@ -55,7 +55,7 @@ def test_cast() raises:
     assert_equal(s, "(1, 2)")
 
 
-def test_index() raises:
+fn test_index() raises:
     # 0-D
     assert_equal(String(Index()), "()")
 
@@ -77,14 +77,14 @@ def test_index() raises:
     assert_equal(String(Index(1, 2, 3, 4, 5)), "(1, 2, 3, 4, 5)")
 
 
-def test_list_literal() raises:
+fn test_list_literal() raises:
     var list: IndexList[3] = [1, 2, 3]
     assert_equal(list[0], 1)
     assert_equal(list[1], 2)
     assert_equal(list[2], 3)
 
 
-def test_write_to() raises:
+fn test_write_to() raises:
     check_write_to(IndexList[3](1, 2, 3), expected="(1, 2, 3)", is_repr=False)
     check_write_to(IndexList[1](42), expected="(42,)", is_repr=False)
     check_write_to(
@@ -94,7 +94,7 @@ def test_write_to() raises:
     )
 
 
-def test_write_repr_to() raises:
+fn test_write_repr_to() raises:
     check_write_to(
         IndexList[3](1, 2, 3),
         expected="IndexList[3, int64]((1, 2, 3))",
@@ -112,5 +112,5 @@ def test_write_repr_to() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

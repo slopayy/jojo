@@ -62,7 +62,7 @@ comptime SCALE_LO = 125
 comptime SCALE_HI = 129
 
 
-def test_expert_offset_beyond_int32[
+fn test_expert_offset_beyond_int32[
     tokens_per_expert: Int,
     preshuffled: Bool = False,
     persistent: Bool = False,
@@ -368,7 +368,7 @@ def test_expert_offset_beyond_int32[
     _ = c_ref_dev^
 
 
-def main() raises:
+fn main() raises:
     seed(0)
     with DeviceContext() as ctx:
         print("===> MXFP4 grouped matmul expert-offset width")

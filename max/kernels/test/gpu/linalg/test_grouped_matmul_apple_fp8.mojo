@@ -48,7 +48,7 @@ from std.utils.index import Index
 import std.itertools
 
 
-def _run_case[
+fn _run_case[
     out_type: DType,
     num_experts: Int,
     expert_shape: IndexList[2],
@@ -207,7 +207,7 @@ def _run_case[
     var c_epi_ptr = c_epi_dev_buf.unsafe_ptr()
 
     @inline(.always)
-    def epilogue_fn[
+    fn epilogue_fn[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var c_epi_ptr}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -269,7 +269,7 @@ def _run_case[
     print("PASS")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Apple M5 only (the native fp8-operand simdgroup MMA); skip elsewhere so
         # the target stays runnable on non-M5 Apple CI without a hard failure.

@@ -38,7 +38,7 @@ from ..structured_kernels.row_scales import NullRowScales, RowScales
 from linalg.swiglu_activation import swiglu, swiglu_activation_type
 
 
-def grouped_matmul_swiglu_nvfp4_dispatch[
+fn grouped_matmul_swiglu_nvfp4_dispatch[
     transpose_b: Bool = True,
     target: StaticString = "cpu",
     pdl_level: PDLLevel = PDLLevel.ON,

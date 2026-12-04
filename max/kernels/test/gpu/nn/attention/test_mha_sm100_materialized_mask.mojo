@@ -64,11 +64,11 @@ from std.collections import Set
 comptime _LUT_TAIL_PAD = 16
 
 
-def padded_lut_cols(cols: Int) -> Int:
+fn padded_lut_cols(cols: Int) -> Int:
     return ((cols + 7) // 8) * 8 + _LUT_TAIL_PAD
 
 
-def execute_materialized_mask_test(ctx: DeviceContext) raises:
+fn execute_materialized_mask_test(ctx: DeviceContext) raises:
     # Shape: GQA 64q / 8kv (group=8), depth=128 -- same family as the
     # splitk_lse template. With cache_length=1024, by_cache=2, the pre-fix
     # dispatch would pick P=2 and instantiate the split-K kernel, hitting the
@@ -368,6 +368,6 @@ def execute_materialized_mask_test(ctx: DeviceContext) raises:
     print("test_mha_sm100_materialized_mask: PASSED")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         execute_materialized_mask_test(ctx)

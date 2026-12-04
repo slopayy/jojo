@@ -42,7 +42,7 @@ comptime f32_min = Float32(from_bits=UInt32(1))  # 2^-149
 comptime f32_max_sub = Float32(from_bits=UInt32(0x007FFFFF))
 
 
-def _scalb_ref[
+fn _scalb_ref[
     dtype: DType
 ](x: Scalar[dtype], y: Scalar[dtype]) -> Scalar[dtype]:
     """Returns fdlibm `scalb` built on libm `ldexp`, for hosts without `scalbf`.
@@ -70,7 +70,7 @@ def _scalb_ref[
     return r.cast[dtype]()
 
 
-def _libm[dtype: DType](x: Scalar[dtype], y: Scalar[dtype]) -> Scalar[dtype]:
+fn _libm[dtype: DType](x: Scalar[dtype], y: Scalar[dtype]) -> Scalar[dtype]:
     """Calls host libm directly; f16/bf16 round the f32 libm result."""
     comptime if not CompilationTarget.is_linux():
         return _scalb_ref(x, y)
@@ -83,7 +83,7 @@ def _libm[dtype: DType](x: Scalar[dtype], y: Scalar[dtype]) -> Scalar[dtype]:
     ).cast[dtype]()
 
 
-def _check_exact[
+fn _check_exact[
     dtype: DType
 ](
     got: Scalar[dtype],
@@ -106,7 +106,7 @@ def _check_exact[
         )
 
 
-def run_scalb[
+fn run_scalb[
     dtype: DType
 ](
     ctx: DeviceContext,
@@ -121,7 +121,7 @@ def run_scalb[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=length)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var x_buffer, var y_buffer}:
         var idx = Int(idx0[0].value())
@@ -144,10 +144,10 @@ def run_scalb[
 struct _Rng:
     var state: UInt64
 
-    def __init__(out self, seed: UInt64):
+    fn __init__(out self, seed: UInt64):
         self.state = seed
 
-    def next(mut self) -> UInt64:
+    fn next(mut self) -> UInt64:
         # splitmix64
         self.state += 0x9E3779B97F4A7C15
         var z = self.state
@@ -155,17 +155,17 @@ struct _Rng:
         z = (z ^ (z >> 27)) * 0x94D049BB133111EB
         return z ^ (z >> 31)
 
-    def bits[dtype: DType](mut self) -> Scalar[dtype]:
+    fn bits[dtype: DType](mut self) -> Scalar[dtype]:
         """Returns a uniformly random bit pattern of `dtype`."""
         comptime nbits = 8 * size_of[dtype]()
         var v = self.next() >> UInt64(64 - nbits)
         return Scalar[dtype](from_bits=v.cast[FPUtils[dtype].integral_type]())
 
-    def uniform(mut self) -> Float64:
+    fn uniform(mut self) -> Float64:
         return Float64(self.next() >> 11) / Float64(1 << 53)
 
 
-def _specials[dtype: DType]() -> List[Scalar[dtype]]:
+fn _specials[dtype: DType]() -> List[Scalar[dtype]]:
     var big = max_finite[dtype]()
     var tiny = Scalar[dtype](from_bits=Scalar[FPUtils[dtype].integral_type](1))
     var min_normal = Scalar[dtype](
@@ -198,7 +198,7 @@ def _specials[dtype: DType]() -> List[Scalar[dtype]]:
     ]
 
 
-def _fill_pairs[
+fn _fill_pairs[
     dtype: DType
 ](
     x_device: DeviceBuffer[dtype],
@@ -243,7 +243,7 @@ def _fill_pairs[
             i += 1
 
 
-def _run_all[
+fn _run_all[
     dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     comptime num_fill_modes = 2
@@ -255,7 +255,7 @@ def _run_all[
         run_scalb(ctx, x, y)
 
 
-def test_scalb() raises:
+fn test_scalb() raises:
     with DeviceContext() as ctx:
         _run_all[.float32](ctx)
         _run_all[.float16](ctx)
@@ -264,7 +264,7 @@ def test_scalb() raises:
             _run_all[.float64](ctx)
 
 
-def _run[
+fn _run[
     dtype: DType, //, math_fn: UnaryFn
 ](ctx: DeviceContext, xs: List[Scalar[dtype]]) raises -> List[
     Scalar[dtype]
@@ -283,7 +283,7 @@ def _run[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=padded)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -301,7 +301,7 @@ def _run[
     return out^
 
 
-def _check[
+fn _check[
     dtype: DType
 ](
     xs: List[Scalar[dtype]],
@@ -316,45 +316,45 @@ def _check[
         )
 
 
-def _scalb_up[
+fn _scalb_up[
     dtype: DType, width: SIMDLength
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     comptime k = 149.0 if dtype == .float32 else 1074.0
     return scalb(x, SIMD[dtype, width](k))
 
 
-def _scalb_inf[
+fn _scalb_inf[
     dtype: DType, width: SIMDLength
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     return scalb(x, SIMD[dtype, width](inf[dtype]()))
 
 
-def _scalb_neg_inf[
+fn _scalb_neg_inf[
     dtype: DType, width: SIMDLength
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     return scalb(x, SIMD[dtype, width](-inf[dtype]()))
 
 
-def _scalb_unchanged[
+fn _scalb_unchanged[
     dtype: DType, width: SIMDLength
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     return scalb(x, SIMD[dtype, width](0))
 
 
-def _scalb_half[
+fn _scalb_half[
     dtype: DType, width: SIMDLength
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     return scalb(x, SIMD[dtype, width](-1))
 
 
-def _scalb_exponent[
+fn _scalb_exponent[
     dtype: DType, width: SIMDLength
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     """Uses `x` as the exponent of a fixed base."""
     return scalb(SIMD[dtype, width](3), x)
 
 
-def _check_nan[
+fn _check_nan[
     dtype: DType
 ](xs: List[Scalar[dtype]], got: List[Scalar[dtype]], name: String) raises:
     for i in range(len(xs)):
@@ -364,7 +364,7 @@ def _check_nan[
         )
 
 
-def test_subnormal_inputs_f32() raises:
+fn test_subnormal_inputs_f32() raises:
     with DeviceContext() as ctx:
         var xs: List[Float32] = [f32_min, f32_min * 4, -f32_max_sub, 8.0]
         _check(
@@ -393,7 +393,7 @@ def test_subnormal_inputs_f32() raises:
         )
 
 
-def test_subnormal_exponent_f32() raises:
+fn test_subnormal_exponent_f32() raises:
     # A subnormal exponent is never integral, so the result is NaN even where
     # the exponent would flush to zero before `trunc` compares it.
     with DeviceContext() as ctx:
@@ -401,7 +401,7 @@ def test_subnormal_exponent_f32() raises:
         _check_nan(xs, _run[_scalb_exponent](ctx, xs), "scalb(3, x)")
 
 
-def test_subnormal_results_f32() raises:
+fn test_subnormal_results_f32() raises:
     # Subnormal results are bit-exact on every target, Apple GPUs included.
     with DeviceContext() as ctx:
         var min_normal = Float32(from_bits=UInt32(0x00800000))  # 2^-126
@@ -425,7 +425,7 @@ def test_subnormal_results_f32() raises:
         )
 
 
-def test_subnormal_inputs_f64() raises:
+fn test_subnormal_inputs_f64() raises:
     comptime if not default_accelerator().is_apple_gpu():
         comptime f64_min = Float64(from_bits=UInt64(1))  # 2^-1074
         comptime f64_max_sub = Float64(from_bits=UInt64(0x000FFFFFFFFFFFFF))
@@ -445,5 +445,5 @@ def test_subnormal_inputs_f64() raises:
             )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

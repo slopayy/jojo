@@ -14,5 +14,5 @@
 import std.sys
 
 
-def main():
+fn main():
     std.sys.exit(0)

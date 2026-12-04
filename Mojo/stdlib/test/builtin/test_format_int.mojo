@@ -15,7 +15,7 @@ from std.builtin.format_int import _format_int
 from std.testing import assert_equal, TestSuite
 
 
-def test_format_int() raises:
+fn test_format_int() raises:
     assert_equal(_format_int[.int](123), "123")
     assert_equal(_format_int[.int, radix=2](4), "100")
     assert_equal(_format_int[.int, radix=2](255), "11111111")
@@ -63,7 +63,7 @@ def test_format_int() raises:
     assert_equal(_format_int[radix=2](int256_min), "-1" + "0" * 255)
 
 
-def test_hex() raises:
+fn test_hex() raises:
     assert_equal(hex(0), "0x0")
     assert_equal(hex(1), "0x1")
     assert_equal(hex(5), "0x5")
@@ -93,11 +93,11 @@ def test_hex() raises:
 
 @fieldwise_init
 struct Ind(Intable):
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return 1
 
 
-def test_bin_scalar() raises:
+fn test_bin_scalar() raises:
     assert_equal(bin(Int8(2)), "0b10")
     assert_equal(bin(Int32(123)), "0b1111011")
     assert_equal(bin(Int32(-123)), "-0b1111011")
@@ -105,7 +105,7 @@ def test_bin_scalar() raises:
     assert_equal(bin(Scalar[.bool](False)), "0b0")
 
 
-def test_bin_int() raises:
+fn test_bin_int() raises:
     assert_equal(bin(0), "0b0")
     assert_equal(bin(1), "0b1")
     assert_equal(bin(-1), "-0b1")
@@ -115,12 +115,12 @@ def test_bin_int() raises:
     assert_equal(bin(-10), "-0b1010")
 
 
-def test_bin_bool() raises:
+fn test_bin_bool() raises:
     assert_equal(bin(True), "0b1")
     assert_equal(bin(False), "0b0")
 
 
-def test_oct_scalar() raises:
+fn test_oct_scalar() raises:
     assert_equal(oct(Int32(234)), "0o352")
     assert_equal(oct(Int32(-23)), "-0o27")
     assert_equal(oct(Int32(0)), "0o0")
@@ -128,7 +128,7 @@ def test_oct_scalar() raises:
     assert_equal(oct(Scalar[.bool](False)), "0o0")
 
 
-def test_oct_int() raises:
+fn test_oct_int() raises:
     assert_equal(oct(768), "0o1400")
     assert_equal(oct(-12), "-0o14")
     assert_equal(oct(23623564), "0o132073614")
@@ -137,18 +137,18 @@ def test_oct_int() raises:
     assert_equal(oct(Int(7658)), "0o16752")
 
 
-def test_oct_bool() raises:
+fn test_oct_bool() raises:
     assert_equal(oct(True), "0o1")
     assert_equal(oct(False), "0o0")
 
 
-def test_intable() raises:
+fn test_intable() raises:
     assert_equal(bin(Ind()), "0b1")
     assert_equal(hex(Ind()), "0x1")
     assert_equal(oct(Ind()), "0o1")
 
 
-def test_different_prefix() raises:
+fn test_different_prefix() raises:
     assert_equal(bin(Int8(1), prefix="binary"), "binary1")
     assert_equal(hex(Int8(1), prefix="hexadecimal"), "hexadecimal1")
     assert_equal(oct(Int8(1), prefix="octal"), "octal1")
@@ -166,5 +166,5 @@ def test_different_prefix() raises:
     assert_equal(oct(Scalar[.bool](True), prefix="test"), "test1")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

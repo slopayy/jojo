@@ -43,7 +43,7 @@ comptime TEST_K = get_defined_int["K", 512]()
 comptime TEST_NUM_SPLITS = get_defined_int["NUM_SPLITS", 2]()
 
 
-def test_4wave_split_k[
+fn test_4wave_split_k[
     M: Int,
     N: Int,
     K: Int,
@@ -123,7 +123,7 @@ def test_4wave_split_k[
         assert_equal(errors, 0)
 
 
-def test_4wave_split_k_epilogue[
+fn test_4wave_split_k_epilogue[
     M: Int,
     N: Int,
     K: Int,
@@ -179,7 +179,7 @@ def test_4wave_split_k_epilogue[
     ctx.enqueue_memset(device_out, 0)
 
     @inline(.always)
-    def epilogue_fn[
+    fn epilogue_fn[
         _dtype: DType,
         width: SIMDLength,
         *,
@@ -246,7 +246,7 @@ def test_4wave_split_k_epilogue[
         assert_equal(leaks, 0)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         print(
             "Running AMD 4-wave split-K Tests (FP8): M=",

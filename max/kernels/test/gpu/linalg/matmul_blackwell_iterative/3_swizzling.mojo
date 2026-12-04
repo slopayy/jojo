@@ -40,7 +40,7 @@ from std.utils.numerics import get_accum_type
 from std.utils.static_tuple import StaticTuple
 
 
-def is_benchmark() -> Bool:
+fn is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark":
             return True
@@ -50,7 +50,7 @@ def is_benchmark() -> Bool:
 @__llvm_metadata(`nvvm.cluster_dim`=cluster_shape)
 @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
-def kernel_3[
+fn kernel_3[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -307,7 +307,7 @@ def kernel_3[
                     )
 
 
-def blackwell_kernel_3[
+fn blackwell_kernel_3[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -385,7 +385,7 @@ comptime WARP_GROUP_SIZE = 128
 comptime NumWarpPerWarpGroup = 4
 
 
-def get_dict_of_shapes(
+fn get_dict_of_shapes(
     index: Int, dict: Dict[Int, Tuple[Int, Int, Int]]
 ) -> Tuple[Int, Int, Int]:
     try:
@@ -395,13 +395,13 @@ def get_dict_of_shapes(
         return (128, 128, 128)
 
 
-def make_dict_of_shapes() -> Dict[Int, Tuple[Int, Int, Int]]:
+fn make_dict_of_shapes() -> Dict[Int, Tuple[Int, Int, Int]]:
     var dic = Dict[Int, Tuple[Int, Int, Int]]()
     dic[0] = (4096, 4096, 4096)
     return dic^
 
 
-def benchmark_blackwell_matmul(ctx: DeviceContext) raises:
+fn benchmark_blackwell_matmul(ctx: DeviceContext) raises:
     comptime a_type = DType.bfloat16
     comptime b_type = DType.bfloat16
     comptime c_type = DType.bfloat16
@@ -448,7 +448,7 @@ def benchmark_blackwell_matmul(ctx: DeviceContext) raises:
             print("Error: Failed to run benchmark for this shape")
 
 
-def test_blackwell_kernel_3[
+fn test_blackwell_kernel_3[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -509,7 +509,7 @@ def test_blackwell_kernel_3[
         comptime num_warmup = 10
 
         @inline(.always)
-        def run_kernel(ctx: DeviceContext) raises {mut c, imm}:
+        fn run_kernel(ctx: DeviceContext) raises {mut c, imm}:
             blackwell_kernel_3[
                 transpose_b=transpose_b,
                 umma_shape=umma_shape,  # 64, 128, 16
@@ -560,7 +560,7 @@ def test_blackwell_kernel_3[
         )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         if is_benchmark():
             # Run the benchmark

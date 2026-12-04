@@ -92,7 +92,7 @@ comptime M2D_N = 32
 comptime M2D_K = 16
 
 
-def _require_apple_m5(ctx: DeviceContext) raises:
+fn _require_apple_m5(ctx: DeviceContext) raises:
     """Runtime guard: reject a non-Apple-M5 GPU at the host enqueue entry.
 
     The kernel body uses the Apple simdgroup MMA (`_mma_apple`), which compiles
@@ -114,7 +114,7 @@ def _require_apple_m5(ctx: DeviceContext) raises:
 
 
 @inline(.always)
-def frag_row_base(lane: Int) -> Int:
+fn frag_row_base(lane: Int) -> Int:
     """Base MMA-tile row for `lane` (before the per-element row jump).
 
     Args:
@@ -126,7 +126,7 @@ def frag_row_base(lane: Int) -> Int:
 
 
 @inline(.always)
-def frag_col_base(lane: Int) -> Int:
+fn frag_col_base(lane: Int) -> Int:
     """Base MMA-tile column for `lane` (before the per-element col offset).
 
     Args:
@@ -138,7 +138,7 @@ def frag_col_base(lane: Int) -> Int:
 
 
 @inline(.always)
-def a_frag_coord(lane: Int, i: Int) -> IndexList[2]:
+fn a_frag_coord(lane: Int, i: Int) -> IndexList[2]:
     """(row, col) in the 16x16 A tile for this lane's A element `i` (0..7).
 
     Args:
@@ -153,7 +153,7 @@ def a_frag_coord(lane: Int, i: Int) -> IndexList[2]:
 
 
 @inline(.always)
-def bc_frag_coord(lane: Int, i: Int) -> IndexList[2]:
+fn bc_frag_coord(lane: Int, i: Int) -> IndexList[2]:
     """(row, col) in the 16x32 B/C tile for this lane's element `i` (0..15).
 
     Args:
@@ -170,7 +170,7 @@ def bc_frag_coord(lane: Int, i: Int) -> IndexList[2]:
 
 
 @inline(.always)
-def bt_frag_coord(lane: Int, i: Int) -> IndexList[2]:
+fn bt_frag_coord(lane: Int, i: Int) -> IndexList[2]:
     """(n, k) in the 16x32 right operand for element `i` under `transpose_right=1`.
 
     Under `transpose_right=1` the op reads the right operand as `(N, K)` instead
@@ -197,7 +197,7 @@ def bt_frag_coord(lane: Int, i: Int) -> IndexList[2]:
 
 
 @inline(.always)
-def matmul2d_mma_regc_bt_native(
+fn matmul2d_mma_regc_bt_native(
     a_frag: SIMD[.bfloat16, 8],
     b_frag: SIMD[.bfloat16, 16],
     mut c_acc: SIMD[.float32, 16],
@@ -336,7 +336,7 @@ struct Fp4WeightLoader[
 
     @inline(.always)
     @staticmethod
-    def from_kernel_args(
+    fn from_kernel_args(
         a: TileTensor[
             Self.in_type, Self.a_layout, Self.a_origin, Engine=Self.a_engine
         ],
@@ -375,7 +375,7 @@ struct Fp4WeightLoader[
         return Self(a, packed, scales, M, N, K)
 
     @inline(.always)
-    def load_a_frag[
+    fn load_a_frag[
         bounded: Bool
     ](
         self,
@@ -415,7 +415,7 @@ struct Fp4WeightLoader[
         return v
 
     @inline(.always)
-    def decode_b_frag_regc(
+    fn decode_b_frag_regc(
         self,
         bcol0: Int,
         k0: Int,
@@ -465,7 +465,7 @@ struct Fp4WeightLoader[
         return v
 
     @inline(.always)
-    def decode_strip_to_smem[
+    fn decode_strip_to_smem[
         b_view_origin: Origin[mut=True],
         b_view_layout: TensorLayout,
         b_view_engine: TensorEngine,
@@ -599,7 +599,7 @@ struct Matmul2dFp4[
 
     @__name(t"apple_matmul2d_fp4_run_{Self.c_type}")
     @staticmethod
-    def run[
+    fn run[
         c_layout: TensorLayout,
         a_layout: TensorLayout,
         packed_layout: TensorLayout,
@@ -740,7 +740,7 @@ struct Matmul2dFp4[
 
     @__name(t"apple_matmul2d_fp4_smemdec_{Self.c_type}")
     @staticmethod
-    def run_smem_decode[
+    fn run_smem_decode[
         c_layout: TensorLayout,
         a_layout: TensorLayout,
         packed_layout: TensorLayout,
@@ -882,7 +882,7 @@ struct Matmul2dFp4[
         var is_m_edge = tg_m_end > M
 
         @inline(.always)
-        def _kloop[bounded: Bool]() {mut accs, imm}:
+        fn _kloop[bounded: Bool]() {mut accs, imm}:
             var k0 = 0
             while k0 < K:
                 # ---- cooperative coalesced decode of (BN, BK) -> b_view ----
@@ -902,7 +902,7 @@ struct Matmul2dFp4[
                         )
                     )
 
-                    def b_frag_at[jn: Int]() {imm} -> SIMD[Self.in_type, 16]:
+                    fn b_frag_at[jn: Int]() {imm} -> SIMD[Self.in_type, 16]:
                         # SG's N-subtile within the (BN) strip.
                         var n_local0 = (sg_n * Self.tn + jn) * Self.MMA_N
                         var v = SIMD[Self.in_type, 16](0)
@@ -947,7 +947,7 @@ struct Matmul2dFp4[
 
 
 @inline(.always)
-def enqueue_matmul2d_fp4[
+fn enqueue_matmul2d_fp4[
     c_type: DType = .float32,
     num_sg_m: Int = 2,
     num_sg_n: Int = 2,
@@ -1052,7 +1052,7 @@ def enqueue_matmul2d_fp4[
 
 
 @inline(.always)
-def enqueue_matmul2d_fp4_smem[
+fn enqueue_matmul2d_fp4_smem[
     c_type: DType = .float32,
     # Production default = the M5-Max-tuned geometry: 16 simdgroups (512 threads)
     # sharing a NARROW BN=32 decoded B tile (tm=4, tn=1) with a DEEP smem_bk=256

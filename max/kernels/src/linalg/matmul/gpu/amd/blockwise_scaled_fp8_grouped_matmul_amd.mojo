@@ -71,7 +71,7 @@ from .blockwise_scaled_fp8_matmul_amd import (
 @__name(
     t"blockwise_scaled_fp8_grouped_matmul_amd_BM{BM}_BN{BN}_BK{BK}_WM{WM}_WN{WN}"
 )
-def blockwise_scaled_fp8_grouped_matmul_amd_kernel[
+fn blockwise_scaled_fp8_grouped_matmul_amd_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -269,7 +269,7 @@ def blockwise_scaled_fp8_grouped_matmul_amd_kernel[
         m_tile += Int(grid_dim.y)
 
 
-def blockwise_scaled_fp8_grouped_matmul_amd[
+fn blockwise_scaled_fp8_grouped_matmul_amd[
     c_type: DType,
     a_type: DType,
     b_type: DType,

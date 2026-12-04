@@ -61,7 +61,7 @@ comptime MAX_BPERMUTE = 12
 comptime MAX_BARRIER = 1
 
 
-def assert_no_scratch(asm: String, name: String) raises:
+fn assert_no_scratch(asm: String, name: String) raises:
     assert_true(
         ".vgpr_spill_count: 0" in asm,
         String(name, " spills VGPRs to scratch on gfx950"),
@@ -74,7 +74,7 @@ def assert_no_scratch(asm: String, name: String) raises:
     assert_equal(asm.count("scratch_load"), 0, String(name, " scratch_load"))
 
 
-def test_warp_kernel_stays_warp_scoped() raises:
+fn test_warp_kernel_stays_warp_scoped() raises:
     var asm = String(
         _compile_code[
             _topk_warp[DType.float32, DType.int64, True],
@@ -116,7 +116,7 @@ def test_warp_kernel_stays_warp_scoped() raises:
     )
 
 
-def test_two_stage_kernels_do_not_spill() raises:
+fn test_two_stage_kernels_do_not_spill() raises:
     assert_no_scratch(
         String(
             _compile_code[
@@ -149,6 +149,6 @@ def test_two_stage_kernels_do_not_spill() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     test_warp_kernel_stays_warp_scoped()
     test_two_stage_kernels_do_not_spill()

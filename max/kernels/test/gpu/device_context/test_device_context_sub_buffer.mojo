@@ -16,7 +16,7 @@ from max.gpu.host import DeviceContext
 from std.testing import assert_equal
 
 
-def vec_func(
+fn vec_func(
     in0: ImmPointer[Float32, ImmutAnyOrigin],
     in1: ImmPointer[Float32, ImmutAnyOrigin],
     output: MutPointer[Float32, MutAnyOrigin],
@@ -31,7 +31,7 @@ def vec_func(
     output[tid] = in0[tid] + in1[tid] + Float32(supplement)
 
 
-def test(ctx: DeviceContext) raises:
+fn test(ctx: DeviceContext) raises:
     comptime length = 1024
 
     # Allocate the input buffers as sub buffers of a bigger one
@@ -88,6 +88,6 @@ def test(ctx: DeviceContext) raises:
         assert_equal(out_host[i], expected[i])
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test(ctx)

@@ -17,11 +17,11 @@ from nn.gather_scatter import gather
 
 
 # CHECK-LABEL: test_gather
-def test_gather(ctx: DeviceContext) raises:
+fn test_gather(ctx: DeviceContext) raises:
     print("== test_gather")
 
     @inline(.never)
-    def _test_gather[indices_type: DType]() raises {imm}:
+    fn _test_gather[indices_type: DType]() raises {imm}:
         comptime num_rows = 16
         comptime row_size = 4
         comptime num_indices = 16
@@ -99,6 +99,6 @@ def test_gather(ctx: DeviceContext) raises:
     _test_gather[.int64]()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_gather(ctx)

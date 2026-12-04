@@ -21,21 +21,21 @@ from layout.tensor_core import TensorCore
 
 
 @inline(.always)
-def a_value(row: Int, k: Int) -> Float16:
+fn a_value(row: Int, k: Int) -> Float16:
     return Float16((row * 3 + k * 2) % 7 - 3)
 
 
 @inline(.always)
-def b_value(k: Int, col: Int) -> Float16:
+fn b_value(k: Int, col: Int) -> Float16:
     return Float16((k * 3 + col * 5) % 9 - 4)
 
 
 @inline(.always)
-def c_value(row: Int, col: Int) -> Float32:
+fn c_value(row: Int, col: Int) -> Float32:
     return Float32((row + 2 * col) % 11 - 5)
 
 
-def bulk_tile_kernel[
+fn bulk_tile_kernel[
     MG: Int, NG: Int, IM: Int, IN: Int, output_layout: TensorLayout
 ](
     output: TileTensor[.float32, output_layout, MutAnyOrigin],
@@ -128,7 +128,7 @@ def bulk_tile_kernel[
             tc.store_d(legacy_output.tile[IM, IN](m, n), fragment)
 
 
-def test_bulk_tile[
+fn test_bulk_tile[
     MG: Int, NG: Int, IM: Int, IN: Int
 ](ctx: DeviceContext) raises:
     comptime K = 48
@@ -163,7 +163,7 @@ def test_bulk_tile[
             assert_equal(previous[row, col], expected)
 
 
-def main() raises:
+fn main() raises:
     var ctx = DeviceContext()
     comptime if ctx.target.is_nvidia_gpu():
         test_bulk_tile[2, 3, 16, 8](ctx)

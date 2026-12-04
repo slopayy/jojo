@@ -29,7 +29,7 @@ from nn.attention.gpu.mla_index_kpool import (
 )
 
 
-def test_kpool_compress[
+fn test_kpool_compress[
     head_dim: Int, kpool: Int
 ](
     seq_lens: List[Int],
@@ -240,7 +240,7 @@ def test_kpool_compress[
     _ = out_dev
 
 
-def test_kpool_one_is_identity[head_dim: Int](ctx: DeviceContext) raises:
+fn test_kpool_one_is_identity[head_dim: Int](ctx: DeviceContext) raises:
     """At kpool=1 a pooled key must be its single member, bit for bit.
 
     A one-member softmax is exactly 1.0 whatever the gate and position
@@ -366,7 +366,7 @@ def test_kpool_one_is_identity[head_dim: Int](ctx: DeviceContext) raises:
     _ = out_dev
 
 
-def test_decode_writer_matches_prefill_writer[
+fn test_decode_writer_matches_prefill_writer[
     head_dim: Int, kpool: Int
 ](num_requests: Int, seq_len: Int, ctx: DeviceContext) raises:
     """Feeding tokens one at a time must build the same pools as one batch.
@@ -656,7 +656,7 @@ def test_decode_writer_matches_prefill_writer[
     _ = closed_dev
 
 
-def _decode_pools_for_request_zero[
+fn _decode_pools_for_request_zero[
     head_dim: Int, kpool: Int
 ](
     k_host: HostBuffer[.bfloat16],
@@ -795,7 +795,7 @@ def _decode_pools_for_request_zero[
     return kept
 
 
-def test_rings_are_per_request[
+fn test_rings_are_per_request[
     head_dim: Int, kpool: Int
 ](ctx: DeviceContext) raises:
     """A request's pooled keys must not depend on who else is decoding.
@@ -859,7 +859,7 @@ def test_rings_are_per_request[
     _ = ape_dev
 
 
-def _drive_two_requests[
+fn _drive_two_requests[
     head_dim: Int, kpool: Int
 ](
     k_host: HostBuffer[.bfloat16],
@@ -987,7 +987,7 @@ def _drive_two_requests[
     _ = closed_d
 
 
-def test_ring_survives_a_batch_reorder[
+fn test_ring_survives_a_batch_reorder[
     head_dim: Int, kpool: Int
 ](seq_len: Int, ctx: DeviceContext) raises:
     """A request's pooled keys must not change when the batch reorders.
@@ -1055,7 +1055,7 @@ def test_ring_survives_a_batch_reorder[
     _ = ape_d
 
 
-def test_expand_topk[
+fn test_expand_topk[
     kpool: Int, pool_topk: Int, always_select_tail: Bool
 ](seq_lens: List[Int], cache_lens: List[Int], ctx: DeviceContext) raises:
     """Expand selected pools to token positions and check every column.
@@ -1191,7 +1191,7 @@ def test_expand_topk[
     _ = out_dev
 
 
-def _run_ring[
+fn _run_ring[
     head_dim: Int, kpool: Int, next_n: Int
 ](
     k_host: HostBuffer[.bfloat16],
@@ -1342,7 +1342,7 @@ def _run_ring[
     return kept
 
 
-def test_spec_step_matches_single_steps[
+fn test_spec_step_matches_single_steps[
     head_dim: Int, kpool: Int, next_n: Int
 ](num_requests: Int, seq_len: Int, ctx: DeviceContext) raises:
     """A speculative step must equal the same tokens fed one at a time.
@@ -1434,7 +1434,7 @@ def test_spec_step_matches_single_steps[
     _ = ape_dev
 
 
-def _ring_after[
+fn _ring_after[
     head_dim: Int, kpool: Int, next_n: Int
 ](
     k_host: HostBuffer[.bfloat16],
@@ -1539,7 +1539,7 @@ def _ring_after[
     _ = closed_d
 
 
-def test_padded_slot_leaves_no_trace[
+fn test_padded_slot_leaves_no_trace[
     head_dim: Int, kpool: Int, next_n: Int
 ](ctx: DeviceContext) raises:
     """A padded slot must leave the ring exactly where a shorter call does.
@@ -1596,7 +1596,7 @@ def test_padded_slot_leaves_no_trace[
     _ = ape_d
 
 
-def _seed_chunk[
+fn _seed_chunk[
     head_dim: Int, kpool: Int
 ](
     k_d: DeviceBuffer[.bfloat16],
@@ -1668,7 +1668,7 @@ def _seed_chunk[
     _ = slot_d
 
 
-def test_seed_matches_feeding_the_prefix[
+fn test_seed_matches_feeding_the_prefix[
     head_dim: Int, kpool: Int, prefill_len: Int
 ](ctx: DeviceContext) raises:
     """Seeding a prefill chunk must leave the ring where decoding it would.
@@ -1774,7 +1774,7 @@ def test_seed_matches_feeding_the_prefix[
     _ = chunked_d
 
 
-def test_kpool_ring_close[
+fn test_kpool_ring_close[
     head_dim: Int, kpool: Int
 ](seq_lens: List[Int], cache_lens: List[Int], ctx: DeviceContext) raises:
     """Closing a pending pool must pool the ring's members with the new ones.
@@ -2028,7 +2028,7 @@ def test_kpool_ring_close[
     _ = closed_dev
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_kpool_one_is_identity[head_dim=128](ctx)
 

@@ -117,7 +117,7 @@ struct RMSNormFusedQuantizeDynamicScaledFP8:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         input_dtype: DType,
         output_dtype: DType,
         scale_dtype: DType,
@@ -148,7 +148,7 @@ struct RMSNormFusedQuantizeDynamicScaledFP8:
         )
 
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var input} -> SIMD[input_dtype, width]:
             return input._lambda_load[width=width, element_alignment=alignment](
@@ -156,13 +156,13 @@ struct RMSNormFusedQuantizeDynamicScaledFP8:
             )
 
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             width: SIMDLength, alignment: Int
         ](coords: Coord, val: SIMD[output_dtype, width]) {var out_t}:
             out_t.store[width=width, alignment=alignment](coords, val)
 
         @inline(.always)
-        def scale_fn(
+        fn scale_fn(
             coords: Coord, val: Scalar[scale_dtype]
         ) {var scale_t, var in_shape}:
             var row = 0
@@ -208,7 +208,7 @@ struct RMSNormFusedQuantizeDynamicScaledFP8:
 @extensibility.register_shape_function(
     "mo.composite.rms_norm_fused_quantize_dynamic_scaled_fp8"
 )
-def composite_rms_norm_fused_quantize_dynamic_scaled_fp8_shape(
+fn composite_rms_norm_fused_quantize_dynamic_scaled_fp8_shape(
     input: Some[Tensor],
     gamma: Some[Tensor],
     scale_ub: Float32,
@@ -234,7 +234,7 @@ struct RMSNormQuantizeDynamicScaledFloat8:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         input_type: DType,
         scales_type: DType,
         output_type: DType,
@@ -259,7 +259,7 @@ struct RMSNormQuantizeDynamicScaledFloat8:
         ), "rms_norm_quantize_dynamic_scaled_float8 needs a static row width"
 
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             width: Int, alignment: Int
         ](row: Int, col: Int) {var input} -> SIMD[input_type, width]:
             return input._lambda_load[width=width, element_alignment=alignment](
@@ -288,7 +288,7 @@ struct ResizeNearest:
     """Registers the `mo.resize.nearest` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         coordinate_transform_mode: Int,
         round_mode: Int,
         rank: Int,
@@ -313,7 +313,7 @@ struct ResizeNearest:
 
 
 @extensibility.register_shape_function("mo.resize.nearest")
-def resize_nearest_shape(
+fn resize_nearest_shape(
     input: Some[Tensor], size: Some[TileTensorable]
 ) -> IndexList[type_of(input).rank]:
     """Computes the output shape for the `mo.resize.nearest` graph op."""
@@ -331,7 +331,7 @@ struct ResizeLinear:
     """Registers the `mo.resize.linear` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         coordinate_transform_mode: Int,
         antialias: Bool,
         rank: Int,
@@ -363,7 +363,7 @@ struct ResizeLinear:
 
 
 @extensibility.register_shape_function("mo.resize.linear")
-def resize_linear_shape(
+fn resize_linear_shape(
     input: Some[Tensor], size: Some[TileTensorable]
 ) -> IndexList[type_of(input).rank]:
     """Computes the output shape for the `mo.resize.linear` graph op."""
@@ -381,7 +381,7 @@ struct ResizeBicubic:
     """Registers the `mo.resize.bicubic` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         rank: Int,
         dtype: DType,
         target: StaticString,
@@ -400,7 +400,7 @@ struct ResizeBicubic:
 
 
 @extensibility.register_shape_function("mo.resize.bicubic")
-def resize_bicubic_shape(
+fn resize_bicubic_shape(
     input: Some[Tensor], size: Some[TileTensorable]
 ) -> IndexList[type_of(input).rank]:
     """Computes the output shape for the `mo.resize.bicubic` graph op."""
@@ -419,7 +419,7 @@ struct GGMLQ40Dequantize:
 
     @staticmethod
     @inline(.always)
-    def execute[
+    fn execute[
         _trace_name: StaticString,
     ](
         output: OutputTensor[dtype=.float32, rank=2, ...],
@@ -435,7 +435,7 @@ struct GGMLQ40Dequantize:
 
 
 @extensibility.register_shape_function("ggml_q4_0_dequantize")
-def ggml_q4_0_dequantize_shape(input: Some[Tensor]) -> IndexList[2]:
+fn ggml_q4_0_dequantize_shape(input: Some[Tensor]) -> IndexList[2]:
     """Computes the output shape for the `ggml_q4_0_dequantize` graph op."""
     comptime assert type_of(input).dtype == .uint8, "input must be uint8"
     comptime assert type_of(input).rank == 2, "input must be rank 2"
@@ -453,7 +453,7 @@ struct VroomQ40Matmul:
 
     @staticmethod
     @inline(.always)
-    def execute[
+    fn execute[
         _trace_name: StaticString,
         target: StaticString,
     ](
@@ -472,7 +472,7 @@ struct VroomQ40Matmul:
 
 
 @extensibility.register_shape_function("vroom_q4_0_matmul")
-def vroom_q4_0_matmul_shape(a: Some[Tensor], b: Some[Tensor]) -> IndexList[2]:
+fn vroom_q4_0_matmul_shape(a: Some[Tensor], b: Some[Tensor]) -> IndexList[2]:
     """Computes the output shape for the `vroom_q4_0_matmul` graph op."""
     comptime assert type_of(a).dtype == .float32, "a must be float32"
     comptime assert type_of(a).rank == 2, "a must be rank 2"
@@ -491,7 +491,7 @@ struct VroomQ40RepackWeights:
 
     @staticmethod
     @inline(.always)
-    def execute[
+    fn execute[
         _trace_name: StaticString,
     ](
         b_packed: OutputTensor[dtype=.uint8, rank=2, ...],
@@ -504,7 +504,7 @@ struct VroomQ40RepackWeights:
 
 
 @extensibility.register_shape_function("vroom_q4_0_repack_weights")
-def vroom_q4_0_repack_weights_shape(
+fn vroom_q4_0_repack_weights_shape(
     b: Some[Tensor],
 ) -> IndexList[type_of(b).rank]:
     """Computes the output shape for the `vroom_q4_0_repack_weights` graph op.
@@ -522,7 +522,7 @@ struct GGMLQ4KDequantize:
 
     @staticmethod
     @inline(.always)
-    def execute[
+    fn execute[
         _trace_name: StaticString,
     ](
         output: OutputTensor[dtype=.float32, rank=2, ...],
@@ -535,7 +535,7 @@ struct GGMLQ4KDequantize:
 
 
 @extensibility.register_shape_function("ggml_q4_k_dequantize")
-def ggml_q4_k_dequantize_shape(input: Some[Tensor]) -> IndexList[2]:
+fn ggml_q4_k_dequantize_shape(input: Some[Tensor]) -> IndexList[2]:
     """Computes the output shape for the `ggml_q4_k_dequantize` graph op."""
     comptime assert type_of(input).dtype == .uint8, "input must be uint8"
     comptime assert type_of(input).rank == 2, "input must be rank 2"
@@ -558,7 +558,7 @@ struct VroomQ4KMatmul:
 
     @staticmethod
     @inline(.always)
-    def execute[
+    fn execute[
         _trace_name: StaticString,
         target: StaticString,
     ](
@@ -577,7 +577,7 @@ struct VroomQ4KMatmul:
 
 
 @extensibility.register_shape_function("vroom_q4_k_matmul")
-def vroom_q4_k_matmul_shape(a: Some[Tensor], b: Some[Tensor]) -> IndexList[2]:
+fn vroom_q4_k_matmul_shape(a: Some[Tensor], b: Some[Tensor]) -> IndexList[2]:
     """Computes the output shape for the `vroom_q4_k_matmul` graph op."""
     comptime assert type_of(a).dtype == .float32, "a must be float32"
     comptime assert type_of(a).rank == 2, "a must be rank 2"
@@ -596,7 +596,7 @@ struct VroomQ4KRepackWeights:
 
     @staticmethod
     @inline(.always)
-    def execute[
+    fn execute[
         _trace_name: StaticString,
     ](
         b_packed: OutputTensor[dtype=.uint8, rank=2, ...],
@@ -609,7 +609,7 @@ struct VroomQ4KRepackWeights:
 
 
 @extensibility.register_shape_function("vroom_q4_k_repack_weights")
-def vroom_q4_k_repack_weights_shape(
+fn vroom_q4_k_repack_weights_shape(
     b: Some[Tensor],
 ) -> IndexList[type_of(b).rank]:
     """Computes the output shape for the `vroom_q4_k_repack_weights` graph op.
@@ -627,7 +627,7 @@ struct GGMLQ6KDequantize:
 
     @staticmethod
     @inline(.always)
-    def execute[
+    fn execute[
         _trace_name: StaticString,
     ](
         output: OutputTensor[dtype=.float32, rank=2, ...],
@@ -643,7 +643,7 @@ struct GGMLQ6KDequantize:
 
 
 @extensibility.register_shape_function("ggml_q6_k_dequantize")
-def ggml_q6_k_dequantize_shape(input: Some[Tensor]) -> IndexList[2]:
+fn ggml_q6_k_dequantize_shape(input: Some[Tensor]) -> IndexList[2]:
     """Computes the output shape for the `ggml_q6_k_dequantize` graph op."""
     comptime assert type_of(input).dtype == .uint8, "input must be uint8"
     comptime assert type_of(input).rank == 2, "input must be rank 2"
@@ -666,7 +666,7 @@ struct VroomQ6KMatmul:
 
     @staticmethod
     @inline(.always)
-    def execute[
+    fn execute[
         _trace_name: StaticString,
         target: StaticString,
     ](
@@ -685,7 +685,7 @@ struct VroomQ6KMatmul:
 
 
 @extensibility.register_shape_function("vroom_q6_k_matmul")
-def vroom_q6_k_matmul_shape(a: Some[Tensor], b: Some[Tensor]) -> IndexList[2]:
+fn vroom_q6_k_matmul_shape(a: Some[Tensor], b: Some[Tensor]) -> IndexList[2]:
     """Computes the output shape for the `vroom_q6_k_matmul` graph op."""
     comptime assert type_of(a).dtype == .float32, "a must be float32"
     comptime assert type_of(a).rank == 2, "a must be rank 2"
@@ -704,7 +704,7 @@ struct VroomQ6KRepackWeights:
 
     @staticmethod
     @inline(.always)
-    def execute[
+    fn execute[
         _trace_name: StaticString,
     ](
         b_packed: OutputTensor[dtype=.uint8, rank=2, ...],
@@ -717,7 +717,7 @@ struct VroomQ6KRepackWeights:
 
 
 @extensibility.register_shape_function("vroom_q6_k_repack_weights")
-def vroom_q6_k_repack_weights_shape(
+fn vroom_q6_k_repack_weights_shape(
     b: Some[Tensor],
 ) -> IndexList[type_of(b).rank]:
     """Computes the output shape for the `vroom_q6_k_repack_weights` graph op.
@@ -735,7 +735,7 @@ struct QMatmulGPU_b4_g32:
 
     @staticmethod
     @inline(.always)
-    def execute[
+    fn execute[
         target: StaticString,
         _trace_name: StaticString,
     ](
@@ -755,7 +755,7 @@ struct QMatmulGPU_b4_g32:
 
 
 @extensibility.register_shape_function("qmatmul_b4_g32")
-def qmatmul_b4_g32_shape(a: Some[Tensor], b: Some[Tensor]) -> IndexList[2]:
+fn qmatmul_b4_g32_shape(a: Some[Tensor], b: Some[Tensor]) -> IndexList[2]:
     """Computes the output shape for the `qmatmul_b4_g32` graph op."""
     comptime assert type_of(a).rank == 2, "a must be rank 2"
     comptime assert type_of(b).rank == 2, "b must be rank 2"
@@ -771,7 +771,7 @@ struct QMatmulGPU_b4_g128:
 
     @staticmethod
     @inline(.always)
-    def execute[
+    fn execute[
         target: StaticString,
         _trace_name: StaticString,
     ](
@@ -791,7 +791,7 @@ struct QMatmulGPU_b4_g128:
 
 
 @extensibility.register_shape_function("qmatmul_b4_g128")
-def qmatmul_b4_g128_shape(a: Some[Tensor], b: Some[Tensor]) -> IndexList[2]:
+fn qmatmul_b4_g128_shape(a: Some[Tensor], b: Some[Tensor]) -> IndexList[2]:
     """Computes the output shape for the `qmatmul_b4_g128` graph op."""
     comptime assert type_of(a).rank == 2, "a must be rank 2"
     comptime assert type_of(b).rank == 2, "b must be rank 2"
@@ -807,7 +807,7 @@ struct QMatmulGPURepackGGUF:
 
     @staticmethod
     @inline(.always)
-    def execute[
+    fn execute[
         target: StaticString,
         _trace_name: StaticString,
     ](
@@ -823,7 +823,7 @@ struct QMatmulGPURepackGGUF:
 
 
 @extensibility.register_shape_function("GGUF_gpu_repack_q4_0")
-def GGUF_gpu_repack_q4_0_shape(
+fn GGUF_gpu_repack_q4_0_shape(
     b: Some[Tensor],
 ) -> IndexList[type_of(b).rank]:
     """Computes the output shape for the `GGUF_gpu_repack_q4_0` graph op."""
@@ -841,7 +841,7 @@ struct QMatmulGPURepackGPTQ_b4_g128:
 
     @staticmethod
     @inline(.always)
-    def execute[
+    fn execute[
         target: StaticString,
         _trace_name: StaticString,
     ](
@@ -857,7 +857,7 @@ struct QMatmulGPURepackGPTQ_b4_g128:
 
 
 @extensibility.register_shape_function("GPTQ_gpu_repack_b4_g128")
-def GPTQ_gpu_repack_b4_g128_shape(b: Some[Tensor]) -> IndexList[2]:
+fn GPTQ_gpu_repack_b4_g128_shape(b: Some[Tensor]) -> IndexList[2]:
     """Computes the output shape for the `GPTQ_gpu_repack_b4_g128` graph op."""
     comptime assert type_of(b).dtype == .uint8, "b must be uint8"
     comptime assert type_of(b).rank == 2, "b must be rank 2"
@@ -873,7 +873,7 @@ struct QMatmulGPURepackGPTQ_b4_g128_desc_act:
 
     @staticmethod
     @inline(.always)
-    def execute[
+    fn execute[
         target: StaticString,
         _trace_name: StaticString,
     ](
@@ -896,7 +896,7 @@ struct QMatmulGPURepackGPTQ_b4_g128_desc_act:
 
 
 @extensibility.register_shape_function("GPTQ_gpu_repack_b4_g128_desc_act")
-def GPTQ_gpu_repack_b4_g128_desc_act_shape(
+fn GPTQ_gpu_repack_b4_g128_desc_act_shape(
     b: Some[Tensor], perm_idx: Some[Tensor]
 ) -> IndexList[2]:
     """Computes the output shape for the `GPTQ_gpu_repack_b4_g128_desc_act` graph op.
@@ -917,7 +917,7 @@ struct Struct_quantize_dynamic_block_scaled:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         out_dtype: DType,
         scales_type: DType,
         in_dtype: DType,
@@ -956,7 +956,7 @@ struct Struct_grouped_quantize_dynamic_block_scaled:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         out_dtype: DType,
         scales_type: DType,
         in_dtype: DType,
@@ -1008,7 +1008,7 @@ struct Struct_grouped_quantize_dynamic_block_scaled_with_row_indices:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         out_dtype: DType,
         scales_type: DType,
         in_dtype: DType,
@@ -1065,7 +1065,7 @@ struct Struct_grouped_quantize_nvfp4_row_scaled:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         out_dtype: DType,
         scales_type: DType,
         in_dtype: DType,
@@ -1088,7 +1088,7 @@ struct Struct_grouped_quantize_nvfp4_row_scaled:
 
         @__parameter
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             dtype: DType, width: SIMDLength
         ](v: SIMD[dtype, width]) capturing -> SIMD[dtype, width]:
             comptime if apply_relu2 != 0:
@@ -1120,7 +1120,7 @@ struct Struct_grouped_quantize_nvfp4_row_scaled_with_row_indices:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         out_dtype: DType,
         scales_type: DType,
         in_dtype: DType,
@@ -1146,7 +1146,7 @@ struct Struct_grouped_quantize_nvfp4_row_scaled_with_row_indices:
 
         @__parameter
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             dtype: DType, width: SIMDLength
         ](v: SIMD[dtype, width]) capturing -> SIMD[dtype, width]:
             comptime if apply_relu2 != 0:
@@ -1180,7 +1180,7 @@ struct Struct_quantize_dynamic_block_scaled_mxfp4:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         in_dtype: DType,
         //,
         target: StaticString,
@@ -1209,7 +1209,7 @@ struct Struct_dequant_mxfp4:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         out_type: DType,
         in_type: DType,
         scales_type: DType,
@@ -1257,7 +1257,7 @@ struct Struct_quantize_dynamic_block_scaled_mxfp6:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         in_dtype: DType,
         //,
         FP6_FORMAT: Int,
@@ -1292,7 +1292,7 @@ struct Struct_dequant_mxfp6:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         out_type: DType,
         in_type: DType,
         scales_type: DType,
@@ -1345,7 +1345,7 @@ struct Struct_interleave_block_scales:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         scales_type: DType,
         //,
         SF_VECTOR_SIZE: Int,
@@ -1378,7 +1378,7 @@ struct Struct_block_scaled_preshuffle_b_5d:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         output: OutputTensor[dtype=.uint8, rank=3, ...],
@@ -1414,7 +1414,7 @@ struct Struct_block_scaled_preshuffle_scale_4d_per_expert:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         output: OutputTensor[dtype=.float8_e8m0fnu, rank=2, ...],
@@ -1463,7 +1463,7 @@ struct Struct_unfused_qkv_matmul_ragged_paged_gguf_quantized:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         quantization_encoding_q: StaticString,
         quantization_encoding_k: StaticString,
         quantization_encoding_v: StaticString,
@@ -1515,7 +1515,7 @@ struct QuantizeStaticScaledFloat8[*, scale_is_inverted: Bool]:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         input_type: DType,
         output_type: DType,
         scale_type: DType,
@@ -1542,7 +1542,7 @@ struct QuantizeStaticScaledFloat8[*, scale_is_inverted: Bool]:
         var inversed_scale = 1.0 / scale.cast[.float32]()
 
         @inline(.always)
-        def quant_fn[
+        fn quant_fn[
             width: Int, element_alignment: Int
         ](idx: IndexList[2]) {var input, var inversed_scale} -> SIMD[
             output_type, width
@@ -1565,7 +1565,7 @@ struct QuantizeTensorDynamicScaledFloat8:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         input_type: DType,
         scales_type: DType,
         output_type: DType,
@@ -1582,7 +1582,7 @@ struct QuantizeTensorDynamicScaledFloat8:
         comptime assert is_gpu[target](), "only valid on GPUs"
 
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             width: Int, alignment: Int
         ](row: Int, col: Int) {var input} -> SIMD[input_type, width]:
             return input._lambda_load[width=width, element_alignment=alignment](
@@ -1610,7 +1610,7 @@ struct QuantizeDynamicScaledFloat8:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         input_type: DType,
         scales_type: DType,
         output_type: DType,
@@ -1630,7 +1630,7 @@ struct QuantizeDynamicScaledFloat8:
         # The `0` default leaves the dynamic-scale floor unset.
 
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             width: Int, alignment: Int
         ](row: Int, col: Int) {var input} -> SIMD[input_type, width]:
             return input._lambda_load[width=width, element_alignment=alignment](
@@ -1669,7 +1669,7 @@ struct QuantizeDynamicScaledFloat8RowBounded:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         input_type: DType,
         scales_type: DType,
         output_type: DType,
@@ -1687,7 +1687,7 @@ struct QuantizeDynamicScaledFloat8RowBounded:
         comptime assert is_gpu[target](), "only valid on GPUs"
 
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             width: Int, alignment: Int
         ](row: Int, col: Int) {var input} -> SIMD[input_type, width]:
             return input._lambda_load[width=width, element_alignment=alignment](

@@ -75,7 +75,7 @@ comptime KV_NUM_HEADS = 1  # MLA has 1 KV head
 comptime KV_HEAD_SIZE = V_DEPTH + ROPE_DEPTH * 2  # 640
 
 
-def _gcd(a: Int, b: Int) -> Int:
+fn _gcd(a: Int, b: Int) -> Int:
     """Compute greatest common divisor (Euclidean algorithm)."""
     var x = a
     var y = b
@@ -86,7 +86,7 @@ def _gcd(a: Int, b: Int) -> Int:
     return x
 
 
-def _coprime_multiplier(n: Int) -> Int:
+fn _coprime_multiplier(n: Int) -> Int:
     """Find a multiplier coprime to n for use in (p * m + 1) % n permutation.
 
     Tries 3, 5, 7, 11, 13 in order. For n >= 2 at least one will work
@@ -105,7 +105,7 @@ def _coprime_multiplier(n: Int) -> Int:
     return 13
 
 
-def is_benchmark() -> Bool:
+fn is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark" or arg == "-benchmark":
             return True
@@ -117,7 +117,7 @@ def is_benchmark() -> Bool:
 # ===-----------------------------------------------------------------------===#
 
 
-def host_reference[
+fn host_reference[
     q_type: DType,
 ](
     q_ptr: Pointer[Scalar[q_type], _],
@@ -198,7 +198,7 @@ def host_reference[
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_sparse[
+fn run_test_sparse[
     q_type: DType,
     kv_type: DType,  # float8_e4m3fn
     num_heads: Int,
@@ -671,7 +671,7 @@ def run_test_sparse[
 # ===-----------------------------------------------------------------------===#
 
 
-def host_reference_blockscale[
+fn host_reference_blockscale[
     q_type: DType,
 ](
     q_ptr: Pointer[Scalar[q_type], _],
@@ -758,7 +758,7 @@ def host_reference_blockscale[
     _ = k_offsets^
 
 
-def _palette_scale(index: Int) -> Float32:
+fn _palette_scale(index: Int) -> Float32:
     """Pick a power-of-2 scale from the palette by index (wrapping)."""
     if index % 7 == 0:
         return 0.25
@@ -780,7 +780,7 @@ def _palette_scale(index: Int) -> Float32:
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_sparse_blockscale[
+fn run_test_sparse_blockscale[
     q_type: DType,
     kv_type: DType,  # float8_e4m3fn
     num_heads: Int,
@@ -1345,7 +1345,7 @@ def run_test_sparse_blockscale[
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_sparse_variable_topk[
+fn run_test_sparse_variable_topk[
     q_type: DType,
     kv_type: DType,  # float8_e4m3fn
     num_heads: Int,
@@ -1817,7 +1817,7 @@ def run_test_sparse_variable_topk[
 # ===-----------------------------------------------------------------------===#
 
 
-def host_reference_with_attn_sink[
+fn host_reference_with_attn_sink[
     q_type: DType,
 ](
     q_ptr: Pointer[Scalar[q_type], _],
@@ -1889,7 +1889,7 @@ def host_reference_with_attn_sink[
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_sparse_attn_sink[
+fn run_test_sparse_attn_sink[
     q_type: DType,
     kv_type: DType,
     num_heads: Int,
@@ -2298,7 +2298,7 @@ def run_test_sparse_attn_sink[
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_sparse_extra_kv[
+fn run_test_sparse_extra_kv[
     q_type: DType,
     kv_type: DType,  # float8_e4m3fn
     num_heads: Int,
@@ -2982,7 +2982,7 @@ def run_test_sparse_extra_kv[
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_sparse_topk_clamping[
+fn run_test_sparse_topk_clamping[
     q_type: DType,
     kv_type: DType,  # float8_e4m3fn
     num_heads: Int,
@@ -3475,7 +3475,7 @@ def run_test_sparse_topk_clamping[
     _ = blocks_host^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime if ctx.target.is_nvidia_gpu() and _is_sm10x_gpu(
             ctx.default_device_info

@@ -119,37 +119,37 @@ struct FlashAttentionAlgorithm(
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
     ]:
         comptime assert False, "FlashAttentionAlgorithm has no payload"
 
-    def __init__(out self):
+    fn __init__(out self):
         self._value = 3
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
     @inline(.always)
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
     @inline(.always)
-    def __eq__(self, version: Int) -> Bool:
+    fn __eq__(self, version: Int) -> Bool:
         return self._value == Int32(version)
 
     @inline(.always)
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return self._value != other._value
 
     @inline(.always)
-    def init(self, dtype: DType) -> Self:
+    fn init(self, dtype: DType) -> Self:
         if self._value == -1:
             comptime if is_sm90or100:
                 return FlashAttentionAlgorithm(
@@ -165,7 +165,7 @@ struct FlashAttentionAlgorithm(
             return self
 
     @inline(.always)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self._value:
             case 0:
                 writer.write("naive-attention")
@@ -206,76 +206,76 @@ struct MHAConfig[dtype: DType](TrivialRegisterPassable, Writable):
     var algorithm: FlashAttentionAlgorithm
     var swizzle_mode: TensorMapSwizzle
 
-    def block_m(self) -> Int:
+    fn block_m(self) -> Int:
         return self.num_queries_per_block
 
-    def block_n(self) -> Int:
+    fn block_n(self) -> Int:
         return self.num_keys_per_block
 
-    def block_k(self) -> Int:
+    fn block_k(self) -> Int:
         return self.BK
 
-    def warp_m(self) -> Int:
+    fn warp_m(self) -> Int:
         return self.WM
 
-    def warp_n(self) -> Int:
+    fn warp_n(self) -> Int:
         return self.WN
 
-    def num_warps_m(self) -> Int:
+    fn num_warps_m(self) -> Int:
         return ufloordiv(self.block_m(), self.warp_m())
 
-    def num_warps_n(self) -> Int:
+    fn num_warps_n(self) -> Int:
         return ufloordiv(self.block_n(), self.warp_n())
 
-    def num_consumer_threads(self) -> Int:
+    fn num_consumer_threads(self) -> Int:
         return self.num_warps_m() * self.num_warps_n() * WARP_SIZE
 
-    def num_producer_threads[
+    fn num_producer_threads[
         producer_consumer_kernel: Bool = False
     ](self) -> Int:
         return 128 if (producer_consumer_kernel and self.algorithm == 3) else 0
 
-    def num_threads[producer_consumer_kernel: Bool = False](self) -> Int:
+    fn num_threads[producer_consumer_kernel: Bool = False](self) -> Int:
         return (
             self.num_consumer_threads()
             + self.num_producer_threads[producer_consumer_kernel]()
         )
 
-    def swizzle_granularity(self) -> Int:
+    fn swizzle_granularity(self) -> Int:
         return ufloordiv(self.swizzle_mode.bytes(), size_of[self.dtype]())
 
-    def q_smem_size(self, fa3: Bool = False, persistent: Bool = False) -> Int:
+    fn q_smem_size(self, fa3: Bool = False, persistent: Bool = False) -> Int:
         var q_size = self.block_m() * self.padded_depth
         var num_q = 2 if fa3 and persistent else 1
         return num_q * q_size
 
-    def kv_smem_size(self, fa3: Bool = False) -> Int:
+    fn kv_smem_size(self, fa3: Bool = False) -> Int:
         if fa3:
             return self.num_pipeline_stages * self.block_n() * self.padded_depth
         else:
             return self.block_n() * self.padded_depth
 
-    def k_smem_size(self, fa3: Bool = False) -> Int:
+    fn k_smem_size(self, fa3: Bool = False) -> Int:
         if fa3:
             return self.kv_smem_size(True)
         else:
             return self.block_n() * self.padded_depth
 
-    def v_smem_size(self, fa3: Bool = False) -> Int:
+    fn v_smem_size(self, fa3: Bool = False) -> Int:
         if fa3:
             return self.kv_smem_size(True)
         else:
             var BN = self.block_n()
             return BN * BN
 
-    def p_smem_size(self) -> Int:
+    fn p_smem_size(self) -> Int:
         return self.block_m() * self.block_n()
 
-    def warp_scratch_smem_size(self) -> Int:
+    fn warp_scratch_smem_size(self) -> Int:
         var n_warps_n = self.num_warps_n()
         return 2 * n_warps_n * self.block_m() if n_warps_n > 1 else 0
 
-    def shared_mem_bytes[
+    fn shared_mem_bytes[
         shared_kv: Bool = False, sm_90: Bool = False
     ](self) -> Int:
         if not default_accelerator().is_nvidia_gpu():
@@ -312,7 +312,7 @@ struct MHAConfig[dtype: DType](TrivialRegisterPassable, Writable):
             )
         return num_smem_bytes
 
-    def __init__(
+    fn __init__(
         out self,
         num_heads: Int,
         depth: Int,
@@ -434,7 +434,7 @@ struct MHAConfig[dtype: DType](TrivialRegisterPassable, Writable):
             == .float32 else (32 if default_accelerator().is_amd_gpu() else 16)
         )
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self.algorithm == 2:
             writer.write("ampere_")
         else:
@@ -450,7 +450,7 @@ struct MHAConfig[dtype: DType](TrivialRegisterPassable, Writable):
 
 
 @inline(.always)
-def indexer_key_bound[
+fn indexer_key_bound[
     kpool: Int = 1
 ](num_keys: Int, seq_len: Int, tok_local: Int, causal: Int) -> Int:
     """Candidate rows the sparse indexer defines for token `tok_local` of a row.
@@ -483,7 +483,7 @@ def indexer_key_bound[
 
 
 @inline(.always)
-def _kernel_mask[
+fn _kernel_mask[
     dtype: DType, width: SIMDLength
 ](
     coord: IndexList[2, ...], bound: IndexList[2, ...], vec: SIMD[dtype, width]
@@ -502,7 +502,7 @@ def _kernel_mask[
 
 
 @inline(.always)
-def _copy_frag_to_smem_nvidia[
+fn _copy_frag_to_smem_nvidia[
     BM: Int,
     BN: Int,
     BK: Int,
@@ -609,7 +609,7 @@ def _copy_frag_to_smem_nvidia[
 
 
 @inline(.always)
-def _copy_frag_to_smem_amd[
+fn _copy_frag_to_smem_amd[
     BM: Int,
     BN: Int,
     BK: Int,
@@ -690,7 +690,7 @@ def _copy_frag_to_smem_amd[
 
 
 @inline(.always)
-def _copy_frag_to_smem[
+fn _copy_frag_to_smem[
     BM: Int,
     BN: Int,
     BK: Int,
@@ -737,7 +737,7 @@ def _copy_frag_to_smem[
 
 
 @inline(.always)
-def get_start_and_end_for_partitions[
+fn get_start_and_end_for_partitions[
     tile_size: Int
 ](num_keys: Int, num_partitions: Int, partition_idx: Int) -> Tuple[Int, Int]:
     """Calculate start and end indices for a partition.
@@ -774,7 +774,7 @@ comptime callback_fn_type = def[mask_t: MHAMask](mask: mask_t) raises -> None
 
 
 @inline(.always)
-def dispatch_mask[
+fn dispatch_mask[
     mask_type: String,
     local_window_size: Int = -1,
 ](callback_fn: Some[callback_fn_type],) raises -> None:
@@ -802,7 +802,7 @@ def dispatch_mask[
     """
 
     @inline(.always)
-    def outer_wrapper[mask_t: MHAMask](mask: mask_t) raises {imm}:
+    fn outer_wrapper[mask_t: MHAMask](mask: mask_t) raises {imm}:
         return callback_fn(mask)
 
     # TODO: attach string constants to mask types themselves.
@@ -839,7 +839,7 @@ def dispatch_mask[
 
 
 @inline(.always)
-def dispatch_relative_logits_mask[
+fn dispatch_relative_logits_mask[
     dtype: DType,
     BiasLayout: TensorLayout,
     bias_origin: ImmOrigin,
@@ -901,7 +901,7 @@ trait OptionallyStaticInt(Copyable, Intable, TrivialRegisterPassable):
 
     comptime static_value: Optional[Int]
 
-    def as_uint32(self) -> UInt32:
+    fn as_uint32(self) -> UInt32:
         ...
 
 
@@ -922,15 +922,15 @@ struct StaticInt[value: Int](
     comptime static_value: Optional[Int] = Optional[Int](Self.value)
 
     @inline(.nodebug)
-    def __init__(out self):
+    fn __init__(out self):
         pass
 
     @inline(.nodebug)
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Self.value
 
     @inline(.nodebug)
-    def as_uint32(self) -> UInt32:
+    fn as_uint32(self) -> UInt32:
         return UInt32(Self.value)
 
 
@@ -946,20 +946,20 @@ struct DynamicInt(OptionallyStaticInt, TrivialRegisterPassable):
     comptime static_value: Optional[Int] = None
 
     @inline(.nodebug)
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self.value = UInt32(value)
 
     @inline(.nodebug)
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self.value)
 
     @inline(.nodebug)
-    def as_uint32(self) -> UInt32:
+    fn as_uint32(self) -> UInt32:
         return self.value
 
 
 @inline(.always)
-def _is_decoding[int_t: OptionallyStaticInt]() -> Bool:
+fn _is_decoding[int_t: OptionallyStaticInt]() -> Bool:
     return int_t.static_value.or_else(0) == 1
 
 
@@ -975,7 +975,7 @@ trait OptionalPointer(Copyable, DevicePassable, TrivialRegisterPassable):
     comptime address_space: AddressSpace
 
     @inline(.always)
-    def value(
+    fn value(
         self,
     ) -> UnsafePointer[
         Scalar[Self.dtype], ImmutAnyOrigin, address_space=Self.address_space
@@ -1006,30 +1006,30 @@ struct NonNullPointer[dtype_: DType, address_space_: AddressSpace = .GENERIC](
 
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return "NonNullPointer"
 
     @staticmethod
-    def get_device_type_name() -> String:
+    fn get_device_type_name() -> String:
         return Self.get_type_name()
 
     @inline(.always)
-    def __init__(out self, ptr: Self.PtrType):
+    fn __init__(out self, ptr: Self.PtrType):
         self.ptr = ptr
 
     @inline(.always)
-    def __init__(out self, ptr: DeviceBuffer[Self.dtype]):
+    fn __init__(out self, ptr: DeviceBuffer[Self.dtype]):
         comptime assert Self.address_space == .GENERIC
         self.ptr = rebind[Self.PtrType](ptr.unsafe_ptr())
 
     @inline(.always)
-    def value(self) -> Self.PtrType:
+    fn value(self) -> Self.PtrType:
         assert Int(self.ptr) != 0, (
             "NonNullPointer is supposed to provide a compile-time guarantee"
             " of being non-null"
@@ -1057,25 +1057,25 @@ struct NullPointer[dtype_: DType, address_space_: AddressSpace = .GENERIC](
 
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return "NullPointer"
 
     @staticmethod
-    def get_device_type_name() -> String:
+    fn get_device_type_name() -> String:
         return Self.get_type_name()
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         pass
 
     @inline(.always)
-    def value(self) -> Self.PtrType:
+    fn value(self) -> Self.PtrType:
         # NullPointer.value() should never be called at runtime — it exists
         # only for trait conformance. Return dangling as a safe sentinel.
         return Self.PtrType.unsafe_dangling()
@@ -1088,7 +1088,7 @@ comptime MaybeNullPointer[dtype: DType, present: Bool] = NonNullPointer[
 
 
 @inline(.always)
-def maybe_null_pointer[
+fn maybe_null_pointer[
     dtype: DType, //, present: Bool
 ](ptr: UnsafePointer[Scalar[dtype], _]) -> MaybeNullPointer[dtype, present]:
     """Wraps `ptr` as a `NonNullPointer` when `present`, else drops it.
@@ -1116,7 +1116,7 @@ def maybe_null_pointer[
 
 
 @inline(.always)
-def null_pointer[T: OptionalPointer]() -> T:
+fn null_pointer[T: OptionalPointer]() -> T:
     """Returns the null value of `T`, for defaulting an `OptionalPointer` argument.
 
     Parameters:
@@ -1130,7 +1130,7 @@ def null_pointer[T: OptionalPointer]() -> T:
 
 
 @inline(.always)
-def unread_pointer[T: OptionalPointer]() -> T:
+fn unread_pointer[T: OptionalPointer]() -> T:
     """Returns a placeholder `T` for an operand that will never be dereferenced.
 
     For defaulting an argument whose pointer type is shared with another
@@ -1157,7 +1157,7 @@ def unread_pointer[T: OptionalPointer]() -> T:
 
 
 @inline(.always)
-def as_optional_reg[
+fn as_optional_reg[
     T: OptionalPointer
 ](ptr: T) -> OptionalReg[
     UnsafePointer[Scalar[T.dtype], MutAnyOrigin, address_space=T.address_space]
@@ -1203,7 +1203,7 @@ trait MHAPartitionScheme(Copyable, TrivialRegisterPassable):
     comptime LSEPointerType: OptionalPointer
 
     @inline(.always)
-    def num_partitions(self) -> UInt32:
+    fn num_partitions(self) -> UInt32:
         ...
 
     # The number of partition CTAs the decode grid is launched with. This is an
@@ -1212,7 +1212,7 @@ trait MHAPartitionScheme(Copyable, TrivialRegisterPassable):
     # size). CTAs with partition index >= num_partitions() early-return. Equal
     # to num_partitions() when the scheme does not over-launch.
     @inline(.always)
-    def max_num_partitions(self) -> UInt32:
+    fn max_num_partitions(self) -> UInt32:
         ...
 
     # Base of the partial softmax statistics buffer. Callers that need to write
@@ -1220,7 +1220,7 @@ trait MHAPartitionScheme(Copyable, TrivialRegisterPassable):
     # `MHAPosition.exp_sum_qk_max_ptr`), which is what makes the mutability
     # laundering at those sites sound.
     @inline(.always)
-    def lse_pointer(self) -> Self.LSEPointerType:
+    fn lse_pointer(self) -> Self.LSEPointerType:
         ...
 
 
@@ -1242,19 +1242,19 @@ struct NoPartition[dtype: DType](
     comptime LSEPointerType = NullPointer[Self.accum_dtype]
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         pass
 
     @inline(.always)
-    def num_partitions(self) -> UInt32:
+    fn num_partitions(self) -> UInt32:
         return 1
 
     @inline(.always)
-    def max_num_partitions(self) -> UInt32:
+    fn max_num_partitions(self) -> UInt32:
         return 1
 
     @inline(.always)
-    def lse_pointer(self) -> Self.LSEPointerType:
+    fn lse_pointer(self) -> Self.LSEPointerType:
         return {}
 
 
@@ -1284,7 +1284,7 @@ struct SplitKPartition[dtype: DType](
     var max_num_partitions_value: UInt32
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         ptr: UnsafePointer[Scalar[Self.accum_dtype], MutAnyOrigin],
         num_partitions_value: UInt32,
@@ -1295,13 +1295,13 @@ struct SplitKPartition[dtype: DType](
         self.max_num_partitions_value = max_num_partitions_value
 
     @inline(.always)
-    def num_partitions(self) -> UInt32:
+    fn num_partitions(self) -> UInt32:
         return self.num_partitions_value
 
     @inline(.always)
-    def max_num_partitions(self) -> UInt32:
+    fn max_num_partitions(self) -> UInt32:
         return self.max_num_partitions_value
 
     @inline(.always)
-    def lse_pointer(self) -> Self.LSEPointerType:
+    fn lse_pointer(self) -> Self.LSEPointerType:
         return {self.ptr.as_imm().as_unsafe_any_origin()}

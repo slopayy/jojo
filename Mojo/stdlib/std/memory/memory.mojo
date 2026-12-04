@@ -46,7 +46,7 @@ from std.algorithm import vectorize
 
 
 @inline(.always)
-def _memcmp_impl_unconstrained[
+fn _memcmp_impl_unconstrained[
     dtype: DType, //
 ](
     s1: ImmPointer[Scalar[dtype], ...],
@@ -62,7 +62,7 @@ def _memcmp_impl_unconstrained[
 
 
 @inline(.always)
-def _memcmp_opt_impl_unconstrained[
+fn _memcmp_opt_impl_unconstrained[
     dtype: DType, //
 ](
     s1: ImmPointer[Scalar[dtype], ...],
@@ -108,7 +108,7 @@ def _memcmp_opt_impl_unconstrained[
 
 
 @inline(.always)
-def _memcmp_impl[
+fn _memcmp_impl[
     dtype: DType
 ](
     s1: ImmPointer[Scalar[dtype], ...],
@@ -122,7 +122,7 @@ def _memcmp_impl[
 
 
 @inline(.always)
-def unsafe_memcmp[
+fn unsafe_memcmp[
     type: AnyType, address_space: AddressSpace
 ](
     s1: ImmPointer[type, _, address_space=address_space],
@@ -165,7 +165,7 @@ def unsafe_memcmp[
 
 
 @inline(.always)
-def _memcpy_impl(
+fn _memcpy_impl(
     dest_data: MutPointer[Byte, ...],
     src_data: ImmPointer[Byte, ...],
     n: Int,
@@ -178,7 +178,7 @@ def _memcpy_impl(
         n: The number of bytes to copy.
     """
 
-    def copy[width: Int](offset: Int) {imm}:
+    fn copy[width: Int](offset: Int) {imm}:
         dest_data.unsafe_store(
             offset, src_data.unsafe_load[width=width](offset)
         )
@@ -246,7 +246,7 @@ def _memcpy_impl(
 
 
 @inline(.always)
-def unsafe_memcpy[
+fn unsafe_memcpy[
     T: AnyType
 ](*, dest: MutPointer[T, _], src: Pointer[T, _], count: Int,):
     """Copy `count * size_of[T]()` bytes from src to dest.
@@ -288,7 +288,7 @@ def unsafe_memcpy[
 
 
 @inline(.always)
-def unsafe_memmove[
+fn unsafe_memmove[
     T: AnyType
 ](*, dest: MutPointer[T, _], src: ImmPointer[T, _], count: Int,):
     """Copy `count * size_of[T]()` bytes from src to dest.
@@ -321,7 +321,7 @@ def unsafe_memmove[
 
 @inline(.always)
 @deprecated(use=unsafe_memmove)
-def memmove[
+fn memmove[
     T: AnyType
 ](*, dest: MutPointer[T, _], src: ImmPointer[T, _], count: Int,):
     """Copy `count * size_of[T]()` bytes from src to dest.
@@ -345,8 +345,8 @@ def memmove[
 
 
 @inline(.nodebug)
-def _memset_impl(ptr: MutPointer[Byte, ...], value: Byte, count: Int):
-    def fill[width: Int](offset: Int) {imm}:
+fn _memset_impl(ptr: MutPointer[Byte, ...], value: Byte, count: Int):
+    fn fill[width: Int](offset: Int) {imm}:
         ptr.unsafe_store(offset, SIMD[.uint8, width](value))
 
     comptime simd_width = simd_width_of[Byte]()
@@ -354,7 +354,7 @@ def _memset_impl(ptr: MutPointer[Byte, ...], value: Byte, count: Int):
 
 
 @inline(.always)
-def unsafe_memset(ptr: MutPointer[...], value: Byte, count: Int):
+fn unsafe_memset(ptr: MutPointer[...], value: Byte, count: Int):
     """Fills memory with the given value.
 
     Prefer the safe, bounds-carrying `Span.fill()` (for example,
@@ -377,7 +377,7 @@ def unsafe_memset(ptr: MutPointer[...], value: Byte, count: Int):
 
 
 @inline(.always)
-def unsafe_memset_zero(ptr: MutPointer[...], count: Int):
+fn unsafe_memset_zero(ptr: MutPointer[...], count: Int):
     """Fills memory with zeros.
 
     Prefer the safe, bounds-carrying `Span.fill(0)`, which works in every
@@ -393,7 +393,7 @@ def unsafe_memset_zero(ptr: MutPointer[...], count: Int):
 
 
 @inline(.always)
-def unsafe_memset_zero[
+fn unsafe_memset_zero[
     dtype: DType, //, *, count: Int
 ](ptr: MutPointer[Scalar[dtype], ...]):
     """Fills memory with zeros.
@@ -409,7 +409,7 @@ def unsafe_memset_zero[
     comptime if count > 128:
         return unsafe_memset_zero(ptr, count)
 
-    def fill[width: Int](offset: Int) {imm}:
+    fn fill[width: Int](offset: Int) {imm}:
         ptr.unsafe_store(offset, SIMD[dtype, width](0))
 
     vectorize[simd_width_of[dtype]()](count, fill)
@@ -421,7 +421,7 @@ def unsafe_memset_zero[
 
 
 @inline(.always)
-def _malloc[
+fn _malloc[
     type: AnyType,
     /,
 ](
@@ -465,7 +465,7 @@ def _malloc[
 
 
 @inline(.always)
-def _free(ptr: MutPointer[...]):
+fn _free(ptr: MutPointer[...]):
     comptime if is_gpu():
         libc.free(ptr.unsafe_bitcast[NoneType]())
     else:
@@ -473,7 +473,7 @@ def _free(ptr: MutPointer[...]):
 
 
 @inline(.always)
-def _free(ptr: OptionalPointer[mut=True, ...]):
+fn _free(ptr: OptionalPointer[mut=True, ...]):
     comptime if is_gpu():
         # SAFETY: `Optional[Pointer]`'s niche layout is identical regardless of
         # pointee type, so reinterpret to the erased type `libc.free` expects.
@@ -497,7 +497,7 @@ def _free(ptr: OptionalPointer[mut=True, ...]):
 
 @inline(.nodebug)
 @deprecated(use=IsTriviallyMovable)
-def is_trivially_movable[T: Movable]() -> Bool:
+fn is_trivially_movable[T: Movable]() -> Bool:
     """Returns whether `T` has a trivial move constructor.
 
     A move constructor is trivial when the compiler generates it and all of
@@ -516,7 +516,7 @@ def is_trivially_movable[T: Movable]() -> Bool:
 
 @inline(.nodebug)
 @deprecated(use=IsTriviallyCopyable)
-def is_trivially_copyable[T: Copyable]() -> Bool:
+fn is_trivially_copyable[T: Copyable]() -> Bool:
     """Returns whether `T` has a trivial copy constructor.
 
     A copy constructor is trivial when the compiler generates it and all of
@@ -535,7 +535,7 @@ def is_trivially_copyable[T: Copyable]() -> Bool:
 
 @inline(.nodebug)
 @deprecated(use=IsTriviallyDeinitable)
-def is_trivially_deletable[T: AnyType]() -> Bool:
+fn is_trivially_deletable[T: AnyType]() -> Bool:
     """Returns whether `T` has a trivial destructor.
 
     A destructor is trivial when the compiler generates it and all of `T`'s
@@ -560,7 +560,7 @@ def is_trivially_deletable[T: AnyType]() -> Bool:
 
 
 @inline(.always)
-def unsafe_uninit_move_n[
+fn unsafe_uninit_move_n[
     T: Movable,
     //,
     *,
@@ -627,7 +627,7 @@ def unsafe_uninit_move_n[
 
 
 @inline(.always)
-def unsafe_uninit_copy_n[
+fn unsafe_uninit_copy_n[
     T: Copyable,
     //,
     *,
@@ -689,7 +689,7 @@ def unsafe_uninit_copy_n[
 
 
 @inline(.always)
-def unsafe_destroy_n[T: Deinitable](pointer: MutPointer[T, _], count: Int):
+fn unsafe_destroy_n[T: Deinitable](pointer: MutPointer[T, _], count: Int):
     """Destroy `count` initialized values at `pointer`.
 
     This function runs the destructor for each of the `count` values, leaving
@@ -727,7 +727,7 @@ def unsafe_destroy_n[T: Deinitable](pointer: MutPointer[T, _], count: Int):
 
 
 @inline(.nodebug)
-def forget_deinit[T: AnyType](var value: T):
+fn forget_deinit[T: AnyType](var value: T):
     """Takes ownership and skips running `__deinit__` deinitializers.
 
     This is a low-level operation, and should not be used unless necessary.

@@ -146,7 +146,7 @@ from std.benchmark import black_box, keep
 # Baseline `_memmem` implementation
 # ===-----------------------------------------------------------------------===#
 @inline(.always)
-def _memmem_baseline[
+fn _memmem_baseline[
     dtype: DType
 ](
     haystack: ImmSpan[Scalar[dtype], _],
@@ -203,13 +203,13 @@ def _memmem_baseline[
 # ===-----------------------------------------------------------------------===#
 # Benchmarks
 # ===-----------------------------------------------------------------------===#
-def bench_find_baseline(mut b: Bencher) raises:
+fn bench_find_baseline(mut b: Bencher) raises:
     # Make sure comptime materialization happens before the benchmark starts.
     var local_haystack = haystack
     var local_needle = needle
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         keep(
             _memmem_baseline(
                 black_box(local_haystack.as_bytes()),
@@ -220,13 +220,13 @@ def bench_find_baseline(mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-def bench_find_optimized(mut b: Bencher) raises:
+fn bench_find_optimized(mut b: Bencher) raises:
     # Make sure comptime materialization happens before the benchmark starts.
     var local_haystack = haystack
     var local_needle = needle
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         keep(
             _memmem(
                 black_box(local_haystack.as_bytes()),
@@ -240,7 +240,7 @@ def bench_find_optimized(mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Main
 # ===-----------------------------------------------------------------------===#
-def main() raises:
+fn main() raises:
     var m = Bench(BenchConfig(num_repetitions=1))
     m.bench_function(bench_find_baseline, BenchId("find_baseline"))
     m.bench_function(bench_find_optimized, BenchId("find_optimized"))

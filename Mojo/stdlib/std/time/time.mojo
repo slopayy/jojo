@@ -53,16 +53,16 @@ struct _CTimeSpec(Defaultable, TrivialRegisterPassable, Writable):
     var tv_sec: Int  # Seconds
     var tv_nsec: Int  # Nanoseconds
 
-    def as_nanoseconds(self) -> Int:
+    fn as_nanoseconds(self) -> Int:
         return self.tv_sec * _NSEC_PER_SEC + self.tv_nsec
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(self.as_nanoseconds(), "ns")
 
 
 @inline(.always)
-def _clock_gettime(clockid: Int) -> _CTimeSpec:
+fn _clock_gettime(clockid: Int) -> _CTimeSpec:
     """Low-level call to the clock_gettime libc function"""
     var ts = _CTimeSpec()
 
@@ -73,7 +73,7 @@ def _clock_gettime(clockid: Int) -> _CTimeSpec:
 
 
 @inline(.always)
-def _gettime_as_nsec_unix(clockid: Int) -> Int:
+fn _gettime_as_nsec_unix(clockid: Int) -> Int:
     comptime if CompilationTarget.is_linux():
         var ts = _clock_gettime(clockid)
         return ts.as_nanoseconds()
@@ -84,7 +84,7 @@ def _gettime_as_nsec_unix(clockid: Int) -> Int:
 
 
 @inline(.always)
-def _amd_gpu_realtime() -> UInt64:
+fn _amd_gpu_realtime() -> UInt64:
     """Returns the AMD GPU real-time counter (constant-speed clock).
 
     This reads the realtime register which provides a constant-speed 64-bit
@@ -105,13 +105,13 @@ comptime _AMD_GPU_REALTIME_FREQ_HZ: UInt64 = 100_000_000
 
 
 @inline(.always)
-def _realtime_nanoseconds() -> Int:
+fn _realtime_nanoseconds() -> Int:
     """Returns the current realtime time in nanoseconds"""
     return _gettime_as_nsec_unix(_CLOCK_REALTIME)
 
 
 @inline(.always)
-def _monotonic_nanoseconds() -> Int:
+fn _monotonic_nanoseconds() -> Int:
     """Returns the current monotonic time in nanoseconds"""
 
     comptime if is_gpu():
@@ -121,20 +121,20 @@ def _monotonic_nanoseconds() -> Int:
 
 
 @inline(.always)
-def _monotonic_raw_nanoseconds() -> Int:
+fn _monotonic_raw_nanoseconds() -> Int:
     """Returns the current monotonic time in nanoseconds"""
     return _gettime_as_nsec_unix(_CLOCK_MONOTONIC_RAW)
 
 
 @inline(.always)
-def _process_cputime_nanoseconds() -> Int:
+fn _process_cputime_nanoseconds() -> Int:
     """Returns the high-resolution per-process timer from the CPU"""
 
     return _gettime_as_nsec_unix(_CLOCK_PROCESS_CPUTIME_ID)
 
 
 @inline(.always)
-def _thread_cputime_nanoseconds() -> Int:
+fn _thread_cputime_nanoseconds() -> Int:
     """Returns the thread-specific CPU-time clock"""
 
     return _gettime_as_nsec_unix(_CLOCK_THREAD_CPUTIME_ID)
@@ -146,7 +146,7 @@ def _thread_cputime_nanoseconds() -> Int:
 
 
 @inline(.always)
-def perf_counter() -> Float64:
+fn perf_counter() -> Float64:
     """Return the value (in fractional seconds) of a performance counter, i.e.
     a clock with the highest available resolution to measure a short duration.
     It does include time elapsed during sleep and is system-wide. The reference
@@ -165,7 +165,7 @@ def perf_counter() -> Float64:
 
 
 @inline(.always)
-def perf_counter_ns() -> Int:
+fn perf_counter_ns() -> Int:
     """Return the value (in nanoseconds) of a performance counter, i.e.
     a clock with the highest available resolution to measure a short duration.
     It does include time elapsed during sleep and is system-wide. The reference
@@ -184,7 +184,7 @@ def perf_counter_ns() -> Int:
 
 
 @inline(.always)
-def global_perf_counter_ns() -> UInt64:
+fn global_perf_counter_ns() -> UInt64:
     """Returns the current value in the global nanosecond resolution timer. This value
     is common across all SM's.
 
@@ -218,7 +218,7 @@ def global_perf_counter_ns() -> UInt64:
 
 
 @inline(.always)
-def monotonic() -> Int:
+fn monotonic() -> Int:
     """
     Returns the current monotonic time time in nanoseconds. This function
     queries the current platform's monotonic clock, making it useful for
@@ -237,7 +237,7 @@ def monotonic() -> Int:
 
 
 @inline(.always)
-def time_function[FuncType: def() raises -> None](func: FuncType) raises -> Int:
+fn time_function[FuncType: def() raises -> None](func: FuncType) raises -> Int:
     """Measures the time spent in the function.
 
     Parameters:
@@ -259,7 +259,7 @@ def time_function[FuncType: def() raises -> None](func: FuncType) raises -> Int:
 
 
 @inline(.always)
-def time_function[FuncType: def() -> None](func: FuncType) -> Int:
+fn time_function[FuncType: def() -> None](func: FuncType) -> Int:
     """Measures the time spent in the function.
 
     Parameters:
@@ -282,7 +282,7 @@ def time_function[FuncType: def() -> None](func: FuncType) -> Int:
 # ===-----------------------------------------------------------------------===#
 
 
-def sleep(sec: Float64):
+fn sleep(sec: Float64):
     """Suspends the current thread for the seconds specified.
 
     Args:
@@ -360,7 +360,7 @@ def sleep(sec: Float64):
     _ = external_call["nanosleep", Int32](req, rem)
 
 
-def sleep(sec: Int):
+fn sleep(sec: Int):
     """Suspends the current thread for the seconds specified.
 
     Args:

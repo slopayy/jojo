@@ -39,14 +39,14 @@ comptime _PYTHON_GLOBAL = _Global[
 struct _PythonGlobal(Defaultable, Movable):
     var cpython: CPython
 
-    def __init__(out self):
+    fn __init__(out self):
         self.cpython = {}
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         self.cpython.destroy()
 
 
-def _get_python_interface() raises -> Pointer[CPython, ImmStaticOrigin]:
+fn _get_python_interface() raises -> Pointer[CPython, ImmStaticOrigin]:
     """Returns an immutable static pointer to the CPython global.
 
     The returned pointer is immutable to prevent invalid shared mutation of
@@ -72,14 +72,14 @@ struct Python(Defaultable, ImplicitlyCopyable):
     # Life cycle methods
     # ===-------------------------------------------------------------------===#
 
-    def __init__(out self):
+    fn __init__(out self):
         """Construct a new `Python` instance."""
         try:
             self._impl = _get_python_interface()
         except e:
             abort[prefix="ERROR:"](String(e))
 
-    def __init__(out self, ref[ImmStaticOrigin] cpython: CPython):
+    fn __init__(out self, ref[ImmStaticOrigin] cpython: CPython):
         """Construct a `Python` instance from an existing reference
         to the lower-level singleton `CPython` instance.
 
@@ -91,7 +91,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         ).unsafe_origin_cast[ImmStaticOrigin]()
 
     @inline(.always)
-    def cpython(self) -> ref[ImmStaticOrigin] CPython:
+    fn cpython(self) -> ref[ImmStaticOrigin] CPython:
         """Handle to the low-level C API of the CPython interpreter present in
         the current process.
 
@@ -100,7 +100,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         """
         return self._impl[]
 
-    def eval(self, var code: String) -> Bool:
+    fn eval(self, var code: String) -> Bool:
         """Executes the given Python code.
 
         Args:
@@ -115,7 +115,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         return cpy.PyRun_SimpleString(code^) == 0
 
     @staticmethod
-    def evaluate(
+    fn evaluate(
         var expr: String,
         file: Bool = False,
         name: StaticString = "__main__",
@@ -175,7 +175,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
             return PythonObject(from_owned=res_ptr)
 
     @staticmethod
-    def add_to_path(dir_path: StringSlice) raises:
+    fn add_to_path(dir_path: StringSlice) raises:
         """Adds a directory to the Python path.
 
         This might be necessary to import a Python module via `import_module()`.
@@ -205,7 +205,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
     # ===-------------------------------------------------------------------===#
 
     @staticmethod
-    def import_module(var module: String) raises -> PythonObject:
+    fn import_module(var module: String) raises -> PythonObject:
         """Imports a Python module.
 
         This provides you with a module object you can use just like you would
@@ -240,7 +240,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         return PythonObject(from_owned=mod_ptr)
 
     @staticmethod
-    def create_module(name: StaticString) raises -> PythonObject:
+    fn create_module(name: StaticString) raises -> PythonObject:
         """Creates a Python module using the provided name.
 
         Inspired by https://github.com/pybind/pybind11/blob/a1d00916b26b187e583f3bce39cd59c3b0652c32/include/pybind11/pybind11.h#L1227
@@ -266,7 +266,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         return PythonObject(from_owned=mod_ptr)
 
     @staticmethod
-    def add_functions(
+    fn add_functions(
         module: PythonObject,
         var functions: List[PyMethodDef],
     ) raises:
@@ -290,7 +290,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         )
 
     @staticmethod
-    def _unsafe_add_functions(
+    fn _unsafe_add_functions(
         module: PythonObject,
         functions: Pointer[PyMethodDef, MutUntrackedOrigin],
     ) raises:
@@ -318,7 +318,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
             raise cpy.unsafe_get_error()
 
     @staticmethod
-    def add_object(
+    fn add_object(
         module: PythonObject,
         var name: String,
         value: PythonObject,
@@ -353,7 +353,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
     # ===-------------------------------------------------------------------===#
 
     @staticmethod
-    def dict(var **kwargs: PythonObject) raises -> PythonObject:
+    fn dict(var **kwargs: PythonObject) raises -> PythonObject:
         """Construct an Python dictionary from keyword arguments.
 
         Args:
@@ -382,7 +382,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         return PythonObject(from_owned=dict_ptr)
 
     @staticmethod
-    def dict(
+    fn dict(
         tuples: Span[Tuple[PythonObject, PythonObject], _]
     ) raises -> PythonObject:
         """Construct an Python dictionary from a list of key-value tuples.
@@ -410,7 +410,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         return PythonObject(from_owned=dict_ptr)
 
     @staticmethod
-    def list(values: Span[PythonObject, _]) raises -> PythonObject:
+    fn list(values: Span[PythonObject, _]) raises -> PythonObject:
         """Initialize the object from a list of values.
 
         Args:
@@ -430,7 +430,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         return PythonObject(from_owned=list_ptr)
 
     @staticmethod
-    def list(var *values: PythonObject) raises -> PythonObject:
+    fn list(var *values: PythonObject) raises -> PythonObject:
         """Construct an Python list of objects.
 
         Args:
@@ -450,7 +450,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         return PythonObject(from_owned=list_ptr)
 
     @staticmethod
-    def tuple(var *values: PythonObject) raises -> PythonObject:
+    fn tuple(var *values: PythonObject) raises -> PythonObject:
         """Construct an Python tuple of objects.
 
         Args:
@@ -471,7 +471,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         return PythonObject(from_owned=tup_ptr)
 
     @inline(.never)
-    def as_string_slice(self, obj: PythonObject) -> StringSlice[ImmutAnyOrigin]:
+    fn as_string_slice(self, obj: PythonObject) -> StringSlice[ImmutAnyOrigin]:
         """Return a string representing the given Python object.
 
         Args:
@@ -484,7 +484,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         return cpy.PyUnicode_AsUTF8AndSize(obj._obj_ptr).or_else("")
 
     @staticmethod
-    def type(obj: PythonObject) -> PythonObject:
+    fn type(obj: PythonObject) -> PythonObject:
         """Return Type of this PythonObject.
 
         Args:
@@ -497,7 +497,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         return PythonObject(from_owned=cpy.PyObject_Type(obj._obj_ptr))
 
     @staticmethod
-    def none() -> PythonObject:
+    fn none() -> PythonObject:
         """Get a `PythonObject` representing `None`.
 
         Returns:
@@ -506,7 +506,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         return PythonObject(None)
 
     @staticmethod
-    def str(obj: PythonObject) raises -> PythonObject:
+    fn str(obj: PythonObject) raises -> PythonObject:
         """Convert a PythonObject to a Python `str`.
 
         Args:
@@ -525,7 +525,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         return PythonObject(from_owned=str_ptr)
 
     @staticmethod
-    def int(obj: PythonObject) raises -> PythonObject:
+    fn int(obj: PythonObject) raises -> PythonObject:
         """Convert a PythonObject to a Python `int` (i.e. arbitrary precision
         integer).
 
@@ -545,7 +545,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         return PythonObject(from_owned=int_ptr)
 
     @staticmethod
-    def float(obj: PythonObject) raises -> PythonObject:
+    fn float(obj: PythonObject) raises -> PythonObject:
         """Convert a PythonObject to a Python `float` object.
 
         Args:
@@ -568,7 +568,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
     # ===-------------------------------------------------------------------===#
 
     @staticmethod
-    def py_long_as_ssize_t(obj: PythonObject) raises -> Py_ssize_t:
+    fn py_long_as_ssize_t(obj: PythonObject) raises -> Py_ssize_t:
         """Get the value of a Python `long` object.
 
         Args:
@@ -590,7 +590,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         return num
 
     @staticmethod
-    def py_long_as_size_t(obj: PythonObject) raises -> c_size_t:
+    fn py_long_as_size_t(obj: PythonObject) raises -> c_size_t:
         """Get the value of a Python `long` object as an unsigned `size_t`.
 
         Args:
@@ -613,7 +613,7 @@ struct Python(Defaultable, ImplicitlyCopyable):
         return num
 
     @staticmethod
-    def is_true(obj: PythonObject) raises -> Bool:
+    fn is_true(obj: PythonObject) raises -> Bool:
         """Check if the PythonObject is truthy.
 
         Args:

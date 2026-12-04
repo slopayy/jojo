@@ -41,23 +41,23 @@ comptime PEAK_STRIDE = 32
 comptime SMALL_WEIGHT_LOG2 = 12
 
 
-def _scale() -> Float32:
+fn _scale() -> Float32:
     return Float32(Float64(SMALL_WEIGHT_LOG2) * log(Float64(2.0)) / 64.0)
 
 
-def _exact_share() -> Float64:
+fn _exact_share() -> Float64:
     var w = exp(-64.0 * Float64(_scale()))
     var peaks = NUM_KEYS // PEAK_STRIDE
     var small_mass = Float64(NUM_KEYS - peaks) * w
     return small_mass / (Float64(peaks) + small_mass)
 
 
-def _check(name: String, share: Float64) raises:
+fn _check(name: String, share: Float64) raises:
     print(name, "share=", share)
     assert_true(abs(share - 1.0) < 0.01, String(name, " share=", share))
 
 
-def mha_share[
+fn mha_share[
     depth: Int, num_heads: Int
 ](ctx: DeviceContext, seq_len: Int) raises -> Float64:
     """Returns the MHA output mean divided by the exact small-weight share."""
@@ -115,7 +115,7 @@ def mha_share[
     return acc / Float64(q_size) / _exact_share()
 
 
-def mla_share[
+fn mla_share[
     num_heads: Int
 ](ctx: DeviceContext, num_partitions: Optional[Int]) raises -> Float64:
     """Returns the MLA decode output mean divided by the exact share."""
@@ -176,7 +176,7 @@ def mla_share[
     return acc / Float64(o_size) / _exact_share()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         _check("mha decode", mha_share[128, 16](ctx, 1))
         _check("mha prefill", mha_share[128, 16](ctx, 128))

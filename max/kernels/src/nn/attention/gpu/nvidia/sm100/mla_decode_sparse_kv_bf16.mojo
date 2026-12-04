@@ -201,7 +201,7 @@ struct MLA_SM100_Decode_Sparse_KV_BF16[
 
     @staticmethod
     @inline(.always)
-    def zero_input_tail(
+    fn zero_input_tail(
         q_smem: SharedMemPointer[Scalar[Self.q_type]],
         kv_smem: SharedMemPointer[Scalar[Self.kv_type]],
     ):
@@ -246,7 +246,7 @@ struct MLA_SM100_Decode_Sparse_KV_BF16[
     @__name(
         t"sm100_mla_decode_sparse_kv_bf16_{Self.q_type}_{Self.kv_type}_{Self.output_type}_nqh{Self.config.num_q_heads}_nkvh{Self.config.num_kv_heads}",
     )
-    def kernel(
+    fn kernel(
         q_tma: QOTMATile[
             dtype=Self.q_type,
             BM=Self.config.BM,  # 64
@@ -658,7 +658,7 @@ struct MLA_SM100_Decode_Sparse_KV_BF16[
     # --------------------------------------------------------------------------
     @staticmethod
     @inline(.always)
-    def _gather_tile(
+    fn _gather_tile(
         mut kv_prod: DecodeKVProducer[Self.kv_type, Self.config],
         warp_in_wg: Int,
         coop_tid: Int,
@@ -759,7 +759,7 @@ struct MLA_SM100_Decode_Sparse_KV_BF16[
     # --------------------------------------------------------------------------
     @staticmethod
     @inline(.always)
-    def gather_load(
+    fn gather_load(
         q_tma: QOTMATile[
             dtype=Self.q_type,
             BM=Self.config.BM,
@@ -907,7 +907,7 @@ struct MLA_SM100_Decode_Sparse_KV_BF16[
     # --------------------------------------------------------------------------
     @staticmethod
     @inline(.always)
-    def mmaQK(
+    fn mmaQK(
         tmem_addr: UInt32,
         q_smem: SharedMemPointer[Scalar[Self.q_type]],
         kv_smem: SharedMemPointer[Scalar[Self.q_type]],
@@ -981,7 +981,7 @@ struct MLA_SM100_Decode_Sparse_KV_BF16[
     # --------------------------------------------------------------------------
     @staticmethod
     @inline(.always)
-    def mmaPV(
+    fn mmaPV(
         tmem_addr: UInt32,
         kv_smem: SharedMemPointer[Scalar[Self.q_type]],
         p_bars: DecodeSM100MiscMBars[

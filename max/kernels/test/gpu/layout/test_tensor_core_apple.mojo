@@ -43,7 +43,7 @@ comptime _NUM_ELEMENTS = _N * _N
 # ---------------------------------------------------------------------------
 
 
-def mma_kernel[
+fn mma_kernel[
     a_dtype: DType, b_dtype: DType, d_dtype: DType
 ](
     a_ptr: MutPointer[Scalar[a_dtype], MutAnyOrigin],
@@ -63,7 +63,7 @@ def mma_kernel[
 # ---------------------------------------------------------------------------
 
 
-def run_mma_test[
+fn run_mma_test[
     a_dtype: DType, b_dtype: DType, d_dtype: DType
 ](name: String, ctx: DeviceContext, tol: Float32 = 0.0) raises:
     print("==", name)
@@ -114,7 +114,7 @@ def run_mma_test[
 # ---------------------------------------------------------------------------
 
 
-def mma_strided_kernel(
+fn mma_strided_kernel(
     a_ptr: MutPointer[Float32, MutAnyOrigin],
     b_ptr: MutPointer[Float32, MutAnyOrigin],
     d_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -127,7 +127,7 @@ def mma_strided_kernel(
     apple_mma_store[.float32](d_ptr, _N, d_frag)
 
 
-def run_mma_test_strided(ctx: DeviceContext) raises:
+fn run_mma_test_strided(ctx: DeviceContext) raises:
     print("== test_strided")
 
     comptime _STRIDE = 2
@@ -183,7 +183,7 @@ def run_mma_test_strided(ctx: DeviceContext) raises:
 # ---------------------------------------------------------------------------
 
 
-def mma_rt_transpose_kernel(
+fn mma_rt_transpose_kernel(
     a_ptr: MutPointer[Float32, MutAnyOrigin],
     b_ptr: MutPointer[Float32, MutAnyOrigin],
     d_ff_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -213,7 +213,7 @@ def mma_rt_transpose_kernel(
     apple_mma_store[.float32](d_tt_ptr, _N, d_tt)
 
 
-def _check_transpose(
+fn _check_transpose(
     name: String,
     a: ImmPointer[Float32, _],
     b: ImmPointer[Float32, _],
@@ -240,7 +240,7 @@ def _check_transpose(
     return pass_
 
 
-def run_mma_test_runtime_transpose(ctx: DeviceContext) raises:
+fn run_mma_test_runtime_transpose(ctx: DeviceContext) raises:
     print("== test_runtime_transpose")
 
     # Semi-random values in {-2, -1, 0, 1, 2} — no special structure.
@@ -350,12 +350,12 @@ def run_mma_test_runtime_transpose(ctx: DeviceContext) raises:
 # CHECK: {{PASS|SKIP}}
 
 
-def _skip(name: String):
+fn _skip(name: String):
     print("==", name)
     print("SKIP: requires Apple M5 + Metal 4")
 
 
-def _skip_all():
+fn _skip_all():
     """Print SKIP for all tests — used on non-M5 Apple GPUs."""
     _skip("test_f16_f16")
     _skip("test_f16_bf16")
@@ -377,7 +377,7 @@ def _skip_all():
     _skip("test_runtime_transpose")
 
 
-def main() raises:
+fn main() raises:
     # Compile-time: verify the compiler is targeting Metal 4+.
     # _accelerator_arch() is "metal:4" (bazel) or "metal:5-metal4" (mojo).
     comptime if "metal" not in _accelerator_arch():

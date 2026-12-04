@@ -85,7 +85,7 @@ comptime Q_SMALL = Float32(0.03)
 comptime Q_POISON = Float32(1.0)
 
 
-def _run(poison_row: Int, ctx: DeviceContext) raises -> Float32:
+fn _run(poison_row: Int, ctx: DeviceContext) raises -> Float32:
     """Builds Q with `poison_row` at Q_POISON and every other row at
     Q_SMALL (a `poison_row` outside `[0, BM)` poisons nothing), runs
     `mha_prefill_v2`, and returns the sum of row 0's output elements.
@@ -169,7 +169,7 @@ def _run(poison_row: Int, ctx: DeviceContext) raises -> Float32:
     return row0_sum
 
 
-def test_lazy_rescale_crossrow_canary(ctx: DeviceContext, rng_seed: Int) raises:
+fn test_lazy_rescale_crossrow_canary(ctx: DeviceContext, rng_seed: Int) raises:
     """Row 0's output must not depend on which OTHER row in its warp
     triggers the lazy-rescale gate."""
     seed(rng_seed)
@@ -202,7 +202,7 @@ def test_lazy_rescale_crossrow_canary(ctx: DeviceContext, rng_seed: Int) raises:
     )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         var failures = List[String]()
         for s in range(24):

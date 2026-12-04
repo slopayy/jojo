@@ -68,26 +68,26 @@ trait PipelineSchedule:
 
     # --- Required (kernel-specific) ---
 
-    def config(self) -> PipelineConfig:
+    fn config(self) -> PipelineConfig:
         """Pipeline configuration (depth, MMA grid, etc.)."""
         ...
 
-    def build_body(self) -> List[OpDesc]:
+    fn build_body(self) -> List[OpDesc]:
         """Construct the pipelined loop body (raw data ops)."""
         ...
 
     # --- Defaults (framework-derived, override if needed) ---
 
-    def derive_edges(self, body: List[OpDesc]) -> List[DepEdge]:
+    fn derive_edges(self, body: List[OpDesc]) -> List[DepEdge]:
         """Derive LDG dependency edges. Default: inferred from op types + config.
         """
         return derive_edges_from_ops(body, self.config())
 
-    def schedule_config(self) -> ScheduleConfig:
+    fn schedule_config(self) -> ScheduleConfig:
         """Tuning knobs for scheduling and wait derivation."""
         return ScheduleConfig()
 
-    def transform_kernel(
+    fn transform_kernel(
         self, ker: List[ScheduleEntry], body: List[OpDesc]
     ) -> List[ScheduleEntry]:
         """Post-process kernel entries (e.g., append AMD schedule hints).
@@ -97,7 +97,7 @@ trait PipelineSchedule:
         """
         return ker.copy()
 
-    def build_explicit_blocks(
+    fn build_explicit_blocks(
         self,
         body: List[OpDesc],
         program: PipelineProgram,
@@ -134,7 +134,7 @@ trait PipelineSchedule:
         """
         return List[List[OpDesc]]()
 
-    def bootstrap_frags(self) -> List[OpDesc]:
+    fn bootstrap_frags(self) -> List[OpDesc]:
         """Returns optional fragment loads to issue at the prologue tail.
 
         Each bootstrap frag is emitted by the framework as
@@ -187,7 +187,7 @@ struct ScheduleCompiler(Movable):
     var lgkm_per_load_a: Int
     var lgkm_per_load_b: Int
 
-    def __init__(out self):
+    fn __init__(out self):
         # Sentinel config — overwritten by compile().
         self.config = PipelineConfig(
             depth=0,
@@ -220,7 +220,7 @@ struct ScheduleCompiler(Movable):
 
     # --- Trait-based compilation ---
 
-    def compile[S: PipelineSchedule](mut self, schedule: S):
+    fn compile[S: PipelineSchedule](mut self, schedule: S):
         """Full pipeline compilation from a schedule definition.
 
         The framework owns all phase derivation:
@@ -279,7 +279,7 @@ struct ScheduleCompiler(Movable):
             self.warp_stagger_index = ws.fixed_amount
 
 
-def compile_schedule[
+fn compile_schedule[
     S: PipelineSchedule,
 ](schedule: S) -> ScheduleCompiler:
     """Compile a PipelineSchedule into a ScheduleCompiler.

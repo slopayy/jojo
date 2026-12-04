@@ -18,10 +18,10 @@ from layout.tile_tensor import stack_allocation
 
 
 # CHECK-LABEL: test_no_alloca_fill
-def test_no_alloca_fill():
+fn test_no_alloca_fill():
     print("== test_no_alloca_fill")
 
-    def tile_tensor_kernel(
+    fn tile_tensor_kernel(
         output: TileTensor[.float32, type_of(row_major((0, 0))), MutAnyOrigin],
         i: Int,
         j: Int,
@@ -40,5 +40,5 @@ def test_no_alloca_fill():
     )
 
 
-def main():
+fn main():
     test_no_alloca_fill()

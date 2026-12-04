@@ -17,7 +17,7 @@ from std.tempfile import NamedTemporaryFile
 from std.testing import TestSuite, assert_equal
 
 
-def test_getsize() raises:
+fn test_getsize() raises:
     with NamedTemporaryFile(delete=False) as tmp_file:
         var file_path = tmp_file.name
         # No bytes written yet, 0 size.
@@ -27,5 +27,5 @@ def test_getsize() raises:
         assert_equal(getsize(file_path), data_to_write.byte_length())
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

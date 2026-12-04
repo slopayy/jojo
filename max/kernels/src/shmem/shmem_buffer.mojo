@@ -47,18 +47,18 @@ struct SHMEMBuffer[dtype: DType](DevicePassable, Sized):
         Scalar[Self.dtype], MutAnyOrigin
     ]
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode(self._data, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return String(t"SHMEMBuffer[{Self.dtype}]")
 
     @doc_hidden
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         ctx: DeviceContext,
         size: Int,
@@ -74,7 +74,7 @@ struct SHMEMBuffer[dtype: DType](DevicePassable, Sized):
 
     @doc_hidden
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         ctx: DeviceContext,
         data: UnsafePointer[Scalar[Self.dtype], MutUntrackedOrigin],
@@ -84,16 +84,16 @@ struct SHMEMBuffer[dtype: DType](DevicePassable, Sized):
         self._ctx_ptr = ctx._handle
         self._size = size
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         shmem_free(self._data)
 
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         return self._size
 
-    def unsafe_ptr(self) -> UnsafePointer[Scalar[Self.dtype], MutAnyOrigin]:
+    fn unsafe_ptr(self) -> UnsafePointer[Scalar[Self.dtype], MutAnyOrigin]:
         return self._data.as_unsafe_any_origin()
 
-    def enqueue_copy_to(
+    fn enqueue_copy_to(
         self, dst_ptr: UnsafePointer[mut=True, Scalar[Self.dtype], _]
     ) raises:
         """Enqueues an asynchronous copy from this buffer to host memory.
@@ -121,7 +121,7 @@ struct SHMEMBuffer[dtype: DType](DevicePassable, Sized):
             )
         )
 
-    def enqueue_copy_to(self, dst: HostBuffer[Self.dtype]) raises:
+    fn enqueue_copy_to(self, dst: HostBuffer[Self.dtype]) raises:
         """Enqueues an asynchronous copy from this buffer to host memory.
 
         This method schedules a memory copy operation from this device buffer to the
@@ -146,7 +146,7 @@ struct SHMEMBuffer[dtype: DType](DevicePassable, Sized):
             )
         )
 
-    def enqueue_copy_from(
+    fn enqueue_copy_from(
         self, src_ptr: UnsafePointer[mut=True, Scalar[Self.dtype], _]
     ) raises:
         """Enqueues an asynchronous copy from host memory to this buffer.
@@ -177,7 +177,7 @@ struct SHMEMBuffer[dtype: DType](DevicePassable, Sized):
             )
         )
 
-    def enqueue_copy_from(self, src: HostBuffer[Self.dtype]) raises:
+    fn enqueue_copy_from(self, src: HostBuffer[Self.dtype]) raises:
         """Enqueues an asynchronous copy from host memory to this buffer.
 
         This method schedules a memory copy operation from the specified host memory

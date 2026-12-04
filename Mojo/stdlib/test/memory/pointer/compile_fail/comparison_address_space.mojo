@@ -16,7 +16,7 @@
 # Test that comparison operators reject pointers with different address spaces.
 
 
-def main():
+fn main():
     var x = 42
     var p_generic = Pointer(to=x)
     var p_global = p_generic.unsafe_address_space_cast[.GLOBAL]()

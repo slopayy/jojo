@@ -47,7 +47,7 @@ from linalg.arch.amd.block_scaled_mma import (
 
 
 @inline(.always)
-def _broadcast_scale_word(value: Float32) -> Int32:
+fn _broadcast_scale_word(value: Float32) -> Int32:
     """Pack one E8M0 scale across all 4 bytes of an Int32."""
     var scale_byte = bitcast[.uint8](
         _convert_f32_to_float8_ue8m0[target=.float8_e8m0fnu](value)
@@ -61,7 +61,7 @@ def _broadcast_scale_word(value: Float32) -> Int32:
 
 
 @inline(.always)
-def _packed_scale_word(
+fn _packed_scale_word(
     b0: Float32, b1: Float32, b2: Float32, b3: Float32
 ) -> Int32:
     """Pack 4 distinct E8M0 scales into bytes 0..3 of an Int32."""
@@ -85,7 +85,7 @@ def _packed_scale_word(
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(WARP_SIZE))
 )
-def _pack_k_kernel[
+fn _pack_k_kernel[
     PackedLayout: TensorLayout,
     BroadcastLayout: TensorLayout,
 ](
@@ -179,7 +179,7 @@ def _pack_k_kernel[
     broadcast_out.store(Coord(3 * WARP_SIZE + lane, 0), bcast_acc3)
 
 
-def test_pack_k_byte_index(ctx: DeviceContext) raises:
+fn test_pack_k_byte_index(ctx: DeviceContext) raises:
     comptime num_acc_per_dispatch = 4
     comptime num_dispatches = 4
     comptime num_values = WARP_SIZE * num_acc_per_dispatch * num_dispatches
@@ -228,7 +228,7 @@ def test_pack_k_byte_index(ctx: DeviceContext) raises:
     assert_true(saw_nonzero, "test should produce non-zero output")
 
 
-def main() raises:
+fn main() raises:
     var ctx = DeviceContext()
     comptime assert (
         ctx.default_device_info == MI355X

@@ -67,7 +67,7 @@ from linalg.matmul.gpu.amd import (
 comptime FP6_LANE_BYTES = 24
 
 
-def _mfma_format[fmt: FP6Format]() -> CDNA4F8F6F4MatrixFormat:
+fn _mfma_format[fmt: FP6Format]() -> CDNA4F8F6F4MatrixFormat:
     comptime if fmt == FP6Format.E2M3:
         return CDNA4F8F6F4MatrixFormat.FLOAT6_E2M3
     return CDNA4F8F6F4MatrixFormat.FLOAT6_E3M2
@@ -78,21 +78,21 @@ def _mfma_format[fmt: FP6Format]() -> CDNA4F8F6F4MatrixFormat:
 # ===----------------------------------------------------------------------=== #
 
 
-def _fill_random_bytes(buf: HostBuffer[.uint8], n: Int):
+fn _fill_random_bytes(buf: HostBuffer[.uint8], n: Int):
     """Every 6-bit code is a finite number in both FP6 encodings, so random
     bytes need no NaN/Inf filtering."""
     for i in range(n):
         buf[i] = UInt8(random_ui64(0, 255))
 
 
-def _fill_random_e8m0(buf: HostBuffer[.float8_e8m0fnu], n: Int):
+fn _fill_random_e8m0(buf: HostBuffer[.float8_e8m0fnu], n: Int):
     """Scales clamped to E8M0 byte range [125..129] = magnitudes [0.25..4],
     keeping f32 accumulators in range while still exercising scale-dequant."""
     for i in range(n):
         buf[i] = bitcast[.float8_e8m0fnu](UInt8(random_ui64(125, 129)))
 
 
-def _build_routing(
+fn _build_routing(
     a_offsets_host: HostBuffer[.uint32],
     expert_ids_host: HostBuffer[.int32],
     num_tokens_by_expert: List[Int],
@@ -122,7 +122,7 @@ def _build_routing(
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(256))
 )
-def _mxfp6_matmul_ref[
+fn _mxfp6_matmul_ref[
     fmt: FP6Format
 ](
     a_ptr: ImmPointer[UInt8, ImmutAnyOrigin],
@@ -182,7 +182,7 @@ def _mxfp6_matmul_ref[
     mag_ptr[unsafe_offset=m * Int(c_row_stride) + n] = magnitude
 
 
-def _per_expert_reference[
+fn _per_expert_reference[
     fmt: FP6Format, num_experts: Int, N: Int, K: Int
 ](
     ctx: DeviceContext,
@@ -230,7 +230,7 @@ def _per_expert_reference[
 # ===----------------------------------------------------------------------=== #
 
 
-def _run_preb[
+fn _run_preb[
     fmt: FP6Format,
     num_experts: Int,
     N: Int,
@@ -560,7 +560,7 @@ def _run_preb[
     return True
 
 
-def test_persistent[
+fn test_persistent[
     fmt: FP6Format,
     num_experts: Int,
     N: Int,
@@ -609,7 +609,7 @@ def test_persistent[
     ](name, num_tokens_by_expert, expert_ids_list, ctx)
 
 
-def test_direct[
+fn test_direct[
     fmt: FP6Format,
     num_experts: Int,
     N: Int,
@@ -667,7 +667,7 @@ def test_direct[
     )
 
 
-def test_launcher[
+fn test_launcher[
     fmt: FP6Format,
     num_experts: Int,
     N: Int,
@@ -698,7 +698,7 @@ def test_launcher[
     ](name, num_tokens_by_expert, expert_ids_list, ctx)
 
 
-def main() raises:
+fn main() raises:
     seed(0)
     var ctx = DeviceContext()
 

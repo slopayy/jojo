@@ -49,11 +49,11 @@ from nn.attention.gpu.amd_structured.mha_prefill_v2 import MhaPrefillV2
 # Column groups of 8 keep all distinct values exactly representable in FP8
 # at d=128: {0, 1, ..., 15}.
 @inline(.always)
-def _pattern_fp8(r: Int, c: Int) -> Float8_e4m3fn:
+fn _pattern_fp8(r: Int, c: Int) -> Float8_e4m3fn:
     return Float8_e4m3fn(Float32(c // 8))
 
 
-def kernel_load_q_fp8[
+fn kernel_load_q_fp8[
     cfg: MhaConfigV2,
     depth: Int,
 ](
@@ -95,7 +95,7 @@ def kernel_load_q_fp8[
                 dump_ptr[idx] = rebind[Scalar[cfg.dtype]](frag[f])
 
 
-def test_q_loader_contiguous_lane_layout(ctx: DeviceContext) raises:
+fn test_q_loader_contiguous_lane_layout(ctx: DeviceContext) raises:
     """Asserts that `_load_q_and_scale` produces a contiguous per-lane
     fragment matching the K loader's layout (which the MFMA hardware
     requires for correct B-operand pairing).
@@ -176,6 +176,6 @@ def test_q_loader_contiguous_lane_layout(ctx: DeviceContext) raises:
     _ = dev_dump^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_q_loader_contiguous_lane_layout(ctx)

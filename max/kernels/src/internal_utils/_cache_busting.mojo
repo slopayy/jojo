@@ -37,13 +37,13 @@ struct CacheBustingBuffer[dtype: DType](ImplicitlyCopyable):
     var stride: Int
     var buffer_size: Int
 
-    def __init__(
+    fn __init__(
         out self, tensor_size: Int, ctx: DeviceContext, enabled: Bool = True
     ) raises:
         # A TMA descriptor's globalAddress must be 16-byte aligned.
         self = Self(tensor_size, 16 // size_of[Self.dtype](), ctx, enabled)
 
-    def __init__(
+    fn __init__(
         out self,
         tensor_size: Int,
         alignment: Int,
@@ -65,12 +65,12 @@ struct CacheBustingBuffer[dtype: DType](ImplicitlyCopyable):
         self._buf = ctx.enqueue_create_buffer[Self.dtype](alloc)
 
     @inline(.always)
-    def offset(self, iteration: Int) -> Int:
+    fn offset(self, iteration: Int) -> Int:
         """Element offset for a benchmark iteration. Returns 0 when disabled."""
         return (iteration * self.stride) % self.buffer_size
 
     @inline(.always)
-    def unsafe_ptr(self) -> DeviceBuffer[Self.dtype]._DevicePtr:
+    fn unsafe_ptr(self) -> DeviceBuffer[Self.dtype]._DevicePtr:
         """Raw device pointer to base of buffer."""
         # TODO: This should properly keep/use origins.
         # `DeviceBuffer.unsafe_ptr()` ties the returned pointer's mutability
@@ -82,7 +82,7 @@ struct CacheBustingBuffer[dtype: DType](ImplicitlyCopyable):
         )
 
     @inline(.always)
-    def offset_ptr(self, iteration: Int) -> DeviceBuffer[Self.dtype]._DevicePtr:
+    fn offset_ptr(self, iteration: Int) -> DeviceBuffer[Self.dtype]._DevicePtr:
         """Device pointer offset to the window for this iteration."""
         # TODO: This should properly keep/use origins.
         # `DeviceBuffer.unsafe_ptr()` ties the returned pointer's mutability
@@ -94,17 +94,17 @@ struct CacheBustingBuffer[dtype: DType](ImplicitlyCopyable):
         )
 
     @inline(.always)
-    def device_buffer(self) -> DeviceBuffer[Self.dtype]:
+    fn device_buffer(self) -> DeviceBuffer[Self.dtype]:
         """Access underlying DeviceBuffer (copy, since DeviceBuffer is
         ImplicitlyCopyable)."""
         return self._buf
 
     @inline(.always)
-    def alloc_size(self) -> Int:
+    fn alloc_size(self) -> Int:
         """Number of elements allocated."""
         return len(self._buf)
 
-    def init_on_device(
+    fn init_on_device(
         self, init_type: InitializationType, ctx: DeviceContext
     ) raises where conforms_to(Scalar[Self.dtype], DevicePassable):
         """Initialize the entire buffer on the device."""
@@ -114,7 +114,7 @@ struct CacheBustingBuffer[dtype: DType](ImplicitlyCopyable):
             self._buf, self.alloc_size(), init_type, ctx
         )
 
-    def init_scales_on_device(
+    fn init_scales_on_device(
         self, init_type: InitializationType, ctx: DeviceContext
     ) raises:
         """Initialize the entire scales buffer on the device."""

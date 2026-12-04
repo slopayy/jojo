@@ -58,7 +58,7 @@ comptime test_2d_shapes = (
 )
 
 
-def reducescatter_test[
+fn reducescatter_test[
     dtype: DType,
     ngpus: Int,
     rank: Int,
@@ -244,7 +244,7 @@ def reducescatter_test[
     @inline(.always)
     @__parameter
     @__copy_capture(out_bufs)
-    def outputs_lambda[
+    fn outputs_lambda[
         input_index: Int,
         _dtype: DType,
         _width: SIMDLength,
@@ -420,7 +420,7 @@ def reducescatter_test[
 
 
 @inline(.always)
-def _residual_value[
+fn _residual_value[
     dtype: DType
 ](group_id: Int, flat_idx: Int) -> Scalar[dtype]:
     """Residual pattern: replicated within a group, distinct between groups.
@@ -431,7 +431,7 @@ def _residual_value[
     return Scalar[dtype]((flat_idx % 7) + 1 + 8 * group_id)
 
 
-def grouped_reducescatter_test[
+fn grouped_reducescatter_test[
     ngpus: Int = 4,
     group_size: Int = 2,
     axis: Int = 0,
@@ -666,7 +666,7 @@ def grouped_reducescatter_test[
     _ = res_bufs_list^
 
 
-def run_reducescatter_sweep[use_multimem: Bool]() raises:
+fn run_reducescatter_sweep[use_multimem: Bool]() raises:
     """Run reduce-scatter tests across 1D and 2D configurations."""
     var list_of_ctx = List[DeviceContext](capacity=MAX_GPUS)
     for i in range(DeviceContext.number_of_devices()):
@@ -747,7 +747,7 @@ def run_reducescatter_sweep[use_multimem: Bool]() raises:
                     raise e^
 
 
-def main() raises:
+fn main() raises:
     assert_true(
         DeviceContext.number_of_devices() > 1, "must have multiple GPUs"
     )

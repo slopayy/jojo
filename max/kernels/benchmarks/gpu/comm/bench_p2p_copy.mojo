@@ -69,7 +69,7 @@ comptime _target_address_space = (
 )
 
 
-def _mode_name[direction: Int]() -> String:
+fn _mode_name[direction: Int]() -> String:
     comptime match direction:
         case 0:
             return "unidir-push"
@@ -84,7 +84,7 @@ def _mode_name[direction: Int]() -> String:
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
-def p2p_copy_kernel[
+fn p2p_copy_kernel[
     dtype: DType,
     width: Int,
 ](
@@ -108,7 +108,7 @@ def p2p_copy_kernel[
         ](elem_idx, data)
 
 
-def bench_p2p[
+fn bench_p2p[
     dtype: DType,
     simd_width: Int,
     direction: Int,
@@ -163,11 +163,11 @@ def bench_p2p[
     )
 
     @inline(.always)
-    def bench_iter(
+    fn bench_iter(
         mut bencher: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {mut buf0_write, mut buf1_write, imm}:
         @inline(.always)
-        def call_fn(
+        fn call_fn(
             ctx_inner: DeviceContext, cache_iter: Int
         ) raises {mut buf0_write, mut buf1_write, imm}:
             # In unidir mode only GPU 0 does work; GPU 1 is idle.
@@ -337,7 +337,7 @@ def bench_p2p[
     _ = ctxs^
 
 
-def _verify[
+fn _verify[
     dtype: DType
 ](host: Span[Scalar[dtype], _], expected: Scalar[dtype], gpu: Int,) raises:
     for i, value in enumerate(host):
@@ -357,7 +357,7 @@ def _verify[
     print("Verification passed for GPU", gpu)
 
 
-def main() raises:
+fn main() raises:
     var num_bytes = arg_parse("num_bytes", 64 * 1024 * 1024)
     comptime dtype = get_defined_dtype["dtype", .bfloat16]()
     comptime simd_width = (

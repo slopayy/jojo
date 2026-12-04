@@ -31,7 +31,7 @@ struct MTPEhNorm:
     """Registers the `mo.mtp.eh_norm` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         target: StaticString,
         //,

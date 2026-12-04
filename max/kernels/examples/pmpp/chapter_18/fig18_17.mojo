@@ -34,7 +34,7 @@ comptime BLOCK_SIZE = 256
 comptime PRIVATE_FRONTIER_CAPACITY = 256
 
 
-def bfs_kernel(
+fn bfs_kernel(
     src_ptrs: UnsafePointer[UInt32, MutAnyOrigin],
     dst: UnsafePointer[UInt32, MutAnyOrigin],
     level: UnsafePointer[UInt32, MutAnyOrigin],
@@ -124,7 +124,7 @@ def bfs_kernel(
         commit_tid += block_dim.x
 
 
-def main() raises:
+fn main() raises:
     print("Figure 18.17: BFS with Privatization (Multi-Launch)")
     print("Note: Original uses grid sync; this uses multi-launch")
     var ctx = DeviceContext()

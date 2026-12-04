@@ -34,7 +34,7 @@ comptime NUM_LAYERS = 3
 comptime LAYER = 1
 
 
-def run_case[
+fn run_case[
     dtype: DType,
     head_dim: Int,
     slots_per_page: Int,
@@ -192,7 +192,7 @@ def run_case[
     _ = blocks^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Compressed zone: 32 entries per page, addressed by entry.
         run_case[DType.bfloat16, 128, 32, True](ctx, [5, 3], [50, 10], 48)

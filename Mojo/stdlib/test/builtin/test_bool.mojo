@@ -14,16 +14,16 @@
 from std.testing import assert_equal, assert_false, assert_true, TestSuite
 
 
-def test_default() raises:
+fn test_default() raises:
     assert_equal(Bool(), False)
 
 
-def test_min_max() raises:
+fn test_min_max() raises:
     assert_equal(Bool.MIN, False)
     assert_equal(Bool.MAX, True)
 
 
-def test_bool_cast_to_int() raises:
+fn test_bool_cast_to_int() raises:
     assert_equal(False.__int__(), 0)
     assert_equal(True.__int__(), 1)
 
@@ -31,7 +31,7 @@ def test_bool_cast_to_int() raises:
     assert_equal(Int(True), 1)
 
 
-def test_bool_none() raises:
+fn test_bool_none() raises:
     var test = None
     assert_equal(Bool(None), False)
     assert_equal(Bool(test), False)
@@ -39,20 +39,20 @@ def test_bool_none() raises:
 
 @fieldwise_init
 struct MyTrue(Boolable):
-    def __bool__(self) -> Bool:
+    fn __bool__(self) -> Bool:
         return True
 
 
-def test_convert_from_boolable() raises:
+fn test_convert_from_boolable() raises:
     assert_true(Bool(MyTrue()))
 
 
-def test_bool_representation() raises:
+fn test_bool_representation() raises:
     assert_equal(repr(True), "True")
     assert_equal(repr(False), "False")
 
 
-def test_bitwise() raises:
+fn test_bitwise() raises:
     var value: Bool
 
     # and
@@ -98,7 +98,7 @@ def test_bitwise() raises:
     assert_false(value)
 
 
-def test_comparisons() raises:
+fn test_comparisons() raises:
     assert_true(False == False)
     assert_true(True == True)
     assert_false(False == True)
@@ -130,12 +130,12 @@ def test_comparisons() raises:
     assert_true(True <= True)
 
 
-def test_float_conversion() raises:
+fn test_float_conversion() raises:
     assert_equal((True).__float__(), 1.0)
     assert_equal((False).__float__(), 0.0)
 
 
-def test_all() raises:
+fn test_all() raises:
     assert_true(all([True, True, True]))
     assert_false(all({True, False, True}))
     # empty
@@ -147,14 +147,14 @@ def test_all() raises:
     assert_false(all(map[lambda (x: Int) -> Bool: x > 0](l2)))
 
 
-def test_any() raises:
+fn test_any() raises:
     assert_true(any([True, True, True]))
     assert_false(any([False, False, False]))
     assert_false(any({False}))
     # empty
     assert_false(any(List[Int]()))
 
-    def gt0(x: Int) -> Bool:
+    fn gt0(x: Int) -> Bool:
         return x > 0
 
     var l = [1, 2, 3]
@@ -163,5 +163,5 @@ def test_any() raises:
     assert_false(any(map[gt0](l2)))
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

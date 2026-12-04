@@ -135,7 +135,7 @@ comptime FRAGMENT_LANES = 16
 
 
 @inline(.always)
-def _accum_row[mma_shape: IndexList[3], cta_group: Int](lane: Int) -> Int:
+fn _accum_row[mma_shape: IndexList[3], cta_group: Int](lane: Int) -> Int:
     """Returns the accumulator row stored in TMEM lane `lane`.
 
     With `cta_group=1` and M=64 each warp uses only the first 16 lanes of
@@ -154,7 +154,7 @@ def _accum_row[mma_shape: IndexList[3], cta_group: Int](lane: Int) -> Int:
 @__name(
     t"matmul_sm100_grouped_blockwise_scaled_fp8_1d2d_{a_type}_{b_type}_{c_type}{"_epilogue_fn" if has_epilogue_fn else ""}",
 )
-def matmul_sm100_grouped_blockwise_scaled_fp8_1d2d_kernel[
+fn matmul_sm100_grouped_blockwise_scaled_fp8_1d2d_kernel[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -530,7 +530,7 @@ def matmul_sm100_grouped_blockwise_scaled_fp8_1d2d_kernel[
                             ](c_mn)
 
 
-def grouped_matmul_sm100_blockwise_scaled_fp8[
+fn grouped_matmul_sm100_blockwise_scaled_fp8[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -616,7 +616,7 @@ def grouped_matmul_sm100_blockwise_scaled_fp8[
     )
 
 
-def grouped_matmul_sm100_blockwise_scaled_fp8[
+fn grouped_matmul_sm100_blockwise_scaled_fp8[
     EpilogueFnType: ElementwiseEpilogueFn,
     c_type: DType,
     a_type: DType,
@@ -694,7 +694,7 @@ def grouped_matmul_sm100_blockwise_scaled_fp8[
     )
 
 
-def _grouped_matmul_sm100_blockwise_scaled_fp8_impl[
+fn _grouped_matmul_sm100_blockwise_scaled_fp8_impl[
     EpilogueFnType: ElementwiseEpilogueFn,
     c_type: DType,
     a_type: DType,
@@ -860,7 +860,7 @@ def _grouped_matmul_sm100_blockwise_scaled_fp8_impl[
 
 
 @inline(.always)
-def _get_accumulator_size[
+fn _get_accumulator_size[
     *,
     c_smem_layout: Layout,
     block_tile_shape: IndexList[3],
@@ -895,7 +895,7 @@ def _get_accumulator_size[
 
 
 @inline(.always)
-def _tile_fits_full_tma[
+fn _tile_fits_full_tma[
     a_scales_type: DType, BM: Int
 ](m_tile_global_start: Int, total_m: Int) -> Bool:
     """Whether a full BM-row A/a_scales TMA is safe for this tile.
@@ -926,7 +926,7 @@ def _tile_fits_full_tma[
 
 
 @inline(.always)
-def _copy_partial_a_tile_blockwise_from_gmem[
+fn _copy_partial_a_tile_blockwise_from_gmem[
     a_type: DType,
     a_scales_type: DType,
     a_gmem_layout: TensorLayout,
@@ -999,7 +999,7 @@ def _copy_partial_a_tile_blockwise_from_gmem[
 
 
 @inline(.always)
-def load_AB[
+fn load_AB[
     a_type: DType,
     b_type: DType,
     a_scales_type: DType,
@@ -1191,7 +1191,7 @@ def load_AB[
 
 
 @inline(.always)
-def load_AB_partial[
+fn load_AB_partial[
     a_type: DType,
     b_type: DType,
     a_scales_type: DType,
@@ -1367,7 +1367,7 @@ def load_AB_partial[
 
 
 @inline(.always)
-def multi_stage_reg_epilogue[
+fn multi_stage_reg_epilogue[
     c_tile_shape: Coord,
     c_desc_shape: Coord,
     accum_type: DType,
@@ -1640,7 +1640,7 @@ def multi_stage_reg_epilogue[
 
 
 @inline(.always)
-def promote_accumulators[
+fn promote_accumulators[
     pipeline_stages: Int,
     num_accum_pipeline_stages: Int,
     accum_type: DType,
@@ -2011,7 +2011,7 @@ def promote_accumulators[
 @__name(
     t"blackwell_gmm_warp_specialized_blockwise_fp8_{a_type}_{b_type}_{c_type}",
 )
-def blackwell_gmm_tma_umma_warp_specialized_blockwise_fp8_kernel[
+fn blackwell_gmm_tma_umma_warp_specialized_blockwise_fp8_kernel[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -2603,7 +2603,7 @@ def blackwell_gmm_tma_umma_warp_specialized_blockwise_fp8_kernel[
         _ = tmem_dealloc_mbar[].arrive()
 
 
-def grouped_matmul_sm100_blockwise_scaled_fp8_persistent[
+fn grouped_matmul_sm100_blockwise_scaled_fp8_persistent[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -2937,7 +2937,7 @@ def grouped_matmul_sm100_blockwise_scaled_fp8_persistent[
 
 
 @inline(.always)
-def grouped_matmul_dynamic_scaled_fp8[
+fn grouped_matmul_dynamic_scaled_fp8[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -3018,7 +3018,7 @@ def grouped_matmul_dynamic_scaled_fp8[
         return
 
     @inline(.always)
-    def description_fn() {
+    fn description_fn() {
         var c, var a, var a_scales, var b_scales, imm
     } -> String:
         # fmt: off

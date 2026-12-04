@@ -231,12 +231,12 @@ struct MaybeUninit[T: AnyType](
     var _array: Self._mlir_type
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Construct a `MaybeUninit` in an uninitialized state."""
         __mlir_op.`lit.ownership.mark_initialized`(__get_mvalue_as_litref(self))
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self, var value: Self.T, /
     ) where conforms_to(Self.T, Movable):
         """Construct a `MaybeUninit` in an initialized state.
@@ -249,7 +249,7 @@ struct MaybeUninit[T: AnyType](
 
     @staticmethod
     @inline(.always)
-    def zeroed(out result: Self):
+    fn zeroed(out result: Self):
         """Construct a `MaybeUninit` in an uninitialized state, with the memory
         set to all 0 bytes.
 
@@ -264,7 +264,7 @@ struct MaybeUninit[T: AnyType](
         unsafe_memset_zero(Pointer(to=result), 1)
 
     @inline(.always)
-    def write(
+    fn write(
         mut self,
         var value: Self.T,
         /,
@@ -283,7 +283,7 @@ struct MaybeUninit[T: AnyType](
         self.unsafe_ptr().unsafe_write(value^)
 
     @inline(.always)
-    def unsafe_write(
+    fn unsafe_write(
         mut self, var value: Self.T, /
     ) where conforms_to(Self.T, Movable):
         """Initialize this memory with the given `value`.
@@ -308,7 +308,7 @@ struct MaybeUninit[T: AnyType](
         self.unsafe_ptr().unsafe_write(value^)
 
     @inline(.always)
-    def unsafe_write(mut self, *, var init_with: Some[def() -> Self.T]):
+    fn unsafe_write(mut self, *, var init_with: Some[def() -> Self.T]):
         """Initialize this memory with the value returned by `init_with`.
 
         The value returned by `init_with` is constructed directly into this
@@ -340,7 +340,7 @@ struct MaybeUninit[T: AnyType](
         self.unsafe_ptr().unsafe_write(init_with=init_with)
 
     @inline(.always)
-    def unsafe_assume_init(
+    fn unsafe_assume_init(
         deinit self,
     ) -> Self.T where conforms_to(Self.T, Movable):
         """Takes ownership of the contained value.
@@ -361,7 +361,7 @@ struct MaybeUninit[T: AnyType](
         return self.unsafe_ptr().unsafe_take_pointee()
 
     @inline(.always)
-    def unsafe_assume_init(ref self) -> ref[self] Self.T:
+    fn unsafe_assume_init(ref self) -> ref[self] Self.T:
         """Returns a reference to the internal value.
 
         Calling this method assumes that the memory is initialized.
@@ -378,7 +378,7 @@ struct MaybeUninit[T: AnyType](
         return self.unsafe_ptr()[]
 
     @inline(.always)
-    def unsafe_deinit(deinit self) where conforms_to(Self.T, Deinitable):
+    fn unsafe_deinit(deinit self) where conforms_to(Self.T, Deinitable):
         """Destroys the contained value.
 
         Calling this method assumes that the memory is initialized. It runs
@@ -394,7 +394,7 @@ struct MaybeUninit[T: AnyType](
         self.unsafe_ptr().unsafe_deinit_pointee()
 
     @inline(.always)
-    def unsafe_forget(deinit self):
+    fn unsafe_forget(deinit self):
         """Discards this `MaybeUninit` without destroying its contents.
 
         Unlike `unsafe_deinit()`, this does not run `T`'s destructor. Use
@@ -411,7 +411,7 @@ struct MaybeUninit[T: AnyType](
         pass
 
     @inline(.always)
-    def unsafe_ptr(
+    fn unsafe_ptr(
         ref self,
     ) -> Pointer[Self.T, origin_of(self)]:
         """Get a pointer to the underlying element.

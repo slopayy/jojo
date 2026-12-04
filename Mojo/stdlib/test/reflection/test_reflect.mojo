@@ -65,10 +65,10 @@ struct SimpleOffsetStruct(TrivialRegisterPassable):
 struct NonCopyableValue:
     var data: Int
 
-    def __init__(out self, data: Int):
+    fn __init__(out self, data: Int):
         self.data = data
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         # If this fires, `field_ref` is copying instead of returning a ref.
         print("ERROR: NonCopyableValue was copied!")
         self.data = copy.data
@@ -79,7 +79,7 @@ struct ContainerWithNonCopyable:
     var resource: NonCopyableValue
     var count: Int
 
-    def __init__(out self, id: Int, value: Int, count: Int):
+    fn __init__(out self, id: Int, value: Int, count: Int):
         self.id = id
         self.resource = NonCopyableValue(value)
         self.count = count
@@ -96,21 +96,21 @@ struct WrappedFields:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_reflect_returns_handle() raises:
+fn test_reflect_returns_handle() raises:
     comptime r = reflect[SimpleStruct]
     # The handle's T parameter is the reflected type.
     assert_equal(reflect[r.T].name(), "test_reflect.SimpleStruct")
     assert_equal(r.field_count(), 2)
 
 
-def test_reflected_t_is_usable_as_type() raises:
+fn test_reflected_t_is_usable_as_type() raises:
     comptime r = reflect[Int]
     # Reflected[Int].T is Int -> can be used in declarations.
     var v: r.T = 42
     assert_equal(v, 42)
 
 
-def test_reflected_is_zero_sized() raises:
+fn test_reflected_is_zero_sized() raises:
     """`Reflected[T]` is a tag handle: it must not occupy any storage."""
     assert_equal(size_of[Reflected[Int]](), 0)
     assert_equal(size_of[Reflected[String]](), 0)
@@ -122,35 +122,35 @@ def test_reflected_is_zero_sized() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_is_struct_user_struct() raises:
+fn test_is_struct_user_struct() raises:
     assert_true(reflect[SimpleStruct].is_struct())
     assert_true(reflect[Outer].is_struct())
     assert_true(reflect[EmptyStruct].is_struct())
 
 
-def test_is_struct_stdlib() raises:
+fn test_is_struct_stdlib() raises:
     assert_true(reflect[Int].is_struct())
     assert_true(reflect[String].is_struct())
     assert_true(reflect[Float64].is_struct())
 
 
-def _is_struct_generic[T: AnyType]() -> Bool:
+fn _is_struct_generic[T: AnyType]() -> Bool:
     return reflect[T].is_struct()
 
 
-def test_is_struct_through_generic() raises:
+fn test_is_struct_through_generic() raises:
     assert_true(_is_struct_generic[Int]())
     assert_true(_is_struct_generic[String]())
 
 
-def test_is_struct_with_mlir_primitive() raises:
+fn test_is_struct_with_mlir_primitive() raises:
     """When an MLIR primitive is reached via field_types, is_struct is False."""
     comptime types = reflect[StructWithMLIRField].field_types()
     assert_true(_is_struct_generic[types[0]]())  # Int
     assert_false(_is_struct_generic[types[1]]())  # __mlir_type.index
 
 
-def test_is_struct_as_guard() raises:
+fn test_is_struct_as_guard() raises:
     """Use `comptime if is_struct()` to guard reflection on mixed field types.
     """
     var struct_count = 0
@@ -173,33 +173,33 @@ def test_is_struct_as_guard() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_field_count_simple() raises:
+fn test_field_count_simple() raises:
     assert_equal(reflect[SimpleStruct].field_count(), 2)
 
 
-def test_field_count_nested_returns_unflattened() raises:
+fn test_field_count_nested_returns_unflattened() raises:
     # Nested struct counts the inner field as one entry, not its inner fields.
     assert_equal(reflect[Outer].field_count(), 3)
     assert_equal(reflect[Inner].field_count(), 2)
 
 
-def test_field_count_empty() raises:
+fn test_field_count_empty() raises:
     assert_equal(reflect[EmptyStruct].field_count(), 0)
 
 
-def test_field_names_simple() raises:
+fn test_field_names_simple() raises:
     var names = reflect[SimpleStruct].field_names()
     assert_equal(names[0], "x")
     assert_equal(names[1], "y")
 
 
-def test_field_types_match_get_type_name() raises:
+fn test_field_types_match_get_type_name() raises:
     comptime types = reflect[SimpleStruct].field_types()
     assert_equal(reflect[types[0]].name(), "SIMD[DType.int, 1]")
     assert_equal(reflect[types[1]].name(), "SIMD[DType.float64, 1]")
 
 
-def test_field_iteration() raises:
+fn test_field_iteration() raises:
     var count = 0
     comptime r = reflect[SimpleStruct]
     comptime for i in range(r.field_count()):
@@ -211,11 +211,11 @@ def test_field_iteration() raises:
     assert_equal(count, 2)
 
 
-def _count_fields_generic[T: AnyType]() -> Int:
+fn _count_fields_generic[T: AnyType]() -> Int:
     return reflect[T].field_count()
 
 
-def test_field_count_through_generic() raises:
+fn test_field_count_through_generic() raises:
     assert_equal(_count_fields_generic[SimpleStruct](), 2)
     assert_equal(_count_fields_generic[Outer](), 3)
     assert_equal(_count_fields_generic[EmptyStruct](), 0)
@@ -226,20 +226,20 @@ def test_field_count_through_generic() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_field_index_simple() raises:
+fn test_field_index_simple() raises:
     comptime r = reflect[SimpleStruct]
     assert_equal(r.field_index["x"](), 0)
     assert_equal(r.field_index["y"](), 1)
 
 
-def test_field_index_nested() raises:
+fn test_field_index_nested() raises:
     comptime r = reflect[Outer]
     assert_equal(r.field_index["name"](), 0)
     assert_equal(r.field_index["inner"](), 1)
     assert_equal(r.field_index["count"](), 2)
 
 
-def test_field_by_name_simple() raises:
+fn test_field_by_name_simple() raises:
     comptime r = reflect[SimpleStruct]
     comptime x_type = r.field["x"]
     assert_equal(x_type.name(), "SIMD[DType.int, 1]")
@@ -248,7 +248,7 @@ def test_field_by_name_simple() raises:
     assert_equal(y_type.name(), "SIMD[DType.float64, 1]")
 
 
-def test_field_returns_reflected_handle() raises:
+fn test_field_returns_reflected_handle() raises:
     """`field[name]` returns a `Reflected[FieldT]`, fully composable."""
     comptime r = reflect[Outer]
     comptime inner_handle = r.field["inner"]
@@ -258,13 +258,13 @@ def test_field_returns_reflected_handle() raises:
     assert_equal(inner_handle.field_names()[1], "b")
 
 
-def test_field_usable_as_type_annotation() raises:
+fn test_field_usable_as_type_annotation() raises:
     comptime y_type = reflect[SimpleStruct].field["y"]
     var v: y_type.T = 3.14
     assert_true(v > 3.0)
 
 
-def test_field_matches_field_types_by_index() raises:
+fn test_field_matches_field_types_by_index() raises:
     comptime r = reflect[SimpleStruct]
     comptime idx = r.field_index["x"]()
     comptime by_name = r.field["x"]
@@ -272,7 +272,7 @@ def test_field_matches_field_types_by_index() raises:
     assert_equal(by_name.name(), reflect[by_idx].name())
 
 
-def test_field_at_simple() raises:
+fn test_field_at_simple() raises:
     comptime r = reflect[SimpleStruct]
     comptime x_type = r.field_at[0]
     assert_equal(x_type.name(), "SIMD[DType.int, 1]")
@@ -281,14 +281,14 @@ def test_field_at_simple() raises:
     assert_equal(y_type.name(), "SIMD[DType.float64, 1]")
 
 
-def test_field_at_matches_by_name() raises:
+fn test_field_at_matches_by_name() raises:
     comptime r = reflect[SimpleStruct]
     comptime by_name = r.field["y"]
     comptime by_idx = r.field_at[r.field_index["y"]()]
     assert_equal(by_idx.name(), by_name.name())
 
 
-def test_field_at_returns_reflected_handle() raises:
+fn test_field_at_returns_reflected_handle() raises:
     """`field_at[idx]` returns a `Reflected[FieldT]`, fully composable."""
     comptime r = reflect[Outer]
     comptime inner_handle = r.field_at[1]
@@ -297,13 +297,13 @@ def test_field_at_returns_reflected_handle() raises:
     assert_equal(inner_handle.field_names()[1], "b")
 
 
-def test_field_at_usable_as_type_annotation() raises:
+fn test_field_at_usable_as_type_annotation() raises:
     comptime y_type = reflect[SimpleStruct].field_at[1]
     var v: y_type.T = 3.14
     assert_true(v > 3.0)
 
 
-def _field_base_names_generic[T: AnyType]() -> String:
+fn _field_base_names_generic[T: AnyType]() -> String:
     """Recover each field's concrete type by index through a generic `T`."""
     comptime r = reflect[T]
     var seen = String("")
@@ -314,12 +314,12 @@ def _field_base_names_generic[T: AnyType]() -> String:
     return seen^
 
 
-def test_field_at_through_generic() raises:
+fn test_field_at_through_generic() raises:
     # `Int` is `SIMD[DType.int, 1]`, so its base name is `SIMD`.
     assert_equal(_field_base_names_generic[Outer](), "String,Inner,SIMD,")
 
 
-def test_field_at_peels_wrapper() raises:
+fn test_field_at_peels_wrapper() raises:
     """Find a wrapped field by index and peel its inner concrete type."""
     comptime opt = reflect[WrappedFields].field_at[1]
     assert_equal(opt.base_name(), "Optional")
@@ -328,7 +328,7 @@ def test_field_at_peels_wrapper() raises:
     assert_equal(reflect[Inner].name(), "SIMD[DType.int64, 1]")
 
 
-def test_field_at_first_index() raises:
+fn test_field_at_first_index() raises:
     comptime first = reflect[Outer].field_at[0]
     assert_equal(first.name(), "String")
 
@@ -344,7 +344,7 @@ struct PointForRef:
     var y: Int
 
 
-def test_field_ref_basic_read() raises:
+fn test_field_ref_basic_read() raises:
     var p = PointForRef(10, 20)
     comptime r = reflect[PointForRef]
     ref x_ref = r.field_ref[0](p)
@@ -353,7 +353,7 @@ def test_field_ref_basic_read() raises:
     assert_equal(y_ref, 20)
 
 
-def test_field_ref_mutation() raises:
+fn test_field_ref_mutation() raises:
     var p = PointForRef(1, 2)
     comptime r = reflect[PointForRef]
     r.field_ref[0](p) = 100
@@ -362,7 +362,7 @@ def test_field_ref_mutation() raises:
     assert_equal(p.y, 200)
 
 
-def test_field_ref_non_copyable() raises:
+fn test_field_ref_non_copyable() raises:
     """Verify `field_ref` does not copy non-copyable fields."""
     var c = ContainerWithNonCopyable(42, 100, 5)
     comptime r = reflect[ContainerWithNonCopyable]
@@ -379,14 +379,14 @@ def test_field_ref_non_copyable() raises:
     assert_equal(c.resource.data, 999)
 
 
-def _print_fields_generic[T: AnyType](ref s: T):
+fn _print_fields_generic[T: AnyType](ref s: T):
     """Generic example: works with parametric idx in a comptime for loop."""
     comptime r = reflect[T]
     comptime for i in range(r.field_count()):
         _ = r.field_ref[i](s)
 
 
-def test_field_ref_parametric_index() raises:
+fn test_field_ref_parametric_index() raises:
     var p = PointForRef(10, 20)
     var c = ContainerWithNonCopyable(1, 2, 3)
     _print_fields_generic(p)
@@ -398,13 +398,13 @@ def test_field_ref_parametric_index() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_field_offset_first_is_zero() raises:
+fn test_field_offset_first_is_zero() raises:
     comptime r = reflect[SimpleOffsetStruct]
     assert_equal(r.field_offset[name="x"](), 0)
     assert_equal(r.field_offset[index=0](), 0)
 
 
-def test_field_offset_with_padding() raises:
+fn test_field_offset_with_padding() raises:
     comptime r = reflect[OffsetTestStruct]
     assert_equal(r.field_offset[name="a"](), 0)
     assert_equal(r.field_offset[name="b"](), 8)  # aligned to 8
@@ -412,7 +412,7 @@ def test_field_offset_with_padding() raises:
     assert_equal(r.field_offset[name="d"](), 20)  # aligned to 4
 
 
-def test_field_offset_by_index_matches_by_name() raises:
+fn test_field_offset_by_index_matches_by_name() raises:
     comptime r = reflect[OffsetTestStruct]
     assert_equal(r.field_offset[index=0](), r.field_offset[name="a"]())
     assert_equal(r.field_offset[index=1](), r.field_offset[name="b"]())
@@ -420,7 +420,7 @@ def test_field_offset_by_index_matches_by_name() raises:
     assert_equal(r.field_offset[index=3](), r.field_offset[name="d"]())
 
 
-def test_field_offset_iteration() raises:
+fn test_field_offset_iteration() raises:
     comptime r = reflect[OffsetTestStruct]
     var offsets = Array[Int, 4](
         fill_with_unrolled=lambda [i: Int]() -> Int: r.field_offset[index=i]()
@@ -440,20 +440,20 @@ struct StructToCapture(ImplicitlyCopyable):
     var x: Int
     var y: Int
 
-    def __init__(out self: Self):
+    fn __init__(out self: Self):
         self.x = 27
         self.y = 42
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         self.x = copy.x
         self.y = copy.y
 
 
-def test_closure_capture_struct_reflection() raises:
+fn test_closure_capture_struct_reflection() raises:
     """A closure captures a struct."""
     var s = StructToCapture()
 
-    def closure() {var s} -> None:
+    fn closure() {var s} -> None:
         pass
 
     closure()
@@ -469,13 +469,13 @@ def test_closure_capture_struct_reflection() raises:
     assert_equal(reflect[s_type].field_count(), 2)
 
 
-def test_imm_capture_field_type_name() raises:
+fn test_imm_capture_field_type_name() raises:
     """`{imm}`/`{mut}` capture fields are refs; `name()` prints the pointee."""
     var a: Int = 0
     var b: Int = 1
     var s = String("x")
 
-    def closure() {imm a, imm b, mut s}:
+    fn closure() {imm a, imm b, mut s}:
         _ = a
         _ = b
         s += "!"
@@ -492,16 +492,16 @@ def test_imm_capture_field_type_name() raises:
     assert_equal(reflect[s_type].name(), "ref[String]")
 
 
-def test_nested_closure_capture_reflection() raises:
+fn test_nested_closure_capture_reflection() raises:
     """A closure captured by another closure is reflectable as a struct."""
     var x = UInt32(1)
     var y = UInt32(2)
     var z = UInt32(3)
 
-    def inner() {var x} -> None:
+    fn inner() {var x} -> None:
         pass
 
-    def outer() {var y, var z, var inner} -> None:
+    fn outer() {var y, var z, var inner} -> None:
         pass
 
     outer()
@@ -521,20 +521,20 @@ def test_nested_closure_capture_reflection() raises:
     assert_true(reflect[inner_r.field_types()[0]].is_struct())
 
 
-def test_deeply_nested_closure_capture_reflection() raises:
+fn test_deeply_nested_closure_capture_reflection() raises:
     """Reflection works transitively: A captured by B captured by C."""
     var x = UInt32(1)
     var y = UInt32(2)
     var z = UInt32(3)
     var w = UInt32(4)
 
-    def a() {var x} -> None:
+    fn a() {var x} -> None:
         pass
 
-    def b() {var y, var a} -> None:
+    fn b() {var y, var a} -> None:
         pass
 
-    def c() {var z, var w, var b} -> None:
+    fn c() {var z, var w, var b} -> None:
         pass
 
     c()
@@ -558,5 +558,5 @@ def test_deeply_nested_closure_capture_reflection() raises:
     assert_true(reflect[a_type.field_types()[0]].is_struct())
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

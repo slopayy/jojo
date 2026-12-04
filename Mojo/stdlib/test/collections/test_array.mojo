@@ -32,7 +32,7 @@ from test_utils import (
 from std.testing import assert_equal, assert_true, assert_false, TestSuite
 
 
-def test_array_unsafe_get() raises:
+fn test_array_unsafe_get() raises:
     # Negative indexing is undefined behavior with unsafe_get
     # so there are not test cases for it.
     var arr: Array[Int, 3] = [0, 0, 0]
@@ -50,7 +50,7 @@ def test_array_unsafe_get() raises:
     assert_equal(arr.unsafe_get(2), 3)
 
 
-def test_array_int() raises:
+fn test_array_int() raises:
     var arr: Array[Int, 3] = [0, 0, 0]
 
     assert_equal(arr[0], 0)
@@ -94,12 +94,12 @@ def test_array_int() raises:
     var arr3: Array[Int, 1] = [5]
     assert_equal(arr3[0], 5)
 
-    def test_init_fill[size: Int, dt: DType](arg: Scalar[dt]) raises {imm}:
+    fn test_init_fill[size: Int, dt: DType](arg: Scalar[dt]) raises {imm}:
         var arr = Array[Scalar[dt], size](fill=arg)
         for i in range(size):
             assert_equal(arr[i], arg)
 
-    def test_init_fill_scalars[*dts: DType, sizes: List[Int]]() raises {imm}:
+    fn test_init_fill_scalars[*dts: DType, sizes: List[Int]]() raises {imm}:
         comptime for current_size in range(len(sizes)):
             comptime for current_type in range(dts.size):
                 test_init_fill[sizes[current_size]](
@@ -121,7 +121,7 @@ def test_array_int() raises:
     test_init_fill[2048](Int64.MAX)
 
 
-def test_array_getitem_slice() raises:
+fn test_array_getitem_slice() raises:
     var arr: Array[Int, 5] = [1, 2, 3, 4, 5]
 
     var middle = arr[1:4]
@@ -152,7 +152,7 @@ def test_array_getitem_slice() raises:
     assert_equal(arr[1], 20)
 
 
-def test_array_fill_with() raises:
+fn test_array_fill_with() raises:
     var squares = Array[Int, 5](fill_with=lambda (i: Int) -> Int: i * i)
     for i in range(5):
         assert_equal(squares[i], i * i)
@@ -162,8 +162,8 @@ def test_array_fill_with() raises:
         assert_equal(strs[i], String(i))
 
 
-def test_array_fill_with_named_function() raises:
-    def cube(i: Int) {imm} -> Int:
+fn test_array_fill_with_named_function() raises:
+    fn cube(i: Int) {imm} -> Int:
         return i * i * i
 
     var cubes = Array[Int, 4](fill_with=cube)
@@ -171,7 +171,7 @@ def test_array_fill_with_named_function() raises:
         assert_equal(cubes[i], i * i * i)
 
 
-def test_array_fill_with_non_movable() raises:
+fn test_array_fill_with_non_movable() raises:
     var arr = Array[NonMovable, 3](
         fill_with=lambda (i: Int) -> NonMovable: NonMovable(i * 10)
     )
@@ -180,7 +180,7 @@ def test_array_fill_with_non_movable() raises:
     assert_equal(arr[2].value, 20)
 
 
-def test_array_fill_with_wide_element() raises:
+fn test_array_fill_with_wide_element() raises:
     # A 32-byte element derives an 8-element batch, leaving a 5-element
     # remainder here -- a different batch/remainder split than any scalar case.
     comptime size = 21
@@ -192,14 +192,14 @@ def test_array_fill_with_wide_element() raises:
             assert_equal(arr[i][j], i)
 
 
-def test_array_fill_with_crosses_batch_boundary() raises:
+fn test_array_fill_with_crosses_batch_boundary() raises:
     comptime size = 130
     var arr = Array[Int, size](fill_with=lambda (i: Int) -> Int: i + 1)
     for i in range(size):
         assert_equal(arr[i], i + 1)
 
 
-def test_array_String() raises:
+fn test_array_String() raises:
     var arr: Array[String, 3] = ["hi", "hello", "hey"]
 
     assert_equal(arr[0], "hi")
@@ -240,7 +240,7 @@ def test_array_String() raises:
     assert_equal(arr3[0], "hi")
 
 
-def test_array_default_init() raises:
+fn test_array_default_init() raises:
     var arr = Array[Int, 5]()
     for i in range(5):
         assert_equal(arr[i], Int())
@@ -250,7 +250,7 @@ def test_array_default_init() raises:
         assert_equal(arr2[i], String())
 
 
-def test_array_int_pointer() raises:
+fn test_array_int_pointer() raises:
     var arr: Array[Int, 3] = [0, 10, 20]
 
     var ptr = arr.unsafe_ptr()
@@ -274,7 +274,7 @@ def test_array_int_pointer() raises:
     _ = arr
 
 
-def test_array_unsafe_assume_initialized_constructor_string() raises:
+fn test_array_unsafe_assume_initialized_constructor_string() raises:
     var maybe_uninitialized_arr = Array[MaybeUninit[String], 3](
         uninitialized=True
     )
@@ -308,13 +308,13 @@ def test_array_unsafe_assume_initialized_constructor_string() raises:
     # might want to add a test for that in the future.
 
 
-def test_array_contains() raises:
+fn test_array_contains() raises:
     var arr: Array[String, 3] = ["hi", "hello", "hey"]
     assert_true("hi" in arr)
     assert_true(not "greetings" in arr)
 
 
-def test_array_runs_destructors() raises:
+fn test_array_runs_destructors() raises:
     """Ensure we delete the right number of elements."""
     var destructor_recorder = List[Int]()
     var ptr = Pointer(to=destructor_recorder).as_imm()
@@ -335,7 +335,7 @@ def test_array_runs_destructors() raises:
     assert_equal(destructor_recorder[3], 30)
 
 
-def test_unsafe_ptr() raises:
+fn test_unsafe_ptr() raises:
     comptime N = 10
     var arr = Array[Int, 10](fill=0)
     for i in range(N):
@@ -346,7 +346,7 @@ def test_unsafe_ptr() raises:
         assert_equal(arr[i], ptr[unsafe_offset=i])
 
 
-def _test_size_of_array[current_type: Copyable, capacity: Int]() raises:
+fn _test_size_of_array[current_type: Copyable, capacity: Int]() raises:
     """Testing if `size_of` the array equals capacity * `size_of` current_type.
 
     Parameters:
@@ -360,11 +360,11 @@ def _test_size_of_array[current_type: Copyable, capacity: Int]() raises:
     )
 
 
-def test_size_of_array() raises:
+fn test_size_of_array() raises:
     _test_size_of_array[Int, 32]()
 
 
-def test_move() raises:
+fn test_move() raises:
     """Test that moving an Array works correctly."""
 
     # === 1. Check that the move constructor is called correctly. ===
@@ -418,7 +418,7 @@ def test_move() raises:
     _ = del_counter
 
 
-def test_different_types() raises:
+fn test_different_types() raises:
     """Test with different element types."""
     # Test with single element
     var single: Array[Int, 1] = [42]
@@ -436,7 +436,7 @@ def test_different_types() raises:
     assert_equal(filled_str, "[99, 99, 99, 99]")
 
 
-def test_write_to() raises:
+fn test_write_to() raises:
     """Test Writable trait implementation."""
     var array: Array[Int, 3] = [10, 20, 30]
     check_write_to(array, expected="[10, 20, 30]", is_repr=False)
@@ -448,7 +448,7 @@ def test_write_to() raises:
     check_write_to(single_elem, expected="[42]", is_repr=False)
 
 
-def test_write_repr_to() raises:
+fn test_write_repr_to() raises:
     """Test write_repr_to implementation."""
     var array: Array[Int, 3] = [1, 2, 3]
     check_write_to(
@@ -465,7 +465,7 @@ def test_write_repr_to() raises:
     )
 
 
-def test_array_triviality() raises:
+fn test_array_triviality() raises:
     assert_true(IsTriviallyDeinitable[Array[Int, 1]])
     assert_true(IsTriviallyCopyable[Array[Int, 1]])
     assert_true(IsTriviallyMovable[Array[Int, 1]])
@@ -475,7 +475,7 @@ def test_array_triviality() raises:
     assert_true(IsTriviallyMovable[Array[String, 1]])
 
 
-def _return_array[copy: Bool = False]() -> Array[Int32, 4]:
+fn _return_array[copy: Bool = False]() -> Array[Int32, 4]:
     var arr = Array[Int32, 4](fill=0)
 
     comptime if copy:
@@ -484,7 +484,7 @@ def _return_array[copy: Bool = False]() -> Array[Int32, 4]:
         return arr^
 
 
-def _return_batched_array[copy: Bool = False]() -> Array[Int32, 128]:
+fn _return_batched_array[copy: Bool = False]() -> Array[Int32, 128]:
     var arr = Array[Int32, 128](fill=0)
 
     comptime if copy:
@@ -493,12 +493,12 @@ def _return_batched_array[copy: Bool = False]() -> Array[Int32, 128]:
         return arr^
 
 
-def test_array_batched_copy_and_move_llvm_ir() raises:
+fn test_array_batched_copy_and_move_llvm_ir() raises:
     # `Int32` batches 64 elements at a time, so 128 reaches `fill=`'s batched
     # runtime loop, unlike the 4-element case above which unrolls at compile
     # time. A callsite marker is expected for the live loop, so this checks
     # only the range attribute.
-    def _test(ir: StringSlice) raises:
+    fn _test(ir: StringSlice) raises:
         assert_true("initializes((0, 512))" in ir)
 
     var move_info = compile_info[
@@ -511,8 +511,8 @@ def test_array_batched_copy_and_move_llvm_ir() raises:
     _test(copy_info.asm)
 
 
-def test_array_copy_and_move_llvm_ir() raises:
-    def _test(ir: StringSlice) raises:
+fn test_array_copy_and_move_llvm_ir() raises:
+    fn _test(ir: StringSlice) raises:
         assert_true("initializes((0, 16))" in ir)
         assert_false('asm sideeffect "nop"' in ir)
 
@@ -526,7 +526,7 @@ def test_array_copy_and_move_llvm_ir() raises:
     _test(copy_info.asm)
 
 
-def test_array_iter() raises:
+fn test_array_iter() raises:
     var arr: Array[Int, 3] = [0, 1, 2]
     var s = 0
     for el in arr:
@@ -538,7 +538,7 @@ def test_array_iter() raises:
     assert_equal(s, 0)
 
 
-def test_array_iter_mut() raises:
+fn test_array_iter_mut() raises:
     var arr: Array[Int, 3] = [0, 1, 2]
     for ref el in arr:
         el += 1
@@ -549,7 +549,7 @@ def test_array_iter_mut() raises:
     assert_equal(s, 6)
 
 
-def _test_array_iter_bounds[
+fn _test_array_iter_bounds[
     I: Iterator
 ](var array_iter: I, array_len: Int) raises where conforms_to(
     I.Element, Deinitable
@@ -578,7 +578,7 @@ struct NonMovable(not Movable):
 
     var value: Int
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self.value = value
 
 
@@ -597,11 +597,11 @@ struct DefaultableNonMovable(Defaultable, not Movable):
 
     var value: Int
 
-    def __init__(out self):
+    fn __init__(out self):
         self.value = 0
 
 
-def test_array_eq() raises:
+fn test_array_eq() raises:
     var a: Array[Int, 3] = [1, 2, 3]
     var b: Array[Int, 3] = [1, 2, 3]
     var c: Array[Int, 3] = [1, 2, 4]
@@ -637,7 +637,7 @@ def test_array_eq() raises:
     assert_true(g != i)
 
 
-def test_array_ordering() raises:
+fn test_array_ordering() raises:
     # Lexicographic ordering: the first differing element decides, so
     # `[1, 5] < [2, 3]` even though `5 > 3`. This is the key behavioral
     # difference from `IndexList`'s element-wise comparison.
@@ -691,7 +691,7 @@ def test_array_ordering() raises:
     assert_false(s3 < s4)
 
 
-def test_array_hash() raises:
+fn test_array_hash() raises:
     var a: Array[Int, 3] = [1, 2, 3]
     var b: Array[Int, 3] = [1, 2, 3]
     var c: Array[Int, 3] = [1, 2, 4]
@@ -703,7 +703,7 @@ def test_array_hash() raises:
     assert_true(hash(a) != hash(c))
 
 
-def test_array_conditional_conformances() raises:
+fn test_array_conditional_conformances() raises:
     assert_true(conforms_to(Array[Int, 3], Writable))
     assert_true(conforms_to(Array[Int, 3], Equatable))
     assert_true(conforms_to(Array[Int, 3], Comparable))
@@ -741,13 +741,13 @@ def test_array_conditional_conformances() raises:
     assert_false(conforms_to(Array[NonDefaultable, 3], Defaultable))
 
 
-def test_array_iter_bounds() raises:
+fn test_array_iter_bounds() raises:
     var arr: Array[Int, 3] = [1, 2, 3]
     _test_array_iter_bounds(iter(arr), len(arr))
     _test_array_iter_bounds(reversed(arr), len(arr))
 
 
-def test_array_iter_owned() raises:
+fn test_array_iter_owned() raises:
     var arr: Array[Int, 3] = [10, 20, 30]
     var result = List[Int]()
     for elem in arr^:
@@ -759,7 +759,7 @@ def test_array_iter_owned() raises:
     assert_equal(result[2], 30)
 
 
-def test_array_iter_owned_move_only() raises:
+fn test_array_iter_owned_move_only() raises:
     # Consuming iteration only requires `Movable & Deinitable`, not
     # `Copyable`: each element is moved out of the array, not copied.
     var arr: Array[MoveOnly[Int], 3] = [
@@ -775,13 +775,13 @@ def test_array_iter_owned_move_only() raises:
     assert_equal(total, 3)
 
 
-def test_array_iter_owned_destroys_elements_if_not_consumed() raises:
+fn test_array_iter_owned_destroys_elements_if_not_consumed() raises:
     # Verify that creating and immediately dropping the iterator doesn't crash.
     var arr: Array[Int, 3] = [1, 2, 3]
     var _ = arr^.__iter__()
 
 
-def test_array_iter_owned_destroys_elements_if_partially_consumed() raises:
+fn test_array_iter_owned_destroys_elements_if_partially_consumed() raises:
     # Verify partial consumption followed by dropping doesn't crash.
     var arr: Array[Int, 3] = [1, 2, 3]
     var it = arr^.__iter__()
@@ -789,7 +789,7 @@ def test_array_iter_owned_destroys_elements_if_partially_consumed() raises:
     _ = it^  # drop iterator with remaining elements
 
 
-def test_array_iter_owned_bounds() raises:
+fn test_array_iter_owned_bounds() raises:
     var arr: Array[Int, 3] = [1, 2, 3]
     var it = arr^.__iter__()
     assert_equal(it.bounds()[0], 3)
@@ -801,7 +801,7 @@ def test_array_iter_owned_bounds() raises:
     assert_equal(it.bounds()[0], 0)
 
 
-def test_array_move_only() raises:
+fn test_array_move_only() raises:
     # `MoveOnly[Int]` is not `Copyable`; this exercises the conditional
     # conformance path of `Array[T: Movable, size]`.
     assert_false(conforms_to(Array[MoveOnly[Int], 2], Copyable))
@@ -820,7 +820,7 @@ def test_array_move_only() raises:
     assert_equal(arr.unsafe_get(2), MoveOnly[Int](2))
 
 
-def test_array_literal_size_inference() raises:
+fn test_array_literal_size_inference() raises:
     # The array length is inferred from the element count of the literal.
     var arr: Array[Int, _] = [1, 2, 3]
     comptime assert type_of(arr).length == 3
@@ -846,7 +846,7 @@ def test_array_literal_size_inference() raises:
     assert_equal(move_only[1], MoveOnly[Int](1))
 
 
-def test_array_with_explicit_destroy_type() raises:
+fn test_array_with_explicit_destroy_type() raises:
     var arr: Array[ExplicitDestroy, 3] = [
         ExplicitDestroy(0),
         ExplicitDestroy(1),
@@ -855,7 +855,7 @@ def test_array_with_explicit_destroy_type() raises:
 
     var destroyed = List[Int]()
 
-    def destroy_closure(var e: ExplicitDestroy) {mut}:
+    fn destroy_closure(var e: ExplicitDestroy) {mut}:
         destroyed.append(e.value)
         e^.destroy()
 
@@ -864,7 +864,7 @@ def test_array_with_explicit_destroy_type() raises:
     assert_equal(destroyed, [0, 1, 2])
 
 
-def test_array_concat() raises:
+fn test_array_concat() raises:
     var a: Array[Int, 2] = [1, 2]
     var b: Array[Int, 3] = [3, 4, 5]
     var c = a^.concat(b^)
@@ -879,7 +879,7 @@ def test_array_concat() raises:
     assert_equal(e[0], 7)
 
 
-def test_array_concat_list_literal_rhs() raises:
+fn test_array_concat_list_literal_rhs() raises:
     # A list literal on the right-hand side materializes as an `Array`.
     var a: Array[Int, 2] = [1, 2]
     var b = a^.concat([3, 4])
@@ -888,7 +888,7 @@ def test_array_concat_list_literal_rhs() raises:
         assert_equal(b[i], i + 1)
 
 
-def test_array_concat_list_literal_to_rvalue() raises:
+fn test_array_concat_list_literal_to_rvalue() raises:
     # An rvalue array concatenates with a literal directly.
     var a = (lambda () -> Array[Int, 2]: [1, 2])().concat([3, 4])
     comptime assert type_of(a).length == 4
@@ -896,8 +896,8 @@ def test_array_concat_list_literal_to_rvalue() raises:
         assert_equal(a[i], i + 1)
 
 
-def test_array_concat_list_literal_lhs() raises:
-    def returns_array() -> Array[Int, 2]:
+fn test_array_concat_list_literal_lhs() raises:
+    fn returns_array() -> Array[Int, 2]:
         return [3, 4]
 
     # A literal on the left-hand side also resolves to `Array.concat`.
@@ -907,14 +907,14 @@ def test_array_concat_list_literal_lhs() raises:
         assert_equal(a[i], i + 1)
 
 
-def test_array_concat_two_list_literals() raises:
+fn test_array_concat_two_list_literals() raises:
     # Two literals with an `Array`-typed binding.
     var a: Array[Int, 4] = [1, 2].concat([3, 4])
     for i in range(4):
         assert_equal(a[i], i + 1)
 
 
-def test_array_concat_string() raises:
+fn test_array_concat_string() raises:
     var a: Array[String, 2] = ["hi", "hello"]
     var b: Array[String, 1] = ["hey"]
     var c = a^.concat(b^)
@@ -923,7 +923,7 @@ def test_array_concat_string() raises:
     assert_equal(c[2], "hey")
 
 
-def test_array_concat_runs_destructors_once() raises:
+fn test_array_concat_runs_destructors_once() raises:
     var destructor_recorder = List[Int]()
     var ptr = Pointer(to=destructor_recorder).as_imm()
     var a: Array[DelRecorder[ptr.origin], 2] = [
@@ -941,7 +941,7 @@ def test_array_concat_runs_destructors_once() raises:
     assert_equal(destructor_recorder, [0, 1, 2, 3])
 
 
-def test_array_concat_explicit_destroy_type() raises:
+fn test_array_concat_explicit_destroy_type() raises:
     var a: Array[ExplicitDestroy, 1] = [ExplicitDestroy(0)]
     var b: Array[ExplicitDestroy, 2] = [
         ExplicitDestroy(1),
@@ -951,7 +951,7 @@ def test_array_concat_explicit_destroy_type() raises:
 
     var destroyed = List[Int]()
 
-    def destroy_closure(var e: ExplicitDestroy) {mut}:
+    fn destroy_closure(var e: ExplicitDestroy) {mut}:
         destroyed.append(e.value)
         e^.destroy()
 
@@ -959,7 +959,7 @@ def test_array_concat_explicit_destroy_type() raises:
     assert_equal(destroyed, [0, 1, 2])
 
 
-def test_array_repeat() raises:
+fn test_array_repeat() raises:
     var a: Array[Int, 2] = [1, 2]
     var b = a^.repeat[3]()
     comptime assert type_of(b).length == 6
@@ -967,7 +967,7 @@ def test_array_repeat() raises:
         assert_equal(b[i], i % 2 + 1)
 
 
-def test_array_repeat_by_one() raises:
+fn test_array_repeat_by_one() raises:
     var a: Array[Int, 3] = [1, 2, 3]
     var b = a^.repeat[1]()
     comptime assert type_of(b).length == 3
@@ -975,8 +975,8 @@ def test_array_repeat_by_one() raises:
         assert_equal(b[i], i + 1)
 
 
-def test_array_repeat_rvalue() raises:
-    def returns_array() -> Array[Int, 2]:
+fn test_array_repeat_rvalue() raises:
+    fn returns_array() -> Array[Int, 2]:
         return [1, 2]
 
     var a = returns_array().repeat[2]()
@@ -985,7 +985,7 @@ def test_array_repeat_rvalue() raises:
         assert_equal(a[i], i % 2 + 1)
 
 
-def test_array_repeat_string() raises:
+fn test_array_repeat_string() raises:
     var a: Array[String, 2] = ["hi", "hello"]
     var b = a^.repeat[2]()
     assert_equal(b[0], "hi")
@@ -994,7 +994,7 @@ def test_array_repeat_string() raises:
     assert_equal(b[3], "hello")
 
 
-def test_array_repeat_runs_destructors_once() raises:
+fn test_array_repeat_runs_destructors_once() raises:
     var destructor_recorder = List[Int]()
     var ptr = Pointer(to=destructor_recorder).as_imm()
     var a: Array[DelRecorder[ptr.origin], 2] = [
@@ -1008,6 +1008,6 @@ def test_array_repeat_runs_destructors_once() raises:
     assert_equal(destructor_recorder, [0, 1, 0, 1, 0, 1])
 
 
-def main() raises:
+fn main() raises:
     var suite = TestSuite.discover_tests[__functions_in_module()]()
     suite^.run()

@@ -28,7 +28,7 @@ from std.utils.numerics import get_accum_type
 
 
 @inline(.always)
-def _get_b[
+fn _get_b[
     dtype: DType
 ](out B: TileTensor[dtype, type_of(row_major[4, 4]()), MutUntrackedOrigin]):
     B = stack_allocation[dtype=dtype](row_major[4, 4]())
@@ -41,7 +41,7 @@ def _get_b[
 
 
 @inline(.always)
-def _get_g[
+fn _get_g[
     dtype: DType
 ](out G: TileTensor[dtype, type_of(row_major[4, 3]()), MutUntrackedOrigin]):
     G = stack_allocation[dtype=dtype](row_major[4, 3]())
@@ -54,7 +54,7 @@ def _get_g[
 
 
 @inline(.always)
-def _get_a[
+fn _get_a[
     dtype: DType
 ](out A: TileTensor[dtype, type_of(row_major[2, 4]()), MutUntrackedOrigin]):
     A = stack_allocation[dtype=dtype](row_major[2, 4]())
@@ -65,7 +65,7 @@ def _get_a[
 
 
 @inline(.always)
-def matmul[
+fn matmul[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -108,7 +108,7 @@ def matmul[
 
 # Copy the strided NHWC tile into writable scratch for the in-place transforms.
 @inline(.always)
-def get_tile[
+fn get_tile[
     dtype: DType, //, tile_size: Int
 ](
     input_tensor: TileTensor[dtype, Engine=DefaultEngine[element_width=1], ...],
@@ -137,7 +137,7 @@ def get_tile[
 
 # Each thread processes a 4x4 input tile to produce a 2x2 output tile.
 # This test supports one input channel and one filter output channel.
-def winograd_conv2d_gpu_nhwc[
+fn winograd_conv2d_gpu_nhwc[
     input_layout: TensorLayout,
     filter_layout: TensorLayout,
     output_layout: TensorLayout,
@@ -250,7 +250,7 @@ def winograd_conv2d_gpu_nhwc[
                     ][0]
 
 
-def winograd_conv2d_gpu_launcher[
+fn winograd_conv2d_gpu_launcher[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -325,7 +325,7 @@ def winograd_conv2d_gpu_launcher[
 
 
 @inline(.always)
-def get_output_dim[
+fn get_output_dim[
     input_dim: IntTuple,
     filter_dim: IntTuple,
     stride: IndexList[2],
@@ -357,7 +357,7 @@ def get_output_dim[
     return output_dim
 
 
-def test_winograd_conv_gpu[
+fn test_winograd_conv_gpu[
     dtype: DType,
     input_dim: IntTuple,
     filter_dim: IntTuple,
@@ -464,7 +464,7 @@ def test_winograd_conv_gpu[
                 )
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = DType.float32
 
     with DeviceContext() as ctx:

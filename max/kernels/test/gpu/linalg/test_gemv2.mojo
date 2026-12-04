@@ -27,7 +27,7 @@ comptime epilogue_func_type = def[
 
 
 @inline(.always)
-def epilogue_test_fn[
+fn epilogue_test_fn[
     dtype: DType, width: SIMDLength, *, alignment: Int = 1
 ](
     idx: IndexList[2],
@@ -48,7 +48,7 @@ def epilogue_test_fn[
     return val + bias
 
 
-def test[
+fn test[
     in_type: DType,
     out_type: DType,
     transpose_b: Bool,
@@ -166,7 +166,7 @@ def test[
         raise "GEMV failed: exact mismatch"
 
 
-def test_gemv_split_k[in_type: DType](ctx: DeviceContext) raises:
+fn test_gemv_split_k[in_type: DType](ctx: DeviceContext) raises:
     """Test GEMV_SPLIT_K path: M=1, transpose_b=True, K % simd_width == 0."""
     print("=== Testing GEMV_SPLIT_K with", in_type, "===")
 
@@ -223,7 +223,7 @@ def test_gemv_split_k[in_type: DType](ctx: DeviceContext) raises:
     ](ctx, 1, 16384, 2048)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # GEMV_SPLIT_K tests for bf16 and fp8
         test_gemv_split_k[.bfloat16](ctx)

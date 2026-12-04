@@ -61,11 +61,11 @@ comptime budget = get_defined_int["budget", 16]()
 struct CaseSpec(Copyable, Movable, Writable):
     var m: Int
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("m=", self.m, " N=", N, " K=", K)
 
 
-def gen_specs(n: Int) -> List[CaseSpec]:
+fn gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         # M<=64 keeps the shape on the GEMV_SPLIT_K path (M=65.. exits to the
@@ -74,7 +74,7 @@ def gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-def run_one_case(ctx: DeviceContext, spec: CaseSpec, rerun: Int = 0) raises:
+fn run_one_case(ctx: DeviceContext, spec: CaseSpec, rerun: Int = 0) raises:
     var m = spec.m
     var a_size = m * K
     var b_size = N * K  # transpose_b => B is [N, K]
@@ -129,7 +129,7 @@ def run_one_case(ctx: DeviceContext, spec: CaseSpec, rerun: Int = 0) raises:
     _ = c_dev
 
 
-def main() raises:
+fn main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

@@ -17,7 +17,7 @@ from std.testing import assert_equal
 from std.math import inf, nan
 
 
-def test_strided_mixed_dtype() raises:
+fn test_strided_mixed_dtype() raises:
     var input_storage = Array[Float16, 12](fill=-99)
     var sum_storage = Array[Float32, 6](fill=-77)
     var max_storage = Array[Float32, 6](fill=-77)
@@ -45,7 +45,7 @@ def test_strided_mixed_dtype() raises:
         assert_equal(row_max[i], Float16(-8 + 3 * i))
 
 
-def test_vector_elements() raises:
+fn test_vector_elements() raises:
     var storage = Array[Float32, 24](fill=0)
     for i in range(24):
         storage[i] = Float32(i - 30)
@@ -84,7 +84,7 @@ def test_vector_elements() raises:
             assert_equal(cols_max[j][lane], Float32(4 * j + lane - 18))
 
 
-def test_nested_outer_dimensions() raises:
+fn test_nested_outer_dimensions() raises:
     var storage = Array[Float32, 16](
         fill_with=lambda (i: Int) -> Float32: Float32(i)
     )
@@ -110,7 +110,7 @@ def test_nested_outer_dimensions() raises:
         assert_equal(cols_max[i], expected_cols_max[i])
 
 
-def test_elementwise_max_strided() raises:
+fn test_elementwise_max_strided() raises:
     var x_storage = Array[Float32, 14](fill=-99)
     var y_storage = Array[Float32, 14](fill=-77)
     comptime shape = Layout(coord[2, 3], coord[1, 5])
@@ -141,7 +141,7 @@ def test_elementwise_max_strided() raises:
         assert_equal(y_storage[i], Float32(-77))
 
 
-def test_elementwise_max_vector_elements() raises:
+fn test_elementwise_max_vector_elements() raises:
     var x_storage = Array[Float32, 28](fill=-99)
     var y_storage = Array[Float32, 28](fill=-77)
     comptime shape = Layout(coord[2, 12], coord[13, 1])
@@ -173,7 +173,7 @@ def test_elementwise_max_vector_elements() raises:
         assert_equal(y_storage[i], Float32(-77))
 
 
-def test_elementwise_max_rank_three() raises:
+fn test_elementwise_max_rank_three() raises:
     var x_storage = Array[Int32, 12](fill=0)
     var y_storage = Array[Int32, 12](fill=0)
     var x = TileTensor(x_storage, row_major[2, 2, 3]())
@@ -193,7 +193,7 @@ def test_elementwise_max_rank_three() raises:
                 )
 
 
-def test_elementwise_max_special_values() raises:
+fn test_elementwise_max_special_values() raises:
     var x_storage: Array[Float32, 6] = [
         nan[.float32](),
         2,
@@ -211,7 +211,7 @@ def test_elementwise_max_special_values() raises:
         assert_equal(result[i], expected[i])
 
 
-def main() raises:
+fn main() raises:
     test_strided_mixed_dtype()
     test_vector_elements()
     test_nested_outer_dimensions()

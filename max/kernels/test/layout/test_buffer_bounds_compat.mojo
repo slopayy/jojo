@@ -26,7 +26,7 @@ from layout.tile_layout import Layout as TileLayout
 from std.testing import assert_equal
 
 
-def legacy_oracle(tensor: LayoutTensor) -> Int:
+fn legacy_oracle(tensor: LayoutTensor) -> Int:
     if tensor.dim[0]() == 0 or tensor.dim[1]() == 0:
         return 0
     var strides = tensor.runtime_layout.stride.value
@@ -41,7 +41,7 @@ def legacy_oracle(tensor: LayoutTensor) -> Int:
     )
 
 
-def native_oracle(tensor: TileTensor) -> Int:
+fn native_oracle(tensor: TileTensor) -> Int:
     var m = Int(tensor.dim[0]())
     var n = Int(tensor.dim[1]())
     if m <= 0 or n <= 0:
@@ -53,7 +53,7 @@ def native_oracle(tensor: TileTensor) -> Int:
     )
 
 
-def check_dynamic[
+fn check_dynamic[
     index_type: DType, space: AddressSpace
 ](m: Int, n: Int, stride0: Int, stride1: Int) raises:
     comptime legacy_layout = Layout(
@@ -87,7 +87,7 @@ def check_dynamic[
     assert_equal(_get_bounds(native), native_oracle(native))
 
 
-def check_static_masked[space: AddressSpace]() raises:
+fn check_static_masked[space: AddressSpace]() raises:
     comptime shape = Layout.row_major(4, 8)
     var ptr = Pointer[
         Float32, MutAnyOrigin, address_space=space
@@ -109,7 +109,7 @@ def check_static_masked[space: AddressSpace]() raises:
     assert_equal(_get_bounds(empty), 0)
 
 
-def check_cases[index_type: DType, space: AddressSpace]() raises:
+fn check_cases[index_type: DType, space: AddressSpace]() raises:
     check_dynamic[index_type, space](3, 5, 9, 2)
     check_dynamic[index_type, space](0, 5, 9, 2)
     check_dynamic[index_type, space](3, 0, 9, 2)
@@ -121,7 +121,7 @@ def check_cases[index_type: DType, space: AddressSpace]() raises:
     check_dynamic[index_type, space]((1 << 31) + 1, 1, 1, 1)
 
 
-def check_space[space: AddressSpace]() raises:
+fn check_space[space: AddressSpace]() raises:
     check_static_masked[space]()
     check_cases[.int8, space]()
     check_cases[.int16, space]()
@@ -129,6 +129,6 @@ def check_space[space: AddressSpace]() raises:
     check_cases[.int64, space]()
 
 
-def main() raises:
+fn main() raises:
     check_space[AddressSpace.GENERIC]()
     check_space[AddressSpace.SHARED]()

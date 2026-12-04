@@ -18,7 +18,7 @@ from nn.gather_scatter import gather_nd, gather_nd_shape
 from std.utils import IndexList
 
 
-def execute_gather_nd_test[
+fn execute_gather_nd_test[
     data_type: DType,
     indices_type: DType,
     data_rank: Int,
@@ -100,7 +100,7 @@ def execute_gather_nd_test[
     _ = actual_output_device^
 
 
-def test_gather_nd_oob(ctx: DeviceContext) raises:
+fn test_gather_nd_oob(ctx: DeviceContext) raises:
     # Example 1
     comptime batch_dims = 0
     comptime data_rank = 2
@@ -140,7 +140,7 @@ def test_gather_nd_oob(ctx: DeviceContext) raises:
     ctx.synchronize()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # CHECK: {{.*}}data index out of bounds{{.*}}
         test_gather_nd_oob(ctx)

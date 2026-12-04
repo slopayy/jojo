@@ -26,7 +26,7 @@ trait DevicePassable:
     """Indicate the type being used on accelerator devices."""
 
     @staticmethod
-    def _is_convertible_to_device_type[SrcT: AnyType]() -> Bool:
+    fn _is_convertible_to_device_type[SrcT: AnyType]() -> Bool:
         comptime if Self != Self.device_type and conforms_to(
             Self.device_type, DevicePassable
         ):
@@ -35,7 +35,7 @@ trait DevicePassable:
             return SrcT == Self.device_type
 
     @staticmethod
-    def _is_implicitly_encodable_to[SrcT: AnyType]() -> Bool:
+    fn _is_implicitly_encodable_to[SrcT: AnyType]() -> Bool:
         """Returns whether this type can occupy a kernel argument declared as `SrcT`.
 
         Convertibility (`SrcT` is the leaf `device_type`) is sufficient.
@@ -77,7 +77,7 @@ trait DevicePassable:
                     return False
         return True
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         """
@@ -90,7 +90,7 @@ trait DevicePassable:
         ...
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         """
         Gets the name of the host type (the one implementing this trait).
         For example, Int would return "Int", DeviceBuffer[.float32] would
@@ -111,7 +111,7 @@ trait DevicePointerLike:
     comptime PointeeType: AnyType
     """The type of the values referenced by this pointer."""
 
-    def unsafe_ptr(
+    fn unsafe_ptr(
         ref self,
     ) -> Pointer[Self.PointeeType, MutAnyOrigin]:
         """Returns the offset-adjusted raw device pointer.
@@ -121,14 +121,14 @@ trait DevicePointerLike:
         """
         ...
 
-    def _buffer_handle(
+    fn _buffer_handle(
         ref self,
     ) -> Optional[OpaquePointer[MutUntrackedOrigin]]:
         """Returns the owning driver buffer's handle, if available."""
         return None
 
 
-def _contains_device_passable_field[T: AnyType]() -> Bool:
+fn _contains_device_passable_field[T: AnyType]() -> Bool:
     """Returns whether `T` is a struct transitively containing a
     `DevicePassable` field.
 
@@ -175,7 +175,7 @@ trait DeviceTypeEncoder:
     comptime _raw_mlir_target: _TargetType
 
     @staticmethod
-    def target() -> CompilationTarget[_mlir_value=Self._raw_mlir_target]:
+    fn target() -> CompilationTarget[_mlir_value=Self._raw_mlir_target]:
         """Returns the target architecture this encoder is encoding for.
 
         Layout-sensitive queries (`size_of`, `align_of`,
@@ -189,7 +189,7 @@ trait DeviceTypeEncoder:
         """
         return {}
 
-    def encode[
+    fn encode[
         ValueType: AnyType
     ](mut self, value: ValueType, dst: MutOpaquePointer[_]):
         """Encodes `value` into `dst` by copying its bits.
@@ -244,7 +244,7 @@ trait DeviceTypeEncoder:
                 t" conform to Copyable"
             )
 
-    def encode_closure_state[
+    fn encode_closure_state[
         StructType: AnyType,
         //,
         DeviceStructType: AnyType,
@@ -286,7 +286,7 @@ trait DeviceTypeEncoder:
         else:
             self.encode_fields[DeviceStructType](value, dst)
 
-    def encode_fields[
+    fn encode_fields[
         StructType: AnyType,
         //,
         DeviceStructType: AnyType = StructType,
@@ -389,7 +389,7 @@ trait DeviceTypeEncoder:
                 # bit-copy. `encode` rejects any other type at compile time.
                 self.encode(field, sub)
 
-    def encode_static_tuple[
+    fn encode_static_tuple[
         ElementType: _StaticTupleTraits,
         size: Int,
         //,
@@ -447,7 +447,7 @@ trait DeviceTypeEncoder:
             else:
                 self.encode(elem, sub)
 
-    def encode_array[
+    fn encode_array[
         ElementType: Movable,
         size: Int,
         //,
@@ -501,7 +501,7 @@ trait DeviceTypeEncoder:
             else:
                 self.encode(elem, sub)
 
-    def encode_device_ptr[
+    fn encode_device_ptr[
         DevicePointerType: DevicePointerLike
     ](mut self, value: DevicePointerType, dst: MutOpaquePointer[_],):
         """Encodes a device pointer into `dst`.

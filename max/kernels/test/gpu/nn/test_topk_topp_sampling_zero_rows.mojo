@@ -30,7 +30,7 @@ comptime _TOKEN_SENTINEL = Int64(-7)
 comptime _DIST_SENTINEL = Float32(-3.0)
 
 
-def run_zero_rows[
+fn run_zero_rows[
     from_logits: Bool, emit_dist: Bool
 ](ctx: DeviceContext) raises:
     # The buffers hold one row so the allocation is non-empty, but the
@@ -111,7 +111,7 @@ def run_zero_rows[
     _ = temperature_dev^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # The cluster launcher on SM90+, the single-block one elsewhere.
         run_zero_rows[from_logits=True, emit_dist=True](ctx)

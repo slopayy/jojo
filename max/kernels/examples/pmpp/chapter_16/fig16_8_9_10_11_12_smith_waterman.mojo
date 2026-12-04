@@ -32,7 +32,7 @@ comptime MAX_TILE_WIDTH = 32
 # ========================== DEVICE FUNCTIONS ==========================
 
 
-def max4(a: Int, b: Int, c: Int, d: Int) -> Int:
+fn max4(a: Int, b: Int, c: Int, d: Int) -> Int:
     """Figure 16.11: max4 - compute maximum of four integers.
 
     Args:
@@ -57,7 +57,7 @@ def max4(a: Int, b: Int, c: Int, d: Int) -> Int:
 # ========================== KERNEL CODE ==========================
 
 
-def sw_kernel_square(
+fn sw_kernel_square(
     sw: UnsafePointer[Int32, MutAnyOrigin],
     rea: UnsafePointer[UInt8, ImmutAnyOrigin],
     ref_seq: UnsafePointer[UInt8, ImmutAnyOrigin],
@@ -156,7 +156,7 @@ def sw_kernel_square(
 # ========================== CPU REFERENCE ==========================
 
 
-def max4_host(a: Int, b: Int, c: Int, d: Int) -> Int:
+fn max4_host(a: Int, b: Int, c: Int, d: Int) -> Int:
     """Host version of max4 for CPU reference.
 
     Args:
@@ -178,7 +178,7 @@ def max4_host(a: Int, b: Int, c: Int, d: Int) -> Int:
     return m
 
 
-def cpu_smith_waterman(
+fn cpu_smith_waterman(
     sw: UnsafePointer[mut=True, Int32, _],
     rea: UnsafePointer[UInt8, _],
     ref_seq: UnsafePointer[UInt8, _],
@@ -220,7 +220,7 @@ def cpu_smith_waterman(
 # ========================== HELPER FUNCTIONS ==========================
 
 
-def generate_random_sequence(
+fn generate_random_sequence(
     seq: UnsafePointer[mut=True, UInt8, _],
     length: Int,
     mut seed: UInt32,
@@ -251,7 +251,7 @@ def generate_random_sequence(
     return seed
 
 
-def print_matrix(
+fn print_matrix(
     matrix: UnsafePointer[Int32, _], rows: Int, cols: Int, title: String
 ):
     """Print scoring matrix (partial for large matrices).
@@ -288,7 +288,7 @@ def print_matrix(
     print("")
 
 
-def print_sequence(
+fn print_sequence(
     seq: UnsafePointer[UInt8, _], length: Int, max_chars: Int
 ) -> String:
     """Convert sequence to string for display.
@@ -313,7 +313,7 @@ def print_sequence(
 # ========================== MAIN ==========================
 
 
-def main() raises:
+fn main() raises:
     var L_seq = 256  # Default sequence length
     var tile_width = 16  # Default threads per block (tile width)
 

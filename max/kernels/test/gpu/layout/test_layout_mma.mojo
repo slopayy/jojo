@@ -24,7 +24,7 @@ from layout.tensor_core import *
 from std.testing import *
 
 
-def mma_layout_tc[
+fn mma_layout_tc[
     out_type: DType,
     in_type: DType,
     shape: IndexList[3],
@@ -43,7 +43,7 @@ def mma_layout_tc[
     tc.store_d(mat_c, tc.mma_op(a, b, c))
 
 
-def matmul_naive[
+fn matmul_naive[
     out_type: DType,
     in_type: DType,
     layout_c: TensorLayout,
@@ -70,7 +70,7 @@ def matmul_naive[
     mat_c[x, y] = accum
 
 
-def test_layout_mma[
+fn test_layout_mma[
     out_type: DType,
     in_type: DType,
     shape: IndexList[3],
@@ -178,7 +178,7 @@ def test_layout_mma[
             assert_true(isclose(out_val, out_ref, rtol=rtol))
 
 
-def c_fragment_kernel[
+fn c_fragment_kernel[
     dtype: DType,
     shape: IndexList[3],
     MatrixLayout: TensorLayout,
@@ -201,7 +201,7 @@ def c_fragment_kernel[
     tc.store_d(d, fragment)
 
 
-def test_c_fragment_layout[
+fn test_c_fragment_layout[
     dtype: DType,
     shape: IndexList[3],
     row_stride: Int,
@@ -280,7 +280,7 @@ def test_c_fragment_layout[
             assert_equal(d_host[i], expected_host[i])
 
 
-def test_c_fragments[
+fn test_c_fragments[
     dtype: DType, shape: IndexList[3]
 ](ctx: DeviceContext) raises:
     test_c_fragment_layout[dtype, shape, shape[1], 1](ctx)
@@ -288,7 +288,7 @@ def test_c_fragments[
     test_c_fragment_layout[dtype, shape, 1, shape[0] + 3](ctx)
 
 
-def input_fragment_kernel[
+fn input_fragment_kernel[
     dtype: DType,
     shape: IndexList[3],
     InputLayout: TensorLayout,
@@ -313,7 +313,7 @@ def input_fragment_kernel[
         loaded[lane_id(), register, 2] = b_transpose[register, 0][0]
 
 
-def test_input_fragment_layout[
+fn test_input_fragment_layout[
     dtype: DType,
     shape: IndexList[3],
     k_groups: Int,
@@ -382,14 +382,14 @@ def test_input_fragment_layout[
                     )
 
 
-def test_input_fragments[
+fn test_input_fragments[
     dtype: DType, shape: IndexList[3], k_groups: Int = 1
 ](ctx: DeviceContext) raises:
     test_input_fragment_layout[dtype, shape, k_groups](ctx, False)
     test_input_fragment_layout[dtype, shape, k_groups](ctx, True)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime if ctx.target.is_nvidia_gpu():
             comptime shape_884 = IndexList[3](8, 8, 4)

@@ -39,7 +39,7 @@ from linalg.matmul.gpu.amd.amd_ping_pong_matmul import (
 )
 
 
-def _get_run_name[
+fn _get_run_name[
     dtype: DType,
     *,
     transpose_b: Bool,
@@ -80,7 +80,7 @@ def _get_run_name[
     )
 
 
-def bench_matmul[
+fn bench_matmul[
     dtype: DType,
     *,
     cache_busting: Bool,
@@ -99,7 +99,7 @@ def bench_matmul[
     # 128 MiB is larger that twice the L2 cache on the A100, A10, and L4.
     # update: using 512 to be 2x the infinity cache on MI300x
     @inline(.always)
-    def get_size(shape: Coord) -> Int:
+    fn get_size(shape: Coord) -> Int:
         return Int(shape[0].value()) * Int(shape[1].value())
 
     comptime simd_size = 4
@@ -115,7 +115,7 @@ def bench_matmul[
     cb_b.init_on_device(init_type, ctx)
 
     @inline(.always)
-    def bench_func(
+    fn bench_func(
         mut b: Bencher,
     ) {
         var cb_a,
@@ -127,7 +127,7 @@ def bench_matmul[
         imm,
     }:
         @inline(.always)
-        def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             var tensor_a = TileTensor(
                 cb_a.offset_ptr(iteration), row_major(shape_a)
             )
@@ -141,7 +141,7 @@ def bench_matmul[
             @__parameter
             @inline(.always)
             @__copy_capture(tensor_c)
-            def test_lambda_add_coords_prod[
+            fn test_lambda_add_coords_prod[
                 _dtype: DType,
                 width: SIMDLength,
                 *,
@@ -235,7 +235,7 @@ def bench_matmul[
     )
 
 
-def create_matmul_bench[
+fn create_matmul_bench[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -275,7 +275,7 @@ def create_matmul_bench[
     )
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = get_defined_dtype["dtype", .bfloat16]()
 
     var M = Int(arg_parse("M", 1))

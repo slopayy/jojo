@@ -19,7 +19,7 @@ from std.testing import TestSuite
 
 
 # CHECK-LABEL: test_print_stderr
-def test_print_stderr() raises:
+fn test_print_stderr() raises:
     # CHECK-STDERR: stderr
     print("stderr", file=std.sys.stderr)
     # CHECK-STDERR: a/b/c
@@ -32,5 +32,5 @@ def test_print_stderr() raises:
     print("hello world", file=std.sys.stderr)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

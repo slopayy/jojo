@@ -17,7 +17,7 @@ from gridv2 import Grid
 from std.python import Python
 
 
-def run_display(
+fn run_display(
     var grid: Grid,
     window_height: Int = 600,
     window_width: Int = 600,
@@ -85,6 +85,6 @@ def run_display(
     pygame.quit()
 
 
-def main() raises:
+fn main() raises:
     var start = Grid[128, 128].random()
     run_display(start^)

@@ -96,13 +96,13 @@ struct Shuffler[E: Int]:
 
     @staticmethod
     @inline(.always)
-    def num_planes[lane_bytes: Int]() -> Int:
+    fn num_planes[lane_bytes: Int]() -> Int:
         """Number of power-of-two planes a lane fragment splits into."""
         return ceildiv(lane_bytes, Self.MFMA_LANE_BYTES)
 
     @staticmethod
     @inline(.always)
-    def plane_bytes[lane_bytes: Int, plane: Int]() -> Int:
+    fn plane_bytes[lane_bytes: Int, plane: Int]() -> Int:
         """Width in bytes of `plane`, at most `MFMA_LANE_BYTES`."""
         return min(
             Self.MFMA_LANE_BYTES, lane_bytes - plane * Self.MFMA_LANE_BYTES
@@ -110,7 +110,7 @@ struct Shuffler[E: Int]:
 
     @staticmethod
     @inline(.always)
-    def b_plane_byte_off[
+    fn b_plane_byte_off[
         N: Int, K_BYTES: Int, lane_bytes: Int, plane: Int
     ](e: Int, n: Int, k_byte: Int) -> Int:
         """Byte offset of one lane's `plane` slice in the preshuffled B buffer.
@@ -237,7 +237,7 @@ struct Shuffler[E: Int]:
 
     @staticmethod
     @inline(.always)
-    def scale_4d_byte_off[
+    fn scale_4d_byte_off[
         K_SCALES: Int, packed_mode: Bool = False
     ](mn: Int, k_scale: Int) -> Int:
         # packed_mode changes the element granularity. In packed mode we provide
@@ -300,7 +300,7 @@ struct Shuffler[E: Int]:
 
     @staticmethod
     @inline(.always)
-    def scale_4d_slot_byte_off[
+    fn scale_4d_slot_byte_off[
         K_SCALES: Int, packed_mode: Bool = False
     ](expert_slot: Int, mn: Int, k_scale: Int, max_padded_M: Int) -> Int:
         """Byte offset of an E8M0 scale within the per-expert `scale_4d` slot.
@@ -346,7 +346,7 @@ struct Shuffler[E: Int]:
 
     @staticmethod
     @inline(.always)
-    def scale_padded_mn(MN: Int) -> Int:
+    fn scale_padded_mn(MN: Int) -> Int:
         """Padded MN dim used by the 4D scale layout: MN rounded up to 32.
 
         Args:
@@ -372,7 +372,7 @@ struct Shuffler[E: Int]:
         )
     )
     @__name("block_scaled_preshuffle_b_5d_kernel")
-    def _preshuffle_b_5d_kernel[
+    fn _preshuffle_b_5d_kernel[
         N: Int,
         K_BYTES: Int,
         RawLayout: TensorLayout,
@@ -473,7 +473,7 @@ struct Shuffler[E: Int]:
         MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(256))
     )
     @__name("mxfp6_preshuffle_b_planes_kernel")
-    def _preshuffle_b_planes_kernel[
+    fn _preshuffle_b_planes_kernel[
         N: Int,
         K_BYTES: Int,
         lane_bytes: Int,
@@ -518,7 +518,7 @@ struct Shuffler[E: Int]:
                     )
 
     @staticmethod
-    def preshuffle_b_planes[
+    fn preshuffle_b_planes[
         N: Int,
         K_BYTES: Int,
         lane_bytes: Int,
@@ -564,7 +564,7 @@ struct Shuffler[E: Int]:
         )
 
     @staticmethod
-    def preshuffle_b_5d[
+    fn preshuffle_b_5d[
         N: Int,
         K_BYTES: Int,
     ](
@@ -621,7 +621,7 @@ struct Shuffler[E: Int]:
     # ---- Scale preshuffle (works for both A and B scales; same layout) ----
 
     @staticmethod
-    def preshuffle_scale_4d[
+    fn preshuffle_scale_4d[
         MN: Int,
         K_SCALES: Int,
         SrcLayout: TensorLayout,
@@ -685,7 +685,7 @@ struct Shuffler[E: Int]:
         )
     )
     @__name(t"block_scaled_preshuffle_grouped_scale_4d_kernel_KS{K_SCALES}")
-    def _preshuffle_grouped_scale_4d_kernel[
+    fn _preshuffle_grouped_scale_4d_kernel[
         K_SCALES: Int,
         SrcLayout: TensorLayout,
         DstLayout: TensorLayout,
@@ -808,7 +808,7 @@ struct Shuffler[E: Int]:
             current_tile = expert_end
 
     @staticmethod
-    def preshuffle_grouped_scale_4d_gpu[
+    fn preshuffle_grouped_scale_4d_gpu[
         K_SCALES: Int,
         SfaRawLayout: TensorLayout,
         SfaPreLayout: TensorLayout,

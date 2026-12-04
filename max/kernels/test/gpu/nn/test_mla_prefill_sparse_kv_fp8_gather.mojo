@@ -94,7 +94,7 @@ comptime ATOL = Float64(0.2)
 comptime RTOL = Float64(0.2)
 
 
-def _mismatch(got: Float64, expected: Float64) -> Bool:
+fn _mismatch(got: Float64, expected: Float64) -> Bool:
     """Returns whether `got` is outside tolerance of `expected`.
 
     NaN compares false against every bound, so it is checked explicitly;
@@ -109,7 +109,7 @@ def _mismatch(got: Float64, expected: Float64) -> Bool:
 comptime POISON_SCALE = Float32(1000.0)
 
 
-def _gcd(a: Int, b: Int) -> Int:
+fn _gcd(a: Int, b: Int) -> Int:
     var x = a
     var y = b
     while y != 0:
@@ -119,7 +119,7 @@ def _gcd(a: Int, b: Int) -> Int:
     return x
 
 
-def _coprime_multiplier(n: Int) -> Int:
+fn _coprime_multiplier(n: Int) -> Int:
     """Returns a stride coprime with `n`, so a length-`n` ring is visited
     without repeats."""
     if n <= 1:
@@ -131,21 +131,21 @@ def _coprime_multiplier(n: Int) -> Int:
 
 
 @always_inline
-def _real_k_pattern(bi: Int, t: Int, d: Int) -> Float32:
+fn _real_k_pattern(bi: Int, t: Int, d: Int) -> Float32:
     """Deterministic, bounded (well within fp8 e4m3 range) per-(sequence, key
     position, dim) value used for every real (non-poisoned) KV cache row."""
     return Float32(((bi * 131 + t * 17 + d * 7) % 37) - 18) * 0.125
 
 
 @always_inline
-def _q_pattern(token_idx: Int, h: Int, d: Int, num_heads: Int) -> Float32:
+fn _q_pattern(token_idx: Int, h: Int, d: Int, num_heads: Int) -> Float32:
     """Deterministic, per-QUERY-TOKEN (not per-sequence) Q value -- prefill
     has `total_q` independent query rows, each with its own top-k list."""
     var i = (token_idx * num_heads + h) * K_CACHE_DIM + d
     return Float32((i % 97) - 48) * 0.05
 
 
-def _run_case[
+fn _run_case[
     num_heads: Int,
 ](
     batch_size: Int,
@@ -494,7 +494,7 @@ def _run_case[
     _ = scratch_buf
 
 
-def _oracle[
+fn _oracle[
     num_heads: Int
 ](
     batch_size: Int,
@@ -555,7 +555,7 @@ def _oracle[
                 _ = toks
 
 
-def _check[
+fn _check[
     num_heads: Int,
 ](
     name: String,
@@ -704,7 +704,7 @@ def _check[
     print("  RED CONTROL FIRED AS EXPECTED (dense diverges from oracle)")
 
 
-def _check_attn_sink_guard(ctx: DeviceContext) raises:
+fn _check_attn_sink_guard(ctx: DeviceContext) raises:
     """Exercises the AMD sparse prefill arm's guard directly through
     `mla_prefill_branch_sparse_fp8`: the sink is not read on this path, so an
     undeclared one must raise loudly rather than be silently ignored. A caller
@@ -897,7 +897,7 @@ def _check_attn_sink_guard(ctx: DeviceContext) raises:
 
     @__parameter
     @always_inline
-    def kv_input_fn[width: Int](coords: IndexList[2]) -> SIMD[dtype, width]:
+    fn kv_input_fn[width: Int](coords: IndexList[2]) -> SIMD[dtype, width]:
         comptime assert type_of(kv_in_tt).flat_rank == 2
         return kv_in_tt.load[width=width](Coord(coords))
 
@@ -950,7 +950,7 @@ def _check_attn_sink_guard(ctx: DeviceContext) raises:
     _ = row_offsets_device
 
 
-def main() raises:
+fn main() raises:
     # `PaddingMask` is AMD-only by design (mirrors `mla_prefill_branch_sparse_fp8`'s
     # own `default_accelerator().is_amd_gpu()` gate): the SM100 native prefill kernels this
     # file's `flare_mla_decoding` calls into on NVIDIA only accept

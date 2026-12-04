@@ -25,7 +25,7 @@ struct NotWritable(ImplicitlyCopyable):
     pass
 
 
-def main() raises:
+fn main() raises:
     var string = String()
 
     comptime if get_defined_int["test"]() == 1:

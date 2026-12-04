@@ -29,7 +29,7 @@ from test_utils import (
 from std.testing import assert_equal, TestSuite
 
 
-def test_hash_byte_array() raises:
+fn test_hash_byte_array() raises:
     assert_equal(
         hash[Fnv1a]("a"),
         hash[Fnv1a]("a"),
@@ -54,7 +54,7 @@ def test_hash_byte_array() raises:
     )
 
 
-def test_avalanche() raises:
+fn test_avalanche() raises:
     # test that values which differ just in one bit,
     # produce significantly different hash values
     var buffer = Array[UInt8, 256](fill=0)
@@ -70,7 +70,7 @@ def test_avalanche() raises:
     assert_dif_hashes(hashes, 15)
 
 
-def test_trailing_zeros() raises:
+fn test_trailing_zeros() raises:
     # checks that a value with different amount of trailing zeros,
     # results in significantly different hash values
     var buffer = Array[UInt8, 8](fill=0)
@@ -82,7 +82,7 @@ def test_trailing_zeros() raises:
     assert_dif_hashes(hashes, 21)
 
 
-def test_fill_factor() raises:
+fn test_fill_factor() raises:
     var words = gen_word_pairs[words_ar]()
     assert_fill_factor["AR", Fnv1a](words, len(words), 0.63)
     assert_fill_factor["AR", Fnv1a](words, len(words) // 2, 0.86)
@@ -126,8 +126,8 @@ def test_fill_factor() raises:
     assert_fill_factor["RU", Fnv1a](words, len(words) // 14, 1.0)
 
 
-def test_hash_simd_values() raises:
-    def hash(value: SIMD) -> UInt64:
+fn test_hash_simd_values() raises:
+    fn hash(value: SIMD) -> UInt64:
         var hasher = Fnv1a()
         hasher._update_with_simd(value)
         return hasher.finish()
@@ -175,10 +175,10 @@ def test_hash_simd_values() raises:
     assert_equal(hash(SIMD[.int32, 64](0)), 13380826962402805797)
 
 
-def test_hash_at_compile_time() raises:
+fn test_hash_at_compile_time() raises:
     comptime h = hash[Fnv1a]("hello")
     assert_equal(h, 11831194018420276491)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

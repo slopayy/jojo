@@ -22,7 +22,7 @@ from std.python import Python
 from std.utils import IndexList, product
 
 
-def pretty_print(
+fn pretty_print(
     name: String,
     size: Int,
     rounds: Int,
@@ -41,7 +41,7 @@ def pretty_print(
     )
 
 
-def bench[
+fn bench[
     func: def[rank: Int, size: Int, verify: Bool = False]() thin raises -> None,
     rank: Int,
     size: Int,
@@ -49,7 +49,7 @@ def bench[
 ]() raises:
     comptime N = 100
 
-    def runner():
+    fn runner():
         try:
             for _ in range(N):
                 var result = func[rank, size]()
@@ -68,13 +68,13 @@ def bench[
     )
 
 
-def test_pad_constant_nd[rank: Int, n: Int, verify: Bool = False]() raises:
+fn test_pad_constant_nd[rank: Int, n: Int, verify: Bool = False]() raises:
     comptime d_pre = 3
     comptime d_post = 7
     comptime d = d_pre + d_post
 
     @inline(.always)
-    def get_in_out_shapes[rank: Int = 1]() -> Array[IndexList[rank], 2]:
+    fn get_in_out_shapes[rank: Int = 1]() -> Array[IndexList[rank], 2]:
         var in_shape = IndexList[rank]()
         var out_shape = IndexList[rank]()
 
@@ -137,13 +137,13 @@ def test_pad_constant_nd[rank: Int, n: Int, verify: Bool = False]() raises:
     _ = input_ptr^
 
 
-def test_pad_reflect_nd[rank: Int, n: Int, verify: Bool = False]() raises:
+fn test_pad_reflect_nd[rank: Int, n: Int, verify: Bool = False]() raises:
     comptime d_pre = 3
     comptime d_post = 7
     comptime d = d_pre + d_post
 
     @inline(.always)
-    def get_in_out_shapes[rank: Int = 1]() -> Array[IndexList[rank], 2]:
+    fn get_in_out_shapes[rank: Int = 1]() -> Array[IndexList[rank], 2]:
         var in_shape = IndexList[rank]()
         var out_shape = IndexList[rank]()
 
@@ -202,10 +202,10 @@ def test_pad_reflect_nd[rank: Int, n: Int, verify: Bool = False]() raises:
 
 
 # CHECK-LABEL: test_pad_iterative
-def main() raises:
+fn main() raises:
     print("== test_pad_iterative")
 
-    def _all[N: Int]() raises:
+    fn _all[N: Int]() raises:
         bench[test_pad_constant_nd, 1, N, "test_pad_constant_1d"]()
         bench[test_pad_constant_nd, 2, N, "test_pad_constant_2d"]()
         bench[test_pad_constant_nd, 3, N, "test_pad_constant_3d"]()

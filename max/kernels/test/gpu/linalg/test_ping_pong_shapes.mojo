@@ -27,7 +27,7 @@ from std.testing import assert_true
 from std.random import random_float64
 
 
-def test_shape[
+fn test_shape[
     in_dtype: DType, M: Int, N: Int, K: Int, enable_swizzle: Bool = True
 ](ctx: DeviceContext) raises:
     """Test a single shape."""
@@ -109,7 +109,7 @@ def test_shape[
         assert_true(errors == 0, msg=String(t"Test failed:{errors} errors"))
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         print("Testing Ping-Pong Kernel Shape Compatibility")
         print("=" * 60)

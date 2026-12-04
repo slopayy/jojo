@@ -18,11 +18,11 @@ from std.testing import assert_equal, assert_raises
 from std.testing import TestSuite
 
 
-def bytes_of(str: StringSlice[_]) -> List[Byte]:
+fn bytes_of(str: StringSlice[_]) -> List[Byte]:
     return List[Byte](str.as_bytes())
 
 
-def test_b64encode() raises:
+fn test_b64encode() raises:
     assert_equal(b64encode("a"), "YQ==")
 
     assert_equal(b64encode("fo"), "Zm8=")
@@ -56,7 +56,7 @@ def test_b64encode() raises:
     )
 
 
-def test_b64decode() raises:
+fn test_b64decode() raises:
     assert_equal(b64decode("YQ=="), bytes_of("a"))
 
     assert_equal(b64decode("Zm8="), bytes_of("fo"))
@@ -98,7 +98,7 @@ def test_b64decode() raises:
         _ = b64decode("abc!")
 
 
-def test_b64decode_whitespace() raises:
+fn test_b64decode_whitespace() raises:
     # Regression test for https://github.com/modular/modular/issues/3446.
     # Whitespace is ignored, similar to Python's `base64.b64decode`.
     assert_equal(b64decode("Qm9 uam91cg=="), bytes_of("Bonjour"))
@@ -152,7 +152,7 @@ def test_b64decode_whitespace() raises:
         _ = b64decode("Y\x1cQ==")
 
 
-def test_b16encode() raises:
+fn test_b16encode() raises:
     assert_equal(b16encode("a"), "61")
 
     assert_equal(b16encode("fo"), "666F")
@@ -169,7 +169,7 @@ def test_b16encode() raises:
     assert_equal(b16encode("ABCDEFabcdef"), "414243444546616263646566")
 
 
-def test_b16decode() raises:
+fn test_b16decode() raises:
     assert_equal(b16decode("61"), bytes_of("a"))
 
     assert_equal(b16decode("666F"), bytes_of("fo"))
@@ -212,5 +212,5 @@ def test_b16decode() raises:
         _ = b16decode("616")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

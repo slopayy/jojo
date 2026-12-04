@@ -34,14 +34,14 @@ from linalg.matmul.gpu import matmul_kernel_naive
 from std.testing import assert_almost_equal
 
 
-def is_benchmark() -> Bool:
+fn is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark" or arg == "-benchmark":
             return True
     return False
 
 
-def sgemm_double_buffer[
+fn sgemm_double_buffer[
     c_type: DType,
     CLayoutType: TensorLayout,
     a_type: DType,
@@ -149,7 +149,7 @@ def sgemm_double_buffer[
     ]()
 
     @inline(.always)
-    def load_k_tile(k_tile_id: Int, buffer_id: Int) {imm}:
+    fn load_k_tile(k_tile_id: Int, buffer_id: Int) {imm}:
         var a_gmem_tile = a.tile[BM, BK]((Int(block_idx.y), k_tile_id))
         a_smem_tiles[buffer_id].distribute[thread_storea_smem_layout](
             tid
@@ -205,7 +205,7 @@ def sgemm_double_buffer[
     # Loads row `k` of the warp's [BK, WM] shared A tile into a fragment
     # buffer: lane row `q` takes vectors `q`, `q + warp_dim_y`, ...
     @inline(.always)
-    def load_a_frag(smem_id: Int, k: Int, reg_id: Int) {imm}:
+    fn load_a_frag(smem_id: Int, k: Int, reg_id: Int) {imm}:
         var a_smem_warp_row = TileTensor(
             a_smem_tiles[smem_id].ptr.unsafe_offset(
                 k * BM_padded + warp_y * WM
@@ -221,7 +221,7 @@ def sgemm_double_buffer[
     # Same for row `k` of the warp's [BK, WN] shared B tile and lane column
     # `p`.
     @inline(.always)
-    def load_b_frag(smem_id: Int, k: Int, reg_id: Int) {imm}:
+    fn load_b_frag(smem_id: Int, k: Int, reg_id: Int) {imm}:
         var b_smem_warp_row = TileTensor(
             b_smem_tiles[smem_id].ptr.unsafe_offset(k * BN + warp_x * WN),
             row_major[WN](),
@@ -285,7 +285,7 @@ def sgemm_double_buffer[
             )
 
 
-def test(ctx: DeviceContext) raises:
+fn test(ctx: DeviceContext) raises:
     comptime NUM_THREADS = 256
     comptime M = 8192
     comptime N = 8192
@@ -340,7 +340,7 @@ def test(ctx: DeviceContext) raises:
     ]
 
     @inline(.always)
-    def run_func(ctx: DeviceContext) raises {imm}:
+    fn run_func(ctx: DeviceContext) raises {imm}:
         ctx.enqueue_function[gemm](
             c_tensor,
             a_tensor.as_imm(),
@@ -424,6 +424,6 @@ def test(ctx: DeviceContext) raises:
     _ = b_device
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test(ctx)

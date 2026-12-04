@@ -50,7 +50,7 @@ struct Passwd(Copyable, Writable):
     var pw_shell: String
     """Shell program."""
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Formats this string to the provided Writer.
 
         Args:
@@ -66,7 +66,7 @@ struct Passwd(Copyable, Writable):
         writer.write("')")
 
 
-def getpwuid(uid: Int) raises -> Passwd:
+fn getpwuid(uid: Int) raises -> Passwd:
     """Retrieve the password database entry for a given user ID.
 
     Args:
@@ -92,7 +92,7 @@ def getpwuid(uid: Int) raises -> Passwd:
         return _getpw_linux(UInt32(uid))
 
 
-def getpwnam(var name: String) raises -> Passwd:
+fn getpwnam(var name: String) raises -> Passwd:
     """
     Retrieves the user ID in the password database for the given user name.
 

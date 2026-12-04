@@ -19,7 +19,7 @@ from std.reflection import call_location
 from std.testing import assert_true
 
 
-def dif_bits(i1: UInt64, i2: UInt64) raises -> Int:
+fn dif_bits(i1: UInt64, i2: UInt64) raises -> Int:
     """Computes the number of differing bits between two integers.
 
     Args:
@@ -36,7 +36,7 @@ def dif_bits(i1: UInt64, i2: UInt64) raises -> Int:
 
 
 @inline(.always)
-def assert_dif_hashes(hashes: List[UInt64], upper_bound: Int) raises:
+fn assert_dif_hashes(hashes: List[UInt64], upper_bound: Int) raises:
     """Asserts that all pairs of hashes differ by more than the upper bound.
 
     Args:
@@ -97,7 +97,7 @@ def assert_dif_hashes(hashes: List[UInt64], upper_bound: Int) raises:
 
 
 @inline(.always)
-def assert_fill_factor[
+fn assert_fill_factor[
     label: String, HasherType: Hasher & Defaultable & Deinitable
 ](words: List[String], num_buckets: Int, lower_bound: Float64) raises:
     """Asserts that the hash function achieves a minimum fill factor.

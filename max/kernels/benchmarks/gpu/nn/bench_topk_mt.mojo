@@ -109,7 +109,7 @@ from nn.topk_bitonic import (
 )
 
 
-def _get_run_name(
+fn _get_run_name(
     rows: Int,
     N: Int,
     K: Int,
@@ -146,7 +146,7 @@ def _get_run_name(
 
 
 @inline(.always)
-def _mix64(x: UInt64) -> UInt64:
+fn _mix64(x: UInt64) -> UInt64:
     """SplitMix64's finalizer."""
     var z = x
     z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9
@@ -155,7 +155,7 @@ def _mix64(x: UInt64) -> UInt64:
 
 
 @inline(.always)
-def _u01(i: UInt64) -> Float64:
+fn _u01(i: UInt64) -> Float64:
     """A uniform on [0, 1) keyed by `i` alone.
 
     Keyed rather than sequential so a harness in another language can generate the
@@ -171,12 +171,12 @@ def _u01(i: UInt64) -> Float64:
 
 
 @inline(.always)
-def _u_val(r: Int, c: Int, N: Int, k: Int) -> Float64:
+fn _u_val(r: Int, c: Int, N: Int, k: Int) -> Float64:
     return _u01(((UInt64(r) * UInt64(N) + UInt64(c)) << 2) + UInt64(k))
 
 
 @inline(.always)
-def _u_len(r: Int) -> Float64:
+fn _u_len(r: Int) -> Float64:
     return _u01(0x8000000000000000 + UInt64(r))
 
 
@@ -189,7 +189,7 @@ comptime _IH_TERMS: Int = 6
 comptime _IH_SCALE: Float64 = 1.4142135623730951
 
 
-def _sample(dist: String, r: Int, c: Int, N: Int) -> Float32:
+fn _sample(dist: String, r: Int, c: Int, N: Int) -> Float32:
     """One score from `dist`. See the module docstring for what each one is for.
     """
     var u = _u_val(r, c, N, 0)
@@ -207,7 +207,7 @@ def _sample(dist: String, r: Int, c: Int, N: Int) -> Float32:
     return Float32((acc - Float64(_IH_TERMS) / 2.0) * _IH_SCALE)
 
 
-def execute_topk_bitonic[
+fn execute_topk_bitonic[
     ordered: Bool,
     deterministic: Bool,
     in_dtype: DType,
@@ -259,7 +259,7 @@ def execute_topk_bitonic[
     ctx.synchronize()
 
     @inline(.always)
-    def kernel_launch(c: DeviceContext) raises {mut idxs_t, imm}:
+    fn kernel_launch(c: DeviceContext) raises {mut idxs_t, imm}:
         persistent_topk_block_split[
             ordered=ordered,
             deterministic=deterministic,
@@ -276,7 +276,7 @@ def execute_topk_bitonic[
         )
 
     @inline(.always)
-    def bench_func(mut b: Bencher) raises {imm}:
+    fn bench_func(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, kernel_launch, ctx)
 
     m.bench_function(
@@ -301,7 +301,7 @@ def execute_topk_bitonic[
     _ = idxs_buf
 
 
-def _bf16_arms[
+fn _bf16_arms[
     ordered: Bool, deterministic: Bool
 ](
     ctx: DeviceContext,
@@ -347,7 +347,7 @@ def _bf16_arms[
         )
 
 
-def _sweep(ctx: DeviceContext, mut m: Bench, dist: String) raises:
+fn _sweep(ctx: DeviceContext, mut m: Bench, dist: String) raises:
     """The production grid, four arms per cell, interleaved within the cell.
 
     The contract is `unord_nd` with `K = 2048`, which is what `mla_index_fp8`
@@ -384,7 +384,7 @@ def _sweep(ctx: DeviceContext, mut m: Bench, dist: String) raises:
                 )
 
 
-def main() raises:
+fn main() raises:
     var rows = arg_parse("rows", 48)
     var N = arg_parse("N", 157696)
     var K = arg_parse("K", 2048)

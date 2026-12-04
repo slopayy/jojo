@@ -35,7 +35,7 @@ comptime SENTINEL = Float32(-91)
 
 
 @inline(.always)
-def _score(
+fn _score(
     iteration: Int, m: Int, n: Int, warp: Int, lane_col: Int, element: Int
 ) -> Float32:
     return (
@@ -47,7 +47,7 @@ def _score(
     )
 
 
-def _kernel[
+fn _kernel[
     OutputLayout: TensorLayout
 ](output: TileTensor[.float32, OutputLayout, MutAnyOrigin]) where (
     output.flat_rank == 2
@@ -126,7 +126,7 @@ def _kernel[
         ]
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime count = NUM_THREADS * NUM_FIELDS + 2 * DRAM_GUARD
         var device = ctx.enqueue_create_buffer[.float32](count)

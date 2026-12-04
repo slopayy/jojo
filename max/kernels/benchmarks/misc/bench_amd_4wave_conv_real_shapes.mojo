@@ -39,7 +39,7 @@ from nn.conv.gpu.amd.amd_4wave_conv import amd_4wave_conv
 from std.math import align_up
 
 
-def _host_im2col_general[
+fn _host_im2col_general[
     a_type: DType,
     *,
     N: Int,
@@ -78,7 +78,7 @@ def _host_im2col_general[
                                 ] = input_host_ptr[in_idx]
 
 
-def _bench_one[
+fn _bench_one[
     a_type: DType,
     c_type: DType,
     N_batch: Int,
@@ -166,7 +166,7 @@ def _bench_one[
     # also routes through the framework body for all dtypes). Use
     # `structured_4wave_matmul` for all dtypes.
     @inline(.always)
-    def _ref_matmul() raises {imm}:
+    fn _ref_matmul() raises {imm}:
         structured_4wave_matmul(im2col_2d, filter, output, ctx)
 
     # Warmup (DVFS, allocator).
@@ -258,7 +258,7 @@ def _bench_one[
     keep(output_dev.unsafe_ptr())
 
 
-def _run_suite[a_type: DType, c_type: DType](ctx: DeviceContext) raises:
+fn _run_suite[a_type: DType, c_type: DType](ctx: DeviceContext) raises:
     """Runs the full production-shape sweep for one dtype."""
     # ----- Pointwise (1x1 conv) -----
     _bench_one[
@@ -413,7 +413,7 @@ def _run_suite[a_type: DType, c_type: DType](ctx: DeviceContext) raises:
     ](ctx)
 
 
-def main() raises:
+fn main() raises:
     # Pick the input dtype via `-D DTYPE=<dtype>`. Output dtype mirrors
     # the matmul: FP8 → BF16, BF16 → BF16, FP16 → FP16. Default = FP8.
     comptime a_type = get_defined_dtype["DTYPE", .float8_e4m3fn]()

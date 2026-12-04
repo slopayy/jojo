@@ -25,7 +25,7 @@ from std.utils import IndexList
 from std.utils.index import Index
 
 
-def test[
+fn test[
     in_type: DType,
     out_type: DType,
     num_experts: Int,
@@ -215,7 +215,7 @@ def test[
     _ = expert_ids_dev_buffer^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # QKV perm dim test
 

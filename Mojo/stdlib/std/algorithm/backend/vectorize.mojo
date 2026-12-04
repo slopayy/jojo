@@ -22,7 +22,7 @@ from std.math import align_down
 
 
 @inline(.always)
-def vectorize[
+fn vectorize[
     func: def[width: Int](idx: Int) -> None,
     //,
     simd_width: Int,
@@ -129,7 +129,7 @@ def vectorize[
 
 
 @inline(.always)
-def vectorize[
+fn vectorize[
     func: def[width: Int](idx: Int, evl: Int) -> None,
     //,
     simd_width: Int,
@@ -256,7 +256,7 @@ def vectorize[
 
 
 @inline(.always)
-def vectorize[
+fn vectorize[
     func: def[width: Int](idx: Int) -> None,
     //,
     simd_width: Int,

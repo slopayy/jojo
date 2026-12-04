@@ -29,7 +29,7 @@ from std.sys import llvm_intrinsic
 from std.sys._metal_print import _metal_print_write
 
 
-def _print_emit[O: Origin](cstr: CStringSpan[O], file: RawFileDescriptor):
+fn _print_emit[O: Origin](cstr: CStringSpan[O], file: RawFileDescriptor):
     """Writes `print()` output from a Metal kernel to the os_log stream.
 
     Metal kernels have a single os_log stream, so `file` is ignored.
@@ -37,13 +37,13 @@ def _print_emit[O: Origin](cstr: CStringSpan[O], file: RawFileDescriptor):
     _metal_print_write(StringSlice(unsafe_from_utf8=cstr.as_bytes_with_nul()))
 
 
-def _has_air_op[name: StaticString, dtype: DType]() -> Bool:
+fn _has_air_op[name: StaticString, dtype: DType]() -> Bool:
     comptime if name == "exp2":
         return dtype in (DType.float16, DType.float32)
     return name == "sqrt" or name == "rsqrt" or name == "sin" or name == "cos"
 
 
-def _air_unary_math[
+fn _air_unary_math[
     dtype: DType, width: SIMDLength, //, name: StaticString
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Lowers the `std.math` function `name` to its `air.*` intrinsic.

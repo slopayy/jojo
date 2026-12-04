@@ -20,7 +20,7 @@ from layout import Idx, TileTensor, row_major
 from std.testing import assert_almost_equal
 
 
-def test_index_fp8[
+fn test_index_fp8[
     num_heads: Int,
     depth: Int,
 ](batch_size: Int, seq_len: Int, num_keys: Int, ctx: DeviceContext) raises:
@@ -204,7 +204,7 @@ def test_index_fp8[
     _ = o_device_ref_ptr
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_index_fp8[num_heads=128, depth=128](2, 128, 128, ctx)
         test_index_fp8[num_heads=128, depth=128](2, 32, 32, ctx)

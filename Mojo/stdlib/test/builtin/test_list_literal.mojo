@@ -14,8 +14,8 @@
 from std.testing import assert_equal, assert_false, assert_true, TestSuite
 
 
-def test_variadic_list() raises:
-    def check_list(*nums: Int) raises:
+fn test_variadic_list() raises:
+    fn check_list(*nums: Int) raises:
         assert_equal(nums[0], 5)
         assert_equal(nums[1], 8)
         assert_equal(nums[2], 6)
@@ -25,7 +25,7 @@ def test_variadic_list() raises:
     check_list(5, 8, 6)
 
 
-def test_contains() raises:
+fn test_contains() raises:
     # There are additional tests for `List.__contains__` in the `test_list.mojo` file.
     var l = ["Hello", ",", "World", "!"]
     assert_true("Hello" in l)
@@ -38,5 +38,5 @@ def test_contains() raises:
     assert_true("Hello" in l and "Hello" in l)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

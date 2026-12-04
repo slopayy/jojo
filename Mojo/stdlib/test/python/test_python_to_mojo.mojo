@@ -22,7 +22,7 @@ from std.testing import (
 )
 
 
-def test_string() raises:
+fn test_string() raises:
     var py_string = PythonObject("mojo")
     var py_string_capitalized = py_string.capitalize()
 
@@ -34,7 +34,7 @@ def test_string() raises:
     assert_true(String(os.environ).startswith("environ({"))
 
 
-def test_int() raises:
+fn test_int() raises:
     assert_equal(Int(py=PythonObject(5)), 5)
     assert_equal(Int(py=PythonObject(-1)), -1)
 
@@ -46,13 +46,13 @@ def test_int() raises:
     assert_equal_pyobj(Int(-1), PythonObject(-1))
 
 
-def test_float() raises:
+fn test_float() raises:
     var py_float = PythonObject(1.0)
     var mojo_float = Float64(1.0)
     assert_equal(Float64(py=py_float), mojo_float)
 
 
-def test_bool() raises:
+fn test_bool() raises:
     assert_true(Bool(PythonObject(True)))
     assert_false(Bool(PythonObject(False)))
 
@@ -60,14 +60,14 @@ def test_bool() raises:
     assert_equal_pyobj(Bool(False), PythonObject(False))
 
 
-def test_numpy_int() raises:
+fn test_numpy_int() raises:
     var np = Python.import_module("numpy")
     var py_numpy_int = np.int64(1)
     var mojo_int = Int(1)
     assert_equal(Int(py=py_numpy_int), mojo_int)
 
 
-def test_int_subclass_override_takes_fallback() raises:
+fn test_int_subclass_override_takes_fallback() raises:
     # An `int` subclass with overridden `__int__` must observe the
     # override, matching CPython's `int(x)` semantics. `PyLong_CheckExact`
     # rejects subclasses so the fast path is skipped and `__int__()` runs.
@@ -80,14 +80,14 @@ def test_int_subclass_override_takes_fallback() raises:
     assert_equal(Int(py=my_int), 99)
 
 
-def test_numpy_float() raises:
+fn test_numpy_float() raises:
     var np = Python.import_module("numpy")
     var py_numpy_float = np.float64(1.0)
     var mojo_float = Float64(1.0)
     assert_equal(Float64(py=py_numpy_float), mojo_float)
 
 
-def test_scalar_from_python_unsigned() raises:
+fn test_scalar_from_python_unsigned() raises:
     # Values in [2**63, 2**64) survived the Mojo -> Python leg (via the
     # unsigned `PyLong_FromSize_t`) and must survive the read-back too.
     assert_equal(UInt64(py=PythonObject(UInt64.MAX)), UInt64.MAX)
@@ -105,5 +105,5 @@ def test_scalar_from_python_unsigned() raises:
     assert_equal(Int64(py=PythonObject(-1)), -1)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

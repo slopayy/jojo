@@ -167,22 +167,22 @@ struct Conv2dSmem[
 
     # ========== Tile Accessors ==========
     @inline(.always)
-    def act_tiles(ref[AddressSpace.SHARED] self) -> Self.ActTileArray:
+    fn act_tiles(ref[AddressSpace.SHARED] self) -> Self.ActTileArray:
         """Get activation tiles (im2col'd)."""
         return self.input_tiles.a_tiles()
 
     @inline(.always)
-    def filter_tiles(ref[AddressSpace.SHARED] self) -> Self.FilterTileArray:
+    fn filter_tiles(ref[AddressSpace.SHARED] self) -> Self.FilterTileArray:
         """Get filter tiles."""
         return self.input_tiles.b_tiles()
 
     @inline(.always)
-    def out_tiles(ref[AddressSpace.SHARED] self) -> Self.OutTileArray:
+    fn out_tiles(ref[AddressSpace.SHARED] self) -> Self.OutTileArray:
         """Get output tiles."""
         return self.output_tiles.c_tiles()
 
     @inline(.always)
-    def src_tiles(ref[AddressSpace.SHARED] self) -> Self.SrcTileArray:
+    fn src_tiles(ref[AddressSpace.SHARED] self) -> Self.SrcTileArray:
         """Get source C tiles (for residual operations)."""
         return self.source_tiles.src_tiles()
 
@@ -219,7 +219,7 @@ struct Conv2dSmem[
 
     # ========== Conv2D-specific Barrier Accessors ==========
     @inline(.always)
-    def epi_load_barriers(
+    fn epi_load_barriers(
         ref[AddressSpace.SHARED] self,
     ) -> Self.EpiLoadBarriers:
         """Get epilogue load pipeline barriers.
@@ -230,7 +230,7 @@ struct Conv2dSmem[
         return self.epi_load_pipeline.barriers.barriers()
 
     @inline(.always)
-    def get_load_order_barrier(
+    fn get_load_order_barrier(
         ref[AddressSpace.SHARED] self,
     ) -> Self.LoadOrderBarriers:
         """Get load order barrier.

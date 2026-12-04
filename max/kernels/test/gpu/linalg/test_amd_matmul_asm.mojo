@@ -33,14 +33,14 @@ struct RegisterCounts(Movable):
     var vgpr_spills: Int
     var sgpr_spills: Int
 
-    def __init__(out self):
+    fn __init__(out self):
         self.vgprs = 0
         self.sgprs = 0
         self.agprs = 0
         self.vgpr_spills = 0
         self.sgpr_spills = 0
 
-    def print_summary(self):
+    fn print_summary(self):
         """Print register usage summary."""
         print("\nRegister usage:")
         print("  VGPRs: ", self.vgprs)
@@ -50,7 +50,7 @@ struct RegisterCounts(Movable):
         print("  SGPR spills: ", self.sgpr_spills)
 
 
-def parse_directive_value(asm: String, directive: String) -> Int:
+fn parse_directive_value(asm: String, directive: String) -> Int:
     """Parse numeric value from an assembly directive.
 
     Args:
@@ -80,7 +80,7 @@ def parse_directive_value(asm: String, directive: String) -> Int:
         return 0
 
 
-def parse_register_counts(asm: String) -> RegisterCounts:
+fn parse_register_counts(asm: String) -> RegisterCounts:
     """Extract all register counts from AMD GPU assembly.
 
     Args:
@@ -98,7 +98,7 @@ def parse_register_counts(asm: String) -> RegisterCounts:
     return counts^
 
 
-def validate_register_counts(counts: RegisterCounts) raises:
+fn validate_register_counts(counts: RegisterCounts) raises:
     """Verify that spill counts are zero.
 
     Args:
@@ -111,7 +111,7 @@ def validate_register_counts(counts: RegisterCounts) raises:
     assert_true(counts.sgpr_spills == 0, "SGPR spill count should be 0")
 
 
-def compile_kernel_to_asm[
+fn compile_kernel_to_asm[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -162,7 +162,7 @@ def compile_kernel_to_asm[
     return compiled.asm
 
 
-def compile_pingpong_kernel_to_asm[
+fn compile_pingpong_kernel_to_asm[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -220,7 +220,7 @@ def compile_pingpong_kernel_to_asm[
     return compiled.asm
 
 
-def print_test_header[
+fn print_test_header[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -233,7 +233,7 @@ def print_test_header[
     print("Block shape: BM=", block_m, ", BN=", block_n, sep="")
 
 
-def test_matmul_config[
+fn test_matmul_config[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -264,7 +264,7 @@ def test_matmul_config[
     print("=== Assembly check passed ===\n")
 
 
-def test_amd_matmul_bf16_max_config() raises:
+fn test_amd_matmul_bf16_max_config() raises:
     """Test AMD AMDMatmul assembly for BF16 with max config (256x256x64)."""
     print("== test_amd_matmul_bf16_max_config (256x256x64)")
 
@@ -281,7 +281,7 @@ def test_amd_matmul_bf16_max_config() raises:
     ]()
 
 
-def test_amd_matmul_fp8_max_config() raises:
+fn test_amd_matmul_fp8_max_config() raises:
     """Test AMD AMDMatmul assembly for FP8 with max config (256x256x128)."""
     print("== test_amd_matmul_fp8_max_config (256x256x128)")
 
@@ -298,7 +298,7 @@ def test_amd_matmul_fp8_max_config() raises:
     ]()
 
 
-def test_amd_pingpong_fp8_max_config() raises:
+fn test_amd_pingpong_fp8_max_config() raises:
     """Test AMD ping-pong matmul kernel assembly for FP8 (256x256x128)."""
     print("== test_amd_pingpong_fp8_max_config (256x256x128)")
 
@@ -329,7 +329,7 @@ def test_amd_pingpong_fp8_max_config() raises:
     print("=== Assembly check passed ===\n")
 
 
-def test_amd_pingpong_bf16_max_config() raises:
+fn test_amd_pingpong_bf16_max_config() raises:
     """Test AMD ping-pong matmul kernel assembly for BF16 (256x256x64)."""
     print("== test_amd_pingpong_bf16_max_config (256x256x64)")
 
@@ -360,7 +360,7 @@ def test_amd_pingpong_bf16_max_config() raises:
     print("=== Assembly check passed ===\n")
 
 
-def main() raises:
+fn main() raises:
     test_amd_matmul_bf16_max_config()
     test_amd_matmul_fp8_max_config()
     test_amd_pingpong_fp8_max_config()

@@ -34,7 +34,7 @@ from test_utils.math import (
 from std.utils.coord import Coord
 
 
-def run_on_gpu[
+fn run_on_gpu[
     dtype: DType,
     math_fn: def[fn_dtype: DType, fn_width: SIMDLength](
         SIMD[fn_dtype, fn_width]
@@ -59,7 +59,7 @@ def run_on_gpu[
     )
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -82,7 +82,7 @@ def run_on_gpu[
 # ===----------------------------------------------------------------------=== #
 
 
-def test_log10_float64() raises:
+fn test_log10_float64() raises:
     # glibc's log10 is not correctly rounded and is up to 2 ULP from the true
     # value near 1 (e.g. log10(0.9999999999999691)), so allow 2 ULP vs libm.
     comptime max_ulp_log10 = 2
@@ -126,7 +126,7 @@ def test_log10_float64() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_log10_float32() raises:
+fn test_log10_float32() raises:
     # Against float64 libm rounded to float32; that reference is itself
     # within 1 ULP of the true value. Every target runs the same algorithm,
     # so GPU and host agree to within the rounding of fused multiply-adds.
@@ -168,7 +168,7 @@ def test_log10_float32() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def _check_subnormals_on_gpu[
+fn _check_subnormals_on_gpu[
     dtype: DType
 ](
     ctx: DeviceContext, subnormals: List[Scalar[dtype]]
@@ -196,7 +196,7 @@ def _check_subnormals_on_gpu[
         )
 
 
-def test_log10_subnormal() raises:
+fn test_log10_subnormal() raises:
     """The log reduction reads a subnormal's exponent from its bits, so
     subnormal inputs survive targets that flush subnormal arithmetic operands.
     """
@@ -240,5 +240,5 @@ def test_log10_subnormal() raises:
             )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

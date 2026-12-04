@@ -70,7 +70,7 @@ from .conv2d_fprop_kernel import Conv2dFpropKernel
 # =============================================================================
 
 
-def conv2d_fprop[
+fn conv2d_fprop[
     act_type: DType,
     filter_type: DType,
     out_type: DType,
@@ -136,7 +136,7 @@ def conv2d_fprop[
     ](output, activation, filter, problem, identity_compute_fn, ctx)
 
 
-def conv2d_fprop[
+fn conv2d_fprop[
     act_type: DType,
     filter_type: DType,
     out_type: DType,
@@ -189,7 +189,7 @@ def conv2d_fprop[
     )
 
 
-def _conv2d_fprop_impl[
+fn _conv2d_fprop_impl[
     act_type: DType,
     filter_type: DType,
     out_type: DType,
@@ -415,7 +415,7 @@ def _conv2d_fprop_impl[
 # =============================================================================
 
 
-def conv2d_fprop_with_residual[
+fn conv2d_fprop_with_residual[
     act_type: DType,
     filter_type: DType,
     out_type: DType,
@@ -644,7 +644,7 @@ def conv2d_fprop_with_residual[
 # =============================================================================
 
 
-def im2col[
+fn im2col[
     dtype: DType,
 ](
     output: TileTensor[mut=True, dtype, ...],  # [M, K] output

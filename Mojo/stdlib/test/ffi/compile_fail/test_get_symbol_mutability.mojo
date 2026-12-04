@@ -16,11 +16,11 @@
 from std.ffi import OwnedDLHandle, c_int
 
 
-def write_through(lib: OwnedDLHandle) raises:
+fn write_through(lib: OwnedDLHandle) raises:
     # `lib` is an immutable borrow, so the symbol it resolves is read-only.
     # CHECK: expression must be mutable in assignment
     lib.get_symbol[c_int]("errno").value()[] = 0
 
 
-def main() raises:
+fn main() raises:
     write_through(OwnedDLHandle())

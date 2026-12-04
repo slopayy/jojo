@@ -64,7 +64,7 @@ comptime _PDL_LEVEL = PDLLevel.ON
 
 
 @inline(.nodebug)
-def _mbarrier_wait_acquire_cta(
+fn _mbarrier_wait_acquire_cta(
     mbar: Pointer[mut=False, Int64, _, address_space=.SHARED],
     phase: UInt32,
 ):
@@ -86,7 +86,7 @@ def _mbarrier_wait_acquire_cta(
 
 
 @inline(.nodebug)
-def _advance_indices[
+fn _advance_indices[
     rank: Int
 ](
     mut idx: IndexList[rank, element_type=_],
@@ -101,7 +101,7 @@ def _advance_indices[
 
 
 @inline(.nodebug)
-def _start_indices_of_nth_element[
+fn _start_indices_of_nth_element[
     rank: Int, //, shape_types: TypeList[Trait=CoordLike, ...]
 ](n: Int, shape: IndexList[rank, element_type=_], out res: type_of(shape)):
     """Converts a flat index into row-major ND start indices.
@@ -175,7 +175,7 @@ struct _ClcKernel[
     @__name(
         t"{Self.trace_description}_r{Self.rank}_w{Self.simd_width}_b{Self.block_size}.clc.{Self.handle_uneven_simd}"
     )
-    def __call__(self) capturing:
+    fn __call__(self) capturing:
         var result = unsafe_stack_allocation[
             1,
             UInt128,
@@ -303,7 +303,7 @@ struct _ClcKernel[
 
 
 @inline(.always)
-def _elementwise_impl_gpu_clc[
+fn _elementwise_impl_gpu_clc[
     rank: Int,
     //,
     shape_types: TypeList[Trait=CoordLike, ...],
@@ -360,7 +360,7 @@ def _elementwise_impl_gpu_clc[
         num_tiles = 1
 
     @inline(.always)
-    def launch[handle_uneven_simd: Bool]() raises {imm}:
+    fn launch[handle_uneven_simd: Bool]() raises {imm}:
         var k = _ClcKernel[
             shape_types=shape_types,
             handle_uneven_simd=handle_uneven_simd,
@@ -424,7 +424,7 @@ struct _GridStrideKernel[
     @__name(
         t"{Self.trace_description}_r{Self.rank}_w{Self.simd_width}_b{Self.block_size}.gs.{Self.handle_uneven_simd}"
     )
-    def __call__(self) capturing:
+    fn __call__(self) capturing:
         # process the packed region — each thread handles multiple packed
         # elements at stride block_size for coalesced access and ILP.
         var tid = thread_idx.x + Self.block_size * block_idx.x
@@ -481,7 +481,7 @@ struct _GridStrideKernel[
 
 
 @inline(.always)
-def _elementwise_impl_gpu_grid_stride[
+fn _elementwise_impl_gpu_grid_stride[
     rank: Int,
     //,
     shape_types: TypeList[Trait=CoordLike, ...],
@@ -545,7 +545,7 @@ def _elementwise_impl_gpu_grid_stride[
     )
 
     @inline(.always)
-    def launch[handle_uneven_simd: Bool]() raises {imm}:
+    fn launch[handle_uneven_simd: Bool]() raises {imm}:
         var k = _GridStrideKernel[
             shape_types=shape_types,
             handle_uneven_simd=handle_uneven_simd,
@@ -619,7 +619,7 @@ struct _DualGridStrideKernel[
     @__name(
         t"{Self.trace_description}_r{Self.rank}_w{Self.simd_width}_b{Self.block_size}.dual_gs.{Self.handle_uneven_simd}"
     )
-    def __call__(self) capturing:
+    fn __call__(self) capturing:
         comptime assert Self.shape_0_types.length == Self.shape_1_types.length
         var tid = thread_idx.x + Self.block_size * block_idx.x
         var stride = Self.block_size * grid_dim.x
@@ -710,7 +710,7 @@ struct _DualGridStrideKernel[
 
 
 @inline(.always)
-def _dual_elementwise_impl_gpu_grid_stride[
+fn _dual_elementwise_impl_gpu_grid_stride[
     simd_width: Int,
     block_size: Int,
     num_waves: Int,
@@ -791,7 +791,7 @@ def _dual_elementwise_impl_gpu_grid_stride[
     )
 
     @inline(.always)
-    def launch[handle_uneven_simd: Bool]() raises {imm}:
+    fn launch[handle_uneven_simd: Bool]() raises {imm}:
         var k = _DualGridStrideKernel[
             handle_uneven_simd=handle_uneven_simd,
             simd_width=simd_width,
@@ -827,7 +827,7 @@ def _dual_elementwise_impl_gpu_grid_stride[
 
 
 @inline(.always)
-def _elementwise_impl_gpu[
+fn _elementwise_impl_gpu[
     simd_width: Int,
     FuncType: ImplicitlyCopyable
     & RegisterPassable
@@ -975,7 +975,7 @@ def _elementwise_impl_gpu[
 
 
 @inline(.always)
-def _dual_elementwise_impl_gpu[
+fn _dual_elementwise_impl_gpu[
     simd_width: Int,
     Func0Type: ImplicitlyCopyable
     & RegisterPassable

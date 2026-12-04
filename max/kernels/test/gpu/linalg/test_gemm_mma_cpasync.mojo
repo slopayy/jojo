@@ -26,7 +26,7 @@ from std.testing import assert_equal
 from layout import TileTensor, Coord, row_major
 
 
-def run_gemm_mma_cpasync[
+fn run_gemm_mma_cpasync[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -143,7 +143,7 @@ def run_gemm_mma_cpasync[
     print("PASSED\n")
 
 
-def run_gemm_mma_cpasync_residual[
+fn run_gemm_mma_cpasync_residual[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -210,7 +210,7 @@ def run_gemm_mma_cpasync_residual[
     var residual_tensor = TileTensor(residual_dev, c_shape)
 
     @inline(.always)
-    def residual_epilogue[
+    fn residual_epilogue[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var residual_tensor} -> SIMD[
         dtype, width
@@ -263,7 +263,7 @@ def run_gemm_mma_cpasync_residual[
     print("PASSED\n")
 
 
-def run_gemm_mma_cpasync_epilogue_fn[
+fn run_gemm_mma_cpasync_epilogue_fn[
     tile_k: Int = 128,
     swapAB: Bool = False,
 ](gemm_m: Int, gemm_k: Int, gemm_n: Int, *, ctx: DeviceContext) raises:
@@ -312,7 +312,7 @@ def run_gemm_mma_cpasync_epilogue_fn[
     var unused_tensor = TileTensor(unused_dev, c_shape)
     var out_tensor = TileTensor(out_dev, c_shape)
 
-    def store_odd_rows_negated[
+    fn store_odd_rows_negated[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var out_tensor}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -345,7 +345,7 @@ def run_gemm_mma_cpasync_epilogue_fn[
     print("PASSED\n")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         run_gemm_mma_cpasync[.bfloat16, .bfloat16, .bfloat16, tile_k=64](
             32, 7168, 384, ctx=ctx

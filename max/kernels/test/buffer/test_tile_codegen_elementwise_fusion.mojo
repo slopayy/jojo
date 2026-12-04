@@ -39,7 +39,7 @@ comptime _4x4 = RowMajorLayout[ComptimeInt[4], ComptimeInt[4]]
 # ===-----------------------------------------------------------------------===#
 
 
-def test_tile_add_elementwise() raises:
+fn test_tile_add_elementwise() raises:
     """`Add.elementwise` sums two tiles in place and returns the result."""
     var lhs_arr = Array[Float32, 16](
         fill_with=lambda (i: Int) -> Float32: Float32(i)
@@ -62,7 +62,7 @@ def test_tile_add_elementwise() raises:
             assert_equal(lhs[i, j], expected)
 
 
-def test_tile_mul_elementwise() raises:
+fn test_tile_mul_elementwise() raises:
     """`Mul.elementwise` multiplies two tiles in place and returns the result.
     """
     var lhs_arr = Array[Float32, 16](
@@ -98,10 +98,10 @@ struct _TileElemFusionProbe(ElementwiseFusionTile):
     never actually invoked.
     """
 
-    def __init__(out self):
+    fn __init__(out self):
         pass
 
-    def compute[
+    fn compute[
         dtype: DType,
         rank: Int,
         LayoutType: TensorLayout,
@@ -115,11 +115,11 @@ struct _TileElemFusionProbe(ElementwiseFusionTile):
         comptime assert False, "probe compute() is not callable"
 
 
-def _requires_elementwise_fusion_tile[T: ElementwiseFusionTile]():
+fn _requires_elementwise_fusion_tile[T: ElementwiseFusionTile]():
     pass
 
 
-def test_elementwise_fusion_tile_conformance() raises:
+fn test_elementwise_fusion_tile_conformance() raises:
     """The probe struct satisfies the `ElementwiseFusionTile` trait bound."""
     _requires_elementwise_fusion_tile[_TileElemFusionProbe]()
 
@@ -129,7 +129,7 @@ def test_elementwise_fusion_tile_conformance() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def test_get_kernel_tile_shape() raises:
+fn test_get_kernel_tile_shape() raises:
     """`get_kernel_tile_shape` returns a static 2D tile shape per target."""
     comptime gpu_shape = get_kernel_tile_shape[.float32, "gpu"]()
     assert_equal(gpu_shape[0], 16)
@@ -140,5 +140,5 @@ def test_get_kernel_tile_shape() raises:
     assert_equal(cpu_shape[1], 8)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

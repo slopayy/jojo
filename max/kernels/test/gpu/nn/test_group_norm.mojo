@@ -24,7 +24,7 @@ from std.testing import assert_almost_equal, assert_true
 from std.utils.index import Index, IndexList
 
 
-def compute_group_stats[
+fn compute_group_stats[
     t: DType
 ](vec: TileTensor[t, ...], size: Int, eps: Float32) raises -> Tuple[
     Float64,
@@ -44,7 +44,7 @@ def compute_group_stats[
     return (mean, 1.0 / math.sqrt(variance + Float64(eps)))
 
 
-def run_group_norm_gpu[
+fn run_group_norm_gpu[
     dtype: DType, rank: Int
 ](
     ctx: DeviceContext,
@@ -94,7 +94,7 @@ def run_group_norm_gpu[
     ctx.enqueue_copy(beta_d, beta_h)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int
     ](coords: Coord) {var data_buf} -> SIMD[dtype, width]:
         var idx = data_buf.layout(coords)
@@ -102,14 +102,14 @@ def run_group_norm_gpu[
         return data_buf.raw_load[width=width](idx)
 
     @inline(.always)
-    def gamma_scalar_fn[
+    fn gamma_scalar_fn[
         width: Int
     ](coords: Coord) {var gamma} -> SIMD[dtype, width]:
         var idx = gamma.layout(coords)
         return gamma.raw_load[width=width](idx)
 
     @inline(.always)
-    def beta_scalar_fn[
+    fn beta_scalar_fn[
         width: Int
     ](coords: Coord) {var beta} -> SIMD[dtype, width]:
         var idx = beta.layout(coords)
@@ -158,7 +158,7 @@ def run_group_norm_gpu[
     _ = beta_d^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime default_simd = simd_width_of[
             DType.float32, target=ctx.target

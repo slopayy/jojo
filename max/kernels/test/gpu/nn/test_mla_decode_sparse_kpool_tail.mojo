@@ -97,14 +97,14 @@ comptime SHORT_CONTEXT_MIN_COSINE = 0.99
 comptime LONG_CONTEXT_MIN_COSINE = 0.9995
 
 
-def _coprime_at_least(m: Int, n: Int) -> Int:
+fn _coprime_at_least(m: Int, n: Int) -> Int:
     var s = m
     while gcd(s, n) != 1:
         s += 1
     return s
 
 
-def _select_pools[
+fn _select_pools[
     kpool: Int, pool_topk: Int
 ](cache_len: Int, s: Int, mut pool_ids: HostBuffer[.int32], base: Int):
     """Writes one query's pool selection the way the indexer top-k does.
@@ -122,7 +122,7 @@ def _select_pools[
         )
 
 
-def run_case[
+fn run_case[
     kv_type: DType, kpool: Int, pool_topk: Int, select_tail: Bool = True
 ](
     name: StringLiteral,
@@ -534,7 +534,7 @@ def run_case[
         failures.append(name)
 
 
-def glm5_next_fp8_case(
+fn glm5_next_fp8_case(
     name: StringLiteral,
     batch_size: Int,
     cache_len: Int,
@@ -556,7 +556,7 @@ def glm5_next_fp8_case(
     )
 
 
-def glm5_next_bf16_case(
+fn glm5_next_bf16_case(
     name: StringLiteral,
     batch_size: Int,
     cache_len: Int,
@@ -580,7 +580,7 @@ def glm5_next_bf16_case(
     )
 
 
-def glm5_2_case(
+fn glm5_2_case(
     name: StringLiteral,
     batch_size: Int,
     cache_len: Int,
@@ -604,7 +604,7 @@ def glm5_2_case(
     )
 
 
-def main() raises:
+fn main() raises:
     seed(0)
     var failures = List[String]()
     with DeviceContext() as ctx:

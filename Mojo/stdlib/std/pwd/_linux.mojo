@@ -30,7 +30,7 @@ struct _C_Passwd(TrivialRegisterPassable):
     var pw_shell: char
 
 
-def _build_pw_struct(passwd_ptr: ImmPointer[_C_Passwd, _]) -> Passwd:
+fn _build_pw_struct(passwd_ptr: ImmPointer[_C_Passwd, _]) -> Passwd:
     var c_pwuid = passwd_ptr[]
     return Passwd(
         pw_name=String(unsafe_from_utf8_ptr=c_pwuid.pw_name),
@@ -43,7 +43,7 @@ def _build_pw_struct(passwd_ptr: ImmPointer[_C_Passwd, _]) -> Passwd:
     )
 
 
-def _getpw_linux(uid: UInt32) raises -> Passwd:
+fn _getpw_linux(uid: UInt32) raises -> Passwd:
     var passwd_ptr = external_call[
         "getpwuid", OptionalPointer[_C_Passwd, UntrackedOrigin[mut=True]]
     ](uid)
@@ -53,7 +53,7 @@ def _getpw_linux(uid: UInt32) raises -> Passwd:
         raise Error("user ID not found in the password database: ", uid)
 
 
-def _getpw_linux(var name: String) raises -> Passwd:
+fn _getpw_linux(var name: String) raises -> Passwd:
     var passwd_ptr = external_call[
         "getpwnam", OptionalPointer[_C_Passwd, UntrackedOrigin[mut=True]]
     ](name.as_c_string_span())

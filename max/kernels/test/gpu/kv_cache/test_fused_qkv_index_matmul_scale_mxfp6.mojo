@@ -91,7 +91,7 @@ comptime index_kv_params = KVCacheStaticParams(
 )
 
 
-def _fill_random_u8(t: TileTensor[mut=True, ...], n: Int, lo: Int, hi: Int):
+fn _fill_random_u8(t: TileTensor[mut=True, ...], n: Int, lo: Int, hi: Int):
     """Fill `n` bytes with random values in `[lo, hi]`.
 
     Writes through a byte view so the same helper serves the packed-FP6 uint8
@@ -102,7 +102,7 @@ def _fill_random_u8(t: TileTensor[mut=True, ...], n: Int, lo: Int, hi: Int):
         bytes[i] = UInt8(Int(random_ui64(UInt64(lo), UInt64(hi))))
 
 
-def execute_dual_cache_fused_mxfp6[
+fn execute_dual_cache_fused_mxfp6[
     hidden: Int = 256,
     fmt: MXFormat = FP6_FORMAT,
     rtol: Float64 = BF16_2ULP,
@@ -501,7 +501,7 @@ def execute_dual_cache_fused_mxfp6[
     _ = index_lut^
 
 
-def main() raises:
+fn main() raises:
     seed(42)
     with DeviceContext() as ctx:
         var ce_lens = List[Int]()

@@ -84,7 +84,7 @@ from std.utils.numerics import get_accum_type
 
 @inline(.always)
 @doc_hidden
-def _quantized_scale_stage(stage: Int, ahead: Int, count: Int) -> Int:
+fn _quantized_scale_stage(stage: Int, ahead: Int, count: Int) -> Int:
     """Returns a stage using the legacy iterator's single-subtraction wrap."""
     var next_stage = stage + ahead
     return next_stage - count if next_stage >= count else next_stage
@@ -92,7 +92,7 @@ def _quantized_scale_stage(stage: Int, ahead: Int, count: Int) -> Int:
 
 @inline(.always)
 @doc_hidden
-def _copy_quantized_scale_tile(
+fn _copy_quantized_scale_tile(
     dst: TileTensor[mut=True, address_space=.SHARED, ...],
     src: TileTensor[address_space=.GENERIC, ...],
 ):
@@ -113,7 +113,7 @@ def _copy_quantized_scale_tile(
 
 @inline(.always)
 @doc_hidden
-def _load_quantized_scale_registers[
+fn _load_quantized_scale_registers[
     dtype: DType
 ](
     dst: TileTensor[mut=True, dtype, address_space=.LOCAL, ...],
@@ -139,7 +139,7 @@ def _load_quantized_scale_registers[
 
 @inline(.always)
 @doc_hidden
-def args_to_tuple[swap: Bool](arg_0: Int, arg_1: Int) -> Tuple[Int, Int]:
+fn args_to_tuple[swap: Bool](arg_0: Int, arg_1: Int) -> Tuple[Int, Int]:
     """Returns the two integer arguments as a tuple, swapping their order when `swap` is set.
 
     Parameters:
@@ -160,7 +160,7 @@ def args_to_tuple[swap: Bool](arg_0: Int, arg_1: Int) -> Tuple[Int, Int]:
 
 @inline(.always)
 @doc_hidden
-def multistage_mma_q[
+fn multistage_mma_q[
     BM: Int,
     BN: Int,
     BK: Int,
@@ -372,7 +372,7 @@ def multistage_mma_q[
     comptime b_idx_t = b_iter_arg.linear_idx_type
 
     @inline(.always)
-    def _async_copy_a_tile(
+    fn _async_copy_a_tile(
         dst: TileTensor[
             mut=True,
             a_type,
@@ -396,7 +396,7 @@ def multistage_mma_q[
         )
 
     @inline(.always)
-    def _async_copy_b_tile(
+    fn _async_copy_b_tile(
         dst: TileTensor[
             mut=True,
             b_type,
@@ -823,7 +823,7 @@ def multistage_mma_q[
     t"multistage_qgemm_{a_type}_{b_packed_type}_{c_type}_g{group_size}",
 )
 @doc_hidden
-def multistage_qgemm_kernel[
+fn multistage_qgemm_kernel[
     c_type: DType,
     c_layout: TensorLayout,
     a_type: DType,
@@ -1099,7 +1099,7 @@ def multistage_qgemm_kernel[
     var c_gmem_warp_tile = c_gmem_tile.tile[WM, WN](warp_y, warp_x)
 
     @inline(.always)
-    def apply_epilogue() {imm}:
+    fn apply_epilogue() {imm}:
         # This block is identical to the one used for f32 case
         # but putting this in a lambda function leads to test failures
         # TODO: Refactor to remove code duplication
@@ -1318,7 +1318,7 @@ def multistage_qgemm_kernel[
 # where each 64x16 weight tile occupies 128 consecutive words.
 @inline(.always)
 @doc_hidden
-def pack_Q_tile(input: SIMD[.uint8, 16]) -> SIMD[.uint32, 4]:
+fn pack_Q_tile(input: SIMD[.uint8, 16]) -> SIMD[.uint32, 4]:
     """Packs sixteen bytes (thirty-two 4-bit weights, two per byte) into four `uint32` lanes for the repacked weight layout.
 
     Args:
@@ -1348,7 +1348,7 @@ def pack_Q_tile(input: SIMD[.uint8, 16]) -> SIMD[.uint32, 4]:
 
 @inline(.always)
 @doc_hidden
-def unpack_4bit_int(val: SIMD[.uint32, _], idx: Int) -> UInt8:
+fn unpack_4bit_int(val: SIMD[.uint32, _], idx: Int) -> UInt8:
     """Extracts a single 4-bit value from the packed `uint32` lane at the given nibble index.
 
     Args:
@@ -1365,7 +1365,7 @@ def unpack_4bit_int(val: SIMD[.uint32, _], idx: Int) -> UInt8:
 @__llvm_metadata(MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](128))
 @__name(t"repack_Q4_0_for_sm8x_{scales_type}")
 @doc_hidden
-def repack_Q4_0_for_sm8x[
+fn repack_Q4_0_for_sm8x[
     q_layout: TensorLayout,
     repack_layout: TensorLayout,
     scales_type: DType,
@@ -1407,7 +1407,7 @@ def repack_Q4_0_for_sm8x[
     comptime BK_groups = BK // group_size
 
     @inline(.always)
-    def convert_bytes_to_bf16[
+    fn convert_bytes_to_bf16[
         scales_type: DType
     ](input_bytes: SIMD[.uint8, _]) -> Scalar[scales_type]:
         var f32_values = bitcast[.float16, 1](input_bytes).cast[.float32]()
@@ -1515,7 +1515,7 @@ comptime _PermutationTensor = TileTensor[
 @__llvm_metadata(MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](128))
 @__name(t"repack_GPTQ_for_sm8x_{scales_type}_g{group_size}_{has_perm}")
 @doc_hidden
-def repack_GPTQ_for_sm8x[
+fn repack_GPTQ_for_sm8x[
     in_layout: TensorLayout,
     out_layout: TensorLayout,
     scales_type: DType,
@@ -1565,7 +1565,7 @@ def repack_GPTQ_for_sm8x[
     comptime uint_K = K // pack_factor
 
     @inline(.always)
-    def convert_bytes_to_bf16[
+    fn convert_bytes_to_bf16[
         scales_type: DType
     ](input_bytes: SIMD[raw_scales_type, _]) -> Scalar[scales_type]:
         var f32_values = bitcast[.float16, 1](input_bytes).cast[.float32]()
@@ -1701,7 +1701,7 @@ def repack_GPTQ_for_sm8x[
 
 @inline(.always)
 @doc_hidden
-def q_smem_usage[config: MatmulConfig, group_size: Int]() -> Int:
+fn q_smem_usage[config: MatmulConfig, group_size: Int]() -> Int:
     """Computes the shared memory footprint in bytes for the quantized GEMM kernel under the given configuration.
 
     Parameters:
@@ -1733,7 +1733,7 @@ def q_smem_usage[config: MatmulConfig, group_size: Int]() -> Int:
 
 @doc_hidden
 @inline(.always)
-def multistage_gemm_q[
+fn multistage_gemm_q[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1863,7 +1863,7 @@ def multistage_gemm_q[
 
 
 @inline(.always)
-def matmul_gpu_qint4[
+fn matmul_gpu_qint4[
     c_type: DType,
     a_type: DType,
     //,
@@ -1910,7 +1910,7 @@ def matmul_gpu_qint4[
 
 
 @inline(.always)
-def matmul_gpu_qint4_impl[
+fn matmul_gpu_qint4_impl[
     c_type: DType,
     a_type: DType,
     //,
@@ -2426,7 +2426,7 @@ def matmul_gpu_qint4_impl[
 
 
 @inline(.always)
-def gpu_qint4_repack_Q4_0[
+fn gpu_qint4_repack_Q4_0[
     target: StaticString,
 ](
     b_tt: TileTensor[mut=False, .uint8, address_space=.GENERIC, ...],
@@ -2481,7 +2481,7 @@ def gpu_qint4_repack_Q4_0[
 
 
 @inline(.always)
-def gpu_qint4_repack_GPTQ[
+fn gpu_qint4_repack_GPTQ[
     group_size: Int,
     target: StaticString,
 ](

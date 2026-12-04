@@ -60,7 +60,7 @@ from linalg.fp4_utils import (
 from max.gpu.host.info import _is_sm10x_gpu, MI355X
 
 
-def legalize_topk_ids[
+fn legalize_topk_ids[
     n_experts: Int, top_k: Int
 ](topk_ids: MutPointer[Int32, MutUntrackedOrigin], n_tokens: Int):
     for tok_id in range(n_tokens):
@@ -68,7 +68,7 @@ def legalize_topk_ids[
 
         # The top-k ids for a token should be unique. If not, we will assign a
         # random id to the duplicate id.
-        def is_duplicate() {imm} -> Int:
+        fn is_duplicate() {imm} -> Int:
             for i in range(top_k):
                 for j in range(i + 1, top_k):
                     if topk_ids_for_token[i] == topk_ids_for_token[j]:
@@ -92,11 +92,11 @@ trait DispatchTestT(Deinitable):
     comptime n_tokens_per_rank: Int
     comptime TokenFormatType: TokenFormat
 
-    def __init__(out self, list_of_ctx: List[DeviceContext]) raises:
+    fn __init__(out self, list_of_ctx: List[DeviceContext]) raises:
         ...
 
     @inline(.always)
-    def get_token_handler(
+    fn get_token_handler(
         self,
         dev_idx: Int,
         slot_idx: Int,
@@ -106,13 +106,13 @@ trait DispatchTestT(Deinitable):
         ...
 
     @inline(.always)
-    def save_outputs_to_host(
+    fn save_outputs_to_host(
         self, list_of_ctx: List[DeviceContext]
     ) raises -> None:
         ...
 
     @inline(.always)
-    def check_output_val(
+    fn check_output_val(
         self,
         dev_idx: Int,
         slot_idx: Int,
@@ -125,7 +125,7 @@ trait DispatchTestT(Deinitable):
         ...
 
     @inline(.always)
-    def check_output_row(
+    fn check_output_row(
         self,
         dev_idx: Int,
         slot_idx: Int,
@@ -165,7 +165,7 @@ struct BF16DispatchTest[
     var device_output_bufs_list: List[DeviceBuffer[.bfloat16]]
     var host_output_bufs_list: List[MutPointer[BFloat16, MutUntrackedOrigin]]
 
-    def __init__(out self, list_of_ctx: List[DeviceContext]) raises:
+    fn __init__(out self, list_of_ctx: List[DeviceContext]) raises:
         self.device_output_bufs_list = List[DeviceBuffer[.bfloat16]](
             capacity=Self.n_ranks
         )
@@ -184,12 +184,12 @@ struct BF16DispatchTest[
                 )
             )
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         for i in range(Self.n_ranks):
             self.host_output_bufs_list[i].free()
 
     @inline(.always)
-    def get_token_handler(
+    fn get_token_handler(
         self,
         dev_idx: Int,
         slot_idx: Int,
@@ -204,7 +204,7 @@ struct BF16DispatchTest[
         result = Self.TokenFormatType(output_tensor)
 
     @inline(.always)
-    def save_outputs_to_host(
+    fn save_outputs_to_host(
         self, list_of_ctx: List[DeviceContext]
     ) raises -> None:
         for i in range(Self.n_ranks):
@@ -214,7 +214,7 @@ struct BF16DispatchTest[
             list_of_ctx[i].synchronize()
 
     @inline(.always)
-    def check_output_val(
+    fn check_output_val(
         self,
         dev_idx: Int,
         slot_idx: Int,
@@ -292,7 +292,7 @@ struct BlockwiseFP8DispatchTest[
         MutPointer[Scalar[Self.scales_dtype], MutUntrackedOrigin]
     ]
 
-    def __init__(out self, list_of_ctx: List[DeviceContext]) raises:
+    fn __init__(out self, list_of_ctx: List[DeviceContext]) raises:
         self.device_output_bufs_list = List[DeviceBuffer[Self.fp8_dtype]](
             capacity=Self.n_ranks
         )
@@ -333,13 +333,13 @@ struct BlockwiseFP8DispatchTest[
                 )
             )
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         for i in range(Self.n_ranks):
             self.host_output_bufs_list[i].free()
             self.host_output_scales_bufs_list[i].free()
 
     @inline(.always)
-    def get_token_handler(
+    fn get_token_handler(
         self,
         dev_idx: Int,
         slot_idx: Int,
@@ -362,7 +362,7 @@ struct BlockwiseFP8DispatchTest[
         result = Self.TokenFormatType(output_tensor, output_scales_tensor)
 
     @inline(.always)
-    def save_outputs_to_host(
+    fn save_outputs_to_host(
         self, list_of_ctx: List[DeviceContext]
     ) raises -> None:
         for i in range(Self.n_ranks):
@@ -376,7 +376,7 @@ struct BlockwiseFP8DispatchTest[
             list_of_ctx[i].synchronize()
 
     @inline(.always)
-    def check_output_val(
+    fn check_output_val(
         self,
         dev_idx: Int,
         slot_idx: Int,
@@ -493,7 +493,7 @@ struct NVFP4DispatchTest[
         MutPointer[BFloat16, MutUntrackedOrigin]
     ]
 
-    def __init__(out self, list_of_ctx: List[DeviceContext]) raises:
+    fn __init__(out self, list_of_ctx: List[DeviceContext]) raises:
         self.device_output_bufs_list = List[DeviceBuffer[Self.fp4_dtype]](
             capacity=Self.n_ranks
         )
@@ -567,7 +567,7 @@ struct NVFP4DispatchTest[
                 alloc[UInt32](Self.n_slots * (Self.n_experts // Self.n_ranks))
             )
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         for i in range(Self.n_ranks):
             self.host_output_bufs_list[i].free()
             self.host_output_scales_bufs_list[i].free()
@@ -576,7 +576,7 @@ struct NVFP4DispatchTest[
             ptr.free()
 
     @inline(.always)
-    def rowwise_scale(
+    fn rowwise_scale(
         self, dev_idx: Int, slot_idx: Int, token_idx: Int
     ) -> BFloat16:
         """Returns the inverse global scale the receiver stored for a row."""
@@ -585,7 +585,7 @@ struct NVFP4DispatchTest[
         ]
 
     @inline(.always)
-    def get_token_handler(
+    fn get_token_handler(
         self,
         dev_idx: Int,
         slot_idx: Int,
@@ -632,7 +632,7 @@ struct NVFP4DispatchTest[
         )
 
     @inline(.always)
-    def save_outputs_to_host(
+    fn save_outputs_to_host(
         self, list_of_ctx: List[DeviceContext]
     ) raises -> None:
         for i in range(Self.n_ranks):
@@ -655,7 +655,7 @@ struct NVFP4DispatchTest[
             list_of_ctx[i].synchronize()
 
     @inline(.always)
-    def check_output_val(
+    fn check_output_val(
         self,
         dev_idx: Int,
         slot_idx: Int,
@@ -742,7 +742,7 @@ struct NVFP4DispatchTest[
         )
 
     @inline(.always)
-    def check_output_row(
+    fn check_output_row(
         self,
         dev_idx: Int,
         slot_idx: Int,
@@ -845,7 +845,7 @@ struct MXDispatchTest[
         MutPointer[Scalar[Self.scales_dtype], MutUntrackedOrigin]
     ]
 
-    def __init__(out self, list_of_ctx: List[DeviceContext]) raises:
+    fn __init__(out self, list_of_ctx: List[DeviceContext]) raises:
         self.device_output_bufs_list = List[DeviceBuffer[Self.quant_dtype]](
             capacity=Self.n_ranks
         )
@@ -884,13 +884,13 @@ struct MXDispatchTest[
                 )
             )
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         for i in range(Self.n_ranks):
             self.host_output_bufs_list[i].free()
             self.host_output_scales_bufs_list[i].free()
 
     @inline(.always)
-    def get_token_handler(
+    fn get_token_handler(
         self,
         dev_idx: Int,
         slot_idx: Int,
@@ -913,7 +913,7 @@ struct MXDispatchTest[
         )
 
     @inline(.always)
-    def save_outputs_to_host(
+    fn save_outputs_to_host(
         self, list_of_ctx: List[DeviceContext]
     ) raises -> None:
         for i in range(Self.n_ranks):
@@ -927,7 +927,7 @@ struct MXDispatchTest[
             list_of_ctx[i].synchronize()
 
     @inline(.always)
-    def check_output_val(
+    fn check_output_val(
         self,
         dev_idx: Int,
         slot_idx: Int,
@@ -998,7 +998,7 @@ struct MXDispatchTest[
         )
 
 
-def test_dispatch_common[
+fn test_dispatch_common[
     DispatchTestType: DispatchTestT,
     bench_e2e: Bool = False,
     skewed: Bool = False,
@@ -1169,46 +1169,46 @@ def test_dispatch_common[
             )
 
     @inline(.always)
-    def get_send_ptrs_tensor(slot_idx: Int, out result: TileTensor[.uint64, type_of(ptrs_layout), ImmutAnyOrigin]) raises {imm}:
+    fn get_send_ptrs_tensor(slot_idx: Int, out result: TileTensor[.uint64, type_of(ptrs_layout), ImmutAnyOrigin]) raises {imm}:
         return type_of(result)(ptr=(send_ptrs_inputs + slot_idx * n_ranks).as_unsafe_any_origin(), layout=ptrs_layout)
 
     @inline(.always)
-    def get_recv_ptrs_tensor(slot_idx: Int, out result: TileTensor[.uint64, type_of(ptrs_layout), ImmutAnyOrigin]) raises {imm}:
+    fn get_recv_ptrs_tensor(slot_idx: Int, out result: TileTensor[.uint64, type_of(ptrs_layout), ImmutAnyOrigin]) raises {imm}:
         return type_of(result)( ptr=(recv_ptrs_inputs + slot_idx * n_ranks).as_unsafe_any_origin(), layout=ptrs_layout)
 
     @inline(.always)
-    def get_recv_count_ptrs_tensor(slot_idx: Int, out result: TileTensor[.uint64, type_of(ptrs_layout), ImmutAnyOrigin]) raises {imm}:
+    fn get_recv_count_ptrs_tensor(slot_idx: Int, out result: TileTensor[.uint64, type_of(ptrs_layout), ImmutAnyOrigin]) raises {imm}:
         return type_of(result)(ptr=(recv_count_ptrs_inputs + slot_idx * n_ranks).as_unsafe_any_origin(), layout=ptrs_layout)
 
     @inline(.always)
-    def get_atomic_counters_tensor( dev_idx: Int, slot_idx: Int, out result: TileTensor[.int32, type_of(counters_layout), MutAnyOrigin]) raises {mut atomic_counters_list, imm}:
+    fn get_atomic_counters_tensor( dev_idx: Int, slot_idx: Int, out result: TileTensor[.int32, type_of(counters_layout), MutAnyOrigin]) raises {mut atomic_counters_list, imm}:
         return type_of(result)(
             ptr=(atomic_counters_list[dev_idx].unsafe_ptr() + slot_idx * counters_size).as_unsafe_any_origin(), layout=counters_layout
         )
 
     @inline(.always)
-    def get_topk_ids_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[.int32, type_of(topk_ids_layout), ImmutAnyOrigin]) raises {imm}:
+    fn get_topk_ids_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[.int32, type_of(topk_ids_layout), ImmutAnyOrigin]) raises {imm}:
         return type_of(result)(ptr=(device_topk_bufs_list[dev_idx].unsafe_ptr() + slot_idx * n_tokens_per_rank * top_k).as_unsafe_any_origin(), layout=topk_ids_layout)
 
     @inline(.always)
-    def get_input_tokens_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[input_type, type_of(input_tokens_layout), ImmutAnyOrigin]) raises {imm}:
+    fn get_input_tokens_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[input_type, type_of(input_tokens_layout), ImmutAnyOrigin]) raises {imm}:
         return type_of(result)(ptr=(device_input_bufs_list[dev_idx].unsafe_ptr() + slot_idx * n_tokens_per_rank * hidden_size).as_unsafe_any_origin(), layout=input_tokens_layout)
 
     @inline(.always)
-    def get_row_offsets_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[.uint32, type_of(row_offsets_layout), MutAnyOrigin]) raises {mut device_row_offsets_bufs_list, imm}:
+    fn get_row_offsets_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[.uint32, type_of(row_offsets_layout), MutAnyOrigin]) raises {mut device_row_offsets_bufs_list, imm}:
         return type_of(result)(ptr=(device_row_offsets_bufs_list[dev_idx].unsafe_ptr() + slot_idx * (n_local_experts + 1)).as_unsafe_any_origin(), layout=row_offsets_layout)
 
     @inline(.always)
-    def get_expert_ids_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[.int32, type_of(expert_ids_layout), MutAnyOrigin]) raises {mut device_expert_ids_bufs_list, imm}:
+    fn get_expert_ids_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[.int32, type_of(expert_ids_layout), MutAnyOrigin]) raises {mut device_expert_ids_bufs_list, imm}:
         return type_of(result)(ptr=(device_expert_ids_bufs_list[dev_idx].unsafe_ptr() + slot_idx * n_local_experts).as_unsafe_any_origin(), layout=expert_ids_layout)
 
     @inline(.always)
-    def get_src_token_info_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[.int32, type_of(src_token_info_layout), MutAnyOrigin]) raises {mut device_src_token_info_bufs_list, imm}:
+    fn get_src_token_info_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[.int32, type_of(src_token_info_layout), MutAnyOrigin]) raises {mut device_src_token_info_bufs_list, imm}:
         return type_of(result)(ptr=(device_src_token_info_bufs_list[dev_idx].unsafe_ptr() + slot_idx * max_recv_num_tokens * 2).as_unsafe_any_origin(), layout=src_token_info_layout)
     # fmt: on
 
     @inline(.always)
-    def run_dispatch_async(dev_idx: Int, slot_idx: Int) raises {imm}:
+    fn run_dispatch_async(dev_idx: Int, slot_idx: Int) raises {imm}:
         var ctx = list_of_ctx[dev_idx]
         ep_dispatch_async_kernel_api[
             token_fmt_type,
@@ -1229,7 +1229,7 @@ def test_dispatch_common[
         )
 
     @inline(.always)
-    def run_dispatch_async_wait(dev_idx: Int, slot_idx: Int) raises {imm}:
+    fn run_dispatch_async_wait(dev_idx: Int, slot_idx: Int) raises {imm}:
         var ctx = list_of_ctx[dev_idx]
         var format_handler = dispatch_test.get_token_handler(
             dev_idx, slot_idx, ctx
@@ -1252,7 +1252,7 @@ def test_dispatch_common[
         )
 
     @inline(.always)
-    def run_fused_dispatch(dev_idx: Int, slot_idx: Int) raises {imm}:
+    fn run_fused_dispatch(dev_idx: Int, slot_idx: Int) raises {imm}:
         var ctx = list_of_ctx[dev_idx]
         ep_fused_dispatch_kernel_api[
             n_experts,
@@ -1277,7 +1277,7 @@ def test_dispatch_common[
         )
 
     @inline(.always)
-    def run_e2e(dev_idx: Int, slot_idx: Int) raises {imm}:
+    fn run_e2e(dev_idx: Int, slot_idx: Int) raises {imm}:
         comptime if fused_dispatch:
             run_fused_dispatch(dev_idx, slot_idx)
         else:
@@ -1285,7 +1285,7 @@ def test_dispatch_common[
             run_dispatch_async_wait(dev_idx, slot_idx)
 
     @inline(.always)
-    def clean_up(dev_idx: Int) raises {imm}:
+    fn clean_up(dev_idx: Int) raises {imm}:
         var ctx = list_of_ctx[dev_idx]
         ctx.enqueue_memset(atomic_counters_list[dev_idx], Int32(0))
         ctx.enqueue_memset(recv_count_bufs_list[dev_idx], UInt64.MAX_FINITE)
@@ -1327,13 +1327,13 @@ def test_dispatch_common[
         # First, bench the dispatch kernel overhead
 
         @inline(.always)
-        def call_fn_dispatch(ctx: DeviceContext, cache_iter: Int) raises {imm}:
+        fn call_fn_dispatch(ctx: DeviceContext, cache_iter: Int) raises {imm}:
             var dev_id = Int(ctx.id())
             run_dispatch_async(dev_id, cache_iter)
 
-        def per_gpu_dispatch(i: Int) raises {mut results_b, imm}:
+        fn per_gpu_dispatch(i: Int) raises {mut results_b, imm}:
             @inline(.always)
-            def bench_iter(mut b: Bencher) raises {imm}:
+            fn bench_iter(mut b: Bencher) raises {imm}:
                 bencher_iter_custom(b, call_fn_dispatch, list_of_ctx[i])
 
             var bench_config = BenchConfig()
@@ -1367,15 +1367,15 @@ def test_dispatch_common[
             list_of_ctx[dev_i].synchronize()
 
         @inline(.always)
-        def call_fn_dispatch_wait(
+        fn call_fn_dispatch_wait(
             ctx: DeviceContext, cache_iter: Int
         ) raises {imm}:
             var dev_id = Int(ctx.id())
             run_dispatch_async_wait(dev_id, cache_iter)
 
-        def per_gpu_dispatch_wait(i: Int) raises {mut results_b, imm}:
+        fn per_gpu_dispatch_wait(i: Int) raises {mut results_b, imm}:
             @inline(.always)
-            def bench_iter(mut b: Bencher) raises {imm}:
+            fn bench_iter(mut b: Bencher) raises {imm}:
                 bencher_iter_custom(b, call_fn_dispatch_wait, list_of_ctx[i])
 
             var bench_config = BenchConfig()
@@ -1415,14 +1415,14 @@ def test_dispatch_common[
             list_of_ctx[dev_i].synchronize()
 
         @inline(.always)
-        def call_fn_e2e(ctx: DeviceContext, cache_iter: Int) raises {imm}:
+        fn call_fn_e2e(ctx: DeviceContext, cache_iter: Int) raises {imm}:
             var dev_id = Int(ctx.id())
             run_dispatch_async(dev_id, cache_iter + 1)
             run_dispatch_async_wait(dev_id, cache_iter + 1)
 
-        def per_gpu_e2e(i: Int) raises {mut results_b, imm}:
+        fn per_gpu_e2e(i: Int) raises {mut results_b, imm}:
             @inline(.always)
-            def bench_iter(mut b: Bencher) raises {imm}:
+            fn bench_iter(mut b: Bencher) raises {imm}:
                 bencher_iter_custom(b, call_fn_e2e, list_of_ctx[i])
 
             run_e2e(i, 0)
@@ -1458,7 +1458,7 @@ def test_dispatch_common[
     print("Verifying results...")
 
     @inline(.always)
-    def verify_results(dev_idx: Int) raises {imm}:
+    fn verify_results(dev_idx: Int) raises {imm}:
         var ctx = list_of_ctx[dev_idx]
 
         # Allocate host buffers for copying device outputs
@@ -1620,7 +1620,7 @@ def test_dispatch_common[
         host_input_tokens_list[dev_idx].free()
 
 
-def test_dispatch_bf16[
+fn test_dispatch_bf16[
     hidden_size: Int,
     top_k: Int,
     n_experts: Int,
@@ -1640,7 +1640,7 @@ def test_dispatch_bf16[
     ](list_of_ctx)
 
 
-def test_dispatch_blockwise_fp8[
+fn test_dispatch_blockwise_fp8[
     hidden_size: Int,
     top_k: Int,
     n_experts: Int,
@@ -1667,7 +1667,7 @@ def test_dispatch_blockwise_fp8[
     ](list_of_ctx)
 
 
-def test_dispatch_block_scaled_nv[
+fn test_dispatch_block_scaled_nv[
     hidden_size: Int,
     top_k: Int,
     n_experts: Int,
@@ -1694,7 +1694,7 @@ def test_dispatch_block_scaled_nv[
     ](list_of_ctx)
 
 
-def test_dispatch_nvfp4_dyn_global_scales[
+fn test_dispatch_nvfp4_dyn_global_scales[
     hidden_size: Int,
     top_k: Int,
     n_experts: Int,
@@ -1721,7 +1721,7 @@ def test_dispatch_nvfp4_dyn_global_scales[
     ](list_of_ctx)
 
 
-def test_dispatch_mxfp4[
+fn test_dispatch_mxfp4[
     hidden_size: Int,
     top_k: Int,
     n_experts: Int,
@@ -1748,7 +1748,7 @@ def test_dispatch_mxfp4[
     ](list_of_ctx)
 
 
-def test_dispatch_mxfp8[
+fn test_dispatch_mxfp8[
     hidden_size: Int,
     top_k: Int,
     n_experts: Int,
@@ -1778,7 +1778,7 @@ def test_dispatch_mxfp8[
     ](list_of_ctx)
 
 
-def main() raises:
+fn main() raises:
     comptime test_gpu_counts = (2, 4, 8)
 
     if enable_p2p():

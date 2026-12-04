@@ -119,7 +119,7 @@ comptime SOFTMAX_SCALE_BASE_DIM = 192
 # ===-----------------------------------------------------------------------===#
 
 
-def _gcd(a: Int, b: Int) -> Int:
+fn _gcd(a: Int, b: Int) -> Int:
     var x = a
     var y = b
     while y != 0:
@@ -129,7 +129,7 @@ def _gcd(a: Int, b: Int) -> Int:
     return x
 
 
-def _coprime_multiplier(n: Int) -> Int:
+fn _coprime_multiplier(n: Int) -> Int:
     """Find a multiplier coprime to n for deterministic token selection."""
     if n <= 1:
         return 1
@@ -151,7 +151,7 @@ def _coprime_multiplier(n: Int) -> Int:
 # ===-----------------------------------------------------------------------===#
 
 
-def _run_prefill_sparse_diff[
+fn _run_prefill_sparse_diff[
     q_type: DType,
     num_heads: Int,
     topk: Int,
@@ -608,7 +608,7 @@ def _run_prefill_sparse_diff[
 # ===-----------------------------------------------------------------------===#
 
 
-def test_garbage_head_canary(ctx: DeviceContext, rng_seed: Int) raises:
+fn test_garbage_head_canary(ctx: DeviceContext, rng_seed: Int) raises:
     """Poison every head EXCEPT head 0 (all share warp 0); head 0's
     output must not move."""
     print("  [DSA sparse-prefill garbage-head canary] seed=", rng_seed, sep="")
@@ -673,7 +673,7 @@ def test_garbage_head_canary(ctx: DeviceContext, rng_seed: Int) raises:
     )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime if ctx.target.is_nvidia_gpu() and _is_sm10x_gpu(
             ctx.default_device_info

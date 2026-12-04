@@ -18,7 +18,7 @@
 # ========================== KERNEL CODE ==========================
 
 
-def vec_add(
+fn vec_add(
     a_h: UnsafePointer[Float32, MutUntrackedOrigin],
     b_h: UnsafePointer[Float32, MutUntrackedOrigin],
     c_h: UnsafePointer[Float32, MutUntrackedOrigin],
@@ -39,7 +39,7 @@ def vec_add(
 # ========================== TEST CODE ==========================
 
 
-def main() raises:
+fn main() raises:
     # Memory allocation for arrays A, B, and C
     var n = 10
     var a = alloc[Float32](n)

@@ -412,7 +412,7 @@ struct MlaPrefillV2[config: MlaConfigV2]:
     # offset ping-pong keystone).
     @staticmethod
     @inline(.always)
-    def _load_q_lds_exact[
+    fn _load_q_lds_exact[
         layout: TensorLayout,
     ](
         q_warp_2d: TileTensor[Self.config.dtype, layout, ...],
@@ -564,7 +564,7 @@ struct MlaPrefillV2[config: MlaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _attend_exact[
+    fn _attend_exact[
         k_t: MHAOperand,
         v_t: MHAOperand,
         mask_t: MHAMask,
@@ -628,7 +628,7 @@ struct MlaPrefillV2[config: MlaConfigV2]:
         var w_remap = w_id & 3
 
         @inline(.always)
-        def _dma_k_into(slot: Int, t: Int) {imm}:
+        fn _dma_k_into(slot: Int, t: Int) {imm}:
             var kp = _MlaKDmaPair[Self.config](
                 k_op, batch_idx_u32, kv_head_idx_u32, t
             )
@@ -639,7 +639,7 @@ struct MlaPrefillV2[config: MlaConfigV2]:
             kp.dma(k_slot, w_remap + 4, l_id)
 
         @inline(.always)
-        def _dma_v_into(slot: Int, t: Int) {imm}:
+        fn _dma_v_into(slot: Int, t: Int) {imm}:
             var v_slot = v_ring.tile[Self._V_SLOT_ROWS, Self._V_SUB_COLS](
                 slot, 0
             )
@@ -657,7 +657,7 @@ struct MlaPrefillV2[config: MlaConfigV2]:
             )
 
         @inline(.always)
-        def _dma_kv_split(k_slot_idx: Int, v_slot_idx: Int, t: Int) {imm}:
+        fn _dma_kv_split(k_slot_idx: Int, v_slot_idx: Int, t: Int) {imm}:
             # Reference work-split: phase-lagged upper half (waves 4-7)
             # produces V, lower half (waves 0-3) produces K. K and V use
             # DECOUPLED ring depths (K depth-2, V depth-4), so the producing
@@ -885,7 +885,7 @@ struct MlaPrefillV2[config: MlaConfigV2]:
         # the cluster interior stays free of `lgkmcnt(0)` / `sched_barrier(0)`
         # walls.
         @inline(.always)
-        def _one_tile_exact[
+        fn _one_tile_exact[
             is_upper: Bool
         ](t32_arg: Int32) {
             mut softmax,
@@ -998,22 +998,22 @@ struct MlaPrefillV2[config: MlaConfigV2]:
             # Flat fragment `i` → (acc-row, K-col, is_rope, SMEM sub_id,
             # Q-col). Plain `def`s — called only in `comptime` expressions
             # below, so they fold to immediates at type-check time.
-            def _frag_n(i: Int) -> Int:
+            fn _frag_n(i: Int) -> Int:
                 return i // _NUM_KCOL
 
-            def _frag_kc(i: Int) -> Int:
+            fn _frag_kc(i: Int) -> Int:
                 return i % _NUM_KCOL
 
-            def _is_rope(i: Int) -> Bool:
+            fn _is_rope(i: Int) -> Bool:
                 return _frag_kc(i) >= _N_NOPE
 
-            def _qcol(i: Int) -> Int:
+            fn _qcol(i: Int) -> Int:
                 return _frag_kc(i)
 
             # SMEM sub_id (load_K linearization `row*width_st + col`):
             #   nope tile [4,2]: width_st=2 → sub_id = n*2 + kk
             #   rope tile [4,1]: width_st=1 → sub_id = n  (in the rope view)
-            def _sub_id(i: Int) -> Int:
+            fn _sub_id(i: Int) -> Int:
                 return _frag_n(i) if _is_rope(i) else (
                     _frag_n(i) * _N_NOPE + _frag_kc(i)
                 )
@@ -1046,7 +1046,7 @@ struct MlaPrefillV2[config: MlaConfigV2]:
 
             # Load fragment `i` from SMEM (the rope sub-view for rope cols).
             @inline(.always)
-            def _load_frag[i: Int]() {imm} -> _FRAG:
+            fn _load_frag[i: Int]() {imm} -> _FRAG:
                 comptime if _is_rope(i):
                     return Self._MmaOp.load_K_frag[_sub_id(i)](k_rope_smem)
                 else:
@@ -1055,7 +1055,7 @@ struct MlaPrefillV2[config: MlaConfigV2]:
             # Write fragment value into ring slot `s` (comptime dispatch to
             # one of the 4 distinct SSA values).
             @inline(.always)
-            def _put[s: Int](var v: _FRAG) {mut f0, mut f1, mut f2, mut f3}:
+            fn _put[s: Int](var v: _FRAG) {mut f0, mut f1, mut f2, mut f3}:
                 comptime match s:
                     case 0:
                         f0 = v
@@ -1068,7 +1068,7 @@ struct MlaPrefillV2[config: MlaConfigV2]:
 
             # Read ring slot `s`.
             @inline(.always)
-            def _get[s: Int]() {imm} -> _FRAG:
+            fn _get[s: Int]() {imm} -> _FRAG:
                 comptime match s:
                     case 0:
                         return f0
@@ -1117,7 +1117,7 @@ struct MlaPrefillV2[config: MlaConfigV2]:
             comptime _PF_V_AT = (2, 6)  # V sub-call -> MFMA iter
 
             @inline(.always)
-            def _pf_spread_step[i_mfma: Int]() {imm}:
+            fn _pf_spread_step[i_mfma: Int]() {imm}:
                 comptime if is_upper:
                     # V producer: 2 halves at _PF_V_AT.
                     comptime for vj in range(len(_PF_V_AT)):
@@ -1298,18 +1298,18 @@ struct MlaPrefillV2[config: MlaConfigV2]:
             comptime _VAHEAD = 3  # 3 slots in flight (see C_PV_MFMA notes)
 
             @inline(.always)
-            def _vstrip(i: Int) -> Int:
+            fn _vstrip(i: Int) -> Int:
                 return i // _N_DEPTH
 
             @inline(.always)
-            def _vdepth(i: Int) -> Int:
+            fn _vdepth(i: Int) -> Int:
                 return i % _N_DEPTH
 
             # Load V fragment `i` from the per-lane V LDS base (4
             # `ds_read_tr8_b64` joined to one SIMD; `v_lane_base` CSEs to a
             # single base across the unrolled stream — the reference `v227`).
             @inline(.always)
-            def _vload[i: Int]() {imm} -> _VFRAG:
+            fn _vload[i: Int]() {imm} -> _VFRAG:
                 return rebind[_VFRAG](
                     Self._MmaOp.load_V_frag[
                         _vstrip(i),
@@ -1328,7 +1328,7 @@ struct MlaPrefillV2[config: MlaConfigV2]:
             var vf3 = _VFRAG(0)
 
             @inline(.always)
-            def _vput[
+            fn _vput[
                 s: Int
             ](var v: _VFRAG) {mut vf0, mut vf1, mut vf2, mut vf3}:
                 comptime match s:
@@ -1342,7 +1342,7 @@ struct MlaPrefillV2[config: MlaConfigV2]:
                         vf3 = v
 
             @inline(.always)
-            def _vget[s: Int]() {imm} -> _VFRAG:
+            fn _vget[s: Int]() {imm} -> _VFRAG:
                 comptime match s:
                     case 0:
                         return vf0
@@ -1763,7 +1763,7 @@ struct MlaPrefillV2[config: MlaConfigV2]:
         t"mla_prefill_v2_amd_{q_dtype}_{output_dtype}_BM{Self.BM}_KV{Self.KV_BLOCK}_D{Self.DEPTH}"
     )
     @staticmethod
-    def run[
+    fn run[
         k_nope_t: MHAOperand,
         k_rope_t: MHAOperand,
         v_t: MHAOperand,
@@ -1931,7 +1931,7 @@ struct MlaPrefillV2[config: MlaConfigV2]:
         # drive this SAME body; they differ only in how (head_idx,
         # block_tile_idx, batch_idx) are sourced (block_idx vs WorkInfo).
         @inline(.always)
-        def _run_one_work(
+        fn _run_one_work(
             head_idx: Int,
             block_tile_idx: Int,
             batch_idx: Int,
@@ -2119,7 +2119,7 @@ struct MlaPrefillV2[config: MlaConfigV2]:
         t"mla_prefill_v2_ragged_amd_{qkv_dtype}_{output_dtype}_BM{Self.BM}_KV{Self.KV_BLOCK}_D{Self.DEPTH}"
     )
     @staticmethod
-    def ragged_kernel[
+    fn ragged_kernel[
         k_nope_t: MHAOperand,
         k_rope_t: MHAOperand,
         v_t: MHAOperand,
@@ -2221,7 +2221,7 @@ struct MlaPrefillV2[config: MlaConfigV2]:
 
 
 @inline(.always)
-def mla_prefill_v2_ragged[
+fn mla_prefill_v2_ragged[
     k_nope_t: MHAOperand,
     k_rope_t: MHAOperand,
     v_t: MHAOperand,

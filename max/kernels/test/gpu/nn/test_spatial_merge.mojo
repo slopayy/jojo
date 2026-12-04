@@ -17,7 +17,7 @@ from nn.spatial_merge import spatial_merge
 from std.testing import assert_equal
 
 
-def test_spatial_merge(ctx: DeviceContext) raises:
+fn test_spatial_merge(ctx: DeviceContext) raises:
     comptime dtype = DType.float32
     comptime merge_size = 2
     comptime hidden_size = 4
@@ -196,7 +196,7 @@ def test_spatial_merge(ctx: DeviceContext) raises:
                     )
 
 
-def test_spatial_merge_no_out_of_bounds(ctx: DeviceContext) raises:
+fn test_spatial_merge_no_out_of_bounds(ctx: DeviceContext) raises:
     # spatial_merge must launch one GPU block per merged output patch. The output
     # uses the [total_patches, hidden_size] shape, with a sentinel-filled canary
     # after it: a block that writes past the output overwrites the canary, and a
@@ -310,7 +310,7 @@ def test_spatial_merge_no_out_of_bounds(ctx: DeviceContext) raises:
             )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_spatial_merge(ctx)
         test_spatial_merge_no_out_of_bounds(ctx)

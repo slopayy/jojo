@@ -20,7 +20,7 @@ from std.collections import Deque
 
 
 # CHECK-LABEL: test_negative_index_deque
-def main():
+fn main():
     print("== test_negative_index_deque")
     var q = Deque(1, 2, 3)
     var i = -1

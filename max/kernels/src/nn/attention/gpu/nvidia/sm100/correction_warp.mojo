@@ -38,7 +38,7 @@ from .smem import SM100AttentionSMem
 
 
 @inline(.always)
-def fa4_correction[
+fn fa4_correction[
     qkv_dtype: DType,
     rope_dtype_: Optional[DType],
     scale_dtype_: Optional[DType],
@@ -99,7 +99,7 @@ def fa4_correction[
     # not the logical depth. See its docstring: under shared-key the logical
     # depth runs 4x past the accumulator and silently corrupts.
     @inline(.always)
-    def _rescale_o(o_tmem: TmemAddress, c_pair: SIMD[.float32, 2]):
+    fn _rescale_o(o_tmem: TmemAddress, c_pair: SIMD[.float32, 2]):
         comptime o_cols = config.correction_o_cols()
         comptime batch_size = 16 if o_cols % 16 == 0 else 8
         comptime assert o_cols % batch_size == 0
@@ -291,7 +291,7 @@ def fa4_correction[
     # once more after the main loop for any extra c0-only iter (1Q
     # odd-T case where WG0 has one more main-loop commit than WG1).
     @inline(.always)
-    def _correction_step[
+    fn _correction_step[
         i: Int
     ]() {mut pipeline_c0, mut pipeline_c1, mut pipeline_o, imm}:
         # correct

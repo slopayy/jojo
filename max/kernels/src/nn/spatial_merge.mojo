@@ -26,7 +26,7 @@ from std.utils.index import IndexList
 
 
 @__name(t"spatial_merge_{dtype}")
-def spatial_merge_kernel[
+fn spatial_merge_kernel[
     dtype: DType,
     InputLayoutType: TensorLayout,
     input_origin: ImmOrigin,
@@ -199,7 +199,7 @@ def spatial_merge_kernel[
         ]
 
 
-def spatial_merge[
+fn spatial_merge[
     dtype: DType,
 ](
     output: TileTensor[mut=True, dtype, address_space=.GENERIC, ...],

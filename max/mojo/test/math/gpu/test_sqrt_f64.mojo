@@ -23,12 +23,12 @@ from std.math.math import sqrt
 from max.gpu.host.info import _h100_target
 
 
-def sqrt_func(x: Float64) raises -> Float64:
+fn sqrt_func(x: Float64) raises -> Float64:
     # CHECK: sqrt.rn.f64
     return sqrt(x)
 
 
-def main() raises:
+fn main() raises:
     print(
         compile_info[
             sqrt_func,

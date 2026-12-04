@@ -156,20 +156,20 @@ from std.sys import get_defined_bool, get_defined_int, size_of
 
 
 @inline(.always)
-def _s_setprio[priority: Int16]():
+fn _s_setprio[priority: Int16]():
     """Sets MFMA wave instruction priority (0 = normal, 1 = high)."""
     llvm_intrinsic["llvm.amdgcn.s.setprio", NoneType](priority)
 
 
 @inline(.always)
-def _sched_barrier_zero():
+fn _sched_barrier_zero():
     """`sched_barrier(0)`: hard reordering barrier that pins
     surrounding instructions to their source order."""
     llvm_intrinsic["llvm.amdgcn.sched.barrier", NoneType](Int32(0))
 
 
 @inline(.always)
-def _asm_label[asm_str: StaticString]():
+fn _asm_label[asm_str: StaticString]():
     """Emits an AMDGPU asm comment at the call site so disassembly diff
     against a reference kernel can be done by grep. Gated on
     `EMIT_ASM_LABELS`; when False this is a no-op. The
@@ -199,7 +199,7 @@ def _asm_label[asm_str: StaticString]():
 
 
 @inline(.always)
-def _s_barrier_raw():
+fn _s_barrier_raw():
     """Bare `s_barrier`, with NO release/acquire fences. Mojo's stdlib
     `barrier()` would also inject `s_waitcnt vmcnt(0) lgkmcnt(0)`, which
     would defeat the partial-drain `s_waitcnt vmcnt(N) lgkmcnt(0)` we
@@ -208,7 +208,7 @@ def _s_barrier_raw():
 
 
 @inline(.always)
-def _cluster_barrier():
+fn _cluster_barrier():
     """Cluster boundary: `sched_barrier(0)` + bare `s_barrier` +
     `sched_barrier(0)`. The `sched_barrier(0)` fences pin the
     `s_barrier` to its source position so IGroupLP cannot move
@@ -457,7 +457,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def load_q[
+    fn load_q[
         layout: TensorLayout
     ](
         q_warp_2d: TileTensor[Self.config.dtype, layout, ...],
@@ -559,7 +559,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _load_q_and_scale[
+    fn _load_q_and_scale[
         layout: TensorLayout
     ](
         q_warp_2d: TileTensor[Self.config.dtype, layout, ...],
@@ -599,7 +599,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _make_k_tile[
+    fn _make_k_tile[
         k_t: MHAOperand,
         //,
     ](
@@ -651,7 +651,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _make_v_tile[
+    fn _make_v_tile[
         v_t: MHAOperand,
         //,
     ](
@@ -696,7 +696,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _dma_k[
+    fn _dma_k[
         k_t: MHAOperand,
         //,
     ](
@@ -763,7 +763,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _dma_v[
+    fn _dma_v[
         v_t: MHAOperand,
         //,
     ](
@@ -802,7 +802,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _load_k_reg(
+    fn _load_k_reg(
         mut k_reg: RegTile[
             Self.config.dtype, Self._K_LAYOUT_T, MutUntrackedOrigin
         ],
@@ -812,7 +812,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _qk_with_kreg(
+    fn _qk_with_kreg(
         mut att_block: RegTile[
             Self._SOFTMAX_DTYPE, Self._ATT_LAYOUT_T, MutUntrackedOrigin
         ],
@@ -879,7 +879,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _load_v_reg(
+    fn _load_v_reg(
         mut v_reg: RegTile[
             Self.config.dtype, Self._V_LAYOUT_T, MutUntrackedOrigin
         ],
@@ -891,7 +891,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _att_bf16_subtile_jit[
+    fn _att_bf16_subtile_jit[
         subtile_idx: Int,
     ](
         att_block: RegTile[
@@ -948,7 +948,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _att_bf16_full(
+    fn _att_bf16_full(
         mut dst: RegTile[
             Self.config.dtype, Self._ATT_BF16_FULL_LAYOUT_T, MutUntrackedOrigin
         ],
@@ -1007,7 +1007,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _pv_whole(
+    fn _pv_whole(
         v_reg: RegTile[Self.config.dtype, Self._V_LAYOUT_T, MutUntrackedOrigin],
         att_bf16_full: RegTile[
             Self.config.dtype, Self._ATT_BF16_FULL_LAYOUT_T, MutUntrackedOrigin
@@ -1026,7 +1026,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _pv_strip_with_partial_softmax[
+    fn _pv_strip_with_partial_softmax[
         sched_group: Int,
     ](
         v_reg: RegTile[Self.config.dtype, Self._V_LAYOUT_T, MutUntrackedOrigin],
@@ -1101,7 +1101,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _pv_whole_with_partial_softmax[
+    fn _pv_whole_with_partial_softmax[
         sched_group: Int,
     ](
         v_reg: RegTile[Self.config.dtype, Self._V_LAYOUT_T, MutUntrackedOrigin],
@@ -1142,7 +1142,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _store_o_to_gmem[
+    fn _store_o_to_gmem[
         output_dtype: DType,
         epilogue_chunk_width: Int = 1,
     ](
@@ -1198,7 +1198,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _tail_softmax_unconditional[
+    fn _tail_softmax_unconditional[
         sched_group: Int,
     ](
         mut att_block: RegTile[
@@ -1229,7 +1229,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _qk_tail_softmax_cluster[
+    fn _qk_tail_softmax_cluster[
         sched_group: Int,
     ](
         mut att_block_qk: RegTile[
@@ -1279,7 +1279,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    def _full_softmax_unconditional[
+    fn _full_softmax_unconditional[
         sched_group: Int,
     ](
         mut att_block: RegTile[
@@ -1329,7 +1329,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
         t"mha_prefill_v2_amd_{q_dtype}_{output_dtype}_BM{Self.BM}_KV{Self.KV_BLOCK}_D{Self.DEPTH}"
     )
     @staticmethod
-    def run[
+    fn run[
         k_t: MHAOperand,
         v_t: MHAOperand,
         mask_t: MHAMask,
@@ -2252,7 +2252,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
         t"mha_prefill_v2_ragged_amd_{qkv_dtype}_{output_dtype}_BM{Self.BM}_KV{Self.KV_BLOCK}_D{Self.DEPTH}"
     )
     @staticmethod
-    def ragged_kernel[
+    fn ragged_kernel[
         k_t: MHAOperand,
         v_t: MHAOperand,
         mask_t: MHAMask,
@@ -2390,7 +2390,7 @@ struct MhaPrefillV2[config: MhaConfigV2]:
 
 
 @inline(.always)
-def mha_prefill_v2_ragged[
+fn mha_prefill_v2_ragged[
     k_t: MHAOperand,
     v_t: MHAOperand,
     mask_t: MHAMask,
@@ -2513,7 +2513,7 @@ def mha_prefill_v2_ragged[
 
 
 @inline(.always)
-def mha_prefill_v2[
+fn mha_prefill_v2[
     k_t: MHAOperand,
     v_t: MHAOperand,
     mask_t: MHAMask,

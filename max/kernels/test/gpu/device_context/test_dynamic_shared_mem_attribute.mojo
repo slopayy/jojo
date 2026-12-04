@@ -27,9 +27,9 @@ comptime STATIC_SMEM_BYTES = 20 * KB
 comptime STATIC_WORDS = STATIC_SMEM_BYTES // size_of[Float32]()
 
 
-def test_explicit_attribute_on_any_backend() raises:
+fn test_explicit_attribute_on_any_backend() raises:
     # HAL's Metal and HIP plugins reject this attribute.
-    def dynamic_only_kernel(data: MutPointer[Float32, MutAnyOrigin]):
+    fn dynamic_only_kernel(data: MutPointer[Float32, MutAnyOrigin]):
         var dynamic_smem = external_memory[
             Float32, address_space=.SHARED, alignment=4
         ]()
@@ -52,9 +52,9 @@ def test_explicit_attribute_on_any_backend() raises:
                 assert_equal(host[t], Float32(BLOCK - 1 - t))
 
 
-def test_static_counts_toward_default_cap() raises:
+fn test_static_counts_toward_default_cap() raises:
     # 40KB is under 48KB, but CUDA's default cap shrinks by the static 20KB.
-    def static_and_dynamic_kernel(data: MutPointer[Float32, MutAnyOrigin]):
+    fn static_and_dynamic_kernel(data: MutPointer[Float32, MutAnyOrigin]):
         var static_smem = unsafe_stack_allocation[
             STATIC_WORDS, Float32, address_space=.SHARED
         ]()
@@ -86,5 +86,5 @@ def test_static_counts_toward_default_cap() raises:
                 )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -77,7 +77,7 @@ comptime NUM_KEYS = SEQ_LEN  # self-attention, no prefix cache
 comptime BATCH = 1
 
 
-def _is_finite_bf16(v: Float32) -> Bool:
+fn _is_finite_bf16(v: Float32) -> Bool:
     """Returns True iff `v` is a finite BF16 value (not NaN, not Inf).
 
     BF16-to-Float32 cast preserves NaN/Inf, so the test on `v` is the
@@ -87,7 +87,7 @@ def _is_finite_bf16(v: Float32) -> Bool:
 
 
 @inline(.always)
-def _mha_prefill_v2_launch[
+fn _mha_prefill_v2_launch[
     k_t: MHAOperand,
     v_t: MHAOperand,
     mask_t: MHAMask,
@@ -158,7 +158,7 @@ def _mha_prefill_v2_launch[
     )
 
 
-def test_mha_vs_naive[
+fn test_mha_vs_naive[
     mask_t: MHAMask,
     //,
     qkv_type: DType,
@@ -464,7 +464,7 @@ def test_mha_vs_naive[
     return passed
 
 
-def main() raises:
+fn main() raises:
     print("=" * 60)
     print("MHA vs naive reference validation")
     print("=" * 60)

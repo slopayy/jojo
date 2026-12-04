@@ -23,7 +23,7 @@ from max.gpu.host.launch_attribute import (
 
 
 @inline(.never)
-def _dirty_stack() -> Int:
+fn _dirty_stack() -> Int:
     var junk = Array[UInt8, 4096](fill=0xAB)
     var total = 0
     for i in range(len(junk)):
@@ -32,7 +32,7 @@ def _dirty_stack() -> Int:
 
 
 @inline(.never)
-def _pdl_attribute() -> LaunchAttribute:
+fn _pdl_attribute() -> LaunchAttribute:
     return LaunchAttribute(
         LaunchAttributeID.PROGRAMMATIC_STREAM_SERIALIZATION,
         LaunchAttributeValue(True),
@@ -40,11 +40,11 @@ def _pdl_attribute() -> LaunchAttribute:
 
 
 @inline(.never)
-def _cluster_attribute() -> LaunchAttribute:
+fn _cluster_attribute() -> LaunchAttribute:
     return LaunchAttribute.from_cluster_dim(Dim(2, 1, 1))
 
 
-def _bytes_of(attr: LaunchAttribute) -> List[UInt8]:
+fn _bytes_of(attr: LaunchAttribute) -> List[UInt8]:
     var ptr = Pointer(to=attr).unsafe_bitcast[UInt8]()
     var bytes = List[UInt8]()
     for i in range(size_of[LaunchAttribute]()):
@@ -52,14 +52,14 @@ def _bytes_of(attr: LaunchAttribute) -> List[UInt8]:
     return bytes^
 
 
-def _assert_zero_from(bytes: List[UInt8], start: Int) raises:
+fn _assert_zero_from(bytes: List[UInt8], start: Int) raises:
     for i in range(start, len(bytes)):
         assert_equal(bytes[i], 0, String("byte ", i, " is not zero"))
 
 
 # The launch-trace verifier hashes every byte of each launch attribute, so
 # padding and the unused tail of the value union must be deterministic.
-def test_pdl_attribute_bytes_are_deterministic() raises:
+fn test_pdl_attribute_bytes_are_deterministic() raises:
     _ = _dirty_stack()
     var bytes = _bytes_of(_pdl_attribute())
     assert_equal(bytes[8], 1)
@@ -68,7 +68,7 @@ def test_pdl_attribute_bytes_are_deterministic() raises:
         assert_equal(bytes[i], 0)
 
 
-def test_cluster_attribute_bytes_are_deterministic() raises:
+fn test_cluster_attribute_bytes_are_deterministic() raises:
     _ = _dirty_stack()
     var bytes = _bytes_of(_cluster_attribute())
     assert_equal(bytes[8], 2)
@@ -77,5 +77,5 @@ def test_cluster_attribute_bytes_are_deterministic() raises:
     _assert_zero_from(bytes, 24)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

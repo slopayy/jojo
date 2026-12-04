@@ -67,7 +67,7 @@ struct LoadStore_i8mm[
     """Whether to skip partial-tile boundary handling on load and store."""
 
     @inline(.always)
-    def __init__(out self, skip_boundary_check: Bool):
+    fn __init__(out self, skip_boundary_check: Bool):
         """Initializes the tile buffer with a boundary-check setting.
 
         Args:
@@ -80,11 +80,11 @@ struct LoadStore_i8mm[
         self.skip_boundary_check = skip_boundary_check
 
     @inline(.always)
-    def _initialize_c_tile(mut self):
+    fn _initialize_c_tile(mut self):
         self.output_tile.init(0)
 
     @inline(.always)
-    def _load_c_tile(
+    fn _load_c_tile(
         mut self,
         c_ptr: UnsafePointer[Scalar[Self.dtype], ...],
         c_stride: Int,
@@ -128,7 +128,7 @@ struct LoadStore_i8mm[
                 self.output_tile[idx0, idx1] = c_data
 
     @inline(.always)
-    def _store_c_tile(
+    fn _store_c_tile(
         mut self,
         c_ptr: UnsafePointer[mut=True, Scalar[Self.dtype], ...],
         c_stride: Int,
@@ -187,7 +187,7 @@ struct Inner_matmul_i8mm(InnerMatmulKernel, Movable):
     # Parameters for global reference.
 
     @inline(.always)
-    def _accumulate[
+    fn _accumulate[
         simd_size: Int, kernel_rows: Int, kernel_cols: Int
     ](
         self,
@@ -248,7 +248,7 @@ struct Inner_matmul_i8mm(InnerMatmulKernel, Movable):
                 c_local[idx0, idx1] = c_val
 
     @inline(.always)
-    def __inner_matmul__[
+    fn __inner_matmul__[
         kernel_rows: Int,
         kernel_cols: Int,
         simd_size: Int,

@@ -18,7 +18,7 @@ from layout.tile_layout import Layout as TileLayout
 from std.testing import assert_equal
 
 
-def test_vectorize_2() raises:
+fn test_vectorize_2() raises:
     var tensor = LayoutTensor[
         .float32,
         Layout(IntTuple(IntTuple(16, 32), 4), IntTuple(IntTuple(32, 1), 512)),
@@ -114,7 +114,7 @@ def test_vectorize_2() raises:
     heap.free()
 
 
-def test_native_vectorize_static() raises:
+fn test_native_vectorize_static() raises:
     comptime flat_layout = TileLayout(
         Coord(Idx[16], Idx[32], Idx[4]),
         Coord(Idx[32], Idx[1], Idx[512]),
@@ -189,7 +189,7 @@ def test_native_vectorize_static() raises:
     assert_equal(row_value[1], 33.0)
 
 
-def test_native_vectorize_dynamic[width: Int]() raises:
+fn test_native_vectorize_dynamic[width: Int]() raises:
     var heap = alloc[Int32](64, alignment=16)
     var runtime_layout = TileLayout(
         Coord(Int32(8), Int32(8)), Coord(Int32(8), Idx[1])
@@ -228,7 +228,7 @@ def test_native_vectorize_dynamic[width: Int]() raises:
     heap.free()
 
 
-def main() raises:
+fn main() raises:
     test_vectorize_2()
     test_native_vectorize_static()
     test_native_vectorize_dynamic[2]()

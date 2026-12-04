@@ -19,7 +19,7 @@ from max.gpu.memory import *
 from max.gpu.intrinsics import Scope
 
 
-def test_multimem_ld_reduce() raises:
+fn test_multimem_ld_reduce() raises:
     print("== test_multimem_ld_reduce")
     assert_true(
         "multimem.ld_reduce.weak.gpu.global.max.v2.bf16 "
@@ -227,7 +227,7 @@ def test_multimem_ld_reduce() raises:
     )
 
 
-def test_multimem_st() raises:
+fn test_multimem_st() raises:
     print("== test_multimem_st")
 
     assert_true(
@@ -357,6 +357,6 @@ def test_multimem_st() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     test_multimem_ld_reduce()
     test_multimem_st()

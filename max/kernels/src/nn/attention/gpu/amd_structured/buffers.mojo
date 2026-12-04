@@ -41,7 +41,7 @@ import std.itertools
 
 
 @inline(.always)
-def _cast_f32_to_fp8_raw[
+fn _cast_f32_to_fp8_raw[
     src_dtype: DType,
     size: SIMDLength,
     //,
@@ -160,7 +160,7 @@ struct QRegisterBuffer[
     comptime _q_thread_cols = Self.thread_cols
 
     @inline(.always)
-    def __init__[
+    fn __init__[
         q_tile_layout: TensorLayout,
         q_tile_engine: TensorEngine,
     ](
@@ -246,7 +246,7 @@ struct QRegisterBuffer[
             )
 
     @inline(.always)
-    def mma_tile[
+    fn mma_tile[
         tile_idx: Int, k_idx: Int
     ](self) -> TileTensor[
         Self.dtype,
@@ -275,7 +275,7 @@ struct QRegisterBuffer[
         )
 
     @inline(.always)
-    def scale[accum_type: DType](self, scale_factor: Scalar[accum_type]):
+    fn scale[accum_type: DType](self, scale_factor: Scalar[accum_type]):
         """Scale all Q register elements in-place.
 
         Casts bf16 -> f32, multiplies by scale_factor, casts back to bf16.
@@ -302,7 +302,7 @@ struct QRegisterBuffer[
                     vec[row, 0] = q_f32.cast[Self.dtype]()
 
     @inline(.always)
-    def zero(self):
+    fn zero(self):
         _ = self.reg_tile.fill(0)
 
 
@@ -346,13 +346,13 @@ struct OutputRegisterBuffer[
     var reg_tile: Self.RegType
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         self.reg_tile = stack_allocation[Self.dtype, address_space=.LOCAL](
             Self.reg_layout
         )
 
     @inline(.always)
-    def apply_softmax_denominator[
+    fn apply_softmax_denominator[
         layout_type: TensorLayout,
         //,
         p_scale_log2: Int = 0,
@@ -370,7 +370,7 @@ struct OutputRegisterBuffer[
                 reg_vec[n_mma * Self.num_m_mmas + m_mma, 0] *= rowsum_inv
 
     @inline(.always)
-    def zero(self):
+    fn zero(self):
         _ = self.reg_tile.fill(0)
 
 
@@ -463,7 +463,7 @@ struct PRegisterBuffer[
 
     @staticmethod
     @inline(.always)
-    def _scale_p[
+    fn _scale_p[
         width: Int
     ](p: SIMD[Self.accum_type_, width]) -> SIMD[Self.accum_type_, width]:
         comptime if Self.p_scale_log2 != 0:
@@ -535,7 +535,7 @@ struct PRegisterBuffer[
     ]
 
     @inline(.always)
-    def __init__(out self, smem_tile: Self.SmemTileType):
+    fn __init__(out self, smem_tile: Self.SmemTileType):
         comptime assert (
             Self.dtype == .bfloat16 or Self.dtype == .float8_e4m3fn
         ), "attention P operand supports bf16 or float8_e4m3fn"
@@ -545,12 +545,12 @@ struct PRegisterBuffer[
         self.smem_tile = smem_tile
 
     @inline(.always)
-    def _block_smem(self, block_idx: Int) -> Self.BlockSmemType:
+    fn _block_smem(self, block_idx: Int) -> Self.BlockSmemType:
         """TileTensor view of the `block_idx`-th blocked SMEM slice."""
         return self.smem_tile.tile[Self.BM, Self.BK](block_idx, 0)
 
     @inline(.always)
-    def get_mma_tile_shared[
+    fn get_mma_tile_shared[
         tile_idx: Int, k_idx: Int
     ](self) -> Self.MmaTileType:
         var result = stack_allocation[Self.mma_dtype, address_space=.LOCAL](
@@ -669,7 +669,7 @@ struct PRegisterBuffer[
         return result
 
     @inline(.always)
-    def stage_tile[stage: Int = 0](self) -> Self.StageTileType:
+    fn stage_tile[stage: Int = 0](self) -> Self.StageTileType:
         """Return the TileTensor sub-tile for the given pipeline stage.
 
         Parameters:
@@ -696,7 +696,7 @@ struct PRegisterBuffer[
     ]
 
     @inline(.always)
-    def mma_tile[
+    fn mma_tile[
         tile_idx: Int, k_idx: Int, stage: Int = 0
     ](self) -> Self.MmaTileType:
         """TileTensor MMA operand with cast+interleave via SIMD whole-vector ops.
@@ -844,11 +844,11 @@ struct PRegisterBuffer[
         return result
 
     @inline(.always)
-    def zero[stage: Int](self):
+    fn zero[stage: Int](self):
         _ = self.stage_tile[stage]().fill(0)
 
     @inline(.always)
-    def _store_mma_tile[
+    fn _store_mma_tile[
         reg_idx: Int
     ](
         self,
@@ -932,7 +932,7 @@ struct PRegisterBuffer[
             dst_frag.raw_store[width=frag_w](0, reg_val)
 
     @inline(.always)
-    def copy_to_shared(self):
+    fn copy_to_shared(self):
         # When P is not SMEM-backed there is no P SMEM region and `mma_tile`
         # reads P from registers. `mla_decode` and `mha_decode_streaming` still
         # call unconditionally, so the no-op has to stay or they would write

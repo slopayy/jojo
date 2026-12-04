@@ -31,7 +31,7 @@ from linalg.fp4_utils import (
 from std.math import ceildiv, align_up
 
 
-def test_block_scales_interleave_fp4[
+fn test_block_scales_interleave_fp4[
     scales_dtype: DType,
     SF_VECTOR_SIZE: Int,
     N: Int,
@@ -103,7 +103,7 @@ def test_block_scales_interleave_fp4[
                         )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_block_scales_interleave_fp4[
             NVFP4_SF_DTYPE, NVFP4_SF_VECTOR_SIZE, N=4

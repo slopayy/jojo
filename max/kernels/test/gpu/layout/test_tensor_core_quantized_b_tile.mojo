@@ -23,12 +23,12 @@ from layout.tensor_core import TensorCore
 
 
 @inline(.always)
-def nibble_value(kg: Int, lane: Int, word: Int, nibble: Int) -> Int:
+fn nibble_value(kg: Int, lane: Int, word: Int, nibble: Int) -> Int:
     return (kg * 11 + lane * 5 + word * 7 + nibble * 3) % 16
 
 
 @inline(.always)
-def packed_word(kg: Int, lane: Int, word: Int) -> UInt32:
+fn packed_word(kg: Int, lane: Int, word: Int) -> UInt32:
     var packed = UInt32(0)
     comptime for nibble in range(8):
         packed |= UInt32(nibble_value(kg, lane, word, nibble)) << UInt32(
@@ -38,13 +38,13 @@ def packed_word(kg: Int, lane: Int, word: Int) -> UInt32:
 
 
 @inline(.always)
-def scale_value(row: Int, lane: Int) -> BFloat16:
+fn scale_value(row: Int, lane: Int) -> BFloat16:
     return (Float32(row + 1) * 0.37 + Float32(lane % 7) * 0.03).cast[
         .bfloat16
     ]()
 
 
-def quantized_b_kernel[
+fn quantized_b_kernel[
     packed_dtype: DType, NF: Int, output_layout: TensorLayout
 ](
     output: TileTensor[.bfloat16, output_layout, MutAnyOrigin],
@@ -106,7 +106,7 @@ def quantized_b_kernel[
             output[kg, row, thread_idx.x, 7] = scale_storage[row, 2]
 
 
-def test_quantized_b[packed_dtype: DType, NF: Int](ctx: DeviceContext) raises:
+fn test_quantized_b[packed_dtype: DType, NF: Int](ctx: DeviceContext) raises:
     comptime layout = row_major[3, NF, WARP_SIZE, 8]()
     var output = HostDeviceTileTensor[.bfloat16](layout, ctx)
     var previous = HostDeviceTileTensor[.bfloat16](layout, ctx)
@@ -144,7 +144,7 @@ def test_quantized_b[packed_dtype: DType, NF: Int](ctx: DeviceContext) raises:
                 assert_equal(actual[kg, row, lane, 7], BFloat16(-30))
 
 
-def main() raises:
+fn main() raises:
     var ctx = DeviceContext()
     test_quantized_b[.int32, 2](ctx)
     test_quantized_b[.uint32, 4](ctx)

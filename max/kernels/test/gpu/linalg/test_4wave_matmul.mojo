@@ -41,7 +41,7 @@ comptime DUMP_GPU_ASM = get_defined_string["DUMP_GPU_ASM", ""]()
 comptime REPEAT = get_defined_int["REPEAT", 1]()
 
 
-def test_4wave_matmul[
+fn test_4wave_matmul[
     dtype: DType,
     M: Int,
     N: Int,
@@ -144,7 +144,7 @@ def test_4wave_matmul[
         assert_equal(errors, 0)
 
 
-def run_dtype_sweep[dtype: DType](ctx: DeviceContext, seed_value: Int) raises:
+fn run_dtype_sweep[dtype: DType](ctx: DeviceContext, seed_value: Int) raises:
     """Run all shape cases for one dtype at the given seed."""
 
     # Parametric smoke shape (overridable via -D M= -D N= -D K=).
@@ -173,7 +173,7 @@ def run_dtype_sweep[dtype: DType](ctx: DeviceContext, seed_value: Int) raises:
     print("  PASSED")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         print("Running AMD 4-wave Kernel Tests (REPEAT=", REPEAT, ")", sep="")
 

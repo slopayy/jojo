@@ -35,7 +35,7 @@ comptime USE_FP8 = get_defined_bool["FP8", False]()
 comptime input_dtype = DType.float8_e4m3fn if USE_FP8 else DType.bfloat16
 
 
-def test_ping_pong_kernel_amd[
+fn test_ping_pong_kernel_amd[
     in_dtype: DType,
     M: Int,
     N: Int,
@@ -132,7 +132,7 @@ def test_ping_pong_kernel_amd[
             assert_equal(errors, 0)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         print("Running AMD Ping-Pong Kernel Tests")
         print("  Input dtype:", input_dtype)

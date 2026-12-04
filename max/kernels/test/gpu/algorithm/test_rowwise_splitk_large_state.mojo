@@ -34,11 +34,11 @@ struct BigSum[dtype: DType, W: Int](ReduceOp):
     var acc: SIMD[Self.dtype, Self.W]
     var ballast: SIMD[DType.float32, 64]
 
-    def __init__(out self):
+    fn __init__(out self):
         self.acc = 0
         self.ballast = 0
 
-    def accumulate[
+    fn accumulate[
         val_dtype: DType, w: Int
     ](
         mut self,
@@ -47,19 +47,19 @@ struct BigSum[dtype: DType, W: Int](ReduceOp):
     ):
         self.acc += Self.pad[Self.W, Self.dtype, 0](val)
 
-    def join(mut self, other: Self):
+    fn join(mut self, other: Self):
         self.acc += other.acc
 
-    def __getitem__(self, j: Int) -> Self.Single:
+    fn __getitem__(self, j: Int) -> Self.Single:
         var r = Self.Single()
         r.acc[0] = self.acc[j]
         return r
 
-    def __setitem__(mut self, j: Int, s: Self.Single):
+    fn __setitem__(mut self, j: Int, s: Self.Single):
         self.acc[j] = s.acc[0]
 
 
-def _check(rows: Int, cols: Int) raises:
+fn _check(rows: Int, cols: Int) raises:
     var n = rows * cols
     with DeviceContext() as ctx:
         var x_h = ctx.enqueue_create_host_buffer[dtype](n)
@@ -74,7 +74,7 @@ def _check(rows: Int, cols: Int) raises:
         var out_ptr = out_d.unsafe_ptr()
 
         @inline(.always)
-        def body[
+        fn body[
             params: rowwise.ContextParams
         ](row_coords: Coord, mut ctx_p: rowwise.Context[params]) {
             var cols, var x, var out_ptr
@@ -82,7 +82,7 @@ def _check(rows: Int, cols: Int) raises:
             comptime rank = row_coords.rank
 
             @inline(.always)
-            def load[
+            fn load[
                 width: Int, alignment: Int
             ](idx: RowCoord[rank]) {var x} -> SIMD[dtype, width]:
                 return x.raw_load[width=width](x.layout(idx.coord))
@@ -92,7 +92,7 @@ def _check(rows: Int, cols: Int) raises:
             ](row_coords, cols, ctx_p, load)
 
             @inline(.always)
-            def ident[
+            fn ident[
                 w: Int
             ](tile: SIMD[dtype, w], idx: RowCoord[rank]) {} -> SIMD[dtype, w]:
                 return tile
@@ -102,7 +102,7 @@ def _check(rows: Int, cols: Int) raises:
             ).acc
 
             @inline(.always)
-            def write(oc: RowCoord[rank]) {var acc, var out_ptr}:
+            fn write(oc: RowCoord[rank]) {var acc, var out_ptr}:
                 out_ptr.unsafe_store(Int(oc.coord[0].value()), acc[0])
 
             row.emit(write)
@@ -121,18 +121,18 @@ def _check(rows: Int, cols: Int) raises:
         _ = out_d^
 
 
-def test_state_is_larger_than_the_slot() raises:
+fn test_state_is_larger_than_the_slot() raises:
     assert_true(size_of[BigSum[dtype, 1]]() > 128)
 
 
-def test_splitk_shapes() raises:
+fn test_splitk_shapes() raises:
     _check(1, 524288)
     _check(4, 262144)
 
 
-def test_block_shape() raises:
+fn test_block_shape() raises:
     _check(4096, 1024)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

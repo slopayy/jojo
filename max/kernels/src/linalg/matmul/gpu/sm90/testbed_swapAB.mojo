@@ -40,7 +40,7 @@ from .matmul import warp_specialize_gemm_with_multicasting
 from ...vendor.blas import matmul as vendor_matmul
 
 
-def test_matmul_sm90_swapAB_comparison[
+fn test_matmul_sm90_swapAB_comparison[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -378,7 +378,7 @@ def test_matmul_sm90_swapAB_comparison[
     _ = c_swapAB_dev_buffer^
 
 
-def test_matmul_sm90_swapAB_comparison_v2[
+fn test_matmul_sm90_swapAB_comparison_v2[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -680,7 +680,7 @@ def test_matmul_sm90_swapAB_comparison_v2[
     # Set up epilogue functions if requested
     # =========================================================================
     @inline(.always)
-    def epilogue_fn_normal[
+    fn epilogue_fn_normal[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var c_normal_tensor}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -689,7 +689,7 @@ def test_matmul_sm90_swapAB_comparison_v2[
         )
 
     @inline(.always)
-    def epilogue_fn_swapAB[
+    fn epilogue_fn_swapAB[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var c_swapAB_tensor}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"

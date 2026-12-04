@@ -20,7 +20,7 @@ from nn.tile import tile
 from std.testing import assert_equal, TestSuite
 
 
-def test_rank2_basic() raises:
+fn test_rank2_basic() raises:
     """[2,3] tiled by [2,3] -> [4,9], cross-axis repeats."""
     comptime dtype = DType.float32
     with DeviceContext() as ctx:
@@ -56,7 +56,7 @@ def test_rank2_basic() raises:
                 )
 
 
-def test_rank1_int32() raises:
+fn test_rank1_int32() raises:
     """[5] tiled by [3] -> [15], int32."""
     comptime dtype = DType.int32
     with DeviceContext() as ctx:
@@ -87,7 +87,7 @@ def test_rank1_int32() raises:
             assert_equal(output_host_buf[i], input_host_buf[i % 5])
 
 
-def test_rank3_and_rank4() raises:
+fn test_rank3_and_rank4() raises:
     """[2,2,3]x[1,2,1] -> [2,4,3] and [2,1,2,1]x[1,2,1,2] -> [2,2,2,2]."""
     comptime dtype = DType.uint8
     with DeviceContext() as ctx:
@@ -154,7 +154,7 @@ def test_rank3_and_rank4() raises:
                         )
 
 
-def test_identity_repeats() raises:
+fn test_identity_repeats() raises:
     """All-ones repeats is a copy."""
     comptime dtype = DType.float32
     with DeviceContext() as ctx:
@@ -183,7 +183,7 @@ def test_identity_repeats() raises:
             assert_equal(output_host[i], input_host[i])
 
 
-def test_float_bit_patterns() raises:
+fn test_float_bit_patterns() raises:
     """NaN, -0.0, +0.0 tile exactly."""
     comptime dtype = DType.float32
     with DeviceContext() as ctx:
@@ -220,7 +220,7 @@ def test_float_bit_patterns() raises:
                 assert_equal(1.0 / got, 1.0 / want)
 
 
-def test_empty_output() raises:
+fn test_empty_output() raises:
     """Zero repeats yield an empty output; the launch must short-circuit."""
     comptime dtype = DType.float32
     with DeviceContext() as ctx:
@@ -249,7 +249,7 @@ def test_empty_output() raises:
         print("empty output: no crash, zero elements")
 
 
-def main() raises:
+fn main() raises:
     var suite = TestSuite()
     suite.test[test_rank2_basic]()
     suite.test[test_rank1_int32]()

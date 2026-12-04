@@ -60,12 +60,12 @@ struct TmemAllocation[
     var addr: UInt32
 
     @inline(.always)
-    def __init__(out self, addr: UInt32):
+    fn __init__(out self, addr: UInt32):
         self.addr = addr
 
     @staticmethod
     @inline(.nodebug)
-    def allocate(smem_addr: Self.SmemAddrStorage) -> Self:
+    fn allocate(smem_addr: Self.SmemAddrStorage) -> Self:
         """Allocate TMEM (MMA warp). Address stored in smem for epilogue.
 
         Args:
@@ -80,7 +80,7 @@ struct TmemAllocation[
 
     @staticmethod
     @inline(.always)
-    def from_shared(smem_addr: Self.SmemAddrStorage) -> Self:
+    fn from_shared(smem_addr: Self.SmemAddrStorage) -> Self:
         """Get handle from existing allocation (epilogue warp).
 
         Args:
@@ -90,12 +90,12 @@ struct TmemAllocation[
         return Self(smem_addr.ptr[0])
 
     @inline(.always)
-    def release_lock(self):
+    fn release_lock(self):
         """Release allocation lock before waiting for epilogue."""
         tcgen05_release_allocation_lock[Int32(Self.cta_group)]()
 
     @inline(.always)
-    def deallocate(self):
+    fn deallocate(self):
         """Free TMEM after epilogue completion."""
         tcgen05_dealloc[Int32(Self.cta_group)](self.addr, UInt32(Self.max_cols))
 
@@ -147,7 +147,7 @@ struct TmemAddress(TrivialRegisterPassable):
     var addr: UInt32
 
     @inline(.always)
-    def __init__(out self, addr: Int):
+    fn __init__(out self, addr: Int):
         """Create TmemAddress from integer column address.
 
         Args:
@@ -156,7 +156,7 @@ struct TmemAddress(TrivialRegisterPassable):
         self.addr = UInt32(addr)
 
     @inline(.always)
-    def __init__(out self, addr: UInt32):
+    fn __init__(out self, addr: UInt32):
         """Create TmemAddress from hardware address (UInt32).
 
         Args:
@@ -166,7 +166,7 @@ struct TmemAddress(TrivialRegisterPassable):
         self.addr = addr
 
     @inline(.always)
-    def __add__(self, offset: Int) -> Self:
+    fn __add__(self, offset: Int) -> Self:
         """Create new TmemAddress with column offset added.
 
         Args:
@@ -175,17 +175,17 @@ struct TmemAddress(TrivialRegisterPassable):
         return Self(Int(self.addr) + offset)
 
     @inline(.always)
-    def upper_addr(self) -> UInt32:
+    fn upper_addr(self) -> UInt32:
         """Raw address for upper fragment (rows 0-15)."""
         return self.addr
 
     @inline(.always)
-    def lower_addr(self) -> UInt32:
+    fn lower_addr(self) -> UInt32:
         """Raw address for lower fragment (rows 16-31)."""
         return self.addr + TMEM_LOWER_ROW_OFFSET
 
     @inline(.always)
-    def load_upper[
+    fn load_upper[
         dtype: DType,
         width: Int,
         data_paths: Int = 16,
@@ -213,7 +213,7 @@ struct TmemAddress(TrivialRegisterPassable):
         ](self.upper_addr())
 
     @inline(.always)
-    def load_lower[
+    fn load_lower[
         dtype: DType,
         width: Int,
         data_paths: Int = 16,
@@ -241,7 +241,7 @@ struct TmemAddress(TrivialRegisterPassable):
         ](self.lower_addr())
 
     @inline(.always)
-    def store_upper[
+    fn store_upper[
         dtype: DType,
         width: Int,
         data_paths: Int = 16,
@@ -270,7 +270,7 @@ struct TmemAddress(TrivialRegisterPassable):
         ](self.upper_addr(), data)
 
     @inline(.always)
-    def store_lower[
+    fn store_lower[
         dtype: DType,
         width: Int,
         data_paths: Int = 16,
@@ -300,13 +300,13 @@ struct TmemAddress(TrivialRegisterPassable):
 
     @staticmethod
     @inline(.always)
-    def wait_store():
+    fn wait_store():
         """Wait for TMEM store operations to complete."""
         tcgen05_store_wait()
 
     @staticmethod
     @inline(.always)
-    def wait_load():
+    fn wait_load():
         """Wait for TMEM load operations to complete."""
         tcgen05_load_wait()
 
@@ -364,7 +364,7 @@ struct TmemTensor[
     var col_addr: Int
 
     @inline(.always)
-    def __init__(out self, col_addr: Int):
+    fn __init__(out self, col_addr: Int):
         """Create TMEM tensor view at the given column address.
 
         Args:
@@ -373,7 +373,7 @@ struct TmemTensor[
         self.col_addr = col_addr
 
     @inline(.always)
-    def __init__(out self, addr: TmemAddress):
+    fn __init__(out self, addr: TmemAddress):
         """Create TMEM tensor view from a TmemAddress.
 
         Args:
@@ -383,17 +383,17 @@ struct TmemTensor[
         self.col_addr = Int(addr.addr)
 
     @inline(.always)
-    def offset(self) -> Int:
+    fn offset(self) -> Int:
         """TMEM column address for this tensor."""
         return self.col_addr
 
     @inline(.always)
-    def address(self) -> TmemAddress:
+    fn address(self) -> TmemAddress:
         """Get TmemAddress for low-level fragment operations."""
         return TmemAddress(self.col_addr)
 
     @inline(.always)
-    def load_upper[
+    fn load_upper[
         repeat: Int = 1,
     ](self) -> Array[Scalar[Self.dtype], Self.frag_size * repeat]:
         """Load upper accumulator fragment (rows 0-15).
@@ -413,7 +413,7 @@ struct TmemTensor[
         ]()
 
     @inline(.always)
-    def load_lower[
+    fn load_lower[
         repeat: Int = 1,
     ](self) -> Array[Scalar[Self.dtype], Self.frag_size * repeat]:
         """Load lower accumulator fragment (rows 16-31).
@@ -433,7 +433,7 @@ struct TmemTensor[
         ]()
 
     @inline(.always)
-    def store_upper[
+    fn store_upper[
         repeat: Int = 1,
     ](self, data: Array[Scalar[Self.dtype], Self.frag_size * repeat]):
         """Store upper accumulator fragment (rows 0-15).
@@ -453,7 +453,7 @@ struct TmemTensor[
         ](data)
 
     @inline(.always)
-    def store_lower[
+    fn store_lower[
         repeat: Int = 1,
     ](self, data: Array[Scalar[Self.dtype], Self.frag_size * repeat]):
         """Store lower accumulator fragment (rows 16-31).
@@ -483,7 +483,7 @@ struct TmemTensor[
     ]
 
     @inline(.always)
-    def load_fragments[
+    fn load_fragments[
         repeat: Int = 1,
     ](self) -> TmemFragments[
         Self.dtype,
@@ -507,7 +507,7 @@ struct TmemTensor[
         ].load[repeat](self.address())
 
     @inline(.always)
-    def store_fragments[
+    fn store_fragments[
         repeat: Int = 1,
     ](
         self,
@@ -531,13 +531,13 @@ struct TmemTensor[
 
     @staticmethod
     @inline(.always)
-    def wait_load():
+    fn wait_load():
         """Wait for TMEM load operations to complete."""
         TmemAddress.wait_load()
 
     @staticmethod
     @inline(.always)
-    def wait_store():
+    fn wait_store():
         """Wait for TMEM store operations to complete."""
         TmemAddress.wait_store()
 
@@ -589,7 +589,7 @@ struct TmemFragments[
     var lower: Array[Scalar[Self.dtype], Self.frag_size]
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Initialize with zero fragments."""
         self.upper = Array[Scalar[Self.dtype], Self.frag_size](
             fill=Scalar[Self.dtype](0)
@@ -599,7 +599,7 @@ struct TmemFragments[
         )
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         upper: Array[Scalar[Self.dtype], Self.frag_size],
         lower: Array[Scalar[Self.dtype], Self.frag_size],
@@ -615,7 +615,7 @@ struct TmemFragments[
 
     @staticmethod
     @inline(.always)
-    def load[
+    fn load[
         repeat: Int = 1
     ](tmem: TmemAddress) -> TmemFragments[
         Self.dtype,
@@ -651,7 +651,7 @@ struct TmemFragments[
         return result^
 
     @inline(.always)
-    def store[repeat: Int = 1](self, tmem: TmemAddress):
+    fn store[repeat: Int = 1](self, tmem: TmemAddress):
         """Store fragments to TMEM address.
 
         Stores upper fragment always; stores lower only if required.
@@ -672,7 +672,7 @@ struct TmemFragments[
             ](self.lower)
 
     @inline(.always)
-    def cast[
+    fn cast[
         target_dtype: DType
     ](self) -> TmemFragments[
         target_dtype, Self.frag_size, is_lower_required=Self.is_lower_required
@@ -714,13 +714,13 @@ struct TmemFragments[
 
     @staticmethod
     @inline(.always)
-    def wait_load():
+    fn wait_load():
         """Wait for TMEM load operations to complete."""
         TmemAddress.wait_load()
 
     @staticmethod
     @inline(.always)
-    def wait_store():
+    fn wait_store():
         """Wait for TMEM store operations to complete."""
         TmemAddress.wait_store()
 
@@ -764,7 +764,7 @@ struct TmemArrayType[
     var base_addr: Int
 
     @inline(.always)
-    def __init__(out self, base_addr: Int):
+    fn __init__(out self, base_addr: Int):
         """Initialize array at the given TMEM base address.
 
         Args:
@@ -773,7 +773,7 @@ struct TmemArrayType[
         self.base_addr = base_addr
 
     @inline(.always)
-    def __getitem__[T: Intable](self, index: T) -> Self.Tile:
+    fn __getitem__[T: Intable](self, index: T) -> Self.Tile:
         """Get tile at the given index.
 
         Parameters:
@@ -885,7 +885,7 @@ struct BlockScaledTmem[
     var base_addr: Int
 
     @inline(.always)
-    def __init__(out self, base_addr: Int):
+    fn __init__(out self, base_addr: Int):
         """Create TMEM region view at the given base address.
 
         Args:
@@ -897,7 +897,7 @@ struct BlockScaledTmem[
         self.base_addr = base_addr
 
     @inline(.always)
-    def __init__(out self, addr: TmemAddress):
+    fn __init__(out self, addr: TmemAddress):
         """Create TMEM region view from a TmemAddress.
 
         Args:
@@ -910,7 +910,7 @@ struct BlockScaledTmem[
         self.base_addr = Int(addr.addr)
 
     @inline(.always)
-    def __init__[
+    fn __init__[
         cta: Int, max_cols: Int
     ](out self, alloc: TmemAllocation[cta, max_cols]):
         """Create TMEM region view from a TmemAllocation.
@@ -930,23 +930,23 @@ struct BlockScaledTmem[
         self.base_addr = Int(alloc.addr)
 
     @inline(.always)
-    def accum_tiles(self) -> Self.AccumArray:
+    fn accum_tiles(self) -> Self.AccumArray:
         """Get array of accumulator tiles."""
         return Self.AccumArray(self.base_addr + Self.accum_offset)
 
     @inline(.always)
-    def sfa_tiles(self) -> Self.SFAArray:
+    fn sfa_tiles(self) -> Self.SFAArray:
         """Get array of SFA scaling factor tiles."""
         return Self.SFAArray(self.base_addr + Self.sfa_offset)
 
     @inline(.always)
-    def sfb_tiles(self) -> Self.SFBArray:
+    fn sfb_tiles(self) -> Self.SFBArray:
         """Get array of SFB scaling factor tiles."""
         return Self.SFBArray(self.base_addr + Self.sfb_offset)
 
     # Convenience accessors (delegate to arrays)
     @inline(.always)
-    def accum[T: Intable](self, stage: T) -> Self.AccumTile:
+    fn accum[T: Intable](self, stage: T) -> Self.AccumTile:
         """Get accumulator tile for the given pipeline stage.
 
         Parameters:
@@ -958,7 +958,7 @@ struct BlockScaledTmem[
         return self.accum_tiles()[stage]
 
     @inline(.always)
-    def sfa[T: Intable](self, index: T) -> Self.SFATile:
+    fn sfa[T: Intable](self, index: T) -> Self.SFATile:
         """Get SFA scaling factor tile for the given k-iteration index.
 
         Parameters:
@@ -970,7 +970,7 @@ struct BlockScaledTmem[
         return self.sfa_tiles()[index]
 
     @inline(.always)
-    def sfb[T: Intable](self, index: T) -> Self.SFBTile:
+    fn sfb[T: Intable](self, index: T) -> Self.SFBTile:
         """Get SFB scaling factor tile for the given k-iteration index.
 
         Parameters:
@@ -1012,12 +1012,12 @@ struct TmemStage[
     var index: Int
 
     @inline(.always)
-    def __init__(out self, base_addr: Int, index: Int):
+    fn __init__(out self, base_addr: Int, index: Int):
         self.base_addr = base_addr
         self.index = index
 
     @inline(.always)
-    def __init__(out self, addr: TmemAddress, index: Int):
+    fn __init__(out self, addr: TmemAddress, index: Int):
         """Create stage from TmemAddress and stage index.
 
         Args:
@@ -1029,7 +1029,7 @@ struct TmemStage[
         self.index = index
 
     @inline(.always)
-    def __init__[
+    fn __init__[
         cta: Int, max_cols: Int
     ](out self, alloc: TmemAllocation[cta, max_cols], index: Int):
         """Create stage from TmemAllocation and stage index.
@@ -1048,7 +1048,7 @@ struct TmemStage[
 
     @staticmethod
     @inline(.always)
-    def from_offset(offset: Int, index: Int) -> Self:
+    fn from_offset(offset: Int, index: Int) -> Self:
         """Create stage from pre-computed offset (for legacy pipeline compatibility).
 
         Use this when the caller has already computed the TMEM offset
@@ -1070,17 +1070,17 @@ struct TmemStage[
         return Self(base_addr, index)
 
     @inline(.always)
-    def offset(self) -> Int:
+    fn offset(self) -> Int:
         """TMEM column address for this stage."""
         return self.base_addr + self.index * Self.stage_stride
 
     @inline(.always)
-    def address(self) -> TmemAddress:
+    fn address(self) -> TmemAddress:
         """Get TmemAddress for this stage's offset."""
         return TmemAddress(self.offset())
 
     @inline(.always)
-    def tensor[
+    fn tensor[
         accum_dtype: DType,
         accum_layout: Layout,
     ](self) -> TmemTensor[accum_dtype, accum_layout, cta_group=Self.cta_group]:
@@ -1098,7 +1098,7 @@ struct TmemStage[
         )
 
     @inline(.always)
-    def load_upper[
+    fn load_upper[
         dtype: DType,
         frag_size: Int,
         data_paths: Int = 16,
@@ -1121,7 +1121,7 @@ struct TmemStage[
         ]()
 
     @inline(.always)
-    def load_lower[
+    fn load_lower[
         dtype: DType,
         frag_size: Int,
         data_paths: Int = 16,
@@ -1145,7 +1145,7 @@ struct TmemStage[
 
     @staticmethod
     @inline(.always)
-    def wait_load():
+    fn wait_load():
         """Wait for TMEM load operations to complete."""
         TmemAddress.wait_load()
 
@@ -1169,7 +1169,7 @@ struct TmemDeallocBarrier[cta_group: Int](TrivialRegisterPassable):
 
     var barrier: Self.BarrierStorage
 
-    def __init__(out self, barrier: Self.BarrierStorage):
+    fn __init__(out self, barrier: Self.BarrierStorage):
         """Initialize with shared memory barrier array.
 
         Args:
@@ -1179,19 +1179,19 @@ struct TmemDeallocBarrier[cta_group: Int](TrivialRegisterPassable):
         self.barrier = barrier
 
     @inline(.always)
-    def signal_peer(self):
+    fn signal_peer(self):
         """Signal peer CTA in cluster (cta_group=2 only)."""
 
         comptime if Self.cta_group == 2:
             _ = self.barrier.ptr[].arrive_cluster(block_rank_in_cluster() ^ 1)
 
     @inline(.always)
-    def signal_self(self):
+    fn signal_self(self):
         """Signal own arrival at barrier."""
         _ = self.barrier.ptr[].arrive()
 
     @inline(.always)
-    def wait[ticks: Optional[UInt32] = None](self):
+    fn wait[ticks: Optional[UInt32] = None](self):
         """Wait for barrier completion.
 
         Parameters:
@@ -1202,7 +1202,7 @@ struct TmemDeallocBarrier[cta_group: Int](TrivialRegisterPassable):
         self.barrier.ptr[].wait[ticks=ticks]()
 
     @inline(.always)
-    def complete_dealloc[
+    fn complete_dealloc[
         max_cols: Int = 512
     ](self, tmem: TmemAllocation[Self.cta_group, max_cols]):
         """Complete TMEM deallocation sequence (MMA warp side).
@@ -1225,7 +1225,7 @@ struct TmemDeallocBarrier[cta_group: Int](TrivialRegisterPassable):
         tmem.deallocate()
 
     @inline(.always)
-    def signal_complete(self):
+    fn signal_complete(self):
         """Signal TMEM consumption complete (Epilogue warp side).
 
         For cta_group=2, signals peer CTA first, then signals self.

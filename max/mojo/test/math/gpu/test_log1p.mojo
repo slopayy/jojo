@@ -26,7 +26,7 @@ comptime num_linear = 1 << 15
 comptime num_geometric = 1 << 14
 
 
-def _ulp_diff[
+fn _ulp_diff[
     dtype: DType, //
 ](
     got: Scalar[dtype], want: Scalar[dtype]
@@ -50,7 +50,7 @@ def _ulp_diff[
     )
 
 
-def _test_ulp_diff[dtype: DType]() raises where dtype.is_floating_point():
+fn _test_ulp_diff[dtype: DType]() raises where dtype.is_floating_point():
     comptime T = Scalar[dtype]
     comptime U = type_of(T(1).to_bits())
     var positive_inf = inf[dtype]()
@@ -78,7 +78,7 @@ def _test_ulp_diff[dtype: DType]() raises where dtype.is_floating_point():
     assert_equal(_ulp_diff(-tiny, T(-0.0)), 1)
 
 
-def test_ulp_diff() raises:
+fn test_ulp_diff() raises:
     _test_ulp_diff[.float64]()
     _test_ulp_diff[.float32]()
     _test_ulp_diff[.float16]()
@@ -89,7 +89,7 @@ def test_ulp_diff() raises:
     assert_equal(_ulp_diff(got, want), Int.MAX)
 
 
-def _reference[
+fn _reference[
     dtype: DType, //
 ](x: Scalar[dtype]) -> Scalar[dtype] where dtype.is_floating_point():
     """Returns host libm in float64, rounded to `dtype`."""
@@ -98,7 +98,7 @@ def _reference[
     return _call_libm["log1p"](x.cast[.float64]()).cast[dtype]()
 
 
-def _inputs[
+fn _inputs[
     dtype: DType
 ]() -> List[Scalar[dtype]] where dtype.is_floating_point():
     comptime T = Scalar[dtype]
@@ -140,7 +140,7 @@ def _inputs[
     return xs^
 
 
-def _run[
+fn _run[
     dtype: DType
 ](ctx: DeviceContext, max_ulp: Int) raises where dtype.is_floating_point():
     comptime pack_size = simd_width_of[dtype, target=ctx.target]()
@@ -157,7 +157,7 @@ def _run[
     var out_ptr = out_device.unsafe_ptr()
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_ptr, var in_ptr}:
         var idx = Int(idx0[0].value())
@@ -193,7 +193,7 @@ def _run[
     assert_true(cpu_worst <= max_ulp, cpu_msg)
 
 
-def test_log1p_gpu() raises:
+fn test_log1p_gpu() raises:
     with DeviceContext() as ctx:
         _run[.float32](ctx, max_ulp=1)
         _run[.float16](ctx, max_ulp=1)
@@ -202,5 +202,5 @@ def test_log1p_gpu() raises:
             _run[.float64](ctx, max_ulp=1)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

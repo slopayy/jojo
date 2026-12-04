@@ -17,7 +17,7 @@ from max.gpu.host import DeviceContext
 from std.testing import TestSuite
 
 
-def run_func[
+fn run_func[
     dtype: DType,
     kernel_fn: def[fn_dtype: DType, width: SIMDLength](
         SIMD[fn_dtype, width]
@@ -25,7 +25,7 @@ def run_func[
 ](
     ctx: DeviceContext, val: Scalar[dtype] = 0
 ) raises where dtype.is_floating_point():
-    def kernel(
+    fn kernel(
         output: Pointer[Scalar[dtype], MutAnyOrigin], input: Scalar[dtype]
     ):
         output[unsafe_offset=0] = kernel_fn(input)
@@ -37,62 +37,62 @@ def run_func[
     _ = out
 
 
-def hypot_fn(val: SIMD) -> type_of(val) where val.dtype.is_floating_point():
+fn hypot_fn(val: SIMD) -> type_of(val) where val.dtype.is_floating_point():
     return hypot(val, val)
 
 
-def remainder_fn(val: SIMD) -> type_of(val) where val.dtype.is_floating_point():
+fn remainder_fn(val: SIMD) -> type_of(val) where val.dtype.is_floating_point():
     return remainder(val, val)
 
 
-def scalb_fn(val: SIMD) -> type_of(val) where val.dtype.is_floating_point():
+fn scalb_fn(val: SIMD) -> type_of(val) where val.dtype.is_floating_point():
     return scalb(val, val)
 
 
-def gcd_fn(val: SIMD) -> type_of(val):
+fn gcd_fn(val: SIMD) -> type_of(val):
     return type_of(val)(gcd(Int(val), Int(val)))
 
 
-def lcm_fn(val: SIMD) -> type_of(val):
+fn lcm_fn(val: SIMD) -> type_of(val):
     return type_of(val)(lcm(Int(val), Int(val)))
 
 
-def sqrt_fn(val: SIMD) -> type_of(val):
+fn sqrt_fn(val: SIMD) -> type_of(val):
     return sqrt(val)
 
 
-def ldexp_fn(val: SIMD) -> type_of(val) where val.dtype.is_floating_point():
+fn ldexp_fn(val: SIMD) -> type_of(val) where val.dtype.is_floating_point():
     return ldexp(val, 1)
 
 
-def frexp_fn(val: SIMD) -> type_of(val) where val.dtype.is_floating_point():
+fn frexp_fn(val: SIMD) -> type_of(val) where val.dtype.is_floating_point():
     return frexp(val)[0]
 
 
-def floor_fn(val: SIMD) -> type_of(val):
+fn floor_fn(val: SIMD) -> type_of(val):
     return floor(val)
 
 
-def ceil_fn(val: SIMD) -> type_of(val):
+fn ceil_fn(val: SIMD) -> type_of(val):
     return floor(val)
 
 
-def pow_fn(val: SIMD) -> type_of(val):
+fn pow_fn(val: SIMD) -> type_of(val):
     return val**val
 
 
-def powi_fn(val: SIMD) -> type_of(val):
+fn powi_fn(val: SIMD) -> type_of(val):
     return val**9
 
 
-def powf_fn(val: SIMD) -> type_of(val):
+fn powf_fn(val: SIMD) -> type_of(val):
     return val ** type_of(val)(3.2)
 
 
-def test_math() raises:
+fn test_math() raises:
     with DeviceContext() as ctx:
 
-        def test[
+        fn test[
             *kernel_fns: def[fn_dtype: DType, width: SIMDLength](
                 SIMD[fn_dtype, width]
             ) thin -> SIMD[fn_dtype, width] where fn_dtype.is_floating_point()
@@ -148,5 +148,5 @@ def test_math() raises:
         ](ctx)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

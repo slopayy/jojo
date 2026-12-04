@@ -41,7 +41,7 @@ comptime FILL_ALL_NEG_INF = 5
 comptime FILL_NAN_FIRST = 6
 
 
-def _fill_row(
+fn _fill_row(
     rows: TileTensor[mut=True, ...], b: Int, kind: Int, tie_idxs: List[Int]
 ):
     comptime assert rows.flat_rank == 2
@@ -76,7 +76,7 @@ def _fill_row(
         rows[b, 0] = nan[dtype]()
 
 
-def _first_argmax(rows: TileTensor[...], b: Int) -> Int:
+fn _first_argmax(rows: TileTensor[...], b: Int) -> Int:
     """Strict scan from -inf: NaN never wins and ties keep the lowest index."""
     comptime assert rows.flat_rank == 2
     var best = neg_inf[DType.float32]()
@@ -89,7 +89,7 @@ def _first_argmax(rows: TileTensor[...], b: Int) -> Int:
     return best_idx
 
 
-def _num_greater(rows: TileTensor[...], b: Int, idx: Int) -> Int:
+fn _num_greater(rows: TileTensor[...], b: Int, idx: Int) -> Int:
     comptime assert rows.flat_rank == 2
     var pivot = rows[b, idx][0].cast[DType.float32]()
     var count = 0
@@ -99,7 +99,7 @@ def _num_greater(rows: TileTensor[...], b: Int, idx: Int) -> Int:
     return count
 
 
-def _draw[
+fn _draw[
     dtype: DType
 ](
     ctx: DeviceContext,
@@ -198,7 +198,7 @@ def _draw[
     _ = argmax_dev^
 
 
-def _check[
+fn _check[
     dtype: DType
 ](
     ctx: DeviceContext,
@@ -271,7 +271,7 @@ def _check[
             )
 
 
-def _check_sampled_rows_unchanged[dtype: DType](ctx: DeviceContext) raises:
+fn _check_sampled_rows_unchanged[dtype: DType](ctx: DeviceContext) raises:
     """Greedy rows next to a sampled row do not change what it draws.
 
     Each row draws from its own seed, so a sampled row has to land on the same
@@ -330,7 +330,7 @@ def _check_sampled_rows_unchanged[dtype: DType](ctx: DeviceContext) raises:
                 )
 
 
-def _run_dtype[dtype: DType](ctx: DeviceContext) raises:
+fn _run_dtype[dtype: DType](ctx: DeviceContext) raises:
     var r = FILL_RANDOM
     var t = FILL_TIES
 
@@ -426,7 +426,7 @@ def _run_dtype[dtype: DType](ctx: DeviceContext) raises:
     _check_sampled_rows_unchanged[dtype](ctx)
 
 
-def main() raises:
+fn main() raises:
     seed(20260925)
     with DeviceContext() as ctx:
         _run_dtype[DType.float32](ctx)

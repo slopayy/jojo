@@ -57,7 +57,7 @@ comptime IN_DTYPE = get_defined_dtype["DTYPE", .bfloat16]()
 comptime OUT_DTYPE = DType.bfloat16 if IN_DTYPE.is_float8() else IN_DTYPE
 
 
-def _host_im2col_general[
+fn _host_im2col_general[
     a_type: DType,
     *,
     N: Int,
@@ -97,7 +97,7 @@ def _host_im2col_general[
                                 ] = input_host_ptr[in_idx]
 
 
-def test_conv[
+fn test_conv[
     a_type: DType,
     c_type: DType,
     N_batch: Int,
@@ -239,7 +239,7 @@ def test_conv[
     print("  PASS:", M_total * C_out, "elements byte-identical")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # ----- 1×1 pointwise (address math collapses to m*C + k) -----
         test_conv[

@@ -27,7 +27,7 @@ from std.math.math import min as _min
 from layout import TileTensor
 
 
-def _argn[
+fn _argn[
     is_max: Bool
 ](
     input: TileTensor[mut=False, ...],
@@ -94,7 +94,7 @@ def _argn[
         )
         chunk_size = ceildiv(parallel_size, num_workers)
 
-    def task_func(
+    fn task_func(
         task_id: Int,
     ) {
         var axis_size,
@@ -105,7 +105,7 @@ def _argn[
         imm,
     }:
         @inline(.always)
-        def cmpeq[
+        fn cmpeq[
             dtype: DType, simd_width: SIMDLength
         ](a: SIMD[dtype, simd_width], b: SIMD[dtype, simd_width]) -> SIMD[
             DType.bool, simd_width
@@ -116,7 +116,7 @@ def _argn[
                 return a.ge(b)
 
         @inline(.always)
-        def cmp[
+        fn cmp[
             dtype: DType, simd_width: SIMDLength
         ](a: SIMD[dtype, simd_width], b: SIMD[dtype, simd_width]) -> SIMD[
             DType.bool, simd_width
@@ -193,7 +193,7 @@ def _argn[
 # ===-----------------------------------------------------------------------===#
 
 
-def argmax(
+fn argmax(
     input: TileTensor[mut=False, ...],
     axis: Int,
     output: TileTensor[mut=True, ...],
@@ -212,7 +212,7 @@ def argmax(
     _argn[is_max=True](input, axis, output, ctx)
 
 
-def argmax(
+fn argmax(
     input: TileTensor[mut=False, ...],
     axis_buf: TileTensor[mut=False, ...],
     output: TileTensor[mut=True, ...],
@@ -236,7 +236,7 @@ def argmax(
 # ===-----------------------------------------------------------------------===#
 
 
-def argmin(
+fn argmin(
     input: TileTensor[mut=False, ...],
     axis: Int,
     output: TileTensor[mut=True, ...],
@@ -255,7 +255,7 @@ def argmin(
     _argn[is_max=False](input, axis, output, ctx)
 
 
-def argmin(
+fn argmin(
     input: TileTensor[mut=False, ...],
     axis_buf: TileTensor[mut=False, ...],
     output: TileTensor[mut=True, ...],

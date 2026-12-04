@@ -198,7 +198,7 @@ struct P3PeerSendConfig(ImplicitlyCopyable, Movable):
     var send_trace_slot: Int
 
     @staticmethod
-    def disabled() -> Self:
+    fn disabled() -> Self:
         return Self(
             UnsafePointer[Int32, MutUntrackedOrigin].unsafe_dangling(),
             UnsafePointer[Int32, ImmUntrackedOrigin].unsafe_dangling(),
@@ -251,7 +251,7 @@ trait EpiloguePeerSink:
     warps. The warp-role geometry reserves exactly this many."""
 
     @staticmethod
-    def send_tile[
+    fn send_tile[
         stage: Int, num_threads: Int, TileT: AnyType
     ](
         tile: TileT,
@@ -283,7 +283,7 @@ trait EpiloguePeerSink:
         ...
 
     @staticmethod
-    def service[
+    fn service[
         TilesT: AnyType
     ](tiles: TilesT, send_tid: Int, p3_control: Int, p3_cfg: P3PeerSendConfig,):
         """Runs the sink's own warps until the epilogue terminates them.
@@ -300,7 +300,7 @@ trait EpiloguePeerSink:
         ...
 
     @staticmethod
-    def drain(p3_control: Int, p3_cfg: P3PeerSendConfig):
+    fn drain(p3_control: Int, p3_cfg: P3PeerSendConfig):
         """Collects work deferred from the previous tile.
 
         Args:
@@ -310,7 +310,7 @@ trait EpiloguePeerSink:
         ...
 
     @staticmethod
-    def shutdown(
+    fn shutdown(
         p3_control: Int, p3_cfg: P3PeerSendConfig, drain_pending: Bool
     ):
         """Retires the sink's warps with arrivals matched.
@@ -337,7 +337,7 @@ struct NullPeerSink(EpiloguePeerSink):
 
     @staticmethod
     @inline(.always)
-    def send_tile[
+    fn send_tile[
         stage: Int, num_threads: Int, TileT: AnyType
     ](
         tile: TileT,
@@ -354,7 +354,7 @@ struct NullPeerSink(EpiloguePeerSink):
 
     @staticmethod
     @inline(.always)
-    def service[
+    fn service[
         TilesT: AnyType
     ](tiles: TilesT, send_tid: Int, p3_control: Int, p3_cfg: P3PeerSendConfig,):
         """No-op; there are no sink warps."""
@@ -362,13 +362,13 @@ struct NullPeerSink(EpiloguePeerSink):
 
     @staticmethod
     @inline(.always)
-    def drain(p3_control: Int, p3_cfg: P3PeerSendConfig):
+    fn drain(p3_control: Int, p3_cfg: P3PeerSendConfig):
         """No-op; nothing is ever deferred."""
         pass
 
     @staticmethod
     @inline(.always)
-    def shutdown(
+    fn shutdown(
         p3_control: Int, p3_cfg: P3PeerSendConfig, drain_pending: Bool
     ):
         """No-op; there are no sink warps to retire."""
@@ -610,7 +610,7 @@ struct TileWriter[
     var c_tma_op: Self.TmaOpPtr
 
     @inline(.always)
-    def __init__(out self, c_tma_op: Self.TmaOpPtr):
+    fn __init__(out self, c_tma_op: Self.TmaOpPtr):
         """Initialize with pointer to TMA descriptor.
 
         Args:
@@ -622,7 +622,7 @@ struct TileWriter[
         self.c_tma_op = c_tma_op
 
     @inline(.always)
-    def __init__(out self, c_tma_ops: Self.TmaOpArrayPtr):
+    fn __init__(out self, c_tma_ops: Self.TmaOpArrayPtr):
         """Initialize from the `c_tma_ops` array pointer (`TileWriterLike`).
 
         The standard local store targets a single descriptor, so this uses
@@ -640,7 +640,7 @@ struct TileWriter[
 
     @inline(.always)
     @staticmethod
-    def get_epilogue_dtype() -> DType:
+    fn get_epilogue_dtype() -> DType:
         if (Self.a_type == Self.c_type == .bfloat16) or (
             Self.a_type == .uint8 and Self.c_type == .bfloat16
         ):
@@ -651,7 +651,7 @@ struct TileWriter[
     # ========== Public Write Methods ==========
 
     @inline(.always)
-    def write(
+    fn write(
         self,
         c_tiles: Self.CTileArray,
         stage: Self.Stage,
@@ -671,7 +671,7 @@ struct TileWriter[
         self._copy_to_gmem(c_tiles, stage, tile_coord, shape)
 
     @inline(.always)
-    def write[
+    fn write[
         ComputeFnType: ElementwiseComputeFn
     ](
         self,
@@ -711,7 +711,7 @@ struct TileWriter[
         )
 
     @inline(.always)
-    def write_batched(
+    fn write_batched(
         self,
         c_tiles: Self.CTileArray,
         stage: Self.Stage,
@@ -731,7 +731,7 @@ struct TileWriter[
         self._copy_to_gmem_batched(c_tiles, stage, tile_coord, shape, alpha)
 
     @inline(.always)
-    def write_batched[
+    fn write_batched[
         ComputeFnType: ElementwiseComputeFn
     ](
         self,
@@ -774,7 +774,7 @@ struct TileWriter[
         )
 
     @inline(.always)
-    def write_batched[
+    fn write_batched[
         EpilogueFnType: ElementwiseEpilogueFn
     ](
         self,
@@ -817,7 +817,7 @@ struct TileWriter[
         )
 
     @inline(.always)
-    def write_splitk[
+    fn write_splitk[
         reduction_layout: TensorLayout,
         reduction_engine: TensorEngine,
     ](
@@ -854,7 +854,7 @@ struct TileWriter[
         self._copy_to_gmem(c_tiles, stage, (work_info.m, work_info.n), shape)
 
     @inline(.always)
-    def write_splitk_parallel[
+    fn write_splitk_parallel[
         pieces_per_batch: Int
     ](
         self,
@@ -904,7 +904,7 @@ struct TileWriter[
         )
 
     @inline(.always)
-    def write_absolute_with_bounds_check[
+    fn write_absolute_with_bounds_check[
         c_tensor_layout: TensorLayout,
         c_tensor_engine: TensorEngine,
         RowScalesT: RowScales = NullRowScales,
@@ -976,7 +976,7 @@ struct TileWriter[
         )
 
     @inline(.always)
-    def _copy_to_gmem(
+    fn _copy_to_gmem(
         self,
         c_tiles: Self.CTileArray,
         output_stage: Self.Stage,
@@ -986,7 +986,7 @@ struct TileWriter[
         """TMEM → Registers → SMEM → GMEM pipeline (2D coords)."""
         comptime if case .Some(elementwise_lambda) = Self.elementwise_lambda_fn:
 
-            def forward[
+            fn forward[
                 dtype: DType, width: SIMDLength, *, alignment: Int
             ](idx: Coord, val: SIMD[dtype, width]):
                 elementwise_lambda[dtype, width, alignment=alignment](idx, val)
@@ -998,7 +998,7 @@ struct TileWriter[
             self._copy_to_gmem_impl(c_tiles, output_stage, c_coord, c_shape)
 
     @inline(.always)
-    def _copy_to_gmem_batched(
+    fn _copy_to_gmem_batched(
         self,
         c_tiles: Self.CTileArray,
         output_stage: Self.Stage,
@@ -1014,7 +1014,7 @@ struct TileWriter[
         """
         comptime if case .Some(elementwise_lambda) = Self.elementwise_lambda_fn:
 
-            def forward[
+            fn forward[
                 dtype: DType, width: SIMDLength, *, alignment: Int
             ](idx: Coord, val: SIMD[dtype, width]):
                 elementwise_lambda[dtype, width, alignment=alignment](idx, val)
@@ -1039,7 +1039,7 @@ struct TileWriter[
             )
 
     @inline(.always)
-    def _copy_to_gmem_with_elementwise_epilogue_impl[
+    fn _copy_to_gmem_with_elementwise_epilogue_impl[
         EpilogueFnType: ElementwiseEpilogueFn
     ](
         self,
@@ -1187,7 +1187,7 @@ struct TileWriter[
     # ========== Shared Output Helpers ==========
 
     @inline(.always)
-    def _cast_frags_and_write_to_smem[
+    fn _cast_frags_and_write_to_smem[
         c_tile_layout: TensorLayout,
     ](
         self,
@@ -1244,7 +1244,7 @@ struct TileWriter[
         WarpGroupBarrier[Self.num_output_warps * WARP_SIZE].sync()
 
     @inline(.always)
-    def _tma_store_to_gmem[
+    fn _tma_store_to_gmem[
         stage: Int,
         c_tile_layout: TensorLayout,
     ](
@@ -1298,7 +1298,7 @@ struct TileWriter[
             WarpGroupBarrier[Self.num_output_warps * WARP_SIZE].sync()
 
     @inline(.always)
-    def _copy_to_gmem_impl(
+    fn _copy_to_gmem_impl(
         self,
         c_tiles: Self.CTileArray,
         output_stage: Self.Stage,
@@ -1310,7 +1310,7 @@ struct TileWriter[
         """Run the unified pipeline with `elementwise_compute_lambda_fn`."""
         comptime if case .Some(compute_fn) = Self.elementwise_compute_lambda_fn:
 
-            def forward[
+            fn forward[
                 dtype: DType, width: SIMDLength, *, alignment: Int
             ](idx: Coord, val: SIMD[dtype, width]) -> SIMD[dtype, width]:
                 return compute_fn[dtype, width, alignment=alignment](idx, val)
@@ -1336,7 +1336,7 @@ struct TileWriter[
             )
 
     @inline(.always)
-    def _copy_to_gmem_impl[
+    fn _copy_to_gmem_impl[
         ComputeFnType: ElementwiseComputeFn,
         //,
         has_compute_fn: Bool,
@@ -1543,7 +1543,7 @@ struct TileWriter[
             )
 
     @inline(.always)
-    def _write_absolute_with_bounds_check[
+    fn _write_absolute_with_bounds_check[
         c_tensor_layout: TensorLayout,
         c_tensor_engine: TensorEngine,
         RowScalesT: RowScales = NullRowScales,
@@ -2317,7 +2317,7 @@ struct TileWriter[
 
     @staticmethod
     @inline(.always)
-    def _store_with_bounds_check[
+    fn _store_with_bounds_check[
         c_tensor_layout: TensorLayout,
         c_smem_layout: TensorLayout,
         c_tensor_engine: TensorEngine,
@@ -2449,7 +2449,7 @@ struct TileWriter[
 
     @staticmethod
     @inline(.always)
-    def _store_with_bounds_check_transpose[
+    fn _store_with_bounds_check_transpose[
         c_tensor_layout: TensorLayout,
         c_tensor_engine: TensorEngine,
     ](
@@ -2532,7 +2532,7 @@ struct TileWriter[
     # Methods for D = lambda(accum) + beta * C residual operations
 
     @inline(.always)
-    def write_with_residual[
+    fn write_with_residual[
         pipeline_origin: MutOrigin,
         //,
         num_src_stages: Int,
@@ -2604,7 +2604,7 @@ struct TileWriter[
         )
 
     @inline(.always)
-    def _copy_to_gmem_with_residual[
+    fn _copy_to_gmem_with_residual[
         pipeline_origin: MutOrigin,
         //,
         num_src_stages: Int,
@@ -2758,7 +2758,7 @@ struct TileWriter[
                         upper_simd[offset + _j] = dst_u[_j]
                         lower_simd[offset + _j] = dst_l[_j]
 
-                def forward[
+                fn forward[
                     dtype: DType, width: SIMDLength, *, alignment: Int
                 ](idx: Coord, val: SIMD[dtype, width]):
                     epilogue[dtype, width, alignment=alignment](idx, val)
@@ -2796,7 +2796,7 @@ struct TileWriter[
                 )
 
     @inline(.always)
-    def write_batched_with_tma_epilogue_load[
+    fn write_batched_with_tma_epilogue_load[
         epi_load_swizzle: TensorMapSwizzle,
         epilogue_layout: TensorLayout,
     ](
@@ -3073,7 +3073,7 @@ struct TileWriter[
             )
 
     @inline(.always)
-    def write_batched_with_1d_bias[
+    fn write_batched_with_1d_bias[
         epilogue_layout: TensorLayout,
     ](
         self,
@@ -3277,7 +3277,7 @@ struct TileWriter[
             )
 
     @inline(.always)
-    def write_batched_with_tma_epilogue_load_strips[
+    fn write_batched_with_tma_epilogue_load_strips[
         epi_load_swizzle: TensorMapSwizzle,
         num_epi_stages: Int,
     ](
@@ -3488,7 +3488,7 @@ struct StandardOutputWriter(OutputWriter):
 
     @staticmethod
     @inline(.always)
-    def write_batched[
+    fn write_batched[
         EpilogueFnType: ElementwiseEpilogueFn,
         ComputeFnType: ElementwiseComputeFn,
         //,

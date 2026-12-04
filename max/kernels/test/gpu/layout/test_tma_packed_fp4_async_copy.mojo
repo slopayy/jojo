@@ -57,7 +57,7 @@ comptime FP4_BOX_SMEM_BYTES = FP4_BOX_ELEMS
 
 
 @__llvm_arg_metadata(tma_tile, `nvvm.grid_constant`)
-def packed_fp4_load_kernel[
+fn packed_fp4_load_kernel[
     dst_layout: Layout,
     tile_rows: Int,
     tile_shape: Coord,
@@ -105,12 +105,12 @@ def packed_fp4_load_kernel[
         dst[row0 + row, col0 + col] = smem_tile[row, col]
 
 
-def _src_byte(row: Int, packed_col: Int) -> UInt8:
+fn _src_byte(row: Int, packed_col: Int) -> UInt8:
     """Returns a position-dependent byte, so a misplaced chunk is detected."""
     return UInt8((row * 37 + packed_col * 11 + 5) & 0xFF)
 
 
-def test_packed_fp4_load[
+fn test_packed_fp4_load[
     rows: Int,
     k_elems: Int,
     tile_rows: Int,
@@ -235,7 +235,7 @@ def test_packed_fp4_load[
     _ = dst_host_buffer^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_packed_fp4_load[
             rows=128,

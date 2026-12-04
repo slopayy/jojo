@@ -19,12 +19,12 @@ from linalg.matmul.gpu import _matmul_gpu
 from std.testing import assert_almost_equal
 
 
-def _linspace_fill[dtype: DType](mut buff: TileTensor[mut=True, dtype, ...]):
+fn _linspace_fill[dtype: DType](mut buff: TileTensor[mut=True, dtype, ...]):
     for i in range(buff.num_elements()):
         buff.raw_store(i, Scalar[dtype](i))
 
 
-def _get_test_name[
+fn _get_test_name[
     dtype: DType
 ](shape_c: Coord, shape_a: Coord, shape_b: Coord,) -> String:
     return String(
@@ -53,7 +53,7 @@ def _get_test_name[
     )
 
 
-def matmul_test_case[
+fn matmul_test_case[
     dtype: DType,
 ](shape_c: Coord, shape_a: Coord, shape_b: Coord, ctx: DeviceContext,) raises:
     print(
@@ -111,13 +111,13 @@ def matmul_test_case[
             assert_almost_equal(mat_c_ref_host[m, n], mat_c_host[m, n])
 
 
-def create_matmul_test_case[
+fn create_matmul_test_case[
     MType: CoordLike, NType: CoordLike, KType: CoordLike, //, dtype: DType
 ](ctx: DeviceContext, m: MType, n: NType, k: KType) raises:
     matmul_test_case[.float32,](Coord(m, n), Coord(m, k), Coord(k, n), ctx)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         create_matmul_test_case[.float32](ctx, Int(8), Idx[8], Idx[4])
         create_matmul_test_case[.float32](ctx, Int(16), Idx[16], Idx[8])

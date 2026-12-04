@@ -17,7 +17,7 @@ from std.atomic import Atomic
 from std.testing import TestSuite, assert_equal
 
 
-def _bump_counter(user_data: OpaquePointer[MutAnyOrigin]):
+fn _bump_counter(user_data: OpaquePointer[MutAnyOrigin]):
     """Host-side CUDA callback: atomically increments the counter behind
     `user_data`. Runs on a driver thread with no GIL / CUDA context.
     """
@@ -25,7 +25,7 @@ def _bump_counter(user_data: OpaquePointer[MutAnyOrigin]):
     _ = Atomic[Int32].fetch_add(counter_ptr, 1)
 
 
-def test_enqueue_host_func() raises:
+fn test_enqueue_host_func() raises:
     var ctx = create_test_device_context()
     var stream = ctx.stream()
 
@@ -41,5 +41,5 @@ def test_enqueue_host_func() raises:
     assert_equal(Int(counter.load()), N)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

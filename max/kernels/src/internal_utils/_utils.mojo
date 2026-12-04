@@ -60,11 +60,11 @@ struct InitializationType(
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -73,29 +73,29 @@ struct InitializationType(
 
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return "InitializationType"
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int64(value)
 
-    def __init__(out self, value: Float64):
+    fn __init__(out self, value: Float64):
         self._value = Int64(Int(value))
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return self._value != other._value
 
     @staticmethod
-    def from_str(str: String) raises -> Self:
+    fn from_str(str: String) raises -> Self:
         match str:
             case "zero":
                 return InitializationType.zero
@@ -112,7 +112,7 @@ struct InitializationType(
 
 
 # TODO: refactor the following to run exactly once.
-def bench_compile_time[
+fn bench_compile_time[
     func_type: TrivialRegisterPassable,
     //,
     func: func_type,
@@ -122,9 +122,9 @@ def bench_compile_time[
 
     # TODO: add docstring, this function should be used on its own or at the end of measured benchmarks.
     @inline(.always)
-    def bench_call(mut b: Bencher) raises {}:
+    fn bench_call(mut b: Bencher) raises {}:
         @inline(.always)
-        def bench_iter() raises {}:
+        fn bench_iter() raises {}:
             comptime match emission_kind:
                 case "asm" | "llvm":
                     var s = compile_info[
@@ -158,7 +158,7 @@ def bench_compile_time[
     )
 
 
-def parse_shape[name: StaticString]() -> List[Int]:
+fn parse_shape[name: StaticString]() -> List[Int]:
     """Parse string to get an integer-valued shape (2+ dims) define.
 
     For example, the following shapes:
@@ -193,7 +193,7 @@ def parse_shape[name: StaticString]() -> List[Int]:
     return vals^
 
 
-def get_defined_shape[name: StaticString, default: StaticString]() -> List[Int]:
+fn get_defined_shape[name: StaticString, default: StaticString]() -> List[Int]:
     """Try to get an integer-valued shape (2+ dims) define.
     Compilation fails if the name is not defined.
 
@@ -215,7 +215,7 @@ def get_defined_shape[name: StaticString, default: StaticString]() -> List[Int]:
     return materialize[shape]()
 
 
-def int_list_to_tuple[x: List[Int]]() -> IndexList[len(x)]:
+fn int_list_to_tuple[x: List[Int]]() -> IndexList[len(x)]:
     var t = IndexList[len(x)]()
 
     comptime for i in range(len(x)):
@@ -224,7 +224,7 @@ def int_list_to_tuple[x: List[Int]]() -> IndexList[len(x)]:
     return t
 
 
-def _get_arg(handle: String) -> Optional[String]:
+fn _get_arg(handle: String) -> Optional[String]:
     """Return the value for the given arg handle, or None if not found.
 
     When KBENCH_USE_ENV_ARGS is set, reads from the KBENCH_ARG_<handle>
@@ -246,14 +246,14 @@ def _get_arg(handle: String) -> Optional[String]:
         return None
 
 
-def arg_parse(handle: String, default: Int) raises -> Int:
+fn arg_parse(handle: String, default: Int) raises -> Int:
     var val = _get_arg(handle)
     if case .Some(val) = val:
         return Int(val)
     return default
 
 
-def arg_parse(handle: String, default: Bool) raises -> Bool:
+fn arg_parse(handle: String, default: Bool) raises -> Bool:
     var val = _get_arg(handle)
     if case .Some(value) = val:
         match value:
@@ -264,14 +264,14 @@ def arg_parse(handle: String, default: Bool) raises -> Bool:
     return default
 
 
-def arg_parse(handle: String, default: String) raises -> String:
+fn arg_parse(handle: String, default: String) raises -> String:
     var val = _get_arg(handle)
     if case .Some(val) = val:
         return val
     return default
 
 
-def arg_parse(handle: String, default: Float64) raises -> Float64:
+fn arg_parse(handle: String, default: Float64) raises -> Float64:
     var val = _get_arg(handle)
     if case .Some(val) = val:
         return atof(val)
@@ -288,7 +288,7 @@ struct Mode(TrivialRegisterPassable, Writable):
     comptime VERIFY = Self(0x4, "verify")
     comptime SEP = "+"
 
-    def __init__(out self, handle: String = "run+benchmark+verify") raises:
+    fn __init__(out self, handle: String = "run+benchmark+verify") raises:
         var handle_lower = handle.lower().split(Self.SEP)
         self = Self.NONE
         for h in handle_lower:
@@ -300,10 +300,10 @@ struct Mode(TrivialRegisterPassable, Writable):
                 case == (String(Self.VERIFY.handle)):
                     self.append(Self.VERIFY)
 
-    def append(mut self, other: Self):
+    fn append(mut self, other: Self):
         self._value |= other._value
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes the mode as a string.
 
         Args:
@@ -320,13 +320,13 @@ struct Mode(TrivialRegisterPassable, Writable):
             s.append(Self.NONE.handle)
         writer.write(StaticString(Self.SEP).join(s))
 
-    def __eq__(self, mode: Self) -> Bool:
+    fn __eq__(self, mode: Self) -> Bool:
         if mode._value == self._value == Self.NONE._value:
             return True
         return True if self._value & mode._value else False
 
 
-def update_bench_config_args(mut b: Bench) raises:
+fn update_bench_config_args(mut b: Bench) raises:
     # TODO: refactor and move to bencher.mojo when internal_utils is available in oss.
 
     # b.config.out_file = Path(arg_parse("bench-out-file", String(b.config.out_file)))
@@ -359,18 +359,18 @@ struct Timer:
 
     var report: List[String]
 
-    def __init__(out self):
+    fn __init__(out self):
         self.start = Float64(std.time.perf_counter_ns())
         self.current = self.start
         self.report = List[String]()
 
-    def measure(mut self, msg: String):
+    fn measure(mut self, msg: String):
         var current = Float64(std.time.perf_counter_ns())
         var elapsed = current - self.current
         self.current = current
         self.report.append("[" + msg + "] " + String(elapsed / 1e6) + " (ms)")
 
-    def print(self) raises:
+    fn print(self) raises:
         for i in range(len(self.report)):
             print(self.report[i])
         print(
@@ -384,7 +384,7 @@ struct Timer:
 
 
 # TODO: limited support for 1D, generalize to n-D
-def init_vector_gpu[
+fn init_vector_gpu[
     dtype: DType
 ](
     x: UnsafePointer[Scalar[dtype], MutAnyOrigin],
@@ -396,7 +396,7 @@ def init_vector_gpu[
     var tid = global_idx.x
     var stride = grid_dim.x * block_dim.x
 
-    def apply(values: SIMD[dtype, 4]) {mut tid, imm}:
+    fn apply(values: SIMD[dtype, 4]) {mut tid, imm}:
         comptime for i in range(4):
             comptime if i == 3:
                 if tid >= _len:
@@ -437,7 +437,7 @@ def init_vector_gpu[
     apply(values)
 
 
-def init_vector_launch[
+fn init_vector_launch[
     dtype: DType, block_dim: Int = 256
 ](
     out_device: DeviceBuffer[dtype],
@@ -464,14 +464,14 @@ def init_vector_launch[
 # float8_e8m0fnu: exponent-only format, value = 2^(stored_value - 127).
 # Random exponents 127 + (0,1,2,3) -> scale values of 1, 2, 4, 8.
 # Each thread processes 4 elements for better memory throughput.
-def _init_block_scaled_scales_gpu[
+fn _init_block_scaled_scales_gpu[
     dtype: DType
 ](x: UnsafePointer[Scalar[dtype], MutAnyOrigin], len: Int32):
     var _len = Int(len)
     var tid = global_idx.x
     var stride = grid_dim.x * block_dim.x
 
-    def apply(values: SIMD[dtype, 4]) {mut tid, imm}:
+    fn apply(values: SIMD[dtype, 4]) {mut tid, imm}:
         comptime for i in range(4):
             comptime if i == 3:
                 if tid >= _len:
@@ -495,7 +495,7 @@ def _init_block_scaled_scales_gpu[
         apply(values)
 
 
-def _init_block_scaled_scales_launch[
+fn _init_block_scaled_scales_launch[
     dtype: DType, block_dim: Int = 256
 ](out_device: DeviceBuffer[dtype], length: Int, context: DeviceContext) raises:
     var num_blocks = ceildiv(ceildiv(length, 4), block_dim)
@@ -510,7 +510,7 @@ def _init_block_scaled_scales_launch[
     )
 
 
-def _pretty_print_float(val: Float64) -> String:
+fn _pretty_print_float(val: Float64) -> String:
     """Converts float to string, omitting fractional part if not needed.
 
     Examples:
@@ -522,7 +522,7 @@ def _pretty_print_float(val: Float64) -> String:
     return String(val)
 
 
-def human_readable_size(size: Int) -> String:
+fn human_readable_size(size: Int) -> String:
     """Formats a byte size into human-readable form (KB, MB, GB).
 
     Args:

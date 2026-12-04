@@ -15,8 +15,8 @@ from std.memory import MaybeUninit
 from std.testing import _assert_aborts, TestSuite
 
 
-def test_copy_from_source_too_long() raises:
-    def trigger() raises {} -> None:
+fn test_copy_from_source_too_long() raises:
+    fn trigger() raises {} -> None:
         var source: Array[Int, 3] = [1, 2, 3]
         var storage = Array[MaybeUninit[Int], 2]()
         _ = Span(storage).unsafe_init_copy_from(source)
@@ -29,8 +29,8 @@ def test_copy_from_source_too_long() raises:
     )
 
 
-def test_copy_from_source_too_short() raises:
-    def trigger() raises {} -> None:
+fn test_copy_from_source_too_short() raises:
+    fn trigger() raises {} -> None:
         var source: Array[Int, 2] = [1, 2]
         var storage = Array[MaybeUninit[Int], 3]()
         _ = Span(storage).unsafe_init_copy_from(source)
@@ -43,8 +43,8 @@ def test_copy_from_source_too_short() raises:
     )
 
 
-def test_move_from_source_too_long() raises:
-    def trigger() raises {} -> None:
+fn test_move_from_source_too_long() raises:
+    fn trigger() raises {} -> None:
         var source: Array[Int, 3] = [1, 2, 3]
         var storage = Array[MaybeUninit[Int], 2]()
         _ = Span(storage).unsafe_init_move_from(source)
@@ -57,8 +57,8 @@ def test_move_from_source_too_long() raises:
     )
 
 
-def test_move_from_source_too_short() raises:
-    def trigger() raises {} -> None:
+fn test_move_from_source_too_short() raises:
+    fn trigger() raises {} -> None:
         var source: Array[Int, 2] = [1, 2]
         var storage = Array[MaybeUninit[Int], 3]()
         _ = Span(storage).unsafe_init_move_from(source)
@@ -71,5 +71,5 @@ def test_move_from_source_too_short() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -71,7 +71,7 @@ comptime _SmemLayout[legacy: Layout] = NativeLayout[
 
 @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
-def multicast_tma_wgmma_kernel[
+fn multicast_tma_wgmma_kernel[
     CLayout: TensorLayout,
     a_type: DType,
     b_type: DType,
@@ -308,7 +308,7 @@ def multicast_tma_wgmma_kernel[
     cluster_sync()
 
 
-def test_multicast_tma_wgmma[
+fn test_multicast_tma_wgmma[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -473,7 +473,7 @@ def test_multicast_tma_wgmma[
     _ = c_ref^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # 2x1 cluster tests
         test_multicast_tma_wgmma[

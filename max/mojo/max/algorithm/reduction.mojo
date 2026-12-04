@@ -47,7 +47,7 @@ from .backend.gpu.reduction import _reduce_generator_gpu
 
 
 @inline(.always)
-def _get_nd_indices_from_flat_index[
+fn _get_nd_indices_from_flat_index[
     element_types: TypeList[Trait=CoordLike, ...],
     //,
     out_dtype: DType = Coord[*element_types].DTYPE,
@@ -126,7 +126,7 @@ def _get_nd_indices_from_flat_index[
 
 
 @inline(.always)
-def _get_nd_indices_from_flat_index(
+fn _get_nd_indices_from_flat_index(
     flat_index: Int, shape: IndexList, skip_dim: Int, out res: type_of(shape)
 ):
     """Converts a flat index into ND indices but skip over one of the dimensions.
@@ -159,7 +159,7 @@ def _get_nd_indices_from_flat_index(
 
 
 @inline(.always)
-def _reduce_generator[
+fn _reduce_generator[
     num_reductions: Int,
     init_type: DType,
     input_0_fn: def[dtype: DType, width: Int](Coord) capturing[_] -> SIMD[
@@ -222,19 +222,19 @@ def _reduce_generator[
     elif case .Some(plugin_reduce) = CurrentPlugin.reduce_generator_fn:
 
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             dtype: DType, width: Int
         ](idx: Coord) -> SIMD[dtype, width]:
             return input_0_fn[dtype, width](idx)
 
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             dtype: DType, width: SIMDLength
         ](idx: Coord, val: StaticTuple[SIMD[dtype, width], num_reductions]):
             output_0_fn[dtype, width](idx, val)
 
         @inline(.always)
-        def reduce_fn[
+        fn reduce_fn[
             ty: DType, width: SIMDLength, reduction_idx: Int
         ](lhs: SIMD[ty, width], rhs: SIMD[ty, width]) -> SIMD[ty, width]:
             return reduce_function[ty, width, reduction_idx](lhs, rhs)
@@ -256,7 +256,7 @@ def _reduce_generator[
 
 
 @inline(.always)
-def _reduce_generator[
+fn _reduce_generator[
     input_0_fn: def[dtype: DType, width: Int](Coord) capturing[_] -> SIMD[
         dtype, width
     ],
@@ -292,13 +292,13 @@ def _reduce_generator[
     comptime num_reductions = 1
 
     @inline(.always)
-    def output_fn_wrapper[
+    fn output_fn_wrapper[
         dtype: DType, width: SIMDLength
     ](indices: Coord, val: StaticTuple[SIMD[dtype, width], num_reductions],):
         output_0_fn[dtype, width](indices, val[0])
 
     @inline(.always)
-    def reduce_fn_wrapper[
+    fn reduce_fn_wrapper[
         dtype: DType, width: SIMDLength, reduction_idx: Int
     ](val: SIMD[dtype, width], acc: SIMD[dtype, width]) -> SIMD[dtype, width]:
         comptime assert (
@@ -324,7 +324,7 @@ def _reduce_generator[
 
 
 @inline(.always)
-def max[
+fn max[
     dtype: DType,
     input_fn: def[width: Int](Coord) capturing[_] -> SIMD[dtype, width],
     output_fn: def[width: SIMDLength](Coord, SIMD[dtype, width]) capturing[
@@ -357,19 +357,19 @@ def max[
     """
 
     @inline(.always)
-    def input_fn_wrapper[
+    fn input_fn_wrapper[
         _dtype: DType, width: Int
     ](idx: Coord) -> SIMD[_dtype, width]:
         return input_fn[width](idx)._refine[_dtype]()
 
     @inline(.always)
-    def output_fn_wrapper[
+    fn output_fn_wrapper[
         _dtype: DType, width: SIMDLength
     ](indices: Coord, value: SIMD[_dtype, width]):
         output_fn[width](indices, value._refine[dtype]())
 
     @inline(.always)
-    def reduce_impl[
+    fn reduce_impl[
         ty: DType, width: SIMDLength
     ](v1: SIMD[ty, width], v2: SIMD[ty, width]) -> SIMD[ty, width]:
         return _max(v1, v2)
@@ -384,7 +384,7 @@ def max[
 
 
 @inline(.always)
-def min[
+fn min[
     dtype: DType,
     input_fn: def[width: Int](Coord) capturing[_] -> SIMD[dtype, width],
     output_fn: def[width: SIMDLength](Coord, SIMD[dtype, width]) capturing[
@@ -417,19 +417,19 @@ def min[
     """
 
     @inline(.always)
-    def input_fn_wrapper[
+    fn input_fn_wrapper[
         _dtype: DType, width: Int
     ](idx: Coord) -> SIMD[_dtype, width]:
         return input_fn[width](idx)._refine[_dtype]()
 
     @inline(.always)
-    def output_fn_wrapper[
+    fn output_fn_wrapper[
         _dtype: DType, width: SIMDLength
     ](indices: Coord, value: SIMD[_dtype, width]):
         output_fn[width](indices, value._refine[dtype]())
 
     @inline(.always)
-    def reduce_impl[
+    fn reduce_impl[
         ty: DType, width: SIMDLength
     ](v1: SIMD[ty, width], v2: SIMD[ty, width]) -> SIMD[ty, width]:
         return _min(v1, v2)
@@ -444,7 +444,7 @@ def min[
 
 
 @inline(.always)
-def sum[
+fn sum[
     dtype: DType,
     input_fn: def[width: Int](Coord) capturing[_] -> SIMD[dtype, width],
     output_fn: def[width: SIMDLength](Coord, SIMD[dtype, width]) capturing[
@@ -477,19 +477,19 @@ def sum[
     """
 
     @inline(.always)
-    def input_fn_wrapper[
+    fn input_fn_wrapper[
         _dtype: DType, width: Int
     ](idx: Coord) -> SIMD[_dtype, width]:
         return input_fn[width](idx)._refine[_dtype]()
 
     @inline(.always)
-    def output_fn_wrapper[
+    fn output_fn_wrapper[
         _dtype: DType, width: SIMDLength
     ](indices: Coord, value: SIMD[_dtype, width]):
         output_fn[width](indices, value._refine[dtype]())
 
     @inline(.always)
-    def reduce_impl[
+    fn reduce_impl[
         ty: DType, width: SIMDLength
     ](v1: SIMD[ty, width], v2: SIMD[ty, width]) -> SIMD[ty, width]:
         return v1 + v2
@@ -504,7 +504,7 @@ def sum[
 
 
 @inline(.always)
-def product[
+fn product[
     dtype: DType,
     input_fn: def[width: Int](Coord) capturing[_] -> SIMD[dtype, width],
     output_fn: def[width: SIMDLength](Coord, SIMD[dtype, width]) capturing[
@@ -536,19 +536,19 @@ def product[
     """
 
     @inline(.always)
-    def input_fn_wrapper[
+    fn input_fn_wrapper[
         _dtype: DType, width: Int
     ](idx: Coord) -> SIMD[_dtype, width]:
         return input_fn[width](idx)._refine[_dtype]()
 
     @inline(.always)
-    def output_fn_wrapper[
+    fn output_fn_wrapper[
         _dtype: DType, width: SIMDLength
     ](indices: Coord, value: SIMD[_dtype, width]):
         output_fn[width](indices, value._refine[dtype]())
 
     @inline(.always)
-    def reduce_impl[
+    fn reduce_impl[
         ty: DType, width: SIMDLength
     ](v1: SIMD[ty, width], v2: SIMD[ty, width]) -> SIMD[ty, width]:
         return v1 * v2
@@ -563,7 +563,7 @@ def product[
 
 
 @inline(.always)
-def mean[
+fn mean[
     dtype: DType,
     input_fn: def[width: Int](Coord) capturing[_] -> SIMD[dtype, width],
     output_fn: def[width: SIMDLength](Coord, SIMD[dtype, width]) capturing[
@@ -606,7 +606,7 @@ def mean[
     var input_shape_index_list = coord_to_index_list(input_shape)
 
     @inline(.always)
-    def description_fn() {imm} -> String:
+    fn description_fn() {imm} -> String:
         return ";".join(
             Span(
                 [
@@ -625,13 +625,13 @@ def mean[
     ):
 
         @inline(.always)
-        def reduce_impl[
+        fn reduce_impl[
             ty: DType, width: SIMDLength
         ](v1: SIMD[ty, width], v2: SIMD[ty, width]) -> SIMD[ty, width]:
             return v1 + v2
 
         @inline(.always)
-        def input_fn_wrapper[
+        fn input_fn_wrapper[
             _dtype: DType, width: Int
         ](idx: Coord) -> SIMD[_dtype, width]:
             return input_fn[width](idx)._refine[_dtype, width]()
@@ -647,7 +647,7 @@ def mean[
             @inline(.always)
             @__copy_capture(reciprocal)
             @__parameter
-            def wrapped_output_mul[
+            fn wrapped_output_mul[
                 _dtype: DType, width: SIMDLength
             ](indices: Coord, value: SIMD[_dtype, width]):
                 var mean_val = value * reciprocal.cast[_dtype]()
@@ -672,7 +672,7 @@ def mean[
             @inline(.always)
             @__copy_capture(dim_size)
             @__parameter
-            def wrapped_output_div[
+            fn wrapped_output_div[
                 _dtype: DType, width: SIMDLength
             ](indices: Coord, value: SIMD[_dtype, width]):
                 var mean_val = value / SIMD[_dtype, width](dim_size)
@@ -697,7 +697,7 @@ def mean[
 
 
 @inline(.always)
-def map_reduce[
+fn map_reduce[
     simd_width: SIMDLength,
     dtype: DType,
     acc_type: DType,
@@ -742,13 +742,13 @@ def map_reduce[
     """
 
     @inline(.always)
-    def input_gen_value[
+    fn input_gen_value[
         _dtype: DType, width: Int
     ](idx: Int) -> SIMD[_dtype, width]:
         return input_gen_fn[_dtype, width](idx)
 
     @inline(.always)
-    def reduce_vec_to_vec_value[
+    fn reduce_vec_to_vec_value[
         _acc_type: DType, _dtype: DType, width: SIMDLength
     ](acc: SIMD[_acc_type, width], val: SIMD[_dtype, width]) -> SIMD[
         _acc_type, width
@@ -756,7 +756,7 @@ def map_reduce[
         return reduce_vec_to_vec_fn(acc, val)
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         _dtype: DType, width: SIMDLength, rank: Int
     ](idx: Int, val: SIMD[_dtype, width]) {imm}:
         dst.unsafe_ptr().unsafe_store(idx, rebind[SIMD[dtype, width]](val))
@@ -770,7 +770,7 @@ def map_reduce[
 # is safe and the expected pattern here.
 @inline(.always)
 @__unsafe_nested_origins_read_only
-def map_reduce[
+fn map_reduce[
     InputGenFnType: def[dtype: DType, width: Int](Int) -> SIMD[dtype, width],
     ReduceVecToVecFnType: def[acc_type: DType, dtype: DType, width: SIMDLength](
         SIMD[acc_type, width], SIMD[dtype, width]
@@ -848,7 +848,7 @@ def map_reduce[
 
 
 @inline(.always)
-def reduce[
+fn reduce[
     reduce_fn: def[acc_type: DType, dtype: DType, width: SIMDLength](
         SIMD[acc_type, width], SIMD[dtype, width]
     ) capturing[_] -> SIMD[acc_type, width],
@@ -873,7 +873,7 @@ def reduce[
 
     @inline(.always)
     @__parameter
-    def input_fn[_dtype: DType, width: Int](idx: Coord) -> SIMD[_dtype, width]:
+    fn input_fn[_dtype: DType, width: Int](idx: Coord) -> SIMD[_dtype, width]:
         return (
             src.unsafe_ptr()
             .unsafe_load[width=width](Int(idx[0].value()))
@@ -884,13 +884,13 @@ def reduce[
 
     @inline(.always)
     @__parameter
-    def output_fn[
+    fn output_fn[
         _dtype: DType, width: SIMDLength
     ](indices: Coord, value: SIMD[_dtype, width]):
         out = value._refine[init.dtype, 1]()
 
     @inline(.always)
-    def reduce_fn_wrapper[
+    fn reduce_fn_wrapper[
         _dtype: DType, width: SIMDLength
     ](acc: SIMD[_dtype, width], val: SIMD[_dtype, width]) -> SIMD[
         _dtype, width
@@ -915,7 +915,7 @@ def reduce[
 
 
 @inline(.always)
-def _simd_max[
+fn _simd_max[
     dtype: DType,
     simd_width: SIMDLength,
 ](x: SIMD[dtype, simd_width]) -> Scalar[dtype]:
@@ -925,7 +925,7 @@ def _simd_max[
 
 
 @inline(.always)
-def _simd_max_elementwise[
+fn _simd_max_elementwise[
     acc_type: DType,
     dtype: DType,
     simd_width: SIMDLength,
@@ -938,7 +938,7 @@ def _simd_max_elementwise[
     return _max(x, y.cast[acc_type]())
 
 
-def max[dtype: DType](src: Span[Scalar[dtype], _]) raises -> Scalar[dtype]:
+fn max[dtype: DType](src: Span[Scalar[dtype], _]) raises -> Scalar[dtype]:
     """Computes the max element in a buffer.
 
     Parameters:
@@ -962,7 +962,7 @@ def max[dtype: DType](src: Span[Scalar[dtype], _]) raises -> Scalar[dtype]:
 
 
 @inline(.always)
-def _simd_min[
+fn _simd_min[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width]) -> Scalar[dtype]:
     """Computes the min element in a simd vector and is
@@ -971,7 +971,7 @@ def _simd_min[
 
 
 @inline(.always)
-def _simd_min_elementwise[
+fn _simd_min_elementwise[
     acc_type: DType, dtype: DType, simd_width: SIMDLength
 ](x: SIMD[acc_type, simd_width], y: SIMD[dtype, simd_width]) -> SIMD[
     acc_type, simd_width
@@ -982,7 +982,7 @@ def _simd_min_elementwise[
     return _min(x, y.cast[acc_type]())
 
 
-def min[dtype: DType](src: Span[Scalar[dtype], _]) raises -> Scalar[dtype]:
+fn min[dtype: DType](src: Span[Scalar[dtype], _]) raises -> Scalar[dtype]:
     """Computes the min element in a buffer.
 
     Parameters:
@@ -1006,7 +1006,7 @@ def min[dtype: DType](src: Span[Scalar[dtype], _]) raises -> Scalar[dtype]:
 
 
 @inline(.always)
-def _simd_sum[
+fn _simd_sum[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width]) -> Scalar[dtype]:
     """Computes the sum of elements in a simd vector and is
@@ -1015,7 +1015,7 @@ def _simd_sum[
 
 
 @inline(.always)
-def _simd_sum_elementwise[
+fn _simd_sum_elementwise[
     acc_type: DType, dtype: DType, simd_width: SIMDLength
 ](x: SIMD[acc_type, simd_width], y: SIMD[dtype, simd_width]) -> SIMD[
     acc_type, simd_width
@@ -1026,7 +1026,7 @@ def _simd_sum_elementwise[
     return x + y.cast[acc_type]()
 
 
-def sum[dtype: DType](src: Span[Scalar[dtype], _]) raises -> Scalar[dtype]:
+fn sum[dtype: DType](src: Span[Scalar[dtype], _]) raises -> Scalar[dtype]:
     """Computes the sum of buffer elements.
 
     Parameters:
@@ -1044,7 +1044,7 @@ def sum[dtype: DType](src: Span[Scalar[dtype], _]) raises -> Scalar[dtype]:
 
     @__parameter
     @inline(.always)
-    def input_fn_1d[
+    fn input_fn_1d[
         dtype_: DType, width: Int
     ](idx: Int) capturing -> SIMD[dtype_, width]:
         return rebind[SIMD[dtype_, width]](
@@ -1054,7 +1054,7 @@ def sum[dtype: DType](src: Span[Scalar[dtype], _]) raises -> Scalar[dtype]:
     return sum[dtype, input_fn_1d](len(src))
 
 
-def sum[
+fn sum[
     dtype: DType,
     input_fn_1d: def[dtype_: DType, width: Int](idx: Int) capturing -> SIMD[
         dtype_, width
@@ -1082,7 +1082,7 @@ def sum[
     """
 
     @inline(.always)
-    def input_fn_nd[
+    fn input_fn_nd[
         _dtype: DType, width: Int
     ](idx: Coord) -> SIMD[_dtype, width]:
         return input_fn_1d[dtype, width](Int(idx[0].value()))._refine[_dtype]()
@@ -1091,13 +1091,13 @@ def sum[
 
     @inline(.always)
     @__parameter
-    def output_fn[
+    fn output_fn[
         _dtype: DType, width: SIMDLength
     ](indices: Coord, value: SIMD[_dtype, width]):
         out = value._refine[dtype, 1]()
 
     @inline(.always)
-    def reduce_fn_wrapper[
+    fn reduce_fn_wrapper[
         dtype: DType, width: SIMDLength
     ](acc: SIMD[dtype, width], val: SIMD[dtype, width]) -> SIMD[dtype, width]:
         return acc + val
@@ -1123,7 +1123,7 @@ def sum[
 
 
 @inline(.always)
-def _simd_product[
+fn _simd_product[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width]) -> Scalar[dtype]:
     """Computes the product of elements in a simd vector and is
@@ -1132,7 +1132,7 @@ def _simd_product[
 
 
 @inline(.always)
-def _simd_product_elementwise[
+fn _simd_product_elementwise[
     acc_type: DType, dtype: DType, simd_width: SIMDLength
 ](x: SIMD[acc_type, simd_width], y: SIMD[dtype, simd_width]) -> SIMD[
     acc_type, simd_width
@@ -1143,7 +1143,7 @@ def _simd_product_elementwise[
     return x * y.cast[acc_type]()
 
 
-def product[dtype: DType](src: Span[Scalar[dtype], _]) raises -> Scalar[dtype]:
+fn product[dtype: DType](src: Span[Scalar[dtype], _]) raises -> Scalar[dtype]:
     """Computes the product of the buffer elements.
 
     Parameters:
@@ -1166,7 +1166,7 @@ def product[dtype: DType](src: Span[Scalar[dtype], _]) raises -> Scalar[dtype]:
 # ===-----------------------------------------------------------------------===#
 
 
-def mean[dtype: DType](src: Span[Scalar[dtype], _]) raises -> Scalar[dtype]:
+fn mean[dtype: DType](src: Span[Scalar[dtype], _]) raises -> Scalar[dtype]:
     """Computes the mean value of the elements in a buffer.
 
     Parameters:
@@ -1186,7 +1186,7 @@ def mean[dtype: DType](src: Span[Scalar[dtype], _]) raises -> Scalar[dtype]:
 
     @__parameter
     @inline(.always)
-    def input_fn_1d[
+    fn input_fn_1d[
         dtype_: DType, width: Int
     ](idx: Int) capturing -> SIMD[dtype_, width]:
         return rebind[SIMD[dtype_, width]](
@@ -1196,7 +1196,7 @@ def mean[dtype: DType](src: Span[Scalar[dtype], _]) raises -> Scalar[dtype]:
     return mean[dtype, input_fn_1d](len(src))
 
 
-def mean[
+fn mean[
     dtype: DType,
     input_fn_1d: def[dtype_: DType, width: Int](idx: Int) capturing -> SIMD[
         dtype_, width
@@ -1230,7 +1230,7 @@ def mean[
 # ===-----------------------------------------------------------------------===#
 
 
-def variance[
+fn variance[
     dtype: DType
 ](
     src: Span[Scalar[dtype], _], mean_value: Scalar[dtype], correction: Int = 1
@@ -1263,7 +1263,7 @@ def variance[
     @__parameter
     @inline(.always)
     @__copy_capture(src)
-    def input_fn_1d[
+    fn input_fn_1d[
         dtype_: DType, width: Int
     ](idx: Int) capturing -> SIMD[dtype_, width]:
         return rebind[SIMD[dtype_, width]](
@@ -1273,7 +1273,7 @@ def variance[
     return variance[dtype, input_fn_1d](len(src), mean_value, correction)
 
 
-def variance[
+fn variance[
     dtype: DType,
     input_fn_1d: def[dtype_: DType, width: Int](idx: Int) capturing -> SIMD[
         dtype_, width
@@ -1312,7 +1312,7 @@ def variance[
 
     @inline(.always)
     @__parameter
-    def input_fn_nd[
+    fn input_fn_nd[
         _dtype: DType, width: Int
     ](idx: Coord) -> SIMD[_dtype, width]:
         var mean_simd = SIMD[mean_value.dtype, width](mean_value).cast[_dtype]()
@@ -1324,13 +1324,13 @@ def variance[
 
     @inline(.always)
     @__parameter
-    def output_fn[
+    fn output_fn[
         _dtype: DType, width: SIMDLength
     ](indices: Coord, value: SIMD[_dtype, width]):
         out = value._refine[dtype, 1]()
 
     @inline(.always)
-    def reduce_fn_wrapper[
+    fn reduce_fn_wrapper[
         dtype: DType, width: SIMDLength
     ](acc: SIMD[dtype, width], val: SIMD[dtype, width]) -> SIMD[dtype, width]:
         return acc + val
@@ -1350,7 +1350,7 @@ def variance[
     return out / Scalar[dtype](length - correction)
 
 
-def variance[
+fn variance[
     dtype: DType
 ](src: Span[Scalar[dtype], _], correction: Int = 1) raises -> Scalar[dtype]:
     """Computes the variance value of the elements in a buffer.
@@ -1375,7 +1375,7 @@ def variance[
 
     @inline(.always)
     @__parameter
-    def input_fn_1d[
+    fn input_fn_1d[
         dtype_: DType, width: Int
     ](idx: Int) capturing -> SIMD[dtype_, width]:
         return rebind[SIMD[dtype_, width]](
@@ -1385,7 +1385,7 @@ def variance[
     return variance[dtype, input_fn_1d](len(src), correction)
 
 
-def variance[
+fn variance[
     dtype: DType,
     input_fn_1d: def[dtype_: DType, width: Int](idx: Int) capturing -> SIMD[
         dtype_, width
@@ -1419,7 +1419,7 @@ def variance[
 
 
 @inline(.always)
-def _cumsum_small[
+fn _cumsum_small[
     dtype: DType
 ](dst: Span[mut=True, Scalar[dtype], _], src: Span[Scalar[dtype], _]):
     dst[0] = src[0]
@@ -1427,7 +1427,7 @@ def _cumsum_small[
         dst[i] = src[i] + dst[i - 1]
 
 
-def cumsum[
+fn cumsum[
     dtype: DType
 ](dst: Span[mut=True, Scalar[dtype], _], src: Span[Scalar[dtype], _]):
     """Computes the cumulative sum of all elements in a buffer.

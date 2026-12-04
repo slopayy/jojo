@@ -33,7 +33,7 @@ comptime NUM_SEEDS = 100
 comptime TIE_LOGIT = 5.0
 
 
-def check_greedy(
+fn check_greedy(
     ctx: DeviceContext, vocab: Int, var tied: List[Int], expected: Int
 ) raises:
     var in_host = ctx.enqueue_create_host_buffer[IN_TYPE](NUM_SEEDS * vocab)
@@ -108,7 +108,7 @@ def check_greedy(
         )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Below one block pass: one iteration covers the row.
         check_greedy(ctx, 1000, [517, 3], 3)

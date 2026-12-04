@@ -37,7 +37,7 @@ from std.memory import bitcast
 # CHECK: 2**2
 # CHECK: 2**0
 # CHECK: 2**127
-def test_simd_f32_to_ue8m0():
+fn test_simd_f32_to_ue8m0():
     print("== test_simd_f32_to_ue8m0")
 
     comptime M = 32
@@ -94,7 +94,7 @@ def test_simd_f32_to_ue8m0():
 
 # CHECK-LABEL: test_simd_ue8m0_to_f32
 # CHECK: [2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0, 256.0]
-def test_simd_ue8m0_to_f32():
+fn test_simd_ue8m0_to_f32():
     print("== test_simd_ue8m0_to_f32")
 
     var f32_simd = SIMD[.float32, 8](
@@ -107,7 +107,7 @@ def test_simd_ue8m0_to_f32():
     print(ue8m0_casted_f32)
 
 
-def test_simd_f32_to_ue8m0_ptx_kernel[
+fn test_simd_f32_to_ue8m0_ptx_kernel[
     size: Int,
     target: DType,
     idx: Int,
@@ -139,7 +139,7 @@ def test_simd_f32_to_ue8m0_ptx_kernel[
 # CHECK: 2**2
 # CHECK: 2**0
 # CHECK: 2**127
-def test_simd_f32_to_ue8m0_ptx_path(ctx: DeviceContext) raises:
+fn test_simd_f32_to_ue8m0_ptx_path(ctx: DeviceContext) raises:
     print("== test_simd_f32_to_ue8m0_ptx_path")
 
     comptime M = 32
@@ -191,7 +191,7 @@ def test_simd_f32_to_ue8m0_ptx_path(ctx: DeviceContext) raises:
     ctx.synchronize()
 
 
-def test_simd_ue8m0_to_f32_ptx_kernel[
+fn test_simd_ue8m0_to_f32_ptx_kernel[
     size: Int,
     target: DType,
 ](x: SIMD[.float8_e8m0fnu, size]):
@@ -201,7 +201,7 @@ def test_simd_ue8m0_to_f32_ptx_kernel[
 
 # CHECK-LABEL: test_simd_ue8m0_to_f32_ptx_path
 # CHECK: [2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0, 256.0]
-def test_simd_ue8m0_to_f32_ptx_path(ctx: DeviceContext) raises:
+fn test_simd_ue8m0_to_f32_ptx_path(ctx: DeviceContext) raises:
     print("== test_simd_ue8m0_to_f32_ptx_path")
 
     var f32_simd = SIMD[.float32, 8](
@@ -215,7 +215,7 @@ def test_simd_ue8m0_to_f32_ptx_path(ctx: DeviceContext) raises:
     ctx.synchronize()
 
 
-def main() raises:
+fn main() raises:
     test_simd_f32_to_ue8m0()
     test_simd_ue8m0_to_f32()
 

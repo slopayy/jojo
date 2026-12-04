@@ -32,7 +32,7 @@ from nn.conv.gpu.amd.amd_4wave_conv import amd_4wave_conv
 from std.math import align_up
 
 
-def _run[
+fn _run[
     a_type: DType,
     c_type: DType,
     *,
@@ -152,7 +152,7 @@ def _run[
     print("  PASS:", M_total * C_out, "elements byte-identical")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # 1x1 pointwise (BF16)
         _run[

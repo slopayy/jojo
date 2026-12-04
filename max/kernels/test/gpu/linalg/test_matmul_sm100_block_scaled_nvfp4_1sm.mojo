@@ -41,14 +41,14 @@ from linalg.fp4_utils import (
 from max.gpu.compute.arch.mma_nvidia_sm100 import UMMAKind
 
 
-def simple_init() -> Bool:
+fn simple_init() -> Bool:
     for arg in argv():
         if arg == "--simple-init":
             return True
     return False
 
 
-def test_blackwell_block_scaled_matmul_tma_umma_warp_specialized[
+fn test_blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -258,7 +258,7 @@ def test_blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     _ = b_scales_device^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime dtype = DType.uint8  # TODO: (KERN-2238): Replace with float4-e2m1fn
         comptime out_dtype = DType.bfloat16

@@ -21,19 +21,19 @@ from layout.tensor_engine import TensorOps
 from layout.math import max, sum
 
 
-def print_vector(tensor: TileTensor):
+fn print_vector(tensor: TileTensor):
     for i in range(tensor.dim[0]()):
         print(tensor[i])
 
 
-def print_matrix(tensor: TileTensor):
+fn print_matrix(tensor: TileTensor):
     for i in range(tensor.dim[0]()):
         for j in range(tensor.dim[1]()):
             print(tensor[i, j], end=" ")
         print()
 
 
-def binary_op[
+fn binary_op[
     operation: StaticString
 ](
     dst: TileTensor,
@@ -67,7 +67,7 @@ def binary_op[
         )
 
 
-def tensor_exp(
+fn tensor_exp(
     dst: TileTensor, src: TileTensor[dst.dtype, ...]
 ) where dst.mut and conforms_to(dst.Engine, TensorOps):
     type_of(dst).Engine.exp(
@@ -77,11 +77,11 @@ def tensor_exp(
 
 
 # CHECK-LABEL: test_reduce_sum
-def test_reduce_sum():
+fn test_reduce_sum():
     print("== test_reduce_sum")
 
     # Keep the parameter abstract to exercise generic reduction dispatch.
-    def test_reduce_sum_impl(tensor: TileTensor[mut=True, ...]):
+    fn test_reduce_sum_impl(tensor: TileTensor[mut=True, ...]):
         arange(tensor)
         # CHECK: 6.0
         # CHECK: 22.0
@@ -102,10 +102,10 @@ def test_reduce_sum():
 
 
 # CHECK-LABEL: test_reduce_max
-def test_reduce_max():
+fn test_reduce_max():
     print("== test_reduce_max")
 
-    def test_reduce_max_impl(tensor: TileTensor[mut=True, ...]):
+    fn test_reduce_max_impl(tensor: TileTensor[mut=True, ...]):
         arange(tensor)
         var tensor_4_0 = max[axis=0](tensor)
         # CHECK: 12.0
@@ -127,7 +127,7 @@ def test_reduce_max():
 
 
 # CHECK-LABEL: test_reduce_res_allocated
-def test_reduce_res_allocated():
+fn test_reduce_res_allocated():
     print("== test_reduce_res_allocated")
     var tensor_4x4_storage = Array[Float32, 4 * 4](fill={})
     var tensor_4x4 = TileTensor(tensor_4x4_storage, row_major[4, 4]())
@@ -145,7 +145,7 @@ def test_reduce_res_allocated():
 
 
 # CHECK-LABEL: test_exp
-def test_exp():
+fn test_exp():
     print("== test_exp")
     var tensor_4x4_storage = Array[Float32, 4 * 4](fill={})
     var tensor_4x4 = TileTensor(tensor_4x4_storage, row_major[4, 4]())
@@ -160,7 +160,7 @@ def test_exp():
 
 
 # CHECK-LABEL: test_unary_scalar
-def test_unary_scalar():
+fn test_unary_scalar():
     print("== test_unary_scalar")
     var tensor_4x4_storage = Array[Float32, 4 * 4](fill={})
     var tensor_4x4 = TileTensor(tensor_4x4_storage, row_major[4, 4]())
@@ -242,7 +242,7 @@ def test_unary_scalar():
 
 
 # CHECK-LABEL: test_binary_same_rank
-def test_binary_same_rank():
+fn test_binary_same_rank():
     print("== test_binary_same_rank")
     var tensor_4x5_storage = Array[Float32, 4 * 5](fill={})
     var tensor_4x5 = TileTensor(tensor_4x5_storage, row_major[4, 5]())
@@ -310,7 +310,7 @@ def test_binary_same_rank():
 
 
 # CHECK-LABEL: test_binary_broadcast_inner
-def test_binary_broadcast_inner():
+fn test_binary_broadcast_inner():
     print("== test_binary_broadcast_inner")
     var tensor_4x5_storage = Array[Float32, 4 * 5](fill={})
     var tensor_4x5 = TileTensor(tensor_4x5_storage, row_major[4, 5]())
@@ -337,7 +337,7 @@ def test_binary_broadcast_inner():
 
 
 # CHECK-LABEL: test_softmax_math
-def test_softmax_math():
+fn test_softmax_math():
     print("== test_softmax_math")
     var tensor_5x4 = stack_allocation[.float32](row_major[5, 4]())
     arange(tensor_5x4)
@@ -359,7 +359,7 @@ def test_softmax_math():
 
 
 # CHECK: test_max_elemntwise
-def test_max_elemntwise():
+fn test_max_elemntwise():
     print("== test_max_elemntwise")
     var tensor_4x4_a = stack_allocation[.float32](row_major[4, 4]())
     arange(tensor_4x4_a)
@@ -377,7 +377,7 @@ def test_max_elemntwise():
         print()
 
 
-def main():
+fn main():
     test_reduce_sum()
     test_reduce_max()
     test_reduce_res_allocated()

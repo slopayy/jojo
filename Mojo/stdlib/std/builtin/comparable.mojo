@@ -51,7 +51,7 @@ trait Equatable:
     """
 
     @inline(.always)
-    def __eq__(self, other: Self, /) -> Bool:
+    fn __eq__(self, other: Self, /) -> Bool:
         """Define whether two instances of the object are equal to each other.
 
         The default implementation uses reflection to compare all fields for
@@ -89,7 +89,7 @@ trait Equatable:
         return True
 
     @inline(.always)
-    def __ne__(self, other: Self, /) -> Bool:
+    fn __ne__(self, other: Self, /) -> Bool:
         """Define whether two instances of the object are not equal to each
         other.
 
@@ -113,7 +113,7 @@ trait Comparable(Equatable):
     types, it is recommended to override all the default implementations.
     """
 
-    def __lt__(self, rhs: Self) -> Bool:
+    fn __lt__(self, rhs: Self) -> Bool:
         """Define whether `self` is less than `rhs`.
 
         Args:
@@ -125,7 +125,7 @@ trait Comparable(Equatable):
         ...
 
     @inline(.always)
-    def __gt__(self, rhs: Self) -> Bool:
+    fn __gt__(self, rhs: Self) -> Bool:
         """Define whether `self` is greater than `rhs`.
 
         Args:
@@ -137,7 +137,7 @@ trait Comparable(Equatable):
         return rhs < self
 
     @inline(.always)
-    def __le__(self, rhs: Self) -> Bool:
+    fn __le__(self, rhs: Self) -> Bool:
         """Define whether `self` is less than or equal to `rhs`.
 
         Args:
@@ -149,7 +149,7 @@ trait Comparable(Equatable):
         return not rhs < self
 
     @inline(.always)
-    def __ge__(self, rhs: Self) -> Bool:
+    fn __ge__(self, rhs: Self) -> Bool:
         """Define whether `self` is greater than or equal to `rhs`.
 
         Args:

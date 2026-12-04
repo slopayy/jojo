@@ -31,7 +31,7 @@ struct AffineRead(InputFusion):
     var scale: Float32
     var bias: Float32
 
-    def load[
+    fn load[
         dtype: DType,
         rank: Int,
         simd_width: Int,
@@ -44,7 +44,7 @@ struct AffineRead(InputFusion):
 
 # The only kernel. `CbType` is deliberately not `DevicePassable`: this kernel is
 # compiled over the host callable, and `host_arg=` delivers exactly that.
-def read_host_closure[
+fn read_host_closure[
     CbType: ImplicitlyCopyable & RegisterPassable & def(Int) -> Float32
 ](dst: MutPointer[Float32, MutAnyOrigin], n: Int32, cb: CbType):
     var i = Int(global_idx.x)
@@ -53,14 +53,14 @@ def read_host_closure[
     dst[unsafe_offset=i] = cb(i)
 
 
-def check(label: String, buf: DeviceBuffer[.float32]) raises:
+fn check(label: String, buf: DeviceBuffer[.float32]) raises:
     with buf.map_to_host() as h:
         for i in range(N):
             assert_equal(h[i], Float32(i))
     print(label, ": OK")
 
 
-def make_source(ctx: DeviceContext) raises -> DeviceBuffer[.float32]:
+fn make_source(ctx: DeviceContext) raises -> DeviceBuffer[.float32]:
     var src_buf = ctx.enqueue_create_buffer[.float32](N)
     with src_buf.map_to_host() as h:
         for i in range(N):
@@ -68,7 +68,7 @@ def make_source(ctx: DeviceContext) raises -> DeviceBuffer[.float32]:
     return src_buf
 
 
-def corrected_not_rewrite_when_should(ctx: DeviceContext) raises:
+fn corrected_not_rewrite_when_should(ctx: DeviceContext) raises:
     var src_buf = make_source(ctx)
     var out = ctx.enqueue_create_buffer[.float32](N)
     out.enqueue_fill(Float32(-1))
@@ -77,7 +77,7 @@ def corrected_not_rewrite_when_should(ctx: DeviceContext) raises:
     # rewrite. `device_ptr()` would hand the GPU a host handle.
     var tile = TileTensor(src_buf.unsafe_ptr(), row_major[N]())
 
-    def read_fn(i: Int) {var tile} -> Float32:
+    fn read_fn(i: Int) {var tile} -> Float32:
         return tile[i][0]
 
     ctx.enqueue_function[read_host_closure[type_of(read_fn)]](
@@ -87,7 +87,7 @@ def corrected_not_rewrite_when_should(ctx: DeviceContext) raises:
     _ = src_buf
 
 
-def corrected_rewrite_when_should_not(ctx: DeviceContext) raises:
+fn corrected_rewrite_when_should_not(ctx: DeviceContext) raises:
     var src_buf = make_source(ctx)
     var out = ctx.enqueue_create_buffer[.float32](N)
     out.enqueue_fill(Float32(-1))
@@ -96,7 +96,7 @@ def corrected_rewrite_when_should_not(ctx: DeviceContext) raises:
         src_buf.unsafe_ptr(), IndexList[1](N)
     )._bind_to_fused_input(AffineRead(scale=1.0, bias=0.0))
 
-    def read_fn(i: Int) {var slice} -> Float32:
+    fn read_fn(i: Int) {var slice} -> Float32:
         return slice._fused_load[width=1](IndexList[1](i))[0]
 
     # No encoding, so `in_fusion` survives and the kernel reads the host layout
@@ -108,7 +108,7 @@ def corrected_rewrite_when_should_not(ctx: DeviceContext) raises:
     _ = src_buf
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         corrected_not_rewrite_when_should(ctx)
         corrected_rewrite_when_should_not(ctx)

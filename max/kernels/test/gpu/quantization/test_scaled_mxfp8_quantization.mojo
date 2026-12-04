@@ -30,7 +30,7 @@ from std.math import isnan
 from std.memory import bitcast
 
 
-def test_dynamic_mxfp8_quant[
+fn test_dynamic_mxfp8_quant[
     in_dtype: DType,
     scales_dtype: DType,
     SF_VECTOR_SIZE: Int,
@@ -148,7 +148,7 @@ def test_dynamic_mxfp8_quant[
                 )
 
 
-def test_dynamic_mxfp8_quant_degenerate_blocks(
+fn test_dynamic_mxfp8_quant_degenerate_blocks(
     ctx: DeviceContext, m: Int
 ) raises:
     """Checks that all-zero and E8M0-floor blocks quantize without NaN.
@@ -258,7 +258,7 @@ def test_dynamic_mxfp8_quant_degenerate_blocks(
                         raise Error("E8M0-floor MXFP8 block dequantized wrong")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_dynamic_mxfp8_quant_degenerate_blocks(ctx, 1)
         test_dynamic_mxfp8_quant_degenerate_blocks(ctx, 130)

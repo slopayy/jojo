@@ -103,7 +103,7 @@ struct TensorTuple[*Ts: AnyType](
     comptime device_type: AnyType = TensorTuple[*Self.Ts.map[_DeviceTypeOf]()]
 
     @inline(.always)
-    def __init__(out self, *elements: *Self.Ts):
+    fn __init__(out self, *elements: *Self.Ts):
         """Constructs a tuple holding copies of `elements`.
 
         Args:
@@ -122,7 +122,7 @@ struct TensorTuple[*Ts: AnyType](
             Pointer(to=self[i]).unsafe_write(copy=elements[i])
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self, *, copy: Self
     ) where Self.Ts.all_conforms_to[Copyable]():
         """Copies a tuple element by element.
@@ -137,7 +137,7 @@ struct TensorTuple[*Ts: AnyType](
             Pointer(to=self[i]).unsafe_write(copy=copy[i])
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self, *, deinit move: Self
     ) where Self.Ts.all_conforms_to[Movable]():
         """Moves a tuple element by element.
@@ -156,7 +156,7 @@ struct TensorTuple[*Ts: AnyType](
     @doc_hidden
     @staticmethod
     @inline(.always)
-    def _fused_view[
+    fn _fused_view[
         *ElementTs: AnyType
     ](
         fused: TensorTuple[*ElementTs],
@@ -194,7 +194,7 @@ struct TensorTuple[*Ts: AnyType](
                 copy=rebind[type_of(result[i])](unsafe_fused_view(fused[i]))
             )
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         """Destroys each element.
 
         Constraints:
@@ -210,7 +210,7 @@ struct TensorTuple[*Ts: AnyType](
             Pointer(to=self[i]).unsafe_deinit_pointee()
 
     @inline(.always)
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         """Returns the number of elements.
 
         Returns:
@@ -219,7 +219,7 @@ struct TensorTuple[*Ts: AnyType](
         return Self.Ts.length
 
     @inline(.always)
-    def __getitem_param__[idx: Int](ref self) -> ref[self] Self.Ts[idx]:
+    fn __getitem_param__[idx: Int](ref self) -> ref[self] Self.Ts[idx]:
         """Returns a reference to the element at `idx`.
 
         Parameters:
@@ -236,7 +236,7 @@ struct TensorTuple[*Ts: AnyType](
         return Pointer[_, origin_of(self)](_mlir_value=element)[]
 
     @inline(.always)
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ) where Self.Ts.all_conforms_to[DevicePassable]():
         # Each element runs its own `_to_device_type`, so a dense element's
@@ -255,7 +255,7 @@ struct TensorTuple[*Ts: AnyType](
             )
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         """Returns the host type's name, for kernel-launch diagnostics.
 
         Returns:
@@ -264,7 +264,7 @@ struct TensorTuple[*Ts: AnyType](
         return String("TensorTuple")
 
     @staticmethod
-    def _element_offset[idx: Int, *, target: CompilationTarget]() -> Int:
+    fn _element_offset[idx: Int, *, target: CompilationTarget]() -> Int:
         """Returns the byte offset of element `idx` in `target`'s layout.
 
         The storage is a plain aggregate, so each element sits at the first

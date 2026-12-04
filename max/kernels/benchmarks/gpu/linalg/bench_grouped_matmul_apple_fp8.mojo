@@ -43,7 +43,7 @@ from linalg.grouped_matmul import naive_grouped_matmul
 from linalg.matmul.gpu.apple.matmul2d_fp8 import enqueue_grouped_matmul2d_fp8
 
 
-def _bench_grouped[
+fn _bench_grouped[
     N: Int, K: Int, num_experts: Int
 ](
     num_active: Int,
@@ -238,7 +238,7 @@ def _bench_grouped[
     _ = eid_dev_buf^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         if ctx.compute_capability() != 5:
             print("skip: grouped W8A16 tiled matmul bench requires Apple M5")

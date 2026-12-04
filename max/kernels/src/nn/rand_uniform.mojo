@@ -22,7 +22,7 @@ from std.utils import IndexList
 from std.utils.coord import Coord, coord_to_index_list
 
 
-def random_uniform[
+fn random_uniform[
     dtype: DType,
     rank: Int,
     //,
@@ -65,7 +65,7 @@ def random_uniform[
     var delta = Float32(upper_bound - lower_bound)
 
     @inline(.always)
-    def generate[width: Int, alignment: Int = 1](idx: Coord) {var}:
+    fn generate[width: Int, alignment: Int = 1](idx: Coord) {var}:
         comptime assert width <= 4
 
         var offset = _dot_prod(
@@ -84,7 +84,7 @@ def random_uniform[
     elementwise[simd_width=4, target=target](generate, Coord(shape), ctx)
 
 
-def keyed_uniform[
+fn keyed_uniform[
     target: StaticString,
 ](
     output: TileTensor[mut=True, .float32, ...],
@@ -123,7 +123,7 @@ def keyed_uniform[
     var seed_ptr = seed.ptr
 
     @inline(.always)
-    def draw[width: Int, alignment: Int = 1](idx: Coord) {var}:
+    fn draw[width: Int, alignment: Int = 1](idx: Coord) {var}:
         comptime assert width == 1, "each row keys its own Philox stream"
 
         var row = Int(idx[0].value())

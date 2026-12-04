@@ -59,25 +59,25 @@ from pipeline.schedulers import (
 # =============================================================================
 
 
-def _global_load(tag: Int, latency: Int = 200) -> OpNode:
+fn _global_load(tag: Int, latency: Int = 200) -> OpNode:
     return OpNode(
         op=OpDesc.op(tag, ResourceKind.GLOBAL_MEM, latency, OpRole.GLOBAL_LOAD)
     )
 
 
-def _frag_load(tag: Int, latency: Int = 20) -> OpNode:
+fn _frag_load(tag: Int, latency: Int = 20) -> OpNode:
     return OpNode(
         op=OpDesc.op(tag, ResourceKind.LDS, latency, OpRole.FRAGMENT_LOAD)
     )
 
 
-def _mma(tag: Int, latency: Int = 16) -> OpNode:
+fn _mma(tag: Int, latency: Int = 16) -> OpNode:
     return OpNode(
         op=OpDesc.op(tag, ResourceKind.MMA_UNIT, latency, OpRole.COMPUTE)
     )
 
 
-def _simple_config() -> PipelineConfig:
+fn _simple_config() -> PipelineConfig:
     """Minimal PipelineConfig for single-buffer tests."""
     return PipelineConfig(
         depth=1,
@@ -105,7 +105,7 @@ def _simple_config() -> PipelineConfig:
 # =============================================================================
 
 
-def test_opnode_resource_from_opdesc() raises:
+fn test_opnode_resource_from_opdesc() raises:
     """OpNode.resource should match the OpDesc's resource kind."""
     var gl = _global_load(0)
     var fl = _frag_load(1)
@@ -124,7 +124,7 @@ def test_opnode_resource_from_opdesc() raises:
     print("  test_opnode_resource_from_opdesc PASSED")
 
 
-def test_opnode_latency_from_opdesc() raises:
+fn test_opnode_latency_from_opdesc() raises:
     """OpNode.latency should default to the OpDesc's latency."""
     var gl = _global_load(0, latency=123)
     assert_equal(gl.latency, 123, "latency should come from OpDesc")
@@ -143,7 +143,7 @@ def test_opnode_latency_from_opdesc() raises:
 # =============================================================================
 
 
-def test_linear_chain_asap() raises:
+fn test_linear_chain_asap() raises:
     """ASAP on a linear chain: load(200) → frag(20) → mma(16)."""
     var body = LoopBody()
     body.ops.append(_global_load(0, latency=200))
@@ -160,7 +160,7 @@ def test_linear_chain_asap() raises:
     print("  test_linear_chain_asap PASSED")
 
 
-def test_diamond_asap() raises:
+fn test_diamond_asap() raises:
     """ASAP on a diamond: two loads fan-in to one mma."""
     var body = LoopBody()
     body.ops.append(_global_load(0, latency=200))  # load_a
@@ -175,7 +175,7 @@ def test_diamond_asap() raises:
     print("  test_diamond_asap PASSED")
 
 
-def test_loop_carried_edges_skip_asap() raises:
+fn test_loop_carried_edges_skip_asap() raises:
     """Loop-carried edges (d>=1) should not affect ASAP within one iteration."""
     var body = LoopBody()
     body.ops.append(_global_load(0, latency=200))
@@ -189,7 +189,7 @@ def test_loop_carried_edges_skip_asap() raises:
     print("  test_loop_carried_edges_skip_asap PASSED")
 
 
-def test_compute_alap() raises:
+fn test_compute_alap() raises:
     """ALAP on a linear chain: load(200) → frag(20) → mma(16)."""
     var body = LoopBody()
     body.ops.append(_global_load(0, latency=200))
@@ -214,7 +214,7 @@ def test_compute_alap() raises:
     print("  test_compute_alap PASSED")
 
 
-def test_alap_slack() raises:
+fn test_alap_slack() raises:
     """ALAP - ASAP gives scheduling slack (mobility)."""
     var body = LoopBody()
     body.ops.append(_global_load(0, latency=200))
@@ -243,7 +243,7 @@ def test_alap_slack() raises:
 # =============================================================================
 
 
-def test_validate_catches_self_loop() raises:
+fn test_validate_catches_self_loop() raises:
     """Validation should catch a d=0 self-loop."""
     var body = LoopBody()
     body.ops.append(_global_load(0))
@@ -264,7 +264,7 @@ def test_validate_catches_self_loop() raises:
 # =============================================================================
 
 
-def test_lds_contention_zero_is_noop() raises:
+fn test_lds_contention_zero_is_noop() raises:
     """LDS contention penalty=0 gives same makespan as default model."""
     var body = LoopBody()
     body.ops.append(_global_load(0, latency=200))
@@ -284,7 +284,7 @@ def test_lds_contention_zero_is_noop() raises:
     print("  test_lds_contention_zero_is_noop PASSED")
 
 
-def test_lds_contention_penalty_increases_makespan() raises:
+fn test_lds_contention_penalty_increases_makespan() raises:
     """LDS contention penalty > 0 increases makespan when LDS ops overlap."""
     var body = LoopBody()
     body.ops.append(
@@ -310,7 +310,7 @@ def test_lds_contention_penalty_increases_makespan() raises:
     print("  test_lds_contention_penalty_increases_makespan PASSED")
 
 
-def test_lds_contention_lower_bound() raises:
+fn test_lds_contention_lower_bound() raises:
     """LDS contention penalty updates the ASAP lower bound."""
     var body = LoopBody()
     body.ops.append(
@@ -343,21 +343,21 @@ def test_lds_contention_lower_bound() raises:
 # =============================================================================
 
 
-def test_derive_safe_max_globals_bf16() raises:
+fn test_derive_safe_max_globals_bf16() raises:
     """BF16 with num_k_mmas=2 should return max_globals=1 (safe)."""
     var result = derive_safe_max_globals(num_k_mmas=2)
     assert_equal(result, 1)
     print("  test_derive_safe_max_globals_bf16 PASSED")
 
 
-def test_derive_safe_max_globals_fp8() raises:
+fn test_derive_safe_max_globals_fp8() raises:
     """FP8 with num_k_mmas=1 should return max_globals=0 (unsafe)."""
     var result = derive_safe_max_globals(num_k_mmas=1)
     assert_equal(result, 0)
     print("  test_derive_safe_max_globals_fp8 PASSED")
 
 
-def test_derive_safe_max_globals_large_k() raises:
+fn test_derive_safe_max_globals_large_k() raises:
     """Large num_k_mmas (4) should return max_globals=1 (safe)."""
     var result = derive_safe_max_globals(num_k_mmas=4)
     assert_equal(result, 1)
@@ -369,7 +369,7 @@ def test_derive_safe_max_globals_large_k() raises:
 # =============================================================================
 
 
-def test_phase_recipe_prologue_structure() raises:
+fn test_phase_recipe_prologue_structure() raises:
     """Single-buffer prologue recipe should produce expected step count."""
     var recipe = single_buffer_prologue_recipe()
     # Recipe: load, store, barrier, load(prefetch), lc_frag, fence = 6 steps.
@@ -378,7 +378,7 @@ def test_phase_recipe_prologue_structure() raises:
     print("  test_phase_recipe_prologue_structure PASSED")
 
 
-def test_phase_recipe_epilogue_structure() raises:
+fn test_phase_recipe_epilogue_structure() raises:
     """Single-buffer epilogue recipe should produce expected step count."""
     var recipe = single_buffer_epilogue_recipe()
     # Drain 1: fence, non-lc frags, barrier, store, all computes, fence = 6
@@ -394,7 +394,7 @@ def test_phase_recipe_epilogue_structure() raises:
 # =============================================================================
 
 
-def main() raises:
+fn main() raises:
     # OpNode tests
     print("\n  --- OpNode Tests ---")
     test_opnode_resource_from_opdesc()

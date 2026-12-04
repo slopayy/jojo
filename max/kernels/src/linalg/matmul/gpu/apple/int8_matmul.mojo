@@ -59,7 +59,7 @@ from layout.tile_layout import TensorLayout
 from linalg.arch.apple.mma import MmaOpApple
 
 
-def _require_apple_m5(ctx: DeviceContext) raises:
+fn _require_apple_m5(ctx: DeviceContext) raises:
     """Runtime guard: reject a non-Apple-M5 GPU at the host enqueue entry.
 
     The kernel body uses the Apple simdgroup MMA (`_mma_apple`), which compiles
@@ -154,7 +154,7 @@ struct Int8DequantWriter[
     var N: Int
 
     @inline(.always)
-    def write_frag(
+    fn write_frag(
         self,
         frag: SIMD[.int32, 8],
         tile_r0: Int,
@@ -209,7 +209,7 @@ struct Int8DequantWriter[
                             )
 
     @inline(.always)
-    def write_frag_full(
+    fn write_frag_full(
         self,
         frag: SIMD[.int32, 8],
         tile_r0: Int,
@@ -289,7 +289,7 @@ struct AppleM5Int8MatMul[
     # locality lever) ====================================================== #
 
     @staticmethod
-    def morton_decode_2d(flat_idx: UInt32) -> Tuple[UInt32, UInt32]:
+    fn morton_decode_2d(flat_idx: UInt32) -> Tuple[UInt32, UInt32]:
         var x = flat_idx & 0x55555555
         var y = (flat_idx >> 1) & 0x55555555
         x = (x | (x >> 1)) & 0x33333333
@@ -303,7 +303,7 @@ struct AppleM5Int8MatMul[
         return (y, x)
 
     @staticmethod
-    def morton_decode_2d_rect(
+    fn morton_decode_2d_rect(
         flat_idx: UInt32, log2_m: UInt32, log2_n: UInt32
     ) -> Tuple[UInt32, UInt32]:
         var log2_lo = min(log2_m, log2_n)
@@ -324,7 +324,7 @@ struct AppleM5Int8MatMul[
 
     @staticmethod
     @inline(.always)
-    def _load_frag_x4_int8(
+    fn _load_frag_x4_int8(
         strip: TileTensor[.int8, ...],
         row_stride: Int32,
         base_row: Int32,
@@ -353,7 +353,7 @@ struct AppleM5Int8MatMul[
 
     @staticmethod
     @inline(.always)
-    def _mma_width16(
+    fn _mma_width16(
         mut accum: Self.Mma.AccumType,
         a_strip: TileTensor[.int8, ...],
         b_strip: TileTensor[.int8, ...],
@@ -408,7 +408,7 @@ struct AppleM5Int8MatMul[
     # absolute A/B offset in int32 is the addressing win. See the `TTI32` param.
     @staticmethod
     @inline(.always)
-    def _load_frag_x4_int8_abs(
+    fn _load_frag_x4_int8_abs(
         t32: TileTensor[.int8, ...],
         abs_row: Int,
         abs_k: Int,
@@ -432,7 +432,7 @@ struct AppleM5Int8MatMul[
 
     @staticmethod
     @inline(.always)
-    def _mma_width16_abs(
+    fn _mma_width16_abs(
         mut accum: Self.Mma.AccumType,
         a32: TileTensor[.int8, ...],
         b32: TileTensor[.int8, ...],
@@ -485,7 +485,7 @@ struct AppleM5Int8MatMul[
     # kernels/apple-m5-int8-matmul.
     @staticmethod
     @inline(.always)
-    def _masked_frag(
+    fn _masked_frag(
         sub: TileTensor[.int8, ...],
         row_stride: Int,
         rb: Int,
@@ -510,7 +510,7 @@ struct AppleM5Int8MatMul[
 
     @staticmethod
     @inline(.always)
-    def _mma_masked(
+    fn _mma_masked(
         mut accum: Self.Mma.AccumType,
         a_strip: TileTensor[.int8, ...],
         b_strip: TileTensor[.int8, ...],
@@ -563,7 +563,7 @@ struct AppleM5Int8MatMul[
 
     @staticmethod
     @inline(.always)
-    def _accumulate[
+    fn _accumulate[
         bounded: Bool
     ](
         mut accum: Self.Mma.AccumType,
@@ -689,7 +689,7 @@ struct AppleM5Int8MatMul[
 
     @__name(t"apple_int8_matmul_run_{Self.c_type}_{Self.has_bias}")
     @staticmethod
-    def run[
+    fn run[
         c_layout: TensorLayout,
         a_layout: TensorLayout,
         b_layout: TensorLayout,
@@ -872,7 +872,7 @@ struct AppleM5Int8MatMul[
 
 
 @inline(.always)
-def enqueue_apple_int8_matmul[
+fn enqueue_apple_int8_matmul[
     c_type: DType = .bfloat16,
     *,
     has_bias: Bool = False,
@@ -1033,7 +1033,7 @@ struct AppleInt8ActQuant[in_type: DType = .bfloat16, *, THREADS: Int = 64]:
 
     @__name("apple_int8_act_quant")
     @staticmethod
-    def run[
+    fn run[
         q_layout: TensorLayout,
         a_layout: TensorLayout,
         s_layout: TensorLayout,
@@ -1078,7 +1078,7 @@ struct AppleInt8ActQuant[in_type: DType = .bfloat16, *, THREADS: Int = 64]:
 
 
 @inline(.always)
-def _threadgroup_max[nthreads: Int](val: Float32) -> Float32:
+fn _threadgroup_max[nthreads: Int](val: Float32) -> Float32:
     """Threadgroup all-reduce max over `nthreads` (one warp-multiple block).
 
     Writes each thread's value to SMEM, barriers, then thread 0's linear scan
@@ -1100,7 +1100,7 @@ def _threadgroup_max[nthreads: Int](val: Float32) -> Float32:
 
 
 @inline(.always)
-def enqueue_apple_int8_quantize_activation[
+fn enqueue_apple_int8_quantize_activation[
     in_type: DType = .bfloat16,
 ](
     q: TileTensor[mut=True, .int8, ...],

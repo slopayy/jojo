@@ -27,14 +27,14 @@ from std.utils import IndexList
 
 # FileCheck requires one directive; every assertion below is assert_equal.
 # CHECK: == test_upsample_sizes_nearest_1
-def _pattern(n: Int) -> List[Float32]:
+fn _pattern(n: Int) -> List[Float32]:
     var values = List[Float32](capacity=n)
     for i in range(n):
         values.append(Float32((i * 37) % 256))
     return values^
 
 
-def _resize_cubic_f32(
+fn _resize_cubic_f32(
     src: List[Float32], in_shape: IndexList[4], out_shape: IndexList[4]
 ) -> List[Float32]:
     var output = List[Float32](length=out_shape.flattened_length(), fill=0)
@@ -45,7 +45,7 @@ def _resize_cubic_f32(
     return output^
 
 
-def _cubic_weight(x: Float64) -> Float64:
+fn _cubic_weight(x: Float64) -> Float64:
     comptime a = -0.5
     var t = abs(x)
     if t < 1:
@@ -55,7 +55,7 @@ def _cubic_weight(x: Float64) -> Float64:
     return 0
 
 
-def _reference_taps(in_dim: Int, out_dim: Int) -> List[Float64]:
+fn _reference_taps(in_dim: Int, out_dim: Int) -> List[Float64]:
     """Returns the [out_dim, in_dim] tap matrix of one axis, in float64."""
     var taps = List[Float64](length=out_dim * in_dim, fill=0)
     var step = Float64(in_dim) / Float64(out_dim)
@@ -74,7 +74,7 @@ def _reference_taps(in_dim: Int, out_dim: Int) -> List[Float64]:
     return taps^
 
 
-def _tap_window(in_dim: Int, out_dim: Int, i: Int) -> Tuple[Int, Int]:
+fn _tap_window(in_dim: Int, out_dim: Int, i: Int) -> Tuple[Int, Int]:
     """Returns the first and last input index output i can read, exclusive.
 
     Mirrors the window of _reference_taps, so the resize loop below visits
@@ -89,7 +89,7 @@ def _tap_window(in_dim: Int, out_dim: Int, i: Int) -> Tuple[Int, Int]:
     )
 
 
-def _reference_resize(
+fn _reference_resize(
     src: List[Float32], in_shape: IndexList[4], out_shape: IndexList[4]
 ) -> List[Float64]:
     """Resizes W, then H, of src with a dense tap matrix in float64."""
@@ -126,7 +126,7 @@ def _reference_resize(
     return data^
 
 
-def _check_cubic_matches_reference(
+fn _check_cubic_matches_reference(
     in_shape: IndexList[4], out_shape: IndexList[4]
 ) raises:
     var src = _pattern(in_shape.flattened_length())
@@ -137,7 +137,7 @@ def _check_cubic_matches_reference(
         assert_almost_equal(got[i].cast[.float64](), want[i], atol=1e-2)
 
 
-def _check_cubic_layouts_agree(
+fn _check_cubic_layouts_agree(
     n: Int, h: Int, w: Int, c: Int, out_h: Int, out_w: Int
 ) raises:
     """Checks that channels-last, channels-first, one frame at a time, and W
@@ -189,7 +189,7 @@ def _check_cubic_layouts_agree(
         assert_equal(got[i], want[i])
 
 
-def _check_cubic_uint8_matches_float32(
+fn _check_cubic_uint8_matches_float32(
     in_shape: IndexList[4], out_shape: IndexList[4]
 ) raises:
     var as_f32 = _pattern(in_shape.flattened_length())
@@ -209,7 +209,7 @@ def _check_cubic_uint8_matches_float32(
             assert_equal(got[i], as_f32[i])
 
 
-def _naive_cubic(
+fn _naive_cubic(
     src: List[Float32], in_shape: IndexList[4], out_shape: IndexList[4]
 ) -> List[Float32]:
     """Resizes W, then H, of src with one scalar FMA per tap in tap order.
@@ -244,7 +244,7 @@ def _naive_cubic(
     return data^
 
 
-def _check_cubic_matches_naive(
+fn _check_cubic_matches_naive(
     in_shape: IndexList[4], out_shape: IndexList[4]
 ) raises:
     var src = _pattern(in_shape.flattened_length())
@@ -254,10 +254,10 @@ def _check_cubic_matches_naive(
         assert_equal(got[i], want[i])
 
 
-def main() raises:
+fn main() raises:
     var ctx = DeviceContext(api="cpu")
 
-    def test_upsample_sizes_nearest_1(ctx: DeviceContext) raises:
+    fn test_upsample_sizes_nearest_1(ctx: DeviceContext) raises:
         print("== test_upsample_sizes_nearest_1")
         var input_stack: Array[Float32, 4] = [Float32(1), 2, 3, 4]
         var input = TileTensor(input_stack, row_major[1, 1, 2, 2]())
@@ -300,7 +300,7 @@ def main() raises:
 
     test_upsample_sizes_nearest_1(ctx)
 
-    def test_downsample_sizes_nearest(ctx: DeviceContext) raises:
+    fn test_downsample_sizes_nearest(ctx: DeviceContext) raises:
         print("== test_downsample_sizes_nearest")
         var input_stack: Array[Float32, 8] = [
             Float32(1),
@@ -327,7 +327,7 @@ def main() raises:
 
     test_downsample_sizes_nearest(ctx)
 
-    def test_upsample_2x_nearest_asymmetric_floor_fastpath(
+    fn test_upsample_2x_nearest_asymmetric_floor_fastpath(
         ctx: DeviceContext,
     ) raises:
         print("== test_upsample_2x_nearest_asymmetric_floor_fastpath")
@@ -382,7 +382,7 @@ def main() raises:
 
     test_upsample_2x_nearest_asymmetric_floor_fastpath(ctx)
 
-    def test_downsample_sizes_nearest_half_pixel_1D(
+    fn test_downsample_sizes_nearest_half_pixel_1D(
         ctx: DeviceContext,
     ) raises:
         print("== test_downsample_sizes_nearest_half_pixel_1D")
@@ -419,7 +419,7 @@ def main() raises:
 
     test_downsample_sizes_nearest_half_pixel_1D(ctx)
 
-    def test_upsample_sizes_nearest_2(ctx: DeviceContext) raises:
+    fn test_upsample_sizes_nearest_2(ctx: DeviceContext) raises:
         print("== test_upsample_sizes_nearest_2")
         var input_stack: Array[Float32, 4] = [Float32(1), 2, 3, 4]
         var input = TileTensor(input_stack, row_major[1, 1, 2, 2]())
@@ -496,7 +496,7 @@ def main() raises:
 
     test_upsample_sizes_nearest_2(ctx)
 
-    def test_upsample_sizes_nearest_floor_align_corners(
+    fn test_upsample_sizes_nearest_floor_align_corners(
         ctx: DeviceContext,
     ) raises:
         print("== test_upsample_sizes_nearest_floor_align_corners")
@@ -600,7 +600,7 @@ def main() raises:
 
     test_upsample_sizes_nearest_floor_align_corners(ctx)
 
-    def test_upsample_sizes_nearest_round_half_up_asymmetric(
+    fn test_upsample_sizes_nearest_round_half_up_asymmetric(
         ctx: DeviceContext,
     ) raises:
         print("== test_upsample_sizes_nearest_round_half_up_asymmetric")
@@ -702,7 +702,7 @@ def main() raises:
 
     test_upsample_sizes_nearest_round_half_up_asymmetric(ctx)
 
-    def test_upsample_sizes_nearest_ceil_half_pixel(ctx: DeviceContext) raises:
+    fn test_upsample_sizes_nearest_ceil_half_pixel(ctx: DeviceContext) raises:
         print("== test_upsample_sizes_nearest_ceil_half_pixel")
         var input_stack: Array[Float32, 16] = [
             Float32(1),
@@ -802,7 +802,7 @@ def main() raises:
 
     test_upsample_sizes_nearest_ceil_half_pixel(ctx)
 
-    def test_upsample_sizes_linear(ctx: DeviceContext) raises:
+    fn test_upsample_sizes_linear(ctx: DeviceContext) raises:
         print("== test_upsample_sizes_linear")
         var input_stack: Array[Float32, 4] = [Float32(1), 2, 3, 4]
         var input = TileTensor(input_stack, row_major[1, 1, 2, 2]())
@@ -845,7 +845,7 @@ def main() raises:
 
     test_upsample_sizes_linear(ctx)
 
-    def test_upsample_sizes_linear_align_corners(ctx: DeviceContext) raises:
+    fn test_upsample_sizes_linear_align_corners(ctx: DeviceContext) raises:
         print("== test_upsample_sizes_linear_align_corners")
         var input_stack: Array[Float32, 4] = [Float32(1), 2, 3, 4]
         var input = TileTensor(input_stack, row_major[1, 1, 2, 2]())
@@ -888,7 +888,7 @@ def main() raises:
 
     test_upsample_sizes_linear_align_corners(ctx)
 
-    def test_downsample_sizes_linear(ctx: DeviceContext) raises:
+    fn test_downsample_sizes_linear(ctx: DeviceContext) raises:
         print("== test_downsample_sizes_linear")
         var input_stack: Array[Float32, 8] = [
             Float32(1),
@@ -924,7 +924,7 @@ def main() raises:
 
     test_downsample_sizes_linear(ctx)
 
-    def test_downsample_sizes_linear_align_corners(ctx: DeviceContext) raises:
+    fn test_downsample_sizes_linear_align_corners(ctx: DeviceContext) raises:
         print("== test_downsample_sizes_linear_align_corners")
         var input_stack: Array[Float32, 8] = [
             Float32(1),
@@ -959,7 +959,7 @@ def main() raises:
 
     test_downsample_sizes_linear_align_corners(ctx)
 
-    def test_upsample_sizes_trilinear(ctx: DeviceContext) raises:
+    fn test_upsample_sizes_trilinear(ctx: DeviceContext) raises:
         print("== test_upsample_sizes_trilinear")
         var input_stack: Array[Float32, 16] = [
             Float32(0),
@@ -1020,7 +1020,7 @@ def main() raises:
 
     test_upsample_sizes_trilinear(ctx)
 
-    def test_downsample_sizes_linear_antialias(ctx: DeviceContext) raises:
+    fn test_downsample_sizes_linear_antialias(ctx: DeviceContext) raises:
         print("== test_downsample_sizes_linear_antialias")
         var input_stack: Array[Float32, 16] = [
             Float32(0),
@@ -1069,7 +1069,7 @@ def main() raises:
 
     test_downsample_sizes_linear_antialias(ctx)
 
-    def test_no_resize(ctx: DeviceContext) raises:
+    fn test_no_resize(ctx: DeviceContext) raises:
         print("== test_no_resize")
         var input_stack: Array[Float32, 4] = [Float32(1), 1, 1, 1]
         var input = TileTensor(input_stack, row_major[1, 1, 2, 2]())
@@ -1095,7 +1095,7 @@ def main() raises:
 
     test_no_resize(ctx)
 
-    def test_downsample_sizes_cubic_antialias() raises:
+    fn test_downsample_sizes_cubic_antialias() raises:
         print("== test_downsample_sizes_cubic_antialias")
         var input_stack = Array[Float32, 16](fill={})
         for i in range(16):
@@ -1123,7 +1123,7 @@ def main() raises:
 
     test_downsample_sizes_cubic_antialias()
 
-    def test_upsample_sizes_cubic_antialias() raises:
+    fn test_upsample_sizes_cubic_antialias() raises:
         print("== test_upsample_sizes_cubic_antialias")
         var input_stack: Array[Float32, 9] = [
             Float32(0),
@@ -1160,7 +1160,7 @@ def main() raises:
 
     test_upsample_sizes_cubic_antialias()
 
-    def test_downsample_cubic_antialias_near_max() raises:
+    fn test_downsample_cubic_antialias_near_max() raises:
         print("== test_downsample_cubic_antialias_near_max")
         # Unnormalized taps for a 4x downscale sum to about 4, so dividing
         # by the tap sum only after accumulating would overflow here.
@@ -1177,7 +1177,7 @@ def main() raises:
 
     test_downsample_cubic_antialias_near_max()
 
-    def test_cubic_matches_reference() raises:
+    fn test_cubic_matches_reference() raises:
         print("== test_cubic_matches_reference")
         # Many narrow slabs along a long axis.
         _check_cubic_matches_reference(
@@ -1205,7 +1205,7 @@ def main() raises:
 
     test_cubic_matches_reference()
 
-    def test_cubic_layouts_agree() raises:
+    fn test_cubic_layouts_agree() raises:
         print("== test_cubic_layouts_agree")
         _check_cubic_layouts_agree(n=4, h=21, w=37, c=3, out_h=9, out_w=16)
         _check_cubic_layouts_agree(n=2, h=13, w=11, c=3, out_h=40, out_w=29)
@@ -1213,7 +1213,7 @@ def main() raises:
 
     test_cubic_layouts_agree()
 
-    def test_cubic_uint8_matches_float32() raises:
+    fn test_cubic_uint8_matches_float32() raises:
         print("== test_cubic_uint8_matches_float32")
         # H and W together, W alone, H alone, and no resize at all.
         _check_cubic_uint8_matches_float32(
@@ -1234,7 +1234,7 @@ def main() raises:
 
     test_cubic_uint8_matches_float32()
 
-    def test_cubic_fast_paths_match_naive() raises:
+    fn test_cubic_fast_paths_match_naive() raises:
         print("== test_cubic_fast_paths_match_naive")
         # Each channel count takes a different unrolled transposed pass, the
         # one channel at a time fallback, or the slab pass once it fills a

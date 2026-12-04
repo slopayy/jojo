@@ -35,17 +35,17 @@ from std.utils.numerics import FPUtils, isinf, isnan
 
 
 @inline(.always)
-def _UInt128(hi: UInt64, lo: UInt64) -> UInt128:
+fn _UInt128(hi: UInt64, lo: UInt64) -> UInt128:
     return UInt128(hi) << 64 | UInt128(lo)
 
 
 @inline(.always)
-def _uint128_high(x: UInt128) -> UInt64:
+fn _uint128_high(x: UInt128) -> UInt64:
     return (x >> 64).cast[.uint64]()
 
 
 @inline(.always)
-def _uint128_low(x: UInt128) -> UInt64:
+fn _uint128_low(x: UInt128) -> UInt64:
     return x.cast[.uint64]()
 
 
@@ -93,7 +93,7 @@ struct FP[dtype: DType, CarrierDType: DType = FPUtils[dtype].uint_type](
     comptime small_divisor = pow(10, Self.kappa)
 
 
-def _write_float[
+fn _write_float[
     W: Writer, dtype: DType, //
 ](mut writer: W, value: Scalar[dtype]) where dtype.is_floating_point():
     """Write a SIMD float type into a Writer, using the dragonbox algorithm for
@@ -317,7 +317,7 @@ def _write_float[
                 writer.write(".0")
 
 
-def _to_decimal[
+fn _to_decimal[
     CarrierDType: DType, //, dtype: DType
 ](mut sig: Scalar[CarrierDType], mut exp: Int):
     """Transform the raw binary significand to decimal significand,
@@ -464,7 +464,7 @@ def _to_decimal[
     exp = minus_k + FP[dtype].kappa
 
 
-def _compute_endpoint[
+fn _compute_endpoint[
     CarrierDType: DType, sig_bits: Int, total_bits: Int, cache_bits: Int
 ](cache_index: Int, beta: Int, left_endpoint: Bool) -> Scalar[CarrierDType]:
     comptime if CarrierDType == .uint64:
@@ -494,7 +494,7 @@ def _compute_endpoint[
             ).cast[CarrierDType]()
 
 
-def _print_bits[dtype: DType](x: Scalar[dtype]) -> String:
+fn _print_bits[dtype: DType](x: Scalar[dtype]) -> String:
     comptime total_bits = size_of[dtype]() * 8
     var output = String()
 
@@ -528,7 +528,7 @@ def _print_bits[dtype: DType](x: Scalar[dtype]) -> String:
     return output
 
 
-def _rotr[
+fn _rotr[
     CarrierDType: DType
 ](n: Scalar[CarrierDType], r: Scalar[CarrierDType]) -> Scalar[CarrierDType]:
     comptime if CarrierDType == .uint32:
@@ -543,7 +543,7 @@ def _rotr[
         )
 
 
-def _floor_log2(n: UInt64) -> Int:
+fn _floor_log2(n: UInt64) -> Int:
     var count = -1
     var num = n
     while num != 0:
@@ -552,19 +552,19 @@ def _floor_log2(n: UInt64) -> Int:
     return count
 
 
-def _floor_log10_pow2(e: Int) -> Int:
+fn _floor_log10_pow2(e: Int) -> Int:
     return (e * 315653) >> 20
 
 
-def _floor_log2_pow10(e: Int) -> Int:
+fn _floor_log2_pow10(e: Int) -> Int:
     return (e * 1741647) >> 19
 
 
-def _umul64(x: UInt32, y: UInt32) -> UInt64:
+fn _umul64(x: UInt32, y: UInt32) -> UInt64:
     return x.cast[.uint64]() * y.cast[.uint64]()
 
 
-def _umul128[
+fn _umul128[
     CarrierDType: DType
 ](x: Scalar[CarrierDType], y: UInt64) -> UInt128:
     var a = (x >> 32).cast[.uint32]()
@@ -587,7 +587,7 @@ def _umul128[
     )
 
 
-def _remove_trailing_zeros[
+fn _remove_trailing_zeros[
     CarrierDType: DType
 ](mut sig: Scalar[CarrierDType], mut exp: Int):
     """Fastest alg for removing trailing zeroes:
@@ -642,7 +642,7 @@ def _remove_trailing_zeros[
         exp += s
 
 
-def _divide_by_pow10[
+fn _divide_by_pow10[
     CarrierDType: DType, //, N: Int, n_max: Scalar[CarrierDType]
 ](n: Scalar[CarrierDType]) -> Scalar[CarrierDType]:
     comptime if CarrierDType == .uint64:
@@ -665,7 +665,7 @@ def _divide_by_pow10[
             return n / Scalar[CarrierDType](pow(10, N))
 
 
-def _umul192_lower128(x: UInt64, y: UInt128) -> UInt128:
+fn _umul192_lower128(x: UInt64, y: UInt128) -> UInt128:
     """Get lower 128-bits of multiplication of a 64-bit unsigned integer and a
     128-bit unsigned integer.
     """
@@ -677,7 +677,7 @@ def _umul192_lower128(x: UInt64, y: UInt128) -> UInt128:
     )
 
 
-def _compute_mul_parity[
+fn _compute_mul_parity[
     CarrierDType: DType
 ](two_f: Scalar[CarrierDType], cache_index: Int, beta: Int) -> _MulParity:
     if CarrierDType == .uint64:
@@ -711,11 +711,11 @@ def _compute_mul_parity[
         )
 
 
-def _umul96_lower64(x: UInt32, y: UInt64) -> UInt64:
+fn _umul96_lower64(x: UInt32, y: UInt64) -> UInt64:
     return (x.cast[.uint64]() * y) & UInt64(0xFFFFFFFFFFFFFFFF)
 
 
-def _check_divisibility_and_divide_by_pow10[
+fn _check_divisibility_and_divide_by_pow10[
     CarrierDType: DType,
     //,
     carrier_bits: Int,
@@ -735,7 +735,7 @@ def _check_divisibility_and_divide_by_pow10[
 
 
 @inline(.always)
-def _truncate[
+fn _truncate[
     dtype: DType, S: SIMDLength, //, TruncateType: DType
 ](u: SIMD[dtype, S]) -> SIMD[dtype, S]:
     """Cast to DType to truncate to the width of that type, then cast back to
@@ -744,7 +744,7 @@ def _truncate[
     return u.cast[TruncateType]().cast[dtype]()
 
 
-def _umul96_upper64[
+fn _umul96_upper64[
     CarrierDType: DType
 ](x: Scalar[CarrierDType], y: UInt64) -> UInt64:
     var yh = (y >> 32).cast[.uint32]()
@@ -755,7 +755,7 @@ def _umul96_upper64[
     return xyh + (xyl >> 32)
 
 
-def _compute_mul[
+fn _compute_mul[
     CarrierDType: DType
 ](u: Scalar[CarrierDType], cache_index: Int) -> _MulResult[CarrierDType]:
     if CarrierDType == .uint64:
@@ -771,7 +771,7 @@ def _compute_mul[
         )
 
 
-def _compute_delta[
+fn _compute_delta[
     CarrierDType: DType, total_bits: Int, cache_bits: Int
 ](cache_index: Int, beta: Int) -> Scalar[CarrierDType]:
     if CarrierDType == .uint64:
@@ -784,7 +784,7 @@ def _compute_delta[
         return (cache >> UInt64(cache_bits - 1 - beta)).cast[CarrierDType]()
 
 
-def _umul192_upper128[
+fn _umul192_upper128[
     CarrierDType: DType
 ](x: Scalar[CarrierDType], y: UInt128) -> UInt128:
     var r = _umul128(x, _uint128_high(y))
@@ -792,7 +792,7 @@ def _umul192_upper128[
     return r
 
 
-def _umul128_upper64[
+fn _umul128_upper64[
     CarrierDType: DType
 ](x: Scalar[CarrierDType], y: UInt64) -> Scalar[CarrierDType]:
     var a = (x >> 32).cast[.uint32]()
@@ -813,11 +813,11 @@ def _umul128_upper64[
     ]()
 
 
-def _is_finite[exp_bits: Int](exponent: Int) -> Bool:
+fn _is_finite[exp_bits: Int](exponent: Int) -> Bool:
     return exponent != (1 << exp_bits) - 1
 
 
-def _count_factors[
+fn _count_factors[
     CarrierDType: DType
 ](var n: Scalar[CarrierDType], a: Int) -> Int:
     assert a > 1
@@ -828,7 +828,7 @@ def _count_factors[
     return c
 
 
-def _compute_round_up_for_shorter_interval_case[
+fn _compute_round_up_for_shorter_interval_case[
     CarrierDType: DType, total_bits: Int, sig_bits: Int, cache_bits: Int
 ](cache_index: Int, beta: Int) -> Scalar[CarrierDType]:
     if CarrierDType == .uint64:
@@ -852,7 +852,7 @@ def _compute_round_up_for_shorter_interval_case[
         ) / 2
 
 
-def _case_shorter_interval_left_endpoint_upper_threshold[
+fn _case_shorter_interval_left_endpoint_upper_threshold[
     CarrierDType: DType, sig_bits: Int
 ]() -> Int:
     var k = (
@@ -865,7 +865,7 @@ def _case_shorter_interval_left_endpoint_upper_threshold[
     return 2 + _floor_log2(UInt64(pow(10, k))) // 3
 
 
-def _is_left_endpoint_integer_shorter_interval[
+fn _is_left_endpoint_integer_shorter_interval[
     CarrierDType: DType, sig_bits: Int
 ](binary_exp: Int) -> Bool:
     return (

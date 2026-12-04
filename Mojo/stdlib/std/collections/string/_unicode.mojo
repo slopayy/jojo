@@ -26,29 +26,29 @@ from std.builtin.globals import global_constant
 from std.collections import Span
 
 
-def _uppercase_mapping_index(rune: Codepoint) -> Int:
+fn _uppercase_mapping_index(rune: Codepoint) -> Int:
     """Return index for upper case mapping or -1 if no mapping is given."""
     return _to_index(Span(global_constant[has_uppercase_mapping]()), rune)
 
 
-def _uppercase_mapping2_index(rune: Codepoint) -> Int:
+fn _uppercase_mapping2_index(rune: Codepoint) -> Int:
     """Return index for upper case mapping converting the rune to 2 runes, or -1 if no mapping is given.
     """
     return _to_index(Span(global_constant[has_uppercase_mapping2]()), rune)
 
 
-def _uppercase_mapping3_index(rune: Codepoint) -> Int:
+fn _uppercase_mapping3_index(rune: Codepoint) -> Int:
     """Return index for upper case mapping converting the rune to 3 runes, or -1 if no mapping is given.
     """
     return _to_index(Span(global_constant[has_uppercase_mapping3]()), rune)
 
 
-def _lowercase_mapping_index(rune: Codepoint) -> Int:
+fn _lowercase_mapping_index(rune: Codepoint) -> Int:
     """Return index for lower case mapping or -1 if no mapping is given."""
     return _to_index(Span(global_constant[has_lowercase_mapping]()), rune)
 
 
-def _to_index(lookup: Span[UInt32, ImmStaticOrigin], rune: Codepoint) -> Int:
+fn _to_index(lookup: Span[UInt32, ImmStaticOrigin], rune: Codepoint) -> Int:
     """Find index of rune in lookup with binary search.
     Returns -1 if not found."""
 
@@ -63,7 +63,7 @@ def _to_index(lookup: Span[UInt32, ImmStaticOrigin], rune: Codepoint) -> Int:
 # TODO:
 #   Refactor this to return a Span[Codepoint, ImmStaticOrigin], so that the
 #   return `Int` count and fixed-size `Array` are not necessary.
-def _get_uppercase_mapping(
+fn _get_uppercase_mapping(
     char: Codepoint,
 ) -> Optional[Tuple[Int, Array[Codepoint, 3]]]:
     """Returns the 1, 2, or 3 character sequence that is the uppercase form of
@@ -97,7 +97,7 @@ def _get_uppercase_mapping(
     return None
 
 
-def _get_lowercase_mapping(char: Codepoint) -> Optional[Codepoint]:
+fn _get_lowercase_mapping(char: Codepoint) -> Optional[Codepoint]:
     var index: Optional[Int] = Span(
         global_constant[has_lowercase_mapping]()
     )._binary_search_index(char.to_u32())
@@ -113,7 +113,7 @@ def _get_lowercase_mapping(char: Codepoint) -> Optional[Codepoint]:
         return None
 
 
-def is_uppercase(s: StringSlice[_]) -> Bool:
+fn is_uppercase(s: StringSlice[_]) -> Bool:
     """Returns True if all characters in the string are uppercase, and
         there is at least one cased character.
 
@@ -142,7 +142,7 @@ def is_uppercase(s: StringSlice[_]) -> Bool:
     return found
 
 
-def is_lowercase(s: StringSlice[_]) -> Bool:
+fn is_lowercase(s: StringSlice[_]) -> Bool:
     """Returns True if all characters in the string are lowercase, and
         there is at least one cased character.
 
@@ -173,7 +173,7 @@ def is_lowercase(s: StringSlice[_]) -> Bool:
     return found
 
 
-def to_lowercase(s: StringSlice[_]) -> String:
+fn to_lowercase(s: StringSlice[_]) -> String:
     """Returns a new string with all characters converted to lowercase.
 
     Args:
@@ -195,7 +195,7 @@ def to_lowercase(s: StringSlice[_]) -> String:
     return result^
 
 
-def to_uppercase(s: StringSlice[_]) -> String:
+fn to_uppercase(s: StringSlice[_]) -> String:
     """Returns a new string with all characters converted to uppercase.
 
     Args:
@@ -231,5 +231,5 @@ def to_uppercase(s: StringSlice[_]) -> String:
 
 
 @inline(.always)
-def _estimate_needed_size(byte_len: Int) -> Int:
+fn _estimate_needed_size(byte_len: Int) -> Int:
     return 3 * (byte_len >> 1) + 1

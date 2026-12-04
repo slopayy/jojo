@@ -30,7 +30,7 @@ comptime max_ulp_narrow = 1
 comptime max_f32_err = 0.506
 
 
-def _special_values[dtype: DType]() -> List[Scalar[dtype]]:
+fn _special_values[dtype: DType]() -> List[Scalar[dtype]]:
     return [
         Scalar[dtype](0.0),
         Scalar[dtype](-0.0),
@@ -49,7 +49,7 @@ def _special_values[dtype: DType]() -> List[Scalar[dtype]]:
     ]
 
 
-def _inputs[dtype: DType]() -> List[Scalar[dtype]]:
+fn _inputs[dtype: DType]() -> List[Scalar[dtype]]:
     """Returns special values, a log-uniform sweep, and a linear sweep."""
     var values = _special_values[dtype]()
     # The smallest subnormal and the largest finite exponent of each dtype.
@@ -70,11 +70,11 @@ def _inputs[dtype: DType]() -> List[Scalar[dtype]]:
     return values^
 
 
-def _bits(v: Scalar) -> UInt64:
+fn _bits(v: Scalar) -> UInt64:
     return v.to_bits[.uint64]()
 
 
-def _ulp_diff(got: Scalar, want: type_of(got)) -> UInt64:
+fn _ulp_diff(got: Scalar, want: type_of(got)) -> UInt64:
     """Returns the ulp distance between two values of one dtype.
 
     Bit-identical values (NaN included) are 0 apart. A NaN, an infinity, or a
@@ -95,7 +95,7 @@ def _ulp_diff(got: Scalar, want: type_of(got)) -> UInt64:
     return mag_a - mag_b if mag_a >= mag_b else mag_b - mag_a
 
 
-def _check_cbrt[
+fn _check_cbrt[
     dtype: DType, max_ulp: UInt64
 ](ctx: DeviceContext) raises -> Int where dtype.is_floating_point():
     """Returns the number of inputs outside the tolerance."""
@@ -113,7 +113,7 @@ def _check_cbrt[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=length)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -185,7 +185,7 @@ def _check_cbrt[
     return failures
 
 
-def test_ulp_diff() raises:
+fn test_ulp_diff() raises:
     """The comparator must not let a wrong sign, NaN, or infinity through."""
     comptime f32_inf = inf[.float32]()
     comptime f64_inf = inf[.float64]()
@@ -214,7 +214,7 @@ def test_ulp_diff() raises:
     assert_equal(_ulp_diff(BFloat16(1.0), BFloat16(1.0078125)), 1)
 
 
-def test_cbrt_gpu() raises:
+fn test_cbrt_gpu() raises:
     with DeviceContext() as ctx:
         var failures = _check_cbrt[.float32, max_ulp_narrow](ctx)
         failures += _check_cbrt[.float16, max_ulp_narrow](ctx)
@@ -226,13 +226,13 @@ def test_cbrt_gpu() raises:
         assert_equal(failures, 0)
 
 
-def _from_bits[dtype: DType](bits: UInt64) -> Scalar[dtype]:
+fn _from_bits[dtype: DType](bits: UInt64) -> Scalar[dtype]:
     comptime if dtype == .float64:
         return bitcast[.float64](bits)._refine[dtype]()
     return bitcast[.float32](UInt32(bits))._refine[dtype]()
 
 
-def _check_mixed_lanes[
+fn _check_mixed_lanes[
     dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     """Checks special and subnormal lanes sharing one vector with normals."""
@@ -282,7 +282,7 @@ def _check_mixed_lanes[
         for i in range(w):
             in_host[i] = x[i]
 
-    def kernel(
+    fn kernel(
         out_dev: Pointer[Scalar[dtype], MutAnyOrigin],
         in_dev: Pointer[Scalar[dtype], MutAnyOrigin],
     ):
@@ -301,12 +301,12 @@ def _check_mixed_lanes[
                 )
 
 
-def test_cbrt_gpu_mixed_lanes() raises:
+fn test_cbrt_gpu_mixed_lanes() raises:
     with DeviceContext() as ctx:
         _check_mixed_lanes[.float32](ctx)
         comptime if not default_accelerator().is_apple_gpu():
             _check_mixed_lanes[.float64](ctx)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

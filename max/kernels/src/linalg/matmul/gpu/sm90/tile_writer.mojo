@@ -82,7 +82,7 @@ struct ThreadInfo(TrivialRegisterPassable):
     var lane_row: UInt32
     var lane_col: UInt32
 
-    def __init__(
+    fn __init__(
         out self,
         warp_id: Int,
         lane_id: Int,
@@ -96,7 +96,7 @@ struct ThreadInfo(TrivialRegisterPassable):
 
     @inline(.always)
     @staticmethod
-    def from_warp_group_idx(warp_group_thread_idx: Int) -> ThreadInfo:
+    fn from_warp_group_idx(warp_group_thread_idx: Int) -> ThreadInfo:
         """Create ThreadInfo from a warp group thread index.
 
         Args:
@@ -122,7 +122,7 @@ struct TileCoordinates(TrivialRegisterPassable):
     var split: IndexList[2]
 
     @inline(.always)
-    def __init__(out self, corner: IndexList[2], split: IndexList[2]):
+    fn __init__(out self, corner: IndexList[2], split: IndexList[2]):
         """Initialize tile coordinates.
 
         Args:
@@ -133,7 +133,7 @@ struct TileCoordinates(TrivialRegisterPassable):
         self.split = split
 
     @inline(.always)
-    def adjust(self, base_coords: IndexList[2]) -> IndexList[2]:
+    fn adjust(self, base_coords: IndexList[2]) -> IndexList[2]:
         """Add corner and split offsets to base coordinates.
 
         Args:
@@ -158,7 +158,7 @@ trait SMemTileWriter(TrivialRegisterPassable):
     comptime _dtype: DType
 
     @inline(.always)
-    def write_tile(
+    fn write_tile(
         self,
         src: TileTensor[mut=True, Self._dtype, address_space=.SHARED, ...],
         coords: Tuple[Int, Int],
@@ -200,7 +200,7 @@ struct TileWriterTMA[
     var tma_op: Self.TMATensorTilePtr
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         tma_op: Self.TMATensorTilePtr,
     ):
@@ -212,7 +212,7 @@ struct TileWriterTMA[
         self.tma_op = tma_op
 
     @inline(.always)
-    def write_tile(
+    fn write_tile(
         self,
         src: TileTensor[mut=True, Self._dtype, address_space=.SHARED, ...],
         coords: Tuple[Int, Int],
@@ -290,7 +290,7 @@ struct TileWriterThreadwise[
     var thread_idx: Int
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         dst: Self.DstType,
         thread_idx: Int,
@@ -305,7 +305,7 @@ struct TileWriterThreadwise[
         self.thread_idx = thread_idx
 
     @inline(.always)
-    def write_tile(
+    fn write_tile(
         self,
         src: TileTensor[mut=True, Self._dtype, address_space=.SHARED, ...],
         coords: Tuple[Int, Int],
@@ -410,7 +410,7 @@ trait RegTileWriter(TrivialRegisterPassable):
     """
 
     @inline(.always)
-    def write_tile(
+    fn write_tile(
         self,
         c_reg_tile: RegTile,
         coords: Tuple[Int, Int],
@@ -495,7 +495,7 @@ struct FragmentToSMemWriter[
     var st_matrix_rt_layout: Self.st_matrix_rt_layout_type
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         c_tile: TileTensor[
             mut=True,
@@ -520,7 +520,7 @@ struct FragmentToSMemWriter[
         self.st_matrix_rt_layout = Self.st_matrix_rt_layout_type()
 
     @inline(.always)
-    def _compute_swizzled_offset[n_frag: Int, m_frag: Int](self) -> Int32:
+    fn _compute_swizzled_offset[n_frag: Int, m_frag: Int](self) -> Int32:
         """Compute swizzled offset for st.matrix to avoid bank conflicts.
 
         Parameters:
@@ -545,7 +545,7 @@ struct FragmentToSMemWriter[
         return self.st_matrix_swizzle(linear_idx)
 
     @inline(.always)
-    def _store_fragment[
+    fn _store_fragment[
         elements_per_op: Int,  # 8 for normal mode, 4 for x2 mode
         m_frag: Int,
         n_frag: Int,
@@ -586,7 +586,7 @@ struct FragmentToSMemWriter[
         )
 
     @inline(.always)
-    def write_tile(
+    fn write_tile(
         self,
         c_reg_tile: RegTile,
         coords: Tuple[Int, Int],
@@ -735,7 +735,7 @@ struct RegisterToGMemWriter[
     var max_row: OptionalReg[UInt32]
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         dst: Self.DstType,
         warp_group_thread_idx: Int,
@@ -762,7 +762,7 @@ struct RegisterToGMemWriter[
         self.thread_info = ThreadInfo.from_warp_group_idx(warp_group_thread_idx)
 
     @inline(.always)
-    def _get_mma_id(self, m_mma: Int, n_mma: Int) -> Int:
+    fn _get_mma_id(self, m_mma: Int, n_mma: Int) -> Int:
         """Calculate MMA tile ID from M and N indices.
 
         Args:
@@ -775,7 +775,7 @@ struct RegisterToGMemWriter[
         return n_mma * self.num_m_mmas + m_mma
 
     @inline(.always)
-    def write_tile(
+    fn write_tile(
         self,
         c_reg_tile: RegTile,
         coords: Tuple[Int, Int],
@@ -791,7 +791,7 @@ struct RegisterToGMemWriter[
         )
 
     @inline(.always)
-    def _write_tile[
+    fn _write_tile[
         EpilogueFnType: ElementwiseEpilogueFn,
         ComputeFnType: ElementwiseComputeFn = type_of(no_compute_fn),
         //,
@@ -838,7 +838,7 @@ struct RegisterToGMemWriter[
             self._write_direct_vectorized(c_reg_tile, m_mma, n_mma, mma_id)
 
     @inline(.always)
-    def _write_direct_vectorized(
+    fn _write_direct_vectorized(
         self,
         c_reg_tile: RegTile,
         m_mma: Int,
@@ -861,7 +861,7 @@ struct RegisterToGMemWriter[
         )
 
     @inline(.always)
-    def _write_with_transform[
+    fn _write_with_transform[
         EpilogueFnType: ElementwiseEpilogueFn,
         ComputeFnType: ElementwiseComputeFn,
         //,
@@ -930,7 +930,7 @@ struct RegisterToGMemWriter[
 
     @inline(.always)
     @staticmethod
-    def _apply_transform_and_store[
+    fn _apply_transform_and_store[
         EpilogueFnType: ElementwiseEpilogueFn,
         ComputeFnType: ElementwiseComputeFn,
         //,
@@ -962,7 +962,7 @@ struct RegisterToGMemWriter[
             gmem_frag.store(Coord(Idx[frag_idx], Idx[0]), reg_val)
 
     @inline(.always)
-    def _write_with_runtime_bounds[
+    fn _write_with_runtime_bounds[
         EpilogueFnType: ElementwiseEpilogueFn,
         ComputeFnType: ElementwiseComputeFn,
         //,
@@ -1056,7 +1056,7 @@ struct RegisterToGMemWriter[
                         Self.c_type
                     ]()
 
-                    def epilogue_coordinates() {imm} -> Tuple[Int, Int]:
+                    fn epilogue_coordinates() {imm} -> Tuple[Int, Int]:
                         comptime if Self.swapAB:
                             # In swapAB mode, coordinates are transposed
                             return (

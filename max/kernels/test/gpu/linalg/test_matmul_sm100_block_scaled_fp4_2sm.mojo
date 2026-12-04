@@ -22,7 +22,7 @@ from std.utils.static_tuple import StaticTuple
 from linalg.fp4_utils import NVFP4_SF_DTYPE, NVFP4_SF_VECTOR_SIZE
 
 
-def run_matmul_sm100_block_scaled_fp4_2sm_suite[
+fn run_matmul_sm100_block_scaled_fp4_2sm_suite[
     suite_scales_dtype: DType,
     suite_sf_vector_size: Int,
 ]() raises:
@@ -206,7 +206,7 @@ def run_matmul_sm100_block_scaled_fp4_2sm_suite[
                 )
 
 
-def main() raises:
+fn main() raises:
     run_matmul_sm100_block_scaled_fp4_2sm_suite[
         suite_scales_dtype=NVFP4_SF_DTYPE,
         suite_sf_vector_size=NVFP4_SF_VECTOR_SIZE,

@@ -40,7 +40,7 @@ from std.utils import IndexList
 
 
 # CHECK-LABEL: test_layout_basic
-def test_layout_basic() raises:
+fn test_layout_basic() raises:
     print("== test_layout_basic")
 
     # Basic constructor
@@ -134,7 +134,7 @@ def test_layout_basic() raises:
     )
 
 
-def test_layout_stride_value_access() raises:
+fn test_layout_stride_value_access() raises:
     """Test that Layout stride values can be accessed correctly via `value()` method.
     """
     # Test basic 2D row-major layout
@@ -163,7 +163,7 @@ def test_layout_stride_value_access() raises:
     assert_equal(layout_2d.shape.value(1), 8)
 
 
-def test_unknowns() raises:
+fn test_unknowns() raises:
     print("== test_unknowns")
     comptime shape = IntTuple(2, IntTuple(UNKNOWN_VALUE, 4))
     comptime stride = IntTuple(1, IntTuple(2, 6))
@@ -173,7 +173,7 @@ def test_unknowns() raises:
     assert_equal(comptime (layout.all_dims_known()), False)
 
 
-def validate_coalesce[layout: Layout]() raises:
+fn validate_coalesce[layout: Layout]() raises:
     comptime layoutR = coalesce(layout)
 
     # print(layout, "=> ", layoutR)
@@ -185,7 +185,7 @@ def validate_coalesce[layout: Layout]() raises:
 
 
 # CHECK-LABEL: test_coalesce
-def test_coalesce() raises:
+fn test_coalesce() raises:
     print("== test_coalesce")
 
     validate_coalesce[
@@ -228,7 +228,7 @@ def test_coalesce() raises:
     print(coalesce(Layout(IntTuple(2, 8), IntTuple(4, 8)), keep_rank=True))
 
 
-def validate_composition[layoutA: Layout, layoutB: Layout]() raises:
+fn validate_composition[layoutA: Layout, layoutB: Layout]() raises:
     var layoutR = composition(materialize[layoutA](), materialize[layoutB]())
 
     # print(layoutA, "o", layoutB, "=>", layoutR)
@@ -244,7 +244,7 @@ def validate_composition[layoutA: Layout, layoutB: Layout]() raises:
 
 
 # CHECK-LABEL: test_composition
-def test_composition() raises:
+fn test_composition() raises:
     print("== test_composition")
 
     validate_composition[Layout(1, 0), Layout(1, 0)]()
@@ -393,7 +393,7 @@ def test_composition() raises:
 
 
 # CHECK-LABEL: test_by_mode_composition
-def test_by_mode_composition() raises:
+fn test_by_mode_composition() raises:
     print("== test_by_mode_composition")
 
     # The correctness here is built on top of default composition, which has
@@ -413,7 +413,7 @@ def test_by_mode_composition() raises:
     )
 
 
-def validate_complement[layout: Layout]() raises:
+fn validate_complement[layout: Layout]() raises:
     comptime layoutR = complement(layout)
 
     # print(layout, " => ", layoutR)
@@ -432,7 +432,7 @@ def validate_complement[layout: Layout]() raises:
 
 
 # CHECK-LABEL: test_complement
-def test_complement() raises:
+fn test_complement() raises:
     print("== test_complement")
     comptime c0 = complement(Layout(4, 1), 24)
     assert_equal(String(materialize[c0]()), "(6:4)")
@@ -485,7 +485,7 @@ def test_complement() raises:
 
 
 # CHECK-LABEL: test_logcial_divide
-def test_logcial_divide() raises:
+fn test_logcial_divide() raises:
     print("== test_logcial_divide")
     var ld0 = logical_divide(
         Layout(IntTuple(4, 2, 3), IntTuple(2, 1, 8)), Layout(4, 2)
@@ -507,7 +507,7 @@ def test_logcial_divide() raises:
 
 
 # CHECK-LABEL: test_logical_product
-def test_logical_product() raises:
+fn test_logical_product() raises:
     print("== test_logical_product")
     var lp0 = logical_product(
         Layout(IntTuple(2, 2), IntTuple(4, 1)), Layout(6, 1)
@@ -525,7 +525,7 @@ def test_logical_product() raises:
 
 
 # CHECK-LABEL: test_blocked_product
-def test_blocked_product() raises:
+fn test_blocked_product() raises:
     print("== test_blocked_product")
     var bp0 = blocked_product(
         Layout(IntTuple(2, 5), IntTuple(5, 1)),
@@ -561,7 +561,7 @@ def test_blocked_product() raises:
     assert_equal(String(materialize[bp3]()), "((128, (8, 4)):(8, (1, 1024)))")
 
 
-def test_tile_to_shape() raises:
+fn test_tile_to_shape() raises:
     print("== test_tile_to_shape")
     var a = Layout(IntTuple(2, 5), IntTuple(5, 1))
     var b = tile_to_shape(a.copy(), IntTuple(6, 20))
@@ -589,7 +589,7 @@ def test_tile_to_shape() raises:
 # CHECK:     +----+----+----+----+
 # CHECK:  3  | 10 | 11 | 14 | 15 |
 # CHECK:     +----+----+----+----+
-def test_print_layout():
+fn test_print_layout():
     print("== test_print_layout")
     var l0 = Layout(IntTuple(2, 2), IntTuple(1, 2))
     var l1 = Layout(
@@ -600,7 +600,7 @@ def test_print_layout():
     print_layout(l1)
 
 
-def test_format_layout_grid() raises:
+fn test_format_layout_grid() raises:
     var expected = """\
        0    1    2    3
     +----+----+----+----+
@@ -625,7 +625,7 @@ def test_format_layout_grid() raises:
 
 
 # CHECK-LABEL: test_zipped_divide
-def test_zipped_divide() raises:
+fn test_zipped_divide() raises:
     print("== test_zipped_divide")
     var layout_4x4_row_major = Layout.row_major(4, 4)
     assert_equal(
@@ -662,7 +662,7 @@ def test_zipped_divide() raises:
 
 
 # CHECK-LABEL: test_sublayout
-def test_sublayout() raises:
+fn test_sublayout() raises:
     print("== test_sublayout")
     var layout_2x3x4 = Layout(IntTuple(2, 3, 4), IntTuple(12, 4, 1))
     assert_equal(String(sublayout(layout_2x3x4, 0, 2)), "((2, 4):(12, 1))")
@@ -676,7 +676,7 @@ def test_sublayout() raises:
 
 
 # CHECK-LABEL: test_crd2idx
-def test_crd2idx() raises:
+fn test_crd2idx() raises:
     print("== test_crd2idx")
     var l_4x4_row_major = Layout.row_major(4, 4)
     var l_4x4_col_major = Layout.col_major(4, 4)
@@ -701,7 +701,7 @@ def test_crd2idx() raises:
 
 
 # CHECK-LABEL: test_expand_modes_alike
-def test_expand_modes_alike() raises:
+fn test_expand_modes_alike() raises:
     print("== test_expand_modes_alike")
     comptime layout_0 = Layout(
         IntTuple(IntTuple(3, IntTuple(5, 2)), 4),
@@ -746,7 +746,7 @@ def test_expand_modes_alike() raises:
     print(ema3[1])
 
 
-def test_upcast() raises:
+fn test_upcast() raises:
     print("== test_upcast")
     comptime scatter = Layout(IntTuple(4, 3), IntTuple(2, 4))
     var up2 = materialize[upcast(scatter, 2)]()
@@ -760,13 +760,13 @@ def test_upcast() raises:
     assert_equal(String(up16), "((8, 64):(64, 1))")
 
 
-def validate_right_inverse[layout: Layout]() raises:
+fn validate_right_inverse[layout: Layout]() raises:
     var rinv_layout = materialize[right_inverse(layout)]()
     for i in range(comptime (layout.size())):
         assert_equal(i, materialize[layout]()(rinv_layout(i)))
 
 
-def test_right_inverse() raises:
+fn test_right_inverse() raises:
     validate_right_inverse[
         Layout(
             IntTuple(2, IntTuple(3, IntTuple(4))),
@@ -792,7 +792,7 @@ def test_right_inverse() raises:
 
 
 # CHECK-LABEL: test_transpose
-def test_transpose() raises:
+fn test_transpose() raises:
     print("== test_transpose")
 
     # Test 2D transpose - row-major to column-major
@@ -881,7 +881,7 @@ def test_transpose() raises:
     assert_equal(col_major.cosize(), trans_col.cosize())
 
 
-def test_iter() raises:
+fn test_iter() raises:
     var layout = Layout.row_major(1, 2, 3, 4)
     var it = iter(layout)
     assert_equal(next(it), Layout(1, 24))
@@ -896,7 +896,7 @@ def test_iter() raises:
         _ = it.__next__()  # raises StopIteration
 
 
-def test_arange_nested_layout() raises:
+fn test_arange_nested_layout() raises:
     """Test arange function with nested layout structures."""
     # Test nested layout with tile structure similar to GPU shared memory tiles
     var nested_storage = Array[Float32, 128 * 64](fill={})
@@ -937,7 +937,7 @@ def test_arange_nested_layout() raises:
     assert_equal(col_major_tensor[1, 1], 5.0)
 
 
-def test_layout_tensor_iterator_print() raises:
+fn test_layout_tensor_iterator_print() raises:
     """Test case for MSTDL-1984: Tensors generated from LayoutTensorIter won't print.
     """
     comptime buf_size = 16
@@ -970,7 +970,7 @@ def test_layout_tensor_iterator_print() raises:
         # CHECK: runtime_layout.size(): 4
 
 
-def main() raises:
+fn main() raises:
     test_layout_basic()
     test_layout_stride_value_access()
     test_unknowns()

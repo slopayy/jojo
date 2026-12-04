@@ -16,7 +16,7 @@ from std.sys.info import _accelerator_arch
 from std.testing import *
 
 
-def main() raises:
+fn main() raises:
     var accelerator_arch = _accelerator_arch()
 
     assert_true(

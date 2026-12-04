@@ -15,16 +15,16 @@
 from std.testing import assert_equal, TestSuite
 
 
-def foo(x: String) raises:
+fn foo(x: String) raises:
     raise Error("Failed on: " + x)
 
 
-def test_issue_1004() raises:
+fn test_issue_1004() raises:
     try:
         foo("Hello")
     except e:
         assert_equal(String(e), "Failed on: Hello")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

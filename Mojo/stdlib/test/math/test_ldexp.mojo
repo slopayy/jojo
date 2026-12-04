@@ -18,12 +18,12 @@ from std.testing import TestSuite
 from std.testing import assert_almost_equal, assert_equal
 
 
-def test_ldexp() raises:
+fn test_ldexp() raises:
     assert_equal(ldexp(Float32(1.5), 4), 24)
     assert_equal(ldexp(Float64(1.5), Int32(4)), 24)
 
 
-def test_ldexp_vector() raises:
+fn test_ldexp_vector() raises:
     assert_equal(
         ldexp(SIMD[.float32, 4](1.5), SIMD[.int32, 4](4)),
         SIMD[.float32, 4](24),
@@ -42,7 +42,7 @@ def test_ldexp_vector() raises:
     )
 
 
-def ldexp_libm[
+fn ldexp_libm[
     dtype: DType, simd_width: SIMDLength
 ](arg: SIMD[dtype, simd_width], e: SIMD[.int32, simd_width]) -> SIMD[
     dtype, simd_width
@@ -54,7 +54,7 @@ def ldexp_libm[
     return res
 
 
-def test_ldexp_extensive_float32() raises:
+fn test_ldexp_extensive_float32() raises:
     var i = -1e3
     while i < 1e3:
         var out = frexp(i.cast[.float32]())
@@ -75,5 +75,5 @@ def test_ldexp_extensive_float32() raises:
         i += 1007
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -114,7 +114,7 @@ struct PackMatrixRows[
     # Interface method:
     #  run the packing and store to the given buffer.
     @staticmethod
-    def run(
+    fn run(
         packed_matrix: TileTensor[
             Self.dtype,
             Self.packed_layout,
@@ -172,7 +172,7 @@ struct PackMatrixRows[
 
         instance._pack()
 
-    def _transpose_pack_helper[
+    fn _transpose_pack_helper[
         skip_row_bound: Bool,
         skip_col_bound: Bool,
     ](
@@ -288,7 +288,7 @@ struct PackMatrixRows[
             # Out of bound columns are discarded as there's no allocation for them
             #  in the packed buffer.
 
-    def _pack(self):
+    fn _pack(self):
         """Helper function: Allocates transpose workspace and launch the
         transpose helper function until all required data has been packed.
         """
@@ -319,7 +319,7 @@ struct PackMatrixRows[
 
         # An unswitch-able unit function that transpose packs a small tile.
         @inline(.always)
-        def transpose_pack_unit[
+        fn transpose_pack_unit[
             static_switch0: Bool, static_switch1: Bool
         ]() {var transpose_buffer, imm}:
             self._transpose_pack_helper[
@@ -407,7 +407,7 @@ struct PackMatrixCols[
 
     # Interface function:
     @staticmethod
-    def run(
+    fn run(
         packed_matrix: TileTensor[
             Self.dtype,
             Self.packed_layout,
@@ -451,7 +451,7 @@ struct PackMatrixCols[
         instance._pack()
 
     @inline(.always)
-    def _pack_helper[
+    fn _pack_helper[
         skip_row_bound: Bool, skip_col_bound: Bool
     ](self, row_start: Int, valid_row_count: Int, col_start: Int):
         """Helper function: copy several simd vectors on the column from the
@@ -467,7 +467,7 @@ struct PackMatrixCols[
         comptime unroll_factor = get_packB_unroll_factor()
 
         @inline(.always)
-        def pack_vector(row_idx: Int, col_idx: Int) {imm}:
+        fn pack_vector(row_idx: Int, col_idx: Int) {imm}:
             var global_idx = Index(
                 Int(self.global_offset[0].value()) + row_idx,
                 Int(self.global_offset[1].value()) + col_idx,
@@ -505,11 +505,11 @@ struct PackMatrixCols[
             )
 
         @inline(.always)
-        def pack_body[idx: Int]() {imm}:
+        fn pack_body[idx: Int]() {imm}:
             pack_vector(row_start + idx, col_start)
 
         @inline(.always)
-        def prefetch_body[idx: Int]() {imm}:
+        fn prefetch_body[idx: Int]() {imm}:
             var global_row_idx = (
                 Int(self.global_offset[0].value())
                 + row_start
@@ -537,7 +537,7 @@ struct PackMatrixCols[
             for row_idx in range(row_start, valid_row_count):
                 pack_vector(row_idx, col_start)
 
-    def _pack_vnni(self):
+    fn _pack_vnni(self):
         """Copy the B tile from the original matrix to the packed buffer for VNNI.
         """
         comptime assert Self.use_vnni
@@ -571,7 +571,7 @@ struct PackMatrixCols[
                             val,
                         )
 
-    def _pack_i8mm(self):
+    fn _pack_i8mm(self):
         comptime i8mm_rows = 2
         comptime i8mm_cols = 8
 
@@ -606,7 +606,7 @@ struct PackMatrixCols[
                                 val,
                             )
 
-    def _pack_default(self):
+    fn _pack_default(self):
         """Copy the B tile from the original matrix to the packed buffer.
         Each iteration copies a block of shape (unroll_factor, simd_size)."""
         comptime assert not Self.use_vnni and not Self.use_i8mm
@@ -619,7 +619,7 @@ struct PackMatrixCols[
         var col_idx: Int = 0
 
         @inline(.always)
-        def pack_unit[
+        fn pack_unit[
             skip_row_bound: Bool, skip_col_bound: Bool
         ]() {var valid_row_count, imm}:
             self._pack_helper[skip_row_bound, skip_col_bound](
@@ -639,7 +639,7 @@ struct PackMatrixCols[
                 col_idx += Self.simd_size
             row_idx += unroll_factor
 
-    def _pack(self):
+    fn _pack(self):
         comptime if Self.use_vnni:
             self._pack_vnni()
         elif Self.use_i8mm:
@@ -649,7 +649,7 @@ struct PackMatrixCols[
 
 
 @inline(.always)
-def _pack_matmul_b_shape_func_impl[
+fn _pack_matmul_b_shape_func_impl[
     a_type: DType,
     c_type: DType,
     transpose_in_0: Bool,
@@ -674,7 +674,7 @@ def _pack_matmul_b_shape_func_impl[
     var tile_n_k = IndexList[2]()
 
     @inline(.always)
-    def dispatch_on_kernel_type[kernel_type: Bool]() {mut tile_n_k, b_input}:
+    fn dispatch_on_kernel_type[kernel_type: Bool]() {mut tile_n_k, b_input}:
         comptime config = get_kernel_config[
             a_type,
             b_input.dtype,
@@ -708,7 +708,7 @@ def _pack_matmul_b_shape_func_impl[
     return output
 
 
-def pack_b[
+fn pack_b[
     transpose_b: Bool,
     simd_size: Int,
     inner_size: Int,
@@ -838,7 +838,7 @@ def pack_b[
 
 
 @inline(.always)
-def _pack_b_ndbuffer_impl[
+fn _pack_b_ndbuffer_impl[
     b_type: DType,
     //,
     a_type: DType,
@@ -891,7 +891,7 @@ def _pack_b_ndbuffer_impl[
             return
 
         @inline(.always)
-        def dispatch_on_kernel_type[
+        fn dispatch_on_kernel_type[
             kernel_type: Bool
         ]() {output_buffer, b_input}:
             comptime config = get_kernel_config[
@@ -916,7 +916,7 @@ def _pack_b_ndbuffer_impl[
 
 
 @inline(.always)
-def pack_matmul_b_shape_func[
+fn pack_matmul_b_shape_func[
     a_type: DType,
     c_type: DType,
     transpose_in_0: Bool,
@@ -947,7 +947,7 @@ def pack_matmul_b_shape_func[
 
 
 @inline(.always)
-def pack_b_ndbuffer[
+fn pack_b_ndbuffer[
     b_type: DType,
     //,
     a_type: DType,
@@ -981,7 +981,7 @@ def pack_b_ndbuffer[
 
 
 @inline(.always)
-def pack_transposed_b_ndbuffer[
+fn pack_transposed_b_ndbuffer[
     b_type: DType,
     //,
     a_type: DType,
@@ -1054,7 +1054,7 @@ struct BTileGenerator[
     # needs to be always_inline so b_tile_stack_ptr gets allocated on caller's stack
     @inline(.always)
     @staticmethod
-    def get(
+    fn get(
         b: TileTensor[
             Self.b_type, Self.b_layout, Self.origin, Engine=Self.b_engine
         ],
@@ -1098,7 +1098,7 @@ struct BTileGenerator[
 
     comptime PackedTileLayout = RowMajorLayout[Int, Int, Int]
 
-    def get_tile[
+    fn get_tile[
         inner_size: Int
     ](
         self,

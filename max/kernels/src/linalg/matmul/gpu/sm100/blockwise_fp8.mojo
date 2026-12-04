@@ -59,7 +59,7 @@ comptime logger = Logger()
 @__name(
     t"matmul_sm100_blockwise_scaled_fp8_1d2d_{a_type}_{b_type}_{c_type}",
 )
-def matmul_sm100_blockwise_scaled_fp8_1d2d_kernel[
+fn matmul_sm100_blockwise_scaled_fp8_1d2d_kernel[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,
@@ -481,7 +481,7 @@ def matmul_sm100_blockwise_scaled_fp8_1d2d_kernel[
 @__name(
     t"matmul_sm100_blockwise_scaled_fp8_1d2d_wrapper_{a_type}_{b_type}_{c_type}{"_epilogue_fn" if has_epilogue_fn else ""}{"_compute_fn" if has_compute_fn else ""}",
 )
-def matmul_sm100_blockwise_scaled_fp8_1d2d_wrapper[
+fn matmul_sm100_blockwise_scaled_fp8_1d2d_wrapper[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -566,7 +566,7 @@ def matmul_sm100_blockwise_scaled_fp8_1d2d_wrapper[
     )
 
 
-def matmul_sm100_blockwise_scaled_fp8[
+fn matmul_sm100_blockwise_scaled_fp8[
     *,
     transpose_b: Bool,
     umma_shape: IndexList[3],
@@ -624,7 +624,7 @@ def matmul_sm100_blockwise_scaled_fp8[
     ](c, a, b, a_scales, b_scales, no_epilogue_fn, no_compute_fn, ctx)
 
 
-def matmul_sm100_blockwise_scaled_fp8[
+fn matmul_sm100_blockwise_scaled_fp8[
     EpilogueFnType: ElementwiseEpilogueFn,
     //,
     *,
@@ -674,7 +674,7 @@ def matmul_sm100_blockwise_scaled_fp8[
     ](c, a, b, a_scales, b_scales, epilogue_fn, no_compute_fn, ctx)
 
 
-def matmul_sm100_blockwise_scaled_fp8[
+fn matmul_sm100_blockwise_scaled_fp8[
     ComputeFnType: ElementwiseComputeFn,
     //,
     *,
@@ -723,7 +723,7 @@ def matmul_sm100_blockwise_scaled_fp8[
     ](c, a, b, a_scales, b_scales, no_epilogue_fn, compute_fn, ctx)
 
 
-def _matmul_sm100_blockwise_scaled_fp8_impl[
+fn _matmul_sm100_blockwise_scaled_fp8_impl[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,

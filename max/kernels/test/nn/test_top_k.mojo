@@ -38,13 +38,13 @@ struct TestTensor[rank: Int, dtype: DType](Movable):
     var storage: List[Scalar[Self.dtype]]
     var shape: IndexList[Self.rank]
 
-    def __init__(out self, shape: IndexList[Self.rank]):
+    fn __init__(out self, shape: IndexList[Self.rank]):
         self.storage = List[Scalar[Self.dtype]](
             length=shape.flattened_length(), fill=0
         )
         self.shape = shape
 
-    def to_tile_tensor(
+    fn to_tile_tensor(
         ref self,
     ) -> TileTensor[
         Self.dtype,
@@ -71,7 +71,7 @@ struct TestTensor[rank: Int, dtype: DType](Movable):
         )
 
 
-def test_case_sampling[
+fn test_case_sampling[
     rank: Int,
     dtype: DType,
     FillFn: ImplicitlyCopyable & FillFnType,
@@ -154,7 +154,7 @@ def test_case_sampling[
     print("")
 
 
-def test_case[
+fn test_case[
     rank: Int,
     dtype: DType,
     FillFn: ImplicitlyCopyable & FillFnType,
@@ -198,10 +198,10 @@ def test_case[
     print("")
 
 
-def main() raises:
+fn main() raises:
     seed(1)
 
-    def fill_iota[
+    fn fill_iota[
         rank: Int, dtype: DType
     ](
         buf: TileTensor[
@@ -213,7 +213,7 @@ def main() raises:
             coord_to_index_list(buf.layout.shape_coord()).flattened_length(),
         )
 
-    def fill_rand[
+    fn fill_rand[
         rank: Int, dtype: DType
     ](
         buf: TileTensor[
@@ -225,7 +225,7 @@ def main() raises:
             coord_to_index_list(buf.layout.shape_coord()).flattened_length(),
         )
 
-    def test_1d_sorted():
+    fn test_1d_sorted():
         print("== test_1d_sorted")
         test_case[1, .float32](fill_iota, 5, 0, (10,), sorted=True)
 
@@ -234,7 +234,7 @@ def main() raises:
     # CHECK: 9,8,7,6,5,
     test_1d_sorted()
 
-    def test_1d_notsorted():
+    fn test_1d_notsorted():
         print("== test_1d_notsorted")
         test_case[1, .float32](fill_iota, 5, 0, (10,), sorted=False)
 
@@ -243,7 +243,7 @@ def main() raises:
     # CHECK: 8,7,6,9,5,
     test_1d_notsorted()
 
-    def test_axis_1():
+    fn test_axis_1():
         print("== test_axis_1")
         test_case[2, .float32](fill_iota, 2, 1, (4, 4), sorted=True)
 
@@ -252,7 +252,7 @@ def main() raises:
     # CHECK-NEXT: 3,2,3,2,3,2,3,2,
     test_axis_1()
 
-    def test_axis_1_notsorted():
+    fn test_axis_1_notsorted():
         print("== test_axis_1_notsorted")
         test_case[2, .float32](fill_iota, 2, 1, (4, 4), sorted=False)
 
@@ -261,7 +261,7 @@ def main() raises:
     # CHECK-NEXT: 3,2,3,2,3,2,3,2,
     test_axis_1_notsorted()
 
-    def test_smallest():
+    fn test_smallest():
         print("== test_smallest")
         test_case[2, .float32, largest=False](fill_iota, 2, 1, (4, 4), False)
 
@@ -270,7 +270,7 @@ def main() raises:
     # CHECK-NEXT: 0,1,0,1,0,1,0,1,
     test_smallest()
 
-    def test_axis_0():
+    fn test_axis_0():
         print("== test_axis_0")
         test_case[2, .float32](fill_iota, 2, 0, (4, 4))
 
@@ -279,7 +279,7 @@ def main() raises:
     # CHECK-NEXT: 3,3,3,3,2,2,2,2,
     test_axis_0()
 
-    def fill_identical[
+    fn fill_identical[
         rank: Int, dtype: DType
     ](
         buf: TileTensor[
@@ -288,7 +288,7 @@ def main() raises:
     ):
         _ = buf.fill(1)
 
-    def test_identical():
+    fn test_identical():
         print("== test_identical")
         test_case[2, .float32](fill_identical, 3, 0, (4, 4))
 
@@ -297,7 +297,7 @@ def main() raises:
     # CHECK-NEXT: 0,0,0,0,1,1,1,1,2,2,2,2,
     test_identical()
 
-    def test_identical_large():
+    fn test_identical_large():
         print("== test_identical_large")
         test_case[2, .float32](fill_identical, 3, 0, (33, 33))
 
@@ -306,7 +306,7 @@ def main() raises:
     # CHECK: 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,
     test_identical_large()
 
-    def test_max_k():
+    fn test_max_k():
         print("== test_max_k")
         test_case[2, .float32](fill_iota, 3, 0, (3, 4))
 
@@ -315,7 +315,7 @@ def main() raises:
     # CHECK-NEXT: 2,2,2,2,1,1,1,1,0,0,0,0,
     test_max_k()
 
-    def fill_custom[
+    fn fill_custom[
         rank: Int, dtype: DType
     ](
         buf: TileTensor[
@@ -334,7 +334,7 @@ def main() raises:
             )
         flat_buf[0] = -1
 
-    def test_5d():
+    fn test_5d():
         print("== test_5d")
         test_case[5, .float32](fill_custom, 1, 1, (1, 4, 3, 2, 1))
 
@@ -343,7 +343,7 @@ def main() raises:
     # CHECK-NEXT: 1,0,0,0,0,0,
     test_5d()
 
-    def test_1d_sorted_sampling() raises:
+    fn test_1d_sorted_sampling() raises:
         print("== test_1d_sorted_sampling")
         comptime rank = 1
         test_case_sampling[1, .float32](
@@ -358,7 +358,7 @@ def main() raises:
     # CHECK: 9,
     test_1d_sorted_sampling()
 
-    def test_2d_sorted_sampling() raises:
+    fn test_2d_sorted_sampling() raises:
         print("== test_2d_sorted_sampling")
         test_case_sampling[2, .float32](
             fill_rand,
@@ -372,7 +372,7 @@ def main() raises:
     # CHECK: 0,7,8,1,7,
     test_2d_sorted_sampling()
 
-    def test_3d_sorted_sampling() raises:
+    fn test_3d_sorted_sampling() raises:
         print("== test_3d_sorted_sampling")
         test_case_sampling[3, .float32](
             fill_rand,
@@ -386,7 +386,7 @@ def main() raises:
     # 6,9,5,2,3,1,7,9,5,1,9,0,2,3,4,
     test_3d_sorted_sampling()
 
-    def ones[
+    fn ones[
         rank: Int, dtype: DType
     ](
         buf: TileTensor[
@@ -398,7 +398,7 @@ def main() raises:
         ):
             buf.raw_store(i, 1)
 
-    def test_1d_sorted_sampling_temp() raises:
+    fn test_1d_sorted_sampling_temp() raises:
         print("== test_1d_sorted_sampling_temp")
         comptime rank = 1
         test_case_sampling[1, .float32](fill_rand, 5, 0, (10,), temperature=0.7)
@@ -407,7 +407,7 @@ def main() raises:
     # CHECK: 4,
     test_1d_sorted_sampling_temp()
 
-    def test_2d_sorted_sampling_temp() raises:
+    fn test_2d_sorted_sampling_temp() raises:
         print("== test_2d_sorted_sampling_temp")
         test_case_sampling[2, .float32](
             fill_rand,
@@ -421,7 +421,7 @@ def main() raises:
     # CHECK: 2,3,9,2,6,7,4,8,0,5,5,7,5,4,3,3,2,4,3,8,1,2,2,3,5,5,5,2,6,3,9,1,2,0,8,7,1,6,2,2,8,3,2,1,4,8,0,9,2,8,
     test_2d_sorted_sampling_temp()
 
-    def test_2d_sorted_sampling_temp_zero() raises:
+    fn test_2d_sorted_sampling_temp_zero() raises:
         print("== test_2d_sorted_sampling_temp_zero")
         test_case_sampling[2, .float32](
             fill_rand,
@@ -435,7 +435,7 @@ def main() raises:
     # CHECK: 2,6,3,2,0,8,0,1,7,8,1,6,2,1,6,3,6,9,6,9,1,3,4,6,0,1,2,6,1,5,5,7,1,7,0,8,6,0,3,5,6,9,0,7,0,8,1,2,4,8,
     test_2d_sorted_sampling_temp_zero()
 
-    def test_deterministic_sampling() raises:
+    fn test_deterministic_sampling() raises:
         print("== test_deterministic_sampling")
         test_case_sampling[2, .float32](
             ones,

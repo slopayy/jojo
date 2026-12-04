@@ -45,12 +45,12 @@ from linalg.matmul.gpu.amd import Shuffler
 from shmem.ep_comm import fused_silu_mxfp6_kernel
 
 
-def _decode_fp6_host[fmt: FP6Format](code: UInt8) -> Float32:
+fn _decode_fp6_host[fmt: FP6Format](code: UInt8) -> Float32:
     """Decodes one six-bit code via the OCP reference table."""
     return fp6_reference_table[fmt]()[Int(code)]
 
 
-def _unpack_code(packed: HostBuffer[.uint8], base: Int, i: Int) -> UInt8:
+fn _unpack_code(packed: HostBuffer[.uint8], base: Int, i: Int) -> UInt8:
     """Extracts element `i` of a packed FP6 row starting at byte `base`.
 
     Element `i` occupies bits `[6i+5 : 6i]` of a little-endian 24-bit word
@@ -65,7 +65,7 @@ def _unpack_code(packed: HostBuffer[.uint8], base: Int, i: Int) -> UInt8:
     return UInt8(Int((word >> UInt32(6 * within)) & UInt32(0x3F)))
 
 
-def _run_case[
+fn _run_case[
     hidden_size: Int, NUM_EXPERTS: Int, clamp_activation: Bool
 ](ctx: DeviceContext, num_tokens_by_expert: List[Int]) raises:
     comptime fmt = FP6Format.E2M3
@@ -226,7 +226,7 @@ def _run_case[
     )
 
 
-def main() raises:
+fn main() raises:
     seed(0)
     var ctx = DeviceContext()
     comptime assert (

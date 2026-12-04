@@ -28,53 +28,53 @@ from std.benchmark import Bench, BenchConfig, Bencher, BenchId, keep
 
 
 @inline(.never)
-def create_error_depth_1() raises:
+fn create_error_depth_1() raises:
     """Create and raise an error at depth 1."""
     raise Error("test error")
 
 
 @inline(.never)
-def create_error_depth_2() raises:
+fn create_error_depth_2() raises:
     """Create and raise an error at depth 2."""
     create_error_depth_1()
 
 
 @inline(.never)
-def create_error_depth_3() raises:
+fn create_error_depth_3() raises:
     """Create and raise an error at depth 3."""
     create_error_depth_2()
 
 
 @inline(.never)
-def create_error_depth_4() raises:
+fn create_error_depth_4() raises:
     """Create and raise an error at depth 4."""
     create_error_depth_3()
 
 
 @inline(.never)
-def create_error_depth_5() raises:
+fn create_error_depth_5() raises:
     """Create and raise an error at depth 5."""
     create_error_depth_4()
 
 
 @inline(.never)
-def create_error_depth_10() raises:
+fn create_error_depth_10() raises:
     """Create and raise an error at depth 10."""
 
     @inline(.never)
-    def d6() raises:
+    fn d6() raises:
         create_error_depth_5()
 
     @inline(.never)
-    def d7() raises:
+    fn d7() raises:
         d6()
 
     @inline(.never)
-    def d8() raises:
+    fn d8() raises:
         d7()
 
     @inline(.never)
-    def d9() raises:
+    fn d9() raises:
         d8()
 
     d9()
@@ -85,7 +85,7 @@ def create_error_depth_10() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def bench_error_catch_no_print_depth3(mut b: Bencher) raises:
+fn bench_error_catch_no_print_depth3(mut b: Bencher) raises:
     """Benchmark catching errors without printing the stack trace.
 
     This is the common case in production code - errors are caught and handled
@@ -93,7 +93,7 @@ def bench_error_catch_no_print_depth3(mut b: Bencher) raises:
     """
 
     @inline(.always)
-    def call_fn():
+    fn call_fn():
         for _ in range(100):
             try:
                 create_error_depth_3()
@@ -103,11 +103,11 @@ def bench_error_catch_no_print_depth3(mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-def bench_error_catch_depth1(mut b: Bencher) raises:
+fn bench_error_catch_depth1(mut b: Bencher) raises:
     """Benchmark with shallow call stack (depth 1)."""
 
     @inline(.always)
-    def call_fn():
+    fn call_fn():
         for _ in range(100):
             try:
                 create_error_depth_1()
@@ -117,11 +117,11 @@ def bench_error_catch_depth1(mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-def bench_error_catch_depth5(mut b: Bencher) raises:
+fn bench_error_catch_depth5(mut b: Bencher) raises:
     """Benchmark with medium call stack (depth 5)."""
 
     @inline(.always)
-    def call_fn():
+    fn call_fn():
         for _ in range(100):
             try:
                 create_error_depth_5()
@@ -131,11 +131,11 @@ def bench_error_catch_depth5(mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-def bench_error_catch_depth10(mut b: Bencher) raises:
+fn bench_error_catch_depth10(mut b: Bencher) raises:
     """Benchmark with deeper call stack (depth 10)."""
 
     @inline(.always)
-    def call_fn():
+    fn call_fn():
         for _ in range(100):
             try:
                 create_error_depth_10()
@@ -145,11 +145,11 @@ def bench_error_catch_depth10(mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-def bench_error_create_only(mut b: Bencher) raises:
+fn bench_error_create_only(mut b: Bencher) raises:
     """Benchmark just creating Error objects (no raise/catch overhead)."""
 
     @inline(.always)
-    def call_fn():
+    fn call_fn():
         for _ in range(100):
             var e = Error("test error")
             keep(e)
@@ -162,7 +162,7 @@ def bench_error_create_only(mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def main() raises:
+fn main() raises:
     var m = Bench(BenchConfig(num_repetitions=3))
 
     m.bench_function(bench_error_create_only, BenchId("error_create_only"))

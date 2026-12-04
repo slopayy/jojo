@@ -60,7 +60,7 @@ comptime CACHE_DEPTH_B = 576
 # Encoded values: input[i, j] = i * 1000 + j, stored as bf16.
 # Magnitude < 2^16 keeps bf16 exact for j<64 and i<32 — the readback is a
 # pure memcpy so we can assert 0 ulps.
-def _pattern(i: Int, j: Int) -> BFloat16:
+fn _pattern(i: Int, j: Int) -> BFloat16:
     return BFloat16(i * 1000 + j)
 
 
@@ -70,7 +70,7 @@ def _pattern(i: Int, j: Int) -> BFloat16:
 # --------------------------------------------------------------------------- #
 
 
-def kernel_case_a(
+fn kernel_case_a(
     src_ptr: MutPointer[BFloat16, MutAnyOrigin],
     out_ptr: MutPointer[BFloat16, MutAnyOrigin],
 ):
@@ -104,7 +104,7 @@ def kernel_case_a(
         i += 64
 
 
-def kernel_case_b(
+fn kernel_case_b(
     src_ptr: MutPointer[BFloat16, MutAnyOrigin],
     out_ptr: MutPointer[BFloat16, MutAnyOrigin],
 ):
@@ -141,7 +141,7 @@ def kernel_case_b(
 # --------------------------------------------------------------------------- #
 
 
-def test_case_a(ctx: DeviceContext) raises:
+fn test_case_a(ctx: DeviceContext) raises:
     print("--- Case A: MHA-like, stride=(64,1), head_dim_offset=0 ---")
 
     var size = BN * DEPTH
@@ -175,7 +175,7 @@ def test_case_a(ctx: DeviceContext) raises:
     print("  PASSED")
 
 
-def test_case_b(ctx: DeviceContext) raises:
+fn test_case_b(ctx: DeviceContext) raises:
     print("--- Case B: MLA-like, stride=(576,1), head_dim_offset=512 ---")
 
     comptime head_dim_offset = 512
@@ -221,7 +221,7 @@ def test_case_b(ctx: DeviceContext) raises:
     print("  PASSED")
 
 
-def main() raises:
+fn main() raises:
     print("=" * 60)
     print("SubTileLoaderLDS SMOKE TEST")
     print("=" * 60)

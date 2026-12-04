@@ -26,7 +26,7 @@ from max.gpu.sync import barrier
 
 
 @inline(.always)
-def _device_scope() -> StaticString:
+fn _device_scope() -> StaticString:
     comptime if is_amd_gpu():
         return "agent"
     else:
@@ -49,7 +49,7 @@ comptime _COOP_SPIN_LIMIT = 1 << 24
 comptime _MAX_COOP_GROUP = 16
 
 
-def coop_row_words(batch_size: Int, group_size: Int) -> Int:
+fn coop_row_words(batch_size: Int, group_size: Int) -> Int:
     """Returns the workspace size in `Int32` words.
 
     Args:
@@ -65,7 +65,7 @@ def coop_row_words(batch_size: Int, group_size: Int) -> Int:
     )
 
 
-def coop_group_size(
+fn coop_group_size(
     ctx: DeviceContext, batch_size: Int, block_size: Int, n_vec: Int
 ) raises -> Int:
     """Chooses a resident AMD block group for each row.
@@ -106,14 +106,14 @@ struct CoopRow[group_size: Int](TrivialRegisterPassable):
     var _phase: Int
 
     @inline(.always)
-    def __init__(out self, row: Int, rank: Int):
+    fn __init__(out self, row: Int, rank: Int):
         self.rank = rank
         self._row = row
         self._round = 0
         self._phase = 0
 
     @inline(.always)
-    def _counter(
+    fn _counter(
         self, workspace: UnsafePointer[Int32, MutAnyOrigin]
     ) -> UnsafePointer[Int32, MutAnyOrigin]:
         return workspace + self._row * (
@@ -121,7 +121,7 @@ struct CoopRow[group_size: Int](TrivialRegisterPassable):
         )
 
     @inline(.always)
-    def _slots(
+    fn _slots(
         self, workspace: UnsafePointer[Int32, MutAnyOrigin]
     ) -> UnsafePointer[Float32, MutAnyOrigin]:
         return (self._counter(workspace) + _COOP_CONTROL_WORDS).bitcast[
@@ -129,7 +129,7 @@ struct CoopRow[group_size: Int](TrivialRegisterPassable):
         ]()
 
     @inline(.always)
-    def _arrive_and_wait(
+    fn _arrive_and_wait(
         mut self, workspace: UnsafePointer[Int32, MutAnyOrigin]
     ):
         """Synchronizes the group with device-scoped release and acquire fences.
@@ -164,12 +164,12 @@ struct CoopRow[group_size: Int](TrivialRegisterPassable):
         barrier()
 
     @inline(.always)
-    def sync(mut self, workspace: UnsafePointer[Int32, MutAnyOrigin]):
+    fn sync(mut self, workspace: UnsafePointer[Int32, MutAnyOrigin]):
         """Makes each block's preceding global writes visible to its peers."""
         self._arrive_and_wait(workspace)
 
     @inline(.always)
-    def gather[
+    fn gather[
         width: Int
     ](
         mut self,
@@ -204,7 +204,7 @@ struct CoopRow[group_size: Int](TrivialRegisterPassable):
         barrier()
 
     @inline(.always)
-    def combine[
+    fn combine[
         width: Int, combine_fn: _ReduceFn
     ](
         mut self,

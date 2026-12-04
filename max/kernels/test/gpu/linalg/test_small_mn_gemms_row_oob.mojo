@@ -39,7 +39,7 @@ from linalg.matmul.gpu.sm100_structured.default.tuning_configs import (
 )
 
 
-def _first_non_divisible_m(m_start: Int, m_end: Int, tile_m: Int) -> Int:
+fn _first_non_divisible_m(m_start: Int, m_end: Int, tile_m: Int) -> Int:
     """First M in [m_start, m_end) with M % tile_m != 0, or -1 if none.
 
     Only such M values make the grid overshoot the final rows; for divisible
@@ -51,7 +51,7 @@ def _first_non_divisible_m(m_start: Int, m_end: Int, tile_m: Int) -> Int:
     return -1
 
 
-def _num_row_oob_cases() -> Int:
+fn _num_row_oob_cases() -> Int:
     """Number of tuning entries whose grid can overshoot the final rows."""
     var configs = _get_tuning_list_small_MN_gemms_bf16()
     var count = 0
@@ -65,7 +65,7 @@ def _num_row_oob_cases() -> Int:
     return count
 
 
-def run_case[
+fn run_case[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -208,7 +208,7 @@ def run_case[
     _ = c_ref_dev^
 
 
-def main() raises:
+fn main() raises:
     # If retuning ever removes all tile_m > 1 entries (or leaves only ranges
     # with no non-divisible M), this test no longer covers anything; fail the
     # build loudly so it gets updated or removed rather than passing vacuously.

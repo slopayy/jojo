@@ -22,7 +22,7 @@ from std.utils import IndexList
 from std.utils.coord import Coord, coord_to_index_list
 
 
-def random_normal[
+fn random_normal[
     dtype: DType,
     rank: Int,
     //,
@@ -99,7 +99,7 @@ def random_normal[
         grid_block = numel
 
     @inline(.always)
-    def generate[width: Int, alignment: Int = 1](idx: Coord) {var}:
+    fn generate[width: Int, alignment: Int = 1](idx: Coord) {var}:
         comptime assert (
             width == 1
         ), "PyTorch-compat normal kernel uses scalar lanes"

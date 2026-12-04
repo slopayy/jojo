@@ -38,7 +38,7 @@
 # NO-STACK-ALLOC-NOT: alloca {{.*}}[23 x double]
 
 
-def test_number_parsing() raises -> String:
+fn test_number_parsing() raises -> String:
     """Test that number parsing functions work correctly with optimized lookup tables.
     """
     var result = String()
@@ -57,7 +57,7 @@ def test_number_parsing() raises -> String:
     return result
 
 
-def main() raises:
+fn main() raises:
     var results = test_number_parsing()
 
     # We don't actually need to print the results for the test,

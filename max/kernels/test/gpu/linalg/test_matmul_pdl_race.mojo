@@ -43,7 +43,7 @@ from std.math import ceildiv
 from std.sys import get_defined_int
 
 
-def consumer_kernel[
+fn consumer_kernel[
     dtype: DType,
 ](
     input: MutPointer[Scalar[dtype], MutAnyOrigin],
@@ -68,7 +68,7 @@ def consumer_kernel[
         output[i] = input[i]
 
 
-def run_pdl_race_test[
+fn run_pdl_race_test[
     dtype: DType,
     M: Int,
     N: Int,
@@ -216,7 +216,7 @@ def run_pdl_race_test[
     print("PASS: ", num_iters, " iterations completed without race")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Use env vars for configurability
         # var M = get_defined_int["M", 8]()

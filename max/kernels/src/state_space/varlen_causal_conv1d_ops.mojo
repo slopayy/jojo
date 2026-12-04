@@ -75,7 +75,7 @@ struct CausalConv1DVarlenUpdate[activation: StaticString]:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         target: StaticString,
     ](
@@ -355,7 +355,7 @@ struct CausalConv1DVarlenUpdate[activation: StaticString]:
 
 
 @extensibility.register_shape_function("causal_conv1d_varlen_update")
-def causal_conv1d_varlen_update_shape(
+fn causal_conv1d_varlen_update_shape(
     x: Some[Tensor],
     weight: Some[Tensor],
     bias: Some[Tensor],
@@ -421,7 +421,7 @@ struct CausalConv1DVarlenStates:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         target: StaticString,
     ](
@@ -488,7 +488,7 @@ struct CausalConv1DVarlenStates:
 
 
 @extensibility.register_shape_function("causal_conv1d_varlen_states")
-def causal_conv1d_varlen_states_shape(
+fn causal_conv1d_varlen_states_shape(
     x: Some[Tensor],
     cu_seqlens: Some[Tensor],
 ) -> IndexList[3]:

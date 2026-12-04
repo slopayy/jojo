@@ -27,7 +27,7 @@ comptime expm1_f64_sweep_hi = 720.0
 comptime expm1_f32_sweep_hi = 95.0
 
 
-def _libm_expm1[dtype: DType](x: Scalar[dtype]) -> Scalar[dtype]:
+fn _libm_expm1[dtype: DType](x: Scalar[dtype]) -> Scalar[dtype]:
     """Host libm `expm1` in the given precision, the oracle for the GPU result.
     """
     comptime if dtype == .float32:
@@ -40,7 +40,7 @@ def _libm_expm1[dtype: DType](x: Scalar[dtype]) -> Scalar[dtype]:
         )
 
 
-def _ulp_distance[
+fn _ulp_distance[
     dtype: DType
 ](a: Scalar[dtype], b: Scalar[dtype]) -> Int where dtype.is_floating_point():
     comptime assert dtype in (DType.float32, DType.float64)
@@ -60,7 +60,7 @@ def _ulp_distance[
     return Int(max(ia, ib) - min(ia, ib))
 
 
-def _check[
+fn _check[
     dtype: DType
 ](
     ctx: DeviceContext, inputs: List[Scalar[dtype]], max_ulp: Int
@@ -85,7 +85,7 @@ def _check[
     var out_ptr = out_device.unsafe_ptr()
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_ptr, var in_ptr}:
         var idx = Int(idx0[0].value())
@@ -141,7 +141,7 @@ def _check[
     )
 
 
-def _specials[
+fn _specials[
     dtype: DType
 ]() -> List[Scalar[dtype]] where dtype.is_floating_point():
     return [
@@ -161,7 +161,7 @@ def _specials[
     ]
 
 
-def _expm1_inputs[
+fn _expm1_inputs[
     dtype: DType
 ](hi: Scalar[dtype]) -> List[Scalar[dtype]] where dtype.is_floating_point():
     var xs = _specials[dtype]()
@@ -197,7 +197,7 @@ def _expm1_inputs[
     return xs^
 
 
-def test_expm1_f64() raises:
+fn test_expm1_f64() raises:
     with DeviceContext() as ctx:
         # `main` skips this test on Apple GPU, which has no float64.
         comptime if not default_accelerator().is_apple_gpu():
@@ -207,7 +207,7 @@ def test_expm1_f64() raises:
             )
 
 
-def test_expm1_f32() raises:
+fn test_expm1_f32() raises:
     with DeviceContext() as ctx:
         comptime max_ulp = 1
         _check[.float32](
@@ -215,7 +215,7 @@ def test_expm1_f32() raises:
         )
 
 
-def _check_half_subnormals[
+fn _check_half_subnormals[
     dtype: DType, utype: DType
 ](
     ctx: DeviceContext, bits: List[Scalar[utype]]
@@ -230,7 +230,7 @@ def _check_half_subnormals[
     var out_ptr = out_device.unsafe_ptr()
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_ptr, var in_ptr}:
         var idx = Int(idx0[0].value())
@@ -248,7 +248,7 @@ def _check_half_subnormals[
             )
 
 
-def test_expm1_bfloat16_subnormals() raises:
+fn test_expm1_bfloat16_subnormals() raises:
     with DeviceContext() as ctx:
         # Zeros, min/max subnormal, min normal, +-inf, 1.0, -1.0 (both signs
         # for the subnormals).
@@ -271,7 +271,7 @@ def test_expm1_bfloat16_subnormals() raises:
         _check_half_subnormals[.bfloat16](ctx, bits)
 
 
-def test_expm1_float16_subnormals() raises:
+fn test_expm1_float16_subnormals() raises:
     with DeviceContext() as ctx:
         var bits: List[UInt16] = [
             0x0000,
@@ -292,7 +292,7 @@ def test_expm1_float16_subnormals() raises:
         _check_half_subnormals[.float16](ctx, bits)
 
 
-def main() raises:
+fn main() raises:
     var suite = TestSuite.discover_tests[__functions_in_module()]()
     comptime if default_accelerator().is_apple_gpu():
         suite.skip[test_expm1_f64]()

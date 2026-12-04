@@ -44,14 +44,14 @@ from std.testing import (
 from std.utils.numerics import min_or_neg_inf
 
 
-def is_benchmark() -> Bool:
+fn is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark" or arg == "-benchmark":
             return True
     return False
 
 
-def test[
+fn test[
     qkv_type: DType,
     depth: Int,
     num_heads: Int,
@@ -177,7 +177,7 @@ def test[
     )
 
     @inline(.always)
-    def kernel_launch(
+    fn kernel_launch(
         ctx: DeviceContext,
     ) raises {
         var q_device,
@@ -295,7 +295,7 @@ def test[
 comptime USE_FP8 = get_defined_bool["USE_FP8", False]()
 
 
-def test_helper[depth: Int](ctx: DeviceContext) raises:
+fn test_helper[depth: Int](ctx: DeviceContext) raises:
     comptime dtype = DType.float8_e4m3fn if USE_FP8 else DType.bfloat16
     test[dtype, depth=depth, num_heads=1](128, 128, ctx)
     test[dtype, depth=depth, num_heads=1](384, 384, ctx)
@@ -396,7 +396,7 @@ def test_helper[depth: Int](ctx: DeviceContext) raises:
             test[dtype, depth=depth, num_heads=1, group=1](seq_len, 1024, ctx)
 
 
-def test_fold_eligibility() raises:
+fn test_fold_eligibility() raises:
     """Pin `_mha_decode_fold_ok`'s answer per shape.
 
     Both the `is_token_generation` routing decision and the dispatch ladder call
@@ -489,7 +489,7 @@ def test_fold_eligibility() raises:
     )
 
 
-def test_fold_wide_mma() raises:
+fn test_fold_wide_mma() raises:
     """Pin `mha_decode_fold_wide_mma`'s answer per shape.
 
     The wide arm is a pure perf choice — every width is numerically correct on
@@ -550,7 +550,7 @@ def test_fold_wide_mma() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     test_fold_eligibility()
     test_fold_wide_mma()
     with DeviceContext() as ctx:

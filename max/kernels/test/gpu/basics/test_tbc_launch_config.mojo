@@ -18,7 +18,7 @@ from max.gpu.host import DeviceContext, Dim
 from max.gpu import block_idx, cluster_idx
 
 
-def test_thread_block_cluster():
+fn test_thread_block_cluster():
     var rank = block_rank_in_cluster()
     print(
         "cluster_ids=(",
@@ -44,7 +44,7 @@ def test_thread_block_cluster():
 # CHECK-DAG: cluster_ids=( 0 , 0 , 0 ) block_ids=( 0 , 0 ) block_rank=( 0 )
 # CHECK-DAG: cluster_ids=( 0 , 1 , 0 ) block_ids=( 0 , 1 ) block_rank=( 0 )
 # CHECK-DAG: cluster_ids=( 0 , 1 , 0 ) block_ids=( 1 , 1 ) block_rank=( 1 )
-def test_tbc_launch_config_2x1x1(ctx: DeviceContext) raises:
+fn test_tbc_launch_config_2x1x1(ctx: DeviceContext) raises:
     print("== test_tbc_launch_config_2x1x1")
     comptime kernel = test_thread_block_cluster
     ctx.enqueue_function[kernel](
@@ -60,7 +60,7 @@ def test_tbc_launch_config_2x1x1(ctx: DeviceContext) raises:
 # CHECK-DAG: cluster_ids=( 0 , 0 , 0 ) block_ids=( 0 , 0 ) block_rank=( 0 )
 # CHECK-DAG: cluster_ids=( 1 , 0 , 0 ) block_ids=( 1 , 1 ) block_rank=( 1 )
 # CHECK-DAG: cluster_ids=( 1 , 0 , 0 ) block_ids=( 1 , 0 ) block_rank=( 0 )
-def test_tbc_launch_config_1x2x1(ctx: DeviceContext) raises:
+fn test_tbc_launch_config_1x2x1(ctx: DeviceContext) raises:
     print("== test_tbc_launch_config_1x2x1")
     comptime kernel = test_thread_block_cluster
     ctx.enqueue_function[kernel](
@@ -104,7 +104,7 @@ def test_tbc_launch_config_1x2x1(ctx: DeviceContext) raises:
 # CHECK-DAG: cluster_ids=( 0 , 0 , 0 ) block_ids=( 0 , 0 ) block_rank=( 4 )
 # CHECK-DAG: cluster_ids=( 1 , 1 , 0 ) block_ids=( 3 , 3 ) block_rank=( 3 )
 # CHECK-DAG: cluster_ids=( 1 , 1 , 0 ) block_ids=( 2 , 2 ) block_rank=( 4 )
-def test_tbc_launch_config_2x2x2(ctx: DeviceContext) raises:
+fn test_tbc_launch_config_2x2x2(ctx: DeviceContext) raises:
     print("== test_tbc_launch_config_2x2x2")
     comptime kernel = test_thread_block_cluster
     ctx.enqueue_function[kernel](
@@ -115,7 +115,7 @@ def test_tbc_launch_config_2x2x2(ctx: DeviceContext) raises:
     ctx.synchronize()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_tbc_launch_config_2x1x1(ctx)
         test_tbc_launch_config_1x2x1(ctx)

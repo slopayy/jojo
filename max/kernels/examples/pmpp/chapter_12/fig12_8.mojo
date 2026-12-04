@@ -29,7 +29,7 @@ comptime NUM_WARPS = BLOCK_DIM // WARP_SIZE
 
 # ========================== DEVICE FUNCTIONS ==========================
 @inline(.always)
-def cond(val: UInt32) -> Bool:
+fn cond(val: UInt32) -> Bool:
     """Filter: keep only even numbers.
 
     Args:
@@ -41,7 +41,7 @@ def cond(val: UInt32) -> Bool:
     return (val % 2) == 0
 
 
-def warp_scan(val: UInt32) -> UInt32:
+fn warp_scan(val: UInt32) -> UInt32:
     """Warp-level inclusive scan using shuffle operations.
 
     Args:
@@ -63,7 +63,7 @@ def warp_scan(val: UInt32) -> UInt32:
     return result
 
 
-def block_scan(
+fn block_scan(
     val: UInt32,
     warp_sums: UnsafePointer[mut=True, UInt32, _, address_space=.SHARED],
 ) -> UInt32:
@@ -102,7 +102,7 @@ def block_scan(
     return result
 
 
-def block_exclusive_scan(
+fn block_exclusive_scan(
     val: UInt32,
     warp_sums: UnsafePointer[mut=True, UInt32, _, address_space=.SHARED],
     temp: UnsafePointer[mut=True, UInt32, _, address_space=.SHARED],
@@ -129,7 +129,7 @@ def block_exclusive_scan(
 
 
 # ========================== KERNEL CODE ==========================
-def filter_kernel(
+fn filter_kernel(
     input: UnsafePointer[UInt32, MutAnyOrigin],
     output: UnsafePointer[UInt32, MutAnyOrigin],
     output_size: UnsafePointer[UInt32, MutAnyOrigin],
@@ -175,7 +175,7 @@ def filter_kernel(
         output_size[0] = offset + keep
 
 
-def main() raises:
+fn main() raises:
     """Test the stable filter kernel."""
     # Use single block for simplified demo
     comptime N = BLOCK_DIM

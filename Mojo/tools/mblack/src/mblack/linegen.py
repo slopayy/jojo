@@ -233,7 +233,7 @@ class LineGenerator(Visitor[Line]):
         if Preview.annotation_parens not in self.mode:
             yield from self.visit_stmt(
                 node,
-                keywords={"def"},
+                keywords={"def", "fn"},
                 parens=set(),
                 nodeTypes={token.MLIR_REGION},
                 keywords_first_child_only=True,

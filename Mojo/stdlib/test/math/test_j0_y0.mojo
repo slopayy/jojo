@@ -17,7 +17,7 @@ from std.testing import assert_true, TestSuite
 from std.utils.numerics import FPUtils
 
 
-def _ulp[dtype: DType](v: Float64) -> Float64:
+fn _ulp[dtype: DType](v: Float64) -> Float64:
     """Returns the spacing of `dtype` values in the binade of `v`, in float64;
     below the normal range it is the smallest subnormal."""
     comptime mant = FPUtils[dtype].mantissa_width()
@@ -26,7 +26,7 @@ def _ulp[dtype: DType](v: Float64) -> Float64:
     return ldexp(Float64(1), Int32(max(e, emin) - mant))
 
 
-def _inputs() -> List[Float64]:
+fn _inputs() -> List[Float64]:
     var xs = List[Float64]()
     # Dense sweep over the oscillating region, both signs.
     for i in range(-4000, 4001):
@@ -73,7 +73,7 @@ def _inputs() -> List[Float64]:
     return xs^
 
 
-def _scale(x: Float64) -> Float64:
+fn _scale(x: Float64) -> Float64:
     """Returns the magnitude scale of j0/y0 around x (their envelope)."""
     comptime two_over_pi = 0.6366197723675814
     var ax = abs(x)
@@ -82,7 +82,7 @@ def _scale(x: Float64) -> Float64:
     return sqrt(two_over_pi / ax)
 
 
-def _check[dtype: DType, is_y0: Bool]() raises where dtype.is_floating_point():
+fn _check[dtype: DType, is_y0: Bool]() raises where dtype.is_floating_point():
     """Compares std.math j0/y0 with libm's float64 j0/y0.
 
     The error is measured in ulps of the result, but near zeros of the
@@ -130,7 +130,7 @@ def _check[dtype: DType, is_y0: Bool]() raises where dtype.is_floating_point():
     )
 
 
-def test_j0_y0_specials() raises:
+fn test_j0_y0_specials() raises:
     assert_true(j0(Float64(0)) == 1)
     assert_true(j0(Float32(-0.0)) == 1)
     assert_true(j0(inf[.float64]()) == 0)
@@ -144,14 +144,14 @@ def test_j0_y0_specials() raises:
     assert_true(isnan(y0(nan[.float32]())))
 
 
-def test_j0_y0_accuracy() raises:
+fn test_j0_y0_accuracy() raises:
     _check[.float64, False]()
     _check[.float64, True]()
     _check[.float32, False]()
     _check[.float32, True]()
 
 
-def test_j0_y0_simd() raises:
+fn test_j0_y0_simd() raises:
     var x = SIMD[.float64, 4](0.5, 3.0, 2.0e5, 1.0e30)
     var j = j0(x)
     var y = y0(x)
@@ -160,5 +160,5 @@ def test_j0_y0_simd() raises:
         assert_true(y[i] == y0(x[i]))
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -19,14 +19,14 @@ comptime A100_TARGET = get_gpu_target["sm_80"]()
 comptime MI355X_TARGET = get_gpu_target["mi355x"]()
 
 
-def test_abs() raises:
-    def do_abs[
+fn test_abs() raises:
+    fn do_abs[
         dtype: DType, *, width: Int = 1
     ](val: SIMD[dtype, width]) -> type_of(val):
         return abs(val)
 
     # AMD GPU kernels cannot have a return value
-    def do_abs_noreturn[
+    fn do_abs_noreturn[
         dtype: DType, *, width: Int = 1
     ](val: SIMD[dtype, width], x: Pointer[mut=True, Scalar[dtype], _]):
         x.unsafe_store(0, abs(val))
@@ -86,5 +86,5 @@ def test_abs() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

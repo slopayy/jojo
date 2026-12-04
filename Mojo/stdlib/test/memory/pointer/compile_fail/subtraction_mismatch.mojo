@@ -17,7 +17,7 @@
 # spaces or pointee types, for both `offset_from()` and the `-` operator.
 
 
-def main():
+fn main():
     var x = 42
     var y = 4.2
     var p = Pointer(to=x)

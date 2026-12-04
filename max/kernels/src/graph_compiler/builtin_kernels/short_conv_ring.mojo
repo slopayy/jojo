@@ -34,7 +34,7 @@ struct Struct_short_conv_ring:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         ring_dtype: DType,
         commit: Bool,
@@ -71,7 +71,7 @@ struct Struct_fused_qk_rms_norm_short_conv_ragged_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         cache_dtype: DType,
         ring_dtype: DType,

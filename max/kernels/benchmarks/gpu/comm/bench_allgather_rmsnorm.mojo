@@ -63,13 +63,13 @@ from std.math import rsqrt
 
 
 @inline(.always)
-def _gathered_value[in_dtype: DType](row: Int, col: Int) -> Scalar[in_dtype]:
+fn _gathered_value[in_dtype: DType](row: Int, col: Int) -> Scalar[in_dtype]:
     """Value at global (row, col) of the gathered stream (shard fill + oracle).
     """
     return Scalar[in_dtype](1 + (row % 13)) + Scalar[in_dtype](col % 251)
 
 
-def _launch_norm_full[
+fn _launch_norm_full[
     in_dtype: DType,
     num_cols: Int,
     epsilon: Float32,
@@ -91,13 +91,13 @@ def _launch_norm_full[
     @inline(.always)
     @__copy_capture(in_buf)
     @__parameter
-    def input_fn[width: Int](coords: Coord) -> SIMD[in_dtype, width]:
+    fn input_fn[width: Int](coords: Coord) -> SIMD[in_dtype, width]:
         return in_buf.raw_load[width=width](in_buf.layout(coords))
 
     @inline(.always)
     @__copy_capture(out_buf)
     @__parameter
-    def output_fn[
+    fn output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[in_dtype, width]) -> None:
         out_buf.raw_store[width=width, alignment=alignment](
@@ -114,7 +114,7 @@ def _launch_norm_full[
     ](Coord(rows, num_cols), gamma, ctx)
 
 
-def _verify_results[
+fn _verify_results[
     in_dtype: DType,
     ngpus: Int,
     num_cols: Int,
@@ -296,7 +296,7 @@ def _verify_results[
     _ = ag_r^
 
 
-def bench_allgather_rmsnorm[
+fn bench_allgather_rmsnorm[
     in_dtype: DType,
     ngpus: Int,
     num_cols: Int,
@@ -473,7 +473,7 @@ def bench_allgather_rmsnorm[
     )
 
     @inline(.always)
-    def _rebuild_shards(
+    fn _rebuild_shards(
         cache_iter: Int,
         mut in_shards: Array[ShardType, ngpus],
     ) {imm}:
@@ -487,11 +487,11 @@ def bench_allgather_rmsnorm[
 
     # ===== Variant 1: all-gather only -> t_AG =====
     @inline(.always)
-    def bench_ag_iter(
+    fn bench_ag_iter(
         mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {mut in_shards, imm}:
         @inline(.always)
-        def call_fn(
+        fn call_fn(
             ctx_inner: DeviceContext, cache_iter: Int
         ) raises {mut in_shards, imm}:
             _rebuild_shards(cache_iter, in_shards)
@@ -524,11 +524,11 @@ def bench_allgather_rmsnorm[
 
     # ===== Variant 2: standalone RMSNorm on a cold full tensor -> t_norm =====
     @inline(.always)
-    def bench_norm_cold_iter(
+    fn bench_norm_cold_iter(
         mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {imm}:
         @inline(.always)
-        def call_fn(ctx_inner: DeviceContext, cache_iter: Int) raises {imm}:
+        fn call_fn(ctx_inner: DeviceContext, cache_iter: Int) raises {imm}:
             if num_rows > 0:
                 _launch_norm_full[
                     in_dtype, num_cols, epsilon, weight_offset_f32
@@ -552,11 +552,11 @@ def bench_allgather_rmsnorm[
 
     # ===== Variant 3: AG then RMSNorm on the live gathered output -> t_chained =
     @inline(.always)
-    def bench_chained_iter(
+    fn bench_chained_iter(
         mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {mut in_shards, imm}:
         @inline(.always)
-        def call_fn(
+        fn call_fn(
             ctx_inner: DeviceContext, cache_iter: Int
         ) raises {mut in_shards, imm}:
             _rebuild_shards(cache_iter, in_shards)
@@ -599,11 +599,11 @@ def bench_allgather_rmsnorm[
 
     # ===== Variant 4: fused all-gather + RMSNorm kernel -> t_fused =====
     @inline(.always)
-    def bench_fused_iter(
+    fn bench_fused_iter(
         mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {mut in_shards, imm}:
         @inline(.always)
-        def call_fn(
+        fn call_fn(
             ctx_inner: DeviceContext, cache_iter: Int
         ) raises {mut in_shards, imm}:
             _rebuild_shards(cache_iter, in_shards)
@@ -630,16 +630,16 @@ def bench_allgather_rmsnorm[
 
     # ===== Variant 5: shape-gated dispatch =====
     @inline(.always)
-    def bench_dispatch_iter(
+    fn bench_dispatch_iter(
         mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {imm}:
         @inline(.always)
-        def call_fn(ctx_inner: DeviceContext, cache_iter: Int) raises {imm}:
+        fn call_fn(ctx_inner: DeviceContext, cache_iter: Int) raises {imm}:
             var in_shards = Array[ShardType, ngpus](uninitialized=True)
             _rebuild_shards(cache_iter, in_shards)
 
             @inline(.always)
-            def two_launch() raises {imm}:
+            fn two_launch() raises {imm}:
                 var out_base = rebind[
                     MutPointer[Scalar[in_dtype], MutAnyOrigin]
                 ](sum_full[ctx_idx].unsafe_ptr())
@@ -718,7 +718,7 @@ def bench_allgather_rmsnorm[
     _ = gamma_host^
 
 
-def main() raises:
+fn main() raises:
     comptime in_dtype = get_defined_dtype["in_dtype", .bfloat16]()
     comptime quantize = get_defined_bool["quantize", False]()
     comptime num_gpus = get_defined_int["num_gpus", 4]()

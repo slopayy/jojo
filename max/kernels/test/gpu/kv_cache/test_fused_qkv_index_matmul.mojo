@@ -84,7 +84,7 @@ comptime index_kv_params = KVCacheStaticParams(
 )
 
 
-def execute_dual_cache_fused_bf16[
+fn execute_dual_cache_fused_bf16[
     index_kv_dtype: DType = DType.bfloat16,
     rtol: Float32 = 1e-2,
     atol: Float32 = 1e-2,
@@ -512,7 +512,7 @@ def execute_dual_cache_fused_bf16[
     _ = index_lut^
 
 
-def main() raises:
+fn main() raises:
     seed(42)
     with DeviceContext() as ctx:
         # Context-encoding (prefill): a couple of small ragged prompts.

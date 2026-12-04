@@ -39,7 +39,7 @@ comptime DIR_SEPARATOR = "/"
 """The directory separator character for path operations."""
 
 
-def cwd() raises -> Path:
+fn cwd() raises -> Path:
     """Gets the current directory.
 
     Returns:
@@ -73,7 +73,7 @@ def cwd() raises -> Path:
 
 
 @inline(.always)
-def _dir_of_current_file() raises -> Path:
+fn _dir_of_current_file() raises -> Path:
     """Gets the directory the file is at.
 
     Returns:
@@ -83,7 +83,7 @@ def _dir_of_current_file() raises -> Path:
 
 
 @inline(.never)
-def _dir_of_current_file_impl(file_name: StaticString) raises -> Path:
+fn _dir_of_current_file_impl(file_name: StaticString) raises -> Path:
     var i = String(file_name).rfind(DIR_SEPARATOR)
     return Path(file_name[byte=0:i])
 
@@ -102,7 +102,7 @@ struct Path(
     var path: String
     """The underlying path string representation."""
 
-    def __init__(out self) raises:
+    fn __init__(out self) raises:
         """Initializes a path with the current directory.
 
         Raises:
@@ -111,7 +111,7 @@ struct Path(
         self = cwd()
 
     # Note: Not @implicit so that allocation is not implicit.
-    def __init__(out self, path: StringSlice):
+    fn __init__(out self, path: StringSlice):
         """Initializes a path with the provided path.
 
         Args:
@@ -120,7 +120,7 @@ struct Path(
         self.path = String(path)
 
     @implicit
-    def __init__(out self, var path: String):
+    fn __init__(out self, var path: String):
         """Initializes a path with the provided path.
 
         Args:
@@ -129,7 +129,7 @@ struct Path(
         self.path = path^
 
     @implicit
-    def __init__(out self, path: StringLiteral):
+    fn __init__(out self, path: StringLiteral):
         """Initializes a path with the provided path.
 
         Args:
@@ -137,7 +137,7 @@ struct Path(
         """
         self.path = path
 
-    def __truediv__(self, suffix: Self) -> Self:
+    fn __truediv__(self, suffix: Self) -> Self:
         """Joins two paths using the system-defined path separator.
 
         Args:
@@ -148,7 +148,7 @@ struct Path(
         """
         return self.__truediv__(StringSlice(suffix.path))
 
-    def __truediv__(self, suffix: StringSlice) -> Self:
+    fn __truediv__(self, suffix: StringSlice) -> Self:
         """Joins two paths using the system-defined path separator.
 
         Args:
@@ -161,7 +161,7 @@ struct Path(
         res /= suffix
         return res
 
-    def __itruediv__(mut self, suffix: StringSlice):
+    fn __itruediv__(mut self, suffix: StringSlice):
         """Joins two paths using the system-defined path separator.
 
         Args:
@@ -174,7 +174,7 @@ struct Path(
             self.path += suffix
 
     @inline(.always)
-    def __bool__(self) -> Bool:
+    fn __bool__(self) -> Bool:
         """Checks if the path is not empty.
 
         Returns:
@@ -182,7 +182,7 @@ struct Path(
         """
         return self.path.byte_length() > 0
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """
         Formats this path to the provided Writer.
 
@@ -193,7 +193,7 @@ struct Path(
         writer.write(self.path)
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """Write the repr of this `Path` to a writer.
 
         Writes the path in the format `Path('...')`.
@@ -204,7 +204,7 @@ struct Path(
         fmt.FormatStruct(writer, "Path").fields(fmt.Repr(self.path))
 
     @inline(.always)
-    def __fspath__(self) -> String:
+    fn __fspath__(self) -> String:
         """Returns a string representation of the path.
 
         Returns:
@@ -212,7 +212,7 @@ struct Path(
         """
         return self.path
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         """Returns True if the two paths are equal.
 
         Args:
@@ -223,7 +223,7 @@ struct Path(
         """
         return String(self) == String(other)
 
-    def __eq__(self, other: StringSlice) -> Bool:
+    fn __eq__(self, other: StringSlice) -> Bool:
         """Returns True if the two paths are equal.
 
         Args:
@@ -235,7 +235,7 @@ struct Path(
         return StringSlice(self.path) == other
 
     @inline(.always)
-    def __lt__(self, other: Self) -> Bool:
+    fn __lt__(self, other: Self) -> Bool:
         """Returns True if this path is less than the other path.
 
         Comparison uses lexicographic ordering of the underlying path strings.
@@ -248,7 +248,7 @@ struct Path(
         """
         return self.path < other.path
 
-    def stat(self) raises -> stat_result:
+    fn stat(self) raises -> stat_result:
         """Returns the stat information on the path.
 
         Returns:
@@ -267,7 +267,7 @@ struct Path(
         """
         return std.os.stat(self)
 
-    def lstat(self) raises -> stat_result:
+    fn lstat(self) raises -> stat_result:
         """Returns the lstat information on the path. This is similar to stat,
         but if the file is a symlink then it gives you information about the
         symlink rather than the target.
@@ -281,7 +281,7 @@ struct Path(
         return std.os.lstat(self)
 
     @inline(.always)
-    def exists(self) -> Bool:
+    fn exists(self) -> Bool:
         """Returns True if the path exists and False otherwise.
 
         Returns:
@@ -298,7 +298,7 @@ struct Path(
         """
         return std.os.path.exists(self)
 
-    def expanduser(self) raises -> Path:
+    fn expanduser(self) raises -> Path:
         """Expands a prefixed `~` with `$HOME` on posix
         If environment variables are not set or the `path` is not
         prefixed with `~`, returns the `path` unmodified.
@@ -322,7 +322,7 @@ struct Path(
         return std.os.path.expanduser(self)
 
     @staticmethod
-    def home() raises -> Path:
+    fn home() raises -> Path:
         """Returns `$HOME` on posix.
         If environment variables are not set it returns `~`.
 
@@ -344,7 +344,7 @@ struct Path(
         """
         return std.os.path.expanduser("~")
 
-    def is_dir(self) -> Bool:
+    fn is_dir(self) -> Bool:
         """Returns True if the path is a directory and False otherwise.
 
         Returns:
@@ -363,7 +363,7 @@ struct Path(
         """
         return std.os.path.isdir(self)
 
-    def is_file(self) -> Bool:
+    fn is_file(self) -> Bool:
         """Returns True if the path is a file and False otherwise.
 
         Returns:
@@ -382,7 +382,7 @@ struct Path(
         """
         return std.os.path.isfile(self)
 
-    def read_text(self) raises -> String:
+    fn read_text(self) raises -> String:
         """Returns content of the file.
 
         Returns:
@@ -406,7 +406,7 @@ struct Path(
         with open(self, "r") as f:
             return f.read()
 
-    def read_bytes(self) raises -> List[Byte]:
+    fn read_bytes(self) raises -> List[Byte]:
         """Returns content of the file as bytes.
 
         Returns:
@@ -431,7 +431,7 @@ struct Path(
         with open(self, "r") as f:
             return f.read_bytes()
 
-    def write_text[T: Writable](self, value: T) raises:
+    fn write_text[T: Writable](self, value: T) raises:
         """Writes the value to the file as text.
 
         Parameters:
@@ -458,7 +458,7 @@ struct Path(
         with open(self, "w") as f:
             f.write(value)
 
-    def write_bytes(self, bytes: Span[Byte, _]) raises:
+    fn write_bytes(self, bytes: Span[Byte, _]) raises:
         """Writes bytes to the file.
 
         Args:
@@ -483,7 +483,7 @@ struct Path(
         with open(self, "w") as f:
             f.write_bytes(bytes)
 
-    def suffix(self) -> String:
+    fn suffix(self) -> String:
         """The path's extension, if any.
         This includes the leading period. For example: '.txt'.
         If no extension is found, returns the empty string.
@@ -517,7 +517,7 @@ struct Path(
     # TODO(MOCO-1532):
     #   Use StringSlice here once param inference bug for empty variadic
     #   list of parameterized types is fixed.
-    def joinpath(self, *pathsegments: String) -> Path:
+    fn joinpath(self, *pathsegments: String) -> Path:
         """Joins the Path using the pathsegments.
 
         Args:
@@ -557,7 +557,7 @@ struct Path(
 
         return result
 
-    def listdir(self) raises -> List[Path]:
+    fn listdir(self) raises -> List[Path]:
         """Gets the list of entries contained in the path provided.
 
         Returns:
@@ -579,7 +579,7 @@ struct Path(
         var ls = listdir(self)
         return List(length=len(ls), fill_with=lambda (i: Int) -> Path: ls[i])
 
-    def name(self) -> String:
+    fn name(self) -> String:
         """Returns the name of the path.
 
         Returns:
@@ -595,7 +595,7 @@ struct Path(
         """
         return std.os.path.basename(self)
 
-    def parts(
+    fn parts(
         self,
     ) -> List[StringSlice[origin_of(self.path)._get_owned_interior["bytes"]]]:
         """Returns the parts of the path separated by `DIR_SEPARATOR`.

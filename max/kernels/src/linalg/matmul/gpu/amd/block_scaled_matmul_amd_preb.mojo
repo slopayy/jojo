@@ -86,7 +86,7 @@ from .block_scaled_preshuffle_loaders import (
 
 
 @inline(.always)
-def _lds_load_width[BK_BYTES: Int, BM: Int, max_width: Int]() -> Int:
+fn _lds_load_width[BK_BYTES: Int, BM: Int, max_width: Int]() -> Int:
     """Widest packed DMA width whose warp-tiling divides `BM`.
 
     `TileLoaderLDS` gives each warp `(WARP_SIZE * load_width) // BK_BYTES`
@@ -129,7 +129,7 @@ def _lds_load_width[BK_BYTES: Int, BM: Int, max_width: Int]() -> Int:
 
 
 @inline(.always)
-def _largest_divisor_at_most[n: Int](cap: Int) -> Int:
+fn _largest_divisor_at_most[n: Int](cap: Int) -> Int:
     """Returns the largest divisor of `n` that is at most `cap`.
 
     Parameters:
@@ -156,7 +156,7 @@ def _largest_divisor_at_most[n: Int](cap: Int) -> Int:
 # them down into col's 16B-granule bits (base=4). yyy at base+shift => shift =
 # log2(BK_BYTES)-4 = log2(BK_BYTES//16) = bits. BK_BYTES is pow-2 (64/128/256).
 @inline(.always)
-def a_lds_swizzle[BK_BYTES: Int]() -> Swizzle:
+fn a_lds_swizzle[BK_BYTES: Int]() -> Swizzle:
     """Builds the XOR-16 LDS swizzle for a row-major [BM, BK_BYTES] uint8 A tile.
 
     Returns a `Swizzle` on the flat in-tile byte offset that XORs the
@@ -392,7 +392,7 @@ struct BlockScaledMmaOp_PreB[
     var _b_scale_shift: UInt32
 
     @inline(.always)
-    def __init__(out self, warp_m_off: Int, warp_n_off: Int):
+    fn __init__(out self, warp_m_off: Int, warp_n_off: Int):
         comptime assert (
             Self.warp_tile[0] % Self.MMA_M == 0
         ), "warp_tile[0] (M) must be a multiple of mma_shape[0]"
@@ -437,11 +437,11 @@ struct BlockScaledMmaOp_PreB[
         self._b_scale_shift = UInt32(((warp_n_off >> 4) & 1) << 3)
 
     @inline(.always)
-    def accum_tile(self) -> ref[self._c_reg] type_of(self._c_reg):
+    fn accum_tile(self) -> ref[self._c_reg] type_of(self._c_reg):
         return self._c_reg
 
     @inline(.always)
-    def load_a_frag_from_smem[
+    fn load_a_frag_from_smem[
         mma_k_idx: Int
     ](self, a_smem_warp: TileTensor[.uint8, _, _, address_space=.SHARED, ...],):
         """Loads the A fragment for MFMA-K position `mma_k_idx` from row-major SMEM.
@@ -508,7 +508,7 @@ struct BlockScaledMmaOp_PreB[
                     ](off)
 
     @inline(.always)
-    def load_b_frag_preshuffled[
+    fn load_b_frag_preshuffled[
         B_N: Int,
         B_K_BYTES: Int,
         b_cache: CacheOperation,
@@ -616,7 +616,7 @@ struct BlockScaledMmaOp_PreB[
                     ](b_loader.load_fragment(n_log, k_byte_log))
 
     @inline(.always)
-    def load_a_scales_preshuffled[
+    fn load_a_scales_preshuffled[
         k_pair: Int, slot: Int = 0
     ](
         mut self,
@@ -657,7 +657,7 @@ struct BlockScaledMmaOp_PreB[
             ] = a_scale_loader.load_packed(mn_log, k_scale_idx)
 
     @inline(.always)
-    def load_b_scales_preshuffled[
+    fn load_b_scales_preshuffled[
         k_pair: Int, slot: Int = 0
     ](
         mut self,
@@ -694,7 +694,7 @@ struct BlockScaledMmaOp_PreB[
             ] = b_scale_loader.load_packed(mn_log, k_scale_idx)
 
     @inline(.always)
-    def stage_scale_group(
+    fn stage_scale_group(
         mut self,
         a_scale_loader: PreshuffledScaleLoader[_, _],
         b_scale_loader: PreshuffledScaleLoader[_, _],
@@ -731,7 +731,7 @@ struct BlockScaledMmaOp_PreB[
             )
 
     @inline(.always)
-    def publish_scale_group(
+    fn publish_scale_group(
         self,
         scale_smem: TileTensor[
             mut=True, .uint8, _, _, address_space=.SHARED, ...
@@ -763,7 +763,7 @@ struct BlockScaledMmaOp_PreB[
             )
 
     @inline(.always)
-    def read_scale_group[
+    fn read_scale_group[
         phase: Int, slot: Int = 0
     ](
         mut self,
@@ -807,7 +807,7 @@ struct BlockScaledMmaOp_PreB[
             )[0]
 
     @inline(.always)
-    def mma[mma_k_idx: Int, slot: Int = 0, scale_slot: Int = 0](self):
+    fn mma[mma_k_idx: Int, slot: Int = 0, scale_slot: Int = 0](self):
         """Block-scaled MFMA at MFMA-K position `mma_k_idx` using B from `slot`.
 
         B-major / n-outer / m-inner: hoist the B fragment + b_byte + b_scale
@@ -1039,7 +1039,7 @@ struct BlockScaledMatmulAMD_PreB[
         )
     )
     @staticmethod
-    def run[
+    fn run[
         out_dtype: DType,
         c_layout: TensorLayout,
         a_layout: TensorLayout,
@@ -1096,7 +1096,7 @@ struct BlockScaledMatmulAMD_PreB[
         )
 
     @staticmethod
-    def run_with_epilogue_fn[
+    fn run_with_epilogue_fn[
         out_dtype: DType,
         c_layout: TensorLayout,
         a_layout: TensorLayout,
@@ -1172,7 +1172,7 @@ struct BlockScaledMatmulAMD_PreB[
         )
 
     @staticmethod
-    def run_with_compute_fn[
+    fn run_with_compute_fn[
         out_dtype: DType,
         c_layout: TensorLayout,
         a_layout: TensorLayout,
@@ -1250,7 +1250,7 @@ struct BlockScaledMatmulAMD_PreB[
 
     @staticmethod
     @inline(.always)
-    def _run_impl[
+    fn _run_impl[
         out_dtype: DType,
         c_layout: TensorLayout,
         a_layout: TensorLayout,
@@ -1436,7 +1436,7 @@ struct BlockScaledMatmulAMD_PreB[
         var k_counter = 0
 
         @inline(.always)
-        def load_a_tile_from_dram[reg_slot: Int = 0]() {mut k_counter, imm}:
+        fn load_a_tile_from_dram[reg_slot: Int = 0]() {mut k_counter, imm}:
             # Register-bounce load into landing-ring slot `reg_slot` (no-op in dram_to_lds mode).
             comptime if not Self.dram_to_lds:
                 var a_block = a_blockrow.tile[Self.BM, Self.BK_BYTES](
@@ -1457,13 +1457,13 @@ struct BlockScaledMatmulAMD_PreB[
         )
 
         @inline(.always)
-        def a_smem_slot(
+        fn a_smem_slot(
             slot: Int,
         ) {imm} -> a_smem_slot_return_type:
             return a_smem.tile[Self.BM, Self.A_SMEM_ROW_BYTES](slot, 0)
 
         @inline(.always)
-        def copy_a_tile_to_smem[
+        fn copy_a_tile_to_smem[
             reg_slot: Int = 0
         ](slot: Int) {mut k_counter, imm}:
             comptime if Self.dram_to_lds:
@@ -1525,7 +1525,7 @@ struct BlockScaledMatmulAMD_PreB[
                         )
 
         @inline(.always)
-        def load_scales_for_iter[
+        fn load_scales_for_iter[
             slot: Int = 0
         ](k_pair_base: Int) {mut mma_op, imm}:
             """Issues all A+B preshuffled scale-dword loads for one outer-K iter.
@@ -1547,19 +1547,19 @@ struct BlockScaledMatmulAMD_PreB[
                 )
 
         @inline(.always)
-        def s_setprio[priority: Int16]():
+        fn s_setprio[priority: Int16]():
             # Raise wave priority during MFMA clusters so the matrix unit
             # isn't preempted by memory-issuing waves; lower it for loads.
             llvm_intrinsic["llvm.amdgcn.s.setprio", NoneType](priority)
 
         @inline(.always)
-        def _sched_barrier_zero():
+        fn _sched_barrier_zero():
             # Hard reorder fence: pins surrounding instrs to source order so the
             # scheduler can't hoist the interleaved B loads back into one block.
             llvm_intrinsic["llvm.amdgcn.sched.barrier", NoneType](Int32(0))
 
         @inline(.always)
-        def _s_barrier_raw():
+        fn _s_barrier_raw():
             # Bare s_barrier (no vmcnt/lgkmcnt release) so in-flight B DMAs
             # cross it; stdlib barrier() forces vmcnt(0) and kills the prefetch.
             llvm_intrinsic["llvm.amdgcn.s.barrier", NoneType]()
@@ -1569,7 +1569,7 @@ struct BlockScaledMatmulAMD_PreB[
         comptime n_clusters = ceildiv(Self.num_k_mmas, Self.mfma_cluster)
 
         @inline(.always)
-        def mma_chain_plain[
+        fn mma_chain_plain[
             b_slot: Int, a_slot: Int = b_slot, scale_slot: Int = 0
         ]() {imm}:
             # a_slot/scale_slot default to b_slot/0 (unchanged callers); the
@@ -1584,7 +1584,7 @@ struct BlockScaledMatmulAMD_PreB[
             s_setprio[0]()
 
         @inline(.always)
-        def mma_chain_epilogue[slot: Int]() {imm}:
+        fn mma_chain_epilogue[slot: Int]() {imm}:
             # Last resident tile, no B prefetch left to overlap.
             comptime if Self.cluster_drain_sched:
                 # Fully drain the slot's B + scales first (a partial drain

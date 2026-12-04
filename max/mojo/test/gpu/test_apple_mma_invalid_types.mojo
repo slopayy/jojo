@@ -51,7 +51,7 @@ from max.gpu.compute.arch.mma_apple import _mma_apple
 
 
 # CHECK-MIXED: no valid implementation of mma
-def test_mixed_float_int():
+fn test_mixed_float_int():
     comptime if get_defined_bool["TEST_MIXED_FLOAT_INT", False]():
         var a = SIMD[.int8, 8](0)
         var b = SIMD[.float16, 8](0)
@@ -61,7 +61,7 @@ def test_mixed_float_int():
 
 
 # CHECK-ACCUM: Apple MMA accumulator (C and D) must be 32-bit
-def test_bad_float_accum():
+fn test_bad_float_accum():
     comptime if get_defined_bool["TEST_BAD_FLOAT_ACCUM", False]():
         var a = SIMD[.float16, 8](0)
         var b = SIMD[.float16, 8](0)
@@ -71,7 +71,7 @@ def test_bad_float_accum():
 
 
 # CHECK-F64: no valid implementation of mma
-def test_f64_input():
+fn test_f64_input():
     comptime if get_defined_bool["TEST_F64_INPUT", False]():
         var a = SIMD[.float64, 8](0)
         var b = SIMD[.float64, 8](0)
@@ -81,7 +81,7 @@ def test_f64_input():
 
 
 # CHECK-SHAPE: Apple MMA requires 8-element fragments
-def test_wrong_shape():
+fn test_wrong_shape():
     comptime if get_defined_bool["TEST_WRONG_SHAPE", False]():
         var a = SIMD[.float16, 4](0)
         var b = SIMD[.float16, 4](0)
@@ -90,7 +90,7 @@ def test_wrong_shape():
         _mma_apple(d, a, b, c)
 
 
-def main():
+fn main():
     test_mixed_float_int()
     test_bad_float_accum()
     test_f64_input()

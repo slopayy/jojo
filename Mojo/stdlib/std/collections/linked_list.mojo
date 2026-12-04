@@ -53,18 +53,18 @@ struct Node[
     """The next node in the list."""
 
     @doc_hidden
-    def prev(
+    fn prev(
         ref self,
     ) -> ref[self._prev] Optional[Pointer[Self, MutUntrackedOrigin]]:
         return self._prev
 
     @doc_hidden
-    def next(
+    fn next(
         ref self,
     ) -> ref[self._next] Optional[Pointer[Self, MutUntrackedOrigin]]:
         return self._next
 
-    def __init__(
+    fn __init__(
         out self,
         var value: Self.T,
         prev: Optional[Self._PointerType],
@@ -82,11 +82,11 @@ struct Node[
         self._prev = prev.or_else(Self._PointerType())
         self._next = next.or_else(Self._PointerType())
 
-    def _into_value(deinit self) -> Self.T:
+    fn _into_value(deinit self) -> Self.T:
         return self.value^
 
     @inline(.never)
-    def write_to(
+    fn write_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.T, Writable):
         """Write this node's value to the given writer.
@@ -97,7 +97,7 @@ struct Node[
         writer.write(self.value)
 
 
-def _make_node[
+fn _make_node[
     T: Movable
 ](
     out node: Node[T],
@@ -133,7 +133,7 @@ struct _LinkedListIter[
 
     comptime Element = Self.ElementType  # FIXME(MOCO-2068): shouldn't be needed.
 
-    def __init__(out self, src: Pointer[LinkedList[Self.Element], Self.origin]):
+    fn __init__(out self, src: Pointer[LinkedList[Self.Element], Self.origin]):
         self.src = src
 
         comptime if Self.forward:
@@ -141,10 +141,10 @@ struct _LinkedListIter[
         else:
             self.curr = self.src[]._tail
 
-    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self.copy()
 
-    def __next__(
+    fn __next__(
         mut self,
     ) raises StopIteration -> ref[Self.origin] Self.Element:
         if not self.curr:
@@ -175,15 +175,15 @@ struct _LinkedListIterOwned[T: Movable & Deinitable](
     var _list: LinkedList[Self.T]
 
     @inline(.always)
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         # LinkedList.__deinit__ handles destroying remaining nodes.
         pass
 
     @inline(.always)
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         if self._list._size <= 0:
             raise StopIteration()
 
@@ -205,7 +205,7 @@ struct _LinkedListIterOwned[T: Movable & Deinitable](
         return node^._into_value()
 
     @inline(.always)
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         var sz = self._list._size
         return (sz, {sz})
 
@@ -268,7 +268,7 @@ struct LinkedList[ElementType: Movable](
     var _size: Int
     """The number of elements in the list."""
 
-    def __init__(out self):
+    fn __init__(out self):
         """Initialize an empty linked list.
 
         Notes:
@@ -278,7 +278,7 @@ struct LinkedList[ElementType: Movable](
         self._tail = Self._NodePointer()
         self._size = 0
 
-    def __init__(
+    fn __init__(
         out self,
         var *elements: Self.ElementType,
         __list_literal__: NoneType = None,
@@ -295,12 +295,12 @@ struct LinkedList[ElementType: Movable](
         self = Self()
 
         # Transfer all of the elements into the list.
-        def init_elt(idx: Int, var elt: Self.ElementType) {ref}:
+        fn init_elt(idx: Int, var elt: Self.ElementType) {ref}:
             self.append(elt^)
 
         elements^.consume_elements(init_elt)
 
-    def __init__(
+    fn __init__(
         out self, *, copy: Self
     ) where conforms_to(Self.ElementType, Copyable):
         """Initialize this list as a copy of another list.
@@ -317,7 +317,7 @@ struct LinkedList[ElementType: Movable](
             self.append(nn[].value.copy())
             curr = nn[].next()
 
-    def _delete_list_elements(
+    fn _delete_list_elements(
         mut self, destroy_func: Some[def(var Self.ElementType)]
     ):
         """Hand each element to `destroy_func`, then free every node.
@@ -345,7 +345,7 @@ struct LinkedList[ElementType: Movable](
             )
             curr = next
 
-    def __deinit__(
+    fn __deinit__(
         deinit self,
     ) where conforms_to(Self.ElementType, Deinitable):
         """Clean up the list by freeing all nodes.
@@ -355,7 +355,7 @@ struct LinkedList[ElementType: Movable](
         """
         self.clear()
 
-    def deinit_with(
+    fn deinit_with(
         deinit self, deinit_func: Some[def(var Self.ElementType)], /
     ):
         """Consume the list, deinitializing each element with a closure.
@@ -371,7 +371,7 @@ struct LinkedList[ElementType: Movable](
         """
         self._delete_list_elements(deinit_func)
 
-    def append(mut self, var value: Self.ElementType):
+    fn append(mut self, var value: Self.ElementType):
         """Add an element to the end of the list.
 
         Args:
@@ -394,7 +394,7 @@ struct LinkedList[ElementType: Movable](
         self._tail = addr
         self._size += 1
 
-    def prepend(mut self, var value: Self.ElementType):
+    fn prepend(mut self, var value: Self.ElementType):
         """Add an element to the beginning of the list.
 
         Args:
@@ -415,7 +415,7 @@ struct LinkedList[ElementType: Movable](
         self._head = addr
         self._size += 1
 
-    def reverse(mut self):
+    fn reverse(mut self):
         """Reverse the order of elements in the list.
 
         Notes:
@@ -432,7 +432,7 @@ struct LinkedList[ElementType: Movable](
         self._tail = self._head
         self._head = prev
 
-    def pop(mut self) raises -> Self.ElementType:
+    fn pop(mut self) raises -> Self.ElementType:
         """Remove and return the last element of the list.
 
         Returns:
@@ -461,7 +461,7 @@ struct LinkedList[ElementType: Movable](
         return node^._into_value()
 
     @inline(.always)
-    def pop[
+    fn pop[
         I: Indexer & Deinitable, //
     ](mut self, var i: I) raises -> Self.ElementType:
         """Remove the ith element of the list, counting from the tail if
@@ -506,7 +506,7 @@ struct LinkedList[ElementType: Movable](
 
         raise Error("Invalid index for pop: ", idx)
 
-    def maybe_pop(mut self) -> Optional[Self.ElementType]:
+    fn maybe_pop(mut self) -> Optional[Self.ElementType]:
         """Removes the tail of the list and returns it, if it exists.
 
         Returns:
@@ -531,7 +531,7 @@ struct LinkedList[ElementType: Movable](
         return node^._into_value()
 
     @inline(.always)
-    def maybe_pop[
+    fn maybe_pop[
         I: Indexer & Deinitable, //
     ](mut self, var i: I) -> Optional[Self.ElementType]:
         """Remove the ith element of the list, counting from the tail if
@@ -572,7 +572,7 @@ struct LinkedList[ElementType: Movable](
         else:
             return Optional[Self.ElementType]()
 
-    def clear(
+    fn clear(
         mut self,
     ) where conforms_to(Self.ElementType, Deinitable):
         """Removes all elements from the list.
@@ -595,7 +595,7 @@ struct LinkedList[ElementType: Movable](
         self._size = 0
 
     @inline(.always)
-    def insert[I: Indexer](mut self, idx: I, var elem: Self.ElementType):
+    fn insert[I: Indexer](mut self, idx: I, var elem: Self.ElementType):
         """Insert an element `elem` into the list at index `idx`.
 
         Parameters:
@@ -658,7 +658,7 @@ struct LinkedList[ElementType: Movable](
             self._head = node
         self._size += 1
 
-    def extend(mut self, deinit other: Self):
+    fn extend(mut self, deinit other: Self):
         """Extends the list with another.
 
         Args:
@@ -680,7 +680,7 @@ struct LinkedList[ElementType: Movable](
             self._tail = other._tail
             self._size = other._size
 
-    def count(
+    fn count(
         self, imm elem: Self.ElementType
     ) -> Int where conforms_to(Self.ElementType, Equatable):
         """Count the occurrences of `elem` in the list.
@@ -704,7 +704,7 @@ struct LinkedList[ElementType: Movable](
 
         return count
 
-    def index(
+    fn index(
         self,
         value: Self.ElementType,
     ) raises -> Int where conforms_to(Self.ElementType, Equatable):
@@ -735,7 +735,7 @@ struct LinkedList[ElementType: Movable](
 
         raise "ValueError: Given element is not in linked list"
 
-    def __contains__(
+    fn __contains__(
         self, value: Self.ElementType
     ) -> Bool where conforms_to(Self.ElementType, Equatable):
         """Checks if the list contains `value`.
@@ -757,7 +757,7 @@ struct LinkedList[ElementType: Movable](
 
         return False
 
-    def __eq__(
+    fn __eq__(
         imm self,
         imm other: Self,
     ) -> Bool where conforms_to(Self.ElementType, Equatable):
@@ -787,7 +787,7 @@ struct LinkedList[ElementType: Movable](
 
         return True
 
-    def __hash__(
+    fn __hash__(
         self, mut hasher: Some[Hasher]
     ) where conforms_to(Self.ElementType, Hashable):
         """Hash the elements of this list.
@@ -802,7 +802,7 @@ struct LinkedList[ElementType: Movable](
 
     @__unsafe_nested_origins_read_only
     @inline(.always)
-    def get_nth[
+    fn get_nth[
         I: Indexer
     ](ref self, idx: I) -> ref[
         origin_of(self)._get_owned_interior["element"]
@@ -826,7 +826,7 @@ struct LinkedList[ElementType: Movable](
         )._get_ref_with_unsafe_interior_origin["element", origin_of(self)]()
 
     @inline(.always)
-    def _get_node_ptr[I: Indexer, //](ref self, idx: I) -> Self._NodePointer:
+    fn _get_node_ptr[I: Indexer, //](ref self, idx: I) -> Self._NodePointer:
         """Get an optional pointer to the node at the specified index.
 
         Parameters:
@@ -859,7 +859,7 @@ struct LinkedList[ElementType: Movable](
                 curr = curr.value()[].prev()
             return curr
 
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         """Get the number of elements in the list.
 
         Returns:
@@ -870,7 +870,7 @@ struct LinkedList[ElementType: Movable](
         """
         return self._size
 
-    def __iter__(
+    fn __iter__(
         var self,
     ) -> Self.IteratorOwnedType where conforms_to(Self.ElementType, Deinitable):
         """Consume the linked list and return an iterator over its elements.
@@ -885,7 +885,7 @@ struct LinkedList[ElementType: Movable](
         """
         return Self.IteratorOwnedType(self^)
 
-    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         """Iterate over elements of the list, returning immutable references.
 
         Returns:
@@ -903,7 +903,7 @@ struct LinkedList[ElementType: Movable](
         return _LinkedListIter(Pointer(to=self))
 
     # TODO(MSTDL-2390): Remove `Copyable` constraint once we have better iter traits.
-    def __reversed__(
+    fn __reversed__(
         ref self,
     ) -> _LinkedListIter[
         Self.ElementType,
@@ -922,7 +922,7 @@ struct LinkedList[ElementType: Movable](
         """
         return {Pointer(to=self)}
 
-    def __bool__(self) -> Bool:
+    fn __bool__(self) -> Bool:
         """Check if the list is non-empty.
 
         Returns:
@@ -933,20 +933,20 @@ struct LinkedList[ElementType: Movable](
         """
         return len(self) != 0
 
-    def _write_self_to[
+    fn _write_self_to[
         f: def(Self.ElementType, mut Some[Writer]) thin
     ](self, mut writer: Some[Writer]) where conforms_to(
         Self.ElementType, Writable
     ):
         var iterator = self.__iter__()
 
-        def iterate(mut w: Some[Writer]) raises StopIteration {mut iterator}:
+        fn iterate(mut w: Some[Writer]) raises StopIteration {mut iterator}:
             f(iterator.__next__(), w)
 
         fmt.write_sequence_to(writer, iterate)
         _ = iterator^
 
-    def write_to(
+    fn write_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.ElementType, Writable):
         """Write the list to the given writer.
@@ -956,7 +956,7 @@ struct LinkedList[ElementType: Movable](
         """
         self._write_self_to[f=fmt.write_to[Self.ElementType]](writer)
 
-    def write_repr_to(
+    fn write_repr_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.ElementType, Writable):
         """Write the repr representation of this LinkedList to a Writer.
@@ -967,7 +967,7 @@ struct LinkedList[ElementType: Movable](
 
         var self_ptr = Pointer(to=self)
 
-        def write_fields(mut w: Some[Writer]) {self_ptr}:
+        fn write_fields(mut w: Some[Writer]) {self_ptr}:
             self_ptr[]._write_self_to[f=fmt.write_repr_to[Self.ElementType]](w)
 
         fmt.FormatStruct(writer, "LinkedList").params(

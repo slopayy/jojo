@@ -29,7 +29,7 @@ from std.random import rand, seed
 from std.testing import assert_almost_equal
 
 
-def cpu_reference_one_video[
+fn cpu_reference_one_video[
     dtype: DType,
 ](
     x: Pointer[Scalar[dtype], _],
@@ -62,7 +62,7 @@ def cpu_reference_one_video[
             out_base.store(pat_idx * D + d, acc)
 
 
-def test_tpool_patch_merger(ctx: DeviceContext) raises:
+fn test_tpool_patch_merger(ctx: DeviceContext) raises:
     """Compare GPU kernel output to CPU reference (same math as Python)."""
     comptime dtype = DType.bfloat16
     comptime kH = 2
@@ -178,6 +178,6 @@ def test_tpool_patch_merger(ctx: DeviceContext) raises:
     print("test_tpool_patch_merger: PASSED")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_tpool_patch_merger(ctx)

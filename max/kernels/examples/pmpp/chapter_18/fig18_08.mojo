@@ -35,7 +35,7 @@ from graph_utils import (
 comptime BLOCK_SIZE = 256
 
 
-def bfs_kernel(
+fn bfs_kernel(
     dst_ptrs: UnsafePointer[UInt32, MutAnyOrigin],
     src: UnsafePointer[UInt32, MutAnyOrigin],
     num_vertices_dev: Int32,
@@ -61,7 +61,7 @@ def bfs_kernel(
                     break
 
 
-def main() raises:
+fn main() raises:
     print("Figure 18.8: Vertex-Centric BFS (Pull-Based with CSC)")
     var ctx = DeviceContext()
 

@@ -47,7 +47,7 @@ from linalg.fp4_utils import (
 from linalg.block_scaled_quantization import quantize_dynamic_scaled_fp4_async
 
 
-def test_nvfp4_quant_near_zero[
+fn test_nvfp4_quant_near_zero[
     MType: CoordLike,
     NType: CoordLike,
     //,
@@ -183,7 +183,7 @@ def test_nvfp4_quant_near_zero[
     scales_host_ptr.free()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # tensor_sf = 1.0: scale_factor = 1.0 * group_max / 6 with group_max a
         # ~1e-38 denormal -> flushes to e4m3 zero -> recip overflows to +Inf.

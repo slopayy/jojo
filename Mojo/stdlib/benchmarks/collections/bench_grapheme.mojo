@@ -28,7 +28,7 @@ from std.benchmark import Bench, BenchConfig, Bencher, BenchId, black_box, keep
 # ===-----------------------------------------------------------------------===#
 # TODO: duplicated from `bench_string.mojo`. Consolidate into a shared
 # benchmark utility module once one exists.
-def make_string[
+fn make_string[
     length: Int = 0
 ](filename: String = "UN_charter_EN.txt") -> String:
     """Make a `String` from the `./data` directory.
@@ -67,39 +67,39 @@ def make_string[
 # ===-----------------------------------------------------------------------===#
 # Benchmarks
 # ===-----------------------------------------------------------------------===#
-def bench_count_graphemes[
+fn bench_count_graphemes[
     length: Int = 0, filename: StaticString = "UN_charter_EN"
 ](mut b: Bencher) raises:
     var items = make_string[length](filename + ".txt")
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         var res = black_box(items).count_graphemes()
         keep(res)
 
     b.iter(call_fn)
 
 
-def bench_count_codepoints[
+fn bench_count_codepoints[
     length: Int = 0, filename: StaticString = "UN_charter_EN"
 ](mut b: Bencher) raises:
     var items = make_string[length](filename + ".txt")
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         var res = black_box(items).count_codepoints()
         keep(res)
 
     b.iter(call_fn)
 
 
-def bench_grapheme_iter[
+fn bench_grapheme_iter[
     length: Int = 0, filename: StaticString = "UN_charter_EN"
 ](mut b: Bencher) raises:
     var items = make_string[length](filename + ".txt")
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         var count = 0
         for _ in black_box(items).graphemes():
             count += 1
@@ -108,7 +108,7 @@ def bench_grapheme_iter[
     b.iter(call_fn)
 
 
-def bench_grapheme_slice[
+fn bench_grapheme_slice[
     length: Int = 0, filename: StaticString = "UN_charter_EN"
 ](mut b: Bencher) raises:
     var items = make_string[length](filename + ".txt")
@@ -118,7 +118,7 @@ def bench_grapheme_slice[
     var end = (3 * total) // 4
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         var slice = StringSlice(black_box(items))
         var s = slice[grapheme=start:end]
         keep(s.byte_length())
@@ -129,7 +129,7 @@ def bench_grapheme_slice[
 # ===-----------------------------------------------------------------------===#
 # Benchmark Main
 # ===-----------------------------------------------------------------------===#
-def main() raises:
+fn main() raises:
     var m = Bench(BenchConfig(num_repetitions=1))
     comptime filenames = (
         StaticString("UN_charter_EN"),

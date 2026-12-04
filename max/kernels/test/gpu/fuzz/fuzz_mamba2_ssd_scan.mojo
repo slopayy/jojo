@@ -47,7 +47,7 @@ comptime fuzz_seed = get_defined_int["fuzz_seed", 12345]()
 comptime budget = get_defined_int["budget", 16]()
 
 
-def _scan_cpu[
+fn _scan_cpu[
     dtype: DType, state_dtype: DType, //, DSTATE: Int
 ](
     x: TileTensor[mut=False, dtype, ...],
@@ -67,27 +67,27 @@ def _scan_cpu[
     """Runs the CPU scan with operand functions that read these tensors."""
     comptime elt = size_of[dtype]()
 
-    def x_fn[
+    fn x_fn[
         width: Int, alignment: Int
     ](t: Int, h: Int, p: Int) {var x} -> SIMD[dtype, width]:
         return x.load[width=width, alignment=alignment * elt]((t, h, p))
 
-    def dt_fn[
+    fn dt_fn[
         width: Int, alignment: Int
     ](t: Int, h: Int) {var dt} -> SIMD[dtype, width]:
         return dt.load[width=width, alignment=alignment * elt]((t, h))
 
-    def b_fn[
+    fn b_fn[
         width: Int, alignment: Int
     ](t: Int, g: Int, n: Int) {var B} -> SIMD[dtype, width]:
         return B.load[width=width, alignment=alignment * elt]((t, g, n))
 
-    def c_fn[
+    fn c_fn[
         width: Int, alignment: Int
     ](t: Int, g: Int, n: Int) {var C} -> SIMD[dtype, width]:
         return C.load[width=width, alignment=alignment * elt]((t, g, n))
 
-    def slot_fn[
+    fn slot_fn[
         width: Int, alignment: Int
     ](b: Int) {var cache_indices} -> SIMD[.uint32, width]:
         return cache_indices.load[width=width]((b,))
@@ -126,7 +126,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var init_mode: Int  # 0 no tensor, 1 all sequences, 2 random subset
     var slot_seed: Int
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(
             "batch=",
             self.batch,
@@ -147,7 +147,7 @@ struct CaseSpec(Copyable, Movable, Writable):
         )
 
 
-def gen_specs(n: Int) -> List[CaseSpec]:
+fn gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         var decode = random_ui64(0, 1) == 0
@@ -166,7 +166,7 @@ def gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-def run_one_case(
+fn run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False
 ) raises:
     var batch = spec.batch
@@ -298,27 +298,27 @@ def run_one_case(
 
     comptime elt = size_of[dtype]()
 
-    def x_fn[
+    fn x_fn[
         width: Int, alignment: Int
     ](t: Int, h: Int, p: Int) {var x_g} -> SIMD[dtype, width]:
         return x_g.load[width=width, alignment=alignment * elt]((t, h, p))
 
-    def dt_fn[
+    fn dt_fn[
         width: Int, alignment: Int
     ](t: Int, h: Int) {var dt_g} -> SIMD[dtype, width]:
         return dt_g.load[width=width, alignment=alignment * elt]((t, h))
 
-    def b_fn[
+    fn b_fn[
         width: Int, alignment: Int
     ](t: Int, g: Int, n: Int) {var B_g} -> SIMD[dtype, width]:
         return B_g.load[width=width, alignment=alignment * elt]((t, g, n))
 
-    def c_fn[
+    fn c_fn[
         width: Int, alignment: Int
     ](t: Int, g: Int, n: Int) {var C_g} -> SIMD[dtype, width]:
         return C_g.load[width=width, alignment=alignment * elt]((t, g, n))
 
-    def slot_fn[
+    fn slot_fn[
         width: Int, alignment: Int
     ](b: Int) {var slot_g} -> SIMD[.uint32, width]:
         return slot_g.load[width=width]((b,))
@@ -448,7 +448,7 @@ def run_one_case(
     _ = y_d
 
 
-def main() raises:
+fn main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

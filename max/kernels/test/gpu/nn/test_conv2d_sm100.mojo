@@ -54,7 +54,7 @@ from nn.conv.gpu.nvidia.sm100.conv_config import (
 )
 
 
-def test_conv2d_implicit_im2col[
+fn test_conv2d_implicit_im2col[
     act_type: DType,
     filter_type: DType,
     out_type: DType,
@@ -212,7 +212,7 @@ def test_conv2d_implicit_im2col[
     print("  PASSED\n")
 
 
-def test_conv2d_1sm[
+fn test_conv2d_1sm[
     act_type: DType,
     filter_type: DType,
     out_type: DType,
@@ -394,7 +394,7 @@ def test_conv2d_1sm[
     print("  PASSED\n")
 
 
-def test_conv2d_epilogue_lambda[
+fn test_conv2d_epilogue_lambda[
     act_type: DType,
     filter_type: DType,
     out_type: DType,
@@ -516,7 +516,7 @@ def test_conv2d_epilogue_lambda[
     # Output shape is [M, N] where N = out_channels
     # Bias is [N], so we index by idx[1] (the column/channel index)
     @inline(.always)
-    def epilogue_add_bias[
+    fn epilogue_add_bias[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var bias_tensor} -> SIMD[
         _dtype, width
@@ -587,7 +587,7 @@ def test_conv2d_epilogue_lambda[
     print("  PASSED\n")
 
 
-def test_conv2d_bias_fusion[
+fn test_conv2d_bias_fusion[
     dtype: DType,
     use_1sm: Bool,
 ](
@@ -691,7 +691,7 @@ def test_conv2d_bias_fusion[
 
     # Epilogue lambda: add bias (idx[1] = channel index in [M, N] output)
     @inline(.always)
-    def add_bias[
+    fn add_bias[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var bias_tensor} -> SIMD[
         _dtype, width
@@ -768,7 +768,7 @@ def test_conv2d_bias_fusion[
     _ = im2col_dev^
 
 
-def test_conv2d_residual_api[
+fn test_conv2d_residual_api[
     dtype: DType,
 ](
     ctx: DeviceContext,
@@ -965,7 +965,7 @@ def test_conv2d_residual_api[
     print("  PASSED\n")
 
 
-def test_conv2d_problem_shape():
+fn test_conv2d_problem_shape():
     """Test Conv2dProblemShape computations."""
     print("Testing Conv2dProblemShape...")
 
@@ -1054,7 +1054,7 @@ def test_conv2d_problem_shape():
 # ============================================================
 
 
-def test_conv_gpu_scale_epilogue[
+fn test_conv_gpu_scale_epilogue[
     N: Int,
     H: Int,
     W: Int,
@@ -1101,7 +1101,7 @@ def test_conv_gpu_scale_epilogue[
     @__parameter
     @inline(.always)
     @__copy_capture(out_epilogue_tt)
-    def scale_epilogue[
+    fn scale_epilogue[
         _dtype: DType, _width: SIMDLength, _alignment: Int = 1
     ](coords: Coord, val: SIMD[_dtype, _width]):
         var scaled = (val.cast[.float32]() * 2.0).cast[dtype]()
@@ -1173,7 +1173,7 @@ def test_conv_gpu_scale_epilogue[
     _ = out_ref_dev^
 
 
-def test_conv_gpu_additive_epilogue[
+fn test_conv_gpu_additive_epilogue[
     N: Int,
     H: Int,
     W: Int,
@@ -1224,7 +1224,7 @@ def test_conv_gpu_additive_epilogue[
     @__parameter
     @inline(.always)
     @__copy_capture(out_epilogue_tt)
-    def add_bias_epilogue[
+    fn add_bias_epilogue[
         _dtype: DType, _width: SIMDLength, _alignment: Int = 1
     ](coords: Coord, val: SIMD[_dtype, _width]):
         var coord = Coord(coords[0], coords[1], coords[2], coords[3])
@@ -1301,7 +1301,7 @@ def test_conv_gpu_additive_epilogue[
     _ = out_ref_dev^
 
 
-def test_conv_gpu_residual[
+fn test_conv_gpu_residual[
     N: Int,
     H: Int,
     W: Int,
@@ -1414,7 +1414,7 @@ def test_conv_gpu_residual[
     _ = out_ref_dev^
 
 
-def test_conv_gpu_residual_diag_no_lambda[
+fn test_conv_gpu_residual_diag_no_lambda[
     N: Int,
     H: Int,
     W: Int,
@@ -1545,7 +1545,7 @@ def test_conv_gpu_residual_diag_no_lambda[
     _ = out_dev^
 
 
-def test_conv_gpu_residual_with_bias[
+fn test_conv_gpu_residual_with_bias[
     N: Int,
     H: Int,
     W: Int,
@@ -1617,7 +1617,7 @@ def test_conv_gpu_residual_with_bias[
     @__parameter
     @inline(.always)
     @__copy_capture(out_tt)
-    def add_bias_epilogue[
+    fn add_bias_epilogue[
         _dtype: DType, _width: SIMDLength, _alignment: Int = 1
     ](coords: Coord, val: SIMD[_dtype, _width]):
         var coord = Coord(coords[0], coords[1], coords[2], coords[3])
@@ -1707,7 +1707,7 @@ def test_conv_gpu_residual_with_bias[
     _ = out_dev^
 
 
-def main() raises:
+fn main() raises:
     print("=" * 60)
     print("SM100 CONV2D TEST")
     print("=" * 60)

@@ -17,7 +17,7 @@ import std.pwd
 from std.testing import assert_equal, assert_raises, assert_true, TestSuite
 
 
-def test_pwuid() raises:
+fn test_pwuid() raises:
     # Test current process user works
     var passwd = std.pwd.getpwuid(std.os.getuid())
     assert_true(passwd.pw_dir.byte_length() > 2)
@@ -34,7 +34,7 @@ def test_pwuid() raises:
         _ = std.pwd.getpwuid(456789431974)
 
 
-def test_pwnam() raises:
+fn test_pwnam() raises:
     # Test root user works
     var passwd = std.pwd.getpwnam("root")
     assert_true(passwd.pw_dir.byte_length() > 2)
@@ -46,5 +46,5 @@ def test_pwnam() raises:
         _ = std.pwd.getpwnam("zxcvarahoijewklvnab")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

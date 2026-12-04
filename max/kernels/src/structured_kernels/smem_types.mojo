@@ -90,7 +90,7 @@ comptime RegTile[
 
 
 @inline(.always)
-def reg_tile_to_tile_tensor[
+fn reg_tile_to_tile_tensor[
     dtype: DType,
     layout: Layout,
 ](tile: RegTile[dtype, layout, ...]) -> type_of(lt_to_tt(tile)):
@@ -145,7 +145,7 @@ struct SMemTileArray[
         Scalar[Self.dtype], MutUntrackedOrigin, address_space=.SHARED
     ]
 
-    def __init__(
+    fn __init__(
         ref[AddressSpace.SHARED] storage: Self.Storage,
     ) -> Self:
         """Initialize with Storage.
@@ -155,7 +155,7 @@ struct SMemTileArray[
         """
         return Self(storage.unsafe_ptr())
 
-    def __init__(
+    fn __init__(
         out self,
         # TODO: This should correctly propagate mutability.
         unsafe_ptr: UnsafePointer[Scalar[Self.dtype], _, address_space=.SHARED],
@@ -172,7 +172,7 @@ struct SMemTileArray[
         self.ptr = rebind[type_of(self.ptr)](unsafe_ptr)
 
     @inline(.always)
-    def __getitem__[T: Intable](self, index: T) -> Self.Tile:
+    fn __getitem__[T: Intable](self, index: T) -> Self.Tile:
         """Get tile at index.
 
         Args:
@@ -187,7 +187,7 @@ struct SMemTileArray[
             ).as_unsafe_any_origin()
         )
 
-    def slice[
+    fn slice[
         length: Int
     ](
         self,
@@ -200,7 +200,7 @@ struct SMemTileArray[
 
     @inline(.always)
     @staticmethod
-    def stack_allocation() -> Self:
+    fn stack_allocation() -> Self:
         var ptr = unsafe_stack_allocation[
             Self.storage_size,
             Self.dtype,
@@ -229,7 +229,7 @@ struct SMemArray[type: TrivialRegisterPassable, size: Int](
     var ptr: Self.ptr_type
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         unsafe_ptr: Self.ptr_type,
     ):
@@ -240,12 +240,12 @@ struct SMemArray[type: TrivialRegisterPassable, size: Int](
         """
         self.ptr = unsafe_ptr
 
-    def __init__(ref[AddressSpace.SHARED] storage: Self.Storage) -> Self:
+    fn __init__(ref[AddressSpace.SHARED] storage: Self.Storage) -> Self:
         """Initialize from Storage."""
         return Self(rebind[Self.ptr_type](storage.unsafe_ptr()))
 
     @inline(.always)
-    def __getitem__[T: Intable](self, index: T) -> Self.ptr_type:
+    fn __getitem__[T: Intable](self, index: T) -> Self.ptr_type:
         """Get a pointer to the element at index.
 
         Args:
@@ -258,7 +258,7 @@ struct SMemArray[type: TrivialRegisterPassable, size: Int](
 
     @inline(.always)
     @staticmethod
-    def len() -> Int:
+    fn len() -> Int:
         """Get array length in bytes.
 
         Returns:
@@ -268,7 +268,7 @@ struct SMemArray[type: TrivialRegisterPassable, size: Int](
 
     @inline(.always)
     @staticmethod
-    def stack_allocation[alignment: Int = align_of[Self.type]()]() -> Self:
+    fn stack_allocation[alignment: Int = align_of[Self.type]()]() -> Self:
         var ptr = unsafe_stack_allocation[
             Self.len(),
             Self.type,

@@ -125,7 +125,7 @@ struct QuadrantMmaOp[
     ]
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         self._a_reg = stack_allocation[Self.in_type, address_space=.LOCAL](
             Self._a_reg_layout
         )
@@ -146,7 +146,7 @@ struct QuadrantMmaOp[
     # of the register tile, then mma_quadrant to compute on it.
 
     @inline(.always)
-    def load_a_quadrant[
+    fn load_a_quadrant[
         which: Int
     ](self, smem_tile: SMemTile[Self.in_type, _, _, _],):
         """Load A quadrant `which` from SMEM sub-tile to registers.
@@ -170,7 +170,7 @@ struct QuadrantMmaOp[
         load_lds_fragment[Self.MMA_K, Self.swizzle](smem_tile, reg_quad)
 
     @inline(.always)
-    def load_b_quadrant[
+    fn load_b_quadrant[
         which: Int
     ](self, smem_tile: SMemTile[Self.in_type, _, _, _],):
         """Load B quadrant `which` from SMEM sub-tile to registers.
@@ -191,7 +191,7 @@ struct QuadrantMmaOp[
         load_lds_fragment[Self.MMA_K, Self.swizzle](smem_tile, reg_quad)
 
     @inline(.always)
-    def mma_quadrant[which_a: Int, which_b: Int](self):
+    fn mma_quadrant[which_a: Int, which_b: Int](self):
         """Execute MMA for quadrant (which_a, which_b) via TiledMma.
 
         Slices A/B/C register tiles to the quadrant and delegates to
@@ -216,7 +216,7 @@ struct QuadrantMmaOp[
         )
 
     @inline(.always)
-    def accum_tile(
+    fn accum_tile(
         self,
     ) -> TileTensor[
         Self.out_type,
@@ -260,7 +260,7 @@ struct TiledMma[
 
     @staticmethod
     @inline(.always)
-    def mma[
+    fn mma[
         a_layout: TensorLayout,
         b_layout: TensorLayout,
         c_layout: TensorLayout,
@@ -394,7 +394,7 @@ struct MmaOp[
     ]
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         self._a_reg = stack_allocation[Self.in_type, address_space=.LOCAL](
             Self._a_reg_layout
         )
@@ -411,11 +411,11 @@ struct MmaOp[
             self._c_reg.raw_store(i, Scalar[Self.out_type](0))
 
     @inline(.always)
-    def accum_tile(self) -> ref[self._c_reg] type_of(self._c_reg):
+    fn accum_tile(self) -> ref[self._c_reg] type_of(self._c_reg):
         return self._c_reg
 
     @inline(.always)
-    def load_frag[
+    fn load_frag[
         k_tile_idx: Int
     ](
         self,
@@ -471,7 +471,7 @@ struct MmaOp[
             self._a_reg.vectorize[1, Self.simd_width]()[a_row, 0] = dist[0, 0]
 
     @inline(.always)
-    def mma[k_tile_idx: Int](self):
+    fn mma[k_tile_idx: Int](self):
         """Execute MMA for k-tile k_tile_idx via TiledMma.
 
         Slices A/B registers for this k-tile and delegates to

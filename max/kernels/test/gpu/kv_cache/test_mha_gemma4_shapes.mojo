@@ -50,7 +50,7 @@ from nn.attention.gpu.mha import flash_attention
 from nn.attention.mha_mask import CausalMask, MHAMask, SlidingWindowCausalMask
 
 
-def execute_ragged_paged_flash_attention[
+fn execute_ragged_paged_flash_attention[
     num_q_heads: Int,
     dtype: DType,
     kv_params: KVCacheStaticParams,
@@ -185,7 +185,7 @@ def execute_ragged_paged_flash_attention[
     assert_no_nan_inf(test_output, label)
 
 
-def run_gemma4_suite[
+fn run_gemma4_suite[
     local_mask_t: MHAMask
 ](local_mask: local_mask_t, ctx: DeviceContext) raises:
     """Run the gemma4 prefill+decode suite. `local_mask` is applied to the
@@ -302,7 +302,7 @@ def run_gemma4_suite[
     )
 
 
-def main() raises:
+fn main() raises:
     # Compile-time switches. `page_size` mirrors the production KV cache page
     # size; `mask_kind` selects the local-layer mask family
     # (0 = causal everywhere; 1 = SlidingWindowCausalMask[1024] for local

@@ -29,7 +29,7 @@ comptime LOG2E = 1.4426950408889634
 
 
 @inline(.always)
-def softplus_ref(val: Float32) -> Float32:
+fn softplus_ref(val: Float32) -> Float32:
     """Reference softplus: log(1 + exp(x)) with numerical stability."""
     if val > 20.0:
         return val
@@ -37,14 +37,14 @@ def softplus_ref(val: Float32) -> Float32:
 
 
 @inline(.always)
-def silu_ref(val: Float32) -> Float32:
+fn silu_ref(val: Float32) -> Float32:
     """Reference SiLU: x * sigmoid(x) = x / (1 + exp(-x))."""
     if val < -20.0:
         return 0.0
     return val / (Float32(1.0) + exp(-val))
 
 
-def run_ssd_combined[
+fn run_ssd_combined[
     dtype: DType,
     DSTATE: Int,
     has_D: Bool = True,
@@ -301,7 +301,7 @@ def run_ssd_combined[
             )
 
 
-def test_ssd_combined_basic() raises:
+fn test_ssd_combined_basic() raises:
     """Test basic ssd_combined."""
     run_ssd_combined[
         DType.float32,
@@ -313,7 +313,7 @@ def test_ssd_combined_basic() raises:
     ](batch=2, dim=4, seqlen=8, n_groups=1)
 
 
-def test_ssd_combined_odd_seqlen_multi_channel() raises:
+fn test_ssd_combined_odd_seqlen_multi_channel() raises:
     """Odd seqlen makes rows start at unaligned element offsets."""
     run_ssd_combined[
         DType.float32,
@@ -325,7 +325,7 @@ def test_ssd_combined_odd_seqlen_multi_channel() raises:
     ](batch=2, dim=4, seqlen=9, n_groups=1)
 
 
-def test_ssd_combined_without_D() raises:
+fn test_ssd_combined_without_D() raises:
     """Test ssd_combined without D."""
     run_ssd_combined[
         DType.float32,
@@ -337,7 +337,7 @@ def test_ssd_combined_without_D() raises:
     ](batch=2, dim=4, seqlen=8, n_groups=1)
 
 
-def test_ssd_combined_without_z() raises:
+fn test_ssd_combined_without_z() raises:
     """Test ssd_combined without z."""
     run_ssd_combined[
         DType.float32,
@@ -349,7 +349,7 @@ def test_ssd_combined_without_z() raises:
     ](batch=2, dim=4, seqlen=8, n_groups=1)
 
 
-def test_ssd_combined_without_delta_bias() raises:
+fn test_ssd_combined_without_delta_bias() raises:
     """Test ssd_combined without delta_bias."""
     run_ssd_combined[
         DType.float32,
@@ -361,7 +361,7 @@ def test_ssd_combined_without_delta_bias() raises:
     ](batch=2, dim=4, seqlen=8, n_groups=1)
 
 
-def test_ssd_combined_with_delta_softplus() raises:
+fn test_ssd_combined_with_delta_softplus() raises:
     """Test ssd_combined with delta_softplus."""
     run_ssd_combined[
         DType.float32,
@@ -373,7 +373,7 @@ def test_ssd_combined_with_delta_softplus() raises:
     ](batch=2, dim=4, seqlen=8, n_groups=1)
 
 
-def test_ssd_combined_larger_shapes() raises:
+fn test_ssd_combined_larger_shapes() raises:
     """Test ssd_combined with larger shapes."""
     run_ssd_combined[
         DType.float32,
@@ -385,5 +385,5 @@ def test_ssd_combined_larger_shapes() raises:
     ](batch=4, dim=8, seqlen=16, n_groups=1)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

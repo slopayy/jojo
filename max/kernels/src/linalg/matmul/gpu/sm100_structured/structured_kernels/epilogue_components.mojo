@@ -71,7 +71,7 @@ from structured_kernels.tile_types import SMemTileArray2DRowMajor
 
 
 @inline(.always)
-def tma_wait_pipelined[
+fn tma_wait_pipelined[
     c_type: DType,
     tile_shape: Coord,
     desc_shape: Coord,
@@ -102,7 +102,7 @@ struct AccumTile[dtype: DType, size: Int](Copyable, Movable):
     var lower: Array[Scalar[Self.dtype], Self.size]
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         upper: Array[Scalar[Self.dtype], Self.size],
         lower: Array[Scalar[Self.dtype], Self.size],
@@ -121,7 +121,7 @@ struct AccumBarrier[cta_group: Int](TrivialRegisterPassable):
 
     @staticmethod
     @inline(.always)
-    def arrive(pipeline: ProducerConsumerPipeline, stage: UInt32):
+    fn arrive(pipeline: ProducerConsumerPipeline, stage: UInt32):
         """Signal accumulator arrival on pipeline barrier."""
 
         comptime if Self.cta_group == 1:
@@ -147,7 +147,7 @@ from structured_kernels.pipeline_backend import MbarPtr
 
 
 @inline(.always)
-def st_shared_frag_to_smem[
+fn st_shared_frag_to_smem[
     swizzle: Swizzle,
     stageN: Int,
     transpose_c: Bool,
@@ -262,7 +262,7 @@ def st_shared_frag_to_smem[
 
 
 @inline(.always)
-def store_fragment_to_smem[
+fn store_fragment_to_smem[
     vec_dtype: DType,
     vec_size: Int,
     //,
@@ -379,7 +379,7 @@ struct EpilogueConfig(Copyable, Equatable, TrivialRegisterPassable):
     var fragment_size: Int
 
     @staticmethod
-    def create(
+    fn create(
         *,
         MMA_M: Int,
         MMA_N: Int,
@@ -448,12 +448,12 @@ struct TMAStoreCoords[
     var c_smem_coord_m: Int
 
     @inline(.always)
-    def __init__(out self, c_coord: Tuple[UInt32, UInt32], warp_id: UInt32):
+    fn __init__(out self, c_coord: Tuple[UInt32, UInt32], warp_id: UInt32):
         """Compute TMA store coordinates from 2D tile coords and warp ID."""
         self = Self((c_coord[0], c_coord[1], UInt32(0)), warp_id)
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self, c_coord: Tuple[UInt32, UInt32, UInt32], warp_id: UInt32
     ):
         """Compute TMA store coordinates from 3D tile coords and warp ID."""
@@ -525,7 +525,7 @@ struct TMAStoreExecutor[
 
     @staticmethod
     @inline(.always)
-    def _store_non_transpose[
+    fn _store_non_transpose[
         tile_shape: Coord,
         desc_shape: Coord,
         //,
@@ -563,7 +563,7 @@ struct TMAStoreExecutor[
 
     @staticmethod
     @inline(.always)
-    def execute[
+    fn execute[
         tile_shape: Coord,
         desc_shape: Coord,
     ](
@@ -593,7 +593,7 @@ struct TMAStoreExecutor[
 
     @staticmethod
     @inline(.always)
-    def _store_transpose[
+    fn _store_transpose[
         tile_shape: Coord,
         desc_shape: Coord,
     ](
@@ -713,7 +713,7 @@ struct TMAReduceExecutor[
 
     @staticmethod
     @inline(.always)
-    def execute[
+    fn execute[
         tile_shape: Coord,
         desc_shape: Coord,
     ](
@@ -785,7 +785,7 @@ struct FragmentCoords[stageN: Int, repeats: Int](TrivialRegisterPassable):
     var bottom_lower: StaticTuple[UInt32, 2]
 
     @inline(.always)
-    def __init__(out self, lane_id: UInt32):
+    fn __init__(out self, lane_id: UInt32):
         """Compute (row, col) for each fragment position from lane ID."""
         var row = lane_id // UInt32(Self.threads_per_row)
         var col = (lane_id % UInt32(Self.threads_per_row)) * UInt32(
@@ -822,7 +822,7 @@ struct EpilogueApplier[
     var N: UInt32
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         warp_id: UInt32,
         lane_id: UInt32,
@@ -835,7 +835,7 @@ struct EpilogueApplier[
         self.N = c_shape[1]
 
     @inline(.always)
-    def compute_staged_coords(
+    fn compute_staged_coords(
         self, stage: UInt32, c_row: UInt32, c_col: UInt32
     ) -> Tuple[UInt32, UInt32]:
         """Compute global coords with warp and stage offsets (layout-dependent).
@@ -858,7 +858,7 @@ struct EpilogueApplier[
         return (staged_row, staged_col)
 
     @inline(.always)
-    def apply_to_fragment[
+    fn apply_to_fragment[
         ComputeFnType: ElementwiseComputeFn,
         //,
         epilogue_dtype: DType,
@@ -988,7 +988,7 @@ struct EpilogueApplier[
                         frag[offset + 3] = elem23[1]
 
     @inline(.always)
-    def apply_to_both_fragments[
+    fn apply_to_both_fragments[
         ComputeFnType: ElementwiseComputeFn,
         //,
         epilogue_dtype: DType,
@@ -1028,7 +1028,7 @@ struct EpilogueApplier[
         return (upper_frag.copy(), lower_frag.copy())
 
     @inline(.always)
-    def apply_elementwise_epilogue_to_fragment[
+    fn apply_elementwise_epilogue_to_fragment[
         EpilogueFnType: ElementwiseEpilogueFn,
         //,
         epilogue_dtype: DType,
@@ -1163,7 +1163,7 @@ struct EpilogueApplier[
                         )
 
     @inline(.always)
-    def apply_elementwise_epilogue_to_both_fragments[
+    fn apply_elementwise_epilogue_to_both_fragments[
         EpilogueFnType: ElementwiseEpilogueFn,
         //,
         epilogue_dtype: DType,
@@ -1210,7 +1210,7 @@ struct EpilogueApplier[
     # =========================================================================
 
     @inline(.always)
-    def add_residual_to_fragment[
+    fn add_residual_to_fragment[
         epilogue_dtype: DType,
         frag_size: Int,
         c_type: DType,
@@ -1275,7 +1275,7 @@ struct EpilogueApplier[
             frag[offset + 3] += beta * c3
 
     @inline(.always)
-    def add_residual_to_both_fragments[
+    fn add_residual_to_both_fragments[
         epilogue_dtype: DType,
         frag_size: Int,
         is_lower_frag_required: Bool,
@@ -1363,12 +1363,12 @@ struct TMEMToSMemWriter[
     var lane_id: UInt32
 
     @inline(.always)
-    def __init__(out self, warp_id: UInt32, lane_id: UInt32):
+    fn __init__(out self, warp_id: UInt32, lane_id: UInt32):
         self.warp_id = warp_id
         self.lane_id = lane_id
 
     @inline(.always)
-    def write_fragments[
+    fn write_fragments[
         repeat: Int
     ](
         self,
@@ -1395,7 +1395,7 @@ struct TMEMToSMemWriter[
             )
 
     @inline(.always)
-    def _write_transpose[
+    fn _write_transpose[
         repeat: Int, is_lower_required: Bool
     ](
         self,
@@ -1562,7 +1562,7 @@ struct TMEMToSMemWriter[
                 ](upper_casted, c_smem_warp_tile_upper)
 
     @inline(.always)
-    def _write_non_transpose[
+    fn _write_non_transpose[
         repeat: Int, is_lower_required: Bool
     ](
         self,
@@ -1675,7 +1675,7 @@ struct SMemEpilogueWriter[
     var c_col: UInt32
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         warp_id: UInt32,
         c_tiles: SMemTileArray2DRowMajor[
@@ -1697,7 +1697,7 @@ struct SMemEpilogueWriter[
         self.c_col = c_coord[1] * UInt32(Self.MMA_N)
 
     @inline(.always)
-    def write_tile[
+    fn write_tile[
         ComputeFnType: ElementwiseComputeFn
     ](self, tile: Self.Tile, compute_fn: ComputeFnType):
         """Write accumulator tile to SMEM and apply `compute_fn`.
@@ -1722,7 +1722,7 @@ struct SMemEpilogueWriter[
             )
 
     @inline(.always)
-    def _write_transpose[
+    fn _write_transpose[
         ComputeFnType: ElementwiseComputeFn
     ](
         self,
@@ -1878,7 +1878,7 @@ struct SMemEpilogueWriter[
             )
 
     @inline(.always)
-    def _write_non_transpose[
+    fn _write_non_transpose[
         ComputeFnType: ElementwiseComputeFn
     ](
         self,
@@ -1969,7 +1969,7 @@ struct SMemEpilogueWriter[
 
 
 @inline(.always)
-def shared_memory_epilogue_transpose[
+fn shared_memory_epilogue_transpose[
     ComputeFnType: ElementwiseComputeFn,
     //,
     stage: Int,
@@ -2154,7 +2154,7 @@ def shared_memory_epilogue_transpose[
 
 
 @inline(.always)
-def shared_memory_epilogue[
+fn shared_memory_epilogue[
     ComputeFnType: ElementwiseComputeFn,
     //,
     MMA_M: Int,

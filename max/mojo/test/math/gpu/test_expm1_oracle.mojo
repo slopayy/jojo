@@ -18,7 +18,7 @@ from std.testing import assert_equal, assert_true, TestSuite
 from test_expm1_gpu import _expm1_inputs, _ulp_distance
 
 
-def _test_ulp_distance[dtype: DType]() raises where dtype.is_floating_point():
+fn _test_ulp_distance[dtype: DType]() raises where dtype.is_floating_point():
     comptime T = Scalar[dtype]
     comptime uint_type = DType.uint32 if dtype == .float32 else DType.uint64
     assert_equal(_ulp_distance(T(4), T(-1)), Int.MAX)
@@ -41,15 +41,15 @@ def _test_ulp_distance[dtype: DType]() raises where dtype.is_floating_point():
         assert_equal(_ulp_distance(next_encoding, x), 1)
 
 
-def test_ulp_distance_float32() raises:
+fn test_ulp_distance_float32() raises:
     _test_ulp_distance[.float32]()
 
 
-def test_ulp_distance_float64() raises:
+fn test_ulp_distance_float64() raises:
     _test_ulp_distance[.float64]()
 
 
-def _test_subnormal_inputs[
+fn _test_subnormal_inputs[
     dtype: DType
 ]() raises where dtype.is_floating_point():
     comptime uint_type = DType.uint32 if dtype == .float32 else DType.uint64
@@ -74,10 +74,10 @@ def _test_subnormal_inputs[
             assert_true(found, msg="Missing bit-constructed expm1 input")
 
 
-def test_subnormal_inputs() raises:
+fn test_subnormal_inputs() raises:
     _test_subnormal_inputs[.float32]()
     _test_subnormal_inputs[.float64]()
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

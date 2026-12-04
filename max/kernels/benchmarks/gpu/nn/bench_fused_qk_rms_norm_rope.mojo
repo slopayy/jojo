@@ -60,7 +60,7 @@ from nn.kv_cache import (
 from std.utils import IndexList
 
 
-def _bench_name[
+fn _bench_name[
     dtype: DType,
     head_dim: Int,
     rope_dim: Int,
@@ -81,7 +81,7 @@ def _bench_name[
     # fmt: on
 
 
-def bench_fused_qk_rms_norm_rope[
+fn bench_fused_qk_rms_norm_rope[
     dtype: DType,
     head_dim: Int,
     rope_dim: Int,
@@ -240,7 +240,7 @@ def bench_fused_qk_rms_norm_rope[
     var kv_blocks_fused_tile = TileTensor(kv_blocks_fused_d, blocks_layout)
 
     @inline(.always)
-    def bench_two_step(
+    fn bench_two_step(
         mut b: Bencher,
     ) {
         var kv_blocks_ref_tile,
@@ -257,7 +257,7 @@ def bench_fused_qk_rms_norm_rope[
         imm,
     }:
         @inline(.always)
-        def kernel_launch(ctx: DeviceContext) raises {imm}:
+        fn kernel_launch(ctx: DeviceContext) raises {imm}:
             var kv_ref = Collection(
                 kv_blocks_ref_tile.as_unsafe_any_origin(),
                 cache_lengths_tensor.as_imm().as_unsafe_any_origin(),
@@ -306,7 +306,7 @@ def bench_fused_qk_rms_norm_rope[
     )
 
     @inline(.always)
-    def bench_fused(
+    fn bench_fused(
         mut b: Bencher,
     ) {
         var kv_blocks_fused_tile,
@@ -323,7 +323,7 @@ def bench_fused_qk_rms_norm_rope[
         imm,
     }:
         @inline(.always)
-        def kernel_launch(ctx: DeviceContext) raises {imm}:
+        fn kernel_launch(ctx: DeviceContext) raises {imm}:
             var kv_fused = Collection(
                 kv_blocks_fused_tile.as_unsafe_any_origin(),
                 cache_lengths_tensor.as_imm().as_unsafe_any_origin(),
@@ -334,7 +334,7 @@ def bench_fused_qk_rms_norm_rope[
             var q_src = q_fused_tile.as_imm()
 
             @inline(.always)
-            def q_input_fn[
+            fn q_input_fn[
                 width: Int, alignment: Int
             ](token: Int, head: Int, col: Int) {var q_src} -> SIMD[
                 dtype, width
@@ -371,7 +371,7 @@ def bench_fused_qk_rms_norm_rope[
     )
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = DType.bfloat16
 
     comptime head_dim = get_defined_int["head_dim", 128]()

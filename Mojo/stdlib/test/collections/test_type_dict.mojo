@@ -15,7 +15,7 @@ from std.collections.type_dict import TypeDict
 from std.testing import TestSuite, assert_equal
 
 
-def test_type_dict_construction() raises:
+fn test_type_dict_construction() raises:
     comptime td = TypeDict[
         T=Int,
         Trait=AnyType,
@@ -27,7 +27,7 @@ def test_type_dict_construction() raises:
     _ = td
 
 
-def test_type_dict_length() raises:
+fn test_type_dict_length() raises:
     comptime td = TypeDict[
         T=Int,
         Trait=AnyType,
@@ -39,7 +39,7 @@ def test_type_dict_length() raises:
     comptime assert td.length == 3
 
 
-def test_type_dict_get() raises:
+fn test_type_dict_get() raises:
     comptime td = TypeDict[
         T=Int,
         Trait=AnyType,
@@ -53,7 +53,7 @@ def test_type_dict_get() raises:
     comptime assert td.get[3] == Float64
 
 
-def test_type_dict_string_keys() raises:
+fn test_type_dict_string_keys() raises:
     comptime td = TypeDict[
         T=String,
         Trait=AnyType,
@@ -67,7 +67,7 @@ def test_type_dict_string_keys() raises:
     comptime assert td.get["c"] == Float64
 
 
-def test_type_dict_single_entry() raises:
+fn test_type_dict_single_entry() raises:
     comptime td = TypeDict[
         T=Int,
         Trait=AnyType,
@@ -85,7 +85,7 @@ def test_type_dict_single_entry() raises:
 # 4. Using TypeDict with boolean keys
 
 
-def test_type_dict_with_constrained_trait() raises:
+fn test_type_dict_with_constrained_trait() raises:
     # Use a trait that only types with specific capabilities can satisfy
     comptime td = TypeDict[
         T=Int,
@@ -108,14 +108,14 @@ comptime MyTypeDict = TypeDict[
 ]
 
 
-def test_type_dict_alias() raises:
+fn test_type_dict_alias() raises:
     comptime assert MyTypeDict.length == 3
     comptime assert MyTypeDict.get[10] == Int
     comptime assert MyTypeDict.get[20] == String
     comptime assert MyTypeDict.get[30] == Float64
 
 
-def _dispatch[key: Int]() -> Int:
+fn _dispatch[key: Int]() -> Int:
     comptime td = TypeDict[
         T=Int,
         Trait=AnyType,
@@ -130,12 +130,12 @@ def _dispatch[key: Int]() -> Int:
         return 0
 
 
-def test_type_dict_in_generic_function() raises:
+fn test_type_dict_in_generic_function() raises:
     assert_equal(_dispatch[1](), 42)
     assert_equal(_dispatch[2](), 0)
 
 
-def test_type_dict_boolean_keys() raises:
+fn test_type_dict_boolean_keys() raises:
     comptime td = TypeDict[
         T=Bool,
         Trait=AnyType,
@@ -147,5 +147,5 @@ def test_type_dict_boolean_keys() raises:
     comptime assert td.get[False] == String
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

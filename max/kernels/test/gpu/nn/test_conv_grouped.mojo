@@ -25,7 +25,7 @@ from nn.conv.conv import Naive2dConvolution, conv_gpu
 from std.utils.index import Index, IndexList
 
 
-def test_grouped_conv2d[
+fn test_grouped_conv2d[
     N: Int,
     H: Int,
     W: Int,
@@ -163,7 +163,7 @@ def test_grouped_conv2d[
     _ = out_dev^
 
 
-def main() raises:
+fn main() raises:
     print("=" * 60)
     print("Grouped Convolution GPU Test")
     print("=" * 60)

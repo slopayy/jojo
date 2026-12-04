@@ -155,36 +155,36 @@ struct Backend(EnumLike, Equatable, TrivialRegisterPassable, Writable):
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
     ]:
         comptime assert False, "Backend has no payload"
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
-    def __isnot__(self, other: Self) -> Bool:
+    fn __isnot__(self, other: Self) -> Bool:
         return self != other
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.AUTOMATIC:
             return writer.write("AUTOMATIC")
         if self is Self.CUBLAS:
@@ -196,7 +196,7 @@ struct Backend(EnumLike, Equatable, TrivialRegisterPassable, Writable):
         writer.write("HIPBLASLT")
 
 
-def _resolve_backend[
+fn _resolve_backend[
     backend: Backend, dtype: Optional[DType] = None
 ]() -> Backend:
     comptime if backend is not Backend.AUTOMATIC:
@@ -244,7 +244,7 @@ struct Handle[backend: Backend = _resolve_backend[Backend.AUTOMATIC]()](
     @__allow_legacy_any_origin_fields
     var _handle: Self.type
 
-    def __init__(out self) raises:
+    fn __init__(out self) raises:
         comptime if Self.resolved_backend in (Backend.CUBLAS, Backend.CUBLASLT):
             var handle = Self._cublas_type()
             check_cublas_error(cublasCreate(UnsafePointer(to=handle)))
@@ -267,11 +267,11 @@ struct Handle[backend: Backend = _resolve_backend[Backend.AUTOMATIC]()](
             )
 
     @inline(.always)
-    def __enter__(self) -> Self:
+    fn __enter__(self) -> Self:
         return self
 
     @inline(.always)
-    def __exit__(mut self) raises:
+    fn __exit__(mut self) raises:
         comptime if Self.resolved_backend in (Backend.CUBLAS, Backend.CUBLASLT):
             check_cublas_error(cublasDestroy(self._get_cublas()))
             self._handle = Self._cublas_type()
@@ -287,7 +287,7 @@ struct Handle[backend: Backend = _resolve_backend[Backend.AUTOMATIC]()](
 
         raise Error("the backend is not currently supported")
 
-    def _is_null(self) -> Bool:
+    fn _is_null(self) -> Bool:
         comptime if Self.resolved_backend in (Backend.CUBLAS, Backend.CUBLASLT):
             return self._get_cublas() == Self._cublas_type()
         elif Self.resolved_backend is Backend.ROCBLAS:
@@ -297,29 +297,29 @@ struct Handle[backend: Backend = _resolve_backend[Backend.AUTOMATIC]()](
 
         return False
 
-    def _get_cublas(self) -> Self._cublas_type:
+    fn _get_cublas(self) -> Self._cublas_type:
         comptime assert Self.resolved_backend in (
             Backend.CUBLAS,
             Backend.CUBLASLT,
         ), "backend must be CUBLAS/CUBLASLT"
         return self._handle[Self._cublas_type]
 
-    def _get_rocblas(self) -> Self._rocblas_type:
+    fn _get_rocblas(self) -> Self._rocblas_type:
         comptime assert (
             Self.resolved_backend is Backend.ROCBLAS
         ), "backend must be ROCBLAS"
         return self._handle[Self._rocblas_type]
 
-    def _get_hipblaslt(self) -> Self._hipblaslt_type:
+    fn _get_hipblaslt(self) -> Self._hipblaslt_type:
         comptime assert (
             Self.resolved_backend is Backend.HIPBLASLT
         ), "backend must be HIPBLASLT"
         return self._handle[Self._hipblaslt_type]
 
-    def __is__(self, other: Backend) -> Bool:
+    fn __is__(self, other: Backend) -> Bool:
         return Self.resolved_backend is other
 
-    def __isnot__(self, other: Backend) -> Bool:
+    fn __isnot__(self, other: Backend) -> Bool:
         return Self.resolved_backend is not other
 
 
@@ -331,7 +331,7 @@ comptime _DEBUG_VENDOR_BLAS = False
 
 
 @inline(.always)
-def _ffi_void_ptr[
+fn _ffi_void_ptr[
     T: AnyType, origin: Origin, addr: AddressSpace
 ](ptr: UnsafePointer[T, origin, address_space=addr]) -> OpaquePointer[
     MutAnyOrigin
@@ -341,7 +341,7 @@ def _ffi_void_ptr[
 
 
 @inline(.always)
-def _ffi_void_ptr[
+fn _ffi_void_ptr[
     T: AnyType, origin: Origin, addr: AddressSpace
 ](
     ptr: Optional[UnsafePointer[T, origin, address_space=addr]]
@@ -356,7 +356,7 @@ def _ffi_void_ptr[
     return None
 
 
-def _attach_handle_to_stream(ctx: DeviceContext, handle: Handle) raises:
+fn _attach_handle_to_stream(ctx: DeviceContext, handle: Handle) raises:
     comptime if handle.resolved_backend in (Backend.CUBLAS, Backend.CUBLASLT):
         check_cublas_error(
             cublasSetStream(handle._get_cublas(), CUDA(ctx.stream()))
@@ -381,7 +381,7 @@ def _attach_handle_to_stream(ctx: DeviceContext, handle: Handle) raises:
         )
 
 
-def _get_global_handle[
+fn _get_global_handle[
     dtype: DType,
     backend: Backend = _resolve_backend[Backend.AUTOMATIC, dtype=dtype](),
 ](ctx: DeviceContext) raises -> Handle[backend]:
@@ -411,7 +411,7 @@ def _get_global_handle[
 comptime _NoScaleFactorsLayout = type_of(row_major(Idx[0], Idx[0]))
 
 
-def matmul[
+fn matmul[
     use_tf32: Bool = False,
 ](
     ctx: DeviceContext,
@@ -451,7 +451,7 @@ def matmul[
         )
 
 
-def matmul[
+fn matmul[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -497,7 +497,7 @@ def matmul[
         )
 
 
-def matmul[
+fn matmul[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -535,7 +535,7 @@ def matmul[
     batch_size: Int = 1,
 ) raises:
     @inline(.always)
-    def description_fn() {imm} -> String:
+    fn description_fn() {imm} -> String:
         return String(
             trace_arg(
                 "A",
@@ -640,7 +640,7 @@ def matmul[
 # ===----------------------------------------------------------------------===#
 
 
-def _cublas_matmul[
+fn _cublas_matmul[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -830,7 +830,7 @@ def _cublas_matmul[
 # ===----------------------------------------------------------------------===#
 
 
-def _rocblas_matmul[
+fn _rocblas_matmul[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -873,7 +873,7 @@ def _rocblas_matmul[
     # transformation. To be rigorous though, we should set `c_is_row_major = True`
     # for accuracy validations and uses default column-major in benchmark.
 
-    def _convert_to_rocblas_transpose(tr: Bool) -> _rocblas.Operation:
+    fn _convert_to_rocblas_transpose(tr: Bool) -> _rocblas.Operation:
         if tr:
             return _rocblas.Operation.TRANSPOSE
         return _rocblas.Operation.NONE
@@ -954,7 +954,7 @@ def _rocblas_matmul[
 # ===----------------------------------------------------------------------===#
 
 
-def _cublasLt_matmul[
+fn _cublasLt_matmul[
     d_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1434,7 +1434,7 @@ def _cublasLt_matmul[
 # ===----------------------------------------------------------------------===#
 
 
-def _hipblasLt_matmul[
+fn _hipblasLt_matmul[
     d_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1484,7 +1484,7 @@ def _hipblasLt_matmul[
     comptime assert a_type == b_type, "A and B must have the same type"
 
     @inline(.always)
-    def create_hipblas_matrix_layout[
+    fn create_hipblas_matrix_layout[
         buf_type: DType,
     ](rows: Int, cols: Int) raises -> hipblasLtMatrixLayout_t:
         var _desc = hipblasLtMatrixLayout_t()
@@ -1500,7 +1500,7 @@ def _hipblasLt_matmul[
         return _desc
 
     @inline(.always)
-    def set_matrix_layout_batch_size(
+    fn set_matrix_layout_batch_size(
         mat_layout: hipblasLtMatrixLayout_t,
         batch_size: Int,
         batch_stride: Int64,

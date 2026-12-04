@@ -24,7 +24,7 @@ from std.sys.info import size_of
 struct Handle(Defaultable, Equatable, TrivialRegisterPassable):
     var _value: OptionalReg[OpaquePointer[MutUntrackedOrigin]]
 
-    def __init__(out self):
+    fn __init__(out self):
         self._value = None
 
 
@@ -32,7 +32,7 @@ struct Handle(Defaultable, Equatable, TrivialRegisterPassable):
 struct TensorDescriptor(Defaultable, Equatable, TrivialRegisterPassable):
     var _value: OptionalReg[OpaquePointer[MutUntrackedOrigin]]
 
-    def __init__(out self):
+    fn __init__(out self):
         self._value = None
 
 
@@ -40,7 +40,7 @@ struct TensorDescriptor(Defaultable, Equatable, TrivialRegisterPassable):
 struct ConvolutionDescriptor(Defaultable, Equatable, TrivialRegisterPassable):
     var _value: OptionalReg[OpaquePointer[MutUntrackedOrigin]]
 
-    def __init__(out self):
+    fn __init__(out self):
         self._value = None
 
 
@@ -61,14 +61,14 @@ struct Status(Equatable, TrivialRegisterPassable, Writable):
     comptime NOT_SUPPORTED = Self(6)
     comptime UNKNOWN_ERROR = Self(7)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self == Self.SUCCESS:
             return writer.write_string("SUCCESS")
         if self == Self.NOT_INITIALIZED:
@@ -98,10 +98,10 @@ struct DataType(Equatable, TrivialRegisterPassable):
     comptime INT8 = Self(3)
     comptime BFLOAT16 = Self(5)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __init__(out self, dtype: DType) raises:
+    fn __init__(out self, dtype: DType) raises:
         match dtype:
             case .float32:
                 self = Self.FLOAT
@@ -114,7 +114,7 @@ struct DataType(Equatable, TrivialRegisterPassable):
                     "the dtype '", dtype, "' is not currently handled by MIOpen"
                 )
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -126,10 +126,10 @@ struct TensorLayout(Equatable, TrivialRegisterPassable):
     comptime NCDHW = Self(7)
     comptime NDHWC = Self(8)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -148,10 +148,10 @@ struct ConvolutionMode(Equatable, TrivialRegisterPassable):
     comptime GROUP_CONV = Self(2)  # Deprecated
     comptime DEPTHWISE = Self(3)  # Deprecated
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -164,10 +164,10 @@ struct ConvFwdAlgorithm(Equatable, TrivialRegisterPassable):
     comptime WINOGRAD = Self(3)
     comptime IMPLICIT_GEMM = Self(5)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -186,7 +186,7 @@ struct ConvAlgoPerf(RegisterPassable):
     var time: Float32
     var memory: UInt64
 
-    def __init__(out self):
+    fn __init__(out self):
         comptime assert size_of[Self]() == 16, "ConvAlgoPerf ABI size mismatch"
         self.fwd_algo = 0
         self.time = 0.0
@@ -207,7 +207,7 @@ struct ConvSolution(RegisterPassable):
     var algorithm: Int32
     var _pad1: Int32
 
-    def __init__(out self):
+    fn __init__(out self):
         comptime assert size_of[Self]() == 32, "ConvSolution ABI size mismatch"
         self.time = 0.0
         self._pad0 = 0
@@ -226,7 +226,7 @@ struct ConvSolution(RegisterPassable):
 struct Problem(Defaultable, Equatable, TrivialRegisterPassable):
     var _value: OptionalReg[OpaquePointer[MutUntrackedOrigin]]
 
-    def __init__(out self):
+    fn __init__(out self):
         self._value = None
 
 
@@ -234,7 +234,7 @@ struct Problem(Defaultable, Equatable, TrivialRegisterPassable):
 struct Solution(Defaultable, Equatable, TrivialRegisterPassable):
     var _value: OptionalReg[OpaquePointer[MutUntrackedOrigin]]
 
-    def __init__(out self):
+    fn __init__(out self):
         self._value = None
 
 
@@ -242,7 +242,7 @@ struct Solution(Defaultable, Equatable, TrivialRegisterPassable):
 struct FindOptions(Defaultable, Equatable, TrivialRegisterPassable):
     var _value: OptionalReg[OpaquePointer[MutUntrackedOrigin]]
 
-    def __init__(out self):
+    fn __init__(out self):
         self._value = None
 
 
@@ -253,10 +253,10 @@ struct ProblemDirection(Equatable, TrivialRegisterPassable):
     comptime BACKWARD = Self(1)
     comptime BACKWARD_WEIGHTS = Self(2)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -269,10 +269,10 @@ struct TensorArgumentId(Equatable, TrivialRegisterPassable):
     comptime CONV_W = Self(2)
     comptime CONV_Y = Self(3)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -288,7 +288,7 @@ struct TensorArgument(RegisterPassable):
     var descriptor: Int  # miopenTensorDescriptor_t* (null = use problem desc)
     var buffer: Int  # void* (device pointer to tensor data)
 
-    def __init__(out self, id: TensorArgumentId, buffer: OpaquePointer):
+    fn __init__(out self, id: TensorArgumentId, buffer: OpaquePointer):
         """Create a tensor argument with null descriptor (uses problem desc)."""
         comptime assert (
             size_of[Self]() == 24
@@ -298,7 +298,7 @@ struct TensorArgument(RegisterPassable):
         self.descriptor = 0
         self.buffer = Int(buffer)
 
-    def __init__(
+    fn __init__(
         out self,
         id: TensorArgumentId,
         desc_ptr: Int,

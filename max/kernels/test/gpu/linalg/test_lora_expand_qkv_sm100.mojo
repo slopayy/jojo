@@ -31,7 +31,7 @@ from linalg.lora import expand_qkv_sm100
 from std.testing import assert_almost_equal
 
 
-def test[
+fn test[
     in_type: DType,
     out_type: DType,
     num_experts: Int,
@@ -285,7 +285,7 @@ def test[
     _ = expert_ids_dev_buffer^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime is_sm100_kernel_applicable = _is_sm10x_gpu(
             ctx.default_device_info

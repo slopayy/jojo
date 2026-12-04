@@ -21,8 +21,8 @@ from std.memory import unsafe_stack_allocation
 from std.testing import assert_equal
 
 
-def test_external_shared_mem(ctx: DeviceContext) raises:
-    def dynamic_smem_kernel(data: MutPointer[Float32, MutAnyOrigin]):
+fn test_external_shared_mem(ctx: DeviceContext) raises:
+    fn dynamic_smem_kernel(data: MutPointer[Float32, MutAnyOrigin]):
         var sram = unsafe_stack_allocation[
             16,
             Float32,
@@ -65,6 +65,6 @@ def test_external_shared_mem(ctx: DeviceContext) raises:
     res_host_ptr.free()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_external_shared_mem(ctx)

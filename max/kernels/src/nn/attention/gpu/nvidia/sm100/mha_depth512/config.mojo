@@ -100,7 +100,7 @@ struct Depth512SM100Config[
     var swizzle_mode: TensorMapSwizzle
     var p_buf_bytes: Int
 
-    def __init__(
+    fn __init__(
         out self,
         *,
         num_q_heads: Int,
@@ -208,7 +208,7 @@ struct Depth512SM100Config[
         self.smem_used = smem_use
 
     @inline(.always)
-    def BM_eff(self) -> Int:
+    fn BM_eff(self) -> Int:
         """Number of distinct sequence positions per CTA tile.
 
         When fuse_gqa, each CTA tile covers BM // group seq positions
@@ -219,26 +219,26 @@ struct Depth512SM100Config[
         return self.BM
 
     @inline(.always)
-    def rope_depth(self) -> Int:
+    fn rope_depth(self) -> Int:
         return self.qk_depth - self.ov_depth
 
     @inline(.always)
-    def num_q(self) -> Int:
+    fn num_q(self) -> Int:
         return 1
 
     @inline(.always)
-    def correction_smem_elements(self) -> Int:
+    fn correction_smem_elements(self) -> Int:
         return self.BM
 
     @inline(.always)
-    def num_active_warps_per_group(self) -> Int:
+    fn num_active_warps_per_group(self) -> Int:
         return 4
 
     @inline(.always)
-    def num_active_threads_per_group(self) -> Int:
+    fn num_active_threads_per_group(self) -> Int:
         return WARP_SIZE * self.num_active_warps_per_group()
 
-    def supported(self) -> Bool:
+    fn supported(self) -> Bool:
         return (
             self.BN >= 32
             and self.num_kv_stages >= 2
@@ -247,7 +247,7 @@ struct Depth512SM100Config[
             and self.num_kv_stages >= self.num_qk_stages
         )
 
-    def description(self) -> String:
+    fn description(self) -> String:
         return String(
             "MMA_M = ",
             self.MMA_M,

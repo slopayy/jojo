@@ -23,7 +23,7 @@ comptime BLOCK_DIM = 256
 
 
 # ========================== KERNEL CODE ==========================
-def simple_sum_reduction_kernel(
+fn simple_sum_reduction_kernel(
     input: UnsafePointer[Float32, MutAnyOrigin],
     output: UnsafePointer[Float32, MutAnyOrigin],
 ):
@@ -49,7 +49,7 @@ def simple_sum_reduction_kernel(
 
 
 # ========================== TEST CODE ==========================
-def cpu_sum(
+fn cpu_sum(
     input: UnsafePointer[mut=False, Float32, _],
     output: UnsafePointer[mut=True, Float32, _],
     N: Int,
@@ -67,7 +67,7 @@ def cpu_sum(
     output[0] = sum
 
 
-def main() raises:
+fn main() raises:
     """Example usage of simple sum reduction kernel."""
     comptime N = BLOCK_DIM * 2  # Process 2 elements per thread
 

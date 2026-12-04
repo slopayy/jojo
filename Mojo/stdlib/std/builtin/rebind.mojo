@@ -19,7 +19,7 @@ import std.memory
 
 
 @always_inline("builtin")
-def rebind[
+fn rebind[
     src_type: TrivialRegisterPassable,
     //,
     dest_type: TrivialRegisterPassable,
@@ -46,7 +46,7 @@ def rebind[
 
 
 @inline(.nodebug)
-def rebind[
+fn rebind[
     src_type: AnyType,
     //,
     dest_type: AnyType,
@@ -76,7 +76,7 @@ def rebind[
 
 
 @inline(.nodebug)
-def rebind_var[
+fn rebind_var[
     src_type: Movable,
     //,
     dest_type: Movable,

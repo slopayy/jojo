@@ -17,12 +17,12 @@ from max.gpu.host import DeviceContext
 from std.testing import assert_almost_equal, TestSuite
 
 
-def run_func[
+fn run_func[
     dtype: DType
 ](val: Scalar[dtype], ref_: Scalar[dtype], ctx: DeviceContext) raises:
     var out = ctx.enqueue_create_buffer[dtype](1)
 
-    def kernel(
+    fn kernel(
         out_dev: Pointer[Scalar[dtype], MutAnyOrigin], lhs: Scalar[dtype]
     ):
         var result = recip(lhs)
@@ -38,7 +38,7 @@ def run_func[
         )
 
 
-def test_recip() raises:
+fn test_recip() raises:
     with DeviceContext() as ctx:
         run_func[.float64](8, 0.125, ctx)
         run_func[.float32](5, 0.2, ctx)
@@ -46,5 +46,5 @@ def test_recip() raises:
         run_func[.bfloat16](2, 0.5, ctx)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

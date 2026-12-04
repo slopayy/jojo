@@ -128,7 +128,7 @@ struct EpiLoadPipeline[num_stages: Int]:
     var pipeline: ProducerConsumerPipeline[Self.num_stages]
 
     @inline(.always)
-    def __init__(out self, ptr: MbarPtr):
+    fn __init__(out self, ptr: MbarPtr):
         """Initialize the epilogue load pipeline.
 
         Args:
@@ -138,7 +138,7 @@ struct EpiLoadPipeline[num_stages: Int]:
         self.pipeline = ProducerConsumerPipeline[Self.num_stages](ptr)
 
     @inline(.always)
-    def init_barriers(
+    fn init_barriers(
         self,
         producer_arv_count: Int32 = 1,
         consumer_arv_count: Int32 = 128,
@@ -160,7 +160,7 @@ struct EpiLoadPipeline[num_stages: Int]:
     # =========================================================================
 
     @inline(.always)
-    def produce[
+    fn produce[
         origin: MutOrigin, //
     ](ref[origin] self) -> type_of(self.pipeline.produce()):
         """Produce one pipeline stage with encapsulated barriers.
@@ -179,7 +179,7 @@ struct EpiLoadPipeline[num_stages: Int]:
         return self.pipeline.produce()
 
     @inline(.always)
-    def acquire_producer[
+    fn acquire_producer[
         origin: MutOrigin, //
     ](ref[origin] self,) -> type_of(self.pipeline.acquire_producer()):
         """Acquire a producer stage handle.
@@ -193,12 +193,12 @@ struct EpiLoadPipeline[num_stages: Int]:
         return self.pipeline.acquire_producer()
 
     @inline(.always)
-    def wait_consumer(self):
+    fn wait_consumer(self):
         """Wait for consumer to free the current stage."""
         self.pipeline.wait_consumer()
 
     @inline(.always)
-    def producer_mbar(self) -> MbarPtr:
+    fn producer_mbar(self) -> MbarPtr:
         """Get the producer barrier for the current stage.
 
         Returns:
@@ -209,7 +209,7 @@ struct EpiLoadPipeline[num_stages: Int]:
         )
 
     @inline(.always)
-    def producer_step(mut self):
+    fn producer_step(mut self):
         """Advance producer to next stage."""
         self.pipeline.producer_step()
 
@@ -218,7 +218,7 @@ struct EpiLoadPipeline[num_stages: Int]:
     # =========================================================================
 
     @inline(.always)
-    def consume[
+    fn consume[
         origin: MutOrigin, //
     ](ref[origin] self) -> type_of(self.pipeline.consume()):
         """Consume one pipeline stage with encapsulated barriers.
@@ -238,7 +238,7 @@ struct EpiLoadPipeline[num_stages: Int]:
         return self.pipeline.consume()
 
     @inline(.always)
-    def consume_explicit[
+    fn consume_explicit[
         origin: MutOrigin, //
     ](ref[origin] self,) -> type_of(self.pipeline.consume_explicit()):
         """Consume with explicit barrier arrive.
@@ -254,7 +254,7 @@ struct EpiLoadPipeline[num_stages: Int]:
         return self.pipeline.consume_explicit()
 
     @inline(.always)
-    def acquire_consumer[
+    fn acquire_consumer[
         origin: MutOrigin, //
     ](ref[origin] self,) -> type_of(self.pipeline.acquire_consumer()):
         """Acquire a consumer stage handle.
@@ -268,17 +268,17 @@ struct EpiLoadPipeline[num_stages: Int]:
         return self.pipeline.acquire_consumer()
 
     @inline(.always)
-    def wait_producer(self):
+    fn wait_producer(self):
         """Wait for producer to fill the current stage."""
         self.pipeline.wait_producer()
 
     @inline(.always)
-    def consumer_stage(self) -> UInt32:
+    fn consumer_stage(self) -> UInt32:
         """Get the current consumer stage index."""
         return self.pipeline.consumer_stage()
 
     @inline(.always)
-    def consumer_step(mut self):
+    fn consumer_step(mut self):
         """Advance consumer to next stage."""
         self.pipeline.consumer_step()
 
@@ -313,7 +313,7 @@ struct LoadOrderBarrier:
     var phase: UInt32
 
     @inline(.always)
-    def __init__(out self, ptr: MbarPtr, initial_phase: UInt32 = 0):
+    fn __init__(out self, ptr: MbarPtr, initial_phase: UInt32 = 0):
         """Initialize the load order barrier.
 
         Args:
@@ -324,7 +324,7 @@ struct LoadOrderBarrier:
         self.phase = initial_phase
 
     @inline(.always)
-    def init(self, arrive_count: Int32 = 1):
+    fn init(self, arrive_count: Int32 = 1):
         """Initialize the barrier.
 
         Should be called by a single thread (elect_one_thread) during
@@ -337,7 +337,7 @@ struct LoadOrderBarrier:
         self.barrier[0].init(arrive_count)
 
     @inline(.always)
-    def arrive(self):
+    fn arrive(self):
         """Signal that mainloop prologue loads are complete.
 
         Called by the mainloop load warp after issuing prologue TMA loads.
@@ -345,7 +345,7 @@ struct LoadOrderBarrier:
         _ = self.barrier[0].arrive()
 
     @inline(.always)
-    def wait(self):
+    fn wait(self):
         """Wait for mainloop to signal prologue completion.
 
         Called by the epilogue load warp before starting C loads.
@@ -353,7 +353,7 @@ struct LoadOrderBarrier:
         self.barrier[0].wait(self.phase)
 
     @inline(.always)
-    def step(mut self):
+    fn step(mut self):
         """Toggle phase for next tile iteration.
 
         Called after both arrive and wait have completed to prepare
@@ -362,7 +362,7 @@ struct LoadOrderBarrier:
         self.phase ^= 1
 
     @inline(.always)
-    def arrive_and_step(mut self):
+    fn arrive_and_step(mut self):
         """Arrive and advance phase in one call.
 
         Convenience method for mainloop load warp:
@@ -374,7 +374,7 @@ struct LoadOrderBarrier:
         self.step()
 
     @inline(.always)
-    def wait_and_step(mut self):
+    fn wait_and_step(mut self):
         """Wait and advance phase in one call.
 
         Convenience method for epilogue load warp:

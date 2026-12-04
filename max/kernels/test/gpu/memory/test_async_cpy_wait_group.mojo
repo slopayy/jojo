@@ -25,7 +25,7 @@ from std.memory import unsafe_stack_allocation
 from std.testing import assert_equal
 
 
-def copy_via_shared(
+fn copy_via_shared(
     src: ImmPointer[Float32, ImmutAnyOrigin],
     dst: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -50,7 +50,7 @@ def copy_via_shared(
     dst[thread_id] = mem_buff[thread_id]
 
 
-def run_copy_via_shared(ctx: DeviceContext) raises:
+fn run_copy_via_shared(ctx: DeviceContext) raises:
     print("== run_copy_via_shared")
     var in_data = alloc[Float32](16)
     var out_data = alloc[Float32](16)
@@ -84,7 +84,7 @@ def run_copy_via_shared(ctx: DeviceContext) raises:
     out_data.free()
 
 
-def copy_with_src_size(
+fn copy_with_src_size(
     src: ImmPointer[Float32, ImmutAnyOrigin],
     dst: MutPointer[Float32, MutAnyOrigin],
     src_size_dev: Int32,
@@ -115,7 +115,7 @@ def copy_with_src_size(
         dst[i] = smem[i]
 
 
-def copy_with_non_zero_fill[
+fn copy_with_non_zero_fill[
     smem_size: Int
 ](
     src: ImmPointer[BFloat16, ImmutAnyOrigin],
@@ -145,7 +145,7 @@ def copy_with_non_zero_fill[
         dst[i] = smem[i]
 
 
-def test_copy_with_src_size(ctx: DeviceContext) raises:
+fn test_copy_with_src_size(ctx: DeviceContext) raises:
     comptime size = 4
 
     # Allocate arrays of different sizes to trigger an OOB address in test.
@@ -193,7 +193,7 @@ def test_copy_with_src_size(ctx: DeviceContext) raises:
     b_host.free()
 
 
-def test_copy_with_non_zero_fill(ctx: DeviceContext) raises:
+fn test_copy_with_non_zero_fill(ctx: DeviceContext) raises:
     comptime size = 8
 
     # Allocate arrays of different sizes to trigger an OOB address in test.
@@ -249,7 +249,7 @@ def test_copy_with_non_zero_fill(ctx: DeviceContext) raises:
     b_host.free()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         run_copy_via_shared(ctx)
         test_copy_with_src_size(ctx)

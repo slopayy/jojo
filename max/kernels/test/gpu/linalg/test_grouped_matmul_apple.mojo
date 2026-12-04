@@ -39,7 +39,7 @@ from std.utils import IndexList
 from std.utils.index import Index
 
 
-def _fill(seed: Int, i: Int) -> Float32:
+fn _fill(seed: Int, i: Int) -> Float32:
     """Deterministic pseudo-random value in [-1, 1) (cheap enough for GBs)."""
     var h = UInt32(i * 2654435761 + seed * 40503) ^ UInt32(seed)
     h ^= h >> 15
@@ -48,7 +48,7 @@ def _fill(seed: Int, i: Int) -> Float32:
     return Float32(Int(h % 2048) - 1024) * Float32(1.0 / 1024.0)
 
 
-def _check[
+fn _check[
     dtype: DType
 ](
     ctx: DeviceContext,
@@ -74,7 +74,7 @@ def _check[
     out_buf.enqueue_fill(Scalar[dtype](1234.0))
 
 
-def _run_case[
+fn _run_case[
     out_type: DType,
     num_experts: Int,
     expert_shape: IndexList[2],
@@ -169,7 +169,7 @@ def _run_case[
     var epi_ptr = epi_buf.unsafe_ptr()
 
     @inline(.always)
-    def epilogue_fn[
+    fn epilogue_fn[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var epi_ptr}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -235,7 +235,7 @@ def _run_case[
     print("  PASS")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         if ctx.compute_capability() != 5:
             print("skip: Apple grouped matmul requires Apple M5 (cc==5)")

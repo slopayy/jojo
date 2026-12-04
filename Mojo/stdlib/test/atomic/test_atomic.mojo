@@ -22,7 +22,7 @@ from std.testing import (
 )
 
 
-def test_ordering_equality_comparable() raises:
+fn test_ordering_equality_comparable() raises:
     var ordering = Ordering.SEQUENTIAL
 
     assert_not_equal(ordering, Ordering(42))
@@ -35,7 +35,7 @@ def test_ordering_equality_comparable() raises:
     assert_equal(ordering, Ordering.SEQUENTIAL)
 
 
-def test_ordering_representable() raises:
+fn test_ordering_representable() raises:
     assert_equal(repr(Ordering(42)), "Ordering.UNKNOWN")
     assert_equal(repr(Ordering.NOT_ATOMIC), "Ordering.NOT_ATOMIC")
     assert_equal(repr(Ordering.UNORDERED), "Ordering.UNORDERED")
@@ -46,7 +46,7 @@ def test_ordering_representable() raises:
     assert_equal(repr(Ordering.SEQUENTIAL), "Ordering.SEQUENTIAL")
 
 
-def test_ordering_stringable() raises:
+fn test_ordering_stringable() raises:
     assert_equal(String(Ordering(42)), "UNKNOWN")
     assert_equal(String(Ordering.NOT_ATOMIC), "NOT_ATOMIC")
     assert_equal(String(Ordering.UNORDERED), "UNORDERED")
@@ -57,7 +57,7 @@ def test_ordering_stringable() raises:
     assert_equal(String(Ordering.SEQUENTIAL), "SEQUENTIAL")
 
 
-def _test_atomic[dtype: DType]() raises:
+fn _test_atomic[dtype: DType]() raises:
     comptime scalar = Scalar[dtype]
     var atom = Atomic[scalar](3)
 
@@ -87,12 +87,12 @@ def _test_atomic[dtype: DType]() raises:
     assert_equal(atom.load(), scalar(99))
 
 
-def test_atomic() raises:
+fn test_atomic() raises:
     _test_atomic[.int32]()
     _test_atomic[.float64]()
 
 
-def _test_compare_exchange[dtype: DType]() raises:
+fn _test_compare_exchange[dtype: DType]() raises:
     comptime scalar = Scalar[dtype]
     var atom = Atomic[scalar](3)
 
@@ -113,13 +113,13 @@ def _test_compare_exchange[dtype: DType]() raises:
     assert_equal(atom.load(), scalar(42))
 
 
-def test_compare_exchange() raises:
+fn test_compare_exchange() raises:
     _test_compare_exchange[.int32]()
     _test_compare_exchange[.float64]()
 
 
-def test_comptime_atomic() raises:
-    def comptime_fn() -> Int:
+fn test_comptime_atomic() raises:
+    fn comptime_fn() -> Int:
         var atom = Atomic[Int](3)
         atom += 4
         atom -= 4
@@ -129,8 +129,8 @@ def test_comptime_atomic() raises:
     assert_equal(value, 3)
 
 
-def test_comptime_fence() raises:
-    def comptime_fn() -> Int:
+fn test_comptime_fence() raises:
+    fn comptime_fn() -> Int:
         fence()
         return 1
 
@@ -138,8 +138,8 @@ def test_comptime_fence() raises:
     assert_equal(value, 1)
 
 
-def test_comptime_compare_exchange() raises:
-    def comptime_fn(expected_in: Int32) -> Tuple[Bool, Int32, Int32]:
+fn test_comptime_compare_exchange() raises:
+    fn comptime_fn(expected_in: Int32) -> Tuple[Bool, Int32, Int32]:
         var expected = expected_in
         var atom = Atomic[Int32](0)
         var success = atom.compare_exchange(expected, 42)
@@ -156,5 +156,5 @@ def test_comptime_compare_exchange() raises:
     assert_equal(result_failure[2], 0)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

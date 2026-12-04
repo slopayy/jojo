@@ -32,14 +32,14 @@ comptime length = 1 << 16
 comptime golden_ratio_conjugate = 0.6180339887498949
 
 
-def _ulp(v: Float64, mantissa_bits: Int) -> Float64:
+fn _ulp(v: Float64, mantissa_bits: Int) -> Float64:
     if v == 0:
         return 0.0
     var e = frexp(abs(v))[1]
     return Float64(2.0) ** (Float64(e) - Float64(mantissa_bits + 1))
 
 
-def _fill_inputs[dtype: DType](mut host: DeviceBuffer[dtype]) raises:
+fn _fill_inputs[dtype: DType](mut host: DeviceBuffer[dtype]) raises:
     comptime n = length // 8
     with host.map_to_host() as h:
         for j in range(2 * n):
@@ -100,7 +100,7 @@ def _fill_inputs[dtype: DType](mut host: DeviceBuffer[dtype]) raises:
 
 
 # (x, lgamma(x)) next to negative integers and at half-integers.
-def _near_f32() -> List[Tuple[Float64, Float64]]:
+fn _near_f32() -> List[Tuple[Float64, Float64]]:
     return [
         (-0.5, 1.2655121088027954),
         (-2.5, -0.056243717670440674),
@@ -117,7 +117,7 @@ def _near_f32() -> List[Tuple[Float64, Float64]]:
     ]
 
 
-def _near_f64() -> List[Tuple[Float64, Float64]]:
+fn _near_f64() -> List[Tuple[Float64, Float64]]:
     return [
         (-0.5, 1.2655121234846454),
         (-2.5, -0.056243716497674054),
@@ -134,7 +134,7 @@ def _near_f64() -> List[Tuple[Float64, Float64]]:
     ]
 
 
-def _run_refs[
+fn _run_refs[
     input_dtype: DType, //, dtype: DType, bits_input: Bool = False
 ](
     ctx: DeviceContext, refs: List[Tuple[Scalar[input_dtype], Float64]]
@@ -155,7 +155,7 @@ def _run_refs[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=n)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -189,7 +189,7 @@ struct _ErrStats(Copyable, Writable):
     var near_zero_abs: Float64
 
 
-def _check[
+fn _check[
     dtype: DType
 ](
     x: Scalar[dtype],
@@ -248,7 +248,7 @@ def _check[
         )
 
 
-def _run[
+fn _run[
     dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     comptime pack_size = simd_width_of[dtype, target=ctx.target]()
@@ -261,7 +261,7 @@ def _run[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=length)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -283,7 +283,7 @@ def _run[
     print(dtype, "gpu", gpu_stats, "host", host_stats)
 
 
-def _run_half_subnormals[
+fn _run_half_subnormals[
     dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     comptime bits_dtype = DType.uint16
@@ -298,7 +298,7 @@ def _run_half_subnormals[
     _run_refs[dtype](ctx, refs)
 
 
-def test_lgamma_gpu() raises:
+fn test_lgamma_gpu() raises:
     with DeviceContext() as ctx:
         _run_half_subnormals[.float16](ctx)
         _run_half_subnormals[.bfloat16](ctx)
@@ -315,5 +315,5 @@ def test_lgamma_gpu() raises:
             _run_refs[.float64, True](ctx, lgamma_bit_refs[.float64]())
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

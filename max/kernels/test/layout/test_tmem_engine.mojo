@@ -33,7 +33,7 @@ comptime BASE_LANE = 0
 comptime BASE_COL = 64
 
 
-def _addr(lane: Int, col: Int) -> UInt32:
+fn _addr(lane: Int, col: Int) -> UInt32:
     """Encodes a TMEM cell the way the hardware does."""
     return UInt32((lane << 16) + col)
 
@@ -69,7 +69,7 @@ comptime M64Tile = TileTensor[
 ]
 
 
-def test_offset_encodes_lane_and_column() raises:
+fn test_offset_encodes_lane_and_column() raises:
     var tile = AccumTile(AccumStorage(BASE_ADDR), ACCUM_LAYOUT)
     var moved = tile._offset_storage(3 + 5 * TMEM_NUM_LANES)
     assert_equal(moved.addr, _addr(BASE_LANE + 3, BASE_COL + 5))
@@ -79,20 +79,20 @@ def test_offset_encodes_lane_and_column() raises:
     assert_equal(same_lane.addr, _addr(BASE_LANE, BASE_COL + 5))
 
 
-def test_unsafe_cast_keeps_address() raises:
+fn test_unsafe_cast_keeps_address() raises:
     var tile = AccumTile(AccumStorage(BASE_ADDR), ACCUM_LAYOUT)
     var cast = tile._unsafe_storage_cast[to_dtype=DType.int32]()
     assert_equal(cast.addr, BASE_ADDR)
 
 
-def test_layout_is_the_lane_column_grid() raises:
+fn test_layout_is_the_lane_column_grid() raises:
     var tile = AccumTile(AccumStorage(BASE_ADDR), ACCUM_LAYOUT)
     assert_equal(
         Int(tile.layout(Coord(Idx[5], Idx[7]))), 5 + 7 * TMEM_NUM_LANES
     )
 
 
-def test_warp_tile_lands_on_quadrant_base() raises:
+fn test_warp_tile_lands_on_quadrant_base() raises:
     var tile = AccumTile(AccumStorage(BASE_ADDR), ACCUM_LAYOUT)
     var warp_tile = tile.tile[32, NUM_COLS](Coord(Int(2), Idx[0]))
     assert_equal(warp_tile._storage.addr, _addr(BASE_LANE + 2 * 32, BASE_COL))
@@ -101,7 +101,7 @@ def test_warp_tile_lands_on_quadrant_base() raises:
     assert_equal(Int(row.layout(Coord(Idx[0], Idx[9]))), 9 * TMEM_NUM_LANES)
 
 
-def test_m64_hierarchical_coordinate_lands_on_quadrant_base() raises:
+fn test_m64_hierarchical_coordinate_lands_on_quadrant_base() raises:
     var tile = M64Tile(AccumStorage(BASE_ADDR), M64_LAYOUT)
     # Row (0, w) of the nested layout is warp w's quadrant base, which is
     # where a thread's row view over the M=64 placement has to start.
@@ -115,11 +115,11 @@ def test_m64_hierarchical_coordinate_lands_on_quadrant_base() raises:
     )
 
 
-def test_type_name() raises:
+fn test_type_name() raises:
     var name = String()
     TMemEngine.write_type_name_to(name)
     assert_equal(name, "TMemEngine")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

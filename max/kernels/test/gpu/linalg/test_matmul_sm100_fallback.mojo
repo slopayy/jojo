@@ -36,7 +36,7 @@ from linalg.utils import elementwise_epilogue_type
 from std.utils.index import Index, IndexList
 
 
-def test_matmul_sm100_fallback[
+fn test_matmul_sm100_fallback[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -112,7 +112,7 @@ def test_matmul_sm100_fallback[
     @__parameter
     @inline(.always)
     @__copy_capture(c_tensor)
-    def epilogue_fn[
+    fn epilogue_fn[
         _dtype: DType,
         width: SIMDLength,
         *,
@@ -191,7 +191,7 @@ def test_matmul_sm100_fallback[
     _ = c_tensor
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime for dtype in [DType.float8_e4m3fn, DType.bfloat16]:
             comptime for swizzle in [TensorMapSwizzle.SWIZZLE_128B]:

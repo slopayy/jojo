@@ -25,7 +25,7 @@ from test_utils.math import ulp_distance
 comptime f32_max_ulp = 2
 
 
-def _check[
+fn _check[
     dtype: DType, //, max_ulp: Int
 ](
     xs: List[Scalar[dtype]], want: List[Scalar[dtype]], name: String
@@ -47,7 +47,7 @@ def _check[
         )
 
 
-def test_f64_phase() raises:
+fn test_f64_phase() raises:
     comptime f64_max_ulp = 1
     # The closest a float64 comes to an odd multiple of pi/4 (half the worst
     # case of pi/2 reduction, 6381956970095103 * 2^796).
@@ -58,7 +58,7 @@ def test_f64_phase() raises:
     _check[f64_max_ulp](xs, [1.5471230315595117e-128], "y1")
 
 
-def test_f32_phase() raises:
+fn test_f32_phase() raises:
     # The float32 values closest to odd multiples of pi/4 in the Cody-Waite
     # and Payne-Hanek ranges of the reduction.
     var xs: List[Float32] = [
@@ -144,7 +144,7 @@ def test_f32_phase() raises:
     )
 
 
-def test_f32_phase_near_j0_zero() raises:
+fn test_f32_phase_near_j0_zero() raises:
     # x - pi/4 is within 2^-27 of 3pi/2 and j0's zero sits 1/(8x) beyond that,
     # so j0 cancels to 1e-11 of its envelope: the P cos - Q sin combination
     # cannot resolve it in float32 and j0 is checked against the envelope.
@@ -160,5 +160,5 @@ def test_f32_phase_near_j0_zero() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -38,7 +38,7 @@ comptime layout = row_major[GRID_HEIGHT, GRID_WIDTH]()
 
 # An interface for this Mojo module must be exported to Python.
 @export
-def PyInit_mandelbrot_mojo() abi("C") -> PythonObject:
+fn PyInit_mandelbrot_mojo() abi("C") -> PythonObject:
     try:
         # A Python module is constructed, matching the name of this Mojo module.
         var module = PythonModuleBuilder("mandelbrot_mojo")
@@ -49,7 +49,7 @@ def PyInit_mandelbrot_mojo() abi("C") -> PythonObject:
         abort(String("failed to create Python module: ", e))
 
 
-def run_mandelbrot(iterations: PythonObject) raises -> PythonObject:
+fn run_mandelbrot(iterations: PythonObject) raises -> PythonObject:
     """Dispatches the Mandelbrot calculation from Python to the GPU."""
     comptime assert has_accelerator(), "This example requires a supported GPU"
 
@@ -82,7 +82,7 @@ def run_mandelbrot(iterations: PythonObject) raises -> PythonObject:
         return draw_mandelbrot(host_tensor, Int32(py=iterations))
 
 
-def mandelbrot(
+fn mandelbrot(
     tensor: TileTensor[int_dtype, type_of(layout), MutAnyOrigin],
     iterations: Int32,
 ):
@@ -115,7 +115,7 @@ def mandelbrot(
     tensor[row, col] = iters
 
 
-def draw_mandelbrot(
+fn draw_mandelbrot(
     tensor: TileTensor[int_dtype, type_of(layout), ...], iterations: Int32
 ) raises -> String:
     """Visualizes the Mandelbrot set as ASCII art."""

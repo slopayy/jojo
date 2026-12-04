@@ -48,7 +48,7 @@ comptime UNROLL_FACTOR = 2
 comptime TILE_M = 1
 
 
-def _run_case[M: Int](ctx: DeviceContext) raises:
+fn _run_case[M: Int](ctx: DeviceContext) raises:
     """Runs `gemv_split_k` at `[M, ROUTER_K] x [ROUTER_N, ROUTER_K]^T`, fp32,
     `weight_non_temporal=False`, and checks the result two ways.
     """
@@ -213,7 +213,7 @@ def _run_case[M: Int](ctx: DeviceContext) raises:
     print("PASS")
 
 
-def main() raises:
+fn main() raises:
     comptime if not default_accelerator().is_amd_gpu():
         print("SKIP: AMD GPU not available")
         return

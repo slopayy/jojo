@@ -40,7 +40,7 @@
 from std.builtin._format_float import _write_float
 
 
-def test_float32_formatting() -> String:
+fn test_float32_formatting() -> String:
     """Test Float32 formatting that will use cache_f32 lookup table."""
     var result = String()
 
@@ -59,7 +59,7 @@ def test_float32_formatting() -> String:
     return result
 
 
-def test_float64_formatting() -> String:
+fn test_float64_formatting() -> String:
     """Test Float64 formatting that will use cache_f64 lookup table."""
     var result = String()
 
@@ -78,7 +78,7 @@ def test_float64_formatting() -> String:
     return result
 
 
-def main():
+fn main():
     var f32_results = test_float32_formatting()
     var f64_results = test_float64_formatting()
 

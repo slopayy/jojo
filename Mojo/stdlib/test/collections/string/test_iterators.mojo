@@ -46,7 +46,7 @@ For further visualization and analysis involving this sequence, see:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_chars_iter() raises:
+fn test_chars_iter() raises:
     # Test `for` loop iteration support
     for char in StringSlice("abc").codepoints():
         assert_true(
@@ -120,7 +120,7 @@ def test_chars_iter() raises:
         _ = s3_iter.__next__()  # raises StopIteration
 
 
-def test_string_slice_codepoint_slices_reversed() raises:
+fn test_string_slice_codepoint_slices_reversed() raises:
     # Test ASCII
     var s: StaticString = "xyz"
     var iter = s.codepoint_slices_reversed()
@@ -150,7 +150,7 @@ def test_string_slice_codepoint_slices_reversed() raises:
     assert_equal(concat, "")
 
 
-def test_bytes_iter_empty() raises:
+fn test_bytes_iter_empty() raises:
     var s = StringSlice("")
     var bytes = s.bytes()
 
@@ -159,7 +159,7 @@ def test_bytes_iter_empty() raises:
         _ = next(bytes)
 
 
-def test_bytes_iter_ascii() raises:
+fn test_bytes_iter_ascii() raises:
     var s = StringSlice("abc")
     var collected = List[Byte](s.bytes())
     assert_equal(len(collected), 3)
@@ -178,7 +178,7 @@ def test_bytes_iter_ascii() raises:
         assert_equal(byte, s.as_bytes()[i])
 
 
-def test_bytes_iter_utf8() raises:
+fn test_bytes_iter_utf8() raises:
     var s = StringSlice("é")
     assert_equal(s.byte_length(), 2)
 
@@ -189,7 +189,7 @@ def test_bytes_iter_utf8() raises:
         _ = next(bytes)
 
 
-def test_bytes_iter_len() raises:
+fn test_bytes_iter_len() raises:
     var s = EVERY_CODEPOINT_LENGTH_STR
     assert_equal(s.byte_length(), 13)
 
@@ -200,7 +200,7 @@ def test_bytes_iter_len() raises:
         _ = next(bytes)
 
 
-def test_bytes_iter_bounds() raises:
+fn test_bytes_iter_bounds() raises:
     var s = StringSlice("ab")
     var it = s.bytes()
     assert_equal(it.bounds(), (2, Optional(2)))
@@ -210,5 +210,5 @@ def test_bytes_iter_bounds() raises:
     assert_equal(it.bounds(), (0, Optional(0)))
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

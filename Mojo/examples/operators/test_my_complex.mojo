@@ -15,7 +15,7 @@ from my_complex import Complex
 from std.testing import *
 
 
-def test_init() raises:
+fn test_init() raises:
     var re1 = -1.2
     var im1 = 6.5
     var c1 = Complex(re1, im1)
@@ -29,7 +29,7 @@ def test_init() raises:
     assert_equal(im2, c2.im)
 
 
-def test_bool() raises:
+fn test_bool() raises:
     var c1 = Complex(0.0, 0.0)
     var c2 = Complex(1.0, 0.0)
     var c3 = Complex(0.0, 1.0)
@@ -41,7 +41,7 @@ def test_bool() raises:
     assert_true(c4)
 
 
-def test_str() raises:
+fn test_str() raises:
     var re1 = 3.3
     var im1 = 5.1
     var str1 = "({} + {}i)".format(re1, im1)
@@ -63,7 +63,7 @@ def test_str() raises:
     assert_equal(str2, out_str2)
 
 
-def test_indexing() raises:
+fn test_indexing() raises:
     var re1 = -1.2
     var im1 = 6.5
     var c1 = Complex(re1, im1)
@@ -78,7 +78,7 @@ def test_indexing() raises:
     assert_equal(im2, c1[1])
 
 
-def test_unary() raises:
+fn test_unary() raises:
     var re1 = -1.2
     var im1 = 6.5
     var c1 = Complex(re1, im1)
@@ -103,7 +103,7 @@ def test_unary() raises:
     assert_equal(-c2.im, c2_neg.im)
 
 
-def test_binary_complex() raises:
+fn test_binary_complex() raises:
     var c1 = Complex(-1.2, 6.5)
     var c2 = Complex(3.14159, -2.71828)
 
@@ -131,7 +131,7 @@ def test_binary_complex() raises:
     assert_almost_equal(quot_im, quot.im, atol=0.000001)
 
 
-def test_binary_float() raises:
+fn test_binary_float() raises:
     var c1 = Complex(-1.2, 6.5)
     var f1 = 2.5
 
@@ -159,7 +159,7 @@ def test_binary_float() raises:
     assert_almost_equal(quot_im, quot.im, atol=0.000001)
 
 
-def test_binary_rfloat() raises:
+fn test_binary_rfloat() raises:
     var c1 = Complex(-1.2, 6.5)
     var f1 = 2.5
 
@@ -187,7 +187,7 @@ def test_binary_rfloat() raises:
     assert_almost_equal(quot_im, quot.im, atol=0.000001)
 
 
-def test_complex_inplace() raises:
+fn test_complex_inplace() raises:
     var c1 = Complex(-1, -1)
     c1 += Complex(0.5, -0.5)
     assert_almost_equal(-0.5, c1.re, atol=0.000001)
@@ -229,7 +229,7 @@ def test_complex_inplace() raises:
     assert_almost_equal(3.5, c1.im, atol=0.000001)
 
 
-def test_equality() raises:
+fn test_equality() raises:
     var c1 = Complex(-1.2, 6.5)
     var c2 = Complex(-1.2, 0.0)
     var c3 = Complex(0.0, 6.5)
@@ -244,5 +244,5 @@ def test_equality() raises:
     assert_false(c1 == c3)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

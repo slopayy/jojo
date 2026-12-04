@@ -47,7 +47,7 @@ comptime out_fp8_dtype = DType.float8_e4m3fnuz if is_amd_gpu() else DType.float8
 # --- Shared verification helpers ---
 
 
-def _assert_fp8_close[
+fn _assert_fp8_close[
     out_dtype: DType,
 ](
     ref_host: Pointer[Scalar[out_dtype], _],
@@ -100,7 +100,7 @@ def _assert_fp8_close[
         )
 
 
-def _assert_scales_close[
+fn _assert_scales_close[
     scales_dtype: DType,
 ](
     ref_host: Pointer[Scalar[scales_dtype], _],
@@ -138,7 +138,7 @@ def _assert_scales_close[
         raise Error(t"Scale factor mismatches: {scale_errors} / {rows}")
 
 
-def _assert_bf16_close[
+fn _assert_bf16_close[
     dtype: DType,
 ](
     ref_host: Pointer[Scalar[dtype], _],
@@ -192,7 +192,7 @@ def _assert_bf16_close[
 # --- Test: fully fused allreduce + RMSNorm + FP8 ---
 
 
-def test_fused_allreduce_rmsnorm_fp8[
+fn test_fused_allreduce_rmsnorm_fp8[
     ngpus: Int,
     in_dtype: DType,
     out_dtype: DType,
@@ -296,7 +296,7 @@ def test_fused_allreduce_rmsnorm_fp8[
     @__copy_capture(ref_sum_ptr)
     @inline(.always)
     @__parameter
-    def ref_input_fn[
+    fn ref_input_fn[
         width: Int, _rank: Int
     ](idx: IndexList[_rank]) -> SIMD[in_dtype, width]:
         var linear_idx = idx[0] * cols + idx[1]
@@ -398,7 +398,7 @@ def test_fused_allreduce_rmsnorm_fp8[
 # --- Test: fully fused allreduce + RMSNorm (no quant) ---
 
 
-def test_fused_allreduce_rmsnorm_noquant[
+fn test_fused_allreduce_rmsnorm_noquant[
     ngpus: Int,
     dtype: DType,
     rows: Int,
@@ -557,7 +557,7 @@ def test_fused_allreduce_rmsnorm_noquant[
 # --- Test: fully fused allreduce + residual add + RMSNorm + FP8 ---
 
 
-def test_fused_allreduce_residual_rmsnorm_fp8[
+fn test_fused_allreduce_residual_rmsnorm_fp8[
     ngpus: Int,
     in_dtype: DType,
     out_dtype: DType,
@@ -667,7 +667,7 @@ def test_fused_allreduce_residual_rmsnorm_fp8[
     @__copy_capture(ref_sum_ptr)
     @inline(.always)
     @__parameter
-    def ref_input_fn[
+    fn ref_input_fn[
         width: Int, _rank: Int
     ](idx: IndexList[_rank]) -> SIMD[in_dtype, width]:
         var linear_idx = idx[0] * cols + idx[1]
@@ -822,7 +822,7 @@ def test_fused_allreduce_residual_rmsnorm_fp8[
 # --- Test: fully fused allreduce + residual add + RMSNorm (no quant) ---
 
 
-def test_fused_allreduce_residual_rmsnorm_noquant[
+fn test_fused_allreduce_residual_rmsnorm_noquant[
     ngpus: Int,
     dtype: DType,
     rows: Int,
@@ -1030,7 +1030,7 @@ def test_fused_allreduce_residual_rmsnorm_noquant[
 comptime test_gpu_counts = (2, 4, 8)
 
 
-def test_fused_allreduce_rmsnorm_zero_rows[
+fn test_fused_allreduce_rmsnorm_zero_rows[
     ngpus: Int, dtype: DType, cols: Int
 ](list_of_ctx: List[DeviceContext]) raises:
     """Verify both entry points return without launching on a zero-row batch.
@@ -1127,7 +1127,7 @@ def test_fused_allreduce_rmsnorm_zero_rows[
         )
 
 
-def main() raises:
+fn main() raises:
     var num_devices = DeviceContext.number_of_devices()
     assert_true(num_devices >= 2, "need at least 2 GPUs")
 

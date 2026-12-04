@@ -35,7 +35,7 @@ from std.utils import IndexList
 from std.utils.numerics import min_or_neg_inf
 
 
-def assert_allclose[
+fn assert_allclose[
     dtype: DType
 ](
     h_output_ref: TileTensor[dtype, ...],
@@ -45,7 +45,7 @@ def assert_allclose[
         assert_almost_equal(h_output_ref.raw_load(i), h_output_gpu.raw_load(i))
 
 
-def bench_stencil_avg_pool[
+fn bench_stencil_avg_pool[
     dtype: DType,
     batch_size: Int,
     input_height: Int,
@@ -117,7 +117,7 @@ def bench_stencil_avg_pool[
     ctx.enqueue_copy(d_input_buf, h_input.ptr)
     ctx.enqueue_copy(d_output_buf, h_output.ptr)
 
-    def map_fn_gpu(
+    fn map_fn_gpu(
         point: IndexList[stencil_rank, ...],
     ) {} -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](point[0], point[1])
@@ -126,23 +126,23 @@ def bench_stencil_avg_pool[
         )
         return lower_bound, upper_bound
 
-    def dilation_fn_gpu(dim: Int) {} -> Int:
+    fn dilation_fn_gpu(dim: Int) {} -> Int:
         return dilation
 
     @inline(.always)
-    def load_fn_gpu[
+    fn load_fn_gpu[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {var d_input,} -> SIMD[dtype, simd_width]:
         return rebind[SIMD[dtype, simd_width]](
             d_input.load_linear[width=simd_width](point)
         )
 
-    def avg_pool_compute_init_gpu[
+    fn avg_pool_compute_init_gpu[
         simd_width: Int
     ]() {} -> SIMD[dtype, simd_width]:
         return SIMD[dtype, simd_width](0)
 
-    def avg_pool_compute_gpu[
+    fn avg_pool_compute_gpu[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -152,7 +152,7 @@ def bench_stencil_avg_pool[
         return val + result
 
     @inline(.always)
-    def avg_pool_compute_finalize_gpu[
+    fn avg_pool_compute_finalize_gpu[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var d_output,
@@ -168,7 +168,7 @@ def bench_stencil_avg_pool[
     )
 
     @inline(.always)
-    def kernel_launch(
+    fn kernel_launch(
         ctx: DeviceContext,
     ) raises {imm}:
         comptime stencil_axis = IndexList[stencil_rank](1, 2)
@@ -191,10 +191,10 @@ def bench_stencil_avg_pool[
         )
 
     @inline(.always)
-    def bench_gpu(mut b: Bencher) raises {imm}:
+    fn bench_gpu(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, kernel_launch, ctx)
 
-    def map_fn_cpu(
+    fn map_fn_cpu(
         point: IndexList[stencil_rank, ...],
     ) {} -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](point[0], point[1])
@@ -203,23 +203,23 @@ def bench_stencil_avg_pool[
         )
         return lower_bound, upper_bound
 
-    def dilation_fn_cpu(dim: Int) {} -> Int:
+    fn dilation_fn_cpu(dim: Int) {} -> Int:
         return dilation
 
     @inline(.always)
-    def load_fn_cpu[
+    fn load_fn_cpu[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {var h_input,} -> SIMD[dtype, simd_width]:
         return rebind[SIMD[dtype, simd_width]](
             h_input.load_linear[width=simd_width](point)
         )
 
-    def avg_pool_compute_init_cpu[
+    fn avg_pool_compute_init_cpu[
         simd_width: Int
     ]() {} -> SIMD[dtype, simd_width]:
         return SIMD[dtype, simd_width](0)
 
-    def avg_pool_compute_cpu[
+    fn avg_pool_compute_cpu[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -229,7 +229,7 @@ def bench_stencil_avg_pool[
         return val + result
 
     @inline(.always)
-    def avg_pool_compute_finalize_cpu[
+    fn avg_pool_compute_finalize_cpu[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var h_output_ref,
@@ -238,9 +238,9 @@ def bench_stencil_avg_pool[
         h_output_ref.store_linear(point, res)
 
     @inline(.always)
-    def bench_cpu(mut b: Bencher) {imm}:
+    fn bench_cpu(mut b: Bencher) {imm}:
         @inline(.always)
-        def kernel_launch() {imm}:
+        fn kernel_launch() {imm}:
             comptime stencil_axis = IndexList[stencil_rank](1, 2)
             stencil[
                 rank,
@@ -262,7 +262,7 @@ def bench_stencil_avg_pool[
         b.iter(kernel_launch)
 
     # Calculate FLOPs for throughput measurement
-    def compute_flops() -> Int:
+    fn compute_flops() -> Int:
         return (
             input_height * input_width * pool_window_h * pool_window_w * 2
         )  # One add, one divide per window element
@@ -306,7 +306,7 @@ def bench_stencil_avg_pool[
     _ = h_input_ptr^
 
 
-def bench_stencil_max_pool[
+fn bench_stencil_max_pool[
     dtype: DType,
     batch_size: Int,
     input_height: Int,
@@ -378,7 +378,7 @@ def bench_stencil_max_pool[
     ctx.enqueue_copy(d_input_buf, h_input.ptr)
     ctx.enqueue_copy(d_output_buf, h_output.ptr)
 
-    def map_fn_gpu(
+    fn map_fn_gpu(
         point: IndexList[stencil_rank, ...],
     ) {} -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](point[0], point[1])
@@ -387,23 +387,23 @@ def bench_stencil_max_pool[
         )
         return lower_bound, upper_bound
 
-    def dilation_fn_gpu(dim: Int) {} -> Int:
+    fn dilation_fn_gpu(dim: Int) {} -> Int:
         return dilation
 
     @inline(.always)
-    def load_fn_gpu[
+    fn load_fn_gpu[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {var d_input,} -> SIMD[dtype, simd_width]:
         return rebind[SIMD[dtype, simd_width]](
             d_input.load_linear[width=simd_width](point)
         )
 
-    def max_pool_compute_init_gpu[
+    fn max_pool_compute_init_gpu[
         simd_width: Int
     ]() {} -> SIMD[dtype, simd_width]:
         return min_or_neg_inf[dtype]()
 
-    def max_pool_compute_gpu[
+    fn max_pool_compute_gpu[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -413,7 +413,7 @@ def bench_stencil_max_pool[
         return max(val, result)
 
     @inline(.always)
-    def max_pool_compute_finalize_gpu[
+    fn max_pool_compute_finalize_gpu[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var d_output,
@@ -428,7 +428,7 @@ def bench_stencil_max_pool[
     )
 
     @inline(.always)
-    def kernel_launch(
+    fn kernel_launch(
         ctx: DeviceContext,
     ) raises {imm}:
         comptime stencil_axis = IndexList[stencil_rank](1, 2)
@@ -451,10 +451,10 @@ def bench_stencil_max_pool[
         )
 
     @inline(.always)
-    def bench_gpu(mut b: Bencher) raises {imm}:
+    fn bench_gpu(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, kernel_launch, ctx)
 
-    def map_fn_cpu(
+    fn map_fn_cpu(
         point: IndexList[stencil_rank, ...],
     ) {} -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](point[0], point[1])
@@ -463,23 +463,23 @@ def bench_stencil_max_pool[
         )
         return lower_bound, upper_bound
 
-    def dilation_fn_cpu(dim: Int) {} -> Int:
+    fn dilation_fn_cpu(dim: Int) {} -> Int:
         return dilation
 
     @inline(.always)
-    def load_fn_cpu[
+    fn load_fn_cpu[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {var h_input,} -> SIMD[dtype, simd_width]:
         return rebind[SIMD[dtype, simd_width]](
             h_input.load_linear[width=simd_width](point)
         )
 
-    def max_pool_compute_init_cpu[
+    fn max_pool_compute_init_cpu[
         simd_width: Int
     ]() {} -> SIMD[dtype, simd_width]:
         return min_or_neg_inf[dtype]()
 
-    def max_pool_compute_cpu[
+    fn max_pool_compute_cpu[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -489,7 +489,7 @@ def bench_stencil_max_pool[
         return max(val, result)
 
     @inline(.always)
-    def max_pool_compute_finalize_cpu[
+    fn max_pool_compute_finalize_cpu[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var h_output_ref,
@@ -497,9 +497,9 @@ def bench_stencil_max_pool[
         h_output_ref.store_linear(point, val)
 
     @inline(.always)
-    def bench_cpu(mut b: Bencher) {imm}:
+    fn bench_cpu(mut b: Bencher) {imm}:
         @inline(.always)
-        def kernel_launch() {imm}:
+        fn kernel_launch() {imm}:
             comptime stencil_axis = IndexList[stencil_rank](1, 2)
             stencil[
                 rank,
@@ -521,7 +521,7 @@ def bench_stencil_max_pool[
         b.iter(kernel_launch)
 
     # Calculate FLOPs for throughput measurement
-    def compute_flops() -> Int:
+    fn compute_flops() -> Int:
         return (
             input_height * input_width * pool_window_h * pool_window_w
         )  # One comparison per window element
@@ -562,7 +562,7 @@ def bench_stencil_max_pool[
     _ = h_input_ptr^
 
 
-def bench_stencil_avg_pool_padded[
+fn bench_stencil_avg_pool_padded[
     dtype: DType,
     batch_size: Int,
     input_height: Int,
@@ -623,7 +623,7 @@ def bench_stencil_avg_pool_padded[
     ctx.enqueue_copy(d_input_buf, h_input.ptr)
     ctx.enqueue_copy(d_output_buf, h_output.ptr)
 
-    def map_fn_gpu(
+    fn map_fn_gpu(
         point: IndexList[stencil_rank, ...],
     ) {} -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](
@@ -634,23 +634,23 @@ def bench_stencil_avg_pool_padded[
         )
         return lower_bound, upper_bound
 
-    def dilation_fn_gpu(dim: Int) {} -> Int:
+    fn dilation_fn_gpu(dim: Int) {} -> Int:
         return dilation
 
     @inline(.always)
-    def load_fn_gpu[
+    fn load_fn_gpu[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {var d_input,} -> SIMD[dtype, simd_width]:
         return rebind[SIMD[dtype, simd_width]](
             d_input.load_linear[width=simd_width](point)
         )
 
-    def avg_pool_compute_init_gpu[
+    fn avg_pool_compute_init_gpu[
         simd_width: Int
     ]() {} -> SIMD[dtype, simd_width]:
         return SIMD[dtype, simd_width](0)
 
-    def avg_pool_compute_gpu[
+    fn avg_pool_compute_gpu[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -660,7 +660,7 @@ def bench_stencil_avg_pool_padded[
         return val + result
 
     @inline(.always)
-    def avg_pool_compute_finalize_gpu[
+    fn avg_pool_compute_finalize_gpu[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var d_output,
@@ -676,7 +676,7 @@ def bench_stencil_avg_pool_padded[
     )
 
     @inline(.always)
-    def kernel_launch(
+    fn kernel_launch(
         ctx: DeviceContext,
     ) raises {imm}:
         comptime stencil_axis = IndexList[stencil_rank](1, 2)
@@ -699,10 +699,10 @@ def bench_stencil_avg_pool_padded[
         )
 
     @inline(.always)
-    def bench_gpu(mut b: Bencher) raises {imm}:
+    fn bench_gpu(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, kernel_launch, ctx)
 
-    def map_fn_cpu(
+    fn map_fn_cpu(
         point: IndexList[stencil_rank, ...],
     ) {} -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](
@@ -713,23 +713,23 @@ def bench_stencil_avg_pool_padded[
         )
         return lower_bound, upper_bound
 
-    def dilation_fn_cpu(dim: Int) {} -> Int:
+    fn dilation_fn_cpu(dim: Int) {} -> Int:
         return dilation
 
     @inline(.always)
-    def load_fn_cpu[
+    fn load_fn_cpu[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {var h_input,} -> SIMD[dtype, simd_width]:
         return rebind[SIMD[dtype, simd_width]](
             h_input.load_linear[width=simd_width](point)
         )
 
-    def avg_pool_compute_init_cpu[
+    fn avg_pool_compute_init_cpu[
         simd_width: Int
     ]() {} -> SIMD[dtype, simd_width]:
         return SIMD[dtype, simd_width](0)
 
-    def avg_pool_compute_cpu[
+    fn avg_pool_compute_cpu[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -739,7 +739,7 @@ def bench_stencil_avg_pool_padded[
         return val + result
 
     @inline(.always)
-    def avg_pool_compute_finalize_cpu[
+    fn avg_pool_compute_finalize_cpu[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var h_output_ref,
@@ -748,9 +748,9 @@ def bench_stencil_avg_pool_padded[
         h_output_ref.store_linear(point, res)
 
     @inline(.always)
-    def bench_cpu(mut b: Bencher) {imm}:
+    fn bench_cpu(mut b: Bencher) {imm}:
         @inline(.always)
-        def kernel_launch() {imm}:
+        fn kernel_launch() {imm}:
             comptime stencil_axis = IndexList[stencil_rank](1, 2)
             stencil[
                 rank,
@@ -772,7 +772,7 @@ def bench_stencil_avg_pool_padded[
         b.iter(kernel_launch)
 
     # Calculate FLOPs for throughput measurement
-    def compute_flops() -> Int:
+    fn compute_flops() -> Int:
         return (
             input_height * input_width * pool_window_h * pool_window_w * 2
         )  # One add, one divide per window element
@@ -819,7 +819,7 @@ def bench_stencil_avg_pool_padded[
     _ = h_input_ptr^
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = get_defined_dtype["dtype", .bfloat16]()
     comptime batch_size = get_defined_int["batch_size", 128]()
     comptime input_height = get_defined_int["input_height", 1024]()

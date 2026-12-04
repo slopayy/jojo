@@ -49,16 +49,16 @@ struct _ZeroStartingRange[dtype: DType = .int](
     var end: Scalar[Self.dtype]
 
     @inline(.always)
-    def __init__(out self, end: Scalar[Self.dtype]):
+    fn __init__(out self, end: Scalar[Self.dtype]):
         self.curr = 0
         self.end = max(end, 0)
 
     @inline(.always)
-    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self
 
     @inline(.always)
-    def __next__(mut self) raises StopIteration -> Scalar[Self.dtype]:
+    fn __next__(mut self) raises StopIteration -> Scalar[Self.dtype]:
         var curr = self.curr
         if curr == self.end:
             raise StopIteration()
@@ -66,21 +66,21 @@ struct _ZeroStartingRange[dtype: DType = .int](
         return curr
 
     @inline(.always)
-    def __has_next__(self) -> Bool:
+    fn __has_next__(self) -> Bool:
         return self.__len__() > 0
 
     @inline(.always)
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         return _len_as_int(self.end - self.curr)
 
     @inline(.always)
-    def __getitem__[I: Indexer](self, idx: I) -> Scalar[Self.dtype]:
+    fn __getitem__[I: Indexer](self, idx: I) -> Scalar[Self.dtype]:
         var i = index(idx)
         assert i < self.__len__(), "index out of range"
         return Scalar[Self.dtype](i)
 
     @inline(.always)
-    def __reversed__(self) -> Self.ReversedType:
+    fn __reversed__(self) -> Self.ReversedType:
         comptime assert (
             not Self.dtype.is_unsigned()
         ), "cannot reverse an unsigned range"
@@ -94,7 +94,7 @@ struct _ZeroStartingRange[dtype: DType = .int](
         )
 
     @inline(.always)
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         return _scalar_range_bounds(self.end - self.curr)
 
 
@@ -115,16 +115,16 @@ struct _SequentialRange[dtype: DType = .int](
     var end: Scalar[Self.dtype]
 
     @inline(.always)
-    def __init__(out self, start: Scalar[Self.dtype], end: Scalar[Self.dtype]):
+    fn __init__(out self, start: Scalar[Self.dtype], end: Scalar[Self.dtype]):
         self.start = start
         self.end = max(start, end)
 
     @inline(.always)
-    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self
 
     @inline(.always)
-    def __next__(mut self) raises StopIteration -> Scalar[Self.dtype]:
+    fn __next__(mut self) raises StopIteration -> Scalar[Self.dtype]:
         var start = self.start
         if start == self.end:
             raise StopIteration()
@@ -132,17 +132,17 @@ struct _SequentialRange[dtype: DType = .int](
         return start
 
     @inline(.always)
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         return _len_as_int(self.end - self.start)
 
     @inline(.always)
-    def __getitem__[I: Indexer](self, idx: I) -> Scalar[Self.dtype]:
+    fn __getitem__[I: Indexer](self, idx: I) -> Scalar[Self.dtype]:
         var i = index(idx)
         assert i < self.__len__(), "index out of range"
         return self.start + Scalar[Self.dtype](i)
 
     @inline(.always)
-    def __reversed__(self) -> Self.ReversedType:
+    fn __reversed__(self) -> Self.ReversedType:
         comptime assert (
             not Self.dtype.is_unsigned()
         ), "cannot reverse an unsigned range"
@@ -157,12 +157,12 @@ struct _SequentialRange[dtype: DType = .int](
         )
 
     @inline(.always)
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         return _scalar_range_bounds(self.end - self.start)
 
 
 @inline(.always)
-def _fp_range_count[
+fn _fp_range_count[
     dtype: DType, //
 ](start: Scalar[dtype], end: Scalar[dtype], step: Scalar[dtype]) -> Int:
     # A zero step is empty.
@@ -213,7 +213,7 @@ struct _StridedRange[dtype: DType = .int, forward: Bool = True](
     to seat the cursor."""
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         start: Scalar[Self.dtype],
         end: Scalar[Self.dtype],
@@ -243,11 +243,11 @@ struct _StridedRange[dtype: DType = .int, forward: Bool = True](
         self.idx = idx
 
     @inline(.always)
-    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self
 
     @inline(.always)
-    def __next__(mut self) raises StopIteration -> Scalar[Self.dtype]:
+    fn __next__(mut self) raises StopIteration -> Scalar[Self.dtype]:
         comptime if Self.dtype.is_floating_point():
             var count = _fp_range_count(self.start, self.end, self.step)
             comptime if Self.forward:
@@ -326,7 +326,7 @@ struct _StridedRange[dtype: DType = .int, forward: Bool = True](
             return result
 
     @inline(.always)
-    def _unsigned_count(self) -> Scalar[Self.dtype]:
+    fn _unsigned_count(self) -> Scalar[Self.dtype]:
         """Returns the number of elements left, in the range's own dtype.
 
         An unsigned range's element count can exceed `Int`, so each caller
@@ -350,7 +350,7 @@ struct _StridedRange[dtype: DType = .int, forward: Bool = True](
             return (self.start - self.end) // self.step + 1
 
     @inline(.always)
-    def _signed_count(self) -> Int:
+    fn _signed_count(self) -> Int:
         """Returns the number of elements left."""
         # Compute the length using `Int` so small signed dtypes whose element
         # count exceeds the dtype's range don't overflow.
@@ -384,7 +384,7 @@ struct _StridedRange[dtype: DType = .int, forward: Bool = True](
             return abs(start - end) // abs(step) + 1
 
     @inline(.always)
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         comptime if Self.dtype.is_unsigned():
             # `bounds()` clamps an unsigned count > `Int.MAX` for the size
             # hint; `len()` must not hide that, so assert the exact count fits.
@@ -397,7 +397,7 @@ struct _StridedRange[dtype: DType = .int, forward: Bool = True](
             return self._signed_count()
 
     @inline(.always)
-    def __getitem__[I: Indexer](self, idx: I) -> Scalar[Self.dtype]:
+    fn __getitem__[I: Indexer](self, idx: I) -> Scalar[Self.dtype]:
         var i = index(idx)
         assert i < self.__len__(), "index out of range"
         comptime if Self.forward:
@@ -406,7 +406,7 @@ struct _StridedRange[dtype: DType = .int, forward: Bool = True](
             return self.start - Scalar[Self.dtype](i) * self.step
 
     @inline(.always)
-    def __reversed__(self) -> Self.ReversedType:
+    fn __reversed__(self) -> Self.ReversedType:
         # Reversing back would have to rebuild the forward range's exclusive
         # `end`, one step past the last element, which is exactly the value
         # that can fall outside the dtype. So the round trip is rejected.
@@ -448,7 +448,7 @@ struct _StridedRange[dtype: DType = .int, forward: Bool = True](
             )
 
     @inline(.always)
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         comptime assert Self.dtype.is_integral(), "dtype must be integral"
 
         comptime if Self.dtype.is_unsigned():
@@ -462,7 +462,7 @@ struct _StridedRange[dtype: DType = .int, forward: Bool = True](
 
 
 @inline(.always)
-def range[T: Indexer, //](end: T) -> _ZeroStartingRange[.int]:
+fn range[T: Indexer, //](end: T) -> _ZeroStartingRange[.int]:
     """Returns the integer sequence `[0, end)`.
 
     Integer ranges are values. They support `len()`, O(1) indexing, and
@@ -499,7 +499,7 @@ def range[T: Indexer, //](end: T) -> _ZeroStartingRange[.int]:
 
 
 @inline(.always)
-def range[T: Indexer, //](start: T, end: T) -> _SequentialRange[.int]:
+fn range[T: Indexer, //](start: T, end: T) -> _SequentialRange[.int]:
     """Returns the integer sequence `[start, end)`.
 
     **The two-argument form never counts down.** `range(7, 3)` is empty,
@@ -536,7 +536,7 @@ def range[T: Indexer, //](start: T, end: T) -> _SequentialRange[.int]:
 
 
 @inline(.always)
-def range[T: Indexer, //](start: T, end: T, step: T) -> _StridedRange[.int]:
+fn range[T: Indexer, //](start: T, end: T, step: T) -> _StridedRange[.int]:
     """Returns the integer sequence `[start, end)` with a given step.
 
     When you don't know which bound is larger, choose the direction with an
@@ -587,7 +587,7 @@ def range[T: Indexer, //](start: T, end: T, step: T) -> _StridedRange[.int]:
 # ===----------------------------------------------------------------------=== #
 
 
-def _len_as_int[dtype: DType](n: Scalar[dtype]) -> Int:
+fn _len_as_int[dtype: DType](n: Scalar[dtype]) -> Int:
     """Converts a non-negative range length to `Int`.
 
     `len()` returns `Int`, but an unsigned range's element count can exceed
@@ -602,7 +602,7 @@ def _len_as_int[dtype: DType](n: Scalar[dtype]) -> Int:
     return Int(n)
 
 
-def _scalar_range_bounds[
+fn _scalar_range_bounds[
     dtype: DType
 ](len: Scalar[dtype]) -> Tuple[Int, Optional[Int]]:
     comptime if size_of[Scalar[dtype]]() >= size_of[Int]():
@@ -613,7 +613,7 @@ def _scalar_range_bounds[
 
 
 @inline(.always)
-def range[dtype: DType, //](end: Scalar[dtype]) -> _ZeroStartingRange[dtype]:
+fn range[dtype: DType, //](end: Scalar[dtype]) -> _ZeroStartingRange[dtype]:
     """Returns the scalar sequence `[0, end)` with elements of type `dtype`.
 
     Use this overload when you need typed scalar elements.
@@ -652,7 +652,7 @@ def range[dtype: DType, //](end: Scalar[dtype]) -> _ZeroStartingRange[dtype]:
 
 
 @inline(.always)
-def range[
+fn range[
     dtype: DType, //
 ](start: Scalar[dtype], end: Scalar[dtype]) -> _SequentialRange[dtype]:
     """Returns the scalar sequence `[start, end)` with elements of type `dtype`.
@@ -693,7 +693,7 @@ def range[
 
 
 @inline(.always)
-def range[
+fn range[
     dtype: DType, //
 ](
     start: Scalar[dtype], end: Scalar[dtype], step: Scalar[dtype]

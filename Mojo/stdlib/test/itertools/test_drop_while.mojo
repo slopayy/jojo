@@ -19,27 +19,27 @@ from std.testing import (
 )
 
 
-def less_than_5(x: Int) -> Bool:
+fn less_than_5(x: Int) -> Bool:
     return x < 5
 
 
-def always_true(x: Int) -> Bool:
+fn always_true(x: Int) -> Bool:
     return True
 
 
-def always_false(x: Int) -> Bool:
+fn always_false(x: Int) -> Bool:
     return False
 
 
-def is_even(x: Int) -> Bool:
+fn is_even(x: Int) -> Bool:
     return x % 2 == 0
 
 
-def is_negative(x: Int) -> Bool:
+fn is_negative(x: Int) -> Bool:
     return x < 0
 
 
-def test_drop_while_basic() raises:
+fn test_drop_while_basic() raises:
     """Tests basic drop_while behavior."""
     var nums = [1, 2, 3, 4, 5, 6, 1, 2]
     var it = drop_while[less_than_5](nums)
@@ -53,7 +53,7 @@ def test_drop_while_basic() raises:
         _ = next(it)
 
 
-def test_drop_while_yields_after_first_failure() raises:
+fn test_drop_while_yields_after_first_failure() raises:
     """Tests that drop_while yields all elements after first predicate failure.
     """
     var nums = [2, 4, 6, 7, 8, 10, 3]
@@ -68,7 +68,7 @@ def test_drop_while_yields_after_first_failure() raises:
         _ = next(it)
 
 
-def test_drop_while_none_dropped() raises:
+fn test_drop_while_none_dropped() raises:
     """Tests drop_while when no elements are dropped (first fails predicate)."""
     var nums = [5, 1, 2, 3, 4]
     var it = drop_while[less_than_5](nums)
@@ -83,7 +83,7 @@ def test_drop_while_none_dropped() raises:
         _ = next(it)
 
 
-def test_drop_while_all_dropped() raises:
+fn test_drop_while_all_dropped() raises:
     """Tests drop_while when all elements are dropped."""
     var nums = [1, 2, 3, 4]
     var it = drop_while[less_than_5](nums)
@@ -93,7 +93,7 @@ def test_drop_while_all_dropped() raises:
         _ = next(it)
 
 
-def test_drop_while_empty() raises:
+fn test_drop_while_empty() raises:
     """Tests drop_while on an empty list."""
     var empty = List[Int]()
     var it = drop_while[less_than_5](empty)
@@ -102,7 +102,7 @@ def test_drop_while_empty() raises:
         _ = next(it)
 
 
-def test_drop_while_single_dropped() raises:
+fn test_drop_while_single_dropped() raises:
     """Tests drop_while with single element that is dropped."""
     var nums = [3]
     var it = drop_while[less_than_5](nums)
@@ -111,7 +111,7 @@ def test_drop_while_single_dropped() raises:
         _ = next(it)
 
 
-def test_drop_while_single_kept() raises:
+fn test_drop_while_single_kept() raises:
     """Tests drop_while with single element that is kept."""
     var nums = [10]
     var it = drop_while[less_than_5](nums)
@@ -121,7 +121,7 @@ def test_drop_while_single_kept() raises:
         _ = next(it)
 
 
-def test_drop_while_in_for_loop() raises:
+fn test_drop_while_in_for_loop() raises:
     """Tests drop_while iterator in a for loop."""
     var nums = [1, 2, 3, 4, 5, 6, 7]
     var results = List[Int]()
@@ -135,7 +135,7 @@ def test_drop_while_in_for_loop() raises:
     assert_equal(results[2], 7)
 
 
-def test_drop_while_always_true() raises:
+fn test_drop_while_always_true() raises:
     """Tests drop_while with a predicate that always returns True."""
     var nums = [1, 2, 3]
     var it = drop_while[always_true](nums)
@@ -145,7 +145,7 @@ def test_drop_while_always_true() raises:
         _ = next(it)
 
 
-def test_drop_while_always_false() raises:
+fn test_drop_while_always_false() raises:
     """Tests drop_while with a predicate that always returns False."""
     var nums = [1, 2, 3]
     var it = drop_while[always_false](nums)
@@ -158,7 +158,7 @@ def test_drop_while_always_false() raises:
         _ = next(it)
 
 
-def test_drop_while_from_range() raises:
+fn test_drop_while_from_range() raises:
     """Tests drop_while on a range."""
     var it = drop_while[less_than_5](range(10))
 
@@ -172,7 +172,7 @@ def test_drop_while_from_range() raises:
         _ = next(it)
 
 
-def test_drop_while_negative_numbers() raises:
+fn test_drop_while_negative_numbers() raises:
     """Tests drop_while with negative numbers."""
     var nums = [-3, -2, -1, 0, 1, 2, -5]
     var it = drop_while[is_negative](nums)
@@ -186,11 +186,11 @@ def test_drop_while_negative_numbers() raises:
         _ = next(it)
 
 
-def test_drop_while_only_yields_once_triggered() raises:
+fn test_drop_while_only_yields_once_triggered() raises:
     """Tests that drop_while yields all elements after first failure."""
     var nums = [0, 0, 0, 1, 0, 0, 0]
 
-    def is_zero(x: Int) -> Bool:
+    fn is_zero(x: Int) -> Bool:
         return x == 0
 
     var it = drop_while[is_zero](nums)
@@ -204,7 +204,7 @@ def test_drop_while_only_yields_once_triggered() raises:
         _ = next(it)
 
 
-def test_drop_while_owned() raises:
+fn test_drop_while_owned() raises:
     var l: List[Int] = [1, 2, 3, 4, 5, 6, 1, 2]
     var it = drop_while[less_than_5](l^)
     assert_equal(next(it), 5)
@@ -215,5 +215,5 @@ def test_drop_while_owned() raises:
         _ = next(it)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

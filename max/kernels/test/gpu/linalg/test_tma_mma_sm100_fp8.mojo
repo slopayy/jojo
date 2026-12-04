@@ -53,7 +53,7 @@ from std.utils.numerics import get_accum_type, max_finite
 from std.utils.static_tuple import StaticTuple
 
 
-def cpu_matmul_naive[
+fn cpu_matmul_naive[
     *, transpose_a: Bool, transpose_b: Bool
 ](C: TileTensor[mut=True, ...], A: TileTensor, B: TileTensor):
     var M = Int(C.dim[0]())
@@ -88,7 +88,7 @@ def cpu_matmul_naive[
 @__llvm_metadata(`nvvm.cluster_dim`=cluster_shape)
 @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
-def tma_umma_kernel_ss[
+fn tma_umma_kernel_ss[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -358,7 +358,7 @@ def tma_umma_kernel_ss[
 
 
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
-def tma_umma_kernel_ts_fp8[
+fn tma_umma_kernel_ts_fp8[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -626,7 +626,7 @@ def tma_umma_kernel_ts_fp8[
                     )
 
 
-def test_tma_umma[
+fn test_tma_umma[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -847,7 +847,7 @@ def test_tma_umma[
             )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime dtype = DType.float8_e4m3fn
         comptime for swizzle in [

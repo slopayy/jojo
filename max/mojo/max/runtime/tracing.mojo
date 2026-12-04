@@ -38,7 +38,7 @@ comptime log = logger.Logger[logger.Level.INFO](fd=stderr, prefix="[OP] ")
 """Logger instance for operation tracing with INFO level and [OP] prefix."""
 
 
-def get_safe_task_id(ctx: DeviceContext) -> OptionalReg[Int]:
+fn get_safe_task_id(ctx: DeviceContext) -> OptionalReg[Int]:
     """Safely extract task_id from DeviceContext, returning None if null/invalid.
 
     Args:
@@ -53,7 +53,7 @@ def get_safe_task_id(ctx: DeviceContext) -> OptionalReg[Int]:
         return None
 
 
-def get_safe_task_id(ctx: Optional[DeviceContext]) -> OptionalReg[Int]:
+fn get_safe_task_id(ctx: Optional[DeviceContext]) -> OptionalReg[Int]:
     """Safely extract task_id from an optional `DeviceContext`, returning
     `None` if the context is absent or invalid.
 
@@ -69,7 +69,7 @@ def get_safe_task_id(ctx: Optional[DeviceContext]) -> OptionalReg[Int]:
     return get_safe_task_id(ctx.value())
 
 
-def _build_info_asyncrt_max_profiling_level() -> OptionalReg[Int]:
+fn _build_info_asyncrt_max_profiling_level() -> OptionalReg[Int]:
     comptime if not is_defined["MODULAR_ASYNCRT_MAX_PROFILING_LEVEL"]():
         return None
     return get_defined_int["MODULAR_ASYNCRT_MAX_PROFILING_LEVEL"]()
@@ -112,11 +112,11 @@ struct TraceCategory(EnumLike, Equatable, Intable, TrivialRegisterPassable):
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         return Int(self.value)
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -124,7 +124,7 @@ struct TraceCategory(EnumLike, Equatable, Intable, TrivialRegisterPassable):
         comptime assert False, "TraceCategory has no payload"
 
     @inline(.nodebug)
-    def __eq__(self, rhs: Self) -> Bool:
+    fn __eq__(self, rhs: Self) -> Bool:
         """Compares for equality.
 
         Args:
@@ -136,7 +136,7 @@ struct TraceCategory(EnumLike, Equatable, Intable, TrivialRegisterPassable):
         return self.value == rhs.value
 
     @inline(.nodebug)
-    def __ne__(self, rhs: Self) -> Bool:
+    fn __ne__(self, rhs: Self) -> Bool:
         """Compares for inequality.
 
         Args:
@@ -148,7 +148,7 @@ struct TraceCategory(EnumLike, Equatable, Intable, TrivialRegisterPassable):
         return self.value != rhs.value
 
     @inline(.nodebug)
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         """Converts the trace category to an integer.
 
         Returns:
@@ -192,11 +192,11 @@ struct TraceLevel(Comparable, EnumLike, TrivialRegisterPassable):
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         return Int(self.value)
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -204,7 +204,7 @@ struct TraceLevel(Comparable, EnumLike, TrivialRegisterPassable):
         comptime assert False, "TraceLevel has no payload"
 
     @inline(.always)
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         """Initializes a TraceLevel with the given integer value.
 
         Args:
@@ -213,7 +213,7 @@ struct TraceLevel(Comparable, EnumLike, TrivialRegisterPassable):
         self.value = value
 
     @inline(.nodebug)
-    def __eq__(self, rhs: Self) -> Bool:
+    fn __eq__(self, rhs: Self) -> Bool:
         """Compares for equality.
 
         Args:
@@ -225,7 +225,7 @@ struct TraceLevel(Comparable, EnumLike, TrivialRegisterPassable):
         return self.value == rhs.value
 
     @inline(.nodebug)
-    def __lt__(self, rhs: Self) -> Bool:
+    fn __lt__(self, rhs: Self) -> Bool:
         """Performs less than comparison.
 
         Args:
@@ -237,7 +237,7 @@ struct TraceLevel(Comparable, EnumLike, TrivialRegisterPassable):
         return self.value < rhs.value
 
     @inline(.nodebug)
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         """Converts the trace level to an integer.
 
         Returns:
@@ -252,7 +252,7 @@ struct TraceLevel(Comparable, EnumLike, TrivialRegisterPassable):
 
 
 @inline(.always)
-def is_profiling_enabled[type: TraceCategory, level: TraceLevel]() -> Bool:
+fn is_profiling_enabled[type: TraceCategory, level: TraceLevel]() -> Bool:
     """Returns True if the profiling is enabled for that specific type and
     level and False otherwise.
 
@@ -279,7 +279,7 @@ def is_profiling_enabled[type: TraceCategory, level: TraceLevel]() -> Bool:
 
 
 @inline(.always)
-def is_profiling_disabled[type: TraceCategory, level: TraceLevel]() -> Bool:
+fn is_profiling_disabled[type: TraceCategory, level: TraceLevel]() -> Bool:
     """Returns False if the profiling is enabled for that specific type and
     level and True otherwise.
 
@@ -294,7 +294,7 @@ def is_profiling_disabled[type: TraceCategory, level: TraceLevel]() -> Bool:
 
 
 @inline(.always)
-def _is_gpu_profiler_enabled[type: TraceCategory, level: TraceLevel]() -> Bool:
+fn _is_gpu_profiler_enabled[type: TraceCategory, level: TraceLevel]() -> Bool:
     """Returns True if the e2e kernel profiling is enabled. Note that we always
     prefer to use llcl profiling if they are enabled."""
     return (
@@ -305,7 +305,7 @@ def _is_gpu_profiler_enabled[type: TraceCategory, level: TraceLevel]() -> Bool:
 
 
 @inline(.always)
-def _is_gpu_profiler_detailed_enabled[
+fn _is_gpu_profiler_detailed_enabled[
     type: TraceCategory, level: TraceLevel
 ]() -> Bool:
     """Returns True if the e2e detailed kernel profiling is enabled. Note that
@@ -318,7 +318,7 @@ def _is_gpu_profiler_detailed_enabled[
 
 
 @inline(.always)
-def _is_op_logging_enabled[level: TraceLevel]() -> Bool:
+fn _is_op_logging_enabled[level: TraceLevel]() -> Bool:
     comptime if logger.DEFAULT_LEVEL == logger.Level.NOTSET:
         return False
 
@@ -326,13 +326,13 @@ def _is_op_logging_enabled[level: TraceLevel]() -> Bool:
 
 
 @inline(.always)
-def _is_tracy_enabled() -> Bool:
+fn _is_tracy_enabled() -> Bool:
     """Returns whether the Tracy bridge is enabled in CompilerRT."""
     return external_call["KGEN_CompilerRT_TracyIsEnabled", Int]() != 0
 
 
 @inline(.always)
-def _is_range_recording() -> Bool:
+fn _is_range_recording() -> Bool:
     """Returns whether the MAX profiler is actively recording ranges.
 
     True while a profiler trace of either origin — an explicit session enable
@@ -344,19 +344,19 @@ def _is_range_recording() -> Bool:
 
 
 @inline(.always)
-def _is_mojo_profiling_enabled[level: TraceLevel]() -> Bool:
+fn _is_mojo_profiling_enabled[level: TraceLevel]() -> Bool:
     """Returns whether Mojo profiling is enabled for the specified level."""
     return is_profiling_enabled[TraceCategory.MAX, level]()
 
 
 @inline(.always)
-def _is_mojo_profiling_disabled[level: TraceLevel]() -> Bool:
+fn _is_mojo_profiling_disabled[level: TraceLevel]() -> Bool:
     """Returns whether Mojo profiling is disabled for the specified level."""
     return is_profiling_disabled[TraceCategory.MAX, level]()
 
 
 @inline(.always)
-def _get_enabled_tracing_systems[level: TraceLevel]() -> List[String]:
+fn _get_enabled_tracing_systems[level: TraceLevel]() -> List[String]:
     """Returns a list of enabled tracing system names.
 
     The MAX profiler and the external profiler annotation bridge are
@@ -393,7 +393,7 @@ def _get_enabled_tracing_systems[level: TraceLevel]() -> List[String]:
 
 
 @inline(.always)
-def trace_arg(name: String, shape: IndexList) -> String:
+fn trace_arg(name: String, shape: IndexList) -> String:
     """Helper to stringify the type and shape of a kernel argument for tracing.
 
     Args:
@@ -412,7 +412,7 @@ def trace_arg(name: String, shape: IndexList) -> String:
 
 
 @inline(.always)
-def trace_arg(name: String, shape: Coord) -> String:
+fn trace_arg(name: String, shape: Coord) -> String:
     """Helper to stringify the type and shape of a kernel argument for tracing.
 
     Args:
@@ -431,7 +431,7 @@ def trace_arg(name: String, shape: Coord) -> String:
 
 
 @inline(.always)
-def trace_arg(name: String, shape: IndexList, dtype: DType) -> String:
+fn trace_arg(name: String, shape: IndexList, dtype: DType) -> String:
     """Helper to stringify the type and shape of a kernel argument for tracing.
 
     Args:
@@ -446,7 +446,7 @@ def trace_arg(name: String, shape: IndexList, dtype: DType) -> String:
 
 
 @inline(.always)
-def trace_arg(name: String, shape: Coord, dtype: DType) -> String:
+fn trace_arg(name: String, shape: Coord, dtype: DType) -> String:
     """Helper to stringify the type and shape of a kernel argument for tracing.
 
     Args:
@@ -475,7 +475,7 @@ struct _BridgeState(TrivialRegisterPassable):
     var tracy_ctx: UInt64
 
 
-def _check_single_tracing_system[level: TraceLevel]():
+fn _check_single_tracing_system[level: TraceLevel]():
     var enabled_systems = _get_enabled_tracing_systems[level]()
     debug_assert(
         len(enabled_systems) <= 1,
@@ -484,7 +484,7 @@ def _check_single_tracing_system[level: TraceLevel]():
     )
 
 
-def _enter_bridges(
+fn _enter_bridges(
     name: StringSlice, color: UInt32, *, record_range: Bool, push_tool: Bool
 ) -> _BridgeState:
     """Engages the runtime-gated tracing bridges for a span named `name`.
@@ -530,7 +530,7 @@ def _enter_bridges(
     return state
 
 
-def _exit_bridges(
+fn _exit_bridges(
     *, range_opened: Bool, tool_pushed: Bool, tracy_ctx: UInt64
 ) -> Bool:
     """Pairs the bridges `_enter_bridges` engaged.
@@ -617,7 +617,7 @@ struct Trace[
     # about what it allows and we want to ensure that only StaticString or
     # String are used.
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         *,
         var _name_value: Variant[String, StaticString],
@@ -684,7 +684,7 @@ struct Trace[
             self.int_payload = None
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         var name: String,
         detail: String = "",
@@ -712,7 +712,7 @@ struct Trace[
         )
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         name: StaticString,
         detail: String = "",
@@ -740,7 +740,7 @@ struct Trace[
         )
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         name: StringLiteral,
         detail: String = "",
@@ -768,7 +768,7 @@ struct Trace[
         )
 
     @inline(.always)
-    def __enter__(mut self) raises:
+    fn __enter__(mut self) raises:
         """Enters the trace context.
 
         This begins recording of the trace event.
@@ -907,7 +907,7 @@ struct Trace[
         ](self.event_id)
 
     @inline(.always)
-    def __exit__(self):
+    fn __exit__(self):
         """Exits the trace context.
 
         This finishes recording of the trace event.
@@ -945,7 +945,7 @@ struct Trace[
         ](0)
 
     @inline(.always)
-    def mark(self) raises:
+    fn mark(self) raises:
         """Marks the tracer with the info at the specific point of time.
 
         This creates a point event in the trace timeline rather than a range.
@@ -985,7 +985,7 @@ struct Trace[
                 )
 
     @inline(.always)
-    def name(self) -> String:
+    fn name(self) -> String:
         """Returns the name of the trace.
 
         Returns:
@@ -998,7 +998,7 @@ struct Trace[
     # WAR: passing detail_fn to __init__ causes internal compiler crash
     @staticmethod
     @inline(.always)
-    def _get_detail_str(detail_fn: Some[def() -> String]) -> String:
+    fn _get_detail_str(detail_fn: Some[def() -> String]) -> String:
         """Return the detail str when tracing is enabled and an empty string otherwise.
         """
 
@@ -1011,7 +1011,7 @@ struct Trace[
             return ""
 
     @inline(.always)
-    def start(mut self) raises:
+    fn start(mut self) raises:
         """Start recording trace event.
 
         This begins recording of the trace event, similar to __enter__.
@@ -1022,7 +1022,7 @@ struct Trace[
         self.__enter__()
 
     @inline(.always)
-    def end(mut self) raises:
+    fn end(mut self) raises:
         """End recording trace event.
 
         This finishes recording of the trace event, similar to __exit__.
@@ -1032,7 +1032,7 @@ struct Trace[
         """
         self.__exit__()
 
-    def _emit_op_log(self, op_name: StringSlice):
+    fn _emit_op_log(self, op_name: StringSlice):
         """
         Emit a log message for op tracing to stderr.
         """
@@ -1051,7 +1051,7 @@ struct Trace[
         )
 
 
-def get_current_trace_id[level: TraceLevel]() -> Int:
+fn get_current_trace_id[level: TraceLevel]() -> Int:
     """Returns the id of last created trace entry on the current thread.
 
     Parameters:

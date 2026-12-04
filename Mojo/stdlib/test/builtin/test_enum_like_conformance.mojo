@@ -22,7 +22,7 @@ from std.simd import FastMathFlag
 from std.testing.suite import TestResult
 
 
-def _fast_math_rank(flag: FastMathFlag) -> Int:
+fn _fast_math_rank(flag: FastMathFlag) -> Int:
     match flag:
         case .NONE:
             return 0
@@ -44,7 +44,7 @@ def _fast_math_rank(flag: FastMathFlag) -> Int:
             return 8
 
 
-def _test_result_rank(result: TestResult) -> Int:
+fn _test_result_rank(result: TestResult) -> Int:
     match result:
         case .PASS:
             return 0
@@ -54,7 +54,7 @@ def _test_result_rank(result: TestResult) -> Int:
             return 2
 
 
-def test_fast_math_match() raises:
+fn test_fast_math_match() raises:
     var flags = List[FastMathFlag]()
     flags.append(FastMathFlag.NONE)
     flags.append(FastMathFlag.NNAN)
@@ -72,7 +72,7 @@ def test_fast_math_match() raises:
         )
 
 
-def test_result_match() raises:
+fn test_result_match() raises:
     var results = List[TestResult]()
     results.append(TestResult.PASS)
     results.append(TestResult.FAIL)
@@ -84,5 +84,5 @@ def test_result_match() raises:
         )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

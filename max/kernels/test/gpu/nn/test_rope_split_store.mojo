@@ -44,7 +44,7 @@ from nn.rope_split_store import (
 from std.utils import IndexList
 
 
-def execute_test[
+fn execute_test[
     interleaved: Bool,
     num_q_heads: Int = 32,
     num_kv_heads: Int = 8,
@@ -286,7 +286,7 @@ def execute_test[
 
     @__parameter
     @__copy_capture(k_ptr, k_stride0)
-    def k_load_fn[
+    fn k_load_fn[
         width: Int, alignment: Int = 1
     ](idx: Coord) -> SIMD[dtype, width]:
         var flat = (
@@ -298,7 +298,7 @@ def execute_test[
 
     @__parameter
     @__copy_capture(v_ptr, v_stride0)
-    def v_load_fn[
+    fn v_load_fn[
         width: Int, alignment: Int = 1
     ](idx: Coord) -> SIMD[dtype, width]:
         var flat = (
@@ -433,7 +433,7 @@ def execute_test[
     print("All checks passed!")
 
 
-def execute_test_with_position_ids[
+fn execute_test_with_position_ids[
     interleaved: Bool,
     num_q_heads: Int = 32,
     num_kv_heads: Int = 8,
@@ -705,7 +705,7 @@ def execute_test_with_position_ids[
 
     @__parameter
     @__copy_capture(k_ptr, k_stride0)
-    def k_load_fn[
+    fn k_load_fn[
         width: Int, alignment: Int = 1
     ](idx: Coord) -> SIMD[dtype, width]:
         var flat = (
@@ -717,7 +717,7 @@ def execute_test_with_position_ids[
 
     @__parameter
     @__copy_capture(v_ptr, v_stride0)
-    def v_load_fn[
+    fn v_load_fn[
         width: Int, alignment: Int = 1
     ](idx: Coord) -> SIMD[dtype, width]:
         var flat = (
@@ -847,7 +847,7 @@ def execute_test_with_position_ids[
     print("All checks passed!")
 
 
-def execute_test_fp8[
+fn execute_test_fp8[
     interleaved: Bool,
     num_q_heads: Int = 32,
     num_kv_heads: Int = 8,
@@ -1157,7 +1157,7 @@ def execute_test_fp8[
     print("All FP8 checks passed!")
 
 
-def main() raises:
+fn main() raises:
     seed(42)
     with DeviceContext() as ctx:
         # Default: GQA (32 Q heads, 8 KV heads, head_size=128)

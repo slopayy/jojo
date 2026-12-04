@@ -64,7 +64,7 @@ comptime MAX_FOLD_Q = 8
 
 
 @inline(.always)
-def _get_partition_bucket[half_sms: Int, i: Int]() -> Int:
+fn _get_partition_bucket[half_sms: Int, i: Int]() -> Int:
     """Return the i-th partition bucket value.
 
     The bucket list uses half_sms (sm_count // 2) as its last entry so it
@@ -95,7 +95,7 @@ def _get_partition_bucket[half_sms: Int, i: Int]() -> Int:
     return res
 
 
-def _bucket_num_partitions[half_sms: Int](num_partitions: Int) -> Int:
+fn _bucket_num_partitions[half_sms: Int](num_partitions: Int) -> Int:
     """Map num_partitions to the smallest bucket value >= num_partitions.
 
     The bucket list uses half_sms (sm_count // 2) as its last entry so it
@@ -129,7 +129,7 @@ def _bucket_num_partitions[half_sms: Int](num_partitions: Int) -> Int:
 comptime _NUM_PARTITION_BUCKETS = 14
 
 
-def _unbucketed_split_error(num_partitions: Int) -> Error:
+fn _unbucketed_split_error(num_partitions: Int) -> Error:
     """Builds the error for a split count with no compiled combine kernel.
 
     Falling through instead would skip the split-K reduction and leave the
@@ -222,7 +222,7 @@ comptime _CTA_FIXED_COST_IN_TOKENS = 187
 comptime _COST_TIE_MARGIN_PERCENT = 2
 
 
-def _cost_optimal_partition_bucket[
+fn _cost_optimal_partition_bucket[
     half_sms: Int
 ](
     ctas_per_partition: Int,
@@ -280,7 +280,7 @@ def _cost_optimal_partition_bucket[
     return best_np
 
 
-def _compute_num_partitions_64[
+fn _compute_num_partitions_64[
     num_heads: Int,
     is_fp8_kv: Bool = False,
     half_sms: Int = 74,
@@ -413,7 +413,7 @@ def _compute_num_partitions_64[
     return num_partitions
 
 
-def _compute_num_partitions_128[
+fn _compute_num_partitions_128[
     num_heads: Int,
     is_fp8_kv: Bool = False,
     half_sms: Int = 74,
@@ -570,7 +570,7 @@ def _compute_num_partitions_128[
     return num_partitions
 
 
-def _compute_num_partitions[
+fn _compute_num_partitions[
     num_heads: Int,
     is_fp8_kv: Bool = False,
     half_sms: Int = 74,
@@ -644,7 +644,7 @@ def _compute_num_partitions[
 # ------------------------------------------------------------------------------
 # Public pre-compute function for MOGG ops
 # ------------------------------------------------------------------------------
-def compute_mla_dispatch_scalars[
+fn compute_mla_dispatch_scalars[
     num_heads: Int,
     _is_cache_length_accurate: Bool = False,
     is_fp8_kv: Bool = False,
@@ -679,7 +679,7 @@ def compute_mla_dispatch_scalars[
     return (batch_size, q_max_seq_len, num_partitions)
 
 
-def _dispatch_scalars_for_heads[
+fn _dispatch_scalars_for_heads[
     num_heads: Int
 ](
     batch_size: Int,
@@ -698,7 +698,7 @@ def _dispatch_scalars_for_heads[
     )
 
 
-def compute_mla_dispatch_scalars_runtime(
+fn compute_mla_dispatch_scalars_runtime(
     batch_size: Int,
     max_cache_valid_length: Int,
     q_max_seq_len: Int,
@@ -815,7 +815,7 @@ struct MLADispatchScalarArgs[
     var batch_size: Int
     var q_max_seq_len: Int
 
-    def __init__(
+    fn __init__(
         out self,
         batch_size: Int,
         max_cache_len: Int,
@@ -850,7 +850,7 @@ struct MLADispatchScalarArgs[
             UnsafePointer(to=host_args).bitcast[Int64]()
         )
 
-    def gpu_tile_tensor(
+    fn gpu_tile_tensor(
         self,
     ) -> TileTensor[.int64, RowMajorLayout[ComptimeInt[3]], MutAnyOrigin]:
         return TileTensor(
@@ -864,7 +864,7 @@ struct MLADispatchScalarArgs[
 # ------------------------------------------------------------------------------
 # MLA decoding implementation for SM100
 # ------------------------------------------------------------------------------
-def mla_decode_sm100_dispatch[
+fn mla_decode_sm100_dispatch[
     q_type: DType,
     k_t: MHAOperand,
     output_type: DType,
@@ -1061,7 +1061,7 @@ def mla_decode_sm100_dispatch[
     # allowing np=2 with 2-3 pages per split instead of 1-2.
     # =========================================================================
     @inline(.always)
-    def launch_impl[split_page_size_param: Int]() raises {imm}:
+    fn launch_impl[split_page_size_param: Int]() raises {imm}:
         _mla_decode_sm100_dispatch_impl[
             q_type=q_type,
             k_t=k_t,
@@ -1147,7 +1147,7 @@ def mla_decode_sm100_dispatch[
 comptime MLA_WS_POISON: Bool = get_defined_int["FA4_WS_POISON", 0]() != 0
 
 
-def _mla_decode_sm100_dispatch_impl[
+fn _mla_decode_sm100_dispatch_impl[
     q_type: DType,
     k_t: MHAOperand,
     output_type: DType,
@@ -1266,7 +1266,7 @@ def _mla_decode_sm100_dispatch_impl[
             UnsafePointer[UInt32, origin=MutAnyOrigin]
         ](valid_length.ptr)
 
-        def _launch_split_k_path() raises {imm}:
+        fn _launch_split_k_path() raises {imm}:
             # Launch main MLA decode kernel (writes partial results to accumulators)
             mla_decode_sm100_sink_split_k[
                 q_type=q_type,
@@ -1321,7 +1321,7 @@ def _mla_decode_sm100_dispatch_impl[
 
             # Dispatch to specialized kernel based on num_partitions for compile-time unrolling.
             # Supports up to sm_count//2 splits to allow higher SM utilization.
-            def launch_combine[n_splits: Int, wph: Int]() raises {imm}:
+            fn launch_combine[n_splits: Int, wph: Int]() raises {imm}:
                 mla_decode_combine_partial_outputs[
                     output_type=output_type,
                     accum_type=AccumType,
@@ -1341,7 +1341,7 @@ def _mla_decode_sm100_dispatch_impl[
                     ctx,
                 )
 
-            def launch_combine_split_parallel[n_splits: Int]() raises {imm}:
+            fn launch_combine_split_parallel[n_splits: Int]() raises {imm}:
                 mla_decode_combine_partial_outputs[
                     output_type=output_type,
                     accum_type=AccumType,
@@ -1362,7 +1362,7 @@ def _mla_decode_sm100_dispatch_impl[
                     ctx,
                 )
 
-            def dispatch_combine[wph: Int]() raises {imm}:
+            fn dispatch_combine[wph: Int]() raises {imm}:
                 """Dispatch the combine kernel with the given warps_per_head,
                 matching num_partitions to the correct compile-time bucket.
 
@@ -1384,7 +1384,7 @@ def _mla_decode_sm100_dispatch_impl[
                 if not launched:
                     raise _unbucketed_split_error(num_partitions)
 
-            def dispatch_combine_split_parallel() raises {imm}:
+            fn dispatch_combine_split_parallel() raises {imm}:
                 """Dispatch the split-parallel combine kernel, matching
                 num_partitions to the correct compile-time bucket.
 
@@ -1519,7 +1519,7 @@ def _mla_decode_sm100_dispatch_impl[
         comptime SplitAccumType = NullPointer[AccumType]
         var lse_accum_split_ptr: SplitAccumType = {}
 
-        def _launch_no_split_path() raises {imm}:
+        fn _launch_no_split_path() raises {imm}:
             mla_decode_sm100_sink_split_k[
                 q_type=q_type,
                 k_t=k_t,
@@ -1574,7 +1574,7 @@ def _mla_decode_sm100_dispatch_impl[
         _launch_no_split_path()
 
 
-def mla_decode_sm100_sink_split_k[
+fn mla_decode_sm100_sink_split_k[
     q_type: DType,
     k_t: MHAOperand,
     output_type: DType,
@@ -1774,7 +1774,7 @@ def mla_decode_sm100_sink_split_k[
                 ](ctx, q_ptr, num_rows_q)
 
                 @inline(.always)
-                def _launch_sparse_kv_bf16() raises {imm}:
+                fn _launch_sparse_kv_bf16() raises {imm}:
                     comptime if ragged:
                         comptime ValidLengthType = NonNullPointer[.uint32]
                         var valid_len: ValidLengthType = {
@@ -1905,7 +1905,7 @@ def mla_decode_sm100_sink_split_k[
                 # so no separate SW64/FP8 gather4 descriptor is needed here.
 
                 @inline(.always)
-                def _launch_sparse_qkv_fp8[
+                fn _launch_sparse_qkv_fp8[
                     _fold_shared_index_val: Bool = False,
                     _q_len_fold_val: Int = 1,
                 ]() raises {imm}:
@@ -2007,7 +2007,7 @@ def mla_decode_sm100_sink_split_k[
                         )
 
                 @inline(.always)
-                def _launch_sparse_qkv_fp8_fold_sel() raises {imm}:
+                fn _launch_sparse_qkv_fp8_fold_sel() raises {imm}:
                     comptime _fold_ok = (
                         _fold_shared_index
                         and not _has_extra_k
@@ -2039,7 +2039,7 @@ def mla_decode_sm100_sink_split_k[
                 ](ctx, q_ptr, num_rows_q)
 
                 @inline(.always)
-                def _launch_sparse_kv_fp8[
+                fn _launch_sparse_kv_fp8[
                     _fold_shared_index: Bool = False,
                     _q_len_fold: Int = 1,
                 ]() raises {imm}:
@@ -2139,7 +2139,7 @@ def mla_decode_sm100_sink_split_k[
                         )
 
                 @inline(.always)
-                def _launch_sparse_kv_fp8_fold_sel() raises {imm}:
+                fn _launch_sparse_kv_fp8_fold_sel() raises {imm}:
                     comptime _fold_ok = (
                         _fold_shared_index
                         and not _has_extra_k
@@ -2220,7 +2220,7 @@ def mla_decode_sm100_sink_split_k[
             ](ctx, q_ptr, num_rows_q)
 
             @inline(.always)
-            def _launch_sparse() raises {imm}:
+            fn _launch_sparse() raises {imm}:
                 comptime if ragged:
                     comptime ValidLengthType = NonNullPointer[.uint32]
                     var valid_len: ValidLengthType = {
@@ -2508,7 +2508,7 @@ def mla_decode_sm100_sink_split_k[
             }
 
             @inline(.always)
-            def _launch_r[
+            fn _launch_r[
                 _fold_q: Bool,
                 _q_len_fold: Int,
                 _layout_g: Bool = False,
@@ -2605,7 +2605,7 @@ def mla_decode_sm100_sink_split_k[
             var valid_len: ValidLengthType = {}
 
             @inline(.always)
-            def _launch_n[
+            fn _launch_n[
                 _fold_q: Bool,
                 _q_len_fold: Int,
                 _layout_g: Bool = False,
@@ -2774,7 +2774,7 @@ def mla_decode_sm100_sink_split_k[
 
 
 @inline(.always)
-def launch_mla_sm100_decode_enqueue_kernel[
+fn launch_mla_sm100_decode_enqueue_kernel[
     q_type: DType,
     KVLUTType: MHAOperand,
     output_type: DType,
@@ -2943,7 +2943,7 @@ def launch_mla_sm100_decode_enqueue_kernel[
 
 
 @inline(.always)
-def launch_mla_sm100_decode_native_fp8[
+fn launch_mla_sm100_decode_native_fp8[
     q_type: DType,
     KVLUTType: MHAOperand,
     output_type: DType,
@@ -3054,7 +3054,7 @@ def launch_mla_sm100_decode_native_fp8[
 # Layout E and Layout G — `config_e` types those, while `config_g`
 # (`decode_layout_g=True`) types the kernel struct and BM=32 Q TMA tile.
 @inline(.always)
-def launch_mla_sm100_decode_native_fp8_layout_g[
+fn launch_mla_sm100_decode_native_fp8_layout_g[
     q_type: DType,
     KVLUTType: MHAOperand,
     output_type: DType,
@@ -3166,7 +3166,7 @@ def launch_mla_sm100_decode_native_fp8_layout_g[
 
 
 @inline(.always)
-def launch_mla_sm100_decode_fp8_per_token_scale_rope_aware[
+fn launch_mla_sm100_decode_fp8_per_token_scale_rope_aware[
     q_type: DType,
     KVLUTType: MHAOperand,
     output_type: DType,
@@ -3280,7 +3280,7 @@ def launch_mla_sm100_decode_fp8_per_token_scale_rope_aware[
 
 
 @inline(.always)
-def launch_mla_sm100_decode_sparse[
+fn launch_mla_sm100_decode_sparse[
     q_type: DType,
     KVLUTType: MHAOperand,
     output_type: DType,
@@ -3494,7 +3494,7 @@ def launch_mla_sm100_decode_sparse[
 
 
 @inline(.always)
-def launch_mla_sm100_decode_sparse_kv_fp8[
+fn launch_mla_sm100_decode_sparse_kv_fp8[
     q_type: DType,
     KVLUTType: MHAOperand,
     output_type: DType,
@@ -3677,7 +3677,7 @@ def launch_mla_sm100_decode_sparse_kv_fp8[
 
 
 @inline(.always)
-def launch_mla_sm100_decode_sparse_kv_bf16[
+fn launch_mla_sm100_decode_sparse_kv_bf16[
     q_type: DType,
     KVLUTType: MHAOperand,
     output_type: DType,
@@ -3846,7 +3846,7 @@ def launch_mla_sm100_decode_sparse_kv_bf16[
 
 
 @inline(.always)
-def launch_mla_sm100_decode_sparse_qkv_fp8[
+fn launch_mla_sm100_decode_sparse_qkv_fp8[
     q_type: DType,
     KVLUTType: MHAOperand,
     output_type: DType,

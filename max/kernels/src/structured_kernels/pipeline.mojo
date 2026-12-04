@@ -123,7 +123,7 @@ struct ProducerConsumerPipeline[
     var _producer_phase: UInt32
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         ptr: UnsafePointer[
             Self.Backend.BarrierStorage,
@@ -145,7 +145,7 @@ struct ProducerConsumerPipeline[
         self._consumer_phase = 0
 
     @inline(.always)
-    def wait_producer[ticks: Optional[UInt32] = None](self):
+    fn wait_producer[ticks: Optional[UInt32] = None](self):
         """Consumer waits for producer.
 
         Parameters:
@@ -160,7 +160,7 @@ struct ProducerConsumerPipeline[
         )
 
     @inline(.always)
-    def wait_consumer[ticks: Optional[UInt32] = None](self):
+    fn wait_consumer[ticks: Optional[UInt32] = None](self):
         """Producer waits for consumer.
 
         Parameters:
@@ -172,7 +172,7 @@ struct ProducerConsumerPipeline[
         )
 
     @inline(.always)
-    def try_wait_producer(self) -> Bool:
+    fn try_wait_producer(self) -> Bool:
         """Non-blocking check if producer data is ready.
 
         Returns:
@@ -189,7 +189,7 @@ struct ProducerConsumerPipeline[
         return self.backend.try_full(self._consumer_stage, self._consumer_phase)
 
     @inline(.always)
-    def try_wait_consumer(self) -> Bool:
+    fn try_wait_consumer(self) -> Bool:
         """Non-blocking check if consumer has freed the stage.
 
         Returns:
@@ -203,7 +203,7 @@ struct ProducerConsumerPipeline[
         )
 
     @inline(.always)
-    def wait_producer_if_needed(self, already_ready: Bool):
+    fn wait_producer_if_needed(self, already_ready: Bool):
         """Conditionally wait for producer if not already ready.
 
         Args:
@@ -213,7 +213,7 @@ struct ProducerConsumerPipeline[
             self.wait_producer()
 
     @inline(.always)
-    def wait_consumer_if_needed(self, already_ready: Bool):
+    fn wait_consumer_if_needed(self, already_ready: Bool):
         """Conditionally wait for consumer if not already ready.
 
         Args:
@@ -223,7 +223,7 @@ struct ProducerConsumerPipeline[
             self.wait_consumer()
 
     @inline(.always)
-    def producer_mbar(self, stage: UInt32) -> Self.Backend.Handle:
+    fn producer_mbar(self, stage: UInt32) -> Self.Backend.Handle:
         """Get the producer barrier for a specific stage.
 
         Args:
@@ -235,7 +235,7 @@ struct ProducerConsumerPipeline[
         return self.backend.full_handle(stage)
 
     @inline(.always)
-    def consumer_mbar(self, stage: UInt32) -> Self.Backend.Handle:
+    fn consumer_mbar(self, stage: UInt32) -> Self.Backend.Handle:
         """Get the consumer barrier for a specific stage.
 
         Args:
@@ -247,7 +247,7 @@ struct ProducerConsumerPipeline[
         return self.backend.empty_handle(stage)
 
     @inline(.always)
-    def producer_stage(self) -> UInt32:
+    fn producer_stage(self) -> UInt32:
         """Get the current producer stage index.
 
         Returns:
@@ -256,7 +256,7 @@ struct ProducerConsumerPipeline[
         return self._producer_stage
 
     @inline(.always)
-    def consumer_stage(self) -> UInt32:
+    fn consumer_stage(self) -> UInt32:
         """Get the current consumer stage index.
 
         Returns:
@@ -265,7 +265,7 @@ struct ProducerConsumerPipeline[
         return self._consumer_stage
 
     @inline(.always)
-    def consumer_step(mut self):
+    fn consumer_step(mut self):
         """Advance the consumer to the next pipeline stage.
 
         Increments the consumer stage and wraps to 0 when reaching num_stages,
@@ -281,7 +281,7 @@ struct ProducerConsumerPipeline[
             self._consumer_phase += 1
 
     @inline(.always)
-    def producer_step(mut self):
+    fn producer_step(mut self):
         """Advance the producer to the next pipeline stage.
 
         Increments the producer stage and wraps to 0 when reaching num_stages,
@@ -295,7 +295,7 @@ struct ProducerConsumerPipeline[
 
     @staticmethod
     @inline(.always)
-    def smem_bytes() -> UInt32:
+    fn smem_bytes() -> UInt32:
         """Calculate the shared memory bytes required for pipeline barriers.
 
         Returns:
@@ -308,7 +308,7 @@ struct ProducerConsumerPipeline[
         )
 
     @inline(.always)
-    def init_mbars(
+    fn init_mbars(
         self, producer_arrive_count: Int32, consumer_arrive_count: Int32
     ):
         """
@@ -325,7 +325,7 @@ struct ProducerConsumerPipeline[
         )
 
     @inline(.always)
-    def producer_signal_and_step(mut self):
+    fn producer_signal_and_step(mut self):
         """Wait for consumer, signal production, and advance stage.
 
         Combined operation for CLC throttling (Load warp):
@@ -338,7 +338,7 @@ struct ProducerConsumerPipeline[
         self.producer_step()
 
     @inline(.always)
-    def consumer_signal_and_step(mut self):
+    fn consumer_signal_and_step(mut self):
         """Wait for producer, signal consumption, and advance stage.
 
         Combined operation for CLC throttling (Scheduler warp):
@@ -355,7 +355,7 @@ struct ProducerConsumerPipeline[
     # =========================================================================
 
     @inline(.always)
-    def produce[
+    fn produce[
         origin: MutOrigin, //
     ](ref[origin] self) -> ProduceContext[
         origin, Self.num_stages, Self.Backend
@@ -377,7 +377,7 @@ struct ProducerConsumerPipeline[
         return ProduceContext(Pointer(to=self))
 
     @inline(.always)
-    def consume[
+    fn consume[
         origin: MutOrigin, //
     ](ref[origin] self) -> ConsumeContext[
         origin, Self.num_stages, Self.Backend
@@ -398,7 +398,7 @@ struct ProducerConsumerPipeline[
         return ConsumeContext(Pointer(to=self))
 
     @inline(.always)
-    def consume_explicit[
+    fn consume_explicit[
         origin: MutOrigin, //
     ](ref[origin] self) -> ExplicitConsumeContext[
         origin, Self.num_stages, Self.Backend
@@ -434,7 +434,7 @@ struct ProducerConsumerPipeline[
     # =========================================================================
 
     @inline(.always)
-    def acquire_producer[
+    fn acquire_producer[
         origin: MutOrigin, //
     ](ref[origin] self) -> ProducerStage[origin, Self.num_stages, Self.Backend]:
         """Acquire a producer stage handle using linear types.
@@ -457,7 +457,7 @@ struct ProducerConsumerPipeline[
         return ProducerStage(Pointer(to=self), self._producer_stage)
 
     @inline(.always)
-    def acquire_consumer[
+    fn acquire_consumer[
         origin: MutOrigin, //
     ](ref[origin] self) -> ConsumerStage[origin, Self.num_stages, Self.Backend]:
         """Acquire a consumer stage handle using linear types.
@@ -534,7 +534,7 @@ struct ProducerStage[
     var _index: UInt32
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipeline: Pointer[
             ProducerConsumerPipeline[Self.num_stages, Self.Backend],
@@ -546,12 +546,12 @@ struct ProducerStage[
         self._index = index
 
     @inline(.always)
-    def index(self) -> UInt32:
+    fn index(self) -> UInt32:
         """Get the current stage index."""
         return self._index
 
     @inline(.always)
-    def mbar(self) -> Self.Backend.Handle:
+    fn mbar(self) -> Self.Backend.Handle:
         """Get the barrier to signal when production is complete.
 
         Caller is responsible for signaling via mma_arrive or similar.
@@ -559,7 +559,7 @@ struct ProducerStage[
         return self.pipeline[].backend.full_handle(self._index)
 
     @inline(.always)
-    def release(deinit self):
+    fn release(deinit self):
         """Advance producer to next stage.
 
         This is the only way to destroy this linear type.
@@ -597,7 +597,7 @@ struct ProduceContext[
     ]
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipeline: Pointer[
             ProducerConsumerPipeline[Self.num_stages, Self.Backend],
@@ -608,7 +608,7 @@ struct ProduceContext[
         self._stage = None
 
     @inline(.always)
-    def __enter__(
+    fn __enter__(
         mut self,
     ) -> ref[self._stage.value()] ProducerStage[
         Self.pipeline_origin, Self.num_stages, Self.Backend
@@ -624,13 +624,13 @@ struct ProduceContext[
         return self._stage.value()
 
     @inline(.always)
-    def __exit__(mut self):
+    fn __exit__(mut self):
         """Release the stage (advances producer)."""
         self._stage.take().release()
         # take() already sets _stage to None
 
     @inline(.always)
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         self._stage^.deinit_assert_empty()
 
 
@@ -666,7 +666,7 @@ struct ConsumerStage[
     var _index: UInt32
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipeline: Pointer[
             ProducerConsumerPipeline[Self.num_stages, Self.Backend],
@@ -678,12 +678,12 @@ struct ConsumerStage[
         self._index = index
 
     @inline(.always)
-    def index(self) -> UInt32:
+    fn index(self) -> UInt32:
         """Get the current stage index."""
         return self._index
 
     @inline(.always)
-    def mbar(self) -> Self.Backend.Handle:
+    fn mbar(self) -> Self.Backend.Handle:
         """Get the barrier for manual signaling.
 
         Use this for specialized signaling patterns like umma_arrive_leader_cta.
@@ -692,7 +692,7 @@ struct ConsumerStage[
         return self.pipeline[].backend.empty_handle(self._index)
 
     @inline(.always)
-    def arrive(self):
+    fn arrive(self):
         """Manually arrive on the consumer barrier.
 
         Use for lane-guarded patterns:
@@ -703,7 +703,7 @@ struct ConsumerStage[
         self.pipeline[].backend.arrive_empty(self._index)
 
     @inline(.always)
-    def release(deinit self):
+    fn release(deinit self):
         """Signal consumption complete and advance to next stage.
 
         This is the standard exit path. Equivalent to:
@@ -714,7 +714,7 @@ struct ConsumerStage[
         self.pipeline[].consumer_step()
 
     @inline(.always)
-    def release_without_signal(deinit self):
+    fn release_without_signal(deinit self):
         """Advance to next stage WITHOUT signaling.
 
         Use when you've already signaled via arrive() or specialized APIs.
@@ -748,7 +748,7 @@ struct ConsumeContext[
     ]
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipeline: Pointer[
             ProducerConsumerPipeline[Self.num_stages, Self.Backend],
@@ -759,7 +759,7 @@ struct ConsumeContext[
         self._stage = None
 
     @inline(.always)
-    def __enter__(
+    fn __enter__(
         mut self,
     ) -> ref[self._stage.value()] ConsumerStage[
         Self.pipeline_origin, Self.num_stages, Self.Backend
@@ -774,13 +774,13 @@ struct ConsumeContext[
         return self._stage.value()
 
     @inline(.always)
-    def __exit__(mut self):
+    fn __exit__(mut self):
         """Release the stage (signals consumption + advances)."""
         self._stage.take().release()
         # take() already sets _stage to None
 
     @inline(.always)
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         self._stage^.deinit_assert_empty()
 
 
@@ -819,7 +819,7 @@ struct ExplicitConsumeContext[
     ]
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipeline: Pointer[
             ProducerConsumerPipeline[Self.num_stages, Self.Backend],
@@ -830,7 +830,7 @@ struct ExplicitConsumeContext[
         self._stage = None
 
     @inline(.always)
-    def __enter__(
+    fn __enter__(
         mut self,
     ) -> ref[self._stage.value()] ConsumerStage[
         Self.pipeline_origin, Self.num_stages, Self.Backend
@@ -846,12 +846,12 @@ struct ExplicitConsumeContext[
         return self._stage.value()
 
     @inline(.always)
-    def __exit__(mut self):
+    fn __exit__(mut self):
         """Advance to next stage WITHOUT signaling barrier."""
         # Caller is responsible for signaling via stage.arrive() or stage.mbar()
         self._stage.take().release_without_signal()
         # take() already sets _stage to None
 
     @inline(.always)
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         self._stage^.deinit_assert_empty()

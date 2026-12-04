@@ -58,24 +58,24 @@ struct FP6Format(EnumLike, Equatable, TrivialRegisterPassable):
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
     ]:
         comptime assert False, "FP6Format has no payload"
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def mantissa_width(self) -> Int:
+    fn mantissa_width(self) -> Int:
         """Returns the mantissa field width in bits."""
         if self == FP6Format.E2M3:
             return 3
@@ -83,7 +83,7 @@ struct FP6Format(EnumLike, Equatable, TrivialRegisterPassable):
             return 2
         abort("invalid FP6 format")
 
-    def exponent_width(self) -> Int:
+    fn exponent_width(self) -> Int:
         """Returns the exponent field width in bits."""
         if self == FP6Format.E2M3:
             return 2
@@ -91,7 +91,7 @@ struct FP6Format(EnumLike, Equatable, TrivialRegisterPassable):
             return 3
         abort("invalid FP6 format")
 
-    def exponent_bias(self) -> Int:
+    fn exponent_bias(self) -> Int:
         """Returns the exponent bias."""
         if self == FP6Format.E2M3:
             return 1
@@ -99,7 +99,7 @@ struct FP6Format(EnumLike, Equatable, TrivialRegisterPassable):
             return 3
         abort("invalid FP6 format")
 
-    def max_exponent(self) -> Int:
+    fn max_exponent(self) -> Int:
         """Returns the unbiased exponent of the largest finite value.
 
         E2M3 tops out at `7.5 == 1.875 * 2^2` and E3M2 at `28 == 1.75 * 2^4`,
@@ -112,7 +112,7 @@ struct FP6Format(EnumLike, Equatable, TrivialRegisterPassable):
             return 4
         abort("invalid FP6 format")
 
-    def max_value(self) -> Float32:
+    fn max_value(self) -> Float32:
         """Returns the largest finite magnitude the encoding represents."""
         if self == FP6Format.E2M3:
             return 7.5
@@ -257,7 +257,7 @@ comptime E3M2_TO_FLOAT32 = SIMD[.float32, 64](
 
 
 @inline(.always)
-def fp6_reference_table[fmt: FP6Format]() -> SIMD[.float32, 64]:
+fn fp6_reference_table[fmt: FP6Format]() -> SIMD[.float32, 64]:
     """Returns the hand-written decode table for `fmt`.
 
     Parameters:
@@ -273,7 +273,7 @@ def fp6_reference_table[fmt: FP6Format]() -> SIMD[.float32, 64]:
 
 
 @inline(.always)
-def decode_fp6_to_f32[
+fn decode_fp6_to_f32[
     width: SIMDLength, //, fmt: FP6Format
 ](code: SIMD[.uint8, width]) -> SIMD[.float32, width]:
     """Decodes FP6 codes to float32 with branch-free bit arithmetic.
@@ -334,7 +334,7 @@ def decode_fp6_to_f32[
 
 
 @inline(.always)
-def decode_fp6_to_bf16[
+fn decode_fp6_to_bf16[
     width: SIMDLength, //, fmt: FP6Format
 ](code: SIMD[.uint8, width]) -> SIMD[.bfloat16, width]:
     """Decodes FP6 codes to bfloat16.
@@ -357,7 +357,7 @@ def decode_fp6_to_bf16[
 
 
 @inline(.always)
-def encode_f32_to_fp6[
+fn encode_f32_to_fp6[
     width: SIMDLength, //, fmt: FP6Format
 ](x: SIMD[.float32, width]) -> SIMD[.uint8, width]:
     """Encodes float32 values to FP6 codes with round-to-nearest-even.
@@ -428,7 +428,7 @@ def encode_f32_to_fp6[
 
 
 @inline(.always)
-def compute_mxfp6_even_scale[
+fn compute_mxfp6_even_scale[
     fmt: FP6Format
 ](max_val: Float32) -> Float8_e8m0fnu:
     """Computes the OCP MXFP6 E8M0 scale using even-mode rounding.
@@ -463,7 +463,7 @@ def compute_mxfp6_even_scale[
 
 
 @inline(.always)
-def pack_fp6_x4(code: SIMD[.uint8, 4]) -> UInt32:
+fn pack_fp6_x4(code: SIMD[.uint8, 4]) -> UInt32:
     """Packs four FP6 codes into the low 24 bits of a word, element 0 lowest.
 
     Element `i` occupies bits `[6i + 5 : 6i]`. Storing the low three bytes of
@@ -492,7 +492,7 @@ def pack_fp6_x4(code: SIMD[.uint8, 4]) -> UInt32:
 
 
 @inline(.always)
-def unpack_fp6_x32(fragment: SIMD[.uint8, 32]) -> SIMD[.uint8, 32]:
+fn unpack_fp6_x32(fragment: SIMD[.uint8, 32]) -> SIMD[.uint8, 32]:
     """Unpacks the 24 payload bytes of a 32-byte fragment into 32 FP6 codes.
 
     Thirty-two elements is one MX block, so this is the natural unit for both
@@ -521,7 +521,7 @@ def unpack_fp6_x32(fragment: SIMD[.uint8, 32]) -> SIMD[.uint8, 32]:
 
 
 @inline(.always)
-def unpack_fp6_x4(packed: UInt32) -> SIMD[.uint8, 4]:
+fn unpack_fp6_x4(packed: UInt32) -> SIMD[.uint8, 4]:
     """Unpacks a 24-bit group into four FP6 codes, the inverse of `pack_fp6_x4`.
 
     Args:

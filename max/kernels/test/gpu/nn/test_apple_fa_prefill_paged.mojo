@@ -60,14 +60,14 @@ from nn.attention.mha_operand import KVCacheMHAOperand
 comptime _LUT_TAIL_PAD = 16
 
 
-def _padded_lut_cols(cols: Int) -> Int:
+fn _padded_lut_cols(cols: Int) -> Int:
     """LUT row stride padded to a multiple of 8, >= cols + 15 (matches
     `PagedKVCache.populate`'s SIMD-chunk alignment). See `padded_lut_cols`.
     """
     return ((cols + 7) // 8) * 8 + _LUT_TAIL_PAD
 
 
-def _random_distinct(n: Int, k: Int) -> List[Int]:
+fn _random_distinct(n: Int, k: Int) -> List[Int]:
     """Sample `k` distinct integers from `[0, n)` (prefix of a shuffle)."""
     var perm: List[Int] = [i for i in range(n)]
     shuffle(perm)
@@ -79,7 +79,7 @@ def _random_distinct(n: Int, k: Int) -> List[Int]:
 # fp32 host attention reference (ragged: per-sequence seq_len == num_keys,
 # cache_length == 0). Independent of the kernel -- this is the ground truth.
 # ===-------------------------------------------------------------------=== #
-def _host_attention_ragged[
+fn _host_attention_ragged[
     mask_kind: Int,  # 0 = null, 1 = causal, 2 = sliding-window
     window: Int = 0,
 ](
@@ -144,7 +144,7 @@ def _host_attention_ragged[
     return result^
 
 
-def _run[
+fn _run[
     qkv_type: DType,
     page_size: Int,
     num_q_heads: Int,
@@ -419,7 +419,7 @@ comptime kv_d64_h2 = KVCacheStaticParams(num_heads=2, head_size=64)
 comptime kv_d128_h2 = KVCacheStaticParams(num_heads=2, head_size=128)
 
 
-def _cases(ctx: DeviceContext) raises:
+fn _cases(ctx: DeviceContext) raises:
     """All `fa_prefill_apple` paged cases vs the independent fp32 reference."""
     print("== test_apple_fa_prefill_paged (paged MMA prefill vs fp32 host ref)")
 
@@ -462,11 +462,11 @@ def _cases(ctx: DeviceContext) raises:
     print("== all paged prefill cases PASS")
 
 
-def test_apple_fa_prefill_paged(ctx: DeviceContext) raises:
+fn test_apple_fa_prefill_paged(ctx: DeviceContext) raises:
     _cases(ctx)
 
 
-def main() raises:
+fn main() raises:
     comptime if not default_accelerator().is_apple_gpu():
         print("SKIP: fa_prefill_apple paged targets Apple silicon GPUs only")
         return

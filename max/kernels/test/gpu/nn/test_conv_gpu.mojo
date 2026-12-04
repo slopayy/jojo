@@ -31,7 +31,7 @@ from std.testing import assert_almost_equal
 from std.utils.index import Index, IndexList
 
 
-def test_conv3d_gpu[
+fn test_conv3d_gpu[
     input_layout: Layout,
     filter_layout: Layout,
     dtype: DType,
@@ -182,7 +182,7 @@ def test_conv3d_gpu[
         pass
 
 
-def test_conv3d_gpu_dispatch[
+fn test_conv3d_gpu_dispatch[
     input_layout: Layout,
     filter_layout: Layout,
     dtype: DType,
@@ -285,7 +285,7 @@ def test_conv3d_gpu_dispatch[
     @__parameter
     @inline(.always)
     @__copy_capture(output_epilogue)
-    def scale_epilogue[
+    fn scale_epilogue[
         _dtype: DType, _width: SIMDLength, _alignment: Int = 1
     ](coords: Coord, val: SIMD[_dtype, _width]):
         var scaled = (val.cast[.float32]() * 2.0).cast[dtype]()
@@ -331,7 +331,7 @@ def test_conv3d_gpu_dispatch[
         _ = output_dev^
 
 
-def test_conv3d_im2col_multi_tile[
+fn test_conv3d_im2col_multi_tile[
     input_layout: Layout,
     filter_layout: Layout,
     dtype: DType,
@@ -442,7 +442,7 @@ def test_conv3d_im2col_multi_tile[
         @__parameter
         @inline(.always)
         @__copy_capture(output_epilogue)
-        def scale_epilogue[
+        fn scale_epilogue[
             _dtype: DType, _width: SIMDLength, _alignment: Int = 1
         ](coords: Coord, val: SIMD[_dtype, _width]):
             var scaled = (val.cast[.float32]() * 2.0).cast[dtype]()
@@ -513,7 +513,7 @@ def test_conv3d_im2col_multi_tile[
         _ = output_dev^
 
 
-def test_conv2d_im2col_multi_tile[
+fn test_conv2d_im2col_multi_tile[
     input_layout: Layout,
     filter_layout: Layout,
     dtype: DType,
@@ -619,7 +619,7 @@ def test_conv2d_im2col_multi_tile[
         @__parameter
         @inline(.always)
         @__copy_capture(output_epilogue)
-        def scale_epilogue[
+        fn scale_epilogue[
             _dtype: DType, _width: SIMDLength, _alignment: Int = 1
         ](coords: Coord, val: SIMD[_dtype, _width]):
             var scaled = (val.cast[.float32]() * 2.0).cast[dtype]()
@@ -685,7 +685,7 @@ def test_conv2d_im2col_multi_tile[
         _ = output_dev^
 
 
-def test_conv3d_1x1x1_matmul_direct[
+fn test_conv3d_1x1x1_matmul_direct[
     input_layout: Layout,
     filter_layout: Layout,
     dtype: DType,
@@ -778,7 +778,7 @@ def test_conv3d_1x1x1_matmul_direct[
         @__parameter
         @inline(.always)
         @__copy_capture(output_epilogue)
-        def scale_epilogue[
+        fn scale_epilogue[
             _dtype: DType, _width: SIMDLength, _alignment: Int = 1
         ](coords: Coord, val: SIMD[_dtype, _width]):
             var scaled = (val.cast[.float32]() * 2.0).cast[dtype]()
@@ -846,7 +846,7 @@ def test_conv3d_1x1x1_matmul_direct[
         _ = output_dev^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # test case 1: small dimensions, starting simple
         test_conv3d_gpu[

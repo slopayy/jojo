@@ -46,7 +46,7 @@ struct TestCase[_dtype: DType, _out_idx_type: DType, _is_top_p: Bool](
     var temperature: Scalar[Self.dtype]
     var p_threshold: Scalar[Self.dtype]
 
-    def __init__(
+    fn __init__(
         out self,
         batch_size: Int,
         vocab_size: Int,
@@ -59,13 +59,13 @@ struct TestCase[_dtype: DType, _out_idx_type: DType, _is_top_p: Bool](
         self.p_threshold = p_threshold
 
 
-def time_kernel(
+fn time_kernel(
     mut m: Bench, kernel_name: String, func: Some[def() raises -> None]
 ) raises:
     @inline(.always)
-    def bench_func(mut m: Bencher) raises {imm}:
+    fn bench_func(mut m: Bencher) raises {imm}:
         @inline(.always)
-        def kernel_launch() raises {imm}:
+        fn kernel_launch() raises {imm}:
             func()
 
         m.iter(kernel_launch)
@@ -73,7 +73,7 @@ def time_kernel(
     m.bench_function(bench_func, BenchId(kernel_name))
 
 
-def fill_random[
+fn fill_random[
     dtype: DType
 ](
     mut buffer: TileTensor[
@@ -88,7 +88,7 @@ def fill_random[
         buffer.raw_store(i, random_value.cast[dtype]())
 
 
-def fill_iota[
+fn fill_iota[
     dtype: DType
 ](
     mut buf: TileTensor[
@@ -98,7 +98,7 @@ def fill_iota[
     iota(buf._storage, buf.num_elements())
 
 
-def test_is_sorted_descending[
+fn test_is_sorted_descending[
     dtype: DType
 ](mut buf: TileTensor[dtype, ...], vocab_size: Int) -> Bool:
     comptime assert buf.rank == 2, "rank must be 2"
@@ -106,7 +106,7 @@ def test_is_sorted_descending[
     var _sorted_flag = List(length=batch_size, fill=True)
     var sorted_flag = Span(_sorted_flag)
 
-    def process_rows(start_batch: Int, end_batch: Int) {var}:
+    fn process_rows(start_batch: Int, end_batch: Int) {var}:
         # Process a chunk of batches
         for batch_id in range(start_batch, end_batch):
             var offset = batch_id * vocab_size
@@ -140,7 +140,7 @@ def test_is_sorted_descending[
     return all_sorted
 
 
-def print_test_case(test_case: TestCase):
+fn print_test_case(test_case: TestCase):
     print(
         "==== Running",
         "Top-P" if test_case.is_top_p else "Min-P",
@@ -159,7 +159,7 @@ def print_test_case(test_case: TestCase):
     )
 
 
-def test_case_sampling[
+fn test_case_sampling[
     FillFn: ImplicitlyCopyable & FillFnType,
 ](test_case: TestCase, fill_fn: FillFn) raises:
     print_test_case(test_case)
@@ -203,7 +203,7 @@ def test_case_sampling[
     comptime if DEBUG_BENCH:
 
         @inline(.always)
-        def run_func() raises {var}:
+        fn run_func() raises {var}:
             if is_top_p:
                 top_p_sampling(
                     p_thresholds,
@@ -251,7 +251,7 @@ def test_case_sampling[
         m.dump_report()
 
 
-def test_toppminp[
+fn test_toppminp[
     dtype: DType,
     out_idx_type: DType,
     FillFn: ImplicitlyCopyable & FillFnType,
@@ -274,7 +274,7 @@ def test_toppminp[
     test_case_sampling(test_case3, fill_fn)
 
 
-def test_all_out_idx_types[
+fn test_all_out_idx_types[
     dtype: DType,
     FillFn: ImplicitlyCopyable & FillFnType,
 ](fill_fn: FillFn) raises:
@@ -283,14 +283,14 @@ def test_all_out_idx_types[
     test_toppminp[dtype, .uint64](fill_fn)
 
 
-def test_all_types[
+fn test_all_types[
     FillFn: ImplicitlyCopyable & FillFnType,
 ](fill_fn: FillFn) raises:
     print("\n=== Testing Float32 ===")
     test_all_out_idx_types[.float32](fill_fn)
 
 
-def main() raises:
+fn main() raises:
     print("\n====== Testing Fill Iota ======\n")
     test_all_types(fill_iota)
     print("\n====== Testing Fill Random ======\n")

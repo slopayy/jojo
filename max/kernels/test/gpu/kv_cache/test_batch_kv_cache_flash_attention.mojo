@@ -34,7 +34,7 @@ comptime kv_params_llama3 = KVCacheStaticParams(num_heads=8, head_size=128)
 comptime llama_num_q_heads = 32
 
 
-def execute_flash_attention[
+fn execute_flash_attention[
     num_q_heads: Int, dtype: DType, kv_params: KVCacheStaticParams
 ](
     batch_size: Int,
@@ -187,7 +187,7 @@ def execute_flash_attention[
                     )
 
 
-def execute_flash_attention_suite(ctx: DeviceContext) raises:
+fn execute_flash_attention_suite(ctx: DeviceContext) raises:
     comptime dtypes = (DType.float32, DType.bfloat16)
     var bs = 2
     var valid_length: List[Int] = [0, 0]
@@ -237,7 +237,7 @@ def execute_flash_attention_suite(ctx: DeviceContext) raises:
         )
 
 
-def main() raises:
+fn main() raises:
     seed(42)
     with DeviceContext() as ctx:
         execute_flash_attention_suite(ctx)

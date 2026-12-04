@@ -19,7 +19,7 @@ from std.atomic import Atomic
 from std.math import ceildiv
 
 
-def spmv_coo_kernel(
+fn spmv_coo_kernel(
     cooMatrix: COOMatrix,
     x: UnsafePointer[Float32, ImmutAnyOrigin],
     y: UnsafePointer[Float32, MutAnyOrigin],
@@ -34,7 +34,7 @@ def spmv_coo_kernel(
         _ = Atomic.fetch_add(y + row, x[col] * val)
 
 
-def main() raises:
+fn main() raises:
     var rows = 1024
     var cols = 1024
     var sparsity: Float32 = 0.9

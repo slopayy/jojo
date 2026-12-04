@@ -28,11 +28,11 @@ struct PadHandling(TrivialRegisterPassable):
     comptime INCLUDE_PAD = PadHandling(2)  # Count padding.
 
     @inline(.nodebug)
-    def __eq__(self, rhs: PadHandling) -> Bool:
+    fn __eq__(self, rhs: PadHandling) -> Bool:
         return self.value == rhs.value
 
     @inline(.nodebug)
-    def __ne__(self, rhs: PadHandling) -> Bool:
+    fn __ne__(self, rhs: PadHandling) -> Bool:
         return self.value != rhs.value
 
 
@@ -52,11 +52,11 @@ struct Image2DLayout(TrivialRegisterPassable):
     comptime FRSCf = Image2DLayout(3)  # packed filter, adopted from oneDNN
 
     @inline(.nodebug)
-    def __eq__(self, rhs: Image2DLayout) -> Bool:
+    fn __eq__(self, rhs: Image2DLayout) -> Bool:
         return self.value == rhs.value
 
     @inline(.nodebug)
-    def __ne__(self, rhs: Image2DLayout) -> Bool:
+    fn __ne__(self, rhs: Image2DLayout) -> Bool:
         return self.value != rhs.value
 
 
@@ -89,7 +89,7 @@ struct ImageData[
     ]
     var dynamic_image_layout: Image2DLayout
 
-    def __init__(
+    fn __init__(
         out self,
         data: TileTensor[
             Self.dtype, Self.LayoutType, Self.origin, Engine=Self.Engine
@@ -106,7 +106,7 @@ struct ImageData[
         self.data = data
         self.dynamic_image_layout = _layout
 
-    def __init__(
+    fn __init__(
         out self,
         data: TileTensor[
             Self.dtype, Self.LayoutType, Self.origin, Engine=Self.Engine
@@ -116,7 +116,7 @@ struct ImageData[
         self.data = data
         self.dynamic_image_layout = Self.static_image_layout
 
-    def to_static_layout[
+    fn to_static_layout[
         new_static_image_layout: Image2DLayout
     ](self) -> ImageData[
         LayoutType=Self.LayoutType,
@@ -143,7 +143,7 @@ struct ImageData[
             new_static_image_layout,
         ](self.data)
 
-    def get_image_layout(self) -> Image2DLayout:
+    fn get_image_layout(self) -> Image2DLayout:
         """The getter function of the underlying data layout, resolving from
         either statically or dynamically provided information.
 
@@ -154,7 +154,7 @@ struct ImageData[
             return self.dynamic_image_layout
         return Self.static_image_layout
 
-    def _get_index(self, n: Int, c: Int, h: Int, w: Int) -> Int:
+    fn _get_index(self, n: Int, c: Int, h: Int, w: Int) -> Int:
         """Converts the general index to the actual index into the underlying
         data based on the tensor layout.
 
@@ -175,7 +175,7 @@ struct ImageData[
             return Int(self.data.layout(dyn_coord[.int64]((h, w, c, n))))
         return Int(self.data.layout(dyn_coord[.int64]((n, h, w, c))))
 
-    def get_flat_index(self, n: Int, c: Int, h: Int, w: Int) -> Int:
+    fn get_flat_index(self, n: Int, c: Int, h: Int, w: Int) -> Int:
         """Converts the dimension index to the flat index of the underlying
         data based on the tensor layout.
 
@@ -193,7 +193,7 @@ struct ImageData[
         var image_shape = ImageShape(self)
 
         @inline(.always)
-        def _compute_index_nchw() {var image_shape, imm} -> Int:
+        fn _compute_index_nchw() {var image_shape, imm} -> Int:
             # Index [N,C,H,W]
             var idx = n
             idx = idx * image_shape.C + c
@@ -202,7 +202,7 @@ struct ImageData[
             return idx
 
         @inline(.always)
-        def _compute_index_nhwc() {var image_shape, imm} -> Int:
+        fn _compute_index_nhwc() {var image_shape, imm} -> Int:
             # Index [N,H,W,C]
             var idx = n
             idx = idx * image_shape.H + h
@@ -218,7 +218,7 @@ struct ImageData[
         assert False, "Invalid layout"
         return 0
 
-    def get_tuple_index(self, idx: Int) -> IndexList[4]:
+    fn get_tuple_index(self, idx: Int) -> IndexList[4]:
         """Converts the flat index to the dimension index of the underlying
         data based on the tensor layout.
 
@@ -232,7 +232,7 @@ struct ImageData[
         var image_shape = ImageShape(self)
 
         @inline(.always)
-        def _compute_index_nchw() {var image_shape, imm} -> IndexList[4]:
+        fn _compute_index_nchw() {var image_shape, imm} -> IndexList[4]:
             # Index [N,C,H,W]
             var lidx, w_idx = divmod(idx, image_shape.W)
             var lidx2, h_idx = divmod(lidx, image_shape.H)
@@ -240,7 +240,7 @@ struct ImageData[
             return IndexList[4](n_idx, c_idx, h_idx, w_idx)
 
         @inline(.always)
-        def _compute_index_nhwc() {var image_shape, imm} -> IndexList[4]:
+        fn _compute_index_nhwc() {var image_shape, imm} -> IndexList[4]:
             # Index [N,H,W,C]
             var lidx, c_idx = divmod(idx, image_shape.C)
             var lidx2, w_idx = divmod(lidx, image_shape.W)
@@ -255,7 +255,7 @@ struct ImageData[
         assert False, "Invalid layout"
         return IndexList[4](0)
 
-    def __getitem__(self, n: Int, c: Int, h: Int, w: Int) -> Scalar[Self.dtype]:
+    fn __getitem__(self, n: Int, c: Int, h: Int, w: Int) -> Scalar[Self.dtype]:
         """Reads the underlying data buffer based on the tensor index and under-
         lying data layout.
 
@@ -270,7 +270,7 @@ struct ImageData[
         """
         return self.data.raw_load(self._get_index(n, c, h, w))
 
-    def __setitem__(
+    fn __setitem__(
         self, n: Int, c: Int, h: Int, w: Int, value: Scalar[Self.dtype]
     ):
         """Writes the underlying data buffer based on the tensor index and under-
@@ -285,7 +285,7 @@ struct ImageData[
         """
         self.data.raw_store(self._get_index(n, c, h, w), value)
 
-    def num_elements(self) -> Int:
+    fn num_elements(self) -> Int:
         return self.data.num_elements()
 
 
@@ -297,7 +297,7 @@ struct ImageShape(TrivialRegisterPassable):
     var H: Int
     var W: Int
 
-    def __init__[
+    fn __init__[
         dtype: DType,
         image_layout: Image2DLayout,
     ](out self, image_data: ImageData[dtype, image_layout, ...]):

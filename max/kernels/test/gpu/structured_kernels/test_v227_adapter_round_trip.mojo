@@ -115,7 +115,7 @@ comptime _V_TILE_ELTS = KV_BLOCK * DEPTH  # 16384 — the logical V tile.
 # an accidental zero-fill (a scrambled write landing out of the read
 # window) is caught rather than silently matching a zeroed slot.
 @inline(.always)
-def _pattern_fp8(key: Int, depth: Int) -> Float8_e4m3fn:
+fn _pattern_fp8(key: Int, depth: Int) -> Float8_e4m3fn:
     return Float8_e4m3fn(Float32(((key + depth) % 7) + 1))
 
 
@@ -138,7 +138,7 @@ def _pattern_fp8(key: Int, depth: Int) -> Float8_e4m3fn:
 # from BOTH slots and dumps both fragment sets to global. The host asserts
 # they are bit-identical: `W∘R == (W_ours ∘ R_ours)` over the slot.
 # --------------------------------------------------------------------------- #
-def kernel_v227_round_trip(
+fn kernel_v227_round_trip(
     v_src_ptr: MutPointer[Float8_e4m3fn, MutAnyOrigin],
     dump_v227_ptr: MutPointer[Float8_e4m3fn, MutAnyOrigin],
     dump_ref_ptr: MutPointer[Float8_e4m3fn, MutAnyOrigin],
@@ -219,7 +219,7 @@ def kernel_v227_round_trip(
 # --------------------------------------------------------------------------- #
 # Host driver.
 # --------------------------------------------------------------------------- #
-def test_v227_round_trip(ctx: DeviceContext) raises:
+fn test_v227_round_trip(ctx: DeviceContext) raises:
     print("--- v227 V-adapter W∘R round-trip (FP8 32x32x64, d=128) ---")
 
     comptime _DUMP_SIZE = 64 * _PER_LANE  # 64 lanes x 256 elts/lane.
@@ -283,7 +283,7 @@ def test_v227_round_trip(ctx: DeviceContext) raises:
     print("  PASSED (", nonzero_seen, " nonzero fragments, 0 mismatches)")
 
 
-def main() raises:
+fn main() raises:
     print("=" * 60)
     print("v227 V-adapter round-trip test")
     print("=" * 60)

@@ -31,13 +31,13 @@ struct _Parameterized[target: CompilationTarget]:
     pass
 
 
-def _takes_default_accelerator(
+fn _takes_default_accelerator(
     x: _Parameterized[CompilationTarget.default_accelerator()],
 ):
     pass
 
 
-def _takes_gpu_target_literal(x: _Parameterized[get_gpu_target["sm_90"]()]):
+fn _takes_gpu_target_literal(x: _Parameterized[get_gpu_target["sm_90"]()]):
     pass
 
 
@@ -46,7 +46,7 @@ def _takes_gpu_target_literal(x: _Parameterized[get_gpu_target["sm_90"]()]):
 comptime _MAX_SYMBOL_BYTES = 2048
 
 
-def _check_compact[name: StaticString]():
+fn _check_compact[name: StaticString]():
     comptime prefix = name[byte = : min(name.byte_length(), 400)]
 
     comptime assert "TargetAccelerator" not in name, String(
@@ -60,6 +60,6 @@ def _check_compact[name: StaticString]():
     )
 
 
-def main():
+fn main():
     _check_compact[get_linkage_name[_takes_default_accelerator]()]()
     _check_compact[get_linkage_name[_takes_gpu_target_literal]()]()

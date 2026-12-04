@@ -639,7 +639,7 @@ def generate_tokens(
     # used to decide whether a Mojo keyword token should instead be treated as
     # an ordinary NAME (e.g. `def struct(...)` where `struct` is the function name).
     prev_token_value = None
-    def_keywords = ("def", "__mlir_region") if has_mojo_keywords else ("def",)
+    def_keywords = ("def", "fn", "__mlir_region") if has_mojo_keywords else ("def",)
     # NOTE: If extending also update any lists of keywords in the testsuite.
     mojo_keyword_tokens = {
         "struct": STRUCT,

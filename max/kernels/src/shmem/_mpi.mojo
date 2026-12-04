@@ -29,14 +29,14 @@ from std.sys import default_accelerator
 comptime MPI_LIBRARY = _Global["MPI_LIBRARY", _init_mpi_dylib]
 
 
-def mpi_lib_name() -> String:
+fn mpi_lib_name() -> String:
     comptime if default_accelerator().is_nvidia_gpu():
         return "nvshmem_bootstrap_mpi.so.3"
     else:
         return "libmpi.so"
 
 
-def _init_mpi_dylib() -> OwnedDLHandle:
+fn _init_mpi_dylib() -> OwnedDLHandle:
     var lib = mpi_lib_name()
     # If provided, allow an override directory for nvshmem bootstrap libs.
     # Example:
@@ -60,7 +60,7 @@ def _init_mpi_dylib() -> OwnedDLHandle:
 
 
 @inline(.always)
-def _get_mpi_function[
+fn _get_mpi_function[
     func_name: StaticString, result_type: TrivialRegisterPassable
 ]() raises -> result_type:
     return _get_dylib_function[
@@ -88,7 +88,7 @@ comptime MPI_THREAD_MULTIPLE = 3
 # ===-----------------------------------------------------------------------===#
 
 
-def MPI_Init(
+fn MPI_Init(
     mut argc: Int, mut argv: Span[StaticString, ImmStaticOrigin]
 ) raises:
     """Initialize MPI."""
@@ -103,7 +103,7 @@ def MPI_Init(
         raise Error("failed to MPI_Init with error code:", result)
 
 
-def MPI_Init_thread(
+fn MPI_Init_thread(
     mut argc: Int,
     mut argv: Span[StaticString, ImmStaticOrigin],
     required: c_int,
@@ -123,7 +123,7 @@ def MPI_Init_thread(
         raise Error("failed to MPI_Init_thread with error code:", result)
 
 
-def MPI_Initialized(flag: UnsafePointer[c_int, MutUntrackedOrigin]) raises:
+fn MPI_Initialized(flag: UnsafePointer[c_int, MutUntrackedOrigin]) raises:
     """Check if MPI has been initialized.
 
     Raises:
@@ -137,7 +137,7 @@ def MPI_Initialized(flag: UnsafePointer[c_int, MutUntrackedOrigin]) raises:
         raise Error("failed to check MPI_Initialized with error code:", result)
 
 
-def MPI_Finalize() raises:
+fn MPI_Finalize() raises:
     """Finalize MPI.
 
     Raises:
@@ -151,7 +151,7 @@ def MPI_Finalize() raises:
         raise Error("failed to finalize MPI with error code:", result)
 
 
-def MPI_Comm_split(
+fn MPI_Comm_split(
     comm: MPIComm,
     color: c_int,
     key: c_int,
@@ -168,7 +168,7 @@ def MPI_Comm_split(
         raise Error("failed to MPI_Comm_split with error code:", result)
 
 
-def MPI_Comm_rank(
+fn MPI_Comm_rank(
     comm: MPIComm, rank: UnsafePointer[c_int, MutAnyOrigin]
 ) raises:
     """Get the rank of the current process in the communicator."""
@@ -180,7 +180,7 @@ def MPI_Comm_rank(
         raise Error("failed to get MPI_Comm_rank with error code:", result)
 
 
-def MPI_Comm_size(
+fn MPI_Comm_size(
     comm: MPIComm, size: UnsafePointer[c_int, MutAnyOrigin]
 ) raises:
     """Get the size of the communicator."""
@@ -192,7 +192,7 @@ def MPI_Comm_size(
         raise Error("failed to get MPI_Comm_size with error code:", result)
 
 
-def get_mpi_comm_world() raises -> MPIComm:
+fn get_mpi_comm_world() raises -> MPIComm:
     """Get the MPI_COMM_WORLD communicator.
 
     Raises:

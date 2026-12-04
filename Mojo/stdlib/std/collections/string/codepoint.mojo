@@ -27,7 +27,7 @@ from std.os import abort
 
 
 @inline(.always)
-def _is_unicode_scalar_value(codepoint: UInt32) -> Bool:
+fn _is_unicode_scalar_value(codepoint: UInt32) -> Bool:
     """Returns True if `codepoint` is a valid Unicode scalar value.
 
     Args:
@@ -105,7 +105,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    def __init__(out self, *, unsafe_unchecked_codepoint: UInt32):
+    fn __init__(out self, *, unsafe_unchecked_codepoint: UInt32):
         """Construct a `Codepoint` from a code point value without checking that it
         falls in the valid range.
 
@@ -125,7 +125,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
         self._scalar_value = unsafe_unchecked_codepoint
 
     @inline(.always)
-    def __init__(out self, codepoint: UInt8):
+    fn __init__(out self, codepoint: UInt8):
         """Construct a `Codepoint` from a single byte value.
 
         This constructor cannot fail because non-negative 8-bit integers are
@@ -137,7 +137,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
         self._scalar_value = UInt32(Int(codepoint))
 
     @inline(.nodebug)
-    def __init__(out self, lit: StringLiteral):
+    fn __init__(out self, lit: StringLiteral):
         """Construct a `Codepoint` from a single-codepoint `StringLiteral`.
 
         This constructor validates at compile-time that the literal contains
@@ -197,7 +197,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
     # ===-------------------------------------------------------------------===#
 
     @staticmethod
-    def from_u32(codepoint: UInt32) -> Optional[Self]:
+    fn from_u32(codepoint: UInt32) -> Optional[Self]:
         """Construct a `Codepoint` from a code point value. Returns None if the
         provided `codepoint` is not in the valid range.
 
@@ -215,7 +215,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
             return None
 
     @staticmethod
-    def ord(string: StringSlice[_]) -> Codepoint:
+    fn ord(string: StringSlice[_]) -> Codepoint:
         """Returns the `Codepoint` that represents the given single-character
         string.
 
@@ -251,7 +251,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
 
     # TODO: add optimize_ascii and branchless optimization options like unsafe_write_utf8
     @staticmethod
-    def unsafe_decode_utf8_codepoint(
+    fn unsafe_decode_utf8_codepoint(
         s: ImmSpan[UInt8, _],
     ) -> Tuple[Codepoint, Int]:
         """Decodes a single `Codepoint` and number of bytes read from a given
@@ -320,7 +320,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
     # Operator dunders
     # ===-------------------------------------------------------------------===#
 
-    def __lt__(self, other: Self) -> Bool:
+    fn __lt__(self, other: Self) -> Bool:
         """Return True if this character is less than a different codepoint value from
         `other`.
 
@@ -338,7 +338,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         """Returns the numeric value of this scalar value as an integer.
 
         Returns:
@@ -346,7 +346,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
         """
         return Int(self._scalar_value)
 
-    def write_to(self, mut w: Some[Writer]):
+    fn write_to(self, mut w: Some[Writer]):
         """
         Write a string representation of this `Codepoint` to the given writer.
 
@@ -359,7 +359,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
         w.write_string(result)
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """Write the repr of this `Codepoint` to a writer.
 
         Writes the codepoint in the format `Codepoint(N)` where N is the
@@ -375,7 +375,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    def is_ascii(self) -> Bool:
+    fn is_ascii(self) -> Bool:
         """Returns True if this `Codepoint` is an ASCII character.
 
         All ASCII characters are less than or equal to codepoint value 127, and
@@ -386,7 +386,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
         """
         return self._scalar_value <= 0b0111_1111
 
-    def is_ascii_digit(self) -> Bool:
+    fn is_ascii_digit(self) -> Bool:
         """Determines whether the given character is a digit [0-9].
 
         Returns:
@@ -396,7 +396,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
         comptime ord_9 = UInt32(ord("9"))
         return ord_0 <= self.to_u32() <= ord_9
 
-    def is_ascii_upper(self) -> Bool:
+    fn is_ascii_upper(self) -> Bool:
         """Determines whether the given character is an uppercase character.
 
         This currently only respects the default "C" locale, i.e. returns True
@@ -409,7 +409,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
         comptime ord_z = UInt32(ord("Z"))
         return ord_a <= self.to_u32() <= ord_z
 
-    def is_ascii_lower(self) -> Bool:
+    fn is_ascii_lower(self) -> Bool:
         """Determines whether the given character is an lowercase character.
 
         This currently only respects the default "C" locale, i.e. returns True
@@ -424,7 +424,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
 
     @staticmethod
     @inline(.always)
-    def _is_ascii_printable(codepoint: Scalar) -> Bool:
+    fn _is_ascii_printable(codepoint: Scalar) -> Bool:
         """Determines whether the given character is a printable character.
 
         Args:
@@ -441,7 +441,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
         return ` ` <= codepoint <= `~`
 
     @inline(.always)
-    def is_ascii_printable(self) -> Bool:
+    fn is_ascii_printable(self) -> Bool:
         """Determines whether the given character is a printable character.
 
         Returns:
@@ -450,7 +450,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
         return Self._is_ascii_printable(self.to_u32())
 
     @inline(.always)
-    def is_python_space(self) -> Bool:
+    fn is_python_space(self) -> Bool:
         """Determines whether this character is a Python whitespace string.
 
         This corresponds to Python's [universal separators](
@@ -488,7 +488,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
             unicode_paragraph_sep,
         )
 
-    def is_posix_space(self) -> Bool:
+    fn is_posix_space(self) -> Bool:
         """Returns True if this `Codepoint` is a **space** character according to the
         [POSIX locale][1].
 
@@ -535,7 +535,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
         )
 
     @inline(.always)
-    def to_u32(self) -> UInt32:
+    fn to_u32(self) -> UInt32:
         """Returns the numeric value of this scalar value as an unsigned 32-bit
         integer.
 
@@ -546,7 +546,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
         return self._scalar_value
 
     @inline(.always)
-    def unsafe_write_utf8[
+    fn unsafe_write_utf8[
         optimize_ascii: Bool = True, branchless: Bool = False
     ](self, ptr: MutPointer[Byte, ...]) -> Int:
         """Shift unicode to utf8 representation.
@@ -654,7 +654,7 @@ struct Codepoint(Comparable, ImplicitlyCopyable, Intable, Movable, Writable):
         return num_bytes
 
     @inline(.always)
-    def utf8_byte_length(self) -> Int:
+    fn utf8_byte_length(self) -> Int:
         """Returns the number of UTF-8 bytes required to encode this character.
 
         Returns:

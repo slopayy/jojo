@@ -21,17 +21,17 @@ from std.collections import check_bounds
 struct Collection:
     var size: Int
 
-    def __init__(out self, size: Int):
+    fn __init__(out self, size: Int):
         self.size = size
 
     @inline(.always)
-    def __getitem__(self, idx: Int) -> Int:
+    fn __getitem__(self, idx: Int) -> Int:
         check_bounds(idx, self.size)
         return 0
 
 
 # CHECK-LABEL: test_fail
-def main():
+fn main():
     print("== test_fail")
 
     var collection = Collection(2)

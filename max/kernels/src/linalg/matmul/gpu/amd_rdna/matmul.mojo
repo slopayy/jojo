@@ -75,7 +75,7 @@ comptime RDNA_LDS_BYTES = 64 * 1024
 
 
 @__name(t"gemm_kernel_rdna_{c_type}_{a_type}_{b_type}_{transpose_b}")
-def gemm_kernel_rdna[
+fn gemm_kernel_rdna[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -164,7 +164,7 @@ def gemm_kernel_rdna[
 @__name(
     t"gemm_kernel_rdna_epilogue_fn_{c_type}_{a_type}_{b_type}_{transpose_b}"
 )
-def gemm_kernel_rdna_epilogue_fn[
+fn gemm_kernel_rdna_epilogue_fn[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -211,7 +211,7 @@ def gemm_kernel_rdna_epilogue_fn[
 
 
 @__name(t"gemm_kernel_rdna_compute_fn_{c_type}_{a_type}_{b_type}_{transpose_b}")
-def gemm_kernel_rdna_compute_fn[
+fn gemm_kernel_rdna_compute_fn[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -258,7 +258,7 @@ def gemm_kernel_rdna_compute_fn[
 
 
 @inline(.always)
-def _gemm_kernel_rdna_impl[
+fn _gemm_kernel_rdna_impl[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -326,7 +326,7 @@ def _gemm_kernel_rdna_impl[
         ](c, a, b, _m, _n, _k, epilogue_fn, compute_fn)
 
 
-def _naive_matmul_kernel[
+fn _naive_matmul_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -404,7 +404,7 @@ def _naive_matmul_kernel[
 
 
 @inline(.always)
-def _load_tile_to_smem[
+fn _load_tile_to_smem[
     dtype: DType,
     tile_layout: TensorLayout,
     tile_engine: TensorEngine,
@@ -491,7 +491,7 @@ def _load_tile_to_smem[
 
 
 @inline(.always)
-def _load_tile_regs[
+fn _load_tile_regs[
     dtype: DType,
     tile_layout: TensorLayout,
     tile_engine: TensorEngine,
@@ -530,7 +530,7 @@ def _load_tile_regs[
 
 
 @inline(.always)
-def _store_tile_regs[
+fn _store_tile_regs[
     dtype: DType,
     BLOCK_ROWS: Int,
     BLOCK_K: Int,
@@ -554,7 +554,7 @@ def _store_tile_regs[
 
 
 @inline(.always)
-def _compute_ktile[
+fn _compute_ktile[
     a_type: DType,
     b_type: DType,
     s_type: DType,
@@ -606,7 +606,7 @@ def _compute_ktile[
                 )
 
 
-def _wmma_matmul_kernel[
+fn _wmma_matmul_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,

@@ -46,7 +46,7 @@ from .smem import SM100AttentionSMem
 
 
 @inline(.always)
-def fa4_mma[
+fn fa4_mma[
     MaskType: MHAMask,
     //,
     config: FA4Config,
@@ -335,11 +335,11 @@ def fa4_mma[
     # Called after consumer_s[*].wait(phase), which orders the vote write
     # (softmax) before this read. Peel writes no vote -> reads 0 -> never skips.
     @inline(.always)
-    def blasst_should_skip(wg: UInt32, phase: UInt32) {imm} -> Bool:
+    fn blasst_should_skip(wg: UInt32, phase: UInt32) {imm} -> Bool:
         return blasst_vote_unanimous(blasst_vote, wg, phase)
 
     @inline(.always)
-    def _commit(
+    fn _commit(
         mbar: UnsafePointer[address_space=.SHARED, ...],
     ) {imm}:
         """Arrive at mbar: multicast for pair-CTA, local elect for single."""
@@ -383,7 +383,7 @@ def fa4_mma[
     # read pre-rebase would over-count by the window start and run P@V over V
     # pages the producer never loaded (`0 * stale-NaN = NaN`).
     @inline(.always)
-    def _vkm_tile0(v_eff: UInt32) -> UInt32:
+    fn _vkm_tile0(v_eff: UInt32) -> UInt32:
         """Loaded `MMA_K` blocks of KV tile 0.
 
         Self-clamps to a full tile whenever `v_eff >= BN`, so a caller that
@@ -393,7 +393,7 @@ def fa4_mma[
         return ceildiv(min(v_eff, UInt32(BN)), UInt32(UMMA1Type.MMA_K))
 
     @inline(.always)
-    def _vkm_final(v_eff: UInt32, total_iters: UInt32) -> UInt32:
+    fn _vkm_final(v_eff: UInt32, total_iters: UInt32) -> UInt32:
         """Loaded `MMA_K` blocks of the LAST KV tile.
 
         The last tile starts at `(total_iters - 1) * BN` inside the frame, so
@@ -418,7 +418,7 @@ def fa4_mma[
     # wrappers below (`CUT_LAST_TILE` adds only `ws_shared_key`, which implies
     # `use_ws`). Assert it rather than comment it.
     @inline(.always)
-    def _pv[
+    fn _pv[
         partial: Bool = False
     ](
         s_tmem: UInt32,
@@ -483,7 +483,7 @@ def fa4_mma[
     # `CUT_LAST_TILE`, not `PARTIAL_K`: the two are equal wherever these are
     # instantiated (see `_pv`'s assert), and one constant beats two.
     @inline(.always)
-    def _pv_tile0(
+    fn _pv_tile0(
         s_tmem: UInt32,
         v: MMASmemDescriptorPair,
         o_tmem: UInt32,
@@ -513,7 +513,7 @@ def fa4_mma[
     # `iter_count == 0`, taking a full contraction otherwise; epilogue sites
     # take the default and the ternary folds.
     @inline(.always)
-    def _pv_final(
+    fn _pv_final(
         s_tmem: UInt32,
         v: MMASmemDescriptorPair,
         o_tmem: UInt32,
@@ -559,7 +559,7 @@ def fa4_mma[
     # it last if anything is ever appended here.
 
     @inline(.always)
-    def _body_1q() {
+    fn _body_1q() {
         mut consumer_s1,
         mut o1_tmem,
         mut pipeline_o1,
@@ -826,7 +826,7 @@ def fa4_mma[
             # `consumer_mbar(idx)` with the current index is identical to the
             # no-arg `consumer_mbar()` (which forwards `state.index()`).
             @inline(.always)
-            def _advance_kv(
+            fn _advance_kv(
                 release_idx: UInt32,
             ) {mut kv_pipeline, imm} -> UInt32:
                 _commit(kv_pipeline.consumer_mbar(release_idx))
@@ -842,7 +842,7 @@ def fa4_mma[
             # which adds an internal +BK0 offset assuming one contiguous tile
             # (would read OOB). Empty (no-op) when num_qk_stages==1.
             @inline(.always)
-            def _qk_extra(q_base: MMASmemDescriptorPair, s_tmem: UInt32) {imm}:
+            fn _qk_extra(q_base: MMASmemDescriptorPair, s_tmem: UInt32) {imm}:
                 comptime for d in range(1, config.num_qk_stages):
                     var kd_idx = _advance_kv(kv_pipeline.state.index())
                     UMMA0Type.mma[stage_idx=0](
@@ -874,7 +874,7 @@ def fa4_mma[
             # sub-slots (produced consecutively right after the first). Leaves
             # the ring state at the last of them. Empty when v_subslots==1.
             @inline(.always)
-            def _v_wait_rest() {mut kv_pipeline}:
+            fn _v_wait_rest() {mut kv_pipeline}:
                 comptime if not v_sk_inline_lifecycle:
                     comptime for d in range(1, v_subslots):
                         kv_pipeline.state.step()
@@ -883,7 +883,7 @@ def fa4_mma[
             # `_v_release_rest`: release the v_subslots-1 V sub-slots after
             # v_idx0 (ring-adjacent). Empty when v_subslots==1.
             @inline(.always)
-            def _v_release_rest(v_idx0: UInt32) {imm}:
+            fn _v_release_rest(v_idx0: UInt32) {imm}:
                 comptime if not v_sk_inline_lifecycle:
                     comptime for d in range(1, v_subslots):
                         _commit(
@@ -903,7 +903,7 @@ def fa4_mma[
             # right slot with the right phase and returns WRONG DATA instead of
             # hanging.
             @inline(.always)
-            def _v_release_first(v_idx0: UInt32) {imm}:
+            fn _v_release_first(v_idx0: UInt32) {imm}:
                 comptime if not v_sk_inline_lifecycle:
                     _commit(kv_pipeline.consumer_mbar(v_idx0))
 
@@ -936,7 +936,7 @@ def fa4_mma[
             # unread -- the caller's wait leaves the cursor on (0, 0) and every
             # later one is a bare step off it. See its own comment block below.
             @inline(.always)
-            def _pv_ws[
+            fn _pv_ws[
                 partial: Bool
             ](
                 s_tmem: UInt32,
@@ -1198,7 +1198,7 @@ def fa4_mma[
             # operand, so the dispatch lives here rather than at all five call
             # sites. Takes the ring INDEX -- the one form both arms express.
             @inline(.always)
-            def _pv_kv[
+            fn _pv_kv[
                 partial: Bool = False
             ](
                 s_tmem: UInt32,
@@ -1241,7 +1241,7 @@ def fa4_mma[
             # chunks -- which is exactly why this arm needs its own pair rather
             # than reusing the fa4_mma-scope wrappers.
             @inline(.always)
-            def _pv_kv_tile0(
+            fn _pv_kv_tile0(
                 s_tmem: UInt32,
                 v_idx: UInt32,
                 o_tmem: UInt32,
@@ -1275,7 +1275,7 @@ def fa4_mma[
                     )
 
             @inline(.always)
-            def _pv_kv_final(
+            fn _pv_kv_final(
                 s_tmem: UInt32,
                 v_idx: UInt32,
                 o_tmem: UInt32,
@@ -1764,7 +1764,7 @@ def fa4_mma[
             _commit(pipeline_o1.producer_mbar())
 
     @inline(.always)
-    def _body_2q() {imm}:
+    fn _body_2q() {imm}:
         comptime if config.use_shared_kv:
             # ---- Shared KV mode ----
             # In shared mode, K_nope and V alternate in a single StagedPipeline.

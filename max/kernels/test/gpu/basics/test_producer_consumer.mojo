@@ -27,7 +27,7 @@ from std.memory import unsafe_stack_allocation
 from std.testing import assert_equal
 
 
-def producer_consumer_kernel[NUM_THREADS: Int]():
+fn producer_consumer_kernel[NUM_THREADS: Int]():
     var warp_id = get_warp_id()
     var mbar = unsafe_stack_allocation[
         1,
@@ -52,7 +52,7 @@ def producer_consumer_kernel[NUM_THREADS: Int]():
             print("Consumer thread_idx:", thread_idx.x, "warp_idx: ", warp_id)
 
 
-def test_producer_consumer_kernel(ctx: DeviceContext) raises:
+fn test_producer_consumer_kernel(ctx: DeviceContext) raises:
     comptime kernel = producer_consumer_kernel[64]
     ctx.enqueue_function[kernel](
         grid_dim=(1),
@@ -66,7 +66,7 @@ def test_producer_consumer_kernel(ctx: DeviceContext) raises:
     # CHECK-DAG: Consumer thread_idx: 56 warp_idx:  1
 
 
-def producer_consumer_pipeline_kernel[Q_SIZE: Int](num_iters: Int):
+fn producer_consumer_pipeline_kernel[Q_SIZE: Int](num_iters: Int):
     var k_tile_iters = num_iters
 
     var producer_mbar = unsafe_stack_allocation[
@@ -124,7 +124,7 @@ def producer_consumer_pipeline_kernel[Q_SIZE: Int](num_iters: Int):
         k_tile_iters -= 1
 
 
-def test_producer_consumer_pipeline_kernel(ctx: DeviceContext) raises:
+fn test_producer_consumer_pipeline_kernel(ctx: DeviceContext) raises:
     comptime kernel = producer_consumer_pipeline_kernel[4]
     ctx.enqueue_function[kernel](
         4,
@@ -146,7 +146,7 @@ def test_producer_consumer_pipeline_kernel(ctx: DeviceContext) raises:
     # CHECK: producing:  3
 
 
-def cpaysnc_producer_consumer_pipeline_kernel[
+fn cpaysnc_producer_consumer_pipeline_kernel[
     num_stages: Int,
 ](src: Span[Float32, ImmutAnyOrigin], dst: Span[Float32, MutAnyOrigin]):
     comptime size_per_copy = 16 // size_of[DType.float32]()
@@ -225,7 +225,7 @@ def cpaysnc_producer_consumer_pipeline_kernel[
                 dst[offset + j] = smem[offset + j]
 
 
-def test_cpasync_producer_consumer_pipeline[
+fn test_cpasync_producer_consumer_pipeline[
     num_stages: Int
 ](ctx: DeviceContext) raises:
     comptime size_per_stage = 128 * (16 // size_of[DType.float32]())
@@ -260,7 +260,7 @@ def test_cpasync_producer_consumer_pipeline[
                     assert_equal(src[idx] + Float32(i), dst[idx])
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_producer_consumer_kernel(ctx)
         test_producer_consumer_pipeline_kernel(ctx)

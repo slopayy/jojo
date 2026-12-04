@@ -22,7 +22,7 @@ from std.utils.fast_div import FastDiv
 from layout import TileTensor, Coord, row_major
 
 
-def test_fast_div() raises:
+fn test_fast_div() raises:
     var divisor = 7
     var fast_div = FastDiv[.uint32](divisor)
 
@@ -34,7 +34,7 @@ def test_fast_div() raises:
         )
 
 
-def test_fast_div_uint64() raises:
+fn test_fast_div_uint64() raises:
     var divisor = 7
     var fast_div = FastDiv[.uint64](divisor)
 
@@ -66,7 +66,7 @@ def test_fast_div_uint64() raises:
         )
 
 
-def test_fast_div_print() raises:
+fn test_fast_div_print() raises:
     var fast_div = FastDiv[.uint32](33)
     assert_equal(
         """div: 33
@@ -80,7 +80,7 @@ log2_shift: 6
     )
 
 
-def run_elementwise[type: DType](ctx: DeviceContext) raises:
+fn run_elementwise[type: DType](ctx: DeviceContext) raises:
     comptime length = 256
 
     var divisors_stack = Array[Scalar[type], length](fill={})
@@ -95,7 +95,7 @@ def run_elementwise[type: DType](ctx: DeviceContext) raises:
     var out_remainders_buffer = TileTensor(out_remainders, row_major(length))
 
     @inline(.always)
-    def func[simd_width: Int, alignment: Int = 1](idx0: Coord) {var}:
+    fn func[simd_width: Int, alignment: Int = 1](idx0: Coord) {var}:
         comptime fast_div = FastDiv[type](4)
         var idx = idx0[0].value()
 
@@ -125,7 +125,7 @@ def run_elementwise[type: DType](ctx: DeviceContext) raises:
         )
 
 
-def main() raises:
+fn main() raises:
     test_fast_div()
     test_fast_div_uint64()
     test_fast_div_print()

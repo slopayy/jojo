@@ -64,7 +64,7 @@ struct _StoreOutFusion[fusion_dtype: DType](OutputFusion):
 
     var dst: Pointer[Scalar[Self.fusion_dtype], MutUntrackedOrigin]
 
-    def store[
+    fn store[
         dtype: DType,
         rank: Int,
         simd_width: SIMDLength,
@@ -75,7 +75,7 @@ struct _StoreOutFusion[fusion_dtype: DType](OutputFusion):
         ](rebind[SIMD[Self.fusion_dtype, simd_width]](val))
 
 
-def _source_of(
+fn _source_of(
     mut buf: DeviceBuffer[dtype],
 ) -> Pointer[NoneType, MutUntrackedOrigin]:
     return (
@@ -85,7 +85,7 @@ def _source_of(
     )
 
 
-def _check_outputs[
+fn _check_outputs[
     ngpus: Int
 ](
     ctxs: Array[DeviceContext, ngpus],
@@ -106,7 +106,7 @@ def _check_outputs[
                 raise e^
 
 
-def _check_pack_views[length: Int, ngpus: Int]() raises:
+fn _check_pack_views[length: Int, ngpus: Int]() raises:
     """`StableVariadicTensors` element views carry the pack's shape and size on
     the host without touching the slots."""
     comptime spec = get_row_major_tensor_spec_static[dtype, 1, length]()
@@ -138,7 +138,7 @@ def _check_pack_views[length: Int, ngpus: Int]() raises:
     assert_equal(pack[1].shape()[0], length)
 
 
-def bundled_allreduce_build_graph_test[
+fn bundled_allreduce_build_graph_test[
     ngpus: Int,
     //,
     length: Int,
@@ -171,7 +171,7 @@ def bundled_allreduce_build_graph_test[
     # reads it by reference, so the flip below is visible to later rebuilds.
     var publish_alt = False
 
-    def build_for[n: Int](mut builder: DeviceGraphBuilder[_]) raises {mut}:
+    fn build_for[n: Int](mut builder: DeviceGraphBuilder[_]) raises {mut}:
         _ = builder.place_stable(
             n,
             _source_of(in_dev_alt[n]) if publish_alt else _source_of(in_dev[n]),
@@ -216,10 +216,10 @@ def bundled_allreduce_build_graph_test[
             output, inputs, signals, builder
         )
 
-    def key_for[n: Int]() {imm} -> String:
+    fn key_for[n: Int]() {imm} -> String:
         return String(t"bundled_allreduce_build_graph_{length}_{n}")
 
-    def key_for_rebuilt_rank0[n: Int]() {imm} -> String:
+    fn key_for_rebuilt_rank0[n: Int]() {imm} -> String:
         comptime if n == 0:
             return String(t"bundled_allreduce_build_graph_{length}_{n}_alt")
         else:
@@ -230,7 +230,7 @@ def bundled_allreduce_build_graph_test[
         length=ngpus, fill_with=lambda (i: Int) -> Int: i
     )
 
-    def reset_outputs() raises {imm}:
+    fn reset_outputs() raises {imm}:
         for i in range(ngpus):
             out_dev[i].enqueue_fill(Float32(-1))
             ctxs[i].synchronize()
@@ -285,7 +285,7 @@ def bundled_allreduce_build_graph_test[
     _ = stable_devices^
 
 
-def _run[ngpus: Int, length: Int](ctxs: Array[DeviceContext, ngpus]) raises:
+fn _run[ngpus: Int, length: Int](ctxs: Array[DeviceContext, ngpus]) raises:
     """Builds the static spec lists (one identical spec per peer, spelled the
     way the graph compiler emits them) for the supported peer counts."""
     comptime in_spec = get_row_major_tensor_spec_static[dtype, 1, length]()
@@ -318,7 +318,7 @@ def _run[ngpus: Int, length: Int](ctxs: Array[DeviceContext, ngpus]) raises:
     ](ctxs)
 
 
-def main() raises:
+fn main() raises:
     _check_pack_views[8, 2]()
 
     assert_true(

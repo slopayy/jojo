@@ -157,7 +157,7 @@ from std.utils import IndexList, StaticTuple
 
 
 @inline(.always)
-def _supported_mma_shape[
+fn _supported_mma_shape[
     mma_shape: IndexList[3],
 ]() -> Bool:
     """Checks if a given MMA shape is supported for tensor core operations.
@@ -215,7 +215,7 @@ comptime _CM_TILE_STRIDE = IntTuple(1, _CM_ROW_BITS)
 
 
 @inline(.always)
-def warpgroup_fence[
+fn warpgroup_fence[
     accum_type: DType,
     accum_layout: Layout,
     //,
@@ -239,7 +239,7 @@ def warpgroup_fence[
     ), "Only float32 is supported for warpgroup fence"
 
     @inline(.always)
-    def _warpgroup_fence_operand(reg: Scalar[accum_type]):
+    fn _warpgroup_fence_operand(reg: Scalar[accum_type]):
         inlined_assembly["", NoneType, constraints="+f", has_side_effect=True](
             reg
         )
@@ -249,7 +249,7 @@ def warpgroup_fence[
 
 
 @inline(.always)
-def warpgroup_fence[
+fn warpgroup_fence[
     accum_type: DType,
     //,
 ](
@@ -279,7 +279,7 @@ def warpgroup_fence[
     ](), "Native WGMMA fence requires contiguous static row-major registers"
 
     @inline(.always)
-    def _warpgroup_fence_operand(reg: Scalar[accum_type]):
+    fn _warpgroup_fence_operand(reg: Scalar[accum_type]):
         inlined_assembly["", NoneType, constraints="+f", has_side_effect=True](
             reg
         )
@@ -290,13 +290,13 @@ def warpgroup_fence[
 
 # constructs core matrix or "minimal dense" layout in bytes as described in file
 # header.
-def _select_k_atom_bits[
+fn _select_k_atom_bits[
     swizzle_mode: TensorMapSwizzle,
 ]() -> Layout:
     return Layout.row_major(_CM_NUM_ROWS, swizzle_mode.bytes() * 8)
 
 
-def select_k_atom[
+fn select_k_atom[
     dtype: DType,
     swizzle_mode: TensorMapSwizzle,
 ]() -> Layout:
@@ -317,7 +317,7 @@ def select_k_atom[
     return upcast(materialize[a](), bit_width_of[dtype]())
 
 
-def _checked_tile_shape[
+fn _checked_tile_shape[
     dtype: DType,
     swizzle_mode: TensorMapSwizzle,
     BM: Int,
@@ -424,7 +424,7 @@ comptime _SF_MN_GROUP_SIZE = _SF_ATOM_M0 * _SF_ATOM_M1
 comptime _SF_ATOM_SIZE = _SF_ATOM_M0 * _SF_ATOM_M1 * _SF_ATOM_K
 
 
-def _checked_sf_mn_tiles[BM: Int]() -> Int:
+fn _checked_sf_mn_tiles[BM: Int]() -> Int:
     """Returns the number of scale-factor atoms along the MN dimension.
 
     Parameters:
@@ -441,7 +441,7 @@ def _checked_sf_mn_tiles[BM: Int]() -> Int:
     return BM // _SF_MN_GROUP_SIZE
 
 
-def _checked_sf_k_tiles[BK: Int, SF_SCALE_SIZE: Int]() -> Int:
+fn _checked_sf_k_tiles[BK: Int, SF_SCALE_SIZE: Int]() -> Int:
     """Returns the number of scale-factor atoms along the K dimension.
 
     Parameters:
@@ -523,7 +523,7 @@ Parameters:
 """
 
 
-def tile_layout_k_major[
+fn tile_layout_k_major[
     dtype: DType,
     BM: Int,
     BK: Int,
@@ -586,7 +586,7 @@ def tile_layout_k_major[
         return tile_to_shape(materialize[atom](), new_shape)
 
 
-def tile_sf_layout_k_major[
+fn tile_sf_layout_k_major[
     BM: Int,
     BK: Int,
     SF_SCALE_SIZE: Int,
@@ -623,7 +623,7 @@ def tile_sf_layout_k_major[
     return materialize[sf_layout]()
 
 
-def tile_to_descriptor[
+fn tile_to_descriptor[
     dtype: DType,
     layout: Layout,
     is_k_major: Bool = True,
@@ -652,7 +652,7 @@ def tile_to_descriptor[
         return materialize[layout]()
 
 
-def tile_layout_mn_major[
+fn tile_layout_mn_major[
     dtype: DType,
     mn_dim: Int,
     k_dim: Int,
@@ -715,7 +715,7 @@ def tile_layout_mn_major[
         ]().transpose()
 
 
-def wgmma_c_thread_layout[C: Layout]() -> Layout:
+fn wgmma_c_thread_layout[C: Layout]() -> Layout:
     """Returns the thread layout component for WGMMA C matrix.
 
     Generates the first mode of the WGMMA C layout, which maps thread coordinates
@@ -733,7 +733,7 @@ def wgmma_c_thread_layout[C: Layout]() -> Layout:
     )
 
 
-def wgmma_output_layout[mma_n: Int, C: Layout]() -> Layout:
+fn wgmma_output_layout[mma_n: Int, C: Layout]() -> Layout:
     """Returns the output layout component for WGMMA C matrix.
 
     Generates the second mode of the WGMMA C layout, which maps output vector
@@ -752,7 +752,7 @@ def wgmma_output_layout[mma_n: Int, C: Layout]() -> Layout:
     )
 
 
-def wgmma_c_layout[mma_m: Int, mma_n: Int, C: Layout]() -> List[Layout]:
+fn wgmma_c_layout[mma_m: Int, mma_n: Int, C: Layout]() -> List[Layout]:
     """Generates three layouts for mapping WGMMA C matrix coordinates.
 
     This function creates three layout mappings that are essential for working with WGMMA
@@ -813,7 +813,7 @@ def wgmma_c_layout[mma_m: Int, mma_n: Int, C: Layout]() -> List[Layout]:
     ]
 
 
-def st_matrix_n_atom[num_stmatrix: Int]() -> Layout:
+fn st_matrix_n_atom[num_stmatrix: Int]() -> Layout:
     """Creates a layout for N-major `st_matrix` atom in the context of WGMMA C
     matrix.
 
@@ -836,7 +836,7 @@ def st_matrix_n_atom[num_stmatrix: Int]() -> Layout:
     )
 
 
-def st_matrix_m_atom[num_stmatrix: Int, num_consumer: Int]() -> Layout:
+fn st_matrix_m_atom[num_stmatrix: Int, num_consumer: Int]() -> Layout:
     """Creates a layout for M-major `st_matrix` atom in the context of WGMMA C
     matrix.
 
@@ -884,7 +884,7 @@ def st_matrix_m_atom[num_stmatrix: Int, num_consumer: Int]() -> Layout:
     )
 
 
-def st_matrix_n_layout[
+fn st_matrix_n_layout[
     c_type: DType, WG_BN: Int, num_m_mmas: Int, num_consumer: Int
 ]() -> Layout:
     """Creates a layout for N-major `st_matrix` in the context of WGMMA C
@@ -913,7 +913,7 @@ def st_matrix_n_layout[
     return downcast(materialize[b128_layout](), 128 // (8 * size_of[c_type]()))
 
 
-def st_matrix_m_layout[
+fn st_matrix_m_layout[
     c_type: DType, WG_BM: Int, num_m_mmas: Int, num_consumer: Int
 ]() -> Layout:
     """Creates a layout for M-major `st_matrix` in the context of WGMMA C
@@ -944,7 +944,7 @@ def st_matrix_m_layout[
     return downcast(materialize[b128_layout](), 128 // (8 * size_of[c_type]()))
 
 
-def _wgmma_descriptor[
+fn _wgmma_descriptor[
     dtype: DType,
     //,
     layout: Layout,
@@ -991,7 +991,7 @@ def _wgmma_descriptor[
 
 
 # TODO(KERN-1301): Layouts are calculated for 64x8x8 instruction
-def _output_register_size[mma_shape: IndexList[3]]() -> Int:
+fn _output_register_size[mma_shape: IndexList[3]]() -> Int:
     comptime assert _supported_mma_shape[mma_shape](), (
         "WGMMA operation of shape '" + String(mma_shape) + "' is not supported"
     )
@@ -999,7 +999,7 @@ def _output_register_size[mma_shape: IndexList[3]]() -> Int:
 
 
 @inline(.always)
-def _convert_cfrags_to_tuple[
+fn _convert_cfrags_to_tuple[
     c_type: DType, c_frag_size: Int
 ](
     c_frags: LayoutTensor[c_type, _, address_space=.LOCAL, ...],
@@ -1015,7 +1015,7 @@ def _convert_cfrags_to_tuple[
 
 
 @inline(.always)
-def _convert_cfrags_to_simd[
+fn _convert_cfrags_to_simd[
     c_type: DType, c_frag_size: Int
 ](
     c_frags_in_tuple: StaticTuple[Scalar[c_type], c_frag_size],
@@ -1026,7 +1026,7 @@ def _convert_cfrags_to_simd[
 
 
 @inline(.always)
-def _convert_cfrags_to_tuple[
+fn _convert_cfrags_to_tuple[
     c_type: DType, c_frag_size: Int
 ](
     c_frags: TileTensor[
@@ -1048,7 +1048,7 @@ def _convert_cfrags_to_tuple[
 
 
 @inline(.always)
-def _convert_cfrags_to_simd[
+fn _convert_cfrags_to_simd[
     c_type: DType, c_frag_size: Int
 ](
     c_frags_in_tuple: StaticTuple[Scalar[c_type], c_frag_size],
@@ -1094,7 +1094,7 @@ struct TensorCoreAsync[
     """
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Initialize the `TensorCoreAsync` instance.
 
         Ensures that the provided MMA shape is supported.
@@ -1110,7 +1110,7 @@ struct TensorCoreAsync[
 
     @staticmethod
     @inline(.always)
-    def wgmma[
+    fn wgmma[
         num_warp_groups: Int = 1,
         scale_c: Int = 1,
         scale_a: Int = 1,
@@ -1279,7 +1279,7 @@ struct TensorCoreAsync[
 
     @staticmethod
     @inline(.always)
-    def wgmma[
+    fn wgmma[
         num_warp_groups: Int = 1,
         scale_c: Int = 1,
         scale_a: Int = 1,
@@ -1469,7 +1469,7 @@ struct TensorCoreAsync[
 
     @staticmethod
     @inline(.always)
-    def wgmma[
+    fn wgmma[
         num_warp_groups: Int = 1,
         scale_c: Int = 1,
         scale_a: Int = 1,
@@ -1527,7 +1527,7 @@ struct TensorCoreAsync[
 
     @staticmethod
     @inline(.always)
-    def wgmma(
+    fn wgmma(
         a_frag_tile: LayoutTensor[Self.a_type, _, address_space=.LOCAL, ...],
         b_smem_tile: LayoutTensor[Self.b_type, _, address_space=.SHARED, ...],
         c_reg_tile: LayoutTensor[
@@ -1654,7 +1654,7 @@ struct TensorCoreAsync[
 
     @staticmethod
     @inline(.always)
-    def wgmma(
+    fn wgmma(
         a_frag_tile: TileTensor[Self.a_type, address_space=.LOCAL, ...],
         b_smem_tile: TileTensor[
             mut=True, Self.b_type, address_space=.SHARED, ...
@@ -1688,7 +1688,7 @@ struct TensorCoreAsync[
 
     @staticmethod
     @inline(.always)
-    def arrive():
+    fn arrive():
         """Ensures memory consistency by creating a fence for WGMMA operations.
 
         This method should be called before committing a group to ensure all
@@ -1698,7 +1698,7 @@ struct TensorCoreAsync[
 
     @staticmethod
     @inline(.always)
-    def commit_group():
+    fn commit_group():
         """Commits the current warp group for execution.
 
         This synchronizes the warp group and commits all pending WGMMA operations
@@ -1708,7 +1708,7 @@ struct TensorCoreAsync[
 
     @staticmethod
     @inline(.always)
-    def wait_group[group: Int = 0]():
+    fn wait_group[group: Int = 0]():
         """Waits for the completion of a specific warp group's operations.
 
         This method blocks until all WGMMA operations from the specified group are complete.

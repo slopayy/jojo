@@ -397,7 +397,7 @@ struct MLAPrefillSparseQKVFP8[
     # ------------------------------------------------------------------
     @inline(.always)
     @staticmethod
-    def _write_p_fp8[
+    fn _write_p_fp8[
         n: Int
     ](
         p_smem: UnsafePointer[
@@ -436,7 +436,7 @@ struct MLAPrefillSparseQKVFP8[
     # ------------------------------------------------------------------
     @inline(.always)
     @staticmethod
-    def _load_kv_fp8(
+    fn _load_kv_fp8(
         kv_tma_op: TMATensorTile[
             FP8_TYPE, Self.kv_tile_shape, Self.kv_desc_shape
         ],
@@ -524,7 +524,7 @@ struct MLAPrefillSparseQKVFP8[
     # ------------------------------------------------------------------
     @inline(.always)
     @staticmethod
-    def _load_v_fp8(
+    fn _load_v_fp8(
         kv_tma_op: TMATensorTile[
             FP8_TYPE, Self.kv_tile_shape, Self.kv_desc_shape
         ],
@@ -630,7 +630,7 @@ struct MLAPrefillSparseQKVFP8[
     # ------------------------------------------------------------------
     @inline(.always)
     @staticmethod
-    def _load_q_fp8(
+    fn _load_q_fp8(
         q_smem: UnsafePointer[
             mut=True, Scalar[FP8_TYPE], address_space=.SHARED, ...
         ],
@@ -717,7 +717,7 @@ struct MLAPrefillSparseQKVFP8[
     @__name(
         t"mla_prefill_sparse_qkv_fp8_nqh{Self.config.num_q_heads}_nkvh{Self.config.num_kv_heads}_iqd{Self.config.input_qk_depth}",
     )
-    def kernel[
+    fn kernel[
         TopKLengthLayout: TensorLayout,
         IndicesLayout: TensorLayout,
         TopKLengthEngine: TensorEngine,
@@ -1048,7 +1048,7 @@ struct MLAPrefillSparseQKVFP8[
     # or not depending on which register ptxas gave it and each role's cap.
     @inline(.always)
     @staticmethod
-    def _num_k_blocks(top_k_length: UInt32) -> UInt32:
+    fn _num_k_blocks(top_k_length: UInt32) -> UInt32:
         return max(ceildiv(top_k_length, UInt32(Self.config.B_TOPK)), 1)
 
     # ------------------------------------------------------------------
@@ -1056,7 +1056,7 @@ struct MLAPrefillSparseQKVFP8[
     # ------------------------------------------------------------------
     @inline(.always)
     @staticmethod
-    def _mma(
+    fn _mma(
         q_ptr: UnsafePointer[
             mut=True, Scalar[FP8_TYPE], address_space=.SHARED, ...
         ],
@@ -1221,7 +1221,7 @@ struct MLAPrefillSparseQKVFP8[
     # ------------------------------------------------------------------
     @inline(.always)
     @staticmethod
-    def _softmax_epilogue(
+    fn _softmax_epilogue(
         p_ptr: UnsafePointer[
             mut=True, Scalar[FP8_TYPE], address_space=.SHARED, ...
         ],
@@ -1594,7 +1594,7 @@ struct MLAPrefillSparseQKVFP8[
 
 
 @inline(.always)
-def mla_prefill_sparse_qkv_fp8[
+fn mla_prefill_sparse_qkv_fp8[
     output_dtype: DType,
     q_type: DType,
     cache_t: KVCacheT,

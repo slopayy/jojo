@@ -15,7 +15,7 @@ from std.compile import compile_info
 from std.testing import TestSuite, assert_true, assert_false
 
 
-def use_keep(var x: Int32) raises:
+fn use_keep(var x: Int32) raises:
     keep(x)
 
 
@@ -27,23 +27,23 @@ struct NotMovable:
     var x: Int32
 
 
-def use_black_box_ref(
+fn use_black_box_ref(
     x: NotRegisterPassable,
 ) raises -> ref[x] NotRegisterPassable:
     return black_box(x)
 
 
-def use_black_box_ref_not_movable(
+fn use_black_box_ref_not_movable(
     x: NotMovable,
 ) raises -> ref[x] NotMovable:
     return black_box(x)
 
 
-def use_black_box_var(var x: NotRegisterPassable) raises -> NotRegisterPassable:
+fn use_black_box_var(var x: NotRegisterPassable) raises -> NotRegisterPassable:
     return black_box(take=x^)
 
 
-def test_has_asm_side_effect() raises:
+fn test_has_asm_side_effect() raises:
     comptime expected_llvm_ir = 'call void asm sideeffect "", "r,~{memory}"'
     assert_true(
         expected_llvm_ir
@@ -65,15 +65,15 @@ def test_has_asm_side_effect() raises:
     )
 
 
-def _no_constant_folding() -> Int64:
+fn _no_constant_folding() -> Int64:
     return black_box(Int64(1)) + black_box(Int64(2))
 
 
-def _yes_constant_folding() -> Int64:
+fn _yes_constant_folding() -> Int64:
     return Int64(1) + Int64(2)
 
 
-def test_black_box_prevents_constant_folding() raises:
+fn test_black_box_prevents_constant_folding() raises:
     comptime folded_return_value_ir = "ret i64 3"
     assert_false(
         folded_return_value_ir
@@ -85,5 +85,5 @@ def test_black_box_prevents_constant_folding() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

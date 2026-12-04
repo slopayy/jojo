@@ -57,12 +57,12 @@ comptime NUM_ITERS = 12
 comptime NUM_UNSYNCED_ITERS = 32
 
 
-def _case_str(M: Int, K: Int, *, tag: String = "") -> String:
+fn _case_str(M: Int, K: Int, *, tag: String = "") -> String:
     var suffix = ("-" + tag) if tag != "" else ""
     return String("====fused-lamport-ar-rmsnorm-bf16-", M, "x", K, suffix)
 
 
-def _neg_zero_bits() -> Scalar[dtype]:
+fn _neg_zero_bits() -> Scalar[dtype]:
     """Returns the bf16 bit pattern for -0.0 (sign bit set, mantissa+exp=0).
 
     Lamport uses fp32 `-0.0` (0x80000000) as the readiness sentinel; bf16
@@ -74,7 +74,7 @@ def _neg_zero_bits() -> Scalar[dtype]:
     return bitcast[dtype, 1](UInt16(0x8000))[0]
 
 
-def _run_rms_norm_unfused[
+fn _run_rms_norm_unfused[
     epsilon: Float32
 ](
     in_ptr: ImmPointer[Scalar[dtype], ImmutAnyOrigin],
@@ -96,14 +96,14 @@ def _run_rms_norm_unfused[
     @inline(.always)
     @__copy_capture(in_view)
     @__parameter
-    def input_fn[width: Int](coords: Coord) -> SIMD[dtype, width]:
+    fn input_fn[width: Int](coords: Coord) -> SIMD[dtype, width]:
         var idx = in_view.layout(coords)
         return in_view.raw_load[width=width](idx)
 
     @inline(.always)
     @__copy_capture(out_view)
     @__parameter
-    def output_fn[
+    fn output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) -> None:
         var idx = out_view.layout(coords)
@@ -119,7 +119,7 @@ def _run_rms_norm_unfused[
     ](Coord(shape), gamma_view, ctx)
 
 
-def rmsnorm_test[
+fn rmsnorm_test[
     ngpus: Int,
     *,
     seed_neg_zero: Bool = False,
@@ -359,7 +359,7 @@ def rmsnorm_test[
     print("PASSED\n")
 
 
-def unsynced_skew_test[
+fn unsynced_skew_test[
     ngpus: Int
 ](list_of_ctx: List[DeviceContext], M: Int, K: Int) raises:
     """Enqueue NUM_UNSYNCED_ITERS fused calls back-to-back with NO cross-rank
@@ -565,7 +565,7 @@ def unsynced_skew_test[
     print("PASSED\n")
 
 
-def main() raises:
+fn main() raises:
     assert_true(
         DeviceContext.number_of_devices() > 1, "must have multiple GPUs"
     )

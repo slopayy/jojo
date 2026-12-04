@@ -80,13 +80,13 @@ comptime _SmemLayout[legacy: Layout] = NativeLayout[
 ]
 
 
-def _compute_reg_tile_layout(layout: Layout, frag_size: Int) -> Layout:
+fn _compute_reg_tile_layout(layout: Layout, frag_size: Int) -> Layout:
     var local_size = layout.size() // 128
     return Layout.row_major(local_size // frag_size, frag_size)
 
 
 @inline(.always)
-def _load_a_reg_tile[
+fn _load_a_reg_tile[
     dtype: DType,
     layout: Layout,
     //,
@@ -136,7 +136,7 @@ def _load_a_reg_tile[
 
 @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
-def tma_wgmma_kernel[
+fn tma_wgmma_kernel[
     CLayout: TensorLayout,
     a_type: DType,
     b_type: DType,
@@ -316,7 +316,7 @@ def tma_wgmma_kernel[
             )
 
 
-def test_tma_wgmma[
+fn test_tma_wgmma[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -432,7 +432,7 @@ def test_tma_wgmma[
     _ = c_ref^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_tma_wgmma[
             .bfloat16,

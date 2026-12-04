@@ -26,7 +26,7 @@ from linalg.mxfp4_dequant import dequant_mxfp4, _cast_bf16_to_fp8
 from linalg.matmul.gpu import _matmul_gpu
 
 
-def mxfp4_dequant_matmul_amd(
+fn mxfp4_dequant_matmul_amd(
     c: TileTensor[mut=True, ...],
     a: TileTensor,
     b_packed: TileTensor,

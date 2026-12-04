@@ -35,12 +35,12 @@ struct LoopCarriedSpec(ImplicitlyCopyable, Movable):
     var selector: Int  # Which subtile (e.g., 0 for fragment[0])
 
     @staticmethod
-    def fragment_zero() -> Self:
+    fn fragment_zero() -> Self:
         """Fragment[0] is loop-carried (default matmul pattern)."""
         return Self(role=OpRole.FRAGMENT_LOAD, selector=0)
 
     @staticmethod
-    def none() -> Self:
+    fn none() -> Self:
         """No loop-carried ops (double-buffered pipelines)."""
         return Self(role=OpRole.NONE, selector=0)
 
@@ -59,12 +59,12 @@ struct BlockSizing(ImplicitlyCopyable, Movable):
     var max_globals: Int  # Max global loads per block (0=unlimited)
 
     @staticmethod
-    def default_2x2() -> Self:
+    fn default_2x2() -> Self:
         """2x2 MMA grid default: 4 ops for new M-tile, 2 for continuation."""
         return Self(heavy=4, light=2, max_globals=0)
 
     @staticmethod
-    def uniform(n: Int) -> Self:
+    fn uniform(n: Int) -> Self:
         """All blocks get the same target size."""
         return Self(heavy=n, light=n, max_globals=0)
 
@@ -76,12 +76,12 @@ struct FragOrder(ImplicitlyCopyable, Movable):
     var b_before_a: Bool  # True: B-frag first. False: A-frag first.
 
     @staticmethod
-    def b_first() -> Self:
+    fn b_first() -> Self:
         """B-fragment before A-fragment."""
         return Self(b_before_a=True)
 
     @staticmethod
-    def a_first() -> Self:
+    fn a_first() -> Self:
         """A-fragment before B-fragment."""
         return Self(b_before_a=False)
 
@@ -112,21 +112,21 @@ struct SchedulingStrategy(EnumLike, Equatable, ImplicitlyCopyable, Movable):
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
     ]:
         comptime assert False, "SchedulingStrategy has no payload"
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return self._value != other._value
 
 
@@ -211,7 +211,7 @@ struct ScheduleConfig(ImplicitlyCopyable, Movable):
     inter-stage barrier so prefetches stay in flight on entry to the kernel."""
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         *,
         scheduling: SchedulingStrategy = SchedulingStrategy.IDENTITY,
@@ -255,7 +255,7 @@ struct ScheduleConfig(ImplicitlyCopyable, Movable):
         self.wrap_waits_with_sched_barrier = wrap_waits_with_sched_barrier
 
     @staticmethod
-    def from_strategies(
+    fn from_strategies(
         *,
         scheduling: SchedulingStrategy = SchedulingStrategy.IDENTITY,
         max_vgpr: Int = 999999,
@@ -369,17 +369,17 @@ struct WarpStaggerRule(ImplicitlyCopyable, Movable):
     var fixed_amount: Int  # Used when compute_from_body is False
 
     @staticmethod
-    def none() -> Self:
+    fn none() -> Self:
         """No stagger (single-buffer default)."""
         return Self(enabled=False, compute_from_body=False, fixed_amount=0)
 
     @staticmethod
-    def auto() -> Self:
+    fn auto() -> Self:
         """Auto-derive stagger from body (double-buffer default)."""
         return Self(enabled=True, compute_from_body=True, fixed_amount=0)
 
     @staticmethod
-    def fixed(amount: Int) -> Self:
+    fn fixed(amount: Int) -> Self:
         """Fixed stagger amount."""
         return Self(enabled=True, compute_from_body=False, fixed_amount=amount)
 
@@ -456,7 +456,7 @@ struct PipelineConfig(ImplicitlyCopyable, Movable):
     schedules that don't rotate."""
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         *,
         depth: Int,
@@ -539,19 +539,19 @@ struct PipelineConfig(ImplicitlyCopyable, Movable):
 
     # --- Derived counts (no magic numbers) ---
 
-    def mmas_per_partition(self) -> Int:
+    fn mmas_per_partition(self) -> Int:
         """MMA ops per warp group: m_mmas × n_mmas."""
         return self.m_mmas * self.n_mmas
 
-    def globals_per_partition(self) -> Int:
+    fn globals_per_partition(self) -> Int:
         """Global loads per warp group: m_mmas + n_mmas (A + B tiles)."""
         return self.m_mmas + self.n_mmas
 
-    def frags_per_partition(self) -> Int:
+    fn frags_per_partition(self) -> Int:
         """Fragment loads per warp group: m_mmas + n_mmas (A + B frags)."""
         return self.m_mmas + self.n_mmas
 
-    def ops_per_partition(self) -> Int:
+    fn ops_per_partition(self) -> Int:
         """Total ops per warp group."""
         return (
             self.globals_per_partition()
@@ -559,19 +559,19 @@ struct PipelineConfig(ImplicitlyCopyable, Movable):
             + self.mmas_per_partition()
         )
 
-    def total_ops(self) -> Int:
+    fn total_ops(self) -> Int:
         """Total ops across all warp groups."""
         return self.num_partitions * self.ops_per_partition()
 
-    def blocks_per_partition(self) -> Int:
+    fn blocks_per_partition(self) -> Int:
         """MMA blocks per warp group (one block per MMA)."""
         return self.mmas_per_partition()
 
-    def total_blocks(self) -> Int:
+    fn total_blocks(self) -> Int:
         """Total MMA blocks."""
         return self.num_partitions * self.blocks_per_partition()
 
-    def compute_match_key(self, compute_op: OpDesc, channel: Int) -> Int:
+    fn compute_match_key(self, compute_op: OpDesc, channel: Int) -> Int:
         """Extract the compute field that a fragment on `channel` matches.
 
         For channel 0 (A): returns compute.stage (row).
@@ -582,11 +582,11 @@ struct PipelineConfig(ImplicitlyCopyable, Movable):
         )
         return compute_op.stage if field == 0 else compute_op.subtile
 
-    def vm_per_channel(self, channel: Int) -> Int:
+    fn vm_per_channel(self, channel: Int) -> Int:
         """Return vmcnt cost for a global load on the given channel."""
         return self.vm_per_load_a if channel == 0 else self.vm_per_load_b
 
-    def lgkm_per_channel(self, channel: Int) -> Int:
+    fn lgkm_per_channel(self, channel: Int) -> Int:
         """Returns the `lgkmcnt` cost for a fragment load on the given
         channel.
 
@@ -604,7 +604,7 @@ struct PipelineConfig(ImplicitlyCopyable, Movable):
         """
         return self.lgkm_per_load_a if channel == 0 else self.lgkm_per_load_b
 
-    def total_edges(self) -> Int:
+    fn total_edges(self) -> Int:
         """Total dependency edges for double-buffer pipeline.
 
         Four phases of edges connect ops within and across iterations:
@@ -662,7 +662,7 @@ struct TargetProfile(ImplicitlyCopyable, Movable):
     var pipeline: PipelineConfig
     """Pipeline structure (depth, MMA grid, buffer strategy)."""
 
-    def __init__(
+    fn __init__(
         out self,
         cost_model: TargetCostModel,
         pipeline: PipelineConfig,

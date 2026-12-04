@@ -16,7 +16,7 @@ from max.gpu.host import DeviceAttribute, DeviceBuffer, DeviceContext
 from std.testing import TestSuite, assert_equal
 
 
-def _ownership_helper(
+fn _ownership_helper(
     var ctx: DeviceContext,
 ) raises -> DeviceContext:
     var ctx_copy = ctx
@@ -24,7 +24,7 @@ def _ownership_helper(
     return ctx_copy
 
 
-def _ownership_helper_buf[
+fn _ownership_helper_buf[
     dtype: DType
 ](var buf: DeviceBuffer[dtype]) raises -> DeviceBuffer[dtype]:
     var buf_copy = buf
@@ -32,7 +32,7 @@ def _ownership_helper_buf[
     return buf_copy
 
 
-def _run_name(ctx: DeviceContext) raises:
+fn _run_name(ctx: DeviceContext) raises:
     print("-")
     print("_run_name()")
 
@@ -53,7 +53,7 @@ def _run_name(ctx: DeviceContext) raises:
     raise "ctx_name malformed"
 
 
-def _run_ownership_transfer(ctx: DeviceContext) raises:
+fn _run_ownership_transfer(ctx: DeviceContext) raises:
     print("-")
     print("_run_ownership_transfer()")
 
@@ -69,7 +69,7 @@ def _run_ownership_transfer(ctx: DeviceContext) raises:
     _ = buf
 
 
-def _run_device_info(ctx: DeviceContext) raises:
+fn _run_device_info(ctx: DeviceContext) raises:
     print("-")
     print("_run_device_info()")
 
@@ -93,21 +93,21 @@ def _run_device_info(ctx: DeviceContext) raises:
     _ = buf
 
 
-def _run_compute_capability(ctx: DeviceContext) raises:
+fn _run_compute_capability(ctx: DeviceContext) raises:
     print("-")
     print("_run_compute_capability()")
 
     print("Compute capability: ", ctx.compute_capability())
 
 
-def _run_get_attribute(ctx: DeviceContext) raises:
+fn _run_get_attribute(ctx: DeviceContext) raises:
     print("-")
     print("_run_get_attribute()")
     print("clock_rate: ", ctx.get_attribute(DeviceAttribute.CLOCK_RATE))
     print("warp_size: ", ctx.get_attribute(DeviceAttribute.WARP_SIZE))
 
 
-def _run_get_stream(ctx: DeviceContext) raises:
+fn _run_get_stream(ctx: DeviceContext) raises:
     print("-")
     print("_run_get_stream()")
 
@@ -117,7 +117,7 @@ def _run_get_stream(ctx: DeviceContext) raises:
     stream.synchronize()
 
 
-def _run_peer_access(ctx: DeviceContext) raises:
+fn _run_peer_access(ctx: DeviceContext) raises:
     print("-")
     print("_run_peer_access()")
 
@@ -135,7 +135,7 @@ def _run_peer_access(ctx: DeviceContext) raises:
             print("Enabled peer access.")
 
 
-def test_smoke() raises:
+fn test_smoke() raises:
     var ctx = create_test_device_context()
     print("-------")
     print("Running test_smoke(" + ctx.name() + "):")
@@ -151,5 +151,5 @@ def test_smoke() raises:
     print("Done.")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -17,7 +17,7 @@ from test_allreduce import run_allreduce_sweep
 from std.testing import assert_true
 
 
-def main() raises:
+fn main() raises:
     assert_true(
         DeviceContext.number_of_devices() > 1, "must have multiple GPUs"
     )

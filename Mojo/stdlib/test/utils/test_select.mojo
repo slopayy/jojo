@@ -16,10 +16,10 @@ from std.testing import TestSuite, assert_equal
 from std.utils._select import _select_register_value
 
 
-def test_select_register_value() raises:
+fn test_select_register_value() raises:
     assert_equal(_select_register_value(True, 42, 100), 42)
     assert_equal(_select_register_value(False, 42, 100), 100)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

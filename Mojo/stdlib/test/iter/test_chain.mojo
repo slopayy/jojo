@@ -16,7 +16,7 @@ from std.testing import TestSuite, assert_equal, assert_raises
 from std.iter import chain
 
 
-def test_chain_ref() raises:
+fn test_chain_ref() raises:
     var l1 = [1, 2, 3]
     var l2 = [1, 2, 3]  # different origins
 
@@ -44,7 +44,7 @@ def test_chain_ref() raises:
         _ = next(it2)  # raises StopIteration
 
 
-def test_chain_owned() raises:
+fn test_chain_owned() raises:
     var it = chain(List([1, 2, 3]), List([1, 2, 3]))
     assert_equal(next(it), 1)
     assert_equal(next(it), 2)
@@ -66,7 +66,7 @@ def test_chain_owned() raises:
         _ = next(it2)  # raises StopIteration
 
 
-def test_nested_chain_ref() raises:
+fn test_nested_chain_ref() raises:
     var l1 = [0, 1, 2]
     var l2 = [0, 1, 2]  # different origins
     var s1 = ["0", "1", "2"]
@@ -85,7 +85,7 @@ def test_nested_chain_ref() raises:
         s_i += 1
 
 
-def test_nested_chain_owned() raises:
+fn test_nested_chain_owned() raises:
     var cl = chain(List([0, 1, 2]), List([0, 1, 2]))
     var i = 0
     for elem in chain(cl^, List([0, 1, 2]), List([0, 1, 2])):
@@ -99,5 +99,5 @@ def test_nested_chain_owned() raises:
         s_i += 1
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

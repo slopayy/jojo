@@ -18,7 +18,7 @@ from std.testing import assert_almost_equal
 from std.utils.index import Index, IndexList
 
 
-def compute_group_stats[
+fn compute_group_stats[
     t: DType
 ](vec: TileTensor[t, ...], size: Int, eps: Float32) raises -> Tuple[
     Float64,
@@ -38,7 +38,7 @@ def compute_group_stats[
     return (mean, 1.0 / math.sqrt(variance + Float64(eps)))
 
 
-def run_group_norm_cpu[
+fn run_group_norm_cpu[
     dtype: DType, rank: Int
 ](
     shape: IndexList[rank],
@@ -76,21 +76,21 @@ def run_group_norm_cpu[
     var epsilon = Float32(1e-5)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int
     ](coords: Coord) {var data_buf} -> SIMD[dtype, width]:
         var idx = data_buf.layout(coords)
         return data_buf.raw_load[width=width](idx)
 
     @inline(.always)
-    def gamma_scalar_fn[
+    fn gamma_scalar_fn[
         width: Int
     ](coords: Coord) {var gamma} -> SIMD[dtype, width]:
         var idx = gamma.layout(coords)
         return gamma.raw_load[width=width](idx)
 
     @inline(.always)
-    def beta_scalar_fn[
+    fn beta_scalar_fn[
         width: Int
     ](coords: Coord) {var beta} -> SIMD[dtype, width]:
         var idx = beta.layout(coords)
@@ -134,7 +134,7 @@ def run_group_norm_cpu[
             assert_almost_equal(val, output_ptr[idx], rtol=rtol, atol=atol)
 
 
-def main() raises:
+fn main() raises:
     # Basic shapes, rank 3 and 4.
     run_group_norm_cpu[.float32](Index(2, 8, 2, 2), num_groups=4)
     run_group_norm_cpu[.float32](Index(2, 8, 4), num_groups=4)

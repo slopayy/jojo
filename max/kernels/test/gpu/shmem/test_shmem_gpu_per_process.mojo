@@ -28,7 +28,7 @@ from shmem import *
 from std.testing import assert_equal
 
 
-def simple_shift_kernel(destination: Pointer[Int32, MutAnyOrigin]):
+fn simple_shift_kernel(destination: Pointer[Int32, MutAnyOrigin]):
     var mype = shmem_my_pe()
     var npes = shmem_n_pes()
     var peer = (mype + 1) % npes
@@ -38,7 +38,7 @@ def simple_shift_kernel(destination: Pointer[Int32, MutAnyOrigin]):
     shmem_p(destination, mype, peer)
 
 
-def main() raises:
+fn main() raises:
     # Initializes SHMEM/MPI and finalizes at the end of the scope
     with SHMEMContext() as ctx:
         # Set up buffers to test devices are communicating with the correct IDs

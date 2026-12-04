@@ -66,7 +66,7 @@ comptime _PrintEmitPluginHookFnType = def[O: Origin](
 struct _fdopen[mode: StaticString = "a"](ImplicitlyCopyable, RegisterPassable):
     var handle: FILE_ptr
 
-    def __init__(out self, stream_id: RawFileDescriptor):
+    fn __init__(out self, stream_id: RawFileDescriptor):
         """Creates a file handle to the stdout/stderr stream.
 
         Args:
@@ -78,15 +78,15 @@ struct _fdopen[mode: StaticString = "a"](ImplicitlyCopyable, RegisterPassable):
             Self.mode.as_c_string_span(),
         )
 
-    def __enter__(self) -> Self:
+    fn __enter__(self) -> Self:
         """Open the file handle for use within a context manager"""
         return self
 
-    def __exit__(self):
+    fn __exit__(self):
         """Closes the file handle."""
         _ = fclose(self.handle)
 
-    def readline(self) raises -> String:
+    fn readline(self) raises -> String:
         """Reads an entire line from stdin or until EOF. Lines are delimited by a newline character.
 
         Returns:
@@ -113,7 +113,7 @@ struct _fdopen[mode: StaticString = "a"](ImplicitlyCopyable, RegisterPassable):
         """
         return self.read_until_delimiter("\n")
 
-    def read_until_delimiter(self, delimiter: StringSlice) raises -> String:
+    fn read_until_delimiter(self, delimiter: StringSlice) raises -> String:
         """Reads an entire line from a stream, up to the `delimiter`.
         Does not include the delimiter in the result.
 
@@ -180,7 +180,7 @@ struct _fdopen[mode: StaticString = "a"](ImplicitlyCopyable, RegisterPassable):
 
 
 @inline(.never)
-def _flush(file: RawFileDescriptor = stdout):
+fn _flush(file: RawFileDescriptor = stdout):
     with _fdopen(file) as fd:
         _ = fflush(fd.handle)
 
@@ -190,7 +190,7 @@ def _flush(file: RawFileDescriptor = stdout):
 # ===----------------------------------------------------------------------=== #
 
 
-def _printf_cpu[
+fn _printf_cpu[
     fmt: StaticString, *types: AnyType
 ](*args: *types, file: RawFileDescriptor = stdout):
     with _fdopen(file) as fd:
@@ -205,7 +205,7 @@ def _printf_cpu[
 
 
 @inline(.never)
-def _printf[
+fn _printf[
     fmt: StaticString, *types: AnyType
 ](*args: *types, file: RawFileDescriptor = stdout):
     if __is_run_in_comptime_interpreter:
@@ -226,7 +226,7 @@ def _printf[
         # This is adapted from Triton's third party method for lowering
         # AMD printf calls:
         # https://github.com/triton-lang/triton/blob/1c28e08971a0d70c4331432994338ee05d31e633/third_party/amd/lib/TritonAMDGPUToLLVM/TargetInfo.cpp#L321
-        def _to_uint64[T: AnyType, //](value: T) -> UInt64:
+        fn _to_uint64[T: AnyType, //](value: T) -> UInt64:
             comptime if T == UInt64:
                 return rebind[UInt64](value)
             elif T == UInt32:
@@ -319,7 +319,7 @@ def _printf[
 
 
 @inline(.never)
-def _snprintf[
+fn _snprintf[
     fmt: StaticString, *types: AnyType
 ](str: MutPointer[UInt8, _], size: Int, *args: *types) -> Int:
     """Writes a format string into an output pointer.
@@ -356,7 +356,7 @@ def _snprintf[
 
 
 @inline(.never)
-def print[
+fn print[
     *Ts: Writable
 ](
     *values: *Ts,
@@ -458,7 +458,7 @@ def print[
 # ===----------------------------------------------------------------------=== #
 
 
-def input(prompt: String = "") raises -> String:
+fn input(prompt: String = "") raises -> String:
     """Reads a line of input from the user.
 
     Reads a line from standard input, converts it to a string, and returns that string.

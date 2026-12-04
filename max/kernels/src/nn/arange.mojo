@@ -24,7 +24,7 @@ from std.utils.index import IndexList
 
 
 @inline(.always)
-def arange[
+fn arange[
     dtype: DType, simd_width: Int
 ](
     start: Scalar[dtype],
@@ -54,7 +54,7 @@ def arange[
 
 
 @inline(.always)
-def arange_shape[
+fn arange_shape[
     dtype: DType
 ](
     start: Scalar[dtype],

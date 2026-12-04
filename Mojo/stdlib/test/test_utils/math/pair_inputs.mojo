@@ -53,11 +53,11 @@ struct PairMode(EnumLike, Equatable, ImplicitlyCopyable):
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         return self._value
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -65,7 +65,7 @@ struct PairMode(EnumLike, Equatable, ImplicitlyCopyable):
         comptime assert False, "PairMode has no payload"
 
 
-def pair_inputs[
+fn pair_inputs[
     dtype: DType
 ](
     specials: ImmSpan[Scalar[dtype], _],
@@ -148,7 +148,7 @@ comptime _min_normal[dtype: DType] = Scalar[dtype](
 )
 
 
-def _specials_shared[
+fn _specials_shared[
     dtype: DType
 ]() -> List[Scalar[dtype]] where dtype.is_floating_point():
     """Returns the special values that both `hypot_specials` and
@@ -188,7 +188,7 @@ def _specials_shared[
     ]
 
 
-def hypot_specials[
+fn hypot_specials[
     dtype: DType
 ]() -> List[Scalar[dtype]] where dtype.is_floating_point():
     """Returns the special values whose pairs the `hypot` tests check first.
@@ -214,7 +214,7 @@ def hypot_specials[
     return specials^
 
 
-def remainder_specials[
+fn remainder_specials[
     dtype: DType
 ]() -> List[Scalar[dtype]] where dtype.is_floating_point():
     """Returns the special values whose pairs the `remainder` tests check

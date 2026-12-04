@@ -64,7 +64,7 @@ struct TiledMmaOp[
 
     @staticmethod
     @inline(.always)
-    def mma[
+    fn mma[
         swap_a_b: Bool = False
     ](
         a: TileTensor[_, _, address_space=.LOCAL, ...],
@@ -124,7 +124,7 @@ struct TiledMmaOp[
 
     @staticmethod
     @inline(.always)
-    def load_b[
+    fn load_b[
         swizzle: Optional[Swizzle] = None,
     ](
         warp_tile: TileTensor[Self.in_type, _, _, address_space=.SHARED, ...],
@@ -176,7 +176,7 @@ struct TiledMmaOp[
 
     @staticmethod
     @inline(.always)
-    def load_a[
+    fn load_a[
         swizzle: Optional[Swizzle] = None,
     ](
         warp_tile: TileTensor[Self.in_type, _, _, address_space=.SHARED, ...],
@@ -270,13 +270,13 @@ struct KVMmaOp[
     ]
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         self.reg_tile = stack_allocation[Self.in_type, address_space=.LOCAL](
             Self._reg_layout
         )
 
     @inline(.always)
-    def load_prefill[
+    fn load_prefill[
         bk_tile: Int
     ](
         self,
@@ -310,7 +310,7 @@ struct KVMmaOp[
             dst[Int(i), 0] = rebind[type_of(dst[Int(i), 0])](frags[Int(i)])
 
     @inline(.always)
-    def load_prefill_split[
+    fn load_prefill_split[
         bk_tile: Int,
         has_hi: Bool,
     ](
@@ -400,7 +400,7 @@ struct KVMmaOp[
             dst[Int(i), 0] = rebind[type_of(dst[Int(i), 0])](joined)
 
     @inline(.always)
-    def mma_tile_at[
+    fn mma_tile_at[
         bk_tile: Int, kg: Int
     ](self) -> TileTensor[
         Self.in_type,
@@ -423,7 +423,7 @@ struct KVMmaOp[
         ).tile[Self.num_mmas, Self.input_frag_size](kg, 0)
 
     @inline(.always)
-    def load_v_bf16[
+    fn load_v_bf16[
         bk_tile: Int
     ](
         self,
@@ -493,7 +493,7 @@ struct KVMmaOp[
                         Self.MMA_K, Self.MMA_M, Self.BN, Self.BK
                     ](bk_tile, Int(k), Int(i))
 
-                    def _read_half[
+                    fn _read_half[
                         half_idx: Int
                     ]() {imm} -> SIMD[Self.in_type, 4]:
                         comptime half_off = (
@@ -546,7 +546,7 @@ struct KVMmaOp[
                     dst[Int(i), 0] = rebind[type_of(dst[Int(i), 0])](frag)
 
     @inline(.always)
-    def load_v_fp8_strip[
+    fn load_v_fp8_strip[
         bk_tile: Int
     ](
         self,
@@ -604,7 +604,7 @@ struct KVMmaOp[
             dst[Int(dt), 0] = rebind[type_of(dst[Int(dt), 0])](joined)
 
     @inline(.always)
-    def mma[
+    fn mma[
         swap_a_b: Bool = False,
     ](
         self,

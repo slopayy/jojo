@@ -47,16 +47,16 @@ struct _CopyDirection(Equatable, TrivialRegisterPassable):
     comptime SRAMToDRAM = Self(1)
 
     @inline(.always)
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
     @inline(.always)
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return self._value != other._value
 
 
 @inline(.always)
-def _thread_offset[
+fn _thread_offset[
     N: Int, thread_cols: Int, simd_size: Int
 ](worker_idx: Int) -> Int:
     return (worker_idx // thread_cols) * N + (
@@ -65,7 +65,7 @@ def _thread_offset[
 
 
 @inline(.always)
-def _manual_copy[
+fn _manual_copy[
     dtype: DType,
     M: Int,
     N: Int,
@@ -99,7 +99,7 @@ def _manual_copy[
 
 
 @inline(.always)
-def _tile_io_copy[
+fn _tile_io_copy[
     dtype: DType,
     M: Int,
     N: Int,
@@ -154,7 +154,7 @@ def _tile_io_copy[
 
 
 @inline(.always)
-def _layout_tensor_copy[
+fn _layout_tensor_copy[
     dtype: DType,
     tensor_layout: Layout,
     M: Int,
@@ -212,7 +212,7 @@ def _layout_tensor_copy[
         ](src_ptr, dst_ptr, smem.ptr)
 
 
-def tile_io_copy_roundtrip_kernel[
+fn tile_io_copy_roundtrip_kernel[
     dtype: DType,
     M: Int,
     N: Int,
@@ -229,7 +229,7 @@ def tile_io_copy_roundtrip_kernel[
     )
 
 
-def tile_io_dram_to_sram_kernel[
+fn tile_io_dram_to_sram_kernel[
     dtype: DType,
     M: Int,
     N: Int,
@@ -246,7 +246,7 @@ def tile_io_dram_to_sram_kernel[
     ](src_ptr, dst_ptr)
 
 
-def tile_io_sram_to_dram_kernel[
+fn tile_io_sram_to_dram_kernel[
     dtype: DType,
     M: Int,
     N: Int,
@@ -263,7 +263,7 @@ def tile_io_sram_to_dram_kernel[
     ](src_ptr, dst_ptr)
 
 
-def layout_tensor_copy_roundtrip_kernel[
+fn layout_tensor_copy_roundtrip_kernel[
     dtype: DType,
     tensor_layout: Layout,
     M: Int,
@@ -289,7 +289,7 @@ def layout_tensor_copy_roundtrip_kernel[
     ](src_ptr, dst_ptr)
 
 
-def layout_tensor_dram_to_sram_kernel[
+fn layout_tensor_dram_to_sram_kernel[
     dtype: DType,
     tensor_layout: Layout,
     M: Int,
@@ -315,7 +315,7 @@ def layout_tensor_dram_to_sram_kernel[
     ](src_ptr, dst_ptr)
 
 
-def layout_tensor_sram_to_dram_kernel[
+fn layout_tensor_sram_to_dram_kernel[
     dtype: DType,
     tensor_layout: Layout,
     M: Int,
@@ -342,7 +342,7 @@ def layout_tensor_sram_to_dram_kernel[
 
 
 @inline(.always)
-def _assert_buffers_equal[
+fn _assert_buffers_equal[
     dtype: DType, simd_size: Int
 ](
     actual_ptr: MutPointer[Scalar[dtype], MutUntrackedOrigin],
@@ -391,7 +391,7 @@ def _assert_buffers_equal[
         i += 1
 
 
-def bench_copy_roundtrip[
+fn bench_copy_roundtrip[
     dtype: DType,
     M: Int,
     N: Int,
@@ -534,9 +534,9 @@ def bench_copy_roundtrip[
     )
 
     @inline(.always)
-    def bench_tile_io_roundtrip(mut b: Bencher) {var}:
+    fn bench_tile_io_roundtrip(mut b: Bencher) {var}:
         @inline(.always)
-        def tile_io_roundtrip_launch(ctx: DeviceContext) raises {var}:
+        fn tile_io_roundtrip_launch(ctx: DeviceContext) raises {var}:
             ctx.enqueue_function[tile_io_kernel](
                 src_dev,
                 tile_io_dst_dev,
@@ -547,9 +547,9 @@ def bench_copy_roundtrip[
         bencher_iter_custom(b, tile_io_roundtrip_launch, ctx)
 
     @inline(.always)
-    def bench_layout_tensor_roundtrip(mut b: Bencher) {var}:
+    fn bench_layout_tensor_roundtrip(mut b: Bencher) {var}:
         @inline(.always)
-        def layout_tensor_roundtrip_launch(ctx: DeviceContext) raises {var}:
+        fn layout_tensor_roundtrip_launch(ctx: DeviceContext) raises {var}:
             ctx.enqueue_function[layout_tensor_kernel](
                 src_dev,
                 layout_tensor_dst_dev,
@@ -560,9 +560,9 @@ def bench_copy_roundtrip[
         bencher_iter_custom(b, layout_tensor_roundtrip_launch, ctx)
 
     @inline(.always)
-    def bench_tile_io_dram_to_sram(mut b: Bencher) {var}:
+    fn bench_tile_io_dram_to_sram(mut b: Bencher) {var}:
         @inline(.always)
-        def tile_io_dram_to_sram_launch(ctx: DeviceContext) raises {var}:
+        fn tile_io_dram_to_sram_launch(ctx: DeviceContext) raises {var}:
             ctx.enqueue_function[tile_io_dram_to_sram_kernel_type](
                 src_dev,
                 tile_io_dst_dev,
@@ -573,9 +573,9 @@ def bench_copy_roundtrip[
         bencher_iter_custom(b, tile_io_dram_to_sram_launch, ctx)
 
     @inline(.always)
-    def bench_layout_tensor_dram_to_sram(mut b: Bencher) {var}:
+    fn bench_layout_tensor_dram_to_sram(mut b: Bencher) {var}:
         @inline(.always)
-        def layout_tensor_dram_to_sram_launch(ctx: DeviceContext) raises {var}:
+        fn layout_tensor_dram_to_sram_launch(ctx: DeviceContext) raises {var}:
             ctx.enqueue_function[layout_tensor_dram_to_sram_kernel_type](
                 src_dev,
                 layout_tensor_dst_dev,
@@ -586,9 +586,9 @@ def bench_copy_roundtrip[
         bencher_iter_custom(b, layout_tensor_dram_to_sram_launch, ctx)
 
     @inline(.always)
-    def bench_tile_io_sram_to_dram(mut b: Bencher) {var}:
+    fn bench_tile_io_sram_to_dram(mut b: Bencher) {var}:
         @inline(.always)
-        def tile_io_sram_to_dram_launch(ctx: DeviceContext) raises {var}:
+        fn tile_io_sram_to_dram_launch(ctx: DeviceContext) raises {var}:
             ctx.enqueue_function[tile_io_sram_to_dram_kernel_type](
                 src_dev,
                 tile_io_dst_dev,
@@ -599,9 +599,9 @@ def bench_copy_roundtrip[
         bencher_iter_custom(b, tile_io_sram_to_dram_launch, ctx)
 
     @inline(.always)
-    def bench_layout_tensor_sram_to_dram(mut b: Bencher) {var}:
+    fn bench_layout_tensor_sram_to_dram(mut b: Bencher) {var}:
         @inline(.always)
-        def layout_tensor_sram_to_dram_launch(ctx: DeviceContext) raises {var}:
+        fn layout_tensor_sram_to_dram_launch(ctx: DeviceContext) raises {var}:
             ctx.enqueue_function[layout_tensor_sram_to_dram_kernel_type](
                 src_dev,
                 layout_tensor_dst_dev,
@@ -651,7 +651,7 @@ def bench_copy_roundtrip[
     )
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = get_defined_dtype["dtype", .float32]()
     comptime M = get_defined_int["M", 64]()
     comptime N = get_defined_int["N", 64]()

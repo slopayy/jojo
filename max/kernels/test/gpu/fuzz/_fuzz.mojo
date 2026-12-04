@@ -38,7 +38,7 @@ from std.utils.numerics import inf, max_finite, min_finite, nan, neg_inf
 # ===----------------------------------------------------------------------=== #
 
 
-def boundary_int(lo: Int, hi: Int, tile: Int) -> Int:
+fn boundary_int(lo: Int, hi: Int, tile: Int) -> Int:
     """Draw an int in [lo, hi], biased toward boundary classes around `tile`.
 
     Boundary-aware generation is the core of shape fuzzing: a bug at
@@ -98,7 +98,7 @@ comptime VD_SPECIALS = 5
 comptime NUM_VALUE_DISTS = 6
 
 
-def value_dist_name(d: Int) -> String:
+fn value_dist_name(d: Int) -> String:
     """Returns the human-readable name of a value-distribution id."""
     if d == VD_NORMAL:
         return "normal"
@@ -113,7 +113,7 @@ def value_dist_name(d: Int) -> String:
     return "uniform"
 
 
-def fill_uniform[
+fn fill_uniform[
     dtype: DType
 ](
     span: Span[mut=True, Scalar[dtype], _],
@@ -125,7 +125,7 @@ def fill_uniform[
         span[i] = random_float64(lo, hi).cast[dtype]()
 
 
-def fill_normal[
+fn fill_normal[
     dtype: DType
 ](
     span: Span[mut=True, Scalar[dtype], _],
@@ -146,7 +146,7 @@ def fill_normal[
             i += 1
 
 
-def fill_sparse[
+fn fill_sparse[
     dtype: DType
 ](
     span: Span[mut=True, Scalar[dtype], _],
@@ -166,7 +166,7 @@ def fill_sparse[
             span[i] = Scalar[dtype](0)
 
 
-def fill_large[dtype: DType](span: Span[mut=True, Scalar[dtype], _]):
+fn fill_large[dtype: DType](span: Span[mut=True, Scalar[dtype], _]):
     """Fills `span` with large-magnitude finite values (random sign).
 
     Provokes overflow / saturation in reductions and accumulators.
@@ -179,7 +179,7 @@ def fill_large[dtype: DType](span: Span[mut=True, Scalar[dtype], _]):
         span[i] = v.cast[dtype]()
 
 
-def fill_all_equal[
+fn fill_all_equal[
     dtype: DType
 ](span: Span[mut=True, Scalar[dtype], _], value: Float64 = 1.0):
     """Fills `span` with a single repeated value (degenerate reductions)."""
@@ -188,7 +188,7 @@ def fill_all_equal[
         span[i] = v
 
 
-def fill_with_specials[
+fn fill_with_specials[
     dtype: DType
 ](span: Span[mut=True, Scalar[dtype], _], density: Float64 = 0.25):
     """Fills `span` uniformly, injecting NaN/+-Inf/+-0/+-max at rate `density`.
@@ -212,7 +212,7 @@ def fill_with_specials[
             span[i] = random_float64(-1.0, 1.0).cast[dtype]()
 
 
-def fill_by_dist[
+fn fill_by_dist[
     dtype: DType
 ](span: Span[mut=True, Scalar[dtype], _], dist: Int):
     """Dispatches to the fill for value-distribution id `dist`."""
@@ -245,7 +245,7 @@ comptime VERDICT_ERROR = "ERROR"
 # ===----------------------------------------------------------------------=== #
 
 
-def numeric_check[
+fn numeric_check[
     dtype: DType
 ](
     actual: Span[Scalar[dtype], _],
@@ -320,7 +320,7 @@ def numeric_check[
 # ===----------------------------------------------------------------------=== #
 
 
-def collect_args() -> List[String]:
+fn collect_args() -> List[String]:
     """Collects process argv into a List[String] for flag lookup."""
     var out = List[String]()
     for a in argv():
@@ -328,7 +328,7 @@ def collect_args() -> List[String]:
     return out^
 
 
-def flag(args: List[String], name: String, default: String) -> String:
+fn flag(args: List[String], name: String, default: String) -> String:
     """Returns the value following `name` in `args`, or `default`."""
     for i in range(len(args)):
         if args[i] == name and i + 1 < len(args):
@@ -336,7 +336,7 @@ def flag(args: List[String], name: String, default: String) -> String:
     return default
 
 
-def flag_int(args: List[String], name: String, default: Int) raises -> Int:
+fn flag_int(args: List[String], name: String, default: Int) raises -> Int:
     """Returns the int value following `name` in `args`, or `default`."""
     var s = flag(args, name, "")
     if s.byte_length() == 0:

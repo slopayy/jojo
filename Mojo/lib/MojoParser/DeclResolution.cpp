@@ -2174,13 +2174,7 @@ LogicalResult DefASTDecl::resolveSignature(Lexer &lexer) {
   assert(p.getToken().isAny(Token::kw___async, Token::kw_def, Token::kw_fn) &&
          "not a function definition?");
   bool isAsync = p.consumeIf(Token::kw___async);
-  // FIXME(26.5): Remove support for 'fn'.
-  if (p.getToken().is(Token::kw_fn)) {
-    shared.emitError(p.getToken().getLoc(),
-                     "'fn' has been removed; use 'def' instead")
-        << FixIt::replaceToken(p.getToken().getLoc(), "def");
-  }
-
+  bool isDef = p.getToken().is(Token::kw_def);
   p.consumeToken();
 
   StringAttr baseName;
@@ -2277,12 +2271,11 @@ LogicalResult DefASTDecl::resolveSignature(Lexer &lexer) {
   }
 
   ParsedArgumentList fnSignature;
-  // Set up the known effects.
+  fnSignature.isDef = isDef;
   if (isAsync) {
     fnSignature.effects.setAsync(true);
 
     if (funcOp.isDefaultedTraitFn()) {
-      // TODO(MOCO-2287): Support async defaulted trait methods
       shared.emitError(funcOp.getLoc())
           << "async defaulted trait methods are not supported; remove the "
              "method or remove '__async'";
@@ -2290,9 +2283,14 @@ LogicalResult DefASTDecl::resolveSignature(Lexer &lexer) {
     }
   }
 
-  // Parse the argument list next if present.
   if (fnSignature.parseArgumentListAndEffects(p, ArgListKind::kArgList))
     return failure();
+
+  if (isDef && !fnSignature.effects.isThrows() &&
+      !fnSignature.effects.isCABI() && shared.hasBuiltinModule()) {
+    fnSignature.effects.setThrows(true);
+    fnSignature.hasImplicitThrows = true;
+  }
 
   auto hasParameterDecorator = [&]() {
     return llvm::any_of(
@@ -2377,9 +2375,44 @@ LogicalResult DefASTDecl::resolveSignature(Lexer &lexer) {
     return failure();
   TypeCheckedParamList &paramList = *paramListOrError;
 
-  // Emit the argument and result types.
-  TypeCheckedFnSignature tcSignature(paramList, fnSignature,
-                                     /*captureOrigins=*/nullptr, this,
+  if (isDef && !fnSignature.resultArg.typeExpr &&
+      fnSignature.resultArg.convention != ParsedArgument::kConventionOut &&
+      !(baseName == kMainSymbolName &&
+        !isa_and_nonnull<TypeScopeASTDecl>(getParentDecl()))) {
+    Lexer scanLex(shared.diags, p.getLexer().getCursor());
+    ParserBase scan(shared, scanLex);
+    if (scan.consumeIf(Token::colon)) {
+      while (!isMatchingEndCursor(scanLex.getCursor()) &&
+             scan.getToken().isNot(Token::eof)) {
+        if (scan.getToken().isAny(Token::kw___async, Token::kw_def,
+                                  Token::kw_fn, Token::kw_struct,
+                                  Token::kw_class, Token::kw_trait,
+                                  Token::kw___enum) &&
+            scan.getToken().getIndentation().has_value()) {
+          size_t nestedIndent = *scan.getToken().getIndentation();
+          scan.consumeToken();
+          scan.skipUntilIndentation(nestedIndent);
+          continue;
+        }
+        if (scan.getToken().is(Token::kw_return)) {
+          size_t retIndent =
+              scan.getToken().getIndentation().value_or(getIndentation());
+          scan.consumeToken();
+          if (!isMatchingEndCursor(scanLex.getCursor()) &&
+              scan.getToken().isNot(Token::eof) &&
+              scan.getToken().isNot(Token::semi) &&
+              scan.isTokenInCurrentStatement(retIndent)) {
+            fnSignature.hasImplicitObjectReturn = true;
+            break;
+          }
+          continue;
+        }
+        scan.consumeToken();
+      }
+    }
+  }
+
+  TypeCheckedFnSignature tcSignature(paramList, fnSignature, nullptr, this,
                                      baseName);
 
   // If any of the arguments had an error or if the result type is a type check
@@ -2791,21 +2824,35 @@ LogicalResult DefASTDecl::resolveBody(Lexer &lexer) {
   // An implicit return is generated for functions that return None.
   bool needDefaultReturn = false;
   if (ASTType(funcOp.getUserResultType()).isNoneType() ||
-      funcOp.getNamedResultAttr())
+      funcOp.getNamedResultAttr() || hasImplicitObjectReturn)
     needDefaultReturn = true;
 
-  // We can elide the boilerplate if we can trivially the user already has a
-  // return. This won't catch cases where an 'if' has two returns in the bodies
-  // etc but is enough to avoid generating IR noise.
   if (emitter.builder->getInsertionPoint() != body.begin()) {
     if (isa<LIT::ReturnOp, LIT::RaiseOp>(
             std::prev(emitter.builder->getInsertionPoint())))
       needDefaultReturn = false;
   }
 
-  // Emit a default "return None" if the function returns nothing.
-  if (needDefaultReturn)
-    emitter.emitNormalReturn(funcOp.getLoc(), Value(), /*emitEndFunc=*/false);
+  if (needDefaultReturn) {
+    if (hasImplicitObjectReturn) {
+      SimpleLiteralNode noneExpr(ExprNode::kNoneLiteral, getLoc());
+      ASTType userResultType = funcOp.getUserResultType();
+      ExprDest resultDest(userResultType, EC_ReturnValue);
+      if (funcSignature.hasMemoryOnlyResult())
+        resultDest =
+            ExprDest(MLValue(funcOp.getArguments().back()), EC_ReturnValue);
+      if (AnyValue resultValue = emitter.emitExpr(&noneExpr, resultDest)) {
+        Value resultVal;
+        if (!funcSignature.hasMemoryOnlyResult())
+          resultVal = emitter.emitSRValue(
+              {resultValue, &noneExpr}, EC_ReturnValue,
+              funcOp.getMLIRResultType());
+        emitter.emitNormalReturn(funcOp.getLoc(), resultVal, false);
+      }
+    } else {
+      emitter.emitNormalReturn(funcOp.getLoc(), Value(), false);
+    }
+  }
 
   // Now that the body of the function is parsed, run any body decorators.
   Decorators(*this).applyBodyDecorators();

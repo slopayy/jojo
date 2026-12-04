@@ -27,7 +27,7 @@ from std.testing import assert_equal, assert_false, TestSuite
 from std.utils import IndexList
 
 
-def test_sync_parallelize() raises:
+fn test_sync_parallelize() raises:
     var num_work_items = 4
 
     var vector_stack = Array[Int, 20](fill={})
@@ -39,12 +39,12 @@ def test_sync_parallelize() raises:
     var chunk_size = ceildiv(len(vector), num_work_items)
 
     @inline(.always)
-    def parallel_fn(thread_id: Int) {var vector, var chunk_size}:
+    fn parallel_fn(thread_id: Int) {var vector, var chunk_size}:
         var start = thread_id * chunk_size
         var end = min(start + chunk_size, len(vector))
 
         @inline(.always)
-        def add_two(idx: Int) {var}:
+        fn add_two(idx: Int) {var}:
             vector[start + idx] = vector[start + idx] + 2
 
         map(end - start, add_two)
@@ -55,7 +55,7 @@ def test_sync_parallelize() raises:
         assert_equal(vector[i], Int(i + 2))
 
 
-def test_parallelize() raises:
+fn test_parallelize() raises:
     var num_work_items = num_physical_cores()
 
     var vector_stack = Array[Int, 20](fill={})
@@ -67,12 +67,12 @@ def test_parallelize() raises:
     var chunk_size = ceildiv(len(vector), num_work_items)
 
     @inline(.always)
-    def parallel_fn(thread_id: Int) {var vector, var chunk_size}:
+    fn parallel_fn(thread_id: Int) {var vector, var chunk_size}:
         var start = thread_id * chunk_size
         var end = min(start + chunk_size, len(vector))
 
         @inline(.always)
-        def add_two(idx: Int) {var}:
+        fn add_two(idx: Int) {var}:
             vector[start + idx] = vector[start + idx] + 2
 
         map(end - start, add_two)
@@ -80,34 +80,34 @@ def test_parallelize() raises:
     parallelize(parallel_fn, num_work_items)
 
 
-def printme(i: Int):
+fn printme(i: Int):
     print(i, end="")
 
 
-def test_parallelize_no_workers() raises:
+fn test_parallelize_no_workers() raises:
     # With ASSERT=warn, this prints a warning but doesn't abort.
     parallelize(printme, 10, 0)
 
 
-def test_parallelize_negative_workers() raises:
+fn test_parallelize_negative_workers() raises:
     # With ASSERT=warn, this prints a warning but doesn't abort.
     parallelize(printme, 10, -1)
 
 
-def test_parallelize_negative_work() raises:
+fn test_parallelize_negative_work() raises:
     # This should do nothing
     parallelize(printme, -1, 4)
 
 
-def test_parallelize_over_rows_zero_work() raises:
+fn test_parallelize_over_rows_zero_work() raises:
     # This should do nothing
-    def noop(start: Int, end: Int) {}:
+    fn noop(start: Int, end: Int) {}:
         pass
 
     parallelize_over_rows(noop, IndexList[1](0), 0, 1)
 
 
-def test_parallelize_unified() raises:
+fn test_parallelize_unified() raises:
     var num_work_items = num_physical_cores()
 
     var vector_stack = Array[Int, 20](fill={})
@@ -119,7 +119,7 @@ def test_parallelize_unified() raises:
     var chunk_size = ceildiv(len(vector), num_work_items)
 
     @inline(.always)
-    def parallel_fn(
+    fn parallel_fn(
         thread_id: Int,
     ) {imm vector, imm chunk_size,}:
         var start = thread_id * chunk_size
@@ -134,7 +134,7 @@ def test_parallelize_unified() raises:
         assert_equal(vector[i], Int(i + 2))
 
 
-def test_sync_parallelize_unified() raises:
+fn test_sync_parallelize_unified() raises:
     var num_work_items = 4
 
     var vector_stack = Array[Int, 20](fill={})
@@ -146,7 +146,7 @@ def test_sync_parallelize_unified() raises:
     var chunk_size = ceildiv(len(vector), num_work_items)
 
     @inline(.always)
-    def add_two_parallel(
+    fn add_two_parallel(
         thread_id: Int,
     ) {imm vector, imm chunk_size,}:
         var start = thread_id * chunk_size
@@ -161,11 +161,11 @@ def test_sync_parallelize_unified() raises:
         assert_equal(vector[i], Int(i + 2))
 
 
-def test_sync_parallelize_unified_single_item() raises:
+fn test_sync_parallelize_unified_single_item() raises:
     var result = 0
 
     @inline(.always)
-    def set_result(
+    fn set_result(
         i: Int,
     ) {mut result,}:
         result = 42
@@ -175,11 +175,11 @@ def test_sync_parallelize_unified_single_item() raises:
     assert_equal(result, 42)
 
 
-def test_sync_parallelize_unified_zero_items() raises:
+fn test_sync_parallelize_unified_zero_items() raises:
     var called = False
 
     @inline(.always)
-    def should_not_run(
+    fn should_not_run(
         i: Int,
     ) {mut called,}:
         called = True
@@ -189,7 +189,7 @@ def test_sync_parallelize_unified_zero_items() raises:
     assert_false(called)
 
 
-def test_parallelize_over_rows() raises:
+fn test_parallelize_over_rows() raises:
     var shape = IndexList[2](4, 8)
     var num_rows = shape[0]
     var row_size = shape[1]
@@ -200,7 +200,7 @@ def test_parallelize_over_rows() raises:
     for i in range(num_rows * row_size):
         data[i] = Int(0)
 
-    def process_rows(start_row: Int, end_row: Int) {imm}:
+    fn process_rows(start_row: Int, end_row: Int) {imm}:
         for row in range(start_row, end_row):
             for col in range(row_size):
                 data[row * row_size + col] = Int(row + 1)
@@ -212,5 +212,5 @@ def test_parallelize_over_rows() raises:
             assert_equal(data[row * row_size + col], Int(row + 1))
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

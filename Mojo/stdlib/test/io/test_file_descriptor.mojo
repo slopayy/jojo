@@ -18,20 +18,20 @@ from std.sys._io import stdin, stdout, stderr
 from std.testing import TestSuite, assert_equal, assert_false, assert_true
 
 
-def test_value_is_c_int() raises:
+fn test_value_is_c_int() raises:
     assert_true(type_of(stdout.value) == c_int)
     assert_equal(stdout.value, 1)
     assert_equal(stderr.value, 2)
     assert_equal(RawFileDescriptor().value, 1)
 
 
-def test_isatty_with_standard_descriptors() raises:
+fn test_isatty_with_standard_descriptors() raises:
     assert_true(type_of(stdin.isatty()) == Bool)
     assert_true(type_of(stdout.isatty()) == Bool)
     assert_true(type_of(stderr.isatty()) == Bool)
 
 
-def test_isatty_with_invalid_fd() raises:
+fn test_isatty_with_invalid_fd() raises:
     # Test with an invalid file descriptor
     # isatty should return False for invalid file descriptors
     assert_false(RawFileDescriptor(-1).isatty())
@@ -40,5 +40,5 @@ def test_isatty_with_invalid_fd() raises:
     assert_false(RawFileDescriptor(9999).isatty())
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

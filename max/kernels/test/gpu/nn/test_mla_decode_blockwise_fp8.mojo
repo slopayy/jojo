@@ -59,7 +59,7 @@ comptime NUM_LAYERS = 1  # Single layer for testing
 comptime KV_NUM_HEADS = 1  # MLA has 1 KV head
 
 
-def _palette_scale(index: Int) -> Float32:
+fn _palette_scale(index: Int) -> Float32:
     """Pick a scale from the palette by index (wrapping)."""
     if index % 9 == 0:
         return 0.25
@@ -85,7 +85,7 @@ def _palette_scale(index: Int) -> Float32:
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_blockwise_fp8[
+fn run_test_blockwise_fp8[
     q_type: DType,
     kv_type: DType,
     num_heads: Int,
@@ -611,7 +611,7 @@ def run_test_blockwise_fp8[
 # ===-----------------------------------------------------------------------===#
 
 
-def run_bench_blockwise_fp8[
+fn run_bench_blockwise_fp8[
     q_type: DType,
     kv_type: DType,
     num_heads: Int,
@@ -863,7 +863,7 @@ def run_bench_blockwise_fp8[
     var scalar_args_buf_tt = mla_args.gpu_tile_tensor()
 
     @inline(.always)
-    def kernel_launch(
+    fn kernel_launch(
         ctx: DeviceContext,
     ) raises {
         var out_tt,
@@ -916,14 +916,14 @@ def run_bench_blockwise_fp8[
 # ===-----------------------------------------------------------------------===#
 
 
-def is_benchmark() -> Bool:
+fn is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark" or arg == "-benchmark":
             return True
     return False
 
 
-def make_uniform(count: Int, value: Int) -> List[Int]:
+fn make_uniform(count: Int, value: Int) -> List[Int]:
     """Create a list of `count` identical cache lengths."""
     var result = List[Int]()
     for _ in range(count):
@@ -931,7 +931,7 @@ def make_uniform(count: Int, value: Int) -> List[Int]:
     return result^
 
 
-def run_bench_uniform[
+fn run_bench_uniform[
     num_heads: Int,
     page_size: Int,
     quant_granularity: Int,
@@ -956,7 +956,7 @@ def run_bench_uniform[
 # ===-----------------------------------------------------------------------===#
 
 
-def main() raises:
+fn main() raises:
     seed(42)
 
     with DeviceContext() as ctx:

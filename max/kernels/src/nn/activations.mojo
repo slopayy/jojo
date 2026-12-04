@@ -23,7 +23,7 @@ from std.utils.numerics import get_accum_type
 
 
 @inline(.nodebug)
-def _is_neg[
+fn _is_neg[
     dtype: DType, simd_width: SIMDLength
 ](val: SIMD[dtype, simd_width]) -> SIMD[.bool, simd_width]:
     """Returns True if the input value is negative.
@@ -49,7 +49,7 @@ def _is_neg[
 
 
 @inline(.always)
-def sign[
+fn sign[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     """Compute the sign (0, 1) of the input value.
@@ -75,7 +75,7 @@ def sign[
 
 
 @inline(.always)
-def elu[
+fn elu[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     """Compute the Elu Op using the equation $z if z >= 0 else alpha*(e^z -1)$.
@@ -100,7 +100,7 @@ def elu[
 
 
 @inline(.always)
-def relu[
+fn relu[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     """Compute the Relu Op using the equation $max(x, 0)$.
@@ -124,7 +124,7 @@ def relu[
 
 
 @inline(.always)
-def relu_n1[
+fn relu_n1[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     """Compute the Relu N1 Op using the equation $max(min(x,1),-1)$.
@@ -148,7 +148,7 @@ def relu_n1[
 
 
 @inline(.always)
-def leaky_relu[
+fn leaky_relu[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width], negative_slope: Scalar[dtype]) -> SIMD[
     dtype, simd_width
@@ -182,7 +182,7 @@ def leaky_relu[
 
 
 @inline(.always)
-def sigmoid[
+fn sigmoid[
     dtype: DType,
     simd_width: SIMDLength,
     accum: DType = get_accum_type[dtype](),
@@ -220,7 +220,7 @@ def sigmoid[
 
 
 @inline(.always)
-def silu[
+fn silu[
     dtype: DType,
     simd_width: SIMDLength,
     accum: DType = get_accum_type[dtype](),
@@ -255,7 +255,7 @@ def silu[
 
 
 @inline(.always)
-def gelu[
+fn gelu[
     dtype: DType,
     simd_width: SIMDLength,
     accum: DType = get_accum_type[dtype](),
@@ -287,7 +287,7 @@ def gelu[
 
 
 @inline(.always)
-def gelu_tanh[
+fn gelu_tanh[
     dtype: DType,
     simd_width: SIMDLength,
     accum: DType = get_accum_type[dtype](),
@@ -327,7 +327,7 @@ def gelu_tanh[
 
 
 @inline(.always)
-def gelu_quick[
+fn gelu_quick[
     dtype: DType,
     simd_width: SIMDLength,
     accum: DType = get_accum_type[dtype](),

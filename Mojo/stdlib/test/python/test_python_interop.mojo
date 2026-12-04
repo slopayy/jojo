@@ -15,7 +15,7 @@ from std.python.python import Python, PythonObject
 from std.testing import assert_equal, assert_raises, assert_true, TestSuite
 
 
-def _test_execute_python_string(mut python: Python) -> String:
+fn _test_execute_python_string(mut python: Python) -> String:
     try:
         _ = Python.evaluate("print('evaluated by PyRunString')")
         return String(Python.evaluate("'a' + 'b'"))
@@ -23,7 +23,7 @@ def _test_execute_python_string(mut python: Python) -> String:
         return String(e)
 
 
-def _test_local_import(mut python: Python) -> String:
+fn _test_local_import(mut python: Python) -> String:
     try:
         var my_module: PythonObject = Python.import_module("my_module")
         if my_module:
@@ -35,7 +35,7 @@ def _test_local_import(mut python: Python) -> String:
         return String(e)
 
 
-def _test_dynamic_import(mut python: Python, times: Int = 1) -> String:
+fn _test_dynamic_import(mut python: Python, times: Int = 1) -> String:
     comptime INLINE_MODULE = """
 called_already = False
 def hello(name):
@@ -54,7 +54,7 @@ def hello(name):
         return String(e)
 
 
-def _test_call(mut python: Python) -> String:
+fn _test_call(mut python: Python) -> String:
     try:
         var my_module: PythonObject = Python.import_module("my_module")
         return String(
@@ -71,7 +71,7 @@ def _test_call(mut python: Python) -> String:
         return String(e)
 
 
-def test_int_conversion() raises:
+fn test_int_conversion() raises:
     var py_int = Python.int(PythonObject("123"))
     # TODO: use assert_equal once we have parametric raises in __eq__.
     assert_true(py_int == PythonObject(123))
@@ -80,7 +80,7 @@ def test_int_conversion() raises:
         _ = Python.int(PythonObject("foo"))
 
 
-def test_float_conversion() raises:
+fn test_float_conversion() raises:
     var math = Python.import_module("math")
 
     var f = Python.float(PythonObject("123.45"))
@@ -93,12 +93,12 @@ def test_float_conversion() raises:
         _ = Python.float(PythonObject("foo"))
 
 
-def test_str_conversion() raises:
+fn test_str_conversion() raises:
     var py_str = Python.str(PythonObject(123))
     assert_true(py_str == PythonObject("123"))
 
 
-def test_imports() raises:
+fn test_imports() raises:
     var python = Python()
     assert_equal(_test_local_import(python), "orange")
 
@@ -110,7 +110,7 @@ def test_imports() raises:
     assert_equal(_test_dynamic_import(python, times=2), "Again?")
 
 
-def test_call() raises:
+fn test_call() raises:
     var python = Python()
     assert_equal(
         _test_call(python),
@@ -121,7 +121,7 @@ def test_call() raises:
     )
 
 
-def test_object_properties() raises:
+fn test_object_properties() raises:
     var python = Python()
     var obj: PythonObject = [1, 2.4, True, "False"]
     assert_equal(String(obj), "[1, 2.4, True, 'False']")
@@ -135,5 +135,5 @@ def test_object_properties() raises:
     assert_equal(_test_execute_python_string(python), "ab")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

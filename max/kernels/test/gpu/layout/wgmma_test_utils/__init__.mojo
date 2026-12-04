@@ -24,7 +24,7 @@ from layout.tensor_core_async import (
 )
 
 
-def _lhs_descriptor[
+fn _lhs_descriptor[
     dtype: DType,
     LayoutType: TensorLayout,
     //,
@@ -53,7 +53,7 @@ def _lhs_descriptor[
     ](tensor.ptr)
 
 
-def _rhs_descriptor[
+fn _rhs_descriptor[
     dtype: DType,
     LayoutType: TensorLayout,
     //,

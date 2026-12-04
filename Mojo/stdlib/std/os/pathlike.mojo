@@ -23,7 +23,7 @@ from std.os import PathLike
 trait PathLike:
     """A trait representing file system paths."""
 
-    def __fspath__(self) -> String:
+    fn __fspath__(self) -> String:
         """Return the file system path representation of the object.
 
         Returns:

@@ -568,7 +568,7 @@ you, утра, боль, хорошие, пришёл, открой, брось,
 """
 
 
-def gen_word_pairs[words: String = words_en]() -> List[String]:
+fn gen_word_pairs[words: String = words_en]() -> List[String]:
     var result = List[String]()
     var list = words.split(",")
     for w in list:
@@ -582,13 +582,13 @@ def gen_word_pairs[words: String = words_en]() -> List[String]:
 # ===-----------------------------------------------------------------------===#
 # Benchmarks
 # ===-----------------------------------------------------------------------===#
-def bench_small_keys[
+fn bench_small_keys[
     s: String, HasherType: Hasher & Deinitable & Defaultable
 ](mut b: Bencher) raises:
     var words = gen_word_pairs[s]()
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         for w in words:
             var h = hash[HasherType](w)
             keep(h)
@@ -596,11 +596,11 @@ def bench_small_keys[
     b.iter(call_fn)
 
 
-def bench_long_key[
+fn bench_long_key[
     s: String, HasherType: Hasher & Deinitable & Defaultable
 ](mut b: Bencher) raises:
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         var h = hash[HasherType](s)
         keep(h)
 
@@ -610,7 +610,7 @@ def bench_long_key[
 # ===-----------------------------------------------------------------------===#
 # Benchmark Main
 # ===-----------------------------------------------------------------------===#
-def main() raises:
+fn main() raises:
     var m = Bench(BenchConfig(num_repetitions=1))
     m.bench_function(
         bench_small_keys[words_ar, AHasher[SIMD[.uint64, 4](0)]],

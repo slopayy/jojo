@@ -14,13 +14,13 @@
 from internal_utils import get_defined_shape, parse_shape
 
 
-def print_static_shape[x: List[Int]]():
+fn print_static_shape[x: List[Int]]():
     comptime for i in range(len(x)):
         comptime xi = x[i]
         print("dim", i, "=", xi)
 
 
-def main() raises:
+fn main() raises:
     comptime shape_mnk = parse_shape["10x20x30"]()
     print_static_shape[shape_mnk]()
     comptime assert shape_mnk[0] == 10

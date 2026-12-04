@@ -82,7 +82,7 @@ comptime _SOFTMAX_EXCHANGE_BARRIER: Int32 = 0
 
 
 @inline(.always)
-def depth512_scale_write_output[
+fn depth512_scale_write_output[
     output_type: DType,
     qkv_dtype: DType,
     config: Depth512SM100Config[qkv_dtype],
@@ -170,7 +170,7 @@ def depth512_scale_write_output[
 
     # ---- Helper: load from TMEM, scale, write to SMEM --------------------
     @inline(.always)
-    def read_scale_write(
+    fn read_scale_write(
         o_tmem: TmemAddress,
         col_base: Int,
     ) {imm}:
@@ -251,7 +251,7 @@ def depth512_scale_write_output[
 
 
 @inline(.always)
-def depth512_softmax[
+fn depth512_softmax[
     SinkType: OptionalPointer,
     //,
     MaskType: MHAMask,
@@ -457,16 +457,16 @@ def depth512_softmax[
     # ---- Inner helpers ---------------------------------------------------
 
     @inline(.always)
-    def s_load[i: Int]() {imm s} -> f32x2:
+    fn s_load[i: Int]() {imm s} -> f32x2:
         return f32x2(s[2 * i], s[2 * i + 1])
 
     @inline(.always)
-    def s_store[i: Int](v: f32x2) {mut s}:
+    fn s_store[i: Int](v: f32x2) {mut s}:
         s[2 * i] = v[0]
         s[2 * i + 1] = v[1]
 
     @inline(.always)
-    def mask_batch[
+    fn mask_batch[
         N: Int, //, mask_strategy: MaskStrategy
     ](mut batch: Array[Scalar[accum_dtype], N], kv_col: UInt32) {imm}:
         """Apply mask to a batch of score elements."""
@@ -486,7 +486,7 @@ def depth512_softmax[
         )
 
     @inline(.always)
-    def exchange_reduce[
+    fn exchange_reduce[
         op: StringLiteral,  # "max" or "add"
     ](partial_val: Float32) {imm} -> Float32:
         """Exchange partial value between paired threads via correction_smem.
@@ -522,7 +522,7 @@ def depth512_softmax[
     # masking + max of batch N overlaps with the TMEM load of batch N+1.
 
     @inline(.always)
-    def load_mask_max_impl[
+    fn load_mask_max_impl[
         *, mask_strategy: MaskStrategy
     ](s_tmem: UInt32, kv_row: UInt32) {mut s, imm} -> StaticTuple[
         Float32, max_unroll
@@ -594,7 +594,7 @@ def depth512_softmax[
         return vrow_max
 
     @inline(.always)
-    def init_load_mask_max[
+    fn init_load_mask_max[
         mask_strategy: MaskStrategy
     ](kv_row: UInt32) {imm} -> Float32:
         """Load S, mask, return partial max (scalar)."""
@@ -603,7 +603,7 @@ def depth512_softmax[
         )
 
     @inline(.always)
-    def load_mask_max[
+    fn load_mask_max[
         mask_strategy: MaskStrategy
     ](s_tmem: UInt32, kv_row: UInt32, old_max: Float32) {imm} -> Float32:
         """Load S, mask, return partial max combined with old_max."""
@@ -617,7 +617,7 @@ def depth512_softmax[
     # score_to_logit_ratio, then write P to SMEM in batches.
 
     @inline(.always)
-    def store_exp(row_max: Float32) {imm} -> f32x2:
+    fn store_exp(row_max: Float32) {imm} -> f32x2:
         comptime exp_simd = 2
         comptime vs_len = effective_bn // exp_simd
         comptime score_to_logit_ratio: Int = 4
@@ -640,12 +640,12 @@ def depth512_softmax[
             vneg_max_scaled = f32x2(-row_max * scale_log2e)
 
         @inline(.always)
-        def score_to_logit(score: f32x2) {imm} -> f32x2:
+        fn score_to_logit(score: f32x2) {imm} -> f32x2:
             return fma_ftz(score, vscale, vneg_max_scaled)
 
         # Interleaved exp: score_to_logit runs ahead by score_to_logit_ratio.
         @inline(.always)
-        def exp_iter[idx: Int]() {imm}:
+        fn exp_iter[idx: Int]() {imm}:
             comptime if idx < vs_len // score_to_logit_ratio:
                 comptime for i in range(score_to_logit_ratio):
                     comptime j = score_to_logit_ratio * idx + i
@@ -666,7 +666,7 @@ def depth512_softmax[
         ), "P store byte width (16) must be a multiple of dtype size"
 
         @inline(.always)
-        def write_p_batch[start_elem: Int, num_elems: Int]() {imm}:
+        fn write_p_batch[start_elem: Int, num_elems: Int]() {imm}:
             comptime assert num_elems % p_elems_per_store == 0, (
                 "write_p_batch num_elems must be a multiple of the per-store"
                 " element count (16/size_of[dtype])"
@@ -675,7 +675,7 @@ def depth512_softmax[
                 comptime base = start_elem + c
 
                 @inline(.always)
-                def pack_vals[n: Int]() {imm} -> SIMD[qkv_dtype, n]:
+                fn pack_vals[n: Int]() {imm} -> SIMD[qkv_dtype, n]:
                     var vec = SIMD[accum_dtype, n](0)
                     comptime for k in range(n):
                         vec[k] = s[base + k]
@@ -779,7 +779,7 @@ def depth512_softmax[
     var s_nxt_tmem = s_even_tmem
 
     @inline(.always)
-    def main_loop_body[
+    fn main_loop_body[
         mask_strategy: MaskStrategy
     ]() {
         mut row_max,

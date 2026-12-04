@@ -18,7 +18,7 @@ from test_utils.math import compare, libm_call
 from std.testing import assert_almost_equal, assert_equal, TestSuite
 
 
-def test_erf_float32() raises:
+fn test_erf_float32() raises:
     assert_equal(erf(Float32(0)), 0.0)
     assert_almost_equal(erf(SIMD[.float32, 2](2)), 0.995322)
     assert_almost_equal(erf(Float32(0.1)), 0.112462)
@@ -27,7 +27,7 @@ def test_erf_float32() raises:
     assert_almost_equal(erf(Float32(-2)), -0.995322)
 
 
-def test_erf_float64() raises:
+fn test_erf_float64() raises:
     assert_equal(erf(Float64(0)), 0.0)
     assert_almost_equal(erf(SIMD[.float64, 2](2)), 0.995322)
     assert_almost_equal(erf(Float64(0.1)), 0.112462)
@@ -36,7 +36,7 @@ def test_erf_float64() raises:
     assert_almost_equal(erf(Float64(-2)), -0.995322)
 
 
-def test_erf_libm() raises:
+fn test_erf_libm() raises:
     seed(0)
     var N = 8192
     comptime test_dtype = DType.float32
@@ -59,7 +59,7 @@ def test_erf_libm() raises:
     ## libm erf result
     ####################
     @inline(.always)
-    def erf_libm[
+    fn erf_libm[
         dtype: DType, simd_width: SIMDLength
     ](arg: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
         return libm_call["erff", "err"](arg)
@@ -83,5 +83,5 @@ def test_erf_libm() raises:
     assert_almost_equal(err, abs_rel_err)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

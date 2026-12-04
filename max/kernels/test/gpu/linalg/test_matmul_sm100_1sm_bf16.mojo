@@ -30,21 +30,21 @@ from std.utils.index import Index, IndexList
 from std.utils.static_tuple import StaticTuple
 
 
-def is_benchmark() -> Bool:
+fn is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark":
             return True
     return False
 
 
-def simple_init() -> Bool:
+fn simple_init() -> Bool:
     for arg in argv():
         if arg == "--simple-init":
             return True
     return False
 
 
-def test_blackwell_matmul_tma_umma_warp_specialized[
+fn test_blackwell_matmul_tma_umma_warp_specialized[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -190,7 +190,7 @@ def test_blackwell_matmul_tma_umma_warp_specialized[
     _ = c_device_ref^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime dtype = DType.bfloat16
 

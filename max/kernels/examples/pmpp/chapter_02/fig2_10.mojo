@@ -20,7 +20,7 @@ from max.gpu import global_idx
 # ========================== KERNEL CODE ==========================
 
 
-def vec_add(
+fn vec_add(
     a: UnsafePointer[Float32, MutUntrackedOrigin],
     b: UnsafePointer[Float32, MutUntrackedOrigin],
     c: UnsafePointer[Float32, MutUntrackedOrigin],

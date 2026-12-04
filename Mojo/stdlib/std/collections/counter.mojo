@@ -104,11 +104,11 @@ struct Counter[
     # Life cycle methods
     # ===------------------------------------------------------------------=== #
 
-    def __init__(out self):
+    fn __init__(out self):
         """Create a new, empty `Counter` object."""
         self._data = Dict[Self.V, Int, Self.H]()
 
-    def __init__(out self, var *values: Self.V):
+    fn __init__(out self, var *values: Self.V):
         """Create a new `Counter` from a list of values.
 
         Args:
@@ -133,7 +133,7 @@ struct Counter[
         for item in values:
             self._data.setdefault(item.copy(), 0) += 1
 
-    def __init__[
+    fn __init__[
         IterableType: Iterable,
     ](
         out self,
@@ -173,7 +173,7 @@ struct Counter[
             self._data.setdefault(rebind_var[Self.V](value^), 0) += 1
 
     @staticmethod
-    def fromkeys(keys: List[Self.V], value: Int) -> Self:
+    fn fromkeys(keys: List[Self.V], value: Int) -> Self:
         """Create a new `Counter` from a list of keys and a default value.
 
         Args:
@@ -202,7 +202,7 @@ struct Counter[
     # Operator dunders
     # ===------------------------------------------------------------------=== #
 
-    def __getitem__(self, key: Self.V) -> Int:
+    fn __getitem__(self, key: Self.V) -> Int:
         """Get the count of a key.
 
         Args:
@@ -213,7 +213,7 @@ struct Counter[
         """
         return self.get(key, 0)
 
-    def __setitem__(mut self, value: Self.V, count: Int):
+    fn __setitem__(mut self, value: Self.V, count: Int):
         """Set a value in the keyword `Counter` by key.
 
         Args:
@@ -222,7 +222,7 @@ struct Counter[
         """
         self._data[value.copy()] = count
 
-    def __iter__(deinit self) -> Self.IteratorOwnedType:
+    fn __iter__(deinit self) -> Self.IteratorOwnedType:
         """Consume the counter and iterate over its keys.
 
         Returns:
@@ -230,7 +230,7 @@ struct Counter[
         """
         return {_DictEntryIterOwned(self._data^, 0)}
 
-    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         """Iterate over the `Counter`'s keys as immutable references.
 
         Returns:
@@ -246,7 +246,7 @@ struct Counter[
             )
         )
 
-    def __contains__(self, key: Self.V) -> Bool:
+    fn __contains__(self, key: Self.V) -> Bool:
         """Check if a given key is in the `Counter` or not.
 
         Args:
@@ -261,7 +261,7 @@ struct Counter[
     # Trait implementations
     # ===------------------------------------------------------------------=== #
 
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         """Returns the number of elements currently stored in the `Counter`.
 
         Returns:
@@ -269,7 +269,7 @@ struct Counter[
         """
         return len(self._data)
 
-    def __bool__(self) -> Bool:
+    fn __bool__(self) -> Bool:
         """Check if the `Counter` is empty or not.
 
         Returns:
@@ -277,7 +277,7 @@ struct Counter[
         """
         return Bool(len(self))
 
-    def _write_counter_body[
+    fn _write_counter_body[
         f_key: def(Self.V, mut Some[Writer]) thin,
         f_val: def(Int, mut Some[Writer]) thin,
     ](self, mut writer: Some[Writer]) where conforms_to(Self.V, Writable):
@@ -304,7 +304,7 @@ struct Counter[
         writer.write_string("}")
 
     @inline(.never)
-    def write_to(
+    fn write_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.V, Writable):
         """Write this `Counter` to a writer.
@@ -321,7 +321,7 @@ struct Counter[
         ](writer)
 
     @inline(.never)
-    def write_repr_to(
+    fn write_repr_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.V, Writable):
         """Write the repr of this `Counter` to a writer.
@@ -335,7 +335,7 @@ struct Counter[
 
         var self_ptr = Pointer(to=self)
 
-        def write_fields(mut w: Some[Writer]) {self_ptr}:
+        fn write_fields(mut w: Some[Writer]) {self_ptr}:
             self_ptr[]._write_counter_body[
                 f_key=fmt.write_repr_to[Self.V],
                 f_val=fmt.write_repr_to[Int],
@@ -349,7 +349,7 @@ struct Counter[
     # Comparison operators
     # ===------------------------------------------------------------------=== #
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         """Check if all counts agree. Missing counts are treated as zero.
 
         Args:
@@ -367,7 +367,7 @@ struct Counter[
                 return False
         return True
 
-    def le(self, other: Self) -> Bool:
+    fn le(self, other: Self) -> Bool:
         """Check if all counts are less than or equal to those in the other
         `Counter`.
 
@@ -399,7 +399,7 @@ struct Counter[
                 return False
         return True
 
-    def lt(self, other: Self) -> Bool:
+    fn lt(self, other: Self) -> Bool:
         """Check if all counts are less than those in the other `Counter`.
 
         Note that since we check that _all_ counts satisfy the condition, this
@@ -430,7 +430,7 @@ struct Counter[
                 return False
         return True
 
-    def gt(self, other: Self) -> Bool:
+    fn gt(self, other: Self) -> Bool:
         """Check if all counts are greater than those in the other `Counter`.
 
         Note that since we check that _all_ counts satisfy the condition, this
@@ -457,7 +457,7 @@ struct Counter[
         """
         return other.lt(self)
 
-    def ge(self, other: Self) -> Bool:
+    fn ge(self, other: Self) -> Bool:
         """Check if all counts are greater than or equal to those in the other
         `Counter`.
 
@@ -489,7 +489,7 @@ struct Counter[
     # Binary operators
     # ===------------------------------------------------------------------=== #
 
-    def __add__(self, other: Self) -> Self:
+    fn __add__(self, other: Self) -> Self:
         """Add counts from two `Counter`s.
 
         Args:
@@ -505,7 +505,7 @@ struct Counter[
 
         return +result  # Remove zero and negative counts
 
-    def __iadd__(mut self, other: Self):
+    fn __iadd__(mut self, other: Self):
         """Add counts from another `Counter` to this `Counter`.
 
         Args:
@@ -514,7 +514,7 @@ struct Counter[
         self.update(other)
         self._keep_positive()
 
-    def __sub__(self, other: Self) -> Self:
+    fn __sub__(self, other: Self) -> Self:
         """Subtract counts, but keep only results with positive counts.
 
         Args:
@@ -530,7 +530,7 @@ struct Counter[
 
         return +result  # Remove zero and negative counts
 
-    def __isub__(mut self, other: Self):
+    fn __isub__(mut self, other: Self):
         """Subtract counts from another `Counter` from this `Counter`, but keep
         only results with positive counts.
 
@@ -540,7 +540,7 @@ struct Counter[
         self.subtract(other)
         self._keep_positive()
 
-    def __and__(self, other: Self) -> Self:
+    fn __and__(self, other: Self) -> Self:
         """Intersection: keep common elements with the minimum count.
 
         Args:
@@ -558,7 +558,7 @@ struct Counter[
 
         return result^
 
-    def __iand__(mut self, other: Self):
+    fn __iand__(mut self, other: Self):
         """Intersection: keep common elements with the minimum count.
 
         Args:
@@ -575,7 +575,7 @@ struct Counter[
                 var key_copy = key.copy()  # Copy due to incorrect origins.
                 self[key_copy] = min(self.get(key, 0), other.get(key, 0))
 
-    def __or__(self, other: Self) -> Self:
+    fn __or__(self, other: Self) -> Self:
         """Union: keep all elements with the maximum count.
 
         Args:
@@ -598,7 +598,7 @@ struct Counter[
 
         return result^
 
-    def __ior__(mut self, other: Self):
+    fn __ior__(mut self, other: Self):
         """Union: keep all elements with the maximum count.
 
         Args:
@@ -609,7 +609,7 @@ struct Counter[
             if newcount > 0:
                 self[key] = newcount
 
-    def _keep_positive(mut self):
+    fn _keep_positive(mut self):
         """Remove zero and negative counts from the `Counter`."""
         for key in self.keys():
             if self.get(key, 0) <= 0:
@@ -623,7 +623,7 @@ struct Counter[
     # Unary operators
     # ===------------------------------------------------------------------=== #
 
-    def __pos__(self) -> Self:
+    fn __pos__(self) -> Self:
         """Return a shallow copy of the `Counter`, stripping non-positive
         counts.
 
@@ -636,7 +636,7 @@ struct Counter[
                 result[item.key] = item.value
         return result^
 
-    def __neg__(self) -> Self:
+    fn __neg__(self) -> Self:
         """Subtract from an empty `Counter`. Strips positive and zero counts,
         and flips the sign on negative counts.
 
@@ -653,7 +653,7 @@ struct Counter[
     # Methods
     # ===------------------------------------------------------------------=== #
 
-    def get(self, value: Self.V) -> Optional[Int]:
+    fn get(self, value: Self.V) -> Optional[Int]:
         """Get a value from the `Counter`.
 
         Args:
@@ -675,7 +675,7 @@ struct Counter[
         """
         return self._data.get(value)
 
-    def get(self, value: Self.V, default: Int) -> Int:
+    fn get(self, value: Self.V, default: Int) -> Int:
         """Get a value from the `Counter`.
 
         Args:
@@ -697,7 +697,7 @@ struct Counter[
         """
         return self._data.get(value, default)
 
-    def pop(mut self, value: Self.V) raises -> Int:
+    fn pop(mut self, value: Self.V) raises -> Int:
         """Remove a value from the `Counter` by value.
 
         Args:
@@ -726,7 +726,7 @@ struct Counter[
         """
         return self._data.pop(value)
 
-    def pop(mut self, value: Self.V, var default: Int) -> Int:
+    fn pop(mut self, value: Self.V, var default: Int) -> Int:
         """Remove a value from the `Counter` by value.
 
         Args:
@@ -753,7 +753,7 @@ struct Counter[
         """
         return self._data.pop(value, default)
 
-    def keys(
+    fn keys(
         ref self,
     ) -> _DictKeyIter[Self.V, Int, Self.H, origin_of(self._data)]:
         """Iterate over the `Counter`'s keys as immutable references.
@@ -782,7 +782,7 @@ struct Counter[
             )
         )
 
-    def values(
+    fn values(
         ref self,
     ) -> _DictValueIter[Self.V, Int, Self.H, origin_of(self._data)]:
         """Iterate over the `Counter`'s values as references.
@@ -816,7 +816,7 @@ struct Counter[
             )
         )
 
-    def items(
+    fn items(
         ref self,
     ) -> _DictEntryIter[Self.V, Int, Self.H, origin_of(self._data)]:
         """Iterate over the `Counter`'s entries as immutable references.
@@ -842,7 +842,7 @@ struct Counter[
             self._data,
         )
 
-    def clear(mut self):
+    fn clear(mut self):
         """Remove all elements from the `Counter`.
 
         Example:
@@ -858,7 +858,7 @@ struct Counter[
         """
         self._data.clear()
 
-    def popitem(mut self) raises -> CountTuple[Self.V]:
+    fn popitem(mut self) raises -> CountTuple[Self.V]:
         """Remove and return an arbitrary (key, value) pair from the `Counter`.
         Useful for destructively iterating over the `Counter`.
         Returns in LIFO order.
@@ -888,7 +888,7 @@ struct Counter[
 
     # Special methods for counter
 
-    def total(self) -> Int:
+    fn total(self) -> Int:
         """Return the total of all counts in the `Counter`.
 
         Returns:
@@ -910,7 +910,7 @@ struct Counter[
             total += count
         return total
 
-    def most_common(self, n: Int) -> List[CountTuple[Self.V]]:
+    fn most_common(self, n: Int) -> List[CountTuple[Self.V]]:
         """Return a list of the `n` most common elements and their counts from
         the most common to the least.
 
@@ -939,14 +939,14 @@ struct Counter[
             var t = CountTuple[Self.V](item.key, item.value)
             items.append(t^)
 
-        def comparator(a: CountTuple[Self.V], b: CountTuple[Self.V]) -> Bool:
+        fn comparator(a: CountTuple[Self.V], b: CountTuple[Self.V]) -> Bool:
             return a < b
 
         sort(items, comparator)
         items.shrink(max(0, min(n, len(items))))
         return items^
 
-    def elements(self) -> List[Self.V]:
+    fn elements(self) -> List[Self.V]:
         """Return an iterator over elements repeating each as many times as its
         count.
 
@@ -969,7 +969,7 @@ struct Counter[
                 elements.append(item.key.copy())
         return elements^
 
-    def update(mut self, other: Self):
+    fn update(mut self, other: Self):
         """Update the `Counter`, like `Dict.update()` but add counts instead of
         replacing them.
 
@@ -991,7 +991,7 @@ struct Counter[
         for item in other.items():
             self._data.setdefault(item.key.copy(), 0) += item.value
 
-    def subtract(mut self, other: Self):
+    fn subtract(mut self, other: Self):
         """Subtract counts. Both inputs and outputs may be zero or negative.
 
         Args:
@@ -1030,7 +1030,7 @@ struct CountTuple[V: KeyElement & Copyable & Deinitable](Comparable, Copyable):
     # Life cycle methods
     # ===------------------------------------------------------------------=== #
 
-    def __init__(out self, value: Self.V, count: Int):
+    fn __init__(out self, value: Self.V, count: Int):
         """Create a new `CountTuple`.
 
         Args:
@@ -1044,7 +1044,7 @@ struct CountTuple[V: KeyElement & Copyable & Deinitable](Comparable, Copyable):
     # Operator dunders
     # ===------------------------------------------------------------------=== #
 
-    def __lt__(self, other: Self) -> Bool:
+    fn __lt__(self, other: Self) -> Bool:
         """Compare two `CountTuple`s by count, then by value.
 
         Args:
@@ -1056,7 +1056,7 @@ struct CountTuple[V: KeyElement & Copyable & Deinitable](Comparable, Copyable):
         """
         return self._count > other._count
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         """Compare two `CountTuple`s for equality.
 
         Args:
@@ -1068,7 +1068,7 @@ struct CountTuple[V: KeyElement & Copyable & Deinitable](Comparable, Copyable):
         return self._count == other._count
 
     @inline(.always)
-    def __getitem__(self, idx: Int) -> Variant[Self.V, Int]:
+    fn __getitem__(self, idx: Int) -> Variant[Self.V, Int]:
         """Get an element in the `CountTuple`.
 
         Args:

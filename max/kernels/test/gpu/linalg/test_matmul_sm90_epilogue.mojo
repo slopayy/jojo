@@ -28,7 +28,7 @@ comptime wgmma_shape[wgmma_n: Int, a_dtype: DType] = Index(
 )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_matmul_sm90[
             .bfloat16,
@@ -164,7 +164,7 @@ def main() raises:
         ](ctx, Int(91), Idx[111], Idx[588])
 
         @inline(.always)
-        def test_lambda_fn_square[
+        fn test_lambda_fn_square[
             _dtype: DType, width: SIMDLength, *, alignment: Int
         ](idx: Coord, val: SIMD[_dtype, width]) -> SIMD[_dtype, width]:
             comptime assert (
@@ -184,7 +184,7 @@ def main() raises:
         ](ctx, Int(277), Idx[2560], Idx[128], test_lambda_fn_square)
 
         @inline(.always)
-        def test_lambda_add_coords[
+        fn test_lambda_add_coords[
             _dtype: DType, width: SIMDLength, *, alignment: Int
         ](idx: Coord, val: SIMD[_dtype, width]) -> SIMD[_dtype, width]:
             comptime assert (

@@ -27,7 +27,7 @@ trait Indexer:
     types like `SIMD` to not have to be converted to an `Int` first.
     """
 
-    def __mlir_index__(self) -> __mlir_type.index:
+    fn __mlir_index__(self) -> __mlir_type.index:
         """Convert to index.
 
         Returns:
@@ -42,7 +42,7 @@ trait Indexer:
 
 
 @inline(.nodebug)
-def index[T: Indexer](idx: T, /) -> Int:
+fn index[T: Indexer](idx: T, /) -> Int:
     """Returns the value of `__mlir_index__` for the given value.
 
     Parameters:
@@ -95,7 +95,7 @@ trait Intable:
     instead.
     """
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         """Get the integral representation of the value.
 
         Returns:
@@ -134,7 +134,7 @@ trait IntableRaising:
     ```
     """
 
-    def __int__(self) raises -> Int:
+    fn __int__(self) raises -> Int:
         """Get the integral representation of the value.
 
         Returns:
@@ -147,5 +147,5 @@ trait IntableRaising:
 
 
 trait _FromInt:
-    def __init__(out self, *, from_int: Int):
+    fn __init__(out self, *, from_int: Int):
         ...

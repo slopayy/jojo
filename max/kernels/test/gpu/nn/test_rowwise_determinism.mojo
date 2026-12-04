@@ -58,7 +58,7 @@ from std.utils.index import Index
 comptime _NUM_RUNS = 8
 
 
-def _fill_pseudorandom[dtype: DType](buf: HostBuffer[dtype], n: Int):
+fn _fill_pseudorandom[dtype: DType](buf: HostBuffer[dtype], n: Int):
     """Fills with a deterministic LCG stream in [-1, 1)."""
     var state = UInt64(0x9E3779B97F4A7C15)
     for i in range(n):
@@ -67,7 +67,7 @@ def _fill_pseudorandom[dtype: DType](buf: HostBuffer[dtype], n: Int):
         buf[i] = ((Float64(Int(u)) / 32768.0) - 1.0).cast[dtype]()
 
 
-def _fnv1a64[dtype: DType](buf: HostBuffer[dtype], n: Int) -> UInt64:
+fn _fnv1a64[dtype: DType](buf: HostBuffer[dtype], n: Int) -> UInt64:
     """FNV-1a over the buffer's raw bytes."""
     var ptr = buf.unsafe_ptr().bitcast[UInt8]()
     var h = UInt64(0xCBF29CE484222325)
@@ -76,7 +76,7 @@ def _fnv1a64[dtype: DType](buf: HostBuffer[dtype], n: Int) -> UInt64:
     return h
 
 
-def _count_nans[dtype: DType](buf: HostBuffer[dtype], n: Int) -> Int:
+fn _count_nans[dtype: DType](buf: HostBuffer[dtype], n: Int) -> Int:
     var count = 0
     for i in range(n):
         if isnan(buf[i]):
@@ -84,7 +84,7 @@ def _count_nans[dtype: DType](buf: HostBuffer[dtype], n: Int) -> Int:
     return count
 
 
-def _verdict(hashes: List[UInt64], nans: Int) -> Bool:
+fn _verdict(hashes: List[UInt64], nans: Int) -> Bool:
     var all_equal = True
     for r in range(len(hashes)):
         if hashes[r] != hashes[0]:
@@ -96,7 +96,7 @@ def _verdict(hashes: List[UInt64], nans: Int) -> Bool:
     return all_equal and nans == 0
 
 
-def _probe_layer_norm[
+fn _probe_layer_norm[
     dtype: DType, rows: Int, cols: Int
 ](ctx: DeviceContext) raises -> Bool:
     """Runs layer_norm N times on identical input; returns True when all
@@ -129,7 +129,7 @@ def _probe_layer_norm[
     var epsilon = Scalar[dtype](1e-5)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var in_buf} -> SIMD[dtype, width]:
         var idx = in_buf.layout(coords)
@@ -138,7 +138,7 @@ def _probe_layer_norm[
         ](idx)
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) {var out_buf}:
         var idx = out_buf.layout(coords)
@@ -178,7 +178,7 @@ def _probe_layer_norm[
     return _verdict(hashes, nans)
 
 
-def _probe_rms_norm[
+fn _probe_rms_norm[
     dtype: DType, rows: Int, cols: Int
 ](ctx: DeviceContext) raises -> Bool:
     """Runs rms_norm N times on identical input; returns True when all
@@ -206,7 +206,7 @@ def _probe_rms_norm[
     comptime epsilon = Float32(1e-5)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var in_buf} -> SIMD[dtype, width]:
         var idx = in_buf.layout(coords)
@@ -215,7 +215,7 @@ def _probe_rms_norm[
         ](idx)
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) {var out_buf}:
         var idx = out_buf.layout(coords)
@@ -249,7 +249,7 @@ def _probe_rms_norm[
     return _verdict(hashes, nans)
 
 
-def _probe_softmax[
+fn _probe_softmax[
     dtype: DType, rows: Int, cols: Int
 ](ctx: DeviceContext) raises -> Bool:
     """Runs softmax N times on identical input; returns True when all
@@ -271,7 +271,7 @@ def _probe_softmax[
     var out_buf = TileTensor(out_d, row_major(Coord(shape)))
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var in_buf} -> SIMD[dtype, width]:
         var idx = in_buf.layout(coords)
@@ -302,7 +302,7 @@ def _probe_softmax[
     return _verdict(hashes, nans)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         var ok = True
         # Block tier through BlockReducer.generic (Welford). fp32 is the

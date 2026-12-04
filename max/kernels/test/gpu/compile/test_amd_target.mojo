@@ -18,10 +18,10 @@ from max.gpu import block_dim, block_idx, grid_dim, thread_idx
 # CHECK-LABEL: test_amd_dims
 # CHECK: 14 15 16
 # CHECK: 2 3 4
-def test_amd_dims(ctx: DeviceContext) raises:
+fn test_amd_dims(ctx: DeviceContext) raises:
     print("== test_amd_dims")
 
-    def test_dims_kernel():
+    fn test_dims_kernel():
         if (
             block_idx.x == 0
             and block_idx.y == 0
@@ -41,6 +41,6 @@ def test_amd_dims(ctx: DeviceContext) raises:
     ctx.synchronize()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_amd_dims(ctx)

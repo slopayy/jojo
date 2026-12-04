@@ -19,7 +19,7 @@ from std.random import random_ui64
 from std.math import ceildiv
 
 
-def grid_exclusive_scan(bits: UnsafePointer[mut=True, UInt32, _], N: Int):
+fn grid_exclusive_scan(bits: UnsafePointer[mut=True, UInt32, _], N: Int):
     """CPU-based exclusive scan for simplicity.
 
     Args:
@@ -33,7 +33,7 @@ def grid_exclusive_scan(bits: UnsafePointer[mut=True, UInt32, _], N: Int):
         sum += tmp
 
 
-def radix_sort_iter(
+fn radix_sort_iter(
     input: UnsafePointer[UInt32, ImmutAnyOrigin],
     output: UnsafePointer[UInt32, MutAnyOrigin],
     bits: UnsafePointer[UInt32, MutAnyOrigin],
@@ -63,7 +63,7 @@ def radix_sort_iter(
         bits[i] = bit
 
 
-def radix_scatter(
+fn radix_scatter(
     input: UnsafePointer[UInt32, ImmutAnyOrigin],
     output: UnsafePointer[UInt32, MutAnyOrigin],
     bits: UnsafePointer[UInt32, MutAnyOrigin],
@@ -100,7 +100,7 @@ def radix_scatter(
         output[dst] = key
 
 
-def cpu_radix_sort(
+fn cpu_radix_sort(
     data: UnsafePointer[mut=True, UInt32, _], N: Int, num_bits: Int
 ):
     """CPU radix sort for verification.
@@ -138,7 +138,7 @@ def cpu_radix_sort(
     count1.free()
 
 
-def find_max(data: UnsafePointer[UInt32, _], N: Int) -> UInt32:
+fn find_max(data: UnsafePointer[UInt32, _], N: Int) -> UInt32:
     """Find maximum value in array.
 
     Args:
@@ -155,7 +155,7 @@ def find_max(data: UnsafePointer[UInt32, _], N: Int) -> UInt32:
     return max_val
 
 
-def count_bits(value: UInt32) -> Int:
+fn count_bits(value: UInt32) -> Int:
     """Count number of bits needed to represent value.
 
     Args:
@@ -172,7 +172,7 @@ def count_bits(value: UInt32) -> Int:
     return bits
 
 
-def main() raises:
+fn main() raises:
     var N = 10000
 
     # Allocate host memory

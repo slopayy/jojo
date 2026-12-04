@@ -13,7 +13,7 @@
 """Provides helper functions for comparing values in tests."""
 
 
-def _minmax[
+fn _minmax[
     dtype: DType, //
 ](x: Pointer[Scalar[dtype], _], N: Int) -> Tuple[Scalar[dtype], Scalar[dtype]]:
     var max_val = x[unsafe_offset=0]
@@ -26,7 +26,7 @@ def _minmax[
     return (min_val, max_val)
 
 
-def compare[
+fn compare[
     dtype: DType, verbose: Bool = True
 ](
     x: Pointer[Scalar[dtype], _],

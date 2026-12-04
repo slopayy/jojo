@@ -55,7 +55,7 @@ struct AddFusionTile(ElementwiseFusionTile):
     var b: TileTensor[.float32, FullLayout, MutUntrackedOrigin]
 
     @inline(.always)
-    def compute[
+    fn compute[
         dtype: DType,
         rank: Int,
         LayoutType: TensorLayout,
@@ -102,7 +102,7 @@ struct AddFusionTile(ElementwiseFusionTile):
         return Add.elementwise[dtype, LayoutType](dst, rhs_g)
 
 
-def test_foreach_fusion_tile_add(ctx: DeviceContext) raises:
+fn test_foreach_fusion_tile_add(ctx: DeviceContext) raises:
     """`foreach_fusion_tile` computes `out = a + b` tile-by-tile on GPU."""
     var a_host = ctx.enqueue_create_host_buffer[.float32](NUM)
     var b_host = ctx.enqueue_create_host_buffer[.float32](NUM)
@@ -142,7 +142,7 @@ def test_foreach_fusion_tile_add(ctx: DeviceContext) raises:
         assert_equal(out_host[i], a_host[i] + b_host[i])
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_foreach_fusion_tile_add(ctx)
     print("test_foreach_fusion_tile_gpu OK")

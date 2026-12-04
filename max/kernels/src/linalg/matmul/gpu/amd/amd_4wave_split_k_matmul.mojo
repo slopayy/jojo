@@ -59,7 +59,7 @@ from .amd_4wave_matmul import AMD4WaveMatmul, KernelConfig
 
 
 @__name(t"amd_4wave_split_k_reduce_{c_type}_SK{num_splits}")
-def _split_k_reduce_kernel[
+fn _split_k_reduce_kernel[
     num_splits: Int,
     c_type: DType,
     elementwise_lambda_fn: Optional[elementwise_epilogue_type] = None,
@@ -101,7 +101,7 @@ def _split_k_reduce_kernel[
 
 
 @__name(t"amd_4wave_split_k_reduce_epilogue_fn_{c_type}_SK{num_splits}")
-def _split_k_reduce_kernel_epilogue_fn[
+fn _split_k_reduce_kernel_epilogue_fn[
     num_splits: Int,
     c_type: DType,
     EpilogueFnType: ElementwiseEpilogueFn,
@@ -133,7 +133,7 @@ def _split_k_reduce_kernel_epilogue_fn[
 
 
 @__name(t"amd_4wave_split_k_reduce_compute_fn_{c_type}_SK{num_splits}")
-def _split_k_reduce_kernel_compute_fn[
+fn _split_k_reduce_kernel_compute_fn[
     num_splits: Int,
     c_type: DType,
     ComputeFnType: ElementwiseComputeFn,
@@ -165,7 +165,7 @@ def _split_k_reduce_kernel_compute_fn[
 
 
 @inline(.always)
-def _split_k_reduce_impl[
+fn _split_k_reduce_impl[
     c_type: DType,
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
@@ -232,7 +232,7 @@ struct SplitKWorkspace[num_splits: Int](ImplicitlyCopyable, Movable):
     var scratch: DeviceBuffer[.float32]
     """Backing float32 device buffer of size `num_splits * elems_per_split`."""
 
-    def __init__(
+    fn __init__(
         out self,
         ctx: DeviceContext,
         elems_per_split: Int,
@@ -258,7 +258,7 @@ struct SplitKWorkspace[num_splits: Int](ImplicitlyCopyable, Movable):
 
 
 @inline(.always)
-def amd_4wave_split_k_matmul[
+fn amd_4wave_split_k_matmul[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -342,7 +342,7 @@ def amd_4wave_split_k_matmul[
     ](a, b, c, no_epilogue_fn, no_compute_fn, ctx, workspace=workspace)
 
 
-def amd_4wave_split_k_matmul[
+fn amd_4wave_split_k_matmul[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -398,7 +398,7 @@ def amd_4wave_split_k_matmul[
     ](a, b, c, epilogue_fn, no_compute_fn, ctx, workspace=workspace)
 
 
-def amd_4wave_split_k_matmul[
+fn amd_4wave_split_k_matmul[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -455,7 +455,7 @@ def amd_4wave_split_k_matmul[
 
 
 @inline(.always)
-def _amd_4wave_split_k_matmul_impl[
+fn _amd_4wave_split_k_matmul_impl[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -532,7 +532,7 @@ def _amd_4wave_split_k_matmul_impl[
     )
 
     @inline(.always)
-    def launch_split_k[config: KernelConfig]() raises {imm}:
+    fn launch_split_k[config: KernelConfig]() raises {imm}:
         # Workspace is row-major (num_splits * M, N) — split_id selects
         # the M-band inside the kernel via `pid_m + split_id*num_pid_m`.
         var ws_tile = TileTensor(

@@ -31,7 +31,7 @@ from linalg.matmul.gpu.sm100_structured.structured_kernels.row_scales import (
 )
 
 
-def grouped_matmul_block_scaled_dispatch[
+fn grouped_matmul_block_scaled_dispatch[
     transpose_b: Bool = True,
     target: StaticString = "cpu",
     pdl_level: PDLLevel = PDLLevel.ON,

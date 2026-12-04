@@ -31,7 +31,7 @@ from std.testing import assert_almost_equal, assert_equal
 comptime alignment = 64
 
 
-def gemm_naive[
+fn gemm_naive[
     a_type: DType, b_type: DType, c_type: DType
 ](
     a: TileTensor[mut=False, a_type, ...],
@@ -53,7 +53,7 @@ def gemm_naive[
                 c[i, j] = cur + av * bv
 
 
-def test_matmul[
+fn test_matmul[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -156,7 +156,7 @@ def test_matmul[
     c1_ptr.free()
 
 
-def test_matmul[
+fn test_matmul[
     *,
     a_type: DType,
     b_type: DType,
@@ -175,7 +175,7 @@ def test_matmul[
     ](m, n, k, m if mixed_kernels else 0)
 
 
-def test_shapes[
+fn test_shapes[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -183,7 +183,7 @@ def test_shapes[
     saturated: Bool,
     mixed_kernels: Bool,
 ]() raises:
-    def test_shapes_helper(m: Int, n: Int, k: Int) raises:
+    fn test_shapes_helper(m: Int, n: Int, k: Int) raises:
         test_matmul[
             a_type=a_type,
             b_type=b_type,
@@ -209,7 +209,7 @@ def test_shapes[
     test_shapes_helper(384, 768, 1)
 
 
-def test_types[b_packed: Bool, saturated: Bool, mixed_kernels: Bool]() raises:
+fn test_types[b_packed: Bool, saturated: Bool, mixed_kernels: Bool]() raises:
     comptime if b_packed and CompilationTarget.is_macos():
         return
 
@@ -238,7 +238,7 @@ def test_types[b_packed: Bool, saturated: Bool, mixed_kernels: Bool]() raises:
         ]()
 
 
-def main() raises:
+fn main() raises:
     test_types[b_packed=False, saturated=False, mixed_kernels=False]()
     test_types[b_packed=True, saturated=False, mixed_kernels=False]()
     test_types[b_packed=False, saturated=True, mixed_kernels=False]()

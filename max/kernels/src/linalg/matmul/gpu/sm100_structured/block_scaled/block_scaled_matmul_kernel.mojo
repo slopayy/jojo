@@ -534,7 +534,7 @@ struct BlackwellBlockScaledMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    def load_input_tiles[
+    fn load_input_tiles[
         tiles_origin: MutOrigin,
         //,
     ](
@@ -668,7 +668,7 @@ struct BlackwellBlockScaledMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    def mma[
+    fn mma[
         tiles_origin: MutOrigin,
         //,
     ](
@@ -761,7 +761,7 @@ struct BlackwellBlockScaledMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    def epilogue(
+    fn epilogue(
         c_tiles: Self.SmemType.Core.CTileArray,
         c_tma_op: Self.CTmaOp,
         stage: Self.TileWriterType.Stage,
@@ -803,7 +803,7 @@ struct BlackwellBlockScaledMatmulKernel[
     # ========== Compile-Time Validation ==========
 
     @staticmethod
-    def validate_config():
+    fn validate_config():
         """Validate configuration constraints at compile time."""
         comptime assert Self.transpose_b, "Only support transposed B"
         comptime assert (
@@ -821,7 +821,7 @@ struct BlackwellBlockScaledMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    def init_barriers(
+    fn init_barriers(
         ctx: Self.Context,
         a_tma_op: Self.ATmaOp,
         b_tma_op: Self.BTmaOp,
@@ -908,7 +908,7 @@ struct BlackwellBlockScaledMatmulKernel[
     @__llvm_arg_metadata(sfa_tma_op, `nvvm.grid_constant`)
     @__llvm_arg_metadata(sfb_tma_op, `nvvm.grid_constant`)
     @__name(StaticString(Self.config.get_kernel_name()))
-    def run(
+    fn run(
         a_tma_op: Self.ATmaOp,
         b_tma_op: Self.BTmaOp,
         c_tma_op: Self.CTmaOp,

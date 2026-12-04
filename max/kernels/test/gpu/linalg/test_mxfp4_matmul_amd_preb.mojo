@@ -51,7 +51,7 @@ from linalg.matmul.gpu.amd import BlockScaledMatmulAMD_PreB, Shuffler
 # ===----------------------------------------------------------------------=== #
 
 
-def block_scaled_matmul_ref(
+fn block_scaled_matmul_ref(
     a_ptr: ImmPointer[UInt8, ImmutAnyOrigin],
     b_ptr: ImmPointer[UInt8, ImmutAnyOrigin],
     a_scales_ptr: ImmPointer[Float8_e8m0fnu, ImmutAnyOrigin],
@@ -67,7 +67,7 @@ def block_scaled_matmul_ref(
     var K = Int(K_dev)
 
     @inline(.always)
-    def cast_fp4x2_to_fp32x2[
+    fn cast_fp4x2_to_fp32x2[
         byte_select: Int
     ](packed: Int32, scale: Float32) -> SIMD[.float32, 2]:
         return llvm_intrinsic[
@@ -126,7 +126,7 @@ def block_scaled_matmul_ref(
         )
     )
 )
-def _preb_grid_kernel[
+fn _preb_grid_kernel[
     BM: Int,
     BN: Int,
     BK_ELEMS: Int,
@@ -194,7 +194,7 @@ def _preb_grid_kernel[
 # ===----------------------------------------------------------------------=== #
 
 
-def _test_case[
+fn _test_case[
     M_static: Int,
     N_static: Int,
     K_static: Int,
@@ -413,7 +413,7 @@ def _test_case[
 # ===----------------------------------------------------------------------=== #
 
 
-def main() raises:
+fn main() raises:
     seed(0)
     var ctx = DeviceContext()
     comptime assert (

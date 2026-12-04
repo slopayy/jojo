@@ -16,7 +16,7 @@ from std.os.path import dirname
 from std.testing import TestSuite, assert_equal
 
 
-def test_dirname() raises:
+fn test_dirname() raises:
     # Root directories
     assert_equal("/", dirname("/"))
 
@@ -76,5 +76,5 @@ def test_dirname() raises:
     assert_equal("/path/to/dir", dirname("/path/to/dir/.hiddenfile"))
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

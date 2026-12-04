@@ -25,19 +25,19 @@ comptime S = Scalar[T]
 struct TwoS(DevicePassable, TrivialRegisterPassable):
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode(self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return "TwoS"
 
     var s0: S
     var s1: S
 
-    def __init__(out self, s: S):
+    fn __init__(out self, s: S):
         self.s0 = 1
         self.s1 = s
 
@@ -45,22 +45,22 @@ struct TwoS(DevicePassable, TrivialRegisterPassable):
 struct OneS(DevicePassable):
     comptime device_type: AnyType = TwoS
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode(TwoS(self.s), target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return "OneS"
 
     var s: S
 
-    def __init__(out self, s: S):
+    fn __init__(out self, s: S):
         self.s = s
 
 
-def vec_func(
+fn vec_func(
     in0: Pointer[S, ImmutAnyOrigin],
     in1: Pointer[S, ImmutAnyOrigin],
     output: Pointer[S, MutAnyOrigin],
@@ -77,12 +77,12 @@ def vec_func(
     )
 
 
-def test_function_checked() raises:
+fn test_function_checked() raises:
     var ctx = create_test_device_context()
     _run_test_function_checked(ctx)
 
 
-def _run_test_function_checked(ctx: DeviceContext) raises:
+fn _run_test_function_checked(ctx: DeviceContext) raises:
     comptime length = 1024
     comptime block_dim = 32
 
@@ -127,12 +127,12 @@ def _run_test_function_checked(ctx: DeviceContext) raises:
             )
 
 
-def test_function_experimental() raises:
+fn test_function_experimental() raises:
     var ctx = create_test_device_context()
     _run_test_function_experimental(ctx)
 
 
-def _run_test_function_experimental(ctx: DeviceContext) raises:
+fn _run_test_function_experimental(ctx: DeviceContext) raises:
     comptime length = 1024
     comptime block_dim = 32
 
@@ -177,7 +177,7 @@ def _run_test_function_experimental(ctx: DeviceContext) raises:
             )
 
 
-def main() raises:
+fn main() raises:
     # TODO(MOCO-2556): Use automatic discovery when it can handle global_idx.
     # TestSuite.discover_tests[__functions_in_module()]().run()
     var suite = TestSuite()

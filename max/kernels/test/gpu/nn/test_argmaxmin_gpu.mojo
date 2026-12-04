@@ -21,7 +21,7 @@ from std.testing import assert_equal
 from std.utils.index import IndexList
 
 
-def test_argmaxmin_gpu[
+fn test_argmaxmin_gpu[
     dtype: DType,
     output_type: DType,
     fill_fn: def[rank: Int, dtype: DType](
@@ -135,7 +135,7 @@ def test_argmaxmin_gpu[
     _ = device_out_idxs^
 
 
-def _test_argmaxmin_gpu_helper_2[
+fn _test_argmaxmin_gpu_helper_2[
     idx_type: DType,
     fill_fn: def[rank: Int, dtype: DType](
         TileTensor[mut=True, dtype, ...]
@@ -153,7 +153,7 @@ def _test_argmaxmin_gpu_helper_2[
     ](ctx, N=1024, batch_size=12, num_batches=10)
 
 
-def test_argmaxmin_gpu_helper[
+fn test_argmaxmin_gpu_helper[
     idx_type: DType,
     fill_fn: def[rank: Int, dtype: DType](
         TileTensor[mut=True, dtype, ...]
@@ -166,8 +166,8 @@ def test_argmaxmin_gpu_helper[
     _test_argmaxmin_gpu_helper_2[idx_type, fill_fn, largest=False](ctx)
 
 
-def main() raises:
-    def fill_random[
+fn main() raises:
+    fn fill_random[
         rank: Int, dtype: DType
     ](buffer: TileTensor[mut=True, dtype, ...]):
         comptime min_val = -1e9

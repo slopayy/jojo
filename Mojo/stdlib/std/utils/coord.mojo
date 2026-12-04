@@ -48,7 +48,7 @@ trait CoordLike(
 
     # Note that unlike the __len__() from Sized, this is a static method.
     @staticmethod
-    def __len__() -> Int:
+    fn __len__() -> Int:
         """Get the number of elements in this type.
 
         Returns:
@@ -56,7 +56,7 @@ trait CoordLike(
         """
         ...
 
-    def value(self) -> Scalar[Self.DTYPE]:
+    fn value(self) -> Scalar[Self.DTYPE]:
         """Get the scalar value of this coordinate.
 
         Only valid for value types (not tuples).
@@ -66,7 +66,7 @@ trait CoordLike(
         """
         ...
 
-    def tuple(var self) -> Coord[*Self.ParamListType]:
+    fn tuple(var self) -> Coord[*Self.ParamListType]:
         """Get this coordinate as a `Coord` tuple.
 
         Only valid for tuple types.
@@ -76,7 +76,7 @@ trait CoordLike(
         """
         ...
 
-    def product(self) -> Scalar[Self.DTYPE]:
+    fn product(self) -> Scalar[Self.DTYPE]:
         """Calculate the product of all elements.
 
         Returns:
@@ -85,7 +85,7 @@ trait CoordLike(
         ...
 
     @inline(.always)
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         """Convert this coordinate to an `Int`.
 
         Returns:
@@ -116,13 +116,13 @@ struct ComptimeInt[val: Int](CoordLike):
     comptime is_static_value = True
     """True, indicating this is a compile-time known value."""
 
-    def __init__(out self):
+    fn __init__(out self):
         """Initialize a compile-time integer with the specified value."""
         pass
 
     @staticmethod
     @inline(.nodebug)
-    def __len__() -> Int:
+    fn __len__() -> Int:
         """Get the length (always 1 for scalar types).
 
         Returns:
@@ -130,7 +130,7 @@ struct ComptimeInt[val: Int](CoordLike):
         """
         return 1
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Write this compile-time integer to a writer.
 
         Args:
@@ -138,7 +138,7 @@ struct ComptimeInt[val: Int](CoordLike):
         """
         writer.write(self.value())
 
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """Write the repr of this compile-time integer to a writer.
 
         Args:
@@ -147,7 +147,7 @@ struct ComptimeInt[val: Int](CoordLike):
         t"ComptimeInt[{self.value()}]()".write_to(writer)
 
     @inline(.nodebug)
-    def product(self) -> Scalar[Self.DTYPE]:
+    fn product(self) -> Scalar[Self.DTYPE]:
         """Calculate the product (returns the value for scalar types).
 
         Returns:
@@ -156,7 +156,7 @@ struct ComptimeInt[val: Int](CoordLike):
         return self.value()
 
     @inline(.nodebug)
-    def value(self) -> Scalar[Self.DTYPE]:
+    fn value(self) -> Scalar[Self.DTYPE]:
         """Get the scalar value.
 
         Returns:
@@ -165,7 +165,7 @@ struct ComptimeInt[val: Int](CoordLike):
         return Scalar[Self.DTYPE](Self.val)
 
     @inline(.nodebug)
-    def tuple(var self) -> Coord[*Self.ParamListType]:
+    fn tuple(var self) -> Coord[*Self.ParamListType]:
         """Get as a tuple (not valid for `ComptimeInt`).
 
         Returns:
@@ -232,7 +232,7 @@ struct Coord[*element_types: CoordLike](
     var _storage: _RegTuple[*Self.element_types]
     """The underlying MLIR storage for the tuple elements."""
 
-    def __init__(out self):
+    fn __init__(out self):
         """
         Empty initialize a tensor with static dims.
         """
@@ -241,7 +241,7 @@ struct Coord[*element_types: CoordLike](
         comptime for i in range(self.rank):
             self[i] = Self.element_types[i]()
 
-    def __init__[
+    fn __init__[
         rank: Int, dtype: DType
     ](
         out self: Coord[
@@ -265,7 +265,7 @@ struct Coord[*element_types: CoordLike](
                 rebind[type_of(self[i])](Scalar[dtype](index_list[i]))
             )
 
-    def __init__[
+    fn __init__[
         rank: Int, dtype: DType
     ](
         out self: Coord[
@@ -289,7 +289,7 @@ struct Coord[*element_types: CoordLike](
 
     @staticmethod
     @inline(.nodebug)
-    def size() -> Int:
+    fn size() -> Int:
         """Get the total number of elements including nested ones.
 
         Returns:
@@ -304,7 +304,7 @@ struct Coord[*element_types: CoordLike](
         return count
 
     @staticmethod
-    def __len__() -> Int:
+    fn __len__() -> Int:
         """Get the length of the tuple.
 
         Returns:
@@ -312,7 +312,7 @@ struct Coord[*element_types: CoordLike](
         """
         return Self.element_types.length
 
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """Write the repr of this `Coord` to a writer.
 
         Args:
@@ -320,7 +320,7 @@ struct Coord[*element_types: CoordLike](
         """
         t"Coord({self})".write_to(writer)
 
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         """Get the length of the tuple.
 
         Returns:
@@ -329,7 +329,7 @@ struct Coord[*element_types: CoordLike](
         return Self.__len__()
 
     @inline(.nodebug)
-    def __init__(out self, var *args: *Self.element_types):
+    fn __init__(out self, var *args: *Self.element_types):
         """Construct tuple from variadic arguments.
 
         Args:
@@ -339,7 +339,7 @@ struct Coord[*element_types: CoordLike](
 
     @implicit
     @inline(.nodebug)
-    def __init__(out self, var tuple: Tuple[*Self.element_types]):
+    fn __init__(out self, var tuple: Tuple[*Self.element_types]):
         """Construct from a Tuple with matching element types.
 
         Args:
@@ -351,7 +351,7 @@ struct Coord[*element_types: CoordLike](
             self._storage[i] = tuple[i]
 
     @inline(.nodebug)
-    def __getitem_param__[
+    fn __getitem_param__[
         idx: Int
     ](ref self) -> ref[self._storage] Self.element_types[idx]:
         """Get a reference to an element in the tuple.
@@ -365,7 +365,7 @@ struct Coord[*element_types: CoordLike](
         return self._storage[idx]
 
     @inline(.nodebug)
-    def product(self) -> Scalar[Self.DTYPE]:
+    fn product(self) -> Scalar[Self.DTYPE]:
         """Calculate the product of all elements recursively.
 
         Returns:
@@ -374,7 +374,7 @@ struct Coord[*element_types: CoordLike](
         return self.product[Self.DTYPE]()
 
     @inline(.nodebug)
-    def product[result_dtype: DType](self) -> Scalar[result_dtype]:
+    fn product[result_dtype: DType](self) -> Scalar[result_dtype]:
         """Calculate the product of all elements recursively at `result_dtype`
         precision.
 
@@ -401,7 +401,7 @@ struct Coord[*element_types: CoordLike](
         return result
 
     @inline(.nodebug)
-    def value(self) -> Scalar[Self.DTYPE]:
+    fn value(self) -> Scalar[Self.DTYPE]:
         """Get the value (not valid for `Coord` tuples).
 
         Returns:
@@ -410,7 +410,7 @@ struct Coord[*element_types: CoordLike](
         comptime assert False, "Coord is not a value type"
 
     @inline(.nodebug)
-    def __eq__[
+    fn __eq__[
         *other_types: CoordLike
     ](self, other: Coord[*other_types]) -> Bool:
         """Check if this `Coord` equals another.
@@ -454,7 +454,7 @@ struct Coord[*element_types: CoordLike](
         return True
 
     @inline(.nodebug)
-    def __ne__[
+    fn __ne__[
         *other_types: CoordLike
     ](self, other: Coord[*other_types]) -> Bool:
         """Check if this `Coord` is not equal to another.
@@ -471,7 +471,7 @@ struct Coord[*element_types: CoordLike](
         return not self == other
 
     @inline(.nodebug)
-    def tuple(var self) -> Coord[*Self.ParamListType]:
+    fn tuple(var self) -> Coord[*Self.ParamListType]:
         """Get this `Coord` as a tuple.
 
         Returns:
@@ -480,7 +480,7 @@ struct Coord[*element_types: CoordLike](
         return rebind[Coord[*Self.ParamListType]](self)
 
     @inline(.nodebug)
-    def reverse(
+    fn reverse(
         var self,
     ) -> Coord[*Self.element_types.reverse()]:
         """Reverse the order of elements in this `Coord`.
@@ -491,7 +491,7 @@ struct Coord[*element_types: CoordLike](
         return {self._storage.reverse()}
 
     @inline(.nodebug)
-    def concat[
+    fn concat[
         *other_element_types: CoordLike
     ](var self, var other: Coord[*other_element_types]) -> Coord[
         *TypeList._concat[
@@ -521,7 +521,7 @@ struct Coord[*element_types: CoordLike](
         }
 
     @inline(.nodebug)
-    def flatten(
+    fn flatten(
         var self,
     ) -> Coord[*_Flattened[*Self.element_types]]:
         """Convert a nested `Coord` to a flattened `Coord`.
@@ -574,7 +574,7 @@ struct Coord[*element_types: CoordLike](
         return Coord(flat_tuple)
 
     @inline(.nodebug)
-    def make_dynamic[
+    fn make_dynamic[
         dtype: DType
     ](self) -> Coord[*_CoordToDynamic[dtype, Self.element_types]]:
         """Convert all elements to `Scalar[dtype]`.
@@ -607,7 +607,7 @@ struct Coord[*element_types: CoordLike](
 
         return result
 
-    def replace[
+    fn replace[
         T: CoordLike, //, at: Int
     ](var self, value: T) -> Coord[*_CoordReplaceAt[Self.element_types, at, T]]:
         """Replace the element at `at`, keeping the other elements' types.
@@ -654,7 +654,7 @@ struct Coord[*element_types: CoordLike](
         return result
 
     @inline(.always)
-    def replace_dynamic[
+    fn replace_dynamic[
         dtype: DType, //, at: Int
     ](mut self, value: Scalar[dtype]):
         """Assign a runtime `value` to an already-dynamic element, in place.
@@ -701,7 +701,7 @@ struct Coord[*element_types: CoordLike](
         ), "`value` must have the dtype of the element at `at`"
         self[at] = rebind[ElemT](value)
 
-    def write_to(self, mut w: Some[Writer]):
+    fn write_to(self, mut w: Some[Writer]):
         """Write this `Coord` to a `Writer`.
 
         Args:
@@ -720,7 +720,7 @@ struct Coord[*element_types: CoordLike](
         w.write(")")
 
     @inline(.nodebug)
-    def cast[
+    fn cast[
         dtype: DType
     ](self) -> Coord[*_CoordCast[dtype, Self.element_types]]:
         """Cast runtime elements to `Scalar[dtype]`.
@@ -755,7 +755,7 @@ struct Coord[*element_types: CoordLike](
 
         return result
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         """Convert the host type object to a device_type and store it at the
@@ -771,7 +771,7 @@ struct Coord[*element_types: CoordLike](
         encoder.encode(self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         """Get the human-readable type name for this `Coord`.
 
         This is used for error messages when passing types to the device.
@@ -792,7 +792,7 @@ struct Coord[*element_types: CoordLike](
 
 
 # Helper for flat indexing with nested shape/stride.
-def _crd2idx_flat[
+fn _crd2idx_flat[
     out_type: DType,
 ](crd_t: Coord, shape_t: Coord, stride_t: Coord) -> Scalar[out_type]:
     """Compute index from flat coordinate with nested shape/stride.
@@ -854,7 +854,7 @@ def _crd2idx_flat[
 
 
 # Implementation based off runtime_tuple.mojo's crd2idx.
-def crd2idx[
+fn crd2idx[
     Index: CoordLike,
     Shape: CoordLike,
     Stride: CoordLike,
@@ -956,7 +956,7 @@ def crd2idx[
 
 # Implementation based off crd2idx - computes the inverse operation.
 # Uses the per-element formula: coord[i] = (idx // stride[i]) % shape[i]
-def idx2crd[
+fn idx2crd[
     Shape: CoordLike,
     Stride: CoordLike,
     out_dtype: DType = .int64,
@@ -1067,7 +1067,7 @@ def idx2crd[
     return result
 
 
-def idx2crd[
+fn idx2crd[
     Index: CoordLike,
     Shape: CoordLike,
     Stride: CoordLike,
@@ -1179,7 +1179,7 @@ def idx2crd[
 
 
 @inline(.always)
-def coord_to_index_list[
+fn coord_to_index_list[
     element_types: TypeList[Trait=CoordLike, ...]
 ](value: Coord[*element_types]) -> IndexList[value.rank]:
     """Convert a flat `Coord` to an `IndexList`.
@@ -1202,7 +1202,7 @@ def coord_to_index_list[
 
 
 @inline(.always)
-def dyn_coord[
+fn dyn_coord[
     dtype: DType, *element_types: Movable & Deinitable
 ](
     var values: Tuple[*element_types],
@@ -1305,7 +1305,7 @@ passes are no-ops since all elements are scalars.
 """
 
 
-def _get_flattened_helper[
+fn _get_flattened_helper[
     element_types: TypeList[Trait=CoordLike, ...],
     //,
     flat_idx: Int,
@@ -1336,7 +1336,7 @@ def _get_flattened_helper[
             )
 
 
-def _get_flattened[
+fn _get_flattened[
     element_types: TypeList[Trait=CoordLike, ...],
     //,
     flat_idx: Int,
@@ -1663,14 +1663,14 @@ struct _RegTuple[*element_types: CoordLike](
 
     # Overload that crushes down IR generated on the caller side.
     @inline(.nodebug)
-    def __init__(out self: _RegTuple[]):
+    fn __init__(out self: _RegTuple[]):
         """Construct an empty tuple."""
         __mlir_op.`lit.ownership.mark_initialized`(
             __get_mvalue_as_litref(self._mlir_value)
         )
 
     @inline(.nodebug)
-    def __init__(out self, var *args: *Self.element_types):
+    fn __init__(out self, var *args: *Self.element_types):
         """Construct the tuple.
 
         Args:
@@ -1682,14 +1682,14 @@ struct _RegTuple[*element_types: CoordLike](
         )
 
         # Move each element into the tuple storage.
-        def init_elt[idx: Int](var elt: Self.element_types[idx]) {mut self}:
+        fn init_elt[idx: Int](var elt: Self.element_types[idx]) {mut self}:
             Pointer(to=self[idx]).write(elt)
 
         args^.consume_elements(init_elt)
 
     @always_inline("builtin")
     @staticmethod
-    def __len__() -> Int:
+    fn __len__() -> Int:
         """Return the number of elements in the tuple.
 
         Returns:
@@ -1700,7 +1700,7 @@ struct _RegTuple[*element_types: CoordLike](
         return result
 
     @inline(.nodebug)
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         """Get the number of elements in the tuple.
 
         Returns:
@@ -1709,7 +1709,7 @@ struct _RegTuple[*element_types: CoordLike](
         return Self.__len__()
 
     @inline(.nodebug)
-    def __getitem_param__[
+    fn __getitem_param__[
         idx: Int
     ](ref self) -> ref[self] Self.element_types[idx]:
         """Get a reference to an element in the tuple.
@@ -1732,7 +1732,7 @@ struct _RegTuple[*element_types: CoordLike](
         return Pointer[_, origin_of(self)](_mlir_value=elt_kgen_ptr)[]
 
     @inline(.nodebug)
-    def __init__[*elt_types: CoordLike](out self: _RegTuple[*elt_types]):
+    fn __init__[*elt_types: CoordLike](out self: _RegTuple[*elt_types]):
         """Construct a tuple with default-initialized elements.
 
         Parameters:
@@ -1748,7 +1748,7 @@ struct _RegTuple[*element_types: CoordLike](
             Pointer(to=self[i]).write(elt_types[i]())
 
     @inline(.nodebug)
-    def reverse(
+    fn reverse(
         self,
         out result: _RegTuple[*Self.element_types.reverse()],
     ):
@@ -1779,7 +1779,7 @@ struct _RegTuple[*element_types: CoordLike](
             )
 
     @inline(.nodebug)
-    def concat[
+    fn concat[
         *other_element_types: CoordLike
     ](
         self,
@@ -1825,7 +1825,7 @@ struct _RegTuple[*element_types: CoordLike](
             )
 
     @inline(.nodebug)
-    def __contains__[T: Equatable](self, value: T) -> Bool:
+    fn __contains__[T: Equatable](self, value: T) -> Bool:
         """Return whether the tuple contains the specified value.
 
         For example:
@@ -1966,12 +1966,12 @@ comptime _CoordCast[
 
 
 @inline(.always)
-def _linear_idx_to_coord(idx: Int, stride: Int, shape: Int) -> Int:
+fn _linear_idx_to_coord(idx: Int, stride: Int, shape: Int) -> Int:
     return umod(ufloordiv(idx, stride), shape)
 
 
 @inline(.always)
-def _coerce_dynamic[T: CoordLike](value: Int) -> T:
+fn _coerce_dynamic[T: CoordLike](value: Int) -> T:
     comptime if T == Int:
         return rebind[T](value)
     else:

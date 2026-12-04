@@ -233,7 +233,7 @@ from .layout import Layout
 
 
 @inline(.always)
-def shiftr(a: Scalar, s: Scalar[a.dtype]) -> Scalar[a.dtype]:
+fn shiftr(a: Scalar, s: Scalar[a.dtype]) -> Scalar[a.dtype]:
     """Shift right/left based on sign of shift for scalars.
 
     Scalar version of `shiftr`.  Right shift if `s` is positive,
@@ -250,7 +250,7 @@ def shiftr(a: Scalar, s: Scalar[a.dtype]) -> Scalar[a.dtype]:
 
 
 @inline(.always)
-def shiftl(a: Scalar, s: Scalar[a.dtype]) -> Scalar[a.dtype]:
+fn shiftl(a: Scalar, s: Scalar[a.dtype]) -> Scalar[a.dtype]:
     """Shift left/right based on sign of shift for scalars.
 
     Scalar version of `shiftl`.  Left shift if `s` is positive,
@@ -316,7 +316,7 @@ struct Swizzle(Copyable, Deinitable, TrivialRegisterPassable, Writable):
     """Mask for the target bits."""
 
     @inline(.always)
-    def __init__(out self, bits: Int, base: Int, shift: Int):
+    fn __init__(out self, bits: Int, base: Int, shift: Int):
         """Initialize a Swizzle object.
 
         Configures the swizzle operation based on bits, base, and
@@ -345,7 +345,7 @@ struct Swizzle(Copyable, Deinitable, TrivialRegisterPassable, Writable):
         )
 
     @inline(.always)
-    def __call__(self, index: IntTuple) -> Int:
+    fn __call__(self, index: IntTuple) -> Int:
         """Apply swizzle to an IntTuple index.
 
         Unwraps the IntTuple and applies the swizzle to the integer
@@ -360,7 +360,7 @@ struct Swizzle(Copyable, Deinitable, TrivialRegisterPassable, Writable):
         return self.__call__(index.value())
 
     @inline(.always)
-    def __call__(self, offset: Int) -> Int:
+    fn __call__(self, offset: Int) -> Int:
         """Apply swizzle to an integer offset.
 
         Performs the swizzle operation on an integer offset to
@@ -375,7 +375,7 @@ struct Swizzle(Copyable, Deinitable, TrivialRegisterPassable, Writable):
         return offset ^ shiftr(offset & self.yyy_mask, self.shift)
 
     @inline(.always)
-    def __call__(self, offset: Scalar) -> Scalar[offset.dtype]:
+    fn __call__(self, offset: Scalar) -> Scalar[offset.dtype]:
         """Apply swizzle to a scalar offset.
 
         Scalar version of the swizzle operation.  Applies swizzle to
@@ -393,7 +393,7 @@ struct Swizzle(Copyable, Deinitable, TrivialRegisterPassable, Writable):
         )
 
     @inline(.always)
-    def size(self) -> Int:
+    fn size(self) -> Int:
         """Get the size of the swizzle pattern.
 
         Calculates the size of the memory region affected by the
@@ -405,7 +405,7 @@ struct Swizzle(Copyable, Deinitable, TrivialRegisterPassable, Writable):
         return 1 << (self.bits + self.base + abs(self.shift))
 
     @inline(.always)
-    def cosize(self) -> Int:
+    fn cosize(self) -> Int:
         """Get the cosize of the swizzle pattern.
 
         Cosize is the same as size for swizzle layouts, representing
@@ -416,7 +416,7 @@ struct Swizzle(Copyable, Deinitable, TrivialRegisterPassable, Writable):
         """
         return self.size()
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Write the swizzle parameters to a writer.
 
         Outputs the swizzle parameters (bits, base, shift) in a
@@ -429,7 +429,7 @@ struct Swizzle(Copyable, Deinitable, TrivialRegisterPassable, Writable):
 
 
 @inline(.always)
-def make_ldmatrix_swizzle[
+fn make_ldmatrix_swizzle[
     dtype: DType, row_size: Int, log2_vector_width: Int = 0
 ]() -> Swizzle:
     """Make swizzle to avoid bank conflict for ldmatrix ops.
@@ -474,7 +474,7 @@ def make_ldmatrix_swizzle[
 
 
 @inline(.always)
-def make_swizzle[num_rows: Int, row_size: Int, access_size: Int]() -> Swizzle:
+fn make_swizzle[num_rows: Int, row_size: Int, access_size: Int]() -> Swizzle:
     """Create a 2D swizzle to avoid bank conflicts.
 
     Generates a swizzle pattern for 2D memory layout to minimize
@@ -498,7 +498,7 @@ def make_swizzle[num_rows: Int, row_size: Int, access_size: Int]() -> Swizzle:
 
 
 @inline(.always)
-def make_swizzle[dtype: DType, mode: TensorMapSwizzle]() -> Swizzle:
+fn make_swizzle[dtype: DType, mode: TensorMapSwizzle]() -> Swizzle:
     """Create swizzle based on predefined swizzle modes.
 
     Returns a swizzle pattern based on standard modes (32B, 64B,
@@ -546,7 +546,7 @@ struct ComposedLayout[offset: Optional[Int] = 0](Copyable):
     """The swizzle to apply."""
 
     @inline(.always)
-    def __init__(out self, var layout_a: Layout, layout_b: Swizzle):
+    fn __init__(out self, var layout_a: Layout, layout_b: Swizzle):
         """Initialize ComposedLayout with a layout and swizzle.
 
         Args:
@@ -561,7 +561,7 @@ struct ComposedLayout[offset: Optional[Int] = 0](Copyable):
         self.layout_b = layout_b
 
     @inline(.always)
-    def __call__(self, idx: IntTuple) -> Int:
+    fn __call__(self, idx: IntTuple) -> Int:
         """Apply composed layout to an index.
 
         Applies the layout, then adds offset, then applies the swizzle.
@@ -576,7 +576,7 @@ struct ComposedLayout[offset: Optional[Int] = 0](Copyable):
         return self.layout_b(offset_val + self.layout_a(idx))
 
     @inline(.always)
-    def __call__(self, idx: IntTuple, offset_val: Int) -> Int:
+    fn __call__(self, idx: IntTuple, offset_val: Int) -> Int:
         """Apply composed layout with runtime offset.
 
         Applies the layout, then adds runtime `offset_val`, then the swizzle.
@@ -595,7 +595,7 @@ struct ComposedLayout[offset: Optional[Int] = 0](Copyable):
         return self.layout_b(offset_val + self.layout_a(idx))
 
     @inline(.always)
-    def size(self) -> Int:
+    fn size(self) -> Int:
         """Get the size of the composed layout.
 
         Returns the size of the base layout.
@@ -606,7 +606,7 @@ struct ComposedLayout[offset: Optional[Int] = 0](Copyable):
         return self.layout_a.size()
 
     @inline(.always)
-    def cosize(self) -> Int:
+    fn cosize(self) -> Int:
         """Get the cosize of the composed layout.
 
         Returns the cosize of the swizzle.
@@ -618,7 +618,7 @@ struct ComposedLayout[offset: Optional[Int] = 0](Copyable):
 
 
 @inline(.always)
-def eval_composed[
+fn eval_composed[
     composed_layout: ComposedLayout
 ](idx: Int, offset: Int = 0) -> Int:
     """Evaluate a composed layout with swizzle.

@@ -78,7 +78,7 @@ from linalg.matmul.gpu.apple.matmul2d_fp4 import (
 # ===----------------------------------------------------------------------=== #
 
 
-def _host_dequant_weight(
+fn _host_dequant_weight(
     byte: UInt8, nibble_hi: Bool, scale: Float8_e4m3fn
 ) -> Float32:
     """Host mirror of the device dequant: `E2M1_TO_FLOAT32[nibble] * |scale|`.
@@ -89,7 +89,7 @@ def _host_dequant_weight(
     return E2M1_TO_FLOAT32[nibble] * scale_abs
 
 
-def _fill_random_fp4_weight(
+fn _fill_random_fp4_weight(
     packed: HostBuffer[.uint8],
     scales: HostBuffer[.float8_e4m3fn],
     N: Int,
@@ -115,7 +115,7 @@ def _fill_random_fp4_weight(
         scales[i] = (pick * Float32(0.5)).cast[.float8_e4m3fn]()
 
 
-def _check_vs_host_ref(
+fn _check_vs_host_ref(
     out_host: HostBuffer[.float32],
     act_host: HostBuffer[.bfloat16],
     packed_host: HostBuffer[.uint8],
@@ -158,7 +158,7 @@ def _check_vs_host_ref(
 # ===----------------------------------------------------------------------=== #
 
 
-def _run_stage1_oracle(
+fn _run_stage1_oracle(
     ctx: DeviceContext, M: Int, N: Int, K: Int, name: String
 ) raises:
     """Materialize FP4 -> bf16, run the existing bf16 matmul, check vs host ref.
@@ -242,7 +242,7 @@ def _run_stage1_oracle(
 # ===----------------------------------------------------------------------=== #
 
 
-def _run_stage2_fused(
+fn _run_stage2_fused(
     ctx: DeviceContext, M: Int, N: Int, K: Int, name: String
 ) raises:
     """Run the fused W4A16 matmul and assert BIT-EXACT parity with the
@@ -326,7 +326,7 @@ def _run_stage2_fused(
 # ===----------------------------------------------------------------------=== #
 
 
-def _run_stage3_global_scale(
+fn _run_stage3_global_scale(
     ctx: DeviceContext, M: Int, N: Int, K: Int, scale2: Float32, name: String
 ) raises:
     """Verify `kernel_out * weight_scale_2 == host_ref_with_global_scale`.
@@ -410,7 +410,7 @@ def _run_stage3_global_scale(
 # ===----------------------------------------------------------------------=== #
 
 
-def _run_stage4_dispatch_paths(
+fn _run_stage4_dispatch_paths(
     ctx: DeviceContext, M: Int, N: Int, K: Int, name: String
 ) raises:
     """Validate BOTH the fused-BM=128 path AND the materialize->dense path
@@ -510,7 +510,7 @@ def _run_stage4_dispatch_paths(
 # ===----------------------------------------------------------------------=== #
 
 
-def _parity_and_hostref[
+fn _parity_and_hostref[
     check_host: Bool = True, bit_exact: Bool = True, use_smem: Bool = False
 ](ctx: DeviceContext, M: Int, N: Int, K: Int, name: String) raises:
     """Parity vs materialize->dense + optional fp32 host ref (matmul2d path).
@@ -696,7 +696,7 @@ def _parity_and_hostref[
     _ = co_host^
 
 
-def _run_stage5_matmul2d(ctx: DeviceContext) raises:
+fn _run_stage5_matmul2d(ctx: DeviceContext) raises:
     """Exercise the `matmul2d` deep-K W4A16 path (reg + cooperative-SMEM).
 
     The `matmul2d` interior kernel is tile-aligned (N multiple of the TG N-tile,
@@ -753,7 +753,7 @@ def _run_stage5_matmul2d(ctx: DeviceContext) raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_stage1_oracle(ctx: DeviceContext) raises:
+fn test_stage1_oracle(ctx: DeviceContext) raises:
     seed(0)
     # Clean single-tile, multi-tile, K=multiple-of-16.
     _run_stage1_oracle(ctx, 64, 64, 16, "single-tile")
@@ -767,7 +767,7 @@ def test_stage1_oracle(ctx: DeviceContext) raises:
     _run_stage1_oracle(ctx, 64, 512, 256, "flux-ish")
 
 
-def test_stage2_fused(ctx: DeviceContext) raises:
+fn test_stage2_fused(ctx: DeviceContext) raises:
     seed(1)
     _run_stage2_fused(ctx, 64, 64, 16, "single-tile")
     _run_stage2_fused(ctx, 64, 64, 128, "k128")
@@ -805,7 +805,7 @@ def test_stage2_fused(ctx: DeviceContext) raises:
     _run_stage2_fused(ctx, 1, 28672, 4096, "gemv-gateup")
 
 
-def test_stage3_global_scale(ctx: DeviceContext) raises:
+fn test_stage3_global_scale(ctx: DeviceContext) raises:
     seed(2)
     # Verify the graph-lowering global-scale fold (`* weight_scale_2`) for a
     # range of scalars and FLUX-ish shapes.
@@ -815,7 +815,7 @@ def test_stage3_global_scale(ctx: DeviceContext) raises:
     _run_stage3_global_scale(ctx, 100, 200, 64, Float32(0.5), "ragged-mn")
 
 
-def test_stage4_dispatch_paths(ctx: DeviceContext) raises:
+fn test_stage4_dispatch_paths(ctx: DeviceContext) raises:
     seed(3)
     # Materialize-regime shapes (M >= 1536) with small N*K so the O(M*N*K) host
     # reference stays cheap. Each validates BOTH the real dispatch
@@ -833,7 +833,7 @@ def test_stage4_dispatch_paths(ctx: DeviceContext) raises:
     _run_stage4_dispatch_paths(ctx, 1536, 128, 256, "clean-multistrip")
 
 
-def main() raises:
+fn main() raises:
     var ctx = DeviceContext()
     if ctx.compute_capability() != 5:
         print("SKIP: Apple M5 (compute_capability == 5) required")

@@ -29,10 +29,10 @@ from max.gpu.host import DeviceContext
 from std.utils.coord import Coord
 
 
-def test_trace_description_elementwise(ctx: DeviceContext) raises:
+fn test_trace_description_elementwise(ctx: DeviceContext) raises:
     var len = 1024
 
-    def func[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
+    fn func[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
         pass
 
     # Verify the PTX entry point has the expected sanitized+hashed name.
@@ -47,6 +47,6 @@ def test_trace_description_elementwise(ctx: DeviceContext) raises:
     ](func, Coord(len), ctx)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_trace_description_elementwise(ctx)

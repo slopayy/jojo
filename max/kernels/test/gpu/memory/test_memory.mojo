@@ -16,11 +16,11 @@ from max.gpu.host import DeviceContext
 
 
 # CHECK-LABEL: test_memset_async
-def test_memset_async(ctx: DeviceContext) raises:
+fn test_memset_async(ctx: DeviceContext) raises:
     print("== test_memset_async")
 
     @inline(.always)
-    def test_memset[dtype: DType](val: Scalar[dtype]) raises {imm}:
+    fn test_memset[dtype: DType](val: Scalar[dtype]) raises {imm}:
         comptime length = 4
         var data = alloc[Scalar[dtype]](length)
         var data_device = ctx.enqueue_create_buffer[dtype](length)
@@ -51,6 +51,6 @@ def test_memset_async(ctx: DeviceContext) raises:
     test_memset[.int8](3)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_memset_async(ctx)

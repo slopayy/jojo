@@ -21,7 +21,7 @@ from max.gpu.host._nvidia_cuda import (
 from std.testing import TestSuite, assert_equal
 
 
-def _run_cuda_context(ctx: DeviceContext) raises:
+fn _run_cuda_context(ctx: DeviceContext) raises:
     print("-")
     print("_run_cuda_context()")
     var initial_ctx: CUcontext = CUDA_get_current_context()
@@ -42,7 +42,7 @@ def _run_cuda_context(ctx: DeviceContext) raises:
     print("CUcontext:", cuda_ctx)
 
 
-def _run_cuda_multi_context(ctx0: DeviceContext, ctx1: DeviceContext) raises:
+fn _run_cuda_multi_context(ctx0: DeviceContext, ctx1: DeviceContext) raises:
     print("-")
     print("_run_cuda_multi_context()")
     var initial_ctx: CUcontext = CUDA_get_current_context()
@@ -82,7 +82,7 @@ def _run_cuda_multi_context(ctx0: DeviceContext, ctx1: DeviceContext) raises:
     print("CUcontext(id: 1):", cuda_ctx1)
 
 
-def _run_cuda_stream(ctx: DeviceContext) raises:
+fn _run_cuda_stream(ctx: DeviceContext) raises:
     print("-")
     print("_run_cuda_stream()")
 
@@ -95,12 +95,12 @@ def _run_cuda_stream(ctx: DeviceContext) raises:
     print("CUstream: ", cuda_stream)
 
 
-def _run_cuda_external_function(ctx: DeviceContext) raises:
+fn _run_cuda_external_function(ctx: DeviceContext) raises:
     print("-")
     print("_run_cuda_external_function()")
 
     # Signature of externally compiled kernel function
-    def vec_add_sig(
+    fn vec_add_sig(
         in0: Pointer[Float32, ImmutAnyOrigin],
         in1: Pointer[Float32, ImmutAnyOrigin],
         output: Pointer[Float32, ImmutAnyOrigin],
@@ -196,7 +196,7 @@ $L__BB0_2:
                 raise Error("Bad value out[", i, "] is ", out[i])
 
 
-def _run_cuda_external_function_distinct_entry_points(
+fn _run_cuda_external_function_distinct_entry_points(
     ctx: DeviceContext,
 ) raises:
     """Two entry points in one PTX blob must not collide.
@@ -209,7 +209,7 @@ def _run_cuda_external_function_distinct_entry_points(
     print("-")
     print("_run_cuda_external_function_distinct_entry_points()")
 
-    def kernel_sig(
+    fn kernel_sig(
         output: Pointer[Float32, ImmutAnyOrigin],
         len: Int,
     ):
@@ -316,31 +316,31 @@ $L__BB1_2:
             assert_equal(host_b[i], 2.0)
 
 
-def test_cuda_context() raises:
+fn test_cuda_context() raises:
     var ctx = create_test_device_context()
     _run_cuda_context(ctx)
 
 
-def test_cuda_stream() raises:
+fn test_cuda_stream() raises:
     var ctx = create_test_device_context()
     _run_cuda_stream(ctx)
 
 
-def test_cuda_external_function() raises:
+fn test_cuda_external_function() raises:
     var ctx = create_test_device_context()
     _run_cuda_external_function(ctx)
 
 
-def test_cuda_external_function_distinct_entry_points() raises:
+fn test_cuda_external_function_distinct_entry_points() raises:
     var ctx = create_test_device_context()
     _run_cuda_external_function_distinct_entry_points(ctx)
 
 
-def test_cuda_multi_context() raises:
+fn test_cuda_multi_context() raises:
     if DeviceContext.number_of_devices() > 1:
         var ctx = create_test_device_context()
         _run_cuda_multi_context(ctx, create_test_device_context(device_id=1))
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

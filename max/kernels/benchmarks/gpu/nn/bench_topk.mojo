@@ -46,7 +46,7 @@ from std.sys import (
 )
 
 
-def bench_topk_batched[
+fn bench_topk_batched[
     dtype: DType, out_idx_type: DType, rank: Int
 ](
     ctx: DeviceContext,
@@ -170,11 +170,11 @@ def bench_topk_batched[
     ctx.synchronize()
 
     @inline(.always)
-    def bench_func(
+    fn bench_func(
         mut b: Bencher,
     ) {var K_dev_buffer, var top_p_dev_buffer, imm,}:
         @inline(.always)
-        def kernel_launch(ctx: DeviceContext) raises {imm}:
+        fn kernel_launch(ctx: DeviceContext) raises {imm}:
             var k_imm = (
                 TileTensor(k.ptr, row_major(Int64(batch_size)))
                 .as_unsafe_any_origin()
@@ -291,7 +291,7 @@ def bench_topk_batched[
     _ = in_buffer_ptr^
 
 
-def bench_topk_multi_rank[
+fn bench_topk_multi_rank[
     dtype: DType,
     rank: Int,
     out_idx_type: DType = .int,
@@ -377,9 +377,9 @@ def bench_topk_multi_rank[
     )
 
     @inline(.always)
-    def bench_func(mut b: Bencher) {var k, imm}:
+    fn bench_func(mut b: Bencher) {var k, imm}:
         @inline(.always)
-        def kernel_launch(ctx: DeviceContext) raises {imm}:
+        fn kernel_launch(ctx: DeviceContext) raises {imm}:
             topk_gpu[sampling=sampling, largest=largest](
                 ctx,
                 max_k,
@@ -457,7 +457,7 @@ def bench_topk_multi_rank[
     _ = in_buffer_ptr^
 
 
-def bench_topk_fi[
+fn bench_topk_fi[
     dtype: DType,
     out_idx_type: DType,
 ](
@@ -511,9 +511,9 @@ def bench_topk_fi[
     var seed_tt = TileTensor(seed_device_buffer, row_major(batch_size))
 
     @inline(.always)
-    def bench_func(mut b: Bencher) {imm}:
+    fn bench_func(mut b: Bencher) {imm}:
         @inline(.always)
-        def kernel_launch(ctx: DeviceContext) raises {imm}:
+        fn kernel_launch(ctx: DeviceContext) raises {imm}:
             _topk_topp_sampling_fi[dtype, out_idx_type](
                 ctx,
                 K,
@@ -554,7 +554,7 @@ def bench_topk_fi[
     _ = in_buffer_ptr^
 
 
-def bench_topk_topp_dist[
+fn bench_topk_topp_dist[
     dtype: DType,
     out_idx_type: DType,
     emit_dist: Bool,
@@ -617,9 +617,9 @@ def bench_topk_topp_dist[
     ctx.synchronize()
 
     @inline(.always)
-    def bench_func(mut b: Bencher) {mut tokens_dev, mut dist_dev, imm}:
+    fn bench_func(mut b: Bencher) {mut tokens_dev, mut dist_dev, imm}:
         @inline(.always)
-        def kernel_launch(
+        fn kernel_launch(
             ctx: DeviceContext,
         ) raises {mut tokens_dev, mut dist_dev, imm}:
             topk_topp_sampling_from_prob[
@@ -686,7 +686,7 @@ def bench_topk_topp_dist[
     _ = in_buffer_ptr^
 
 
-def bench_topk_topp_masked[
+fn bench_topk_topp_masked[
     dtype: DType
 ](
     ctx: DeviceContext,
@@ -732,9 +732,9 @@ def bench_topk_topp_masked[
     ctx.synchronize()
 
     @inline(.always)
-    def bench_func(mut b: Bencher) {mut probs_dev, imm}:
+    fn bench_func(mut b: Bencher) {mut probs_dev, imm}:
         @inline(.always)
-        def kernel_launch(ctx: DeviceContext) raises {mut probs_dev, imm}:
+        fn kernel_launch(ctx: DeviceContext) raises {mut probs_dev, imm}:
             topk_topp_masked_probs[dtype](
                 ctx,
                 TileTensor(logits_dev, row_major(batch_size, d)),
@@ -784,7 +784,7 @@ def bench_topk_topp_masked[
     _ = in_buffer_ptr^
 
 
-def fill_random[
+fn fill_random[
     rank: Int, dtype: DType
 ](mut buffer: TileTensor[mut=True, dtype, ...]):
     comptime min_val = -1e9
@@ -795,7 +795,7 @@ def fill_random[
         buffer.raw_store(i, random_value.cast[dtype]())
 
 
-def fill_normal[
+fn fill_normal[
     rank: Int, dtype: DType
 ](mut buffer: TileTensor[mut=True, dtype, ...], sigma: Float64):
     """Fills with N(0, sigma) logits, the shape a trained LM actually emits.
@@ -816,7 +816,7 @@ def fill_normal[
         i += 2
 
 
-def fill_constant[
+fn fill_constant[
     rank: Int, dtype: DType
 ](mut buffer: TileTensor[mut=True, dtype, ...]):
     var total_elements = buffer.num_elements()
@@ -827,7 +827,7 @@ def fill_constant[
             buffer.raw_store(i, 0.0)
 
 
-def fill_iota[
+fn fill_iota[
     rank: Int, dtype: DType
 ](mut buf: TileTensor[mut=True, dtype, ...]):
     iota(
@@ -836,7 +836,7 @@ def fill_iota[
     )
 
 
-def fill_buffer[
+fn fill_buffer[
     rank: Int, dtype: DType
 ](
     mut buffer: TileTensor[mut=True, dtype, ...],
@@ -866,7 +866,7 @@ struct TestCase[_sampling: Bool, _largest: Bool = True](ImplicitlyCopyable):
     var num_blocks_per_input: Int
 
 
-def main() raises:
+fn main() raises:
     # If no N was provided (kbench env args or --N= on the CLI), run the
     # built-in dispatch grid instead of the parameterized benchmark.
     var N = arg_parse("N", -1)
@@ -921,7 +921,7 @@ def main() raises:
         else:
             if masked_probs:
 
-                def run_masked[in_dtype: DType]() raises {mut m, imm}:
+                fn run_masked[in_dtype: DType]() raises {mut m, imm}:
                     bench_topk_topp_masked[in_dtype](
                         ctx,
                         m,
@@ -940,7 +940,7 @@ def main() raises:
 
             if use_dist:
 
-                def run_dist[in_dtype: DType, emit: Bool]() raises {mut m, imm}:
+                fn run_dist[in_dtype: DType, emit: Bool]() raises {mut m, imm}:
                     bench_topk_topp_dist[in_dtype, DType.int64, emit](
                         ctx,
                         m,
@@ -953,7 +953,7 @@ def main() raises:
                 # The pipeline feeds this kernel f32 logits today; bf16
                 # halves the bytes every pass of the search re-reads, so
                 # both are benchmarked.
-                def run_dist_emit[emit: Bool]() raises {imm}:
+                fn run_dist_emit[emit: Bool]() raises {imm}:
                     if in_dtype_name == "bfloat16":
                         run_dist[.bfloat16, emit]()
                     else:
@@ -979,7 +979,7 @@ def main() raises:
 from nn.topk import fused_token_sampling_gpu, gumbel_sampling_fused_gpu
 
 
-def bench_dispatch[
+fn bench_dispatch[
     dtype: DType, max_k: Int
 ](mut b: Bench, ctx: DeviceContext, batch_size: Int, N: Int) raises:
     var buf0 = ctx.enqueue_create_buffer[dtype](batch_size * N)
@@ -1018,9 +1018,9 @@ def bench_dispatch[
     var iter0 = 0
 
     @inline(.always)
-    def do_bench(mut bb: Bencher) raises {mut iter0, imm}:
+    fn do_bench(mut bb: Bencher) raises {mut iter0, imm}:
         @inline(.always)
-        def launch(
+        fn launch(
             dctx: DeviceContext,
         ) raises {
             imm buf0,
@@ -1065,7 +1065,7 @@ def bench_dispatch[
     _ = seed_buf^
 
 
-def bench_dispatch_all() raises:
+fn bench_dispatch_all() raises:
     comptime dtype = DType.float32
     var batch_sizes = [1, 8, 32, 128]
     var vocab_sizes = [32000, 128000]
@@ -1093,7 +1093,7 @@ def bench_dispatch_all() raises:
         b.dump_report()
 
 
-def bench_gumbel_from_probs() raises:
+fn bench_gumbel_from_probs() raises:
     # The fused sampler's `from_probs` path refuses to build on Apple
     # (`_block_reduce_topk` caps its shared storage at WARP_SIZE there while
     # the kernel launches full-sized blocks), so the benchmark cannot be
@@ -1129,9 +1129,9 @@ def bench_gumbel_from_probs() raises:
                 )
 
                 @inline(.always)
-                def bench_fn(mut bb: Bencher) raises {imm}:
+                fn bench_fn(mut bb: Bencher) raises {imm}:
                     @inline(.always)
-                    def launch(dctx: DeviceContext) raises {imm}:
+                    fn launch(dctx: DeviceContext) raises {imm}:
                         gumbel_sampling_fused_gpu[from_probs=True](
                             dctx, probs, out, seed=seeds
                         )
@@ -1154,7 +1154,7 @@ def bench_gumbel_from_probs() raises:
             b.dump_report()
 
 
-def bench_bitonic_topk(
+fn bench_bitonic_topk(
     mut b: Bench,
     ctx: DeviceContext,
     N: Int = PERSISTENT_TOPK_MAX_N,
@@ -1177,9 +1177,9 @@ def bench_bitonic_topk(
     ctx.synchronize()
 
     @inline(.always)
-    def bench_fn(mut bb: Bencher) {mut idxs_buf, imm}:
+    fn bench_fn(mut bb: Bencher) {mut idxs_buf, imm}:
         @inline(.always)
-        def launch(dctx: DeviceContext) raises {mut idxs_buf, imm}:
+        fn launch(dctx: DeviceContext) raises {mut idxs_buf, imm}:
             persistent_topk_block(
                 dctx,
                 rebind[ImmPointer[Scalar[dtype], ImmutAnyOrigin]](

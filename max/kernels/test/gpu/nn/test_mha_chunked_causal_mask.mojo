@@ -27,7 +27,7 @@ from std.testing import assert_almost_equal, assert_equal
 from std.utils.index import Index
 
 
-def build_ChunkedCausalMask[
+fn build_ChunkedCausalMask[
     local_window_size: Int, mask_type: DType
 ](
     batch_size: Int,
@@ -55,7 +55,7 @@ def build_ChunkedCausalMask[
                     )
 
 
-def test_attention[
+fn test_attention[
     qkv_type: DType,
     mask_type: DType,
     depth: Int,
@@ -260,7 +260,7 @@ def test_attention[
     _ = output_device_ptr
 
 
-def test_attention_suite(ctx: DeviceContext) raises:
+fn test_attention_suite(ctx: DeviceContext) raises:
     comptime types = (DType.bfloat16, DType.float32)
 
     comptime for type_idx in range(len(types)):
@@ -310,7 +310,7 @@ def test_attention_suite(ctx: DeviceContext) raises:
         ](1, 11, ctx)
 
 
-def test_mask_status() raises:
+fn test_mask_status() raises:
     var mask = ChunkedCausalMask[local_window_size=4]()
 
     assert_equal(
@@ -372,7 +372,7 @@ def test_mask_status() raises:
     )
 
 
-def test_mask_apply() raises:
+fn test_mask_apply() raises:
     comptime local_window_size = 4
     var mask = ChunkedCausalMask[local_window_size]()
 
@@ -416,7 +416,7 @@ def test_mask_apply() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     test_mask_status()
     test_mask_apply()
     with DeviceContext() as ctx:

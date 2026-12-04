@@ -32,7 +32,7 @@ struct __MLIRType[T: __mlir_type.`!kgen.non_struct_type`](
 # ===-----------------------------------------------------------------------===#
 
 
-def list_length_matches[
+fn list_length_matches[
     T: Sized
 ](value: T, minimum_length: Int, is_exact: Bool) -> Bool:
     var actual_length = value.__len__()
@@ -41,7 +41,7 @@ def list_length_matches[
     return actual_length >= minimum_length
 
 
-def check_list_length[
+fn check_list_length[
     T: Sized
 ](value: T, minimum_length: Int, is_exact: Bool) raises:
     if not list_length_matches(value, minimum_length, is_exact):
@@ -53,7 +53,7 @@ def check_list_length[
 # ===-----------------------------------------------------------------------===#
 
 
-def paramfor_has_next[
+fn paramfor_has_next[
     IteratorType: Iterator & Copyable
 ](it: IteratorType) -> Bool where conforms_to(
     IteratorType.Element,
@@ -68,7 +68,7 @@ def paramfor_has_next[
         return False
 
 
-def paramfor_next_iter[
+fn paramfor_next_iter[
     IteratorType: Iterator & Copyable
 ](it: IteratorType) -> IteratorType where conforms_to(
     IteratorType.Element,
@@ -88,7 +88,7 @@ def paramfor_next_iter[
         _abort_base()
 
 
-def paramfor_next_value[
+fn paramfor_next_value[
     IteratorType: Iterator & Copyable
 ](it: IteratorType) -> IteratorType.Element:
     # NOTE: This function is called by the compiler's elaborator only when

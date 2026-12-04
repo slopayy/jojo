@@ -14,7 +14,7 @@
 from std.testing import TestSuite, assert_equal, assert_raises
 
 
-def test_enumerate() raises:
+fn test_enumerate() raises:
     var l = ["hey", "hi", "hello"]
     var it = enumerate(l)
     var elem = next(it)
@@ -30,7 +30,7 @@ def test_enumerate() raises:
         _ = next(it)  # raises StopIteration
 
 
-def test_enumerate_with_start() raises:
+fn test_enumerate_with_start() raises:
     var l = ["hey", "hi", "hello"]
     var it = enumerate(l, start=1)
     var elem = next(it)
@@ -55,7 +55,7 @@ def test_enumerate_with_start() raises:
     assert_equal(elem[1], "hi")
 
 
-def test_enumerate_destructure() raises:
+fn test_enumerate_destructure() raises:
     var l = ["hey", "hi", "hello"]
     var count = 0
     for i, elem in enumerate(l):
@@ -64,7 +64,7 @@ def test_enumerate_destructure() raises:
         count += 1
 
 
-def test_enumerate_bounds() raises:
+fn test_enumerate_bounds() raises:
     var list = [1, 2, 3]
     var e = enumerate(list)
 
@@ -72,7 +72,7 @@ def test_enumerate_bounds() raises:
     assert_equal(iter(list).bounds()[1].value(), e.bounds()[1].value())
 
 
-def test_enumerate_owned() raises:
+fn test_enumerate_owned() raises:
     var l: List[Int] = [10, 20, 30]
     var it = enumerate(l^)
     var elem = next(it)
@@ -88,7 +88,7 @@ def test_enumerate_owned() raises:
         _ = next(it)
 
 
-def test_enumerate_owned_for_loop() raises:
+fn test_enumerate_owned_for_loop() raises:
     var count = 0
     var l: List[Int] = [10, 20, 30]
     for i, _ in enumerate(l^):
@@ -97,5 +97,5 @@ def test_enumerate_owned_for_loop() raises:
     assert_equal(count, 3)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

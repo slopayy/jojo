@@ -94,7 +94,7 @@ comptime fuzz_seed = get_defined_int["fuzz_seed", 12345]()
 comptime budget = get_defined_int["budget", 16]()
 
 
-def _swiglu(g: Float32, u: Float32) -> Float32:
+fn _swiglu(g: Float32, u: Float32) -> Float32:
     """SwiGLU activation matching the kernel (clamped swigluoai or plain SiLU).
     """
     comptime if CLAMP:
@@ -112,7 +112,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var tok_seed: Int
     var dist: Int
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(
             "tok_seed=",
             self.tok_seed,
@@ -127,7 +127,7 @@ struct CaseSpec(Copyable, Movable, Writable):
         )
 
 
-def gen_specs(n: Int) -> List[CaseSpec]:
+fn gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         var ts = Int(random_ui64(1, 1 << 30))
@@ -138,7 +138,7 @@ def gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-def _expand_counts(tok_seed: Int) -> List[Int]:
+fn _expand_counts(tok_seed: Int) -> List[Int]:
     seed(tok_seed)
     var counts = List[Int]()
     for _ in range(NUM_ACTIVE):
@@ -146,7 +146,7 @@ def _expand_counts(tok_seed: Int) -> List[Int]:
     return counts^
 
 
-def run_one_case(
+fn run_one_case(
     ctx: DeviceContext,
     spec: CaseSpec,
     check: Bool = False,
@@ -335,7 +335,7 @@ def run_one_case(
     _ = sc_off_dev
 
 
-def main() raises:
+fn main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

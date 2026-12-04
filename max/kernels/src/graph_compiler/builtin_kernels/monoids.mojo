@@ -74,7 +74,7 @@ struct OnlineLogSumExp[
     post-`join_parallel`."""
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Identity: every lane at `(-inf, 0)`."""
         comptime assert (
             Self.dtype.is_floating_point()
@@ -83,7 +83,7 @@ struct OnlineLogSumExp[
         self.l = SIMD[Self.dtype, Self.W](0)
 
     @inline(.always)
-    def accumulate[
+    fn accumulate[
         val_dtype: DType, w: Int
     ](
         mut self,
@@ -138,7 +138,7 @@ struct OnlineLogSumExp[
         self.m = new_m
 
     @inline(.always)
-    def join(mut self, other: Self):
+    fn join(mut self, other: Self):
         """Sequential combine: lane-wise flash combine.
 
         Args:
@@ -162,7 +162,7 @@ struct OnlineLogSumExp[
         self.m = new_m
 
     @inline(.always)
-    def __getitem__(self, j: Int) -> Self.Single:
+    fn __getitem__(self, j: Int) -> Self.Single:
         """Returns lane `j` as a width-1 monoid."""
         var r = Self.Single()
         r.m[0] = self.m[j]
@@ -170,13 +170,13 @@ struct OnlineLogSumExp[
         return r
 
     @inline(.always)
-    def __setitem__(mut self, j: Int, s: Self.Single):
+    fn __setitem__(mut self, j: Int, s: Self.Single):
         """Writes width-1 monoid `s` into lane `j`."""
         self.m[j] = s.m[0]
         self.l[j] = s.l[0]
 
     @inline(.always)
-    def reduce(self) -> Self.Single:
+    fn reduce(self) -> Self.Single:
         """Flash-combines the `W` lane partials into one `(m, l)` via the
         `reduce_max` / `reduce_add` intrinsics.
 
@@ -199,7 +199,7 @@ struct OnlineLogSumExp[
         return r
 
     @inline(.always)
-    def join_parallel[R: Reducer](mut self, reducer: R):
+    fn join_parallel[R: Reducer](mut self, reducer: R):
         """Cross-thread flash combine: global `max` on `m[0]`,
         per-participant correction `l *= exp(m[0] - new_m)`, global
         `sum` on `l`, both splatted across all lanes. Runs after
@@ -297,7 +297,7 @@ struct Welford[
     column's `M2`."""
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Identity: every lane at `(0, 0, 0)`."""
         comptime assert (
             Self.dtype.is_floating_point()
@@ -307,7 +307,7 @@ struct Welford[
         self.M2 = SIMD[Self.dtype, Self.W](0)
 
     @inline(.always)
-    def accumulate[
+    fn accumulate[
         val_dtype: DType, w: Int
     ](
         mut self,
@@ -360,7 +360,7 @@ struct Welford[
         self.count = new_count
 
     @inline(.always)
-    def join(mut self, other: Self):
+    fn join(mut self, other: Self):
         """Sequential combine of two Welford states via Chan's
         formula, lane-wise.
 
@@ -381,7 +381,7 @@ struct Welford[
         self.count = new_count
 
     @inline(.always)
-    def __getitem__(self, j: Int) -> Self.Single:
+    fn __getitem__(self, j: Int) -> Self.Single:
         """Returns lane `j` as a width-1 monoid."""
         var r = Self.Single()
         r.count[0] = self.count[j]
@@ -390,14 +390,14 @@ struct Welford[
         return r
 
     @inline(.always)
-    def __setitem__(mut self, j: Int, s: Self.Single):
+    fn __setitem__(mut self, j: Int, s: Self.Single):
         """Writes width-1 monoid `s` into lane `j`."""
         self.count[j] = s.count[0]
         self.mean[j] = s.mean[0]
         self.M2[j] = s.M2[0]
 
     @inline(.always)
-    def join_parallel[R: Reducer](mut self, reducer: R):
+    fn join_parallel[R: Reducer](mut self, reducer: R):
         """Cross-thread combine via `reducer.generic` (Welford's combine
         isn't a hardware primitive), then broadcast the result from lane
         0 across all lanes so a body reads `(mean, M2, count).slice[w]`
@@ -452,7 +452,7 @@ struct ReduceSum[
     `acc[0]`."""
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Identity: `acc = 0_W`."""
         comptime assert (
             Self.dtype.is_numeric()
@@ -460,7 +460,7 @@ struct ReduceSum[
         self.acc = SIMD[Self.dtype, Self.W](0)
 
     @inline(.always)
-    def accumulate[
+    fn accumulate[
         val_dtype: DType, w: Int
     ](
         mut self,
@@ -486,7 +486,7 @@ struct ReduceSum[
         ](val)
 
     @inline(.always)
-    def join(mut self, other: Self):
+    fn join(mut self, other: Self):
         """Sequential combine: lane-wise add.
 
         Args:
@@ -495,19 +495,19 @@ struct ReduceSum[
         self.acc += other.acc
 
     @inline(.always)
-    def __getitem__(self, j: Int) -> Self.Single:
+    fn __getitem__(self, j: Int) -> Self.Single:
         """Returns lane `j` as a width-1 monoid."""
         var r = Self.Single()
         r.acc[0] = self.acc[j]
         return r
 
     @inline(.always)
-    def __setitem__(mut self, j: Int, s: Self.Single):
+    fn __setitem__(mut self, j: Int, s: Self.Single):
         """Writes width-1 monoid `s` into lane `j`."""
         self.acc[j] = s.acc[0]
 
     @inline(.always)
-    def reduce(self) -> Self.Single:
+    fn reduce(self) -> Self.Single:
         """Sums the `W` lane partials via the `reduce_add` intrinsic.
 
         Overrides the default lane-fold so the vectorized horizontal add
@@ -522,7 +522,7 @@ struct ReduceSum[
         return r
 
     @inline(.always)
-    def join_parallel[R: Reducer](mut self, reducer: R):
+    fn join_parallel[R: Reducer](mut self, reducer: R):
         """Cross-thread combine via `reducer.sum`, splatting the scalar
         result across all lanes so bodies read `acc.slice[w]` uniformly.
         Runs after `reduce`, so `acc[0]` already holds the within-thread
@@ -584,7 +584,7 @@ struct ReduceMax[
     in `acc[0]`); bodies read `acc[0]`."""
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Identity: `acc = MIN_W` (`False` for bool: max is logical OR)."""
         comptime assert (
             Self.dtype.is_numeric() or Self.dtype == .bool
@@ -592,7 +592,7 @@ struct ReduceMax[
         self.acc = SIMD[Self.dtype, Self.W](min_finite[Self.dtype]())
 
     @inline(.always)
-    def accumulate[
+    fn accumulate[
         val_dtype: DType, w: Int
     ](
         mut self,
@@ -616,7 +616,7 @@ struct ReduceMax[
         )
 
     @inline(.always)
-    def join(mut self, other: Self):
+    fn join(mut self, other: Self):
         """Sequential combine: lane-wise max.
 
         Args:
@@ -625,19 +625,19 @@ struct ReduceMax[
         self.acc = max(self.acc, other.acc)
 
     @inline(.always)
-    def __getitem__(self, j: Int) -> Self.Single:
+    fn __getitem__(self, j: Int) -> Self.Single:
         """Returns lane `j` as a width-1 monoid."""
         var r = Self.Single()
         r.acc[0] = self.acc[j]
         return r
 
     @inline(.always)
-    def __setitem__(mut self, j: Int, s: Self.Single):
+    fn __setitem__(mut self, j: Int, s: Self.Single):
         """Writes width-1 monoid `s` into lane `j`."""
         self.acc[j] = s.acc[0]
 
     @inline(.always)
-    def reduce(self) -> Self.Single:
+    fn reduce(self) -> Self.Single:
         """Maxes the `W` lane partials via the `reduce_max` intrinsic.
 
         Overrides the default lane-fold so the vectorized horizontal max
@@ -658,7 +658,7 @@ struct ReduceMax[
         return r
 
     @inline(.always)
-    def join_parallel[R: Reducer](mut self, reducer: R):
+    fn join_parallel[R: Reducer](mut self, reducer: R):
         """Cross-thread combine via `reducer.max`, splatting the scalar
         result across all lanes so bodies read `acc.slice[w]`
         uniformly. Runs after `reduce`.
@@ -713,7 +713,7 @@ struct ReduceMin[
     in `acc[0]`); bodies read `acc[0]`."""
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Identity: `acc = MAX_W` (`True` for bool: min is logical AND)."""
         comptime assert (
             Self.dtype.is_numeric() or Self.dtype == .bool
@@ -721,7 +721,7 @@ struct ReduceMin[
         self.acc = SIMD[Self.dtype, Self.W](max_finite[Self.dtype]())
 
     @inline(.always)
-    def accumulate[
+    fn accumulate[
         val_dtype: DType, w: Int
     ](
         mut self,
@@ -745,7 +745,7 @@ struct ReduceMin[
         )
 
     @inline(.always)
-    def join(mut self, other: Self):
+    fn join(mut self, other: Self):
         """Sequential combine: lane-wise min.
 
         Args:
@@ -754,19 +754,19 @@ struct ReduceMin[
         self.acc = min(self.acc, other.acc)
 
     @inline(.always)
-    def __getitem__(self, j: Int) -> Self.Single:
+    fn __getitem__(self, j: Int) -> Self.Single:
         """Returns lane `j` as a width-1 monoid."""
         var r = Self.Single()
         r.acc[0] = self.acc[j]
         return r
 
     @inline(.always)
-    def __setitem__(mut self, j: Int, s: Self.Single):
+    fn __setitem__(mut self, j: Int, s: Self.Single):
         """Writes width-1 monoid `s` into lane `j`."""
         self.acc[j] = s.acc[0]
 
     @inline(.always)
-    def reduce(self) -> Self.Single:
+    fn reduce(self) -> Self.Single:
         """Mins the `W` lane partials via the `reduce_min` intrinsic.
 
         Overrides the default lane-fold so the vectorized horizontal min
@@ -787,7 +787,7 @@ struct ReduceMin[
         return r
 
     @inline(.always)
-    def join_parallel[R: Reducer](mut self, reducer: R):
+    fn join_parallel[R: Reducer](mut self, reducer: R):
         """Cross-thread combine via `reducer.min`, splatting the scalar
         result across all lanes. Runs after `reduce`.
 
@@ -843,7 +843,7 @@ struct ReduceProduct[
     in `acc[0]`); bodies read `acc[0]`."""
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Identity: `acc = 1_W`."""
         comptime assert (
             Self.dtype.is_numeric()
@@ -851,7 +851,7 @@ struct ReduceProduct[
         self.acc = SIMD[Self.dtype, Self.W](1)
 
     @inline(.always)
-    def accumulate[
+    fn accumulate[
         val_dtype: DType, w: Int
     ](
         mut self,
@@ -876,7 +876,7 @@ struct ReduceProduct[
         ](val)
 
     @inline(.always)
-    def join(mut self, other: Self):
+    fn join(mut self, other: Self):
         """Sequential combine: lane-wise product.
 
         Args:
@@ -885,19 +885,19 @@ struct ReduceProduct[
         self.acc *= other.acc
 
     @inline(.always)
-    def __getitem__(self, j: Int) -> Self.Single:
+    fn __getitem__(self, j: Int) -> Self.Single:
         """Returns lane `j` as a width-1 monoid."""
         var r = Self.Single()
         r.acc[0] = self.acc[j]
         return r
 
     @inline(.always)
-    def __setitem__(mut self, j: Int, s: Self.Single):
+    fn __setitem__(mut self, j: Int, s: Self.Single):
         """Writes width-1 monoid `s` into lane `j`."""
         self.acc[j] = s.acc[0]
 
     @inline(.always)
-    def reduce(self) -> Self.Single:
+    fn reduce(self) -> Self.Single:
         """Multiplies the `W` lane partials via the `reduce_mul`
         intrinsic.
 
@@ -913,7 +913,7 @@ struct ReduceProduct[
         return r
 
     @inline(.always)
-    def join_parallel[R: Reducer](mut self, reducer: R):
+    fn join_parallel[R: Reducer](mut self, reducer: R):
         """Cross-thread combine. No hardware-fast scalar `product`, so
         this goes through `reducer.generic`. Runs after `reduce`, so
         `acc[0]` already holds the within-thread product; reduce a
@@ -968,7 +968,7 @@ struct MinMax[
     """Lane-wise running maximum. Final scalar in `max_acc[0]`."""
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Identity: `min_acc = +inf_W`, `max_acc = -inf_W`."""
         comptime assert (
             Self.dtype.is_numeric()
@@ -977,7 +977,7 @@ struct MinMax[
         self.max_acc = SIMD[Self.dtype, Self.W](min_finite[Self.dtype]())
 
     @inline(.always)
-    def accumulate[
+    fn accumulate[
         val_dtype: DType, w: Int
     ](
         mut self,
@@ -1007,7 +1007,7 @@ struct MinMax[
         self.max_acc = max(self.max_acc, padded_max)
 
     @inline(.always)
-    def join(mut self, other: Self):
+    fn join(mut self, other: Self):
         """Sequential combine: lane-wise min and max.
 
         Args:
@@ -1017,7 +1017,7 @@ struct MinMax[
         self.max_acc = max(self.max_acc, other.max_acc)
 
     @inline(.always)
-    def __getitem__(self, j: Int) -> Self.Single:
+    fn __getitem__(self, j: Int) -> Self.Single:
         """Returns lane `j` as a width-1 monoid."""
         var r = Self.Single()
         r.min_acc[0] = self.min_acc[j]
@@ -1025,13 +1025,13 @@ struct MinMax[
         return r
 
     @inline(.always)
-    def __setitem__(mut self, j: Int, s: Self.Single):
+    fn __setitem__(mut self, j: Int, s: Self.Single):
         """Writes width-1 monoid `s` into lane `j`."""
         self.min_acc[j] = s.min_acc[0]
         self.max_acc[j] = s.max_acc[0]
 
     @inline(.always)
-    def reduce(self) -> Self.Single:
+    fn reduce(self) -> Self.Single:
         """Collapses each field's `W` lane partials via the `reduce_min`
         / `reduce_max` intrinsics.
 
@@ -1048,7 +1048,7 @@ struct MinMax[
         return r
 
     @inline(.always)
-    def join_parallel[R: Reducer](mut self, reducer: R):
+    fn join_parallel[R: Reducer](mut self, reducer: R):
         """Cross-thread combine via `reducer.min` / `reducer.max`,
         splatting each scalar result across its field's lanes. Runs
         after `reduce`.
@@ -1075,7 +1075,7 @@ struct MinMax[
 
 
 @inline(.always)
-def _in_range_index(idx: Int64) -> Int64:
+fn _in_range_index(idx: Int64) -> Int64:
     """Folds the `Int64.MAX` identity index to an in-range value.
 
     `ArgMax`/`ArgMin` use `Int64.MAX` as the identity so a padded or empty
@@ -1092,7 +1092,7 @@ def _in_range_index(idx: Int64) -> Int64:
 
 
 @inline(.always)
-def _argmax_identity[dtype: DType]() -> Scalar[dtype]:
+fn _argmax_identity[dtype: DType]() -> Scalar[dtype]:
     """Returns the ArgMax identity — `-inf` for floating dtypes, `MIN`
     for integer dtypes. Never wins against any finite value under the
     `>` rule."""
@@ -1103,7 +1103,7 @@ def _argmax_identity[dtype: DType]() -> Scalar[dtype]:
 
 
 @inline(.always)
-def _argmin_identity[dtype: DType]() -> Scalar[dtype]:
+fn _argmin_identity[dtype: DType]() -> Scalar[dtype]:
     """Returns the ArgMin identity — `+inf` for floating dtypes, `MAX`
     for integer dtypes."""
     comptime if dtype.is_floating_point():
@@ -1156,7 +1156,7 @@ struct ArgMax[
     """Per-lane axis indices corresponding to `acc_values`."""
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Identity: scalars at `-inf`/`MIN` and `Int.MAX`; SIMD accs at
         the same identities. First real `(value, idx)` always wins under
         the lower-idx tie-break."""
@@ -1171,7 +1171,7 @@ struct ArgMax[
         self.acc_indices = SIMD[.int64, Self.W](Int64.MAX)
 
     @inline(.always)
-    def accumulate[
+    fn accumulate[
         val_dtype: DType, w: Int
     ](
         mut self,
@@ -1212,7 +1212,7 @@ struct ArgMax[
         self.acc_indices = take.select(idx_padded, self.acc_indices)
 
     @inline(.always)
-    def join(mut self, other: Self):
+    fn join(mut self, other: Self):
         """Sequential combine. Element-wise SIMD merge of the acc;
         scalar merge of the `(best, best_idx)` tail.
 
@@ -1239,7 +1239,7 @@ struct ArgMax[
             self.best_idx = other.best_idx
 
     @inline(.always)
-    def __getitem__(self, j: Int) -> Self.Single:
+    fn __getitem__(self, j: Int) -> Self.Single:
         """Returns lane `j` as a width-1 monoid."""
         var r = Self.Single()
         r.best = self.best
@@ -1249,7 +1249,7 @@ struct ArgMax[
         return r
 
     @inline(.always)
-    def __setitem__(mut self, j: Int, s: Self.Single):
+    fn __setitem__(mut self, j: Int, s: Self.Single):
         """Writes width-1 monoid `s` into lane `j`."""
         self.acc_values[j] = s.acc_values[0]
         self.acc_indices[j] = s.acc_indices[0]
@@ -1257,7 +1257,7 @@ struct ArgMax[
         self.best_idx = s.best_idx
 
     @inline(.always)
-    def reduce(self) -> Self.Single:
+    fn reduce(self) -> Self.Single:
         """SIMD-tree collapse (faster than the default lane-fold for a
         value+index select): max value in lane 0, lowest index among the
         max lanes. `join_parallel` folds lane 0 into `(best, best_idx)`."""
@@ -1274,7 +1274,7 @@ struct ArgMax[
         return r
 
     @inline(.always)
-    def join_parallel[R: Reducer](mut self, reducer: R):
+    fn join_parallel[R: Reducer](mut self, reducer: R):
         """Folds the within-thread acc at lane 0 into the scalar
         `(best, best_idx)`, resets the SIMD acc so the cross-thread
         `join` can't double-count it, combines `(best, best_idx)` across
@@ -1343,7 +1343,7 @@ struct ArgMin[
     """Per-lane axis indices corresponding to `acc_values`."""
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Identity: `best = +inf`/`MAX`, `best_idx = Int.MAX`, SIMD
         accs at the same identity."""
         comptime assert (
@@ -1357,7 +1357,7 @@ struct ArgMin[
         self.acc_indices = SIMD[.int64, Self.W](Int64.MAX)
 
     @inline(.always)
-    def accumulate[
+    fn accumulate[
         val_dtype: DType, w: Int
     ](
         mut self,
@@ -1392,7 +1392,7 @@ struct ArgMin[
         self.acc_indices = take.select(idx_padded, self.acc_indices)
 
     @inline(.always)
-    def join(mut self, other: Self):
+    fn join(mut self, other: Self):
         """Sequential combine. Element-wise SIMD merge of the acc;
         scalar merge of the `(best, best_idx)` tail. Tie-symmetric:
         when values tie, the smaller index wins. Mirrors `ArgMax.join`
@@ -1416,7 +1416,7 @@ struct ArgMin[
             self.best_idx = other.best_idx
 
     @inline(.always)
-    def __getitem__(self, j: Int) -> Self.Single:
+    fn __getitem__(self, j: Int) -> Self.Single:
         """Returns lane `j` as a width-1 monoid."""
         var r = Self.Single()
         r.best = self.best
@@ -1426,7 +1426,7 @@ struct ArgMin[
         return r
 
     @inline(.always)
-    def __setitem__(mut self, j: Int, s: Self.Single):
+    fn __setitem__(mut self, j: Int, s: Self.Single):
         """Writes width-1 monoid `s` into lane `j`."""
         self.acc_values[j] = s.acc_values[0]
         self.acc_indices[j] = s.acc_indices[0]
@@ -1434,7 +1434,7 @@ struct ArgMin[
         self.best_idx = s.best_idx
 
     @inline(.always)
-    def reduce(self) -> Self.Single:
+    fn reduce(self) -> Self.Single:
         """SIMD-tree collapse (faster than the default lane-fold for a
         value+index select): min value in lane 0, lowest index among the
         min lanes. `join_parallel` folds lane 0 into `(best, best_idx)`."""
@@ -1451,7 +1451,7 @@ struct ArgMin[
         return r
 
     @inline(.always)
-    def join_parallel[R: Reducer](mut self, reducer: R):
+    fn join_parallel[R: Reducer](mut self, reducer: R):
         """Folds the within-thread acc at lane 0 into the scalar
         `(best, best_idx)`, resets the SIMD acc, combines across
         participants via `reducer.generic`, and leaves the winning value

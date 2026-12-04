@@ -17,25 +17,25 @@ from max.gpu.host.compile import _compile_code
 from std.testing import *
 
 
-def fp8_e4m3_to_f16_2(
+fn fp8_e4m3_to_f16_2(
     a: SIMD[.float8_e4m3fn, 2],
 ) -> SIMD[.float16, 2]:
     return a.cast[.float16]()
 
 
-def fp8_e4m3_to_f16_8(
+fn fp8_e4m3_to_f16_8(
     a: SIMD[.float8_e4m3fn, 8],
 ) -> SIMD[.float16, 8]:
     return a.cast[.float16]()
 
 
-def fp8_e4m3_to_f32_8(
+fn fp8_e4m3_to_f32_8(
     a: SIMD[.float8_e4m3fn, 8],
 ) -> SIMD[.float32, 8]:
     return a.cast[.float32]()
 
 
-def test_fp8_e4m3_to_f16_paired_cvt() raises:
+fn test_fp8_e4m3_to_f16_paired_cvt() raises:
     """FP8 E4M3 → FP16 must generate the paired cvt.rn.f16x2.e4m3x2
     instruction on SM100, which converts two packed E4M3 values to two
     FP16 values in one op and avoids per-element PRMT byte shuffles.
@@ -61,5 +61,5 @@ def test_fp8_e4m3_to_f16_paired_cvt() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     test_fp8_e4m3_to_f16_paired_cvt()

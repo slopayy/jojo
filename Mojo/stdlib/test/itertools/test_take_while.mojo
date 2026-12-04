@@ -19,27 +19,27 @@ from std.testing import (
 )
 
 
-def is_positive(x: Int) -> Bool:
+fn is_positive(x: Int) -> Bool:
     return x > 0
 
 
-def less_than_5(x: Int) -> Bool:
+fn less_than_5(x: Int) -> Bool:
     return x < 5
 
 
-def always_true(x: Int) -> Bool:
+fn always_true(x: Int) -> Bool:
     return True
 
 
-def always_false(x: Int) -> Bool:
+fn always_false(x: Int) -> Bool:
     return False
 
 
-def is_even(x: Int) -> Bool:
+fn is_even(x: Int) -> Bool:
     return x % 2 == 0
 
 
-def test_take_while_basic() raises:
+fn test_take_while_basic() raises:
     """Tests basic take_while behavior."""
     var nums = [1, 2, 3, 4, 5, 6, 7]
     var it = take_while[less_than_5](nums)
@@ -52,7 +52,7 @@ def test_take_while_basic() raises:
         _ = next(it)  # 5 fails predicate
 
 
-def test_take_while_stops_at_first_failure() raises:
+fn test_take_while_stops_at_first_failure() raises:
     """Tests that take_while stops at the first element failing the predicate.
     """
     var nums = [2, 4, 6, 7, 8, 10]  # 7 is odd
@@ -65,7 +65,7 @@ def test_take_while_stops_at_first_failure() raises:
         _ = next(it)  # 7 is odd, stops
 
 
-def test_take_while_all_pass() raises:
+fn test_take_while_all_pass() raises:
     """Tests take_while when all elements pass the predicate."""
     var nums = [1, 2, 3, 4]
     var it = take_while[less_than_5](nums)
@@ -78,7 +78,7 @@ def test_take_while_all_pass() raises:
         _ = next(it)  # exhausted
 
 
-def test_take_while_none_pass() raises:
+fn test_take_while_none_pass() raises:
     """Tests take_while when no elements pass the predicate."""
     var nums = [5, 6, 7, 8]
     var it = take_while[less_than_5](nums)
@@ -87,7 +87,7 @@ def test_take_while_none_pass() raises:
         _ = next(it)  # first element fails
 
 
-def test_take_while_empty() raises:
+fn test_take_while_empty() raises:
     """Tests take_while on an empty list."""
     var empty = List[Int]()
     var it = take_while[less_than_5](empty)
@@ -96,7 +96,7 @@ def test_take_while_empty() raises:
         _ = next(it)
 
 
-def test_take_while_single_pass() raises:
+fn test_take_while_single_pass() raises:
     """Tests take_while with single element that passes."""
     var nums = [3]
     var it = take_while[less_than_5](nums)
@@ -106,7 +106,7 @@ def test_take_while_single_pass() raises:
         _ = next(it)
 
 
-def test_take_while_single_fail() raises:
+fn test_take_while_single_fail() raises:
     """Tests take_while with single element that fails."""
     var nums = [10]
     var it = take_while[less_than_5](nums)
@@ -115,7 +115,7 @@ def test_take_while_single_fail() raises:
         _ = next(it)
 
 
-def test_take_while_in_for_loop() raises:
+fn test_take_while_in_for_loop() raises:
     """Tests take_while iterator in a for loop."""
     var nums = [1, 2, 3, 4, 5, 6, 7]
     var results = List[Int]()
@@ -130,7 +130,7 @@ def test_take_while_in_for_loop() raises:
     assert_equal(results[3], 4)
 
 
-def test_take_while_always_true() raises:
+fn test_take_while_always_true() raises:
     """Tests take_while with a predicate that always returns True."""
     var nums = [1, 2, 3]
     var it = take_while[always_true](nums)
@@ -142,7 +142,7 @@ def test_take_while_always_true() raises:
         _ = next(it)
 
 
-def test_take_while_always_false() raises:
+fn test_take_while_always_false() raises:
     """Tests take_while with a predicate that always returns False."""
     var nums = [1, 2, 3]
     var it = take_while[always_false](nums)
@@ -151,7 +151,7 @@ def test_take_while_always_false() raises:
         _ = next(it)
 
 
-def test_take_while_is_positive() raises:
+fn test_take_while_is_positive() raises:
     """Tests take_while with is_positive predicate."""
     var nums = [5, 3, 1, 0, -1, 2]
     var it = take_while[is_positive](nums)
@@ -163,7 +163,7 @@ def test_take_while_is_positive() raises:
         _ = next(it)  # 0 is not positive
 
 
-def test_take_while_from_range() raises:
+fn test_take_while_from_range() raises:
     """Tests take_while on a range."""
     var it = take_while[less_than_5](range(10))
 
@@ -176,7 +176,7 @@ def test_take_while_from_range() raises:
         _ = next(it)
 
 
-def test_take_while_exhausted_stays_exhausted() raises:
+fn test_take_while_exhausted_stays_exhausted() raises:
     """Tests that once exhausted, take_while stays exhausted."""
     var nums = [1, 2, 10, 3, 4]
     var it = take_while[less_than_5](nums)
@@ -191,7 +191,7 @@ def test_take_while_exhausted_stays_exhausted() raises:
         _ = next(it)
 
 
-def test_take_while_owned() raises:
+fn test_take_while_owned() raises:
     var l: List[Int] = [1, 2, 3, 4, 5, 6]
     var it = take_while[less_than_5](l^)
     assert_equal(next(it), 1)
@@ -202,5 +202,5 @@ def test_take_while_owned() raises:
         _ = next(it)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

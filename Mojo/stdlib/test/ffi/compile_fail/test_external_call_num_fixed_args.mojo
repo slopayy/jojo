@@ -18,7 +18,7 @@ from std.ffi import c_int, external_call
 from std.sys.defines import get_defined_int
 
 
-def main() raises:
+fn main() raises:
     comptime if get_defined_int["test"]() == 1:
         # CHECK_1: cannot be negative
         _ = external_call["puts", c_int, num_fixed_args=-1](c_int(0))

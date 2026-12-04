@@ -47,7 +47,7 @@ struct OpNode(ImplicitlyCopyable, Movable):
     """Estimated cycles until the result is available."""
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         *,
         op: OpDesc,
@@ -96,7 +96,7 @@ struct LoopBody(Copyable, Movable):
     var edges: List[DepEdge]
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         self.ops = List[OpNode]()
         self.edges = List[DepEdge]()
 
@@ -104,7 +104,7 @@ struct LoopBody(Copyable, Movable):
     # ASAP / ALAP Scheduling
     # =========================================================================
 
-    def _propagate_times(self, mut times: List[Int], *, forward: Bool):
+    fn _propagate_times(self, mut times: List[Int], *, forward: Bool):
         """Fixed-point propagation shared by ASAP and ALAP.
 
         For a DAG with N nodes, at most N passes suffice (each pass relaxes
@@ -139,7 +139,7 @@ struct LoopBody(Copyable, Movable):
             if not changed:
                 break
 
-    def compute_asap(self) -> List[Int]:
+    fn compute_asap(self) -> List[Int]:
         """Compute ASAP (As Soon As Possible) times for each operation.
 
         ASAP(op) = max over all predecessors p of:
@@ -156,7 +156,7 @@ struct LoopBody(Copyable, Movable):
         self._propagate_times(asap, forward=True)
         return asap^
 
-    def compute_alap(self, makespan: Int) -> List[Int]:
+    fn compute_alap(self, makespan: Int) -> List[Int]:
         """Compute ALAP (As Late As Possible) times for each operation.
 
         ALAP(op) = min over all same-iteration successors s of:
@@ -189,7 +189,7 @@ struct LoopBody(Copyable, Movable):
     # Validation
     # =========================================================================
 
-    def validate(self) raises:
+    fn validate(self) raises:
         """Validate the loop body graph structure.
 
         Checks:

@@ -36,7 +36,7 @@ from linalg.utils import elementwise_epilogue_type
 
 
 @__name(t"transpose_rscf_to_krsc_{dtype}")
-def _transpose_rscf_to_krsc[
+fn _transpose_rscf_to_krsc[
     dtype: DType,
 ](
     src_ptr: UnsafePointer[Scalar[dtype], ImmutAnyOrigin],
@@ -63,7 +63,7 @@ def _transpose_rscf_to_krsc[
 
 
 @__name(t"transpose_fcrs_to_krsc_{dtype}")
-def _transpose_fcrs_to_krsc[
+fn _transpose_fcrs_to_krsc[
     dtype: DType,
 ](
     src_ptr: UnsafePointer[Scalar[dtype], ImmutAnyOrigin],
@@ -95,7 +95,7 @@ def _transpose_fcrs_to_krsc[
 
 
 @inline(.always)
-def test_alignment_sm100_conv2d[
+fn test_alignment_sm100_conv2d[
     input_type: DType, output_type: DType
 ](in_channels: Int, out_channels: Int) -> Bool:
     """Checks whether the input and output channel counts meet SM100 conv2d alignment requirements.
@@ -121,7 +121,7 @@ def test_alignment_sm100_conv2d[
     ) % 4 == 0
 
 
-def dispatch_sm100_conv2d[
+fn dispatch_sm100_conv2d[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -260,7 +260,7 @@ def dispatch_sm100_conv2d[
         var in_c_bytes = in_c * size_of[input_type]()
 
         @inline(.always)
-        def _launch[
+        fn _launch[
             swizzle: TensorMapSwizzle,
             num_pipeline_stages_override: Int = 0,
         ]() raises {imm}:

@@ -23,7 +23,7 @@ from std.utils.numerics import get_accum_type
 from std.utils.index import Index, IndexList
 
 
-def compute_rms_norm_rope_ref[
+fn compute_rms_norm_rope_ref[
     dtype: DType, output_dtype: DType, cos_sin_dtype: DType
 ](
     input_h: Pointer[Scalar[dtype], _],
@@ -80,7 +80,7 @@ def compute_rms_norm_rope_ref[
             ).cast[output_dtype]()
 
 
-def run_rms_norm_rope_gpu[
+fn run_rms_norm_rope_gpu[
     rank: Int,
     //,
     dtype: DType,
@@ -143,7 +143,7 @@ def run_rms_norm_rope_gpu[
     var sin_vals = TileTensor(sin_d, row_major(Coord(shape)))
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var data_buf} -> SIMD[dtype, width]:
         var idx = data_buf.layout(coords)
@@ -152,7 +152,7 @@ def run_rms_norm_rope_gpu[
         ](idx)
 
     @inline(.always)
-    def cos_fn[
+    fn cos_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var cos_vals} -> SIMD[cos_sin_dtype, width]:
         var idx = cos_vals.layout(coords)
@@ -161,7 +161,7 @@ def run_rms_norm_rope_gpu[
         ](idx)
 
     @inline(.always)
-    def sin_fn[
+    fn sin_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var sin_vals} -> SIMD[cos_sin_dtype, width]:
         var idx = sin_vals.layout(coords)
@@ -170,7 +170,7 @@ def run_rms_norm_rope_gpu[
         ](idx)
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[output_dtype, width]) {var output_buf} -> None:
         var idx = output_buf.layout(coords)
@@ -211,7 +211,7 @@ def run_rms_norm_rope_gpu[
     _ = output_d
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Basic shapes
         run_rms_norm_rope_gpu[.float32](ctx, Index(2, 4))

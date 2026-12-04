@@ -143,7 +143,7 @@ struct MaskTileOp[
 
     @staticmethod
     @inline(.always)
-    def apply(
+    fn apply(
         masked: Bool,
         kv_tile_start_row: UInt32,
         kv_tile_num_rows: UInt32,

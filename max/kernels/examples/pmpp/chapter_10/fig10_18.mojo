@@ -30,7 +30,7 @@ comptime BLOCK_DIM = 256
 
 
 # ========================== KERNEL CODE ==========================
-def warp_reduce(val: Float32) -> Float32:
+fn warp_reduce(val: Float32) -> Float32:
     """Warp-level reduction using shuffle operations (loop unrolled).
 
     Args:
@@ -51,7 +51,7 @@ def warp_reduce(val: Float32) -> Float32:
     return partial_sum
 
 
-def reduce_kernel(
+fn reduce_kernel(
     input: UnsafePointer[Float32, ImmutAnyOrigin],
     output: UnsafePointer[Float32, MutAnyOrigin],
     N: UInt32,
@@ -92,7 +92,7 @@ def reduce_kernel(
 
 
 # ========================== TEST CODE ==========================
-def cpu_sum(
+fn cpu_sum(
     input: UnsafePointer[mut=False, Float32, _],
     output: UnsafePointer[mut=True, Float32, _],
     N: Int,
@@ -110,7 +110,7 @@ def cpu_sum(
     output[0] = sum
 
 
-def main() raises:
+fn main() raises:
     """Example usage of multi-block sum reduction kernel."""
     comptime N = 65536  # Large array
 

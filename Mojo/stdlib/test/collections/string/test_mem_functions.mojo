@@ -27,7 +27,7 @@ from std.testing import TestSuite
 # ===----------------------------------------------------------------------=== #
 
 
-def test_memchr_found() raises:
+fn test_memchr_found() raises:
     var s = String("abcdef")
     var span = s.as_bytes()
     var base = span.unsafe_ptr()
@@ -42,24 +42,24 @@ def test_memchr_found() raises:
     assert_equal(Int(r3[]) - Int(base), 5)
 
 
-def test_memchr_not_found() raises:
+fn test_memchr_not_found() raises:
     var s = String("abcdef")
     assert_false(_memchr(s.as_bytes(), Byte(ord("z"))))
 
 
-def test_memchr_empty_source() raises:
+fn test_memchr_empty_source() raises:
     var s = String()
     assert_false(_memchr(s.as_bytes(), Byte(ord("a"))))
 
 
-def test_memchr_first_occurrence() raises:
+fn test_memchr_first_occurrence() raises:
     var s = String("abcabc")
     var span = s.as_bytes()
     var r = _memchr(span, Byte(ord("a")))
     assert_equal(Int(r[]) - Int(span.unsafe_ptr()), 0)
 
 
-def test_memchr_vectorized() raises:
+fn test_memchr_vectorized() raises:
     # Long string to exercise the SIMD path in _memchr_impl.
     var s = String("a") * 200 + "z"
     var span = s.as_bytes()
@@ -76,7 +76,7 @@ def test_memchr_vectorized() raises:
     assert_equal(Int(r2[]) - Int(span2.unsafe_ptr()), 202)
 
 
-def test_memchr_past_the_mask_width() raises:
+fn test_memchr_past_the_mask_width() raises:
     # A single-byte needle beyond 2**simd_width_of[DType.bool]() bytes must
     # still report its true index. The vectorized offset used to be computed as
     # `Int(type_of(mask)(i) + count_trailing_zeros(mask))`, which narrowed the
@@ -98,7 +98,7 @@ def test_memchr_past_the_mask_width() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_memmem_single_char_needle() raises:
+fn test_memmem_single_char_needle() raises:
     # needle_len == 1 delegates to _memchr.
     var s = String("abcdef")
     var span = s.as_bytes()
@@ -107,7 +107,7 @@ def test_memmem_single_char_needle() raises:
     assert_equal(Int(r[]) - Int(span.unsafe_ptr()), 2)
 
 
-def test_memmem_multi_char() raises:
+fn test_memmem_multi_char() raises:
     var s = String("abcdefgh")
     var span = s.as_bytes()
     var base = span.unsafe_ptr()
@@ -125,19 +125,19 @@ def test_memmem_multi_char() raises:
     assert_equal(Int(r3[]) - Int(base), 5)
 
 
-def test_memmem_not_found() raises:
+fn test_memmem_not_found() raises:
     var s = String("abcdef")
     var needle = String("xyz")
     assert_false(_memmem(s.as_bytes(), needle.as_bytes()))
 
 
-def test_memmem_needle_longer_than_haystack() raises:
+fn test_memmem_needle_longer_than_haystack() raises:
     var s = String("abc")
     var needle = String("abcdef")
     assert_false(_memmem(s.as_bytes(), needle.as_bytes()))
 
 
-def test_memmem_first_occurrence() raises:
+fn test_memmem_first_occurrence() raises:
     var s = String("abcabc")
     var span = s.as_bytes()
     var needle = String("abc")
@@ -145,7 +145,7 @@ def test_memmem_first_occurrence() raises:
     assert_equal(Int(r[]) - Int(span.unsafe_ptr()), 0)
 
 
-def test_memmem_vectorized() raises:
+fn test_memmem_vectorized() raises:
     # Long haystack to exercise _memmem_impl's SIMD path.
     var s = String("a") * 200 + "xyz"
     var span = s.as_bytes()
@@ -170,7 +170,7 @@ def test_memmem_vectorized() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_memrchr_last_occurrence() raises:
+fn test_memrchr_last_occurrence() raises:
     var s = String("abcabc")
     var span = s.as_bytes()
     var base = span.unsafe_ptr()
@@ -182,19 +182,19 @@ def test_memrchr_last_occurrence() raises:
     assert_equal(Int(r2[]) - Int(base), 5)
 
 
-def test_memrchr_single_occurrence() raises:
+fn test_memrchr_single_occurrence() raises:
     var s = String("abcdef")
     var span = s.as_bytes()
     var r = _memrchr(span, Byte(ord("d")))
     assert_equal(Int(r[]) - Int(span.unsafe_ptr()), 3)
 
 
-def test_memrchr_not_found() raises:
+fn test_memrchr_not_found() raises:
     var s = String("abcdef")
     assert_false(_memrchr(s.as_bytes(), Byte(ord("z"))))
 
 
-def test_memrchr_empty_source() raises:
+fn test_memrchr_empty_source() raises:
     var s = String()
     assert_false(_memrchr(s.as_bytes(), Byte(ord("a"))))
 
@@ -204,7 +204,7 @@ def test_memrchr_empty_source() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_memrmem_empty_needle() raises:
+fn test_memrmem_empty_needle() raises:
     # Empty needle returns pointer to start of haystack.
     var s = String("abc")
     var span = s.as_bytes()
@@ -214,7 +214,7 @@ def test_memrmem_empty_needle() raises:
     assert_equal(Int(r[]) - Int(span.unsafe_ptr()), 0)
 
 
-def test_memrmem_single_char_needle() raises:
+fn test_memrmem_single_char_needle() raises:
     # needle_len == 1 delegates to _memrchr.
     var s = String("abcabc")
     var span = s.as_bytes()
@@ -223,7 +223,7 @@ def test_memrmem_single_char_needle() raises:
     assert_equal(Int(r[]) - Int(span.unsafe_ptr()), 3)
 
 
-def test_memrmem_multi_char() raises:
+fn test_memrmem_multi_char() raises:
     var s = String("abcabc")
     var span = s.as_bytes()
 
@@ -237,23 +237,23 @@ def test_memrmem_multi_char() raises:
     assert_equal(Int(r2[]) - Int(span.unsafe_ptr()), 0)
 
 
-def test_memrmem_not_found() raises:
+fn test_memrmem_not_found() raises:
     var s = String("abcdef")
     var needle = String("xyz")
     assert_false(_memrmem(s.as_bytes(), needle.as_bytes()))
 
 
-def test_memrmem_needle_longer_than_haystack() raises:
+fn test_memrmem_needle_longer_than_haystack() raises:
     var s = String("abc")
     var needle = String("abcdef")
     assert_false(_memrmem(s.as_bytes(), needle.as_bytes()))
 
 
-def test_memrmem_empty_haystack() raises:
+fn test_memrmem_empty_haystack() raises:
     var s = String()
     var needle = String("a")
     assert_false(_memrmem(s.as_bytes(), needle.as_bytes()))
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

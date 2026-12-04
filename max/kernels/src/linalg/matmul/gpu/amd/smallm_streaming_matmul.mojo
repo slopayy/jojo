@@ -51,7 +51,7 @@ comptime _TILE_N = 16
 
 
 @__name(t"smallm_preshuffle_b_{b_type}_w{warps_per_block}_k{k_static}")
-def _smallm_preshuffle_b_kernel[
+fn _smallm_preshuffle_b_kernel[
     b_type: DType,
     *,
     k_static: Int,
@@ -94,7 +94,7 @@ def _smallm_preshuffle_b_kernel[
 
 
 @__name(t"smallm_shuffle_a_{a_type}_t{m_tiles}_w{warps_per_block}_k{k_static}")
-def _smallm_shuffle_a_kernel[
+fn _smallm_shuffle_a_kernel[
     a_type: DType,
     a_layout: TensorLayout,
     a_engine: TensorEngine,
@@ -146,7 +146,7 @@ def _smallm_shuffle_a_kernel[
 @__name(
     t"gemm_smallm_streaming_{c_type}_{a_type}_{b_type}_t{m_tiles}_k{k_static}"
 )
-def _gemm_smallm_streaming_kernel[
+fn _gemm_smallm_streaming_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -354,7 +354,7 @@ def _gemm_smallm_streaming_kernel[
                                 ]()
 
 
-def smallm_preshuffle_b[
+fn smallm_preshuffle_b[
     b_type: DType,
     *,
     k_static: Int,
@@ -387,7 +387,7 @@ def smallm_preshuffle_b[
     )
 
 
-def smallm_streaming_matmul[
+fn smallm_streaming_matmul[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -424,7 +424,7 @@ def smallm_streaming_matmul[
     if m < 1 or m > 128:
         raise Error("smallm_streaming_matmul serves 1 <= m <= 128")
 
-    def _launch[
+    fn _launch[
         m_tiles: Int, a_in_regs: Bool, col_tiles: Int = 1
     ]() raises {imm}:
         comptime shuffle_kernel = _smallm_shuffle_a_kernel[

@@ -53,7 +53,7 @@ struct Pair(TrivialRegisterPassable):
     var hi: Int
 
 
-def test_memcpy() raises:
+fn test_memcpy() raises:
     var pair1 = Pair(1, 2)
     var pair2 = Pair(0, 0)
 
@@ -67,7 +67,7 @@ def test_memcpy() raises:
     assert_equal(pair2.lo, 1)
     assert_equal(pair2.hi, 2)
 
-    def _test_memcpy_buf[size: Int]() raises:
+    fn _test_memcpy_buf[size: Int]() raises:
         var buf_allocation = alloc[UInt8]({count = size * 2}).into_managed()
         var buf = buf_allocation.unsafe_ptr()
         unsafe_memset_zero(buf.unsafe_offset(size), size)
@@ -96,7 +96,7 @@ def test_memcpy() raises:
     _ = pair2
 
 
-def test_memcpy_dtype() raises:
+fn test_memcpy_dtype() raises:
     var a_allocation = alloc[Int32]({count = 4}).into_managed()
     var a = a_allocation.unsafe_ptr()
     var b_allocation = alloc[Int32]({count = 4}).into_managed()
@@ -118,7 +118,7 @@ def test_memcpy_dtype() raises:
     assert_equal(b[unsafe_offset=3], 3)
 
 
-def test_memcmp() raises:
+fn test_memcmp() raises:
     var pair1 = Pair(1, 2)
     var pair2 = Pair(1, 2)
 
@@ -139,7 +139,7 @@ struct SixByteStruct(TrivialRegisterPassable):
     var c: Int16
 
 
-def test_memcmp_non_multiple_of_int32() raises:
+fn test_memcmp_non_multiple_of_int32() raises:
     var triple1 = SixByteStruct(0, 0, 0)
     var triple2 = SixByteStruct(0, 0, 1)
 
@@ -154,7 +154,7 @@ def test_memcmp_non_multiple_of_int32() raises:
     _ = triple2
 
 
-def test_memcmp_overflow() raises:
+fn test_memcmp_overflow() raises:
     var p1_allocation = alloc[Byte]({count = 1}).into_managed()
     var p1 = p1_allocation.unsafe_ptr()
     var p2_allocation = alloc[Byte]({count = 1}).into_managed()
@@ -169,7 +169,7 @@ def test_memcmp_overflow() raises:
     assert_equal(c, -1)
 
 
-def test_memcmp_simd() raises:
+fn test_memcmp_simd() raises:
     var length = simd_width_of[DType.int8]() + 10
 
     var p1_allocation = alloc[Int8]({count = length}).into_managed()
@@ -204,7 +204,7 @@ def test_memcmp_simd() raises:
     assert_equal(c, -1, "[..., 0, 120, 90] is smaller than [..., 120, 100]")
 
 
-def _test_memcmp_extensive[
+fn _test_memcmp_extensive[
     dtype: DType, extremes: StaticString = ""
 ](count: Int) raises:
     var ptr1_allocation = alloc[Scalar[dtype]]({count = count}).into_managed()
@@ -262,7 +262,7 @@ def _test_memcmp_extensive[
     )
 
 
-def test_memcmp_extensive() raises:
+fn test_memcmp_extensive() raises:
     _test_memcmp_extensive[.int8](1)
     _test_memcmp_extensive[.int8](3)
 
@@ -287,7 +287,7 @@ def test_memcmp_extensive() raises:
     _test_memcmp_extensive[.float32, "inf"](254)
 
 
-def test_memcmp_simd_boundary() raises:
+fn test_memcmp_simd_boundary() raises:
     """Test edge cases in SIMD memcmp implementation that could expose bugs."""
     comptime simd_width = simd_width_of[DType.int8]()
 
@@ -317,7 +317,7 @@ def test_memcmp_simd_boundary() raises:
     )
 
 
-def test_memcmp_simd_overlap() raises:
+fn test_memcmp_simd_overlap() raises:
     """Test overlapping region handling in SIMD memcmp."""
     comptime simd_width = simd_width_of[DType.int8]()
 
@@ -350,7 +350,7 @@ def test_memcmp_simd_overlap() raises:
         assert_equal(result, -1, "Should detect difference in overlap region")
 
 
-def test_memcmp_simd_index_finding() raises:
+fn test_memcmp_simd_index_finding() raises:
     """Test index finding logic in SIMD memcmp."""
     var simd_width = simd_width_of[DType.int8]()
 
@@ -384,7 +384,7 @@ def test_memcmp_simd_index_finding() raises:
         )
 
 
-def test_memcmp_simd_signed_overflow() raises:
+fn test_memcmp_simd_signed_overflow() raises:
     """Test signed byte overflow cases in SIMD memcmp."""
     var ptr1_allocation = alloc[Int8]({count = 4}).into_managed()
     var ptr1 = ptr1_allocation.unsafe_ptr()
@@ -414,7 +414,7 @@ def test_memcmp_simd_signed_overflow() raises:
     )
 
 
-def test_memcmp_simd_alignment() raises:
+fn test_memcmp_simd_alignment() raises:
     """Test alignment-related bugs in SIMD memcmp."""
     var size = 64
     var large_ptr1_allocation = alloc[Int8]({count = size}).into_managed()
@@ -454,7 +454,7 @@ def test_memcmp_simd_alignment() raises:
         )
 
 
-def test_memcmp_simd_width_edge_cases() raises:
+fn test_memcmp_simd_width_edge_cases() raises:
     """Test edge cases around different SIMD widths."""
     var simd_width = simd_width_of[DType.int8]()
 
@@ -500,7 +500,7 @@ def test_memcmp_simd_width_edge_cases() raises:
             )
 
 
-def test_memcmp_simd_zero_bytes() raises:
+fn test_memcmp_simd_zero_bytes() raises:
     """Test handling of zero bytes in SIMD memcmp."""
     comptime size = simd_width_of[DType.int8]() * 2
     var ptr1_allocation = alloc[Int8]({count = size}).into_managed()
@@ -557,7 +557,7 @@ struct SixteenByteStruct(TrivialRegisterPassable):
     var b: UInt64
 
 
-def test_memcmp_high_bit_and_multiples_of_4() raises:
+fn test_memcmp_high_bit_and_multiples_of_4() raises:
     # 4-byte element: high bit set should compare as unsigned
     var a4 = List[UInt32](length=1, fill=0x8000_0001)
     var b4 = List[UInt32](length=1, fill=0x0000_0001)
@@ -621,7 +621,7 @@ def test_memcmp_high_bit_and_multiples_of_4() raises:
     assert_equal(unsafe_memcmp(b16.unsafe_ptr(), a16.unsafe_ptr(), 1), -1)
 
 
-def test_memset() raises:
+fn test_memset() raises:
     var pair = Pair(1, 2)
 
     var ptr = Pointer(to=pair)
@@ -659,21 +659,21 @@ def test_memset() raises:
     _ = pair
 
 
-def test_pointer_string() raises:
+fn test_pointer_string() raises:
     var allocation = alloc[Int]({count = 1}).into_managed()
     var ptr = allocation.unsafe_ptr()
     assert_true(String(ptr).startswith("0x"))
     assert_not_equal(String(ptr), "0x0")
 
 
-def test_dtypepointer_string() raises:
+fn test_dtypepointer_string() raises:
     var allocation = alloc[Float32]({count = 1}).into_managed()
     var ptr = allocation.unsafe_ptr()
     assert_true(String(ptr).startswith("0x"))
     assert_not_equal(String(ptr), "0x0")
 
 
-def test_pointer_explicit_copy() raises:
+fn test_pointer_explicit_copy() raises:
     var allocation = alloc[Int]({count = 1}).into_managed()
     var ptr = allocation.unsafe_ptr()
     ptr[] = 42
@@ -681,14 +681,14 @@ def test_pointer_explicit_copy() raises:
     assert_equal(copy[], 42)
 
 
-def test_pointer_refitem() raises:
+fn test_pointer_refitem() raises:
     var allocation = alloc[Int]({count = 1}).into_managed()
     var ptr = allocation.unsafe_ptr()
     ptr[] = 42
     assert_equal(ptr[], 42)
 
 
-def test_pointer_refitem_string() raises:
+fn test_pointer_refitem_string() raises:
     comptime payload = "$Modular!Mojo!HelloWorld^"
     var allocation = alloc[String]({count = 1})
     var ptr = allocation.unsafe_ptr()
@@ -702,7 +702,7 @@ def test_pointer_refitem_string() raises:
     assert_equal(value, payload)
 
 
-def test_pointer_refitem_pair() raises:
+fn test_pointer_refitem_pair() raises:
     var allocation = alloc[Pair]({count = 1}).into_managed()
     var ptr = allocation.unsafe_ptr()
     ptr[].lo = 42
@@ -713,17 +713,17 @@ def test_pointer_refitem_pair() raises:
     assert_equal(ptr[].hi, 24)
 
 
-def test_address_space_str() raises:
+fn test_address_space_str() raises:
     assert_equal(String(AddressSpace.GENERIC), "AddressSpace.GENERIC")
     assert_equal(String(AddressSpace(17)), "AddressSpace(17)")
 
 
-def test_dtypepointer_gather() raises:
+fn test_dtypepointer_gather() raises:
     var allocation = alloc[Float32]({count = 4}).into_managed()
     var ptr = allocation.unsafe_ptr()
     ptr.unsafe_store(0, SIMD[ptr.T.dtype, 4](0.0, 1.0, 2.0, 3.0))
 
-    def _test_gather[
+    fn _test_gather[
         width: SIMDLength
     ](offset: SIMD[_, width], desired: SIMD[ptr.T.dtype, width]) raises {imm}:
         var actual = ptr.unsafe_gather(offset)
@@ -731,7 +731,7 @@ def test_dtypepointer_gather() raises:
             actual, desired, msg="_test_gather", atol=0.0, rtol=0.0
         )
 
-    def _test_masked_gather[
+    fn _test_masked_gather[
         width: SIMDLength
     ](
         offset: SIMD[_, width],
@@ -760,12 +760,12 @@ def test_dtypepointer_gather() raises:
     _test_masked_gather(offset, mask, default, desired)
 
 
-def test_dtypepointer_scatter() raises:
+fn test_dtypepointer_scatter() raises:
     var allocation = alloc[Float32]({count = 4}).into_managed()
     var ptr = allocation.unsafe_ptr()
     ptr.unsafe_store(0, SIMD[ptr.T.dtype, 4](0.0))
 
-    def _test_scatter[
+    fn _test_scatter[
         width: SIMDLength
     ](
         offset: SIMD[_, width],
@@ -778,7 +778,7 @@ def test_dtypepointer_scatter() raises:
             actual, desired, msg="_test_scatter", atol=0.0, rtol=0.0
         )
 
-    def _test_masked_scatter[
+    fn _test_masked_scatter[
         width: SIMDLength
     ](
         offset: SIMD[_, width],
@@ -832,7 +832,7 @@ def test_dtypepointer_scatter() raises:
     )
 
 
-def test_indexing() raises:
+fn test_indexing() raises:
     var allocation = alloc[Float32]({count = 4}).into_managed()
     var ptr = allocation.unsafe_ptr()
     for i in range(4):
@@ -842,7 +842,7 @@ def test_indexing() raises:
     assert_equal(ptr[unsafe_offset=1], 1)
 
 
-def test_memmove_overlapping_regions() raises:
+fn test_memmove_overlapping_regions() raises:
     var list = [1, 2, 3, 4, 5, 6, 7]
     # shift all values down by 1
     unsafe_memmove(
@@ -854,7 +854,7 @@ def test_memmove_overlapping_regions() raises:
     assert_equal(list, [2, 3, 4, 5, 6, 7, 7])
 
 
-def test_memmove_non_overlapping_regions() raises:
+fn test_memmove_non_overlapping_regions() raises:
     var list1 = [1, 2, 3]
     var list2 = [4, 5, 6]
     # shift all values down by 1
@@ -865,7 +865,7 @@ def test_memmove_non_overlapping_regions() raises:
     assert_equal(list2, [4, 5, 6])
 
 
-def test_uninit_move_n_trivial() raises:
+fn test_uninit_move_n_trivial() raises:
     # Test with trivial move type - should use unsafe_memcpy, not call move
     # constructor
     comptime Counter = MoveCounter[Int, trivial_move=True]
@@ -893,7 +893,7 @@ def test_uninit_move_n_trivial() raises:
     unsafe_destroy_n(dest, count=3)
 
 
-def test_uninit_move_n_nontrivial() raises:
+fn test_uninit_move_n_nontrivial() raises:
     # Test with non-trivial type that tracks moves
     var src_allocation = alloc[MoveCounter[String]]({count = 3})
     var src = src_allocation.unsafe_ptr()
@@ -932,7 +932,7 @@ def test_uninit_move_n_nontrivial() raises:
     assert_equal(move_count2, 2)
 
 
-def test_uninit_copy_n_trivial() raises:
+fn test_uninit_copy_n_trivial() raises:
     # Test with trivial copy type - should use unsafe_memcpy, not call copy ctor
     comptime Counter = CopyCounter[Int, trivial_copy=True]
     var src_allocation = alloc[Counter]({count = 3}).into_managed()
@@ -959,7 +959,7 @@ def test_uninit_copy_n_trivial() raises:
     assert_equal(dest[unsafe_offset=2].copy_count, 0)
 
 
-def test_uninit_copy_n_nontrivial() raises:
+fn test_uninit_copy_n_nontrivial() raises:
     # Test with non-trivial type that tracks copies
     var src_allocation = alloc[CopyCounter[String]]({count = 3})
     var src = src_allocation.unsafe_ptr()
@@ -1012,13 +1012,13 @@ def test_uninit_copy_n_nontrivial() raises:
 
 # An overlapping call has to alias `dest` and `src`, which the exclusivity
 # checker allows only for an untracked origin.
-def _untracked[
+fn _untracked[
     T: AnyType
 ](mut allocation: Allocation[T]) -> Pointer[T, MutUntrackedOrigin]:
     return allocation.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin]()
 
 
-def test_uninit_move_n_overlapping_trivial() raises:
+fn test_uninit_move_n_overlapping_trivial() raises:
     var allocation = alloc[Int]({count = 4})
     var ptr = _untracked(allocation)
 
@@ -1055,7 +1055,7 @@ def test_uninit_move_n_overlapping_trivial() raises:
     assert_equal(empty, [1, 2])
 
 
-def test_uninit_move_n_overlapping_shift_right_nontrivial() raises:
+fn test_uninit_move_n_overlapping_shift_right_nontrivial() raises:
     # Walking forward would move slot 0 onto slot 1 and then read slot 1
     # again, leaving "foo" in every slot.
     var allocation = alloc[MoveCounter[String]]({count = 4})
@@ -1085,7 +1085,7 @@ def test_uninit_move_n_overlapping_shift_right_nontrivial() raises:
     assert_equal(move_count1, 2)
 
 
-def test_uninit_move_n_overlapping_shift_left_nontrivial() raises:
+fn test_uninit_move_n_overlapping_shift_left_nontrivial() raises:
     var allocation = alloc[MoveCounter[String]]({count = 4})
     var ptr = _untracked(allocation)
     ptr.unsafe_offset(1).unsafe_write(MoveCounter("foo"))
@@ -1110,7 +1110,7 @@ def test_uninit_move_n_overlapping_shift_left_nontrivial() raises:
     assert_equal(move_count0, 2)
 
 
-def test_uninit_copy_n_overlapping_nontrivial() raises:
+fn test_uninit_copy_n_overlapping_nontrivial() raises:
     comptime Counter = CopyCounter[Int]
     var allocation = alloc[Counter]({count = 4})
     var ptr = _untracked(allocation)
@@ -1150,7 +1150,7 @@ def test_uninit_copy_n_overlapping_nontrivial() raises:
     assert_equal(left_copy_count, 1)
 
 
-def test_destroy_n_trivial() raises:
+fn test_destroy_n_trivial() raises:
     # Test with trivial destructor - should be no-op, not call __deinit__
     var del_count = 0
     var counter_ptr = Pointer(to=del_count)
@@ -1168,7 +1168,7 @@ def test_destroy_n_trivial() raises:
     assert_equal(del_count, 0)
 
 
-def test_destroy_n_nontrivial() raises:
+fn test_destroy_n_nontrivial() raises:
     # Test with non-trivial type that tracks destructor calls
     var del_count = 0
     var counter_ptr = Pointer(to=del_count)
@@ -1186,7 +1186,7 @@ def test_destroy_n_nontrivial() raises:
     assert_equal(del_count, 3)
 
 
-def test_uninit_move_n_zero_count() raises:
+fn test_uninit_move_n_zero_count() raises:
     # Test with zero count - should be no-op
     var src_allocation = alloc[MoveCounter[String]]({count = 1})
     var src = src_allocation.unsafe_ptr()
@@ -1211,7 +1211,7 @@ def test_uninit_move_n_zero_count() raises:
     assert_equal(move_count, 0)
 
 
-def test_uninit_copy_n_zero_count() raises:
+fn test_uninit_copy_n_zero_count() raises:
     # Test with zero count - should be no-op
     var src_allocation = alloc[CopyCounter[String]]({count = 1})
     var src = src_allocation.unsafe_ptr()
@@ -1233,7 +1233,7 @@ def test_uninit_copy_n_zero_count() raises:
     assert_equal(copy_count, 0)
 
 
-def test_destroy_n_zero_count() raises:
+fn test_destroy_n_zero_count() raises:
     # Test with zero count - should be no-op
     var del_count = 0
     var counter_ptr = Pointer(to=del_count)
@@ -1255,17 +1255,17 @@ def test_destroy_n_zero_count() raises:
 struct Parent:
     var child: Child
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         abort("@ Parent.__deinit__ should not have run")
 
 
 @fieldwise_init
 struct Child(Movable):
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         abort("@ Child.__deinit__ should not have run")
 
 
-def test_forget_deinit() raises:
+fn test_forget_deinit() raises:
     # Test that simple case skips destructors
     var abort_on_del = AbortOnDel(0)
     forget_deinit(abort_on_del^)
@@ -1275,5 +1275,5 @@ def test_forget_deinit() raises:
     forget_deinit(parent^)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

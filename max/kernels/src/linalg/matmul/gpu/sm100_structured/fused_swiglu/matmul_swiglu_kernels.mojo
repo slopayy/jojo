@@ -178,7 +178,7 @@ struct _SwiGLUSmem[
 
 
 @inline(.always)
-def load_AB[
+fn load_AB[
     a_type: DType,
     b_type: DType,
     a_tile_shape: Coord,
@@ -340,7 +340,7 @@ def load_AB[
 
 
 @inline(.always)
-def consumer_main_loop[
+fn consumer_main_loop[
     accum_type: DType,
     c_type: DType,
     a_type: DType,
@@ -454,7 +454,7 @@ def consumer_main_loop[
 
 
 @inline(.always)
-def _swiglu_epilogue_gmem[
+fn _swiglu_epilogue_gmem[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -850,7 +850,7 @@ def _swiglu_epilogue_gmem[
 
 
 @inline(.always)
-def _swiglu_epilogue_smem_tma[
+fn _swiglu_epilogue_smem_tma[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -1469,7 +1469,7 @@ struct SwiGLUKernelConstants[
     StaticString("sm100_matmul_swiglu_")
     + StaticString(config.get_kernel_name())
 )
-def blackwell_swiglu_warp_specialized_kernel[
+fn blackwell_swiglu_warp_specialized_kernel[
     a_type: DType,
     b_type: DType,
     c_type: DType,

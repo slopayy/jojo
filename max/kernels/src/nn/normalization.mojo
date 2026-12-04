@@ -85,7 +85,7 @@ static shared memory which is 32k."""
 
 
 @inline(.always)
-def block_reduce[
+fn block_reduce[
     dtype: DType, max_warps_per_block: Int
 ](val: Scalar[dtype]) -> Scalar[dtype]:
     var m2_shared = unsafe_stack_allocation[
@@ -123,7 +123,7 @@ def block_reduce[
 
 
 @inline(.always)
-def block_reduce_dual_sum[
+fn block_reduce_dual_sum[
     dtype: DType, max_warps_per_block: Int
 ](val0: Scalar[dtype], val1: Scalar[dtype]) -> Tuple[
     Scalar[dtype], Scalar[dtype]
@@ -172,7 +172,7 @@ def block_reduce_dual_sum[
 
 
 # using numerically stable Welford online algorithm to compute single pass mean and variance
-def welford_update[
+fn welford_update[
     dtype: DType, //
 ](
     val: Scalar[dtype],
@@ -187,7 +187,7 @@ def welford_update[
     m2 += d1 * d2
 
 
-def welford_combine[
+fn welford_combine[
     dtype: DType, //
 ](
     mean: Scalar[dtype],
@@ -207,7 +207,7 @@ def welford_combine[
     res_count = x_count
 
 
-def welford_warp_reduce[
+fn welford_warp_reduce[
     dtype: DType, //
 ](
     thread_mean: Scalar[dtype],
@@ -230,7 +230,7 @@ def welford_warp_reduce[
         welford_combine(mean, m2, count, res_mean, res_m2, res_count)
 
 
-def welford_block_all_reduce[
+fn welford_block_all_reduce[
     dtype: DType, //
 ](
     thread_mean: Scalar[dtype],
@@ -309,7 +309,7 @@ def welford_block_all_reduce[
 
 
 @inline(.always)
-def _rms_norm_warp_tiling_subkernel[
+fn _rms_norm_warp_tiling_subkernel[
     dtype: DType,
     simd_width: SIMDLength,
     accum_type: DType,
@@ -357,7 +357,7 @@ def _rms_norm_warp_tiling_subkernel[
 @__name(
     t"rms_norm_gpu_warp_tiling_128_{dtype}_{epsilon}_{weight_offset}_{multiply_before_cast}"
 )
-def rms_norm_gpu_warp_tiling_128[
+fn rms_norm_gpu_warp_tiling_128[
     mut: Bool,
     LayoutType: TensorLayout,
     origin: Origin[mut=mut],
@@ -441,7 +441,7 @@ def rms_norm_gpu_warp_tiling_128[
 @__name(
     t"rms_norm_gpu_warp_per_row_{dtype}_{single_pass}_{chunks}_{epsilon}_{weight_offset}_{multiply_before_cast}"
 )
-def rms_norm_gpu_warp_per_row[
+fn rms_norm_gpu_warp_per_row[
     mut: Bool,
     LayoutType: TensorLayout,
     origin: Origin[mut=mut],
@@ -592,7 +592,7 @@ struct _RowSpec[element_types: TypeList[Trait=CoordLike, ...]](
 
     comptime device_type = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         comptime assert (
@@ -601,7 +601,7 @@ struct _RowSpec[element_types: TypeList[Trait=CoordLike, ...]](
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return String(
             "_RowSpec[", Coord[*Self.element_types].get_type_name(), "]"
         )
@@ -633,7 +633,7 @@ struct _RowSpec[element_types: TypeList[Trait=CoordLike, ...]](
 @__name(
     t"rms_norm_gpu_warp_tiling_{dtype}_{chunks_per_thread}_{exact_fit}_{epsilon}_{weight_offset}_{multiply_before_cast}"
 )
-def rms_norm_gpu_warp_tiling[
+fn rms_norm_gpu_warp_tiling[
     mut: Bool,
     LayoutType: TensorLayout,
     origin: Origin[mut=mut],
@@ -723,7 +723,7 @@ def rms_norm_gpu_warp_tiling[
             var col = (c * bdim + tid) * simd_width
 
             @inline(.always)
-            def _normalize() {imm} -> SIMD[dtype, simd_width]:
+            fn _normalize() {imm} -> SIMD[dtype, simd_width]:
                 comptime if multiply_before_cast:
                     var gamma_accum = (
                         gamma_val[c].cast[accum_type]() + weight_offset_accum
@@ -746,7 +746,7 @@ def rms_norm_gpu_warp_tiling[
 
 
 @inline(.always)
-def _rms_norm_gpu_block_subkernel[
+fn _rms_norm_gpu_block_subkernel[
     dtype: DType,
     //,
     simd_width: Int,
@@ -817,7 +817,7 @@ def _rms_norm_gpu_block_subkernel[
 @__name(
     t"rms_norm_gpu_block_{dtype}_{epsilon}_{weight_offset}_{multiply_before_cast}"
 )
-def rms_norm_gpu_block[
+fn rms_norm_gpu_block[
     mut: Bool,
     LayoutType: TensorLayout,
     origin: Origin[mut=mut],
@@ -844,11 +844,11 @@ def rms_norm_gpu_block[
     comptime assert gamma.flat_rank == 1, "gamma must have rank 1"
 
     @always_inline
-    def unified_input_fn[width: Int](row: Int, col: Int) -> SIMD[dtype, width]:
+    fn unified_input_fn[width: Int](row: Int, col: Int) -> SIMD[dtype, width]:
         return input_fn[width](row, col)
 
     @always_inline
-    def unified_output_fn[
+    fn unified_output_fn[
         width: SIMDLength, alignment: Int
     ](row: Int, col: Int, val: SIMD[dtype, width]) -> None:
         output_fn[width, alignment](row, col, val)
@@ -868,7 +868,7 @@ def rms_norm_gpu_block[
         )
 
 
-def rms_norm_gpu[
+fn rms_norm_gpu[
     dtype: DType,
     //,
     rank: Int,
@@ -934,7 +934,7 @@ def rms_norm_gpu[
     @__copy_capture(shape_layout)
     @__parameter
     @inline(.always)
-    def output_fn_2d[
+    fn output_fn_2d[
         simd_width: SIMDLength, alignment: Int
     ](row: Int, col: Int, val: SIMD[dtype, simd_width]) -> None:
         var indices = _get_start_indices_of_nth_subvolume_static(
@@ -946,7 +946,7 @@ def rms_norm_gpu[
     @__copy_capture(shape_layout)
     @__parameter
     @inline(.always)
-    def input_fn_2d[
+    fn input_fn_2d[
         simd_width: Int
     ](row: Int, col: Int) -> SIMD[dtype, simd_width]:
         var indices = _get_start_indices_of_nth_subvolume_static(
@@ -981,7 +981,7 @@ def rms_norm_gpu[
     # Single source of truth for both the launcher and the warp-per-row gate
     # below.
     @inline(.always)
-    def _wt_threads_per_block[eff_simd: Int, chunks: Int]() {imm} -> Int:
+    fn _wt_threads_per_block[eff_simd: Int, chunks: Int]() {imm} -> Int:
         var threads = ceildiv(ceildiv(cols, eff_simd), chunks)
         return min(
             align_up(threads, WARP_SIZE),
@@ -991,7 +991,7 @@ def rms_norm_gpu[
     # `exact` means every thread is fully active (the block tiles the row with
     # no ragged tail), so the unguarded kernel can be used.
     @inline(.always)
-    def _wt_exact[eff_simd: Int, chunks: Int]() {imm} -> Bool:
+    fn _wt_exact[eff_simd: Int, chunks: Int]() {imm} -> Bool:
         return (
             _wt_threads_per_block[eff_simd, chunks]() * eff_simd * chunks
         ) == cols
@@ -1039,12 +1039,12 @@ def rms_norm_gpu[
     # fully active, no ragged tail) is decided at runtime and selects the
     # unguarded instantiation.
     @inline(.always)
-    def _launch_warp_tiling[eff_simd: Int, chunks: Int]() raises {imm}:
+    fn _launch_warp_tiling[eff_simd: Int, chunks: Int]() raises {imm}:
         var threads_per_block = _wt_threads_per_block[eff_simd, chunks]()
         var exact = _wt_exact[eff_simd, chunks]()
 
         @inline(.always)
-        def _enqueue[exact_fit: Bool]() raises {imm}:
+        fn _enqueue[exact_fit: Bool]() raises {imm}:
             comptime kernel = rms_norm_gpu_warp_tiling[
                 mut=gamma.mut,
                 LayoutType=gamma.LayoutType,
@@ -1268,7 +1268,7 @@ def rms_norm_gpu[
         )
 
 
-def _sum_to_mean[
+fn _sum_to_mean[
     dtype: DType, //
 ](sum_val: Scalar[dtype], n: Int) -> Scalar[dtype]:
     comptime if dtype.is_integral():
@@ -1276,7 +1276,7 @@ def _sum_to_mean[
     return sum_val / Scalar[dtype](n)
 
 
-def rms_norm_cpu[
+fn rms_norm_cpu[
     dtype: DType,
     InputFnType: def[width: Int](Int, Int) -> SIMD[dtype, width],
     OutputFnType: def[width: SIMDLength, alignment: Int](
@@ -1322,7 +1322,7 @@ def rms_norm_cpu[
             mean_val + comptime (epsilon.cast[intermediate_type]())
         )
 
-        def _normalize[
+        fn _normalize[
             simd_width: Int
         ](col: Int) {gamma, imm input_fn, imm output_fn, mut}:
             var input_val = input_fn[simd_width](row, col).cast[
@@ -1350,7 +1350,7 @@ def rms_norm_cpu[
         vectorize[simd_width](num_cols, _normalize)
 
 
-def rms_norm_cpu[
+fn rms_norm_cpu[
     dtype: DType,
     InputFnType: def[width: Int](Coord) -> SIMD[dtype, width],
     OutputFnType: def[width: SIMDLength, alignment: Int](
@@ -1376,7 +1376,7 @@ def rms_norm_cpu[
     var num_workers = min(parallelism_level(ctx), prod_all_but_last_dim)
     var chunk_size = ceildiv(prod_all_but_last_dim, num_workers)
 
-    def task_func(
+    fn task_func(
         thread_id: Int,
     ) {var chunk_size, var prod_all_but_last_dim, var last_dim, imm,}:
         var num_rows = min(
@@ -1385,7 +1385,7 @@ def rms_norm_cpu[
         var row_idx = thread_id * chunk_size
 
         @inline(.always)
-        def output_fn_2d[
+        fn output_fn_2d[
             simd_width: SIMDLength, alignment: Int
         ](row: Int, col: Int, val: SIMD[dtype, simd_width]) {
             var row_idx, imm
@@ -1398,7 +1398,7 @@ def rms_norm_cpu[
             output_fn[simd_width, alignment](Coord(indices), val)
 
         @inline(.always)
-        def input_fn_2d[
+        fn input_fn_2d[
             simd_width: Int
         ](row: Int, col: Int) {var row_idx, imm} -> SIMD[dtype, simd_width]:
             # Translate a given 2D index back to the original n-D tensor.
@@ -1422,7 +1422,7 @@ def rms_norm_cpu[
     sync_parallelize(task_func, num_workers, ctx)
 
 
-def rms_norm_cpu[
+fn rms_norm_cpu[
     dtype: DType,
     //,
     input_fn: def[width: Int](Coord) capturing -> SIMD[dtype, width],
@@ -1438,11 +1438,11 @@ def rms_norm_cpu[
     ctx: Optional[DeviceContext.CPU] = None,
 ):
     @inline(.always)
-    def input_fn_value[width: Int](coords: Coord) -> SIMD[dtype, width]:
+    fn input_fn_value[width: Int](coords: Coord) -> SIMD[dtype, width]:
         return input_fn[width](coords)
 
     @inline(.always)
-    def output_fn_value[
+    fn output_fn_value[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]):
         output_fn[width, alignment](coords, val)
@@ -1461,7 +1461,7 @@ def rms_norm_cpu[
 
 
 @inline(.always)
-def _rms_norm_input_alignment[
+fn _rms_norm_input_alignment[
     dtype: DType, width: Int, target: StaticString
 ]() -> Int:
     """The alignment an rms_norm input_fn can claim for a load of `width`.
@@ -1477,7 +1477,7 @@ def _rms_norm_input_alignment[
 
 
 @inline(.always)
-def _rms_norm_impl[
+fn _rms_norm_impl[
     dtype: DType,
     rank: Int,
     input_0_fn: def[width: Int, alignment: Int](Coord) capturing -> SIMD[
@@ -1516,7 +1516,7 @@ def _rms_norm_impl[
         return
 
     @inline(.always)
-    def input_fn_target[width: Int](coords: Coord) -> SIMD[dtype, width]:
+    fn input_fn_target[width: Int](coords: Coord) -> SIMD[dtype, width]:
         comptime align = _rms_norm_input_alignment[dtype, width, target]()
         return input_0_fn[width, align](coords)
 
@@ -1573,7 +1573,7 @@ def _rms_norm_impl[
 
 
 @__name(t"apply_qk_rms_norm_gpu_block_{in_dtype}_{out_dtype}")
-def apply_qk_rms_norm_gpu_block[
+fn apply_qk_rms_norm_gpu_block[
     in_dtype: DType,
     out_dtype: DType,
     q_out_mut: Bool,
@@ -1680,7 +1680,7 @@ def apply_qk_rms_norm_gpu_block[
                     )
 
 
-def apply_qk_rms_norm_gpu[
+fn apply_qk_rms_norm_gpu[
     in_dtype: DType,
     out_dtype: DType,
     //,
@@ -1821,7 +1821,7 @@ def apply_qk_rms_norm_gpu[
         )
 
 
-def apply_qk_rms_norm_cpu[
+fn apply_qk_rms_norm_cpu[
     in_dtype: DType,
     out_dtype: DType,
     //,
@@ -1863,7 +1863,7 @@ def apply_qk_rms_norm_cpu[
             )
 
 
-def apply_qk_rms_norm[
+fn apply_qk_rms_norm[
     in_dtype: DType,
     out_dtype: DType,
     //,
@@ -1922,7 +1922,7 @@ def apply_qk_rms_norm[
     """
 
     @inline(.always)
-    def description_fn() {imm} -> String:
+    fn description_fn() {imm} -> String:
         return trace_arg("qk", Coord(rows, q_cols + k_cols), in_dtype)
 
     with Trace[TraceLevel.OP, target=target](
@@ -1966,7 +1966,7 @@ def apply_qk_rms_norm[
             comptime assert False, "unsupported target " + target
 
 
-def group_norm_reshape[
+fn group_norm_reshape[
     dtype: DType,
     rank: Int,
 ](
@@ -2008,7 +2008,7 @@ def group_norm_reshape[
 
 
 @__name(t"group_norm_gpu_warp_tiling_{dtype}")
-def group_norm_gpu_warp_tiling[
+fn group_norm_gpu_warp_tiling[
     LayoutType: TensorLayout,
     origin: MutOrigin,
     //,
@@ -2097,7 +2097,7 @@ def group_norm_gpu_warp_tiling[
 
 
 @__name(t"group_norm_gpu_block_{dtype}")
-def group_norm_gpu_block[
+fn group_norm_gpu_block[
     LayoutType: TensorLayout,
     origin: MutOrigin,
     //,
@@ -2202,7 +2202,7 @@ def group_norm_gpu_block[
 
 
 @__name(t"group_norm_gpu_multi_block_stats_{dtype}")
-def group_norm_gpu_multi_block_stats[
+fn group_norm_gpu_multi_block_stats[
     StatsLayoutType: TensorLayout,
     stats_origin: MutOrigin,
     //,
@@ -2284,7 +2284,7 @@ def group_norm_gpu_multi_block_stats[
 
 
 @__name(t"group_norm_gpu_multi_block_norm_{dtype}")
-def group_norm_gpu_multi_block_norm[
+fn group_norm_gpu_multi_block_norm[
     OutputLayoutType: TensorLayout,
     output_origin: MutOrigin,
     StatsLayoutType: TensorLayout,
@@ -2410,7 +2410,7 @@ def group_norm_gpu_multi_block_norm[
                 )
 
 
-def group_norm_gpu[
+fn group_norm_gpu[
     dtype: DType,
     rank: Int,
     //,
@@ -2468,7 +2468,7 @@ def group_norm_gpu[
         return
 
     @inline(.always)
-    def input_fn_2d[
+    fn input_fn_2d[
         simd_width: Int
     ](row: Int, col: Int) {
         var spatial,
@@ -2725,7 +2725,7 @@ def group_norm_gpu[
         )
 
 
-def group_norm_cpu[
+fn group_norm_cpu[
     dtype: DType,
     rank: Int,
     //,
@@ -2789,7 +2789,7 @@ def group_norm_cpu[
     var num_workers = min(parallelism_level(ctx), num_rows)
     var chunk_size = ceildiv(num_rows, num_workers)
 
-    def task_func(
+    fn task_func(
         thread_id: Int,
     ) raises {
         var shape,
@@ -2807,7 +2807,7 @@ def group_norm_cpu[
             var c_base = g * channels_per_group
 
             @inline(.always)
-            def indices_for(
+            fn indices_for(
                 col: Int,
             ) {var shape, var n, var c_base, var spatial} -> DynamicCoord[
                 .int64, rank
@@ -2850,7 +2850,7 @@ def group_norm_cpu[
 
 
 @inline(.always)
-def group_norm[
+fn group_norm[
     dtype: DType,
     rank: Int,
     InputFn: ImplicitlyCopyable
@@ -2895,7 +2895,7 @@ def group_norm[
         )
 
     @inline(.always)
-    def description_fn() {imm} -> String:
+    fn description_fn() {imm} -> String:
         return trace_arg("input", shape, dtype)
 
     with Trace[TraceLevel.OP, target=target](
@@ -3016,7 +3016,7 @@ struct _RMSNormQuantizeFp8GroupKernel[
             Int32(Self.num_threads)
         )
     )
-    def __call__(self) capturing:
+    fn __call__(self) capturing:
         comptime accum = get_accum_type[Self.in_dtype]()
         comptime assert (
             Self.num_cols % Self.group_size == 0
@@ -3096,7 +3096,7 @@ struct _RMSNormQuantizeFp8GroupKernel[
             )
 
 
-def _rms_norm_quantize_lane_width[group_size: Int, num_cols: Int]() -> Int:
+fn _rms_norm_quantize_lane_width[group_size: Int, num_cols: Int]() -> Int:
     """Returns the widest lane (elements per thread) the fused kernel can use,
     or 0 when none fits.
 
@@ -3118,7 +3118,7 @@ def _rms_norm_quantize_lane_width[group_size: Int, num_cols: Int]() -> Int:
     return 0
 
 
-def rms_norm_quantize_dynamic_scaled_fp8[
+fn rms_norm_quantize_dynamic_scaled_fp8[
     in_dtype: DType,
     out_dtype: DType,
     scales_dtype: DType,

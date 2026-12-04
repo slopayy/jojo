@@ -37,7 +37,7 @@ from std.testing import (
 )
 
 
-def _storage_add(
+fn _storage_add(
     dst: TileTensor,
     lhs: TileTensor[dst.dtype, ...],
     rhs: TileTensor[dst.dtype, ...],
@@ -55,7 +55,7 @@ def _storage_add(
     )
 
 
-def _storage_abs(
+fn _storage_abs(
     dst: TileTensor, src: TileTensor[dst.dtype, ...]
 ) where dst.mut and conforms_to(dst.Engine, TensorOps):
     """Engine-level out-of-place `TensorOps.abs`."""
@@ -65,7 +65,7 @@ def _storage_abs(
     )
 
 
-def _storage_exp[
+fn _storage_exp[
     scale_dtype: DType, //, scale: Scalar[scale_dtype] = 1
 ](
     dst: TileTensor, src: TileTensor[dst.dtype, ...]
@@ -77,11 +77,11 @@ def _storage_exp[
     )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()
 
 
-def test_distribute() raises:
+fn test_distribute() raises:
     comptime thread_layout = row_major(Idx[2], Idx[2])
 
     var array = Array[UInt32, 16](fill=-1)
@@ -112,7 +112,7 @@ def test_distribute() raises:
         assert_equal(ptr[i], UInt32(expected[i]))
 
 
-def test_distribute_with_swizzle() raises:
+fn test_distribute_with_swizzle() raises:
     """Test distribute with swizzle parameter.
 
     This test verifies that the swizzle parameter correctly transforms
@@ -173,7 +173,7 @@ def test_distribute_with_swizzle() raises:
     assert_equal(ptr[4], 3)
 
 
-def test_distribute_swizzle_vs_no_swizzle() raises:
+fn test_distribute_swizzle_vs_no_swizzle() raises:
     """Test that swizzle actually changes the memory access pattern.
 
     Compare the results of distribute with and without swizzle to verify
@@ -236,7 +236,7 @@ def test_distribute_swizzle_vs_no_swizzle() raises:
     assert_true(differ, "Swizzle should produce different memory layout")
 
 
-def test_tile() raises:
+fn test_tile() raises:
     # Create a 4x4 tensor with row-major layout
     var data = Array[UInt32, 16](fill=0)
 
@@ -265,7 +265,7 @@ def test_tile() raises:
         assert_equal(data[i], UInt32(expected[i]))
 
 
-def test_tile_with_coord_shape() raises:
+fn test_tile_with_coord_shape() raises:
     """Test tile() with a mixed static/dynamic tile shape Coord.
 
     The tile shape has one ComptimeInt (rows) and one Scalar (cols),
@@ -313,7 +313,7 @@ def test_tile_with_coord_shape() raises:
     assert_equal(t11[Idx[1], Idx[1]], UInt32(15))
 
 
-def test_tensor_span_constructor() raises:
+fn test_tensor_span_constructor() raises:
     var bytes: List[UInt8] = [0, 1, 2, 3]
     var _tensor = TileTensor(
         bytes,
@@ -321,7 +321,7 @@ def test_tensor_span_constructor() raises:
     )
 
 
-def test_fill() raises:
+fn test_fill() raises:
     var stack = Array[UInt32, 16](fill=0)
     var tensor = TileTensor(stack, row_major[4, 4]()).fill(1)
     for i in range(Int(tensor.layout.shape[0]().value())):
@@ -329,7 +329,7 @@ def test_fill() raises:
             assert_equal(tensor[i, j], 1)
 
 
-def test_fill_large() raises:
+fn test_fill_large() raises:
     # layout._fillers.BATCH_SIZE is 2048, so we do 4096
     var stack = Array[UInt32, 4096](fill=0)
     var tensor = TileTensor(stack, row_major[2048, 2]()).fill(1)
@@ -338,7 +338,7 @@ def test_fill_large() raises:
             assert_equal(tensor[i, j], 1)
 
 
-def test_slice() raises:
+fn test_slice() raises:
     """Test tensor slicing functionality."""
     # Test 2D slice (most common case)
     # Initialize with values 0-15 in row-major order
@@ -393,7 +393,7 @@ def test_slice() raises:
     assert_equal(first_row[0, 3], 3)
 
 
-def test_slice_rank_reducing() raises:
+fn test_slice_rank_reducing() raises:
     """Test slicing with `Int` arguments that fix and drop a dimension."""
     var data_2d = Array[Int32, 16](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
@@ -427,7 +427,7 @@ def test_slice_rank_reducing() raises:
     assert_equal(tensor_2d[Idx[2], Idx[2]], 77)
 
 
-def test_slice_rank_reducing_3d() raises:
+fn test_slice_rank_reducing_3d() raises:
     """Test dropping a leading axis and an interior axis of a 3D tensor."""
     var data_3d = Array[Int32, 64](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
@@ -467,7 +467,7 @@ def test_slice_rank_reducing_3d() raises:
     assert_equal(line[1], 62)
 
 
-def test_slice_3d() raises:
+fn test_slice_3d() raises:
     """Test 3D tensor slicing."""
     # Create a 4x4x4 tensor
     var data_3d = Array[Int32, 64](fill_with=lambda (i: Int) -> Int32: Int32(i))
@@ -532,7 +532,7 @@ def test_slice_3d() raises:
 #     assert_equal(sliced[(Idx[1], Idx[1])], Float32(10))
 
 
-def test_slice_dynamic() raises:
+fn test_slice_dynamic() raises:
     """Test subscript slicing with runtime bounds."""
     var data_2d = Array[Int32, 16](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
@@ -573,7 +573,7 @@ def test_slice_dynamic() raises:
     assert_equal(tensor_2d[Coord(Idx[1], Idx[1])], 99)
 
 
-def test_vectorize() raises:
+fn test_vectorize() raises:
     """Test tensor vectorization functionality."""
     # Create a 16x16 tensor with row-major layout
     # Initialize with sequential values
@@ -611,7 +611,7 @@ def test_vectorize() raises:
     assert_equal(vectorized[Coord(Idx[3], Idx[3])][0], 204)
 
 
-def test_vectorize_non_square() raises:
+fn test_vectorize_non_square() raises:
     """Test vectorization with non-square vector shapes."""
     var data = Array[Int32, 64](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
@@ -636,7 +636,7 @@ def test_vectorize_non_square() raises:
     assert_equal(vectorized[Idx[3], Idx[1]][0], 52)  # Block (3,1) at element 52
 
 
-def test_vectorize_1d() raises:
+fn test_vectorize_1d() raises:
     """Test vectorization of 1D tensor."""
     var data = Array[Int32, 16](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
@@ -659,7 +659,7 @@ def test_vectorize_1d() raises:
     assert_equal(vectorized[Idx[3]][0], 12)
 
 
-def test_vectorize_runtime_dims() raises:
+fn test_vectorize_runtime_dims() raises:
     """Test vectorize works when tensor has runtime dimensions."""
     var data = Array[Int32, 64](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
@@ -685,7 +685,7 @@ def test_vectorize_runtime_dims() raises:
     assert_equal(vectorized[Idx[3], Idx[1]][0], 52)
 
 
-def test_vectorize_fully_runtime_dims() raises:
+fn test_vectorize_fully_runtime_dims() raises:
     """Test vectorize with all dimensions runtime."""
     var data = Array[Int32, 256](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
@@ -710,7 +710,7 @@ def test_vectorize_fully_runtime_dims() raises:
     assert_equal(vectorized[Coord(Idx[3], Idx[3])][0], 204)
 
 
-def test_distribute_runtime_dims() raises:
+fn test_distribute_runtime_dims() raises:
     """Test distribute works when tensor has runtime dimensions."""
     comptime thread_layout = row_major(Idx[2], Idx[2])
 
@@ -741,7 +741,7 @@ def test_distribute_runtime_dims() raises:
         assert_equal(ptr[i], UInt32(expected[i]))
 
 
-def test_distribute_with_offset_runtime_dims() raises:
+fn test_distribute_with_offset_runtime_dims() raises:
     """Test distribute_with_offset works when tensor has runtime dimensions."""
     comptime thread_layout = row_major(Idx[2], Idx[2])
 
@@ -775,14 +775,14 @@ def test_distribute_with_offset_runtime_dims() raises:
         assert_equal(ptr[i], UInt32(expected[i]))
 
 
-def test_indexing() raises:
+fn test_indexing() raises:
     var stack: Array[UInt8, 4] = [1, 2, 3, 4]
     var tensor = TileTensor(stack, row_major[2, 2]())
     assert_equal(tensor[Int32(0), Int64(0)], 1)
     assert_equal(tensor[Int(1), Int64(0)], 3)
 
 
-def test_to_layout_tensor_square() raises:
+fn test_to_layout_tensor_square() raises:
     var stack: Array[UInt8, 4] = [1, 2, 3, 4]
     var tensor = TileTensor(stack, row_major[2, 2]()).to_layout_tensor()
     assert_equal(materialize[tensor.layout](), Layout.row_major(2, 2))
@@ -793,7 +793,7 @@ def test_to_layout_tensor_square() raises:
     )
 
 
-def test_to_layout_tensor_3d() raises:
+fn test_to_layout_tensor_3d() raises:
     var stack = Array[UInt8, 64 * 8 * 4](fill=0)
     var tensor = TileTensor(stack, row_major[64, 8, 4]())
     var lt = tensor.to_layout_tensor()
@@ -805,7 +805,7 @@ def test_to_layout_tensor_3d() raises:
     )
 
 
-def test_to_layout_tensor_3d_dynamic() raises:
+fn test_to_layout_tensor_3d_dynamic() raises:
     var stack = Array[UInt8, 64 * 8 * 4](fill=0)
     var tensor = TileTensor(stack, row_major(Idx[64], Idx[8], Int(4)))
     var lt = tensor.to_layout_tensor()
@@ -820,7 +820,7 @@ def test_to_layout_tensor_3d_dynamic() raises:
     )
 
 
-def test_coalesce_2d() raises:
+fn test_coalesce_2d() raises:
     """Test coalescing a 2D tensor to rank-1."""
     # Initialize with sequential values
     var data = Array[Int32, 16](fill_with=lambda (i: Int) -> Int32: Int32(i))
@@ -842,7 +842,7 @@ def test_coalesce_2d() raises:
         assert_equal(coalesced[i], Int32(i))
 
 
-def test_coalesce_3d() raises:
+fn test_coalesce_3d() raises:
     """Test coalescing a 3D tensor to rank-1."""
     var data = Array[Int32, 24](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
@@ -863,7 +863,7 @@ def test_coalesce_3d() raises:
         assert_equal(coalesced[i], Int32(i))
 
 
-def test_coalesce_1d() raises:
+fn test_coalesce_1d() raises:
     """Test coalescing a 1D tensor (should be no-op effectively)."""
     var data = Array[Int32, 8](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
@@ -882,7 +882,7 @@ def test_coalesce_1d() raises:
         assert_equal(coalesced[i], Int32(i))
 
 
-def test_coalesce_element_size() raises:
+fn test_coalesce_element_size() raises:
     """Test that coalesce properly tracks element_size."""
     var data = Array[Int32, 16](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
@@ -907,7 +907,7 @@ def test_coalesce_element_size() raises:
         assert_equal(coalesced[i], Int32(i))
 
 
-def test_load_store_linear_row_major() raises:
+fn test_load_store_linear_row_major() raises:
     # 3x4 row-major: strides are (4, 1)
     var data = Array[Int32, 12](fill=0)
     for i in range(12):
@@ -936,7 +936,7 @@ def test_load_store_linear_row_major() raises:
     assert_equal(Int(tensor.load_linear[1](IndexList[2](2, 1))), 88)
 
 
-def test_load_store_linear_non_trivial_stride() raises:
+fn test_load_store_linear_non_trivial_stride() raises:
     # 2x3 column-major: shape (2,3), strides (1,2) — non-contiguous access
     var data = Array[Int32, 6](fill=0)
     for i in range(6):
@@ -976,7 +976,7 @@ def test_load_store_linear_non_trivial_stride() raises:
     assert_equal(Int(data[3]), 42)
 
 
-def test_linear_idx_type_small_static_layout() raises:
+fn test_linear_idx_type_small_static_layout() raises:
     """Small fully-static layouts use int32 for linear_idx_type."""
     # Cosize = (4-1)*4 + (4-1)*1 + 1 = 16, fits in int32
     comptime TensorType = TileTensor[
@@ -985,7 +985,7 @@ def test_linear_idx_type_small_static_layout() raises:
     comptime assert TensorType.linear_idx_type == .int32
 
 
-def test_linear_idx_type_dynamic_layout_generic() raises:
+fn test_linear_idx_type_dynamic_layout_generic() raises:
     """Dynamic layouts in GENERIC address space use int64."""
     comptime TensorType = TileTensor[
         .float32, RowMajorLayout[Int, ComptimeInt[4]], MutAnyOrigin
@@ -994,7 +994,7 @@ def test_linear_idx_type_dynamic_layout_generic() raises:
     comptime assert TensorType.linear_idx_type == .int64
 
 
-def test_linear_idx_type_shared_address_space() raises:
+fn test_linear_idx_type_shared_address_space() raises:
     """Shared memory address space always uses int32."""
     comptime TensorType = TileTensor[
         .float32,
@@ -1005,7 +1005,7 @@ def test_linear_idx_type_shared_address_space() raises:
     comptime assert TensorType.linear_idx_type == .int32
 
 
-def test_linear_idx_type_recomputed_after_tile() raises:
+fn test_linear_idx_type_recomputed_after_tile() raises:
     """After tile(), linear_idx_type is recomputed from the new layout."""
     var stack = Array[Int32, 256](fill=0)
     var tensor = TileTensor(stack, row_major[16, 16]())
@@ -1018,7 +1018,7 @@ def test_linear_idx_type_recomputed_after_tile() raises:
     _ = tiled
 
 
-def test_linear_idx_type_recomputed_after_distribute() raises:
+fn test_linear_idx_type_recomputed_after_distribute() raises:
     """After distribute(), linear_idx_type is recomputed from the new layout."""
     var stack = Array[Int32, 16](fill=0)
     var tensor = TileTensor(stack, row_major[4, 4]())
@@ -1031,7 +1031,7 @@ def test_linear_idx_type_recomputed_after_distribute() raises:
     _ = frag
 
 
-def test_linear_idx_type_recomputed_after_vectorize() raises:
+fn test_linear_idx_type_recomputed_after_vectorize() raises:
     """After vectorize(), linear_idx_type is recomputed from the new layout."""
     var stack = Array[Int32, 256](fill=0)
     var tensor = TileTensor(stack, row_major[16, 16]())
@@ -1043,7 +1043,7 @@ def test_linear_idx_type_recomputed_after_vectorize() raises:
     _ = vectorized
 
 
-def test_transpose_2d() raises:
+fn test_transpose_2d() raises:
     """Test transpose on a 2D tensor swaps rows and columns."""
     var data = Array[Int32, 12](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
@@ -1072,7 +1072,7 @@ def test_transpose_2d() raises:
     assert_equal(trans[3, 2], 11)
 
 
-def test_transpose_is_view() raises:
+fn test_transpose_is_view() raises:
     """Test that transpose creates a view sharing memory with the original."""
     var data = Array[Int32, 6](fill={})
     var tensor = TileTensor(data, row_major[2, 3]()).fill(0)
@@ -1088,7 +1088,7 @@ def test_transpose_is_view() raises:
     assert_equal(trans[Coord(Idx[2], Idx[1])], 99)
 
 
-def test_transpose_square() raises:
+fn test_transpose_square() raises:
     """Test transpose on a square tensor."""
     var data = Array[Int32, 9](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
@@ -1114,7 +1114,7 @@ def test_transpose_square() raises:
     assert_equal(trans[2, 0], 2)  # was tensor[0, 2]
 
 
-def test_transpose_1d() raises:
+fn test_transpose_1d() raises:
     """Test transpose on a 1D tensor (identity operation)."""
     var data = Array[Int32, 4](
         fill_with=lambda (i: Int) -> Int32: Int32(i * 10)
@@ -1130,7 +1130,7 @@ def test_transpose_1d() raises:
         assert_equal(trans[i], Int32(i * 10))
 
 
-def test_transpose_preserves_element_count() raises:
+fn test_transpose_preserves_element_count() raises:
     """Test that transpose preserves the total number of elements."""
     var data = Array[Int32, 20](fill={})
     var tensor = TileTensor(data, row_major[4, 5]()).fill(1)
@@ -1140,7 +1140,7 @@ def test_transpose_preserves_element_count() raises:
     assert_equal(trans.num_elements(), 20)
 
 
-def test_setitem_nested_layout() raises:
+fn test_setitem_nested_layout() raises:
     """Test that plain-index assignment takes one index per mode or per leaf
     on a nested layout."""
     var data = Array[Int32, 1024](fill=0)
@@ -1158,7 +1158,7 @@ def test_setitem_nested_layout() raises:
     assert_equal(data[203], -2)
 
 
-def test_num_elements_nested_layout() raises:
+fn test_num_elements_nested_layout() raises:
     """Test that num_elements counts every leaf of a nested layout."""
     var data = Array[Int32, 1024](fill={})
     var static_nested = TileTensor(
@@ -1181,7 +1181,7 @@ def test_num_elements_nested_layout() raises:
     assert_equal(runtime_leaf.num_elements(), 2 * 16 * tiles * 16)
 
 
-def test_select_4d_to_2d() raises:
+fn test_select_4d_to_2d() raises:
     """Test selecting from a 4D tensor to a 2D tensor (CuTE-style)."""
     # 4D tensor: (batch=2, N=3, heads=4, head_dim=2)
     comptime total = 2 * 3 * 4 * 2
@@ -1212,7 +1212,7 @@ def test_select_4d_to_2d() raises:
     assert_equal(tensor[Idx[1], Idx[0], Idx[2], Idx[0]], 999)
 
 
-def test_select_preserves_comptime_dims() raises:
+fn test_select_preserves_comptime_dims() raises:
     """Test that compile-time slicing preserves shape and stride info."""
     var data = Array[Int32, 48](fill={})
     var tensor = TileTensor(data, row_major[2, 3, 4, 2]())
@@ -1231,7 +1231,7 @@ def test_select_preserves_comptime_dims() raises:
     comptime assert SelectedType.LayoutType.static_stride[1] == 1
 
 
-def test_subscript_slice_keeps_comptime_strides() raises:
+fn test_subscript_slice_keeps_comptime_strides() raises:
     """Test that a subscript view has runtime extents but static strides."""
     var data = Array[Int32, 24](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
@@ -1257,7 +1257,7 @@ def test_subscript_slice_keeps_comptime_strides() raises:
             assert_equal(rows[r, c], Int32(12 + r * 4 + c))
 
 
-def test_subscript_static_index() raises:
+fn test_subscript_static_index() raises:
     """Test that a compile-time index folds its offset at compile time."""
     var data = Array[Int32, 24](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
@@ -1294,7 +1294,7 @@ def test_subscript_static_index() raises:
     )
 
 
-def test_select_3d_to_1d() raises:
+fn test_select_3d_to_1d() raises:
     """Test selecting from a 3D tensor to a 1D tensor."""
     var data = Array[Int32, 24](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
@@ -1313,7 +1313,7 @@ def test_select_3d_to_1d() raises:
         assert_equal(selected[d], Int32(20 + d))
 
 
-def test_select_keep_all() raises:
+fn test_select_keep_all() raises:
     """Test selecting with all dimensions kept (identity)."""
     var data = Array[Int32, 12](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
@@ -1328,26 +1328,26 @@ def test_select_keep_all() raises:
             assert_equal(selected[i, j], Int32(i * 4 + j))
 
 
-def test_write_to_1d() raises:
+fn test_write_to_1d() raises:
     comptime layout = row_major[4]()
     var storage: Array[Float32, layout.static_product] = [1, 2, 3, 4]
     var tensor = TileTensor(storage, layout)
     assert_equal(String(tensor), "[1.0, 2.0, 3.0, 4.0]")
 
 
-def test_write_to_1d_single_element() raises:
+fn test_write_to_1d_single_element() raises:
     var storage: Array[Float32, 1] = [42]
     var tensor = TileTensor(storage, row_major[1]())
     assert_equal(String(tensor), "[42.0]")
 
 
-def test_write_to_2d() raises:
+fn test_write_to_2d() raises:
     var storage: Array[Float32, 6] = [1, 2, 3, 4, 5, 6]
     var tensor = TileTensor(storage, row_major[2, 3]())
     assert_equal(String(tensor), "[[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]")
 
 
-def test_write_to_2d_dynamic() raises:
+fn test_write_to_2d_dynamic() raises:
     """A 2D tensor with a runtime dimension falls through to the elementwise
     printer because `static_shape` is unknown."""
     var storage: Array[Float32, 6] = [1, 2, 3, 4, 5, 6]
@@ -1356,7 +1356,7 @@ def test_write_to_2d_dynamic() raises:
     assert_equal(String(tensor), "[1.0, 4.0, 2.0, 5.0, 3.0, 6.0]")
 
 
-def test_write_to_3d() raises:
+fn test_write_to_3d() raises:
     """Test that printing a 3D TileTensor produces output via the generic
     fallback."""
     var storage: Array[Float32, 8] = [1, 2, 3, 4, 5, 6, 7, 8]
@@ -1365,7 +1365,7 @@ def test_write_to_3d() raises:
     assert_equal(String(tensor), "[1.0, 5.0, 3.0, 7.0, 2.0, 6.0, 4.0, 8.0]")
 
 
-def test_copy_from_roundtrip_scalar() raises:
+fn test_copy_from_roundtrip_scalar() raises:
     """Roundtrip `TileTensor.copy_from` with element_size == 1 restores original
     data."""
     var src_data = Array[Int32, 16](
@@ -1386,7 +1386,7 @@ def test_copy_from_roundtrip_scalar() raises:
         assert_equal(dst_data[i], src_data[i])
 
 
-def test_copy_from_roundtrip_vectorized() raises:
+fn test_copy_from_roundtrip_vectorized() raises:
     """Roundtrip `TileTensor.copy_from` when both sides have element_size > 1.
 
     Regression test for the element_size-vs-scalar-count bug: previously
@@ -1411,7 +1411,7 @@ def test_copy_from_roundtrip_vectorized() raises:
         assert_equal(dst_data[i], src_data[i])
 
 
-def test_copy_from_roundtrip_tile_by_tile() raises:
+fn test_copy_from_roundtrip_tile_by_tile() raises:
     """Roundtrip a full tensor tile-by-tile through an intermediate.
 
     Exercises `TileTensor.copy_from` on sub-tiles (so the layout strides don't
@@ -1445,7 +1445,7 @@ def test_copy_from_roundtrip_tile_by_tile() raises:
         assert_equal(dst_data[i], src_data[i])
 
 
-def test_copy_from_respects_non_contiguous_layout() raises:
+fn test_copy_from_respects_non_contiguous_layout() raises:
     """Copy into a padded layout without touching padding slots."""
     var src_data = Array[Int32, 6](
         fill_with=lambda (i: Int) -> Int32: Int32(i + 1)
@@ -1475,7 +1475,7 @@ def test_copy_from_respects_non_contiguous_layout() raises:
         assert_equal(dst_data[i], Int32(expected[i]))
 
 
-def test_copy_from_converts_dtype() raises:
+fn test_copy_from_converts_dtype() raises:
     """Copy between different dtypes by casting each logical element."""
     var src_data: Array[Int32, 4] = [1, 2, 3, 4]
     var dst_data = Array[Float32, 4](fill=0)
@@ -1489,7 +1489,7 @@ def test_copy_from_converts_dtype() raises:
         assert_equal(dst_data[i], Float32(i + 1))
 
 
-def test_copy_from_contiguous_converts_dtype() raises:
+fn test_copy_from_contiguous_converts_dtype() raises:
     """Copy contiguous data between different dtypes."""
     var src_data = Array[Float32, 16](
         fill_with=lambda (i: Int) -> Float32: Float32(i + 1)
@@ -1506,7 +1506,7 @@ def test_copy_from_contiguous_converts_dtype() raises:
         assert_equal(dst_data[i], BFloat16(i + 1))
 
 
-def test_copy_from_vectorized_converts_dtype() raises:
+fn test_copy_from_vectorized_converts_dtype() raises:
     """Copy vectorized elements between different dtypes."""
     var src_data = Array[Float32, 16](
         fill_with=lambda (i: Int) -> Float32: Float32(i + 1)
@@ -1523,7 +1523,7 @@ def test_copy_from_vectorized_converts_dtype() raises:
         assert_equal(dst_data[i], BFloat16(i + 1))
 
 
-def test_split_static_axis0() raises:
+fn test_split_static_axis0() raises:
     var data = Array[Int32, 16](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
     var tensor = TileTensor(data, row_major[4, 4]())
@@ -1535,7 +1535,7 @@ def test_split_static_axis0() raises:
     assert_equal(tiles[1][1, 3], 15)
 
 
-def test_split_static_axis1() raises:
+fn test_split_static_axis1() raises:
     var data = Array[Int32, 16](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
     var tensor = TileTensor(data, row_major[4, 4]())
@@ -1547,7 +1547,7 @@ def test_split_static_axis1() raises:
     assert_equal(tiles[1][3, 1], 15)
 
 
-def test_split_static_count_one() raises:
+fn test_split_static_count_one() raises:
     var data = Array[Int32, 16](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
     var tensor = TileTensor(data, row_major[4, 4]())
@@ -1558,7 +1558,7 @@ def test_split_static_count_one() raises:
     assert_equal(tiles[0][3, 3], tensor[3, 3])
 
 
-def test_split_static_vectorized() raises:
+fn test_split_static_vectorized() raises:
     var data = Array[Int32, 16](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
     var tensor = TileTensor(data, row_major[4, 4]()).vectorize[1, 2]()
@@ -1570,7 +1570,7 @@ def test_split_static_vectorized() raises:
     assert_equal(tiles[1][1, 1][0], 14)
 
 
-def test_split_static_after_tile_non_contiguous() raises:
+fn test_split_static_after_tile_non_contiguous() raises:
     var data = Array[Int32, 16](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
     var tensor = TileTensor(data, row_major[4, 4]())
@@ -1583,7 +1583,7 @@ def test_split_static_after_tile_non_contiguous() raises:
     assert_equal(splits[1][1, 1], 15)
 
 
-def test_tile_after_split_static_non_contiguous() raises:
+fn test_tile_after_split_static_non_contiguous() raises:
     var data = Array[Int32, 16](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
     var tensor = TileTensor(data, row_major[4, 4]())
@@ -1596,7 +1596,7 @@ def test_tile_after_split_static_non_contiguous() raises:
     assert_equal(tile[1, 1], 15)
 
 
-def test_split_dynamic_axis0_without_alignment() raises:
+fn test_split_dynamic_axis0_without_alignment() raises:
     var data = Array[Int32, 16](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
     var tensor = TileTensor(data, row_major[8, 2]())
@@ -1616,7 +1616,7 @@ def test_split_dynamic_axis0_without_alignment() raises:
     assert_equal(split3[1, 1], 15)
 
 
-def test_split_dynamic_non_divisible_without_alignment() raises:
+fn test_split_dynamic_non_divisible_without_alignment() raises:
     var data = Array[Int32, 10](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
     var tensor = TileTensor(data, row_major[5, 2]())
@@ -1632,7 +1632,7 @@ def test_split_dynamic_non_divisible_without_alignment() raises:
     assert_equal(split1[1, 1], 9)
 
 
-def test_split_dynamic_axis1_with_alignment() raises:
+fn test_split_dynamic_axis1_with_alignment() raises:
     var data = Array[Int32, 16](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
     var tensor = TileTensor(data, row_major[2, 8]())
@@ -1652,7 +1652,7 @@ def test_split_dynamic_axis1_with_alignment() raises:
     assert_equal(split2[1, 1], 15)
 
 
-def test_split_dynamic_alignment_trailing_zero_partition() raises:
+fn test_split_dynamic_alignment_trailing_zero_partition() raises:
     var data = Array[Int32, 16](fill_with=lambda (i: Int) -> Int32: Int32(i))
 
     var tensor = TileTensor(data, row_major[2, 8]())
@@ -1670,7 +1670,7 @@ def test_split_dynamic_alignment_trailing_zero_partition() raises:
     assert_equal(split1[1, 3], 15)
 
 
-def test_iadd_same_shape() raises:
+fn test_iadd_same_shape() raises:
     """In-place elementwise add of two same-shape tensors."""
     var a_data = Array[Int32, 4](fill=0)
     var b_data = Array[Int32, 4](fill=0)
@@ -1694,7 +1694,7 @@ def test_iadd_same_shape() raises:
     assert_equal(a[1, 1], 44)
 
 
-def test_imul_same_shape() raises:
+fn test_imul_same_shape() raises:
     """In-place elementwise multiply of two same-shape tensors."""
     var a_data = Array[Int32, 4](fill=0)
     var b_data = Array[Int32, 4](fill=0)
@@ -1718,7 +1718,7 @@ def test_imul_same_shape() raises:
     assert_equal(a[1, 1], 20)
 
 
-def test_isub_same_shape() raises:
+fn test_isub_same_shape() raises:
     """In-place elementwise subtract of two same-shape tensors."""
     var a_data = Array[Int32, 4](fill=0)
     var b_data = Array[Int32, 4](fill=0)
@@ -1742,7 +1742,7 @@ def test_isub_same_shape() raises:
     assert_equal(a[1, 1], 36)
 
 
-def test_ifloordiv_same_shape() raises:
+fn test_ifloordiv_same_shape() raises:
     """In-place elementwise floor-divide of two same-shape tensors."""
     var a_data = Array[Int32, 4](fill=0)
     var b_data = Array[Int32, 4](fill=0)
@@ -1766,7 +1766,7 @@ def test_ifloordiv_same_shape() raises:
     assert_equal(a[1, 1], 4)
 
 
-def test_itruediv_same_shape() raises:
+fn test_itruediv_same_shape() raises:
     """In-place elementwise true-divide of two same-shape tensors."""
     var a_data = Array[Float32, 4](fill=0)
     var b_data = Array[Float32, 4](fill=0)
@@ -1790,7 +1790,7 @@ def test_itruediv_same_shape() raises:
     assert_equal(a[1, 1], 2.5)
 
 
-def test_min_same_shape() raises:
+fn test_min_same_shape() raises:
     """In-place elementwise minimum of two same-shape tensors."""
     var a_data = Array[Int32, 4](fill=0)
     var b_data = Array[Int32, 4](fill=0)
@@ -1814,7 +1814,7 @@ def test_min_same_shape() raises:
     assert_equal(a[1, 1], 4)
 
 
-def test_max_same_shape() raises:
+fn test_max_same_shape() raises:
     """In-place elementwise maximum of two same-shape tensors."""
     var a_data = Array[Int32, 4](fill=0)
     var b_data = Array[Int32, 4](fill=0)
@@ -1838,7 +1838,7 @@ def test_max_same_shape() raises:
     assert_equal(a[1, 1], 40)
 
 
-def test_abs() raises:
+fn test_abs() raises:
     """In-place elementwise absolute value."""
     var data = Array[Int32, 4](fill=0)
     var a = TileTensor(data, row_major[2, 2]())
@@ -1856,7 +1856,7 @@ def test_abs() raises:
     assert_equal(a[1, 1], 0)
 
 
-def test_abs_float() raises:
+fn test_abs_float() raises:
     """In-place elementwise absolute value on a floating-point tensor."""
     var data = Array[Float32, 4](fill=0)
     var a = TileTensor(data, row_major[2, 2]())
@@ -1874,7 +1874,7 @@ def test_abs_float() raises:
     assert_equal(a[1, 1], 4.25)
 
 
-def test_recip() raises:
+fn test_recip() raises:
     """In-place elementwise reciprocal."""
     var data = Array[Float32, 4](fill=0)
     var a = TileTensor(data, row_major[2, 2]())
@@ -1892,7 +1892,7 @@ def test_recip() raises:
     assert_equal(a[1, 1], 0.0625)
 
 
-def test_exp() raises:
+fn test_exp() raises:
     """In-place elementwise exponential with the default scale of 1."""
     var data = Array[Float32, 4](fill=0)
     var a = TileTensor(data, row_major[2, 2]())
@@ -1910,7 +1910,7 @@ def test_exp() raises:
     assert_almost_equal(a[1, 1], exp(Float32(2.0)))
 
 
-def test_exp_scale() raises:
+fn test_exp_scale() raises:
     """In-place elementwise `exp(scale * x)` with a non-unit scale."""
     var data = Array[Float32, 4](fill=0)
     var a = TileTensor(data, row_major[2, 2]())
@@ -1928,7 +1928,7 @@ def test_exp_scale() raises:
     assert_almost_equal(a[1, 1], exp(Float32(1.0)))
 
 
-def test_storage_add_out_of_place() raises:
+fn test_storage_add_out_of_place() raises:
     """Out-of-place `TensorOps.add` writes `lhs + rhs` into `dst`."""
     var a_data = Array[Int32, 4](fill=0)
     var b_data = Array[Int32, 4](fill=0)
@@ -1957,7 +1957,7 @@ def test_storage_add_out_of_place() raises:
     assert_equal(b[1, 1], 40)
 
 
-def test_storage_add_out_of_place_broadcast() raises:
+fn test_storage_add_out_of_place_broadcast() raises:
     """Out-of-place `TensorOps.add` broadcasts a rank-1 rhs into `dst`."""
     var a_data = Array[Int32, 4](fill=0)
     var bias_data = Array[Int32, 2](fill=0)
@@ -1981,7 +1981,7 @@ def test_storage_add_out_of_place_broadcast() raises:
     assert_equal(out[1, 1], 204)
 
 
-def test_storage_exp_out_of_place() raises:
+fn test_storage_exp_out_of_place() raises:
     """Out-of-place `TensorOps.exp` writes `exp(scale * src)` into `dst`."""
     var src_data = Array[Float32, 4](fill=0)
     var out_data = Array[Float32, 4](fill=-1)
@@ -2002,7 +2002,7 @@ def test_storage_exp_out_of_place() raises:
     assert_equal(src[0, 1], 1.0)
 
 
-def test_storage_abs_out_of_place() raises:
+fn test_storage_abs_out_of_place() raises:
     """Out-of-place `TensorOps.abs` writes `|src|` into `dst`."""
     var src_data = Array[Int32, 4](fill=0)
     var out_data = Array[Int32, 4](fill=-1)
@@ -2023,7 +2023,7 @@ def test_storage_abs_out_of_place() raises:
     assert_equal(src[0, 0], -1)
 
 
-def test_tuple_getter() raises:
+fn test_tuple_getter() raises:
     var data = Array[Float32, 4](fill=0)
     var a = TileTensor(data, row_major[2, 2]())
     comptime for i in range(data.length):

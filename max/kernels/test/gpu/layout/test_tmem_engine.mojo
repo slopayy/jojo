@@ -139,14 +139,14 @@ comptime M64Tile = TileTensor[
 
 
 @inline(.always)
-def _expected(lane: Int, col: Int) -> Float32:
+fn _expected(lane: Int, col: Int) -> Float32:
     # Distinct per cell and exact in float32, so a swapped lane/column stride
     # or a wrong quadrant base shows up as a mismatch rather than a coincidence.
     return Float32(lane * 1000 + col)
 
 
 @inline(.always)
-def _round_trip(
+fn _round_trip(
     row: TileTensor[
         .float32,
         _,
@@ -174,7 +174,7 @@ def _round_trip(
         ]
 
 
-def _tmem_round_trip_kernel[
+fn _tmem_round_trip_kernel[
     num_cols: Int
 ](output: MutPointer[Float32, MutAnyOrigin]):
     var smem_addr = unsafe_stack_allocation[
@@ -206,7 +206,7 @@ comptime tmem_round_trip_kernel = _tmem_round_trip_kernel[NUM_COLS]
 comptime tmem_wide_round_trip_kernel = _tmem_round_trip_kernel[WIDE_COLS]
 
 
-def tmem_async_round_trip_kernel(output: MutPointer[Float32, MutAnyOrigin]):
+fn tmem_async_round_trip_kernel(output: MutPointer[Float32, MutAnyOrigin]):
     var smem_addr = unsafe_stack_allocation[
         1, DType.uint32, address_space=.SHARED
     ]()
@@ -254,7 +254,7 @@ def tmem_async_round_trip_kernel(output: MutPointer[Float32, MutAnyOrigin]):
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(NUM_LANES))
 )
 @__llvm_metadata(`nvvm.minctasm`=SIMDLength(BUDGET_MIN_BLOCKS))
-def tmem_budget_round_trip_kernel(
+fn tmem_budget_round_trip_kernel(
     input: MutPointer[Float32, MutAnyOrigin],
     output: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -289,7 +289,7 @@ def tmem_budget_round_trip_kernel(
         tcgen05_dealloc[1](smem_addr[], UInt32(WIDE_COLS))
 
 
-def tmem_m64_round_trip_kernel(output: MutPointer[Float32, MutAnyOrigin]):
+fn tmem_m64_round_trip_kernel(output: MutPointer[Float32, MutAnyOrigin]):
     var smem_addr = unsafe_stack_allocation[
         1, DType.uint32, address_space=.SHARED
     ]()
@@ -323,7 +323,7 @@ comptime HALVES = 2
 comptime FRAG_LANES = WARP_SIZE // HALVES
 
 
-def tmem_16x256b_load_kernel(mismatches: MutPointer[Int32, MutAnyOrigin]):
+fn tmem_16x256b_load_kernel(mismatches: MutPointer[Int32, MutAnyOrigin]):
     """Writes rows, reads both halves through `tmem_16x256b`, and counts the
     registers that disagree with the cell `tmem_cell` names."""
     var smem_addr = unsafe_stack_allocation[
@@ -367,7 +367,7 @@ def tmem_16x256b_load_kernel(mismatches: MutPointer[Int32, MutAnyOrigin]):
         tcgen05_dealloc[1](smem_addr[], UInt32(NUM_COLS))
 
 
-def tmem_16x256b_store_kernel(output: MutPointer[Float32, MutAnyOrigin]):
+fn tmem_16x256b_store_kernel(output: MutPointer[Float32, MutAnyOrigin]):
     """Fills both halves through `tmem_16x256b` from the cells `tmem_cell`
     names, reads the rows back, and writes `output[lane * NUM_COLS + col]`."""
     var smem_addr = unsafe_stack_allocation[
@@ -407,7 +407,7 @@ def tmem_16x256b_store_kernel(output: MutPointer[Float32, MutAnyOrigin]):
         tcgen05_dealloc[1](smem_addr[], UInt32(NUM_COLS))
 
 
-def test_codegen_batches_one_instruction_per_direction() raises:
+fn test_codegen_batches_one_instruction_per_direction() raises:
     print("== test_codegen_batches_one_instruction_per_direction")
     var asm = _compile_code[
         tmem_round_trip_kernel, target=get_gpu_target["sm_100a"]()
@@ -420,7 +420,7 @@ def test_codegen_batches_one_instruction_per_direction() raises:
     assert_true("tcgen05.ld.sync.aligned.32x32b.x8" not in asm)
 
 
-def test_codegen_async_copies_share_one_wait() raises:
+fn test_codegen_async_copies_share_one_wait() raises:
     print("== test_codegen_async_copies_share_one_wait")
     var asm = _compile_code[
         tmem_async_round_trip_kernel, target=get_gpu_target["sm_100a"]()
@@ -431,7 +431,7 @@ def test_codegen_async_copies_share_one_wait() raises:
     assert_equal(asm.count("tcgen05.wait::ld.sync.aligned;"), 1)
 
 
-def test_codegen_wide_row_caps_registers_per_instruction() raises:
+fn test_codegen_wide_row_caps_registers_per_instruction() raises:
     print("== test_codegen_wide_row_caps_registers_per_instruction")
     var asm = _compile_code[
         tmem_wide_round_trip_kernel, target=get_gpu_target["sm_100a"]()
@@ -445,7 +445,7 @@ def test_codegen_wide_row_caps_registers_per_instruction() raises:
     assert_equal(asm.count("tcgen05.wait::ld.sync.aligned;"), 2)
 
 
-def _check_round_trip[
+fn _check_round_trip[
     kernel: def(MutPointer[Float32, MutAnyOrigin]) thin, num_cols: Int
 ](ctx: DeviceContext) raises:
     comptime num_elements = NUM_LANES * num_cols
@@ -464,22 +464,22 @@ def _check_round_trip[
             )
 
 
-def test_round_trip_all_lanes(ctx: DeviceContext) raises:
+fn test_round_trip_all_lanes(ctx: DeviceContext) raises:
     print("== test_round_trip_all_lanes")
     _check_round_trip[tmem_round_trip_kernel, NUM_COLS](ctx)
 
 
-def test_async_round_trip_all_lanes(ctx: DeviceContext) raises:
+fn test_async_round_trip_all_lanes(ctx: DeviceContext) raises:
     print("== test_async_round_trip_all_lanes")
     _check_round_trip[tmem_async_round_trip_kernel, NUM_COLS](ctx)
 
 
-def test_wide_round_trip_all_lanes(ctx: DeviceContext) raises:
+fn test_wide_round_trip_all_lanes(ctx: DeviceContext) raises:
     print("== test_wide_round_trip_all_lanes")
     _check_round_trip[tmem_wide_round_trip_kernel, WIDE_COLS](ctx)
 
 
-def test_budget_round_trip_does_not_spill(ctx: DeviceContext) raises:
+fn test_budget_round_trip_does_not_spill(ctx: DeviceContext) raises:
     print("== test_budget_round_trip_does_not_spill")
     var func = ctx.compile_function[tmem_budget_round_trip_kernel]()
     # The budget only means something if `ptxas` honored the launch bounds.
@@ -508,7 +508,7 @@ def test_budget_round_trip_does_not_spill(ctx: DeviceContext) raises:
             )
 
 
-def test_m64_round_trip(ctx: DeviceContext) raises:
+fn test_m64_round_trip(ctx: DeviceContext) raises:
     print("== test_m64_round_trip")
     var buf = ctx.enqueue_create_buffer[.float32](NUM_ELEMENTS)
     buf.enqueue_fill(Float32(-1))
@@ -531,7 +531,7 @@ def test_m64_round_trip(ctx: DeviceContext) raises:
             )
 
 
-def test_codegen_fragment_copies_are_one_16x256b_instruction() raises:
+fn test_codegen_fragment_copies_are_one_16x256b_instruction() raises:
     print("== test_codegen_fragment_copies_are_one_16x256b_instruction")
     # 32 columns are 4 repeats of 256 bits, so each half is one instruction.
     var ld_asm = _compile_code[
@@ -544,7 +544,7 @@ def test_codegen_fragment_copies_are_one_16x256b_instruction() raises:
     assert_equal(st_asm.count("tcgen05.st.sync.aligned.16x256b.x4.b32"), 2)
 
 
-def test_fragment_load_matches_rows(ctx: DeviceContext) raises:
+fn test_fragment_load_matches_rows(ctx: DeviceContext) raises:
     print("== test_fragment_load_matches_rows")
     var buf = ctx.enqueue_create_buffer[.int32](NUM_LANES)
     buf.enqueue_fill(Int32(-1))
@@ -558,12 +558,12 @@ def test_fragment_load_matches_rows(ctx: DeviceContext) raises:
         assert_equal(host[lane], 0, String(t"lane {lane}"))
 
 
-def test_fragment_store_matches_rows(ctx: DeviceContext) raises:
+fn test_fragment_store_matches_rows(ctx: DeviceContext) raises:
     print("== test_fragment_store_matches_rows")
     _check_round_trip[tmem_16x256b_store_kernel, NUM_COLS](ctx)
 
 
-def main() raises:
+fn main() raises:
     test_codegen_batches_one_instruction_per_direction()
     test_codegen_async_copies_share_one_wait()
     test_codegen_wide_row_caps_registers_per_instruction()

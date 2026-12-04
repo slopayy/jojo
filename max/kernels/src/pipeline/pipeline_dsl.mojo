@@ -40,7 +40,7 @@ struct ScheduleEntry(ImplicitlyCopyable, Movable):
     (conditional on `k < K - 2*BK`)."""
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         *,
         op: OpDesc,
@@ -70,13 +70,13 @@ struct EntryBuilder[N: Int, phase: Phase]:
     var pos: Int
 
     @inline(.always)
-    def __init__(out self, pos: Int = 0):
+    fn __init__(out self, pos: Int = 0):
         """Constructs an empty builder at the given write position."""
         self.entries = Array[ScheduleEntry, Self.N](uninitialized=True)
         self.pos = pos
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self, var entries: Array[ScheduleEntry, Self.N], pos: Int = 0
     ):
         """Wrap an existing entries array (e.g. from a caller)."""
@@ -84,7 +84,7 @@ struct EntryBuilder[N: Int, phase: Phase]:
         self.pos = pos
 
     @inline(.always)
-    def emit(mut self, op: OpDesc, prefetch: Bool = False):
+    fn emit(mut self, op: OpDesc, prefetch: Bool = False):
         """Append one entry and advance the position."""
         self.entries[self.pos] = ScheduleEntry(
             op=op,
@@ -95,13 +95,13 @@ struct EntryBuilder[N: Int, phase: Phase]:
         self.pos += 1
 
     @inline(.always)
-    def emit_if(mut self, op: OpDesc, prefetch: Bool = False):
+    fn emit_if(mut self, op: OpDesc, prefetch: Bool = False):
         """Emit only if op is present (not the NONE sentinel)."""
         if op.is_present():
             self.emit(op, prefetch)
 
     @inline(.always)
-    def emit_flag(mut self, op: OpDesc, flag: Bool):
+    fn emit_flag(mut self, op: OpDesc, flag: Bool):
         """Emit only if flag is True."""
         if flag:
             self.emit(op)
@@ -137,11 +137,11 @@ struct Pipe[N: Int](Copyable, Movable):
     var ops: Array[OpDesc, Self.N]
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         self.ops = Array[OpDesc, Self.N](uninitialized=True)
 
     @inline(.always)
-    def __rshift__(self, op: OpDesc) -> Pipe[Self.N + 1]:
+    fn __rshift__(self, op: OpDesc) -> Pipe[Self.N + 1]:
         """Append a single op: pipe >> op -> Pipe[N+1]."""
         var result = Pipe[Self.N + 1]()
         for i in range(Self.N):
@@ -150,7 +150,7 @@ struct Pipe[N: Int](Copyable, Movable):
         return result^
 
     @inline(.always)
-    def __rshift__[M: Int](self, other: Pipe[M]) -> Pipe[Self.N + M]:
+    fn __rshift__[M: Int](self, other: Pipe[M]) -> Pipe[Self.N + M]:
         """Concatenate two pipes: Pipe[N] >> Pipe[M] -> Pipe[N+M]."""
         var result = Pipe[Self.N + M]()
         for i in range(Self.N):
@@ -160,7 +160,7 @@ struct Pipe[N: Int](Copyable, Movable):
         return result^
 
     @inline(.always)
-    def as_schedule[phase: Phase](self) -> Array[ScheduleEntry, Self.N]:
+    fn as_schedule[phase: Phase](self) -> Array[ScheduleEntry, Self.N]:
         """Convert to schedule entries with sequential time slots."""
         return Array[_, Self.N](
             fill_with=lambda (i: Int) {
@@ -174,7 +174,7 @@ struct Pipe[N: Int](Copyable, Movable):
         )
 
     @inline(.always)
-    def as_schedule[
+    fn as_schedule[
         phase: Phase
     ](self, offset: Int) -> Array[ScheduleEntry, Self.N]:
         """Convert to schedule entries with time slots starting at offset."""
@@ -188,7 +188,7 @@ struct Pipe[N: Int](Copyable, Movable):
         )
 
     @inline(.always)
-    def emit_into[
+    fn emit_into[
         MaxN: Int, phase: Phase
     ](self, mut entries: Array[ScheduleEntry, MaxN], offset: Int = 0) -> Int:
         """Write ops into a larger schedule array starting at offset.
@@ -205,7 +205,7 @@ struct Pipe[N: Int](Copyable, Movable):
         return offset + Self.N
 
     @inline(.always)
-    def emit_into_body(
+    fn emit_into_body(
         self,
         mut body: LoopBody,
         offset: Int = 0,
@@ -220,14 +220,14 @@ struct Pipe[N: Int](Copyable, Movable):
 
 
 @inline(.always)
-def pipe(op: OpDesc) -> Pipe[1]:
+fn pipe(op: OpDesc) -> Pipe[1]:
     """Create a single-element pipe. Use as the start of a >> chain."""
     var p = Pipe[1]()
     p.ops[0] = op
     return p^
 
 
-def annotate_pipe[
+fn annotate_pipe[
     N: Int
 ](logical: Pipe[N], model: TargetCostModel,) -> Pipe[N]:
     """Apply a target cost model to a Pipe of logical ops.

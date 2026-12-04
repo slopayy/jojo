@@ -78,7 +78,7 @@ struct Ordering(
     """Sequentially consistent."""
 
     @inline(.always)
-    def __init__(out self, value: UInt8):
+    fn __init__(out self, value: UInt8):
         """Constructs a new Ordering object.
 
         Args:
@@ -87,7 +87,7 @@ struct Ordering(
         self._value = value
 
     @always_inline("builtin")
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         """Compares two Ordering objects for equality.
 
         Args:
@@ -99,7 +99,7 @@ struct Ordering(
         return self._value == other._value
 
     @inline(.always)
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         """Compares two Ordering objects for inequality.
 
         Args:
@@ -110,7 +110,7 @@ struct Ordering(
         """
         return self._value != other._value
 
-    def as_string_slice(self) -> StaticString:
+    fn as_string_slice(self) -> StaticString:
         """Returns a string slice representation of an `Ordering`.
 
         Returns:
@@ -134,7 +134,7 @@ struct Ordering(
 
         return "Ordering.UNKNOWN"
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Write the string representation of this `Ordering` to a writer.
 
         Args:
@@ -143,7 +143,7 @@ struct Ordering(
         comptime prefix_len = "Ordering.".byte_length()
         writer.write_string(self.as_string_slice()[byte=prefix_len:])
 
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """Write the repr of this `Ordering` to a writer.
 
         Args:
@@ -152,7 +152,7 @@ struct Ordering(
         writer.write_string(self.as_string_slice())
 
     @inline(.nodebug)
-    def __mlir_attr(self) -> __mlir_type.`!kgen.deferred`:
+    fn __mlir_attr(self) -> __mlir_type.`!kgen.deferred`:
         """Returns the MLIR attribute representation of the Ordering object.
 
         Returns:
@@ -182,7 +182,7 @@ struct Ordering(
 
 
 @inline(.nodebug)
-def fence[
+fn fence[
     ordering: Ordering = _DEFAULT_MEMORY_ORDERING,
     *,
     scope: StaticString = "",
@@ -232,7 +232,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
     """
 
     @inline(.always)
-    def __init__(out self, var value: Self.T):
+    fn __init__(out self, var value: Self.T):
         """Constructs a new atomic value.
 
         Args:
@@ -242,7 +242,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
 
     @staticmethod
     @inline(.nodebug)
-    def load[
+    fn load[
         dtype: DType,
         //,
         *,
@@ -278,7 +278,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def load[
+    fn load[
         dtype: DType, //, *, ordering: Ordering = _DEFAULT_MEMORY_ORDERING
     ](self: Atomic[Scalar[dtype], scope=_]) -> Scalar[dtype]:
         """Loads the current value from the atomic.
@@ -293,7 +293,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
 
     @staticmethod
     @inline(.nodebug)
-    def fetch_add[
+    fn fetch_add[
         dtype: DType, //, *, ordering: Ordering = _DEFAULT_ARITHMETIC_ORDERING
     ](
         ptr: MutPointer[Scalar[dtype], _, address_space=_],
@@ -336,7 +336,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
 
     @staticmethod
     @inline(.always)
-    def _xchg[
+    fn _xchg[
         dtype: DType, //, *, ordering: Ordering = _DEFAULT_MEMORY_ORDERING
     ](
         ptr: MutPointer[Scalar[dtype], _, address_space=_],
@@ -376,7 +376,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
 
     @staticmethod
     @inline(.always)
-    def store[
+    fn store[
         dtype: DType, //, *, ordering: Ordering = _DEFAULT_MEMORY_ORDERING
     ](
         ptr: MutPointer[Scalar[dtype], _, address_space=_],
@@ -405,7 +405,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def store[
+    fn store[
         dtype: DType, //, *, ordering: Ordering = _DEFAULT_MEMORY_ORDERING
     ](mut self: Atomic[Scalar[dtype], scope=_], value: Scalar[dtype]):
         """Performs an atomic store.
@@ -421,7 +421,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def fetch_add[
+    fn fetch_add[
         dtype: DType, //, *, ordering: Ordering = _DEFAULT_ARITHMETIC_ORDERING
     ](mut self: Atomic[Scalar[dtype], scope=_], rhs: Scalar[dtype]) -> Scalar[
         dtype
@@ -448,7 +448,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def __iadd__[
+    fn __iadd__[
         dtype: DType, //
     ](mut self: Atomic[Scalar[dtype], scope=_], rhs: Scalar[dtype]):
         """Performs atomic in-place add.
@@ -466,7 +466,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def fetch_sub[
+    fn fetch_sub[
         dtype: DType, //, *, ordering: Ordering = _DEFAULT_ARITHMETIC_ORDERING
     ](mut self: Atomic[Scalar[dtype], scope=_], rhs: Scalar[dtype]) -> Scalar[
         dtype
@@ -505,7 +505,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def __isub__[
+    fn __isub__[
         dtype: DType,
         //,
     ](mut self: Atomic[Scalar[dtype], scope=_], rhs: Scalar[dtype]):
@@ -524,7 +524,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
 
     @staticmethod
     @inline(.nodebug)
-    def compare_exchange[
+    fn compare_exchange[
         dtype: DType,
         *,
         success_ordering: Ordering = _DEFAULT_COMPARISON_ORDERING,
@@ -594,7 +594,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
 
     @__allow_legacy_custom_self_type
     @inline(.nodebug)
-    def compare_exchange[
+    fn compare_exchange[
         dtype: DType,
         //,
         *,
@@ -633,7 +633,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
 
     @staticmethod
     @inline(.always)
-    def max[
+    fn max[
         dtype: DType, //, *, ordering: Ordering = _DEFAULT_COMPARISON_ORDERING
     ](
         ptr: MutPointer[Scalar[dtype], _, address_space=_],
@@ -662,7 +662,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def max[
+    fn max[
         dtype: DType, //, *, ordering: Ordering = _DEFAULT_COMPARISON_ORDERING
     ](mut self: Atomic[Scalar[dtype], scope=_], rhs: Scalar[dtype]):
         """Performs atomic in-place max.
@@ -686,7 +686,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
 
     @staticmethod
     @inline(.always)
-    def min[
+    fn min[
         dtype: DType, //, *, ordering: Ordering = _DEFAULT_COMPARISON_ORDERING
     ](
         ptr: MutPointer[Scalar[dtype], _, address_space=_],
@@ -715,7 +715,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def min[
+    fn min[
         dtype: DType, //, *, ordering: Ordering = _DEFAULT_COMPARISON_ORDERING
     ](mut self: Atomic[Scalar[dtype], scope=_], rhs: Scalar[dtype]):
         """Performs atomic in-place min.
@@ -746,7 +746,7 @@ struct Atomic[T: Deinitable & Movable, *, scope: StaticString = ""]:
 
 
 @inline(.always)
-def _compare_exchange_integral_impl[
+fn _compare_exchange_integral_impl[
     dtype: DType,
     //,
     *,
@@ -819,7 +819,7 @@ def _compare_exchange_integral_impl[
 
 
 @inline(.always)
-def _max_impl_base[
+fn _max_impl_base[
     dtype: DType, //, *, scope: StaticString, ordering: Ordering
 ](ptr: MutPointer[Scalar[dtype], ...], rhs: Scalar[dtype]):
     var value_addr = ptr.unsafe_bitcast[Scalar[dtype]._mlir_type]()
@@ -832,7 +832,7 @@ def _max_impl_base[
 
 
 @inline(.always)
-def _min_impl_base[
+fn _min_impl_base[
     dtype: DType, //, *, scope: StaticString, ordering: Ordering
 ](ptr: MutPointer[Scalar[dtype], ...], rhs: Scalar[dtype]):
     var value_addr = ptr.unsafe_bitcast[Scalar[dtype]._mlir_type]()
@@ -845,7 +845,7 @@ def _min_impl_base[
 
 
 @inline(.always)
-def _max_impl[
+fn _max_impl[
     dtype: DType,
     //,
     *,
@@ -871,7 +871,7 @@ def _max_impl[
 
 
 @inline(.always)
-def _min_impl[
+fn _min_impl[
     dtype: DType,
     //,
     *,

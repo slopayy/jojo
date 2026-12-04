@@ -18,7 +18,7 @@ from std.runtime import parallelism_level as std_parallelism_level
 from max.gpu.host import DeviceContext
 
 
-def parallelism_level(ctx: Optional[DeviceContext.CPU]) -> Int:
+fn parallelism_level(ctx: Optional[DeviceContext.CPU]) -> Int:
     """Gets the parallelism level from a DeviceContext.
 
     For CPU contexts this returns the number of worker threads in the
@@ -42,7 +42,7 @@ def parallelism_level(ctx: Optional[DeviceContext.CPU]) -> Int:
 
 
 @inline(.nodebug)
-def task_id_for_device(device_id: Int) -> Int:
+fn task_id_for_device(device_id: Int) -> Int:
     """Maps a device ID to a preferred AsyncRT worker thread ID for CPU affinity.
 
     Delegates to the shared C++ implementation in DeviceAffinity.cpp which

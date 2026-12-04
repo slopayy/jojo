@@ -31,7 +31,7 @@ comptime length = 8192
 comptime seed = 1234
 
 
-def _check[
+fn _check[
     dtype: DType, //, max_ulp: Int
 ](
     got: Scalar[dtype],
@@ -65,7 +65,7 @@ def _check[
     return d
 
 
-def run_hypot[
+fn run_hypot[
     dtype: DType, //, max_ulp: Int
 ](
     ctx: DeviceContext,
@@ -80,7 +80,7 @@ def run_hypot[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=length)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var x_buffer, var y_buffer}:
         var idx = Int(idx0[0].value())
@@ -115,7 +115,7 @@ def run_hypot[
     print(t"hypot {dtype} max ulp gpu: {worst} host: {worst_host}")
 
 
-def _fill_pairs[
+fn _fill_pairs[
     dtype: DType
 ](
     x_device: DeviceBuffer[dtype],
@@ -131,7 +131,7 @@ def _fill_pairs[
             y_host[i] = pairs[1][i]
 
 
-def _run_all[
+fn _run_all[
     dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     var x = ctx.enqueue_create_buffer[dtype](length)
@@ -145,8 +145,8 @@ def _run_all[
         run_hypot[hypot_ulp](ctx, x, y)
 
 
-def _test_oracle[dtype: DType]() raises:
-    def check(got: Scalar[dtype], expected: Scalar[dtype]) raises -> Int:
+fn _test_oracle[dtype: DType]() raises:
+    fn check(got: Scalar[dtype], expected: Scalar[dtype]) raises -> Int:
         return _check[2](got, expected, 0, 0, "oracle", 0)
 
     var big = max_finite[dtype]()
@@ -172,14 +172,14 @@ def _test_oracle[dtype: DType]() raises:
     assert_equal(check(snan, nan[dtype]()), 0)
 
 
-def test_oracle() raises:
+fn test_oracle() raises:
     _test_oracle[.float32]()
     _test_oracle[.float64]()
     _test_oracle[.float16]()
     _test_oracle[.bfloat16]()
 
 
-def test_hypot() raises:
+fn test_hypot() raises:
     with DeviceContext() as ctx:
         _run_all[.float32](ctx)
         _run_all[.float16](ctx)
@@ -188,5 +188,5 @@ def test_hypot() raises:
             _run_all[.float64](ctx)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

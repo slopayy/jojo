@@ -31,7 +31,7 @@ comptime f64_min_subnormal_bits: UInt64 = 1
 comptime golden_ratio_u64: UInt64 = 0x9E37_79B9_7F4A_7C15
 
 
-def run_on_gpu[
+fn run_on_gpu[
     dtype: DType,
     math_fn: def[fn_dtype: DType, fn_width: SIMDLength](
         SIMD[fn_dtype, fn_width]
@@ -52,7 +52,7 @@ def run_on_gpu[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=length)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -70,14 +70,14 @@ def run_on_gpu[
     return out^
 
 
-def _xorshift(mut state: UInt64) -> UInt64:
+fn _xorshift(mut state: UInt64) -> UInt64:
     state ^= state << 13
     state ^= state >> 7
     state ^= state << 17
     return state
 
 
-def _logb_inputs[
+fn _logb_inputs[
     dtype: DType
 ]() -> List[Scalar[dtype]] where dtype.is_floating_point():
     comptime I = _unsigned_integral_type_of[dtype]()
@@ -115,12 +115,12 @@ def _logb_inputs[
     return v^
 
 
-def _same(a: Scalar, b: type_of(a)) -> Bool:
+fn _same(a: Scalar, b: type_of(a)) -> Bool:
     comptime I = _unsigned_integral_type_of[a.dtype]()
     return (isnan(a) and isnan(b)) or bitcast[I](a) == bitcast[I](b)
 
 
-def _test_logb[
+fn _test_logb[
     dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     var inputs = _logb_inputs[dtype]()
@@ -139,7 +139,7 @@ def _test_logb[
         )
 
 
-def test_logb() raises:
+fn test_logb() raises:
     with DeviceContext() as ctx:
         _test_logb[.float32](ctx)
         _test_logb[.float16](ctx)
@@ -148,7 +148,7 @@ def test_logb() raises:
             _test_logb[.float64](ctx)
 
 
-def _test_logb_subnormal[
+fn _test_logb_subnormal[
     dtype: DType
 ](
     ctx: DeviceContext, tiny: Scalar[dtype], tiny_logb: Scalar[dtype]
@@ -186,7 +186,7 @@ def _test_logb_subnormal[
         )
 
 
-def test_logb_subnormal() raises:
+fn test_logb_subnormal() raises:
     with DeviceContext() as ctx:
         _test_logb_subnormal[.float32](ctx, 1.0e-40, -133.0)
         _test_logb_subnormal[.float32](
@@ -199,5 +199,5 @@ def test_logb_subnormal() raises:
             )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

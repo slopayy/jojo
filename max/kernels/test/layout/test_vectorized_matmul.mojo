@@ -15,7 +15,7 @@ from layout import TileTensor, row_major
 from layout._fillers import arange
 
 
-def outer_product[
+fn outer_product[
     TM: Int, TN: Int
 ](
     lhs: SIMD[.float32, TM],
@@ -30,7 +30,7 @@ def outer_product[
     return res
 
 
-def test_tiled_and_vectorized_matmul():
+fn test_tiled_and_vectorized_matmul():
     print("== test_tiled_and_vectorized_matmul")
     comptime M = 8
     comptime N = 8
@@ -86,7 +86,7 @@ def test_tiled_and_vectorized_matmul():
         print()
 
 
-def main():
+fn main():
     # CHECK-LABEL: test_tiled_and_vectorized_matmul
     # CHECK: 1120.0   1148.0   1176.0   1204.0   1232.0   1260.0   1288.0   1316.0
     # CHECK: 2912.0   3004.0   3096.0   3188.0   3280.0   3372.0   3464.0   3556.0

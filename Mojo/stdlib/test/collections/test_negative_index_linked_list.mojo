@@ -20,7 +20,7 @@ from std.collections import LinkedList
 
 
 # CHECK-LABEL: test_negative_index_linked_list
-def main():
+fn main():
     print("== test_negative_index_linked_list")
     var l = LinkedList[Int]()
     l.append(1)

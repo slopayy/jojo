@@ -20,7 +20,7 @@ from std.memory import unsafe_memset_zero
 from std.testing import assert_equal
 
 
-def semaphore_vector_reduce[
+fn semaphore_vector_reduce[
     dtype: DType,
     N: Int,
     num_parts: Int,
@@ -47,7 +47,7 @@ def semaphore_vector_reduce[
     sema.release(Int32(lx))
 
 
-def run_vector_reduction[
+fn run_vector_reduction[
     dtype: DType,
     N: Int,
     num_parts: Int,
@@ -104,7 +104,7 @@ def run_vector_reduction[
     c_host_ref.free()
 
 
-def semaphore_matrix_reduce[
+fn semaphore_matrix_reduce[
     dtype: DType, M: Int, N: Int, num_parts: Int
 ](
     c_ptr: MutPointer[Scalar[dtype], MutAnyOrigin],
@@ -132,7 +132,7 @@ def semaphore_matrix_reduce[
     sema.release(Int32(lx))
 
 
-def run_matrix_reduction[
+fn run_matrix_reduction[
     dtype: DType,
     M: Int,
     N: Int,
@@ -196,7 +196,7 @@ def run_matrix_reduction[
     c_host_ref.free()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         run_vector_reduction[.float32, 128, 4](ctx)
         run_matrix_reduction[.float32, 128, 128, 4](ctx)

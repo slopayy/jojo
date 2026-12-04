@@ -31,7 +31,7 @@ import max.gpu.primitives.warp as warp
 
 
 @inline(.always)
-def _raw[
+fn _raw[
     dtype: DType
 ](t: TileTensor[dtype, ...]) -> UnsafePointer[
     Scalar[dtype], MutUntrackedOrigin
@@ -50,7 +50,7 @@ def _raw[
 
 @__llvm_metadata(MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](128))
 @__name(t"indexer_expand_k{candidates}_r{ratio}_b{block_kv}")
-def _expand[
+fn _expand[
     candidates: Int, ratio: Int, block_kv: Int
 ](
     input: ImmPointer[Int32, ImmutAnyOrigin],
@@ -138,7 +138,7 @@ def _expand[
         ) + fill if count > 0 else Int32(0)
 
 
-def indexer_expand_candidates[
+fn indexer_expand_candidates[
     candidates: Int, ratio: Int, block_kv: Int
 ](
     input: TileTensor[mut=False, .int32, ...],
@@ -218,7 +218,7 @@ def indexer_expand_candidates[
 
 @__llvm_metadata(MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](128))
 @__name(t"indexer_remap_b{block_kv}")
-def _remap[
+fn _remap[
     block_kv: Int
 ](
     columns: ImmPointer[Int32, ImmutAnyOrigin],
@@ -249,7 +249,7 @@ def _remap[
         output[unsafe_offset=row * Int(output_stride) + index] = value
 
 
-def indexer_remap_sparse_columns[
+fn indexer_remap_sparse_columns[
     block_kv: Int
 ](
     columns: TileTensor[mut=False, .int32, ...],

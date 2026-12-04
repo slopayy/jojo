@@ -97,7 +97,7 @@ from nn.attention.gpu.nvidia.common import (
 
 
 @inline(.always)
-def _get_position[
+fn _get_position[
     KVLUTType: MHAOperand,
     MaxSeqLenType: OptionallyStaticInt,
     KVInputRowOffsetsType: OptionalPointer,
@@ -180,7 +180,7 @@ def _get_position[
 
 
 @inline(.always)
-def get_q_head_idx[
+fn get_q_head_idx[
     BM: Int,
     BN: Int,
     depth: Int,
@@ -230,7 +230,7 @@ def get_q_head_idx[
 
 
 @inline(.always)
-def _apply_mask[
+fn _apply_mask[
     BM: Int,
     BN: Int,
     depth: Int,
@@ -296,7 +296,7 @@ def _apply_mask[
     var mask_warp_col: UInt32 = kv_tile_start_row + fragment_col
 
     @inline(.always)
-    def _apply_mask_capture[masked: Bool]() {imm}:
+    fn _apply_mask_capture[masked: Bool]() {imm}:
         comptime for m_mma in range(num_m_mmas):
             comptime for n_mma in range(num_n_mmas):
                 # Coordinates in mask for current mma tile.
@@ -390,7 +390,7 @@ def _apply_mask[
 
 
 @inline(.always)
-def produce[
+fn produce[
     qkv_type: DType,
     BM: Int,
     BN: Int,
@@ -570,7 +570,7 @@ def produce[
     var position = initial_position
 
     @inline(.nodebug)
-    def q_producer(
+    fn q_producer(
         q_idx: UInt32, offset: UInt32 = 0
     ) {imm} -> TileTensor[
         qkv_type,
@@ -614,14 +614,14 @@ def produce[
     ]()
 
     @inline(.nodebug)
-    def _num_valid_pages(end_row: UInt32, current_kv_row: UInt32) -> UInt32:
+    fn _num_valid_pages(end_row: UInt32, current_kv_row: UInt32) -> UInt32:
         return min(
             UInt32(ceildiv(Int(end_row - current_kv_row), page_size)),
             UInt32(KVPagedRows.num_pages),
         )
 
     @inline(.nodebug)
-    def produce_kv[
+    fn produce_kv[
         is_k_side: Bool,
         wait: Bool,
     ](
@@ -669,7 +669,7 @@ def produce[
         state.step()
 
     @inline(.nodebug)
-    def produce_kv_partial[
+    fn produce_kv_partial[
         is_k_side: Bool,
         wait: Bool,
     ](
@@ -724,7 +724,7 @@ def produce[
         state.step()
 
     @inline(.always)
-    def get_position(seq_info: SeqInfo) {imm} -> PositionType:
+    fn get_position(seq_info: SeqInfo) {imm} -> PositionType:
         return _get_position[
             BM,
             BN,
@@ -1018,7 +1018,7 @@ def produce[
 
 
 @inline(.always)
-def output_reg_to_smem[
+fn output_reg_to_smem[
     output_type: DType,
     accum_type: DType,
     //,

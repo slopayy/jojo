@@ -31,19 +31,19 @@ from nn.kv_cache_ragged import (
 
 
 # Independent scalar formulas keep the reference outside the matmul/cache APIs.
-def _input_value(row: Int, k: Int) -> Float32:
+fn _input_value(row: Int, k: Int) -> Float32:
     return Float32((row + k) % 5 - 2) * 0.25
 
 
-def _weight_value(col: Int, k: Int) -> Float32:
+fn _weight_value(col: Int, k: Int) -> Float32:
     return Float32((col * 3 + k) % 7 - 3) * 0.25
 
 
-def _bias_value(col: Int) -> Float32:
+fn _bias_value(col: Int) -> Float32:
     return Float32(col % 11 - 5) * 0.125
 
 
-def _reference[
+fn _reference[
     input_dtype: DType, output_dtype: DType, mode: Int, with_bias: Bool
 ](row: Int, col: Int) -> Scalar[output_dtype]:
     var dot = Float32(0)
@@ -64,7 +64,7 @@ def _reference[
     return result
 
 
-def _check_case[
+fn _check_case[
     input_dtype: DType, output_dtype: DType, mode: Int, with_bias: Bool
 ](ctx: DeviceContext) raises:
     comptime H = 64
@@ -254,7 +254,7 @@ def _check_case[
                             assert_equal(actual, Scalar[output_dtype](-999))
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         _check_case[DType.float32, DType.float32, 0, True](ctx)
         _check_case[DType.bfloat16, DType.bfloat16, 0, True](ctx)

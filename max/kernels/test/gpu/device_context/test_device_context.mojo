@@ -20,7 +20,7 @@ from std.testing import assert_equal
 
 
 # A Simple Kernel performing the sum of two arrays
-def vec_func(
+fn vec_func(
     in0: ImmPointer[Float32, ImmutAnyOrigin],
     in1: ImmPointer[Float32, ImmutAnyOrigin],
     output: MutPointer[Float32, MutAnyOrigin],
@@ -36,7 +36,7 @@ def vec_func(
     output[tid] = in0[tid] + in1[tid] + Float32(supplement)
 
 
-def test_declared_arg_types(ctx: DeviceContext) raises:
+fn test_declared_arg_types(ctx: DeviceContext) raises:
     var compiled = ctx.compile_function[vec_func]()
     comptime arg_types = type_of(compiled).declared_arg_types
 
@@ -52,11 +52,11 @@ def test_declared_arg_types(ctx: DeviceContext) raises:
     assert_equal(reflect[arg_types[0]].base_name(), "Pointer")
 
 
-def test_is_compatible(ctx: DeviceContext) raises:
+fn test_is_compatible(ctx: DeviceContext) raises:
     assert_equal(ctx.is_compatible(), True)
 
 
-def test_basic(ctx: DeviceContext) raises:
+fn test_basic(ctx: DeviceContext) raises:
     comptime length = 1024
 
     # Host memory buffers for input and output data
@@ -117,18 +117,18 @@ def test_basic(ctx: DeviceContext) raises:
         assert_equal(out_host[i], expected[i])
 
 
-def test_move(ctx: DeviceContext) raises:
+fn test_move(ctx: DeviceContext) raises:
     var b = ctx
     var c = b^
     c.synchronize()
 
 
-def test_id(ctx: DeviceContext) raises:
+fn test_id(ctx: DeviceContext) raises:
     # CPU always gets id 0 so test for that.
     assert_equal(ctx.id(), 0)
 
 
-def test_print(ctx: DeviceContext) raises:
+fn test_print(ctx: DeviceContext) raises:
     comptime size = 15
 
     var host_buffer = ctx.enqueue_create_host_buffer[.uint16](size)
@@ -162,7 +162,7 @@ def test_print(ctx: DeviceContext) raises:
     assert_equal(String(large_buffer), expected_large)
 
 
-def test_enqueue_unified(ctx: DeviceContext) raises:
+fn test_enqueue_unified(ctx: DeviceContext) raises:
     comptime length = 1024
 
     # Host memory buffers for input and output data
@@ -192,7 +192,7 @@ def test_enqueue_unified(ctx: DeviceContext) raises:
     var in0 = Span(unsafe_ptr=in0_device.unsafe_ptr(), length=length)
     var in1 = Span(unsafe_ptr=in1_device.unsafe_ptr(), length=length)
 
-    def vec_closure() {var supplement, var in0, var in1, var output}:
+    fn vec_closure() {var supplement, var in0, var in1, var output}:
         var tid = global_idx.x
         if tid >= length:
             return
@@ -229,7 +229,7 @@ def test_enqueue_unified(ctx: DeviceContext) raises:
         assert_equal(out_host[i], expected[i])
 
 
-def test_enqueue_copy_from_span(ctx: DeviceContext) raises:
+fn test_enqueue_copy_from_span(ctx: DeviceContext) raises:
     comptime length = 8
 
     # Test with List as source (implicitly converts to Span).
@@ -245,7 +245,7 @@ def test_enqueue_copy_from_span(ctx: DeviceContext) raises:
         assert_equal(out_host[i], Float32(i + 1))
 
 
-def test_enqueue_copy_to_span(ctx: DeviceContext) raises:
+fn test_enqueue_copy_to_span(ctx: DeviceContext) raises:
     comptime length = 8
 
     # Set up device buffer with known data.
@@ -262,7 +262,7 @@ def test_enqueue_copy_to_span(ctx: DeviceContext) raises:
         assert_equal(dst_list[i], Float32(i + 1))
 
 
-def test_enqueue_copy_from_span_host_buffer(ctx: DeviceContext) raises:
+fn test_enqueue_copy_from_span_host_buffer(ctx: DeviceContext) raises:
     comptime length = 4
 
     var src_list: List[Float32] = [100.0, 200.0, 300.0, 400.0]
@@ -274,7 +274,7 @@ def test_enqueue_copy_from_span_host_buffer(ctx: DeviceContext) raises:
         assert_equal(host_buf[i], src_list[i])
 
 
-def test_enqueue_copy_to_span_host_buffer(ctx: DeviceContext) raises:
+fn test_enqueue_copy_to_span_host_buffer(ctx: DeviceContext) raises:
     comptime length = 4
 
     var host_buf = ctx.enqueue_create_host_buffer[.float32](length)
@@ -290,7 +290,7 @@ def test_enqueue_copy_to_span_host_buffer(ctx: DeviceContext) raises:
         assert_equal(dst_list[i], Float32((i + 1) * 10))
 
 
-def test_device_buffer_enqueue_copy_from_span(ctx: DeviceContext) raises:
+fn test_device_buffer_enqueue_copy_from_span(ctx: DeviceContext) raises:
     comptime length = 4
 
     var src_list: List[Float32] = [10.0, 20.0, 30.0, 40.0]
@@ -305,7 +305,7 @@ def test_device_buffer_enqueue_copy_from_span(ctx: DeviceContext) raises:
         assert_equal(dst_list[i], src_list[i])
 
 
-def test_device_buffer_enqueue_copy_to_span(ctx: DeviceContext) raises:
+fn test_device_buffer_enqueue_copy_to_span(ctx: DeviceContext) raises:
     comptime length = 4
 
     var src_list: List[Float32] = [10.0, 20.0, 30.0, 40.0]
@@ -320,7 +320,7 @@ def test_device_buffer_enqueue_copy_to_span(ctx: DeviceContext) raises:
         assert_equal(dst_list[i], src_list[i])
 
 
-def test_host_buffer_enqueue_copy_from_span(ctx: DeviceContext) raises:
+fn test_host_buffer_enqueue_copy_from_span(ctx: DeviceContext) raises:
     comptime length = 4
 
     var src_list: List[Float32] = [10.0, 20.0, 30.0, 40.0]
@@ -332,7 +332,7 @@ def test_host_buffer_enqueue_copy_from_span(ctx: DeviceContext) raises:
         assert_equal(host_buf[i], src_list[i])
 
 
-def test_host_buffer_enqueue_copy_to_span(ctx: DeviceContext) raises:
+fn test_host_buffer_enqueue_copy_to_span(ctx: DeviceContext) raises:
     comptime length = 4
 
     var host_buf = ctx.enqueue_create_host_buffer[.float32](length)
@@ -348,7 +348,7 @@ def test_host_buffer_enqueue_copy_to_span(ctx: DeviceContext) raises:
         assert_equal(dst_list[i], Float32((i + 1) * 10))
 
 
-def main() raises:
+fn main() raises:
     # Create an instance of the DeviceContext
     with DeviceContext() as ctx:
         # Execute our test with the context

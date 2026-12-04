@@ -18,7 +18,7 @@ from std.math import nan
 from std.testing import assert_equal, TestSuite
 
 
-def test_arg_nonzero_gpu_order_and_float_semantics() raises:
+fn test_arg_nonzero_gpu_order_and_float_semantics() raises:
     comptime input_layout = row_major[2, 4]()
     comptime output_layout = row_major[4, 2]()
 
@@ -60,7 +60,7 @@ def test_arg_nonzero_gpu_order_and_float_semantics() raises:
             assert_equal(Int(output_host[i]), expected[i])
 
 
-def test_arg_nonzero_gpu_rank3_integer() raises:
+fn test_arg_nonzero_gpu_rank3_integer() raises:
     comptime input_layout = row_major[2, 2, 3]()
     comptime output_layout = row_major[3, 3]()
 
@@ -98,7 +98,7 @@ def test_arg_nonzero_gpu_rank3_integer() raises:
             assert_equal(Int(output_host[i]), expected[i])
 
 
-def test_arg_nonzero_gpu_multi_tile() raises:
+fn test_arg_nonzero_gpu_multi_tile() raises:
     """Several tiles: the per-tile offset scan must order rows across blocks.
 
     700 elements over 3 tiles (BLOCK_SIZE 256, tile_len 234): nonzeros at
@@ -142,7 +142,7 @@ def test_arg_nonzero_gpu_multi_tile() raises:
             assert_equal(Int(output_host[i]), expected[i])
 
 
-def test_arg_nonzero_gpu_all_nonzero_at_tile_limit() raises:
+fn test_arg_nonzero_gpu_all_nonzero_at_tile_limit() raises:
     """65536 elements (BLOCK_SIZE * BLOCK_SIZE): every element is nonzero.
 
     Before the chunked tile walk, each block read only its first
@@ -178,7 +178,7 @@ def test_arg_nonzero_gpu_all_nonzero_at_tile_limit() raises:
             assert_equal(Int(output_host[i]), i)
 
 
-def test_arg_nonzero_gpu_first_element_past_tile_block() raises:
+fn test_arg_nonzero_gpu_first_element_past_tile_block() raises:
     """65537 elements with nonzeros at flat 256 and 65536.
 
     Both indices were silently skipped before the chunked tile walk: 256
@@ -214,7 +214,7 @@ def test_arg_nonzero_gpu_first_element_past_tile_block() raises:
         assert_equal(Int(output_host[1]), 65536)
 
 
-def test_arg_nonzero_gpu_scattered_within_tiles() raises:
+fn test_arg_nonzero_gpu_scattered_within_tiles() raises:
     """100000 elements with nonzeros scattered past each tile's first block.
 
     With 256 tiles of 391 elements, every nonzero here lies past offset
@@ -259,7 +259,7 @@ def test_arg_nonzero_gpu_scattered_within_tiles() raises:
             assert_equal(Int(output_host[i]), expected[i])
 
 
-def test_arg_nonzero_gpu_rejects_column_major_input() raises:
+fn test_arg_nonzero_gpu_rejects_column_major_input() raises:
     """A non-row-major input must raise, not misdecode coordinates.
 
     The kernels walk memory linearly and decode coordinates from row-major
@@ -292,7 +292,7 @@ def test_arg_nonzero_gpu_rejects_column_major_input() raises:
         assert_equal(raised, True)
 
 
-def main() raises:
+fn main() raises:
     var suite = TestSuite()
     suite.test[test_arg_nonzero_gpu_order_and_float_semantics]()
     suite.test[test_arg_nonzero_gpu_rank3_integer]()

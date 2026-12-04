@@ -24,7 +24,7 @@ from std.sys.info import (
 )
 
 
-def main() raises:
+fn main() raises:
     # CHECK-NV80: True
     # CHECK-NV90: True
     # CHECK-NV100: True

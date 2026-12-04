@@ -26,7 +26,7 @@ comptime num_geometric = 1 << 14
 comptime _flushes_float32_subnormals = default_accelerator().is_nvidia_gpu()
 
 
-def _ulp_diff[
+fn _ulp_diff[
     dtype: DType
 ](
     got: Scalar[dtype], want: Scalar[dtype]
@@ -55,7 +55,7 @@ def _ulp_diff[
     )
 
 
-def _test_log_ulp_comparator[
+fn _test_log_ulp_comparator[
     dtype: DType
 ]() raises where dtype.is_floating_point():
     comptime T = Scalar[dtype]
@@ -74,7 +74,7 @@ def _test_log_ulp_comparator[
     assert_equal(_ulp_diff(T(-1), T(-1)), 0)
 
 
-def test_log_ulp_comparator() raises:
+fn test_log_ulp_comparator() raises:
     _test_log_ulp_comparator[.float64]()
     _test_log_ulp_comparator[.float32]()
     _test_log_ulp_comparator[.float16]()
@@ -93,7 +93,7 @@ def test_log_ulp_comparator() raises:
     assert_equal(_ulp_diff(-min_subnormal, Float64(0)), 1)
 
 
-def _apply[
+fn _apply[
     dtype: DType, width: SIMDLength, //, name: StaticString
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     comptime if name == "log_accurate":
@@ -103,7 +103,7 @@ def _apply[
         return log(x)
 
 
-def _reference[
+fn _reference[
     dtype: DType, //, name: StaticString
 ](x: Scalar[dtype]) -> Scalar[dtype] where dtype.is_floating_point():
     """Returns host libm in float64, rounded to `dtype`."""
@@ -115,7 +115,7 @@ def _reference[
     return _call_libm[libm_name](x.cast[.float64]()).cast[dtype]()
 
 
-def _inputs[
+fn _inputs[
     dtype: DType, name: StaticString
 ]() -> List[Scalar[dtype]] where dtype.is_floating_point():
     comptime T = Scalar[dtype]
@@ -159,7 +159,7 @@ def _inputs[
     return xs^
 
 
-def _check[
+fn _check[
     dtype: DType, name: StaticString
 ](
     ctx: DeviceContext,
@@ -180,7 +180,7 @@ def _check[
     var out_ptr = out_device.unsafe_ptr()
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_ptr, var in_ptr}:
         var idx = Int(idx0[0].value())
@@ -226,7 +226,7 @@ def _check[
     assert_true(cpu_worst <= max_ulp, cpu_msg)
 
 
-def _run[
+fn _run[
     dtype: DType, name: StaticString
 ](
     ctx: DeviceContext, max_ulp: Int, abs_tol: Float64 = 0.0
@@ -234,7 +234,7 @@ def _run[
     _check[dtype, name](ctx, _inputs[dtype, name](), max_ulp, abs_tol)
 
 
-def test_log_subnormal_gpu() raises:
+fn test_log_subnormal_gpu() raises:
     """`_log_reduce` reads a subnormal's exponent from its bits, so the
     smallest and largest subnormals, and the smallest normal, of each dtype
     stay within 1 ulp of libm. The float32 kernel is called directly because
@@ -262,7 +262,7 @@ def test_log_subnormal_gpu() raises:
             _check[.float64, "log"](ctx, f64, max_ulp=1)
 
 
-def test_log_gpu() raises:
+fn test_log_gpu() raises:
     with DeviceContext() as ctx:
         # NVIDIA computes float32 log as ln2 * lg2.approx(x), whose absolute
         # error is about 2**-22; near x = 1 that is many ulp of the result.
@@ -273,5 +273,5 @@ def test_log_gpu() raises:
             _run[.float64, "log"](ctx, max_ulp=1)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

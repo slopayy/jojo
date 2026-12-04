@@ -19,7 +19,7 @@ from std.sys import get_defined_int
 
 
 # CHECK: constraint failed: _scalbn_impl requires float32 or float64
-def main():
+fn main():
     comptime if get_defined_int["test"]() == 1:
         print(_scalbn_impl(Float16(1), Int32(40000)))
     else:

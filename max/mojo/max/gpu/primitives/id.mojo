@@ -46,7 +46,7 @@ from std._gpu.primitives.id import (
 
 
 @inline(.nodebug)
-def warp_id[*, broadcast: Bool = False]() -> Int:
+fn warp_id[*, broadcast: Bool = False]() -> Int:
     """Returns the warp ID of the current thread within its block.
     The warp ID is a unique identifier for each warp within a block, ranging
     from 0 to BLOCK_SIZE/WARP_SIZE-1. This ID is commonly used for warp-level
@@ -64,7 +64,7 @@ def warp_id[*, broadcast: Bool = False]() -> Int:
 
 
 @inline(.nodebug)
-def _warp_id[
+fn _warp_id[
     *,
     broadcast: Bool = False,
 ]() -> Int:
@@ -83,7 +83,7 @@ def _warp_id[
 
 
 @inline(.nodebug)
-def sm_id() -> Int:
+fn sm_id() -> Int:
     """Returns the Streaming Multiprocessor (SM) ID of the current thread.
 
     The SM ID uniquely identifies which physical streaming multiprocessor the thread is

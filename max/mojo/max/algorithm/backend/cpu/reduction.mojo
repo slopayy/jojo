@@ -33,7 +33,7 @@ from max.algorithm.reduction import _get_nd_indices_from_flat_index
 
 
 @inline(.always)
-def _reduce_generator_cpu[
+fn _reduce_generator_cpu[
     num_reductions: Int,
     init_type: DType,
     input_0_fn: def[dtype: DType, width: Int](Coord) capturing[_] -> SIMD[
@@ -108,7 +108,7 @@ def _reduce_generator_cpu[
             ](shape, init)
 
 
-def _reduce_along_inner_dimension[
+fn _reduce_along_inner_dimension[
     num_reductions: Int,
     init_type: DType,
     input_0_fn: def[dtype: DType, width: Int](Coord) capturing[_] -> SIMD[
@@ -164,7 +164,7 @@ def _reduce_along_inner_dimension[
     var simd_compatible_size = align_down(reduce_dim_size, simd_width)
 
     @inline(.always)
-    def simd_reduce_helper_fn[
+    fn simd_reduce_helper_fn[
         in_width: SIMDLength,
         out_width: Int,
     ](
@@ -177,7 +177,7 @@ def _reduce_along_inner_dimension[
         comptime for i in range(num_reductions):
 
             @inline(.always)
-            def reduce_wrapper[
+            fn reduce_wrapper[
                 width: SIMDLength
             ](lhs: SIMD[init_type, width], rhs: SIMD[init_type, width]) -> SIMD[
                 init_type, width
@@ -189,7 +189,7 @@ def _reduce_along_inner_dimension[
         return out_acc_tup
 
     @inline(.always)
-    def reduce_rows_unrolled(start_row: Int, end_row: Int) {imm}:
+    fn reduce_rows_unrolled(start_row: Int, end_row: Int) {imm}:
         # Iterate over the non reduced dimensions.
         for flat_index in range(start_row, end_row):
             # In normal elementwise get_nd_indices skips the last dimension as
@@ -200,7 +200,7 @@ def _reduce_along_inner_dimension[
             )
 
             @inline(.always)
-            def unrolled_reduce_helper_fn[
+            fn unrolled_reduce_helper_fn[
                 width: SIMDLength,
             ](
                 start: Int,
@@ -270,7 +270,7 @@ def _reduce_along_inner_dimension[
             output_0_fn(indices, acc_scalar_tup)
 
     @inline(.always)
-    def reduce_rows(i: Int) {imm}:
+    fn reduce_rows(i: Int) {imm}:
         var start_parallel_offset = i * chunk_size
         var end_parallel_offset = _min((i + 1) * chunk_size, parallelism_size)
 
@@ -288,7 +288,7 @@ def _reduce_along_inner_dimension[
     _ = simd_compatible_size
 
 
-def _reduce_along_outer_dimension[
+fn _reduce_along_outer_dimension[
     num_reductions: Int,
     init_type: DType,
     input_0_fn: def[dtype: DType, width: Int](Coord) capturing[_] -> SIMD[
@@ -348,7 +348,7 @@ def _reduce_along_outer_dimension[
 
     var chunk_size = ceildiv(parallelism_size, num_workers)
 
-    def reduce_slices(i: Int) {imm}:
+    fn reduce_slices(i: Int) {imm}:
         var start_parallel_offset = i * chunk_size
         var end_parallel_offset = _min((i + 1) * chunk_size, parallelism_size)
 
@@ -360,7 +360,7 @@ def _reduce_along_outer_dimension[
         for var slice_idx in range(start_parallel_offset, end_parallel_offset):
 
             @inline(.always)
-            def reduce_chunk[simd_width: Int](inner_dim_idx: Int) {imm}:
+            fn reduce_chunk[simd_width: Int](inner_dim_idx: Int) {imm}:
                 var acc_simd_tup = StaticTuple[
                     SIMD[init_type, simd_width], num_reductions
                 ]()

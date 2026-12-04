@@ -18,23 +18,23 @@ from std.benchmark import Bench, Bencher, BenchId, keep
 from std.testing import assert_true
 
 
-def bench_empty_sync_parallelize(mut b: Bencher) raises:
+fn bench_empty_sync_parallelize(mut b: Bencher) raises:
     @inline(.always)
-    def parallel_fn(thread_id: Int):
+    fn parallel_fn(thread_id: Int):
         keep(thread_id)
 
     sync_parallelize(parallel_fn, num_physical_cores())
 
 
-def bench_empty_parallelize(mut b: Bencher) raises:
+fn bench_empty_parallelize(mut b: Bencher) raises:
     @inline(.always)
-    def parallel_fn(thread_id: Int):
+    fn parallel_fn(thread_id: Int):
         keep(thread_id)
 
     parallelize(parallel_fn, num_physical_cores())
 
 
-def main() raises:
+fn main() raises:
     var m = Bench()
     m.bench_function(bench_empty_sync_parallelize, BenchId("sync_parallelize"))
     m.bench_function(bench_empty_parallelize, BenchId("parallelize"))

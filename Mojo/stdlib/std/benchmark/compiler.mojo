@@ -26,7 +26,7 @@ from std.sys._assembly import inlined_assembly
 
 
 @inline(.always)
-def keep[T: AnyType, origin: Origin, //](ref[origin] value: T):
+fn keep[T: AnyType, origin: Origin, //](ref[origin] value: T):
     """Provides a hint to the compiler to not optimize the variable use away.
 
     This is useful in benchmarking to avoid the compiler not deleting the
@@ -55,7 +55,7 @@ def keep[T: AnyType, origin: Origin, //](ref[origin] value: T):
 
 
 @inline(.always)
-def black_box[
+fn black_box[
     T: AnyType, origin: Origin, //
 ](ref[origin] value: T) -> ref[origin] T:
     """Prevents the compiler from optimizing away computations or values.
@@ -135,7 +135,7 @@ def black_box[
 
 
 @inline(.always)
-def black_box[T: Movable, //](*, var take: T) -> T:
+fn black_box[T: Movable, //](*, var take: T) -> T:
     """Prevents the compiler from optimizing away computations or values.
 
     Unlike `black_box(ref T)`, this function takes an owned value and return the

@@ -49,7 +49,7 @@ from std.utils.index import Index, IndexList
 comptime PAD_SLOT_ID: Int32 = -1
 
 
-def _conv_cpu[
+fn _conv_cpu[
     dtype: DType,
     //,
     silu_activation: Bool,
@@ -71,12 +71,12 @@ def _conv_cpu[
     An empty `cache_indices` maps sequence `b` to slot `b`, as in the op.
     """
 
-    def x_fn[
+    fn x_fn[
         width: Int, alignment: Int
     ](i: Int, j: Int) {var x} -> SIMD[dtype, width]:
         return x.load[width=width]((i, j))
 
-    def slot_fn[
+    fn slot_fn[
         width: Int, alignment: Int
     ](b: Int) {var cache_indices} -> SIMD[.uint32, width]:
         if Int(cache_indices.dim[0]()) == 0:
@@ -97,7 +97,7 @@ def _conv_cpu[
 
 
 @inline(.always)
-def silu_ref[dtype: DType](x: Scalar[dtype]) -> Scalar[dtype]:
+fn silu_ref[dtype: DType](x: Scalar[dtype]) -> Scalar[dtype]:
     """Reference SiLU implementation: x * sigmoid(x) = x / (1 + exp(-x))."""
     var x_f32 = x.cast[.float32]()
     var neg_x = -x_f32
@@ -107,7 +107,7 @@ def silu_ref[dtype: DType](x: Scalar[dtype]) -> Scalar[dtype]:
     return (x_f32 * sigmoid_x).cast[dtype]()
 
 
-def run_varlen_causal_conv1d_fwd_gpu[
+fn run_varlen_causal_conv1d_fwd_gpu[
     dtype: DType,
     activation: StaticString,
     use_residual: Bool = False,
@@ -313,13 +313,13 @@ def run_varlen_causal_conv1d_fwd_gpu[
     )
 
     @inline(.always)
-    def launch_gpu[kWidth: Int]() raises {imm}:
-        def x_fn[
+    fn launch_gpu[kWidth: Int]() raises {imm}:
+        fn x_fn[
             width: Int, alignment: Int
         ](i: Int, j: Int) {var x_device_tt} -> SIMD[dtype, width]:
             return x_device_tt.load[width=width]((i, j))
 
-        def slot_fn[
+        fn slot_fn[
             width: Int, alignment: Int
         ](b: Int) {var cache_indices_device_tt} -> SIMD[.uint32, width]:
             if Int(cache_indices_device_tt.dim[0]()) == 0:
@@ -483,7 +483,7 @@ def run_varlen_causal_conv1d_fwd_gpu[
     _ = output_cpu_heap^
 
 
-def run_varlen_causal_conv1d_update_gpu[
+fn run_varlen_causal_conv1d_update_gpu[
     dtype: DType,
     activation: StaticString,
 ](
@@ -970,7 +970,7 @@ def run_varlen_causal_conv1d_update_gpu[
 # =============================================================================
 
 
-def test_varlen_causal_conv1d_fwd_gpu_equal_lengths() raises:
+fn test_varlen_causal_conv1d_fwd_gpu_equal_lengths() raises:
     """Test varlen causal conv1d forward GPU with equal-length sequences."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -980,7 +980,7 @@ def test_varlen_causal_conv1d_fwd_gpu_equal_lengths() raises:
     )
 
 
-def test_varlen_causal_conv1d_fwd_gpu_variable_lengths() raises:
+fn test_varlen_causal_conv1d_fwd_gpu_variable_lengths() raises:
     """Test varlen causal conv1d forward GPU with variable-length sequences."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -990,7 +990,7 @@ def test_varlen_causal_conv1d_fwd_gpu_variable_lengths() raises:
     )
 
 
-def test_varlen_causal_conv1d_fwd_gpu_with_silu() raises:
+fn test_varlen_causal_conv1d_fwd_gpu_with_silu() raises:
     """Test varlen causal conv1d forward GPU with SiLU activation."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -1000,7 +1000,7 @@ def test_varlen_causal_conv1d_fwd_gpu_with_silu() raises:
     )
 
 
-def test_varlen_causal_conv1d_fwd_gpu_various_widths() raises:
+fn test_varlen_causal_conv1d_fwd_gpu_various_widths() raises:
     """Test varlen causal conv1d forward GPU with various kernel widths."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -1013,7 +1013,7 @@ def test_varlen_causal_conv1d_fwd_gpu_various_widths() raises:
     )
 
 
-def test_varlen_causal_conv1d_fwd_gpu_residual_decode_shape() raises:
+fn test_varlen_causal_conv1d_fwd_gpu_residual_decode_shape() raises:
     """`use_residual=True` at a decode shape: one token per sequence."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -1023,7 +1023,7 @@ def test_varlen_causal_conv1d_fwd_gpu_residual_decode_shape() raises:
     )
 
 
-def test_varlen_causal_conv1d_fwd_gpu_residual_prefill_shape() raises:
+fn test_varlen_causal_conv1d_fwd_gpu_residual_prefill_shape() raises:
     """`use_residual=True` at a multi-tile prefill shape."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -1038,7 +1038,7 @@ def test_varlen_causal_conv1d_fwd_gpu_residual_prefill_shape() raises:
 # =============================================================================
 
 
-def test_varlen_causal_conv1d_fwd_gpu_prefill_shapes() raises:
+fn test_varlen_causal_conv1d_fwd_gpu_prefill_shapes() raises:
     """Single-sequence prefill at production-relevant lengths, spanning
     multiple tiles and exact tile boundaries (63/64/65, 255/256/257), for
     each kernel width the models use (2, 3, 4; width 1 also dispatches but no
@@ -1059,7 +1059,7 @@ def test_varlen_causal_conv1d_fwd_gpu_prefill_shapes() raises:
             )
 
 
-def test_varlen_causal_conv1d_fwd_gpu_ragged_batch() raises:
+fn test_varlen_causal_conv1d_fwd_gpu_ragged_batch() raises:
     """Ragged varlen batch mixing multiple lengths (including a short,
     sub-tile sequence and long multi-tile sequences) in one packed call.
     Every position is independently cross-checked against the CPU reference,
@@ -1077,7 +1077,7 @@ def test_varlen_causal_conv1d_fwd_gpu_ragged_batch() raises:
     )
 
 
-def test_varlen_causal_conv1d_fwd_gpu_multi_tile_nonzero_initial_state() raises:
+fn test_varlen_causal_conv1d_fwd_gpu_multi_tile_nonzero_initial_state() raises:
     """Long prefill sequences with a non-zero initial conv_states pool (the
     `has_initial_state`-gated read path), at the narrowest and widest width."""
     var ctx = DeviceContext()
@@ -1101,7 +1101,7 @@ def test_varlen_causal_conv1d_fwd_gpu_multi_tile_nonzero_initial_state() raises:
     )
 
 
-def test_varlen_causal_conv1d_fwd_gpu_chunk_shorter_than_width() raises:
+fn test_varlen_causal_conv1d_fwd_gpu_chunk_shorter_than_width() raises:
     """Chunks too short to supply the whole new state, with a state to continue.
 
     The regime every decode step is in, and the one the long-sequence
@@ -1139,7 +1139,7 @@ def test_varlen_causal_conv1d_fwd_gpu_chunk_shorter_than_width() raises:
     )
 
 
-def test_varlen_causal_conv1d_fwd_gpu_multi_tile_with_silu() raises:
+fn test_varlen_causal_conv1d_fwd_gpu_multi_tile_with_silu() raises:
     """The silu path over multi-tile sequences.
 
     The activation is a production path, not a hypothetical: Nemotron-H calls
@@ -1158,7 +1158,7 @@ def test_varlen_causal_conv1d_fwd_gpu_multi_tile_with_silu() raises:
     )
 
 
-def test_varlen_causal_conv1d_fwd_gpu_zero_length_sequence() raises:
+fn test_varlen_causal_conv1d_fwd_gpu_zero_length_sequence() raises:
     """A zero-length sequence packed alongside a long prefill sequence must
     still reach the tail-tile epilogue (conv_states zeroing) rather than
     early-returning out of every z-tile block."""
@@ -1174,7 +1174,7 @@ def test_varlen_causal_conv1d_fwd_gpu_zero_length_sequence() raises:
     )
 
 
-def test_varlen_causal_conv1d_fwd_gpu_update_state_flag() raises:
+fn test_varlen_causal_conv1d_fwd_gpu_update_state_flag() raises:
     """A cleared `update_state` flag leaves that sequence's slot as seeded.
 
     Odd sequences keep their seed while even ones write their new window, on
@@ -1190,7 +1190,7 @@ def test_varlen_causal_conv1d_fwd_gpu_update_state_flag() raises:
         )
 
 
-def test_varlen_causal_conv1d_fwd_gpu_many_short_sequences() raises:
+fn test_varlen_causal_conv1d_fwd_gpu_many_short_sequences() raises:
     """More sequences than a warp has lanes, most shorter than a tile, with
     empty ones mixed in, so grid rows find their sequence in more than one
     search step and several sequences share a tile."""
@@ -1215,7 +1215,7 @@ def test_varlen_causal_conv1d_fwd_gpu_many_short_sequences() raises:
 # =============================================================================
 
 
-def test_varlen_causal_conv1d_update_gpu_basic() raises:
+fn test_varlen_causal_conv1d_update_gpu_basic() raises:
     """Test basic varlen causal conv1d update on GPU."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -1225,7 +1225,7 @@ def test_varlen_causal_conv1d_update_gpu_basic() raises:
     )
 
 
-def test_varlen_causal_conv1d_update_gpu_with_silu() raises:
+fn test_varlen_causal_conv1d_update_gpu_with_silu() raises:
     """Test varlen causal conv1d update GPU with SiLU activation."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -1235,7 +1235,7 @@ def test_varlen_causal_conv1d_update_gpu_with_silu() raises:
     )
 
 
-def test_varlen_causal_conv1d_update_gpu_seqlen_gt_1() raises:
+fn test_varlen_causal_conv1d_update_gpu_seqlen_gt_1() raises:
     """Test varlen causal conv1d update GPU with seqlen > 1."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -1245,7 +1245,7 @@ def test_varlen_causal_conv1d_update_gpu_seqlen_gt_1() raises:
     )
 
 
-def test_varlen_causal_conv1d_update_gpu_various_widths() raises:
+fn test_varlen_causal_conv1d_update_gpu_various_widths() raises:
     """Test varlen causal conv1d update GPU with various kernel widths."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -1263,7 +1263,7 @@ def test_varlen_causal_conv1d_update_gpu_various_widths() raises:
 # =============================================================================
 
 
-def test_varlen_causal_conv1d_fwd_gpu_conv_states_deep_row_no_alias() raises:
+fn test_varlen_causal_conv1d_fwd_gpu_conv_states_deep_row_no_alias() raises:
     """A `conv_states` row past 2**32 elements must not alias onto the front
     of the pool.
 
@@ -1368,12 +1368,12 @@ def test_varlen_causal_conv1d_fwd_gpu_conv_states_deep_row_no_alias() raises:
     ctx.enqueue_copy(deep_sub, deep_seed_h._storage)
     ctx.synchronize()
 
-    def x_fn[
+    fn x_fn[
         width: Int, alignment: Int
     ](i: Int, j: Int) {var x_device_tt} -> SIMD[dtype, width]:
         return x_device_tt.load[width=width]((i, j))
 
-    def slot_fn[
+    fn slot_fn[
         width: Int, alignment: Int
     ](b: Int) {var cache_indices_device_tt} -> SIMD[.uint32, width]:
         if Int(cache_indices_device_tt.dim[0]()) == 0:
@@ -1422,7 +1422,7 @@ def test_varlen_causal_conv1d_fwd_gpu_conv_states_deep_row_no_alias() raises:
     assert_equal(deep_readback_h.raw_load(0), Scalar[conv_states_dtype](x_val))
 
 
-def run_varlen_states_padded(
+fn run_varlen_states_padded(
     seq_lengths: IndexList,
     dim: Int,
     state_len: Int,
@@ -1541,7 +1541,7 @@ def run_varlen_states_padded(
     gpu_h.free()
 
 
-def _nvidia_f32_silu_bits_kernel[
+fn _nvidia_f32_silu_bits_kernel[
     n: Int,
     vals_LT: TensorLayout,
     out_LT: TensorLayout,
@@ -1564,7 +1564,7 @@ def _nvidia_f32_silu_bits_kernel[
         ref_out.store((base + c,), exact[c])
 
 
-def test_nvidia_f32_silu_bit_exact() raises:
+fn test_nvidia_f32_silu_bit_exact() raises:
     """The NVIDIA f32 reciprocal SiLU matches `silu` bit for bit on |x| <= 80.
 
     Also covers the exp-overflow clamp (finite inputs stay finite) and NaN/Inf.
@@ -1636,11 +1636,11 @@ def test_nvidia_f32_silu_bit_exact() raises:
     vals_h.free()
 
 
-def test_varlen_states_padded() raises:
+fn test_varlen_states_padded() raises:
     with DeviceContext() as ctx:
         run_varlen_states_padded(Index(5, 1, 9), 40, 3, 7, 5, ctx)
         run_varlen_states_padded(Index(2, 2), 17, 4, 0, 3, ctx)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

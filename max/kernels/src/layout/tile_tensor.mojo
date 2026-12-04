@@ -68,12 +68,12 @@ from .int_tuple import coord_to_int_tuple, _IntTupleToCoordLike
 
 
 @inline(.always)
-def _default_invariant[mut: Bool]() -> Bool:
+fn _default_invariant[mut: Bool]() -> Bool:
     return is_gpu() and mut == False
 
 
 @inline(.always)
-def _async_fill_value[dtype: DType, fill: Fill]() -> Optional[Scalar[dtype]]:
+fn _async_fill_value[dtype: DType, fill: Fill]() -> Optional[Scalar[dtype]]:
     """Returns the value written to the bytes a masked async copy skips, or
     `None` when `Fill.NONE` asks for those bytes to be left as they are."""
     comptime match fill:
@@ -124,7 +124,7 @@ struct _IndexOrSlice[static: Int = -1](
 
     @implicit
     @inline(.nodebug)
-    def __init__(out self, index: Int):
+    fn __init__(out self, index: Int):
         """Wraps an `Int`, fixing and dropping the corresponding dimension.
 
         Args:
@@ -134,7 +134,7 @@ struct _IndexOrSlice[static: Int = -1](
 
     @implicit
     @inline(.nodebug)
-    def __init__(out self, index: ComptimeInt[Self.static]):
+    fn __init__(out self, index: ComptimeInt[Self.static]):
         """Wraps a compile-time index, fixing and dropping the corresponding
         dimension.
 
@@ -145,7 +145,7 @@ struct _IndexOrSlice[static: Int = -1](
 
     @implicit
     @inline(.nodebug)
-    def __init__(out self, slice: ContiguousSlice):
+    fn __init__(out self, slice: ContiguousSlice):
         """Wraps a `ContiguousSlice`, slicing the corresponding dimension.
 
         Args:
@@ -154,7 +154,7 @@ struct _IndexOrSlice[static: Int = -1](
         self._value = slice
 
     @inline(.nodebug)
-    def __init__(
+    fn __init__(
         out self,
         start: Optional[Int],
         end: Optional[Int],
@@ -171,12 +171,12 @@ struct _IndexOrSlice[static: Int = -1](
         """
         self._value = ContiguousSlice(start, end, stride)
 
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         if self._value.isa[Int]():
             return 0
         return 1 if self._value.isa[ComptimeInt[Self.static]]() else 2
 
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -190,20 +190,20 @@ struct _IndexOrSlice[static: Int = -1](
         )
 
     @staticmethod
-    def index(index: Int) -> Self:
+    fn index(index: Int) -> Self:
         return Self(index=index)
 
     @staticmethod
-    def slice(slice: ContiguousSlice) -> Self:
+    fn slice(slice: ContiguousSlice) -> Self:
         return Self(slice=slice)
 
-    def is_slice(self) -> Bool:
+    fn is_slice(self) -> Bool:
         return self._value.isa[ContiguousSlice]()
 
-    def unsafe_get_slice(self) -> ContiguousSlice:
+    fn unsafe_get_slice(self) -> ContiguousSlice:
         return self._value[ContiguousSlice]
 
-    def unsafe_get_index(self) -> Int:
+    fn unsafe_get_index(self) -> Int:
         if self._value.isa[Int]():
             return self._value[Int]
         return Self.static
@@ -226,22 +226,22 @@ trait _IndexOrSliceLike(ImplicitlyCopyable):
     comptime is_static_index = Self.static_index != -1
     """Whether the argument fixes its axis at a compile-time index."""
 
-    def is_slice(self) -> Bool:
+    fn is_slice(self) -> Bool:
         """Returns whether the argument keeps its axis as a subrange."""
         ...
 
-    def unsafe_get_slice(self) -> ContiguousSlice:
+    fn unsafe_get_slice(self) -> ContiguousSlice:
         """Returns the subrange. Only valid when `is_slice()` holds."""
         ...
 
-    def unsafe_get_index(self) -> Int:
+    fn unsafe_get_index(self) -> Int:
         """Returns the fixed index. Only valid when `is_slice()` does not
         hold."""
         ...
 
 
 @inline(.nodebug)
-def _count_slice_dims[
+fn _count_slice_dims[
     slices: ParameterList[type=_IndexOrSlice[], ...]
 ]() -> Int:
     """Returns the number of `ContiguousSlice` (rank-preserving) arguments."""
@@ -258,7 +258,7 @@ def _count_slice_dims[
 
 
 @inline(.nodebug)
-def _kept_slice_axis_for_output[
+fn _kept_slice_axis_for_output[
     slices: ParameterList[type=_IndexOrSlice[], ...], out_axis: Int
 ]() -> Int:
     """Maps an output axis to the original axis holding its `ContiguousSlice`.
@@ -281,7 +281,7 @@ def _kept_slice_axis_for_output[
 
 
 @inline(.nodebug)
-def _indexed_extent[
+fn _indexed_extent[
     slices: ParameterList[type=_IndexOrSlice[], ...],
     layout: TensorLayout,
     out_axis: Int,
@@ -302,7 +302,7 @@ comptime _indexed_extent_at[
 
 
 @inline(.nodebug)
-def _slice_start[
+fn _slice_start[
     slices: ParameterList[type=_IndexOrSlice[], ...], axis: Int
 ]() -> Int:
     """Returns the first element of `axis` that the view selects: a slice's
@@ -317,7 +317,7 @@ def _slice_start[
 
 
 @inline(.nodebug)
-def _slice_storage_offset[
+fn _slice_storage_offset[
     slices: ParameterList[type=_IndexOrSlice[], ...], layout: TensorLayout
 ]() -> Int:
     """Returns the scalar-element offset of the view's first element.
@@ -625,13 +625,13 @@ struct TileTensor[
     comptime device_type = Self
     """Device-side type for GPU kernel parameter passing."""
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def _is_convertible_to_device_type[T: AnyType]() -> Bool:
+    fn _is_convertible_to_device_type[T: AnyType]() -> Bool:
         comptime if Self.mut:
             return TypeList.of[
                 Self,
@@ -641,7 +641,7 @@ struct TileTensor[
             return TypeList.of[Self]().contains[T]()
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         """
         Gets the name of the host type (the one implementing this trait).
 
@@ -693,7 +693,7 @@ struct TileTensor[
     """
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         var storage: Self.Engine.StorageType[
             Self.dtype, Self.origin, Self.address_space
@@ -711,7 +711,7 @@ struct TileTensor[
         self.layout = layout
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         *,
         var ptr: Pointer[
@@ -731,7 +731,7 @@ struct TileTensor[
         self._storage = rebind[type_of(self._storage)](ptr)
         self.layout = layout
 
-    def __init__(
+    fn __init__(
         out self: Self.GenericType,
         var span: Span[Scalar[Self.dtype], Self.origin],
         var layout: Self.LayoutType,
@@ -749,7 +749,7 @@ struct TileTensor[
         self.layout = layout
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self: Self.GenericType,
         ref[Self.origin] device_buffer: DeviceBuffer[Self.dtype],
         var layout: Self.LayoutType,
@@ -808,7 +808,7 @@ struct TileTensor[
         self.layout = layout
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self: Self.DeviceGenericType[Self.origin],
         var device_pointer: DevicePointer[Self.dtype, Self.origin],
         var layout: Self.LayoutType,
@@ -836,7 +836,7 @@ struct TileTensor[
         self.layout = layout
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self: Self.GenericType,
         ref[Self.origin] host_buffer: HostBuffer[Self.dtype],
         var layout: Self.LayoutType,
@@ -876,7 +876,7 @@ struct TileTensor[
 
     @inline(.nodebug)
     @implicit
-    def __init__(
+    fn __init__(
         other: TileTensor,
         out self: type_of(other).Immut,
     ):
@@ -892,7 +892,7 @@ struct TileTensor[
 
     @inline(.nodebug)
     @implicit
-    def __init__(
+    fn __init__(
         other: TileTensor[mut=Self.mut, ...],
         out self: type_of(other).OriginCastType[AnyOrigin[mut=Self.mut]],
     ):
@@ -908,7 +908,7 @@ struct TileTensor[
 
     @doc_hidden
     @inline(.always)
-    def __getattr_param__[
+    fn __getattr_param__[
         name: StringLiteral
     ](
         self,
@@ -922,7 +922,7 @@ struct TileTensor[
         result = self.unsafe_ptr()
 
     @inline(.always)
-    def unsafe_ptr(
+    fn unsafe_ptr(
         self,
     ) -> Pointer[
         Scalar[Self.dtype], Self.origin, address_space=Self.address_space
@@ -941,7 +941,7 @@ struct TileTensor[
         return Self.Engine.unsafe_ptr(self._storage)
 
     @inline(.nodebug)
-    def _unsafe_storage_cast[
+    fn _unsafe_storage_cast[
         to_mut: Bool = Self.mut,
         //,
         to_dtype: DType = Self.dtype,
@@ -955,7 +955,7 @@ struct TileTensor[
         ](self._storage)
 
     @inline(.nodebug)
-    def _offset_storage(
+    fn _offset_storage(
         self, offset: Some[CoordLike]
     ) -> Self.Engine.OffsetResultType[
         TypeList.of[type_of(offset)]()
@@ -966,7 +966,7 @@ struct TileTensor[
         return Self.Engine.offset(self._storage, Coord(offset))
 
     @inline(.nodebug)
-    def _load_storage[
+    fn _load_storage[
         width: SIMDLength,
         alignment: Int,
         invariant: Bool = False,
@@ -982,7 +982,7 @@ struct TileTensor[
         ](offset)
 
     @inline(.nodebug)
-    def _store_storage[
+    fn _store_storage[
         alignment: Int,
         non_temporal: Bool = False,
     ](self, offset: Some[Indexer], value: SIMD[Self.dtype, _]) where Self.mut:
@@ -995,7 +995,7 @@ struct TileTensor[
         ](offset, value)
 
     @inline(.nodebug)
-    def __getitem__(self, i0: Some[CoordLike]) -> Self.ElementType:
+    fn __getitem__(self, i0: Some[CoordLike]) -> Self.ElementType:
         """Retrieve the element at the given index or coordinate.
 
         Args:
@@ -1010,7 +1010,7 @@ struct TileTensor[
             return self.load(Coord(i0))
 
     @inline(.nodebug)
-    def __getitem__(
+    fn __getitem__(
         self, i0: Some[CoordLike], i1: Some[CoordLike]
     ) -> Self.ElementType:
         """Retrieve the element at the given indices.
@@ -1025,7 +1025,7 @@ struct TileTensor[
         return self.load(Coord(i0, i1))
 
     @inline(.nodebug)
-    def __getitem__(
+    fn __getitem__(
         self, i0: Some[CoordLike], i1: Some[CoordLike], i2: Some[CoordLike]
     ) -> Self.ElementType:
         """Retrieve the element at the given indices.
@@ -1041,7 +1041,7 @@ struct TileTensor[
         return self.load(Coord(i0, i1, i2))
 
     @inline(.nodebug)
-    def __getitem__(
+    fn __getitem__(
         self,
         i0: Some[CoordLike],
         i1: Some[CoordLike],
@@ -1062,7 +1062,7 @@ struct TileTensor[
         return self.load(Coord(i0, i1, i2, i3))
 
     @inline(.nodebug)
-    def __getitem__(
+    fn __getitem__(
         self,
         i0: Some[CoordLike],
         i1: Some[CoordLike],
@@ -1085,7 +1085,7 @@ struct TileTensor[
         return self.load(Coord(i0, i1, i2, i3, i4))
 
     @inline(.nodebug)
-    def __getitem__(
+    fn __getitem__(
         self,
         i0: Some[CoordLike],
         i1: Some[CoordLike],
@@ -1110,7 +1110,7 @@ struct TileTensor[
         return self.load(Coord(i0, i1, i2, i3, i4, i5))
 
     @inline(.nodebug)
-    def __getitem__[
+    fn __getitem__[
         *CoordLikes: CoordLike
     ](self, *coords: *CoordLikes) -> Self.ElementType:
         """Retrieve a single element from the tensor at the specified coordinates.
@@ -1143,7 +1143,7 @@ struct TileTensor[
             return self.load(coord)
 
     @inline(.nodebug)
-    def __getitem__[
+    fn __getitem__[
         *CoordLikes: CoordLike
     ](self, coords: Tuple[*CoordLikes]) -> Self.ElementType:
         """Retrieve a single element from the tensor at the specified coordinates.
@@ -1163,7 +1163,7 @@ struct TileTensor[
         return self[Coord(coords)]
 
     @inline(.always)
-    def __getitem__[
+    fn __getitem__[
         *arg_types: AnyType
     ](self, *args: *arg_types) -> Self.OffsetViewType[
         _SubscriptOffset[
@@ -1309,7 +1309,7 @@ struct TileTensor[
         }
 
     @inline(.nodebug)
-    def __setitem__(self, coord: Coord, value: Self.ElementType) where Self.mut:
+    fn __setitem__(self, coord: Coord, value: Self.ElementType) where Self.mut:
         """Set a single element in the tensor at the specified coordinates.
 
         Accepts Coords of flat_rank (flattened).
@@ -1321,7 +1321,7 @@ struct TileTensor[
         self.store(coord, value)
 
     @inline(.nodebug)
-    def __setitem__[
+    fn __setitem__[
         *IndexTypes: Indexer & Copyable
     ](self, *items: *IndexTypes, value: Self.ElementType) where Self.mut:
         """Sets a single element in the tensor at the specified indices.
@@ -1364,7 +1364,7 @@ struct TileTensor[
         )
 
     @inline(.nodebug)
-    def load[
+    fn load[
         width: SIMDLength = Self.element_size,
         alignment: Int = align_of[
             SIMD[Self.dtype, width]
@@ -1405,7 +1405,7 @@ struct TileTensor[
         ](self.layout[linear_idx_type=Self.linear_idx_type](coord))
 
     @inline(.nodebug)
-    def store[
+    fn store[
         width: SIMDLength = Self.element_size,
         alignment: Int = align_of[
             SIMD[Self.dtype, width]
@@ -1435,7 +1435,7 @@ struct TileTensor[
         )
 
     @inline(.nodebug)
-    def _linear_offset(
+    fn _linear_offset(
         self, idx: IndexList[_, ...]
     ) -> Scalar[Self.linear_idx_type]:
         """Compute a linear memory offset from an IndexList using the layout
@@ -1466,7 +1466,7 @@ struct TileTensor[
         return offset
 
     @inline(.nodebug)
-    def load_linear[
+    fn load_linear[
         width: SIMDLength = Self.element_size,
         alignment: Int = align_of[SIMD[Self.dtype, width]](),
         invariant: Bool = _default_invariant[Self.mut](),
@@ -1493,7 +1493,7 @@ struct TileTensor[
 
     @__allow_legacy_custom_self_type
     @inline(.nodebug)
-    def store_linear[
+    fn store_linear[
         width: SIMDLength = Self.element_size,
         alignment: Int = align_of[SIMD[Self.dtype, width]](),
     ](
@@ -1517,7 +1517,7 @@ struct TileTensor[
         self.raw_store[alignment=alignment](self._linear_offset(idx), value)
 
     @inline(.nodebug)
-    def raw_load[
+    fn raw_load[
         width: SIMDLength = 1,
         alignment: Int = align_of[Self.dtype](),
         invariant: Bool = _default_invariant[Self.mut](),
@@ -1553,7 +1553,7 @@ struct TileTensor[
         ](_index(offset))
 
     @inline(.nodebug)
-    def raw_store[
+    fn raw_store[
         width: SIMDLength = 1,
         alignment: Int = align_of[Self.dtype](),
         non_temporal: Bool = False,
@@ -1584,7 +1584,7 @@ struct TileTensor[
         )
 
     @inline(.always)
-    def as_span(
+    fn as_span(
         self,
         out result: Span[
             Scalar[Self.dtype], Self.origin, address_space=Self.address_space
@@ -1618,7 +1618,7 @@ struct TileTensor[
         }
 
     @inline(.nodebug)
-    def bitcast[
+    fn bitcast[
         target_dtype: DType,
     ](self) -> TileTensor[
         target_dtype,
@@ -1649,7 +1649,7 @@ struct TileTensor[
         }
 
     @inline(.always)
-    def ptr_at_offset(
+    fn ptr_at_offset(
         self,
         coords: Coord[...],
         out result: Pointer[
@@ -1672,7 +1672,7 @@ struct TileTensor[
         )
 
     @inline(.always)
-    def prefetch(
+    fn prefetch(
         self, coords: Coord[...]
     ) where coords.flat_rank == Self.flat_rank:
         """Prefetch tensor data at the specified coordinates into cache.
@@ -1705,7 +1705,7 @@ struct TileTensor[
             self.ptr_at_offset(coords)
         )
 
-    def num_elements(self) -> Int:
+    fn num_elements(self) -> Int:
         """Returns the total number of elements in the tensor.
 
         Computes the product of all shape dimensions, including those inside
@@ -1717,7 +1717,7 @@ struct TileTensor[
         return self.layout.product()
 
     @inline(.nodebug)
-    def copy_from(self, other: TileTensor) where Self.mut:
+    fn copy_from(self, other: TileTensor) where Self.mut:
         """Copy data from another tensor into this tensor.
 
         Performs an element-by-element copy from `other` into `self`,
@@ -1756,7 +1756,7 @@ struct TileTensor[
         )
 
     @inline(.always)
-    def copy_from_async[
+    fn copy_from_async[
         is_masked: Bool = False,
         swizzle: Optional[Swizzle] = None,
         fill: Fill = Fill.NONE,
@@ -2025,7 +2025,7 @@ struct TileTensor[
                 ](src_ptr + src_idx, dst_ptr + swizzled_idx)
 
     @__allow_legacy_custom_self_type
-    def _distance(
+    fn _distance(
         self: Self.Immut,
         other: TileTensor[
             mut=False, Self.dtype, _, address_space=Self.address_space, ...
@@ -2052,7 +2052,7 @@ struct TileTensor[
             // size_of[Self.dtype]()
         )
 
-    def write_to(self, mut w: Some[Writer]):
+    fn write_to(self, mut w: Some[Writer]):
         """Format and write the tensor's contents to a writer.
 
         Uses bracket-delimited, comma-separated format. For 2D tensors,
@@ -2092,7 +2092,7 @@ struct TileTensor[
         _pretty_print_elementwise(self, w)
 
     @inline(.nodebug)
-    def tile[
+    fn tile[
         *tile_sizes: Int
     ](self, coordinates: Coord) -> Self.TileResultType[
         _IntToComptimeInt[*tile_sizes], linear_idx_type=Self.linear_idx_type
@@ -2123,7 +2123,7 @@ struct TileTensor[
         return _tile(self, coord[*tile_sizes], coordinates)
 
     @inline(.nodebug)
-    def tile[
+    fn tile[
         *tile_sizes: Int, stride_layout: TensorLayout
     ](self, coordinates: Coord) -> Self.OffsetViewType[
         TypeList.of[Scalar[Self.linear_idx_type]](),
@@ -2165,7 +2165,7 @@ struct TileTensor[
         )
 
     @inline(.nodebug)
-    def tile[
+    fn tile[
         tile_shape_types: TypeList[Trait=CoordLike, ...],
         //,
     ](
@@ -2210,7 +2210,7 @@ struct TileTensor[
         return _tile(self, tile_shape, coordinates)
 
     @inline(.nodebug)
-    def tile_with_offset[
+    fn tile_with_offset[
         *tile_sizes: Int
     ](self, coordinates: Coord) -> Tuple[
         Self.OffsetViewType[
@@ -2242,7 +2242,7 @@ struct TileTensor[
         return _tile_with_offset(self, coord[*tile_sizes], coordinates)
 
     @inline(.nodebug)
-    def tile_with_offset[
+    fn tile_with_offset[
         *tile_sizes: Int, stride_layout: TensorLayout
     ](self, coordinates: Coord) -> Tuple[
         Self.OffsetViewType[
@@ -2324,7 +2324,7 @@ struct TileTensor[
     """
 
     @inline(.nodebug)
-    def reshape[
+    fn reshape[
         new_layout: TensorLayout,
     ](self, layout_val: new_layout) -> Self.ViewType[new_layout]:
         """Create a view of the tensor with a different layout.
@@ -2345,7 +2345,7 @@ struct TileTensor[
         return {self._storage, layout_val}
 
     @inline(.nodebug)
-    def transpose(
+    fn transpose(
         self,
     ) -> Self.ViewType[
         Layout[
@@ -2370,7 +2370,7 @@ struct TileTensor[
     # function, type_of(tensor).LayoutType resolves correctly.
 
     @inline(.nodebug)
-    def tile[
+    fn tile[
         *tile_sizes: Int
     ](self, *tile_coords: Int) -> Self.TileResultType[
         _IntToComptimeInt[*tile_sizes], linear_idx_type=Self.linear_idx_type
@@ -2416,7 +2416,7 @@ struct TileTensor[
         return _tile(self, coord[*tile_sizes], coordinates)
 
     @inline(.nodebug)
-    def distribute[
+    fn distribute[
         thread_layout: Layout,
         swizzle: Optional[Swizzle] = None,
     ](self, thread_id: Int) -> Self.OffsetViewType[
@@ -2457,7 +2457,7 @@ struct TileTensor[
         return _distribute[thread_layout, swizzle](self, thread_id)
 
     @inline(.nodebug)
-    def distribute_with_offset[
+    fn distribute_with_offset[
         thread_layout: Layout,
         swizzle: Optional[Swizzle] = None,
     ](self, thread_id: Int) -> Tuple[
@@ -2493,7 +2493,7 @@ struct TileTensor[
         return _distribute_with_offset[thread_layout, swizzle](self, thread_id)
 
     @inline(.always)
-    def fill[
+    fn fill[
         *,
         use_runtime_layout: Bool = (
             not Self.all_dims_known
@@ -2576,7 +2576,7 @@ struct TileTensor[
         return self
 
     @inline(.nodebug)
-    def dim[i: Int](self) -> Scalar[Self.linear_idx_type]:
+    fn dim[i: Int](self) -> Scalar[Self.linear_idx_type]:
         """Returns the size of outer-mode dimension `i`.
 
         For a flat layout this is `shape[i]`. For a nested layout (where
@@ -2602,7 +2602,7 @@ struct TileTensor[
             return Scalar[Self.linear_idx_type](self.layout.shape[i]().value())
 
     @inline(.nodebug)
-    def dim[
+    fn dim[
         IndexType: Indexer
     ](self, index: IndexType) -> Scalar[Self.linear_idx_type]:
         """Returns the size of the specified dimension.
@@ -2627,7 +2627,7 @@ struct TileTensor[
         abort("attempt to dynamically index out of bounds")
 
     @inline(.nodebug)
-    def dynamic_stride[
+    fn dynamic_stride[
         IndexType: Indexer
     ](self, index: IndexType) -> Scalar[Self.linear_idx_type]:
         """Returns the stride of the specified dimension.
@@ -2691,7 +2691,7 @@ struct TileTensor[
     """
 
     @inline(.nodebug)
-    def split[
+    fn split[
         count: Int,
         axis: Int = 0,
     ](self) -> Self.StaticSplitType[count, axis] where not Self.mut:
@@ -2779,7 +2779,7 @@ struct TileTensor[
     """
 
     @inline(.nodebug)
-    def split[
+    fn split[
         axis: Int = 0,
         split_alignment: Int = 1,
     ](self, count: Int, idx: Int) -> Self.DynamicSplitType[
@@ -2860,7 +2860,7 @@ struct TileTensor[
         )
 
     @inline(.nodebug)
-    def _split_layout[
+    fn _split_layout[
         count: Int,
         axis: Int = 0,
     ](self) -> Layout[
@@ -2879,7 +2879,7 @@ struct TileTensor[
         return Layout(new_shape, self.layout.stride_coord())
 
     @inline(.always)
-    def slice[
+    fn slice[
         *slices: _IndexOrSlice[]
     ](self) -> Self.OffsetViewType[
         TypeList.of[_SlicedOffset[slices, Self.LayoutType]](),
@@ -2995,7 +2995,7 @@ struct TileTensor[
     """Result type for SIMD-width vectorization."""
 
     @inline(.nodebug)
-    def vectorize[
+    fn vectorize[
         *vector_shape: Int
     ](self) -> Self.VectorizedType[*vector_shape]:
         """Reshape a tensor into a vectorized form for efficient SIMD operations.
@@ -3040,7 +3040,7 @@ struct TileTensor[
         return _vectorize(self, coord[*vector_shape])
 
     @inline(.nodebug)
-    def vectorize(self) -> Self.VectorizedType[1, simd_width_of[Self.dtype]()]:
+    fn vectorize(self) -> Self.VectorizedType[1, simd_width_of[Self.dtype]()]:
         """Return a SIMD-width vectorized view of this tensor.
 
         This is a convenience method that vectorizes along the last dimension
@@ -3097,7 +3097,7 @@ struct TileTensor[
     """
 
     @inline(.nodebug)
-    def reshape[
+    fn reshape[
         *new_shape: Int
     ](self) -> Self.ReshapedType[*_IntToComptimeInt[*new_shape]] where (
         Self.all_dims_known
@@ -3157,7 +3157,7 @@ struct TileTensor[
         return Self.ReshapedType[*NewShapeTypes](self._storage, new_layout)
 
     @inline(.nodebug)
-    def reshape[
+    fn reshape[
         *new_shape_types: CoordLike
     ](self, new_shape: Coord[*new_shape_types]) -> Self.ReshapedType[
         *new_shape_types
@@ -3217,7 +3217,7 @@ struct TileTensor[
         return Self.ReshapedType[*new_shape_types](self._storage, new_layout)
 
     @inline(.nodebug)
-    def coalesce(
+    fn coalesce(
         self,
     ) -> Self.CoalescedType where Self.all_dims_known and Self.is_row_major:
         """Creates a rank-1 tensor by flattening all dimensions.
@@ -3274,7 +3274,7 @@ struct TileTensor[
     """
 
     @inline(.nodebug)
-    def make_dynamic[dyn_dtype: DType](self) -> Self.DynamicType[dyn_dtype]:
+    fn make_dynamic[dyn_dtype: DType](self) -> Self.DynamicType[dyn_dtype]:
         """Convert all elements in shape and stride to Scalar[dyn_dtype].
 
         Parameters:
@@ -3304,7 +3304,7 @@ struct TileTensor[
     # TODO(GPUA-6): Remove this method, along with its `DevicePointerEngine`
     # pointer-recovery workaround, when `LayoutTensor` is removed.
     @inline(.nodebug)
-    def to_layout_tensor(
+    fn to_layout_tensor(
         self,
         out result: LayoutTensor[
             Self.dtype,
@@ -3376,7 +3376,7 @@ struct TileTensor[
     """
 
     @inline(.nodebug)
-    def as_unsafe_any_origin(
+    fn as_unsafe_any_origin(
         self,
     ) -> Self.OriginCastType[UnsafeAnyOrigin[mut=Self.mut]]:
         """Casts the origin of the `TileTensor` to `UnsafeAnyOrigin`.
@@ -3401,12 +3401,12 @@ struct TileTensor[
     @doc_hidden
     @inline(.nodebug)
     @deprecated(use=as_unsafe_any_origin)
-    def as_any_origin(self) -> Self.OriginCastType[AnyOrigin[mut=Self.mut]]:
+    fn as_any_origin(self) -> Self.OriginCastType[AnyOrigin[mut=Self.mut]]:
         return self.as_unsafe_any_origin()
 
     @inline(.always)
     @deprecated(use=as_imm)
-    def as_immut(
+    fn as_immut(
         self,
     ) -> Self.OriginCastType[ImmOrigin(Self.origin)]:
         """
@@ -3421,7 +3421,7 @@ struct TileTensor[
         }
 
     @inline(.always)
-    def as_imm(self) -> Self.OriginCastType[ImmOrigin(Self.origin)]:
+    fn as_imm(self) -> Self.OriginCastType[ImmOrigin(Self.origin)]:
         """
         Return an immutable version of this tensor.
 
@@ -3448,7 +3448,7 @@ struct TileTensor[
     """
 
     @inline(.always)
-    def address_space_cast[
+    fn address_space_cast[
         target_address_space: AddressSpace
     ](self,) -> Self.AddressSpaceCastType[target_address_space]:
         """Return a version of this tensor cast to a new address space.
@@ -3462,7 +3462,7 @@ struct TileTensor[
         return self.unsafe_address_space_cast[target_address_space]()
 
     @inline(.always)
-    def unsafe_address_space_cast[
+    fn unsafe_address_space_cast[
         target_address_space: AddressSpace
     ](self) -> Self.AddressSpaceCastType[target_address_space]:
         """Return a version of this tensor cast to a new address space.
@@ -3481,7 +3481,7 @@ struct TileTensor[
         }
 
     @inline(.always)
-    def to_device_buffer(self, ctx: DeviceContext) -> DeviceBuffer[Self.dtype]:
+    fn to_device_buffer(self, ctx: DeviceContext) -> DeviceBuffer[Self.dtype]:
         """Convert the tensor to a `DeviceBuffer`.
 
         Works for tensors backed by either `DefaultEngine` or
@@ -3514,7 +3514,7 @@ struct TileTensor[
         )
 
     @inline(.always)
-    def __iadd__(
+    fn __iadd__(
         self, rhs: TileTensor[Self.dtype, ...]
     ) where Self.mut and conforms_to(Self.Engine, TensorOps):
         """Adds `rhs` into this tensor elementwise, in place.
@@ -3534,7 +3534,7 @@ struct TileTensor[
         )
 
     @inline(.always)
-    def __imul__(
+    fn __imul__(
         self, rhs: TileTensor[Self.dtype, ...]
     ) where Self.mut and conforms_to(Self.Engine, TensorOps):
         """Multiplies this tensor by `rhs` elementwise, in place.
@@ -3555,7 +3555,7 @@ struct TileTensor[
         )
 
     @inline(.always)
-    def __isub__(
+    fn __isub__(
         self, rhs: TileTensor[Self.dtype, ...]
     ) where Self.mut and conforms_to(Self.Engine, TensorOps):
         """Subtracts `rhs` from this tensor elementwise, in place.
@@ -3575,7 +3575,7 @@ struct TileTensor[
         )
 
     @inline(.always)
-    def __ifloordiv__(
+    fn __ifloordiv__(
         self, rhs: TileTensor[Self.dtype, ...]
     ) where Self.mut and conforms_to(Self.Engine, TensorOps):
         """Floor-divides this tensor by `rhs` elementwise, in place.
@@ -3596,7 +3596,7 @@ struct TileTensor[
         )
 
     @inline(.always)
-    def __itruediv__(
+    fn __itruediv__(
         self, rhs: TileTensor[Self.dtype, ...]
     ) where Self.mut and conforms_to(Self.Engine, TensorOps):
         """True-divides this tensor by `rhs` elementwise, in place.
@@ -3617,7 +3617,7 @@ struct TileTensor[
         )
 
     @inline(.always)
-    def min(
+    fn min(
         self, rhs: TileTensor[Self.dtype, ...]
     ) where Self.mut and conforms_to(Self.Engine, TensorOps):
         """Takes the elementwise minimum with `rhs`, in place.
@@ -3638,7 +3638,7 @@ struct TileTensor[
         )
 
     @inline(.always)
-    def max(
+    fn max(
         self, rhs: TileTensor[Self.dtype, ...]
     ) where Self.mut and conforms_to(Self.Engine, TensorOps):
         """Takes the elementwise maximum with `rhs`, in place.
@@ -3659,7 +3659,7 @@ struct TileTensor[
         )
 
     @inline(.always)
-    def abs(self) where Self.mut and conforms_to(Self.Engine, TensorOps):
+    fn abs(self) where Self.mut and conforms_to(Self.Engine, TensorOps):
         """Takes the elementwise absolute value of this tensor, in place.
 
         For unsigned dtypes this is the identity.
@@ -3667,7 +3667,7 @@ struct TileTensor[
         Self.Engine.iabs(self._unsafe_storage_cast[to_mut=True](), self.layout)
 
     @inline(.always)
-    def recip(self) where Self.mut and conforms_to(Self.Engine, TensorOps):
+    fn recip(self) where Self.mut and conforms_to(Self.Engine, TensorOps):
         """Replaces each element of this tensor with its reciprocal, in place.
 
         Elements equal to zero produce infinity, following IEEE 754 division
@@ -3681,7 +3681,7 @@ struct TileTensor[
         )
 
     @inline(.always)
-    def exp[
+    fn exp[
         scale_dtype: DType = Self.dtype, //, scale: Scalar[scale_dtype] = 1
     ](self) where Self.mut and conforms_to(Self.Engine, TensorOps):
         """Replaces each element `x` of this tensor with `exp(scale * x)`,
@@ -3824,7 +3824,7 @@ struct NullableTileTensor[
 
     @inline(.always)
     @implicit
-    def __init__(
+    fn __init__(
         other: NullableTileTensor,
         out self: NullableTileTensor[
             other.dtype,
@@ -3847,7 +3847,7 @@ struct NullableTileTensor[
 
     @inline(.always)
     @implicit
-    def __init__(
+    fn __init__(
         other: TileTensor[mut=True, ...],
         out self: NullableTileTensor[
             other.dtype,
@@ -3868,7 +3868,7 @@ struct NullableTileTensor[
 
     @inline(.always)
     @implicit
-    def __init__(
+    fn __init__(
         other: TileTensor,
         out self: NullableTileTensor[
             other.dtype,
@@ -3891,7 +3891,7 @@ struct NullableTileTensor[
 
     @doc_hidden
     @inline(.always)
-    def __getattr_param__[
+    fn __getattr_param__[
         name: StringLiteral
     ](
         self,
@@ -3912,7 +3912,7 @@ struct NullableTileTensor[
         result = Self.Engine.unsafe_ptr(self._storage.unsafe_value())
 
     @inline(.nodebug)
-    def _unsafe_storage_cast[
+    fn _unsafe_storage_cast[
         to_mut: Bool = Self.mut,
         //,
         to_dtype: DType = Self.dtype,
@@ -3928,7 +3928,7 @@ struct NullableTileTensor[
         )
 
     @inline(.always)
-    def value(
+    fn value(
         self,
     ) -> TileTensor[
         Self.dtype,
@@ -3954,7 +3954,7 @@ struct NullableTileTensor[
     # ===------------------------------------------------------------------=== #
 
     @inline(.nodebug)
-    def dim[i: Int](self) -> Scalar[Self.linear_idx_type]:
+    fn dim[i: Int](self) -> Scalar[Self.linear_idx_type]:
         """Returns the size of outer-mode dimension `i`.
 
         For a flat layout this is `shape[i]`. For a nested layout (where
@@ -3980,7 +3980,7 @@ struct NullableTileTensor[
             return Scalar[Self.linear_idx_type](self.layout.shape[i]().value())
 
     @inline(.nodebug)
-    def dim[
+    fn dim[
         IndexType: Indexer
     ](self, index: IndexType) -> Scalar[Self.linear_idx_type]:
         """Returns the size of the specified dimension.
@@ -4003,7 +4003,7 @@ struct NullableTileTensor[
                 )
         abort("attempt to dynamically index out of bounds")
 
-    def num_elements(self) -> Int:
+    fn num_elements(self) -> Int:
         """Returns the total number of elements in the tensor.
 
         Computes the product of all shape dimensions, including those inside
@@ -4015,7 +4015,7 @@ struct NullableTileTensor[
         return self.layout.product()
 
     @inline(.nodebug)
-    def to_layout_tensor(
+    fn to_layout_tensor(
         self,
         out result: LayoutTensor[
             Self.dtype,
@@ -4081,7 +4081,7 @@ comptime _ComptimeConditionalTileTensor[
 
 
 @inline(.nodebug)
-def stack_allocation[
+fn stack_allocation[
     LayoutType: TensorLayout,
     //,
     dtype: DType,
@@ -4130,7 +4130,7 @@ def stack_allocation[
 
 
 @inline(.always)
-def _pretty_print_elementwise[W: Writer](tensor: TileTensor, mut writer: W):
+fn _pretty_print_elementwise[W: Writer](tensor: TileTensor, mut writer: W):
     var n = Int(tensor.layout.product())
     writer.write("[")
     for i in range(n):
@@ -4144,7 +4144,7 @@ def _pretty_print_elementwise[W: Writer](tensor: TileTensor, mut writer: W):
 
 
 @inline(.always)
-def _pretty_print_2d_tensor[
+fn _pretty_print_2d_tensor[
     W: Writer
 ](tensor: TileTensor, mut writer: W) where tensor.flat_rank == 2:
     # Provide evidence to the constraint system
@@ -4165,7 +4165,7 @@ def _pretty_print_2d_tensor[
 
 
 @inline(.nodebug)
-def _distribute[
+fn _distribute[
     thread_layout: Layout,
     swizzle: Optional[Swizzle] = None,
 ](
@@ -4266,7 +4266,7 @@ def _distribute[
 
 
 @inline(.nodebug)
-def _distribute_with_offset[
+fn _distribute_with_offset[
     thread_layout: Layout,
     swizzle: Optional[Swizzle] = None,
 ](
@@ -4404,7 +4404,7 @@ parents."""
 
 
 @inline(.nodebug)
-def _tile[
+fn _tile[
     dtype: DType,
     coord_types: TypeList[Trait=CoordLike, ...],
     tile_shape_types: TypeList[Trait=CoordLike, ...],
@@ -4498,7 +4498,7 @@ def _tile[
 
 
 @inline(.nodebug)
-def _tile_with_offset[
+fn _tile_with_offset[
     dtype: DType,
     coord_types: TypeList[Trait=CoordLike, ...],
     tile_shape_types: TypeList[Trait=CoordLike, ...],
@@ -4564,7 +4564,7 @@ def _tile_with_offset[
 
 
 @inline(.nodebug)
-def _tile[
+fn _tile[
     dtype: DType,
     coord_types: TypeList[Trait=CoordLike, ...],
     tile_shape_types: TypeList[Trait=CoordLike, _],
@@ -4620,7 +4620,7 @@ def _tile[
 
 
 @inline(.nodebug)
-def _tile_with_offset[
+fn _tile_with_offset[
     dtype: DType,
     coord_types: TypeList[Trait=CoordLike, ...],
     tile_shape_types: TypeList[Trait=CoordLike, ...],
@@ -4681,7 +4681,7 @@ def _tile_with_offset[
 
 
 @inline(.nodebug)
-def _vectorize[
+fn _vectorize[
     dtype: DType,
     vector_shape_types: TypeList[Trait=CoordLike, ...],
     //,
@@ -4796,7 +4796,7 @@ def _vectorize[
     }
 
 
-def _get_index_type[
+fn _get_index_type[
     LayoutType: TensorLayout
 ](address_space: AddressSpace) -> DType:
     """Returns int32 for shared/constant GPU memory or small known layouts,
@@ -4988,7 +4988,7 @@ a compile-time index times a compile-time stride."""
 
 
 @inline(.nodebug)
-def _subscript_static_offset[
+fn _subscript_static_offset[
     args: TypeList[Trait=_IndexOrSliceLike, ...], layout: TensorLayout
 ]() -> Int:
     """Returns the compile-time share of a subscript view's element offset."""
@@ -5053,7 +5053,7 @@ its original static/dynamic type.
 
 
 @inline(.nodebug)
-def flatten_leading[
+fn flatten_leading[
     dtype: DType,
     layout: TensorLayout,
     //,
@@ -5123,7 +5123,7 @@ Parameters:
 
 
 @inline(.always)
-def lt_to_tt[
+fn lt_to_tt[
     dtype: DType,
     lt_layout: _LegacyLayout,
     //,
@@ -5198,7 +5198,7 @@ def lt_to_tt[
 
 
 @inline(.always)
-def lt_to_tt_idx[
+fn lt_to_tt_idx[
     dtype: DType,
     lt_layout: _LegacyLayout,
     //,

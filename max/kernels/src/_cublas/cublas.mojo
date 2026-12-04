@@ -52,7 +52,7 @@ comptime CUDA_CUBLAS_LIBRARY_PATHS: List[Path] = [
 ]
 
 
-def _on_error_msg() -> Error:
+fn _on_error_msg() -> Error:
     return Error(
         (
             "Cannot find the cuBLAS libraries. Please make sure that "
@@ -72,14 +72,14 @@ comptime CUDA_CUBLAS_LIBRARY = _Global[
 ]
 
 
-def _init_dylib() -> OwnedDLHandle:
+fn _init_dylib() -> OwnedDLHandle:
     return _find_dylib[abort_on_failure=False](
         materialize[CUDA_CUBLAS_LIBRARY_PATHS]()
     )
 
 
 @inline(.always)
-def _get_dylib_function[
+fn _get_dylib_function[
     func_name: StaticString, result_type: TrivialRegisterPassable
 ]() raises -> result_type:
     return _ffi_get_dylib_function[
@@ -95,19 +95,19 @@ def _get_dylib_function[
 
 
 @inline(.always)
-def check_cublas_error(stat: Result) raises:
+fn check_cublas_error(stat: Result) raises:
     if stat != Result.SUCCESS:
         raise Error(t"failed to operate on CUBLAS due to error: {stat}")
 
 
 @inline(.always)
-def check_cublas_error(stat: Result, msg: StringSlice) raises:
+fn check_cublas_error(stat: Result, msg: StringSlice) raises:
     if stat != Result.SUCCESS:
         raise Error(t"{msg}. Got a CUBLAS error: {stat}")
 
 
 @inline(.always)
-def _convert_to_cublas_datatype[mojo_type: DType]() -> DataType:
+fn _convert_to_cublas_datatype[mojo_type: DType]() -> DataType:
     comptime match mojo_type:
         case .float32:
             return DataType.R_32F
@@ -131,7 +131,7 @@ def _convert_to_cublas_datatype[mojo_type: DType]() -> DataType:
 
 
 @inline(.always)
-def _convert_to_cublas_transpose(transpose: Bool) -> cublasOperation_t:
+fn _convert_to_cublas_transpose(transpose: Bool) -> cublasOperation_t:
     return (
         cublasOperation_t.CUBLAS_OP_T if transpose else cublasOperation_t.CUBLAS_OP_N
     )
@@ -142,7 +142,7 @@ def _convert_to_cublas_transpose(transpose: Bool) -> cublasOperation_t:
 # ===-----------------------------------------------------------------------===#
 
 
-def cublasScopy(
+fn cublasScopy(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[mut=False, Float32, _],
@@ -163,7 +163,7 @@ def cublasScopy(
     ]()(handle, n, x, incx, y, incy)
 
 
-def cublasDgemv(
+fn cublasDgemv(
     handle: cublasHandle_t,
     trans: cublasOperation_t,
     m: Int16,
@@ -196,7 +196,7 @@ def cublasDgemv(
     ]()(handle, trans, m, n, alpha, _a, lda, x, incx, beta, y, incy)
 
 
-def cublasStpsv(
+fn cublasStpsv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -221,7 +221,7 @@ def cublasStpsv(
     ]()(handle, uplo, trans, diag, n, _ap, x, incx)
 
 
-def cublasDgbmv(
+fn cublasDgbmv(
     handle: cublasHandle_t,
     trans: cublasOperation_t,
     m: Int16,
@@ -258,7 +258,7 @@ def cublasDgbmv(
     ]()(handle, trans, m, n, kl, ku, alpha, _a, lda, x, incx, beta, y, incy)
 
 
-def cublasDgemmStridedBatched(
+fn cublasDgemmStridedBatched(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -322,7 +322,7 @@ def cublasDgemmStridedBatched(
     )
 
 
-def cublasDsyrkx(
+fn cublasDsyrkx(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -357,7 +357,7 @@ def cublasDsyrkx(
     ]()(handle, uplo, trans, n, k, alpha, _a, lda, _b, ldb, beta, _c, ldc)
 
 
-def cublasUint8gemmBias(
+fn cublasUint8gemmBias(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -421,7 +421,7 @@ def cublasUint8gemmBias(
     )
 
 
-def cublasGetProperty(
+fn cublasGetProperty(
     type: Property, value: UnsafePointer[Int16, _]
 ) raises -> Result:
     return _get_dylib_function[
@@ -430,7 +430,7 @@ def cublasGetProperty(
     ]()(type, value)
 
 
-def cublasSsyr(
+fn cublasSsyr(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -455,7 +455,7 @@ def cublasSsyr(
     ]()(handle, uplo, n, alpha, x, incx, _a, lda)
 
 
-def cublasIdamax(
+fn cublasIdamax(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[mut=False, Float64, _],
@@ -474,7 +474,7 @@ def cublasIdamax(
     ]()(handle, n, x, incx, result)
 
 
-def cublasGetMatrix(
+fn cublasGetMatrix(
     rows: Int16,
     cols: Int16,
     elem_size: Int16,
@@ -497,7 +497,7 @@ def cublasGetMatrix(
     ]()(rows, cols, elem_size, _a, lda, _b, ldb)
 
 
-def cublasSgemvStridedBatched(
+fn cublasSgemvStridedBatched(
     handle: cublasHandle_t,
     trans: cublasOperation_t,
     m: Int16,
@@ -555,7 +555,7 @@ def cublasSgemvStridedBatched(
     )
 
 
-def cublasStrsm(
+fn cublasStrsm(
     handle: cublasHandle_t,
     side: cublasSideMode_t,
     uplo: FillMode,
@@ -588,7 +588,7 @@ def cublasStrsm(
     ]()(handle, side, uplo, trans, diag, m, n, alpha, _a, lda, _b, ldb)
 
 
-def cublasRotmEx(
+fn cublasRotmEx(
     handle: cublasHandle_t,
     n: Int16,
     x: OpaquePointer[MutAnyOrigin],
@@ -631,7 +631,7 @@ def cublasRotmEx(
     )
 
 
-def cublasSgemm(
+fn cublasSgemm(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -668,7 +668,7 @@ def cublasSgemm(
     ]()(handle, transa, transb, m, n, k, alpha, _a, lda, _b, ldb, beta, _c, ldc)
 
 
-def cublasSgeam(
+fn cublasSgeam(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -703,7 +703,7 @@ def cublasSgeam(
     ]()(handle, transa, transb, m, n, alpha, _a, lda, beta, _b, ldb, _c, ldc)
 
 
-def cublasStrttp(
+fn cublasStrttp(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -724,7 +724,7 @@ def cublasStrttp(
     ]()(handle, uplo, n, _a, lda, _ap)
 
 
-def cublasRotmgEx(
+fn cublasRotmgEx(
     handle: cublasHandle_t,
     d1: OpaquePointer[MutAnyOrigin],
     d1_type: DataType,
@@ -770,7 +770,7 @@ def cublasRotmgEx(
     )
 
 
-def cublasStrmv(
+fn cublasStrmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -803,28 +803,28 @@ struct cublasPointerMode_t(TrivialRegisterPassable, Writable):
     comptime CUBLAS_POINTER_MODE_HOST = cublasPointerMode_t(0)
     comptime CUBLAS_POINTER_MODE_DEVICE = cublasPointerMode_t(1)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self == Self.CUBLAS_POINTER_MODE_HOST:
             return writer.write_string("CUBLAS_POINTER_MODE_HOST")
         if self == Self.CUBLAS_POINTER_MODE_DEVICE:
             return writer.write_string("CUBLAS_POINTER_MODE_DEVICE")
         abort("invalid cublasPointerMode_t entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasDnrm2(
+fn cublasDnrm2(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[mut=False, Float64, _],
@@ -843,7 +843,7 @@ def cublasDnrm2(
     ]()(handle, n, x, incx, result)
 
 
-def cublasIaminEx(
+fn cublasIaminEx(
     handle: cublasHandle_t,
     n: Int16,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -864,7 +864,7 @@ def cublasIaminEx(
     ]()(handle, n, x, x_type, incx, result)
 
 
-def cublasDger(
+fn cublasDger(
     handle: cublasHandle_t,
     m: Int64,
     n: Int64,
@@ -893,7 +893,7 @@ def cublasDger(
     ]()(handle, m, n, alpha, x, incx, y, incy, _a, lda)
 
 
-def cublasDgemmStridedBatched(
+fn cublasDgemmStridedBatched(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -966,17 +966,17 @@ struct cublasMath_t(TrivialRegisterPassable, Writable):
     comptime CUBLAS_TF32_TENSOR_OP_MATH = cublasMath_t(3)
     comptime CUBLAS_MATH_DISALLOW_REDUCED_PRECISION_REDUCTION = cublasMath_t(4)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self == Self.CUBLAS_DEFAULT_MATH:
             return writer.write_string("CUBLAS_DEFAULT_MATH")
         if self == Self.CUBLAS_TENSOR_OP_MATH:
@@ -991,11 +991,11 @@ struct cublasMath_t(TrivialRegisterPassable, Writable):
             )
         abort("invalid cublasMath_t entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasSdot(
+fn cublasSdot(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[mut=False, Float32, _],
@@ -1018,7 +1018,7 @@ def cublasSdot(
     ]()(handle, n, x, incx, y, incy, result)
 
 
-def cublasGetMatrixAsync(
+fn cublasGetMatrixAsync(
     rows: Int16,
     cols: Int16,
     elem_size: Int16,
@@ -1043,7 +1043,7 @@ def cublasGetMatrixAsync(
     ]()(rows, cols, elem_size, _a, lda, _b, ldb, stream)
 
 
-def cublasGetVector(
+fn cublasGetVector(
     n: Int64,
     elem_size: Int64,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -1064,7 +1064,7 @@ def cublasGetVector(
     ]()(n, elem_size, x, incx, y, incy)
 
 
-def cublasStrsv(
+fn cublasStrsv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -1091,7 +1091,7 @@ def cublasStrsv(
     ]()(handle, uplo, trans, diag, n, _a, lda, x, incx)
 
 
-def cublasSgemv(
+fn cublasSgemv(
     handle: cublasHandle_t,
     trans: cublasOperation_t,
     m: Int64,
@@ -1124,13 +1124,13 @@ def cublasSgemv(
     ]()(handle, trans, m, n, alpha, _a, lda, x, incx, beta, y, incy)
 
 
-def cublasXerbla(sr_name: UnsafePointer[Int8, _], info: Int16) raises:
+fn cublasXerbla(sr_name: UnsafePointer[Int8, _], info: Int16) raises:
     return _get_dylib_function[
         "cublasXerbla", def(type_of(sr_name), Int16) thin -> None
     ]()(sr_name, info)
 
 
-def cublasGetMatrixAsync(
+fn cublasGetMatrixAsync(
     rows: Int64,
     cols: Int64,
     elem_size: Int64,
@@ -1155,7 +1155,7 @@ def cublasGetMatrixAsync(
     ]()(rows, cols, elem_size, _a, lda, _b, ldb, stream)
 
 
-def cublasStbsv(
+fn cublasStbsv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -1184,7 +1184,7 @@ def cublasStbsv(
     ]()(handle, uplo, trans, diag, n, k, _a, lda, x, incx)
 
 
-def cublasGetSmCountTarget(
+fn cublasGetSmCountTarget(
     handle: cublasHandle_t,
     sm_count_target: UnsafePointer[Int16, _],
 ) raises -> Result:
@@ -1194,7 +1194,7 @@ def cublasGetSmCountTarget(
     ]()(handle, sm_count_target)
 
 
-def cublasSetMathMode(
+fn cublasSetMathMode(
     handle: cublasHandle_t, mode: cublasMath_t
 ) raises -> Result:
     return _get_dylib_function[
@@ -1203,7 +1203,7 @@ def cublasSetMathMode(
     ]()(handle, mode)
 
 
-def cublasDsbmv(
+fn cublasDsbmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int64,
@@ -1236,7 +1236,7 @@ def cublasDsbmv(
     ]()(handle, uplo, n, k, alpha, _a, lda, x, incx, beta, y, incy)
 
 
-def cublasSdot(
+fn cublasSdot(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[mut=False, Float32, _],
@@ -1259,7 +1259,7 @@ def cublasSdot(
     ]()(handle, n, x, incx, y, incy, result)
 
 
-def cublasSsbmv(
+fn cublasSsbmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int64,
@@ -1292,7 +1292,7 @@ def cublasSsbmv(
     ]()(handle, uplo, n, k, alpha, _a, lda, x, incx, beta, y, incy)
 
 
-def cublasIsamax(
+fn cublasIsamax(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[mut=False, Float32, _],
@@ -1311,7 +1311,7 @@ def cublasIsamax(
     ]()(handle, n, x, incx, result)
 
 
-def cublasSdgmm(
+fn cublasSdgmm(
     handle: cublasHandle_t,
     mode: cublasSideMode_t,
     m: Int64,
@@ -1340,7 +1340,7 @@ def cublasSdgmm(
     ]()(handle, mode, m, n, _a, lda, x, incx, _c, ldc)
 
 
-def cublasSwapEx(
+fn cublasSwapEx(
     handle: cublasHandle_t,
     n: Int64,
     x: OpaquePointer[MutAnyOrigin],
@@ -1365,7 +1365,7 @@ def cublasSwapEx(
     ]()(handle, n, x, x_type, incx, y, y_type, incy)
 
 
-def cublasDotcEx(
+fn cublasDotcEx(
     handle: cublasHandle_t,
     n: Int16,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -1408,7 +1408,7 @@ def cublasDotcEx(
     )
 
 
-def cublasRotEx(
+fn cublasRotEx(
     handle: cublasHandle_t,
     n: Int16,
     x: OpaquePointer[MutAnyOrigin],
@@ -1454,7 +1454,7 @@ def cublasRotEx(
     )
 
 
-def cublasSsymv(
+fn cublasSsymv(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int64,
@@ -1485,7 +1485,7 @@ def cublasSsymv(
     ]()(handle, uplo, n, alpha, _a, lda, x, incx, beta, y, incy)
 
 
-def cublasSsyr2(
+fn cublasSsyr2(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -1514,7 +1514,7 @@ def cublasSsyr2(
     ]()(handle, uplo, n, alpha, x, incx, y, incy, _a, lda)
 
 
-def cublasGetStream(
+fn cublasGetStream(
     handle: cublasHandle_t,
     stream_id: UnsafePointer[CUstream, _],
 ) raises -> Result:
@@ -1524,7 +1524,7 @@ def cublasGetStream(
     ]()(handle, stream_id)
 
 
-def cublasIsamin(
+fn cublasIsamin(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[mut=False, Float32, _],
@@ -1543,7 +1543,7 @@ def cublasIsamin(
     ]()(handle, n, x, incx, result)
 
 
-def cublasStbsv(
+fn cublasStbsv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -1572,7 +1572,7 @@ def cublasStbsv(
     ]()(handle, uplo, trans, diag, n, k, _a, lda, x, incx)
 
 
-def cublasSetMatrixAsync(
+fn cublasSetMatrixAsync(
     rows: Int16,
     cols: Int16,
     elem_size: Int16,
@@ -1597,7 +1597,7 @@ def cublasSetMatrixAsync(
     ]()(rows, cols, elem_size, _a, lda, _b, ldb, stream)
 
 
-def cublasSaxpy(
+fn cublasSaxpy(
     handle: cublasHandle_t,
     n: Int64,
     alpha: UnsafePointer[mut=False, Float32, _],
@@ -1620,7 +1620,7 @@ def cublasSaxpy(
     ]()(handle, n, alpha, x, incx, y, incy)
 
 
-def cublasDgeam(
+fn cublasDgeam(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -1655,7 +1655,7 @@ def cublasDgeam(
     ]()(handle, transa, transb, m, n, alpha, _a, lda, beta, _b, ldb, _c, ldc)
 
 
-def cublasCopyEx(
+fn cublasCopyEx(
     handle: cublasHandle_t,
     n: Int16,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -1680,11 +1680,11 @@ def cublasCopyEx(
     ]()(handle, n, x, x_type, incx, y, y_type, incy)
 
 
-def cublasGetCudartVersion() raises -> Int:
+fn cublasGetCudartVersion() raises -> Int:
     return _get_dylib_function["cublasGetCudartVersion", def() thin -> Int]()()
 
 
-def cublasIdamax(
+fn cublasIdamax(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[mut=False, Float64, _],
@@ -1703,7 +1703,7 @@ def cublasIdamax(
     ]()(handle, n, x, incx, result)
 
 
-def cublasSsyr2(
+fn cublasSsyr2(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int64,
@@ -1732,7 +1732,7 @@ def cublasSsyr2(
     ]()(handle, uplo, n, alpha, x, incx, y, incy, _a, lda)
 
 
-def cublasDaxpy(
+fn cublasDaxpy(
     handle: cublasHandle_t,
     n: Int64,
     alpha: UnsafePointer[mut=False, Float64, _],
@@ -1755,7 +1755,7 @@ def cublasDaxpy(
     ]()(handle, n, alpha, x, incx, y, incy)
 
 
-def cublasDsyr2k(
+fn cublasDsyr2k(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -1790,7 +1790,7 @@ def cublasDsyr2k(
     ]()(handle, uplo, trans, n, k, alpha, _a, lda, _b, ldb, beta, _c, ldc)
 
 
-def cublasSetLoggerCallback(
+fn cublasSetLoggerCallback(
     user_callback: def(UnsafePointer[Int8, ImmutAnyOrigin]) thin -> None,
 ) raises -> Result:
     return _get_dylib_function[
@@ -1799,7 +1799,7 @@ def cublasSetLoggerCallback(
     ]()(user_callback)
 
 
-def cublasSgeam(
+fn cublasSgeam(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -1834,7 +1834,7 @@ def cublasSgeam(
     ]()(handle, transa, transb, m, n, alpha, _a, lda, beta, _b, ldb, _c, ldc)
 
 
-def cublasDtpttr(
+fn cublasDtpttr(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -1855,7 +1855,7 @@ def cublasDtpttr(
     ]()(handle, uplo, n, _ap, _a, lda)
 
 
-def cublasIamaxEx(
+fn cublasIamaxEx(
     handle: cublasHandle_t,
     n: Int16,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -1876,7 +1876,7 @@ def cublasIamaxEx(
     ]()(handle, n, x, x_type, incx, result)
 
 
-def cublasSspmv(
+fn cublasSspmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int64,
@@ -1905,7 +1905,7 @@ def cublasSspmv(
     ]()(handle, uplo, n, alpha, _ap, x, incx, beta, y, incy)
 
 
-def cublasSsymv(
+fn cublasSsymv(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -1936,7 +1936,7 @@ def cublasSsymv(
     ]()(handle, uplo, n, alpha, _a, lda, x, incx, beta, y, incy)
 
 
-def cublasGemmStridedBatchedEx(
+fn cublasGemmStridedBatchedEx(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -2015,7 +2015,7 @@ def cublasGemmStridedBatchedEx(
     )
 
 
-def cublasNrm2Ex(
+fn cublasNrm2Ex(
     handle: cublasHandle_t,
     n: Int64,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -2040,7 +2040,7 @@ def cublasNrm2Ex(
     ]()(handle, n, x, x_type, incx, result, result_type, execution_type)
 
 
-def cublasGetPointerMode(
+fn cublasGetPointerMode(
     handle: cublasHandle_t,
     mode: UnsafePointer[cublasPointerMode_t, _],
 ) raises -> Result:
@@ -2053,7 +2053,7 @@ def cublasGetPointerMode(
     ]()(handle, mode)
 
 
-def cublasSrotm(
+fn cublasSrotm(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[Float32, _],
@@ -2127,17 +2127,17 @@ struct Algorithm(TrivialRegisterPassable, Writable):
     comptime ALGO14_TENSOR_OP = Self(114)
     comptime ALGO15_TENSOR_OP = Self(115)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self == Self.DEFAULT:
             return writer.write_string("DEFAULT")
         if self == Self.ALGO0:
@@ -2224,11 +2224,11 @@ struct Algorithm(TrivialRegisterPassable, Writable):
             return writer.write_string("ALGO15_TENSOR_OP")
         abort("invalid Algorithm entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasSsyrk(
+fn cublasSsyrk(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -2259,7 +2259,7 @@ def cublasSsyrk(
     ]()(handle, uplo, trans, n, k, alpha, _a, lda, beta, _c, ldc)
 
 
-def cublasDsyr(
+fn cublasDsyr(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -2284,7 +2284,7 @@ def cublasDsyr(
     ]()(handle, uplo, n, alpha, x, incx, _a, lda)
 
 
-def cublasStrmv(
+fn cublasStrmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -2311,7 +2311,7 @@ def cublasStrmv(
     ]()(handle, uplo, trans, diag, n, _a, lda, x, incx)
 
 
-def cublasDcopy(
+fn cublasDcopy(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[mut=False, Float64, _],
@@ -2332,7 +2332,7 @@ def cublasDcopy(
     ]()(handle, n, x, incx, y, incy)
 
 
-def cublasDtrmm(
+fn cublasDtrmm(
     handle: cublasHandle_t,
     side: cublasSideMode_t,
     uplo: FillMode,
@@ -2369,7 +2369,7 @@ def cublasDtrmm(
     ]()(handle, side, uplo, trans, diag, m, n, alpha, _a, lda, _b, ldb, _c, ldc)
 
 
-def cublasDdot(
+fn cublasDdot(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[mut=False, Float64, _],
@@ -2392,7 +2392,7 @@ def cublasDdot(
     ]()(handle, n, x, incx, y, incy, result)
 
 
-def cublasSscal(
+fn cublasSscal(
     handle: cublasHandle_t,
     n: Int16,
     alpha: UnsafePointer[mut=False, Float32, _],
@@ -2411,7 +2411,7 @@ def cublasSscal(
     ]()(handle, n, alpha, x, incx)
 
 
-def cublasSgemmStridedBatched(
+fn cublasSgemmStridedBatched(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -2475,7 +2475,7 @@ def cublasSgemmStridedBatched(
     )
 
 
-def cublasDdgmm(
+fn cublasDdgmm(
     handle: cublasHandle_t,
     mode: cublasSideMode_t,
     m: Int64,
@@ -2504,7 +2504,7 @@ def cublasDdgmm(
     ]()(handle, mode, m, n, _a, lda, x, incx, _c, ldc)
 
 
-def cublasStpttr(
+fn cublasStpttr(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -2525,7 +2525,7 @@ def cublasStpttr(
     ]()(handle, uplo, n, _ap, _a, lda)
 
 
-def cublasDsyr(
+fn cublasDsyr(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int64,
@@ -2550,7 +2550,7 @@ def cublasDsyr(
     ]()(handle, uplo, n, alpha, x, incx, _a, lda)
 
 
-def cublasSetVector(
+fn cublasSetVector(
     n: Int16,
     elem_size: Int16,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -2571,7 +2571,7 @@ def cublasSetVector(
     ]()(n, elem_size, x, incx, device_ptr, incy)
 
 
-def cublasSetMatrixAsync(
+fn cublasSetMatrixAsync(
     rows: Int64,
     cols: Int64,
     elem_size: Int64,
@@ -2602,7 +2602,7 @@ def cublasSetMatrixAsync(
 #     ]()(user_callback)
 
 
-def cublasSasum(
+fn cublasSasum(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[mut=False, Float32, _],
@@ -2621,7 +2621,7 @@ def cublasSasum(
     ]()(handle, n, x, incx, result)
 
 
-def cublasRotgEx(
+fn cublasRotgEx(
     handle: cublasHandle_t,
     a: OpaquePointer[MutAnyOrigin],
     b: OpaquePointer[MutAnyOrigin],
@@ -2652,24 +2652,24 @@ struct cublasDiagType_t(TrivialRegisterPassable, Writable):
     comptime CUBLAS_DIAG_NON_UNIT = cublasDiagType_t(0)
     comptime CUBLAS_DIAG_UNIT = cublasDiagType_t(1)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self == Self.CUBLAS_DIAG_NON_UNIT:
             return writer.write_string("CUBLAS_DIAG_NON_UNIT")
         if self == Self.CUBLAS_DIAG_UNIT:
             return writer.write_string("CUBLAS_DIAG_UNIT")
         abort("invalid cublasDiagType_t entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -2688,17 +2688,17 @@ struct ComputeType(TrivialRegisterPassable, Writable):
     comptime COMPUTE_32I = Self(72)
     comptime COMPUTE_32I_PEDANTIC = Self(73)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self == Self.COMPUTE_16F:
             return writer.write_string("COMPUTE_16F")
         if self == Self.COMPUTE_16F_PEDANTIC:
@@ -2723,11 +2723,11 @@ struct ComputeType(TrivialRegisterPassable, Writable):
             return writer.write_string("COMPUTE_32I_PEDANTIC")
         abort("invalid ComputeType entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasDsymm(
+fn cublasDsymm(
     handle: cublasHandle_t,
     side: cublasSideMode_t,
     uplo: FillMode,
@@ -2762,7 +2762,7 @@ def cublasDsymm(
     ]()(handle, side, uplo, m, n, alpha, _a, lda, _b, ldb, beta, _c, ldc)
 
 
-def cublasSspr(
+fn cublasSspr(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int64,
@@ -2785,7 +2785,7 @@ def cublasSspr(
     ]()(handle, uplo, n, alpha, x, incx, _ap)
 
 
-def cublasIdamin(
+fn cublasIdamin(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[mut=False, Float64, _],
@@ -2804,7 +2804,7 @@ def cublasIdamin(
     ]()(handle, n, x, incx, result)
 
 
-def cublasGetVectorAsync(
+fn cublasGetVectorAsync(
     n: Int16,
     elem_size: Int16,
     device_ptr: OpaquePointer[ImmutAnyOrigin],
@@ -2827,7 +2827,7 @@ def cublasGetVectorAsync(
     ]()(n, elem_size, device_ptr, incx, host_ptr, incy, stream)
 
 
-def cublasGetMatrix(
+fn cublasGetMatrix(
     rows: Int64,
     cols: Int64,
     elem_size: Int64,
@@ -2850,7 +2850,7 @@ def cublasGetMatrix(
     ]()(rows, cols, elem_size, _a, lda, _b, ldb)
 
 
-def cublasDaxpy(
+fn cublasDaxpy(
     handle: cublasHandle_t,
     n: Int16,
     alpha: UnsafePointer[mut=False, Float64, _],
@@ -2873,7 +2873,7 @@ def cublasDaxpy(
     ]()(handle, n, alpha, x, incx, y, incy)
 
 
-def cublasDsyr2k(
+fn cublasDsyr2k(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -2908,7 +2908,7 @@ def cublasDsyr2k(
     ]()(handle, uplo, trans, n, k, alpha, _a, lda, _b, ldb, beta, _c, ldc)
 
 
-def cublasSger(
+fn cublasSger(
     handle: cublasHandle_t,
     m: Int64,
     n: Int64,
@@ -2937,7 +2937,7 @@ def cublasSger(
     ]()(handle, m, n, alpha, x, incx, y, incy, _a, lda)
 
 
-def cublasSdgmm(
+fn cublasSdgmm(
     handle: cublasHandle_t,
     mode: cublasSideMode_t,
     m: Int16,
@@ -2966,7 +2966,7 @@ def cublasSdgmm(
     ]()(handle, mode, m, n, _a, lda, x, incx, _c, ldc)
 
 
-def cublasDtbsv(
+fn cublasDtbsv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -2995,7 +2995,7 @@ def cublasDtbsv(
     ]()(handle, uplo, trans, diag, n, k, _a, lda, x, incx)
 
 
-def cublasDtrsm(
+fn cublasDtrsm(
     handle: cublasHandle_t,
     side: cublasSideMode_t,
     uplo: FillMode,
@@ -3028,7 +3028,7 @@ def cublasDtrsm(
     ]()(handle, side, uplo, trans, diag, m, n, alpha, _a, lda, _b, ldb)
 
 
-def cublasStbmv(
+fn cublasStbmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -3057,7 +3057,7 @@ def cublasStbmv(
     ]()(handle, uplo, trans, diag, n, k, _a, lda, x, incx)
 
 
-def cublasDspmv(
+fn cublasDspmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -3086,7 +3086,7 @@ def cublasDspmv(
     ]()(handle, uplo, n, alpha, _ap, x, incx, beta, y, incy)
 
 
-def cublasSswap(
+fn cublasSswap(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[Float32, _],
@@ -3107,7 +3107,7 @@ def cublasSswap(
     ]()(handle, n, x, incx, y, incy)
 
 
-def cublasDspmv(
+fn cublasDspmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int64,
@@ -3136,7 +3136,7 @@ def cublasDspmv(
     ]()(handle, uplo, n, alpha, _ap, x, incx, beta, y, incy)
 
 
-def cublasSrotmg(
+fn cublasSrotmg(
     handle: cublasHandle_t,
     d1: UnsafePointer[Float32, _],
     d2: UnsafePointer[Float32, _],
@@ -3157,7 +3157,7 @@ def cublasSrotmg(
     ]()(handle, d1, d2, x1, y1, param)
 
 
-def cublasDtpmv(
+fn cublasDtpmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -3182,7 +3182,7 @@ def cublasDtpmv(
     ]()(handle, uplo, trans, diag, n, _ap, x, incx)
 
 
-def cublasDasum(
+fn cublasDasum(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[mut=False, Float64, _],
@@ -3201,7 +3201,7 @@ def cublasDasum(
     ]()(handle, n, x, incx, result)
 
 
-def cublasRotEx(
+fn cublasRotEx(
     handle: cublasHandle_t,
     n: Int64,
     x: OpaquePointer[MutAnyOrigin],
@@ -3247,7 +3247,7 @@ def cublasRotEx(
     )
 
 
-def cublasDrotm(
+fn cublasDrotm(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[Float64, _],
@@ -3270,7 +3270,7 @@ def cublasDrotm(
     ]()(handle, n, x, incx, y, incy, param)
 
 
-def cublasAxpyEx(
+fn cublasAxpyEx(
     handle: cublasHandle_t,
     n: Int16,
     alpha: OpaquePointer[ImmutAnyOrigin],
@@ -3313,7 +3313,7 @@ def cublasAxpyEx(
     )
 
 
-def cublasSgemm(
+fn cublasSgemm(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -3350,7 +3350,7 @@ def cublasSgemm(
     ]()(handle, transa, transb, m, n, k, alpha, _a, lda, _b, ldb, beta, _c, ldc)
 
 
-def cublasSsymm(
+fn cublasSsymm(
     handle: cublasHandle_t,
     side: cublasSideMode_t,
     uplo: FillMode,
@@ -3385,7 +3385,7 @@ def cublasSsymm(
     ]()(handle, side, uplo, m, n, alpha, _a, lda, _b, ldb, beta, _c, ldc)
 
 
-def cublasCopyEx(
+fn cublasCopyEx(
     handle: cublasHandle_t,
     n: Int64,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -3410,7 +3410,7 @@ def cublasCopyEx(
     ]()(handle, n, x, x_type, incx, y, y_type, incy)
 
 
-def cublasSwapEx(
+fn cublasSwapEx(
     handle: cublasHandle_t,
     n: Int16,
     x: OpaquePointer[MutAnyOrigin],
@@ -3435,7 +3435,7 @@ def cublasSwapEx(
     ]()(handle, n, x, x_type, incx, y, y_type, incy)
 
 
-def cublasSrot(
+fn cublasSrot(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[Float32, _],
@@ -3460,7 +3460,7 @@ def cublasSrot(
     ]()(handle, n, x, incx, y, incy, c, s)
 
 
-def cublasGetVector(
+fn cublasGetVector(
     n: Int16,
     elem_size: Int16,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -3481,7 +3481,7 @@ def cublasGetVector(
     ]()(n, elem_size, x, incx, y, incy)
 
 
-def cublasDtrsv(
+fn cublasDtrsv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -3508,7 +3508,7 @@ def cublasDtrsv(
     ]()(handle, uplo, trans, diag, n, _a, lda, x, incx)
 
 
-def cublasSsymm(
+fn cublasSsymm(
     handle: cublasHandle_t,
     side: cublasSideMode_t,
     uplo: FillMode,
@@ -3543,7 +3543,7 @@ def cublasSsymm(
     ]()(handle, side, uplo, m, n, alpha, _a, lda, _b, ldb, beta, _c, ldc)
 
 
-def cublasDtrmm(
+fn cublasDtrmm(
     handle: cublasHandle_t,
     side: cublasSideMode_t,
     uplo: FillMode,
@@ -3580,7 +3580,7 @@ def cublasDtrmm(
     ]()(handle, side, uplo, trans, diag, m, n, alpha, _a, lda, _b, ldb, _c, ldc)
 
 
-def cublasCherk3mEx(
+fn cublasCherk3mEx(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -3622,7 +3622,7 @@ comptime cublasLogCallback = def(
 ) thin -> None
 
 
-def cublasDtrmv(
+fn cublasDtrmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -3649,7 +3649,7 @@ def cublasDtrmv(
     ]()(handle, uplo, trans, diag, n, _a, lda, x, incx)
 
 
-def cublasDdgmm(
+fn cublasDdgmm(
     handle: cublasHandle_t,
     mode: cublasSideMode_t,
     m: Int16,
@@ -3678,7 +3678,7 @@ def cublasDdgmm(
     ]()(handle, mode, m, n, _a, lda, x, incx, _c, ldc)
 
 
-def cublasDtbsv(
+fn cublasDtbsv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -3707,7 +3707,7 @@ def cublasDtbsv(
     ]()(handle, uplo, trans, diag, n, k, _a, lda, x, incx)
 
 
-def cublasSsyr2k(
+fn cublasSsyr2k(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -3742,7 +3742,7 @@ def cublasSsyr2k(
     ]()(handle, uplo, trans, n, k, alpha, _a, lda, _b, ldb, beta, _c, ldc)
 
 
-def cublasDgemm(
+fn cublasDgemm(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -3779,7 +3779,7 @@ def cublasDgemm(
     ]()(handle, transa, transb, m, n, k, alpha, _a, lda, _b, ldb, beta, _c, ldc)
 
 
-def cublasGetMathMode(
+fn cublasGetMathMode(
     handle: cublasHandle_t,
     mode: UnsafePointer[cublasMath_t, _],
 ) raises -> Result:
@@ -3792,7 +3792,7 @@ def cublasGetMathMode(
     ]()(handle, mode)
 
 
-def cublasDrot(
+fn cublasDrot(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[Float64, _],
@@ -3817,7 +3817,7 @@ def cublasDrot(
     ]()(handle, n, x, incx, y, incy, c, s)
 
 
-def cublasSspr(
+fn cublasSspr(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -3840,7 +3840,7 @@ def cublasSspr(
     ]()(handle, uplo, n, alpha, x, incx, _ap)
 
 
-def cublasGemmEx64(
+fn cublasGemmEx64(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -3907,7 +3907,7 @@ def cublasGemmEx64(
     )
 
 
-def cublasDotEx(
+fn cublasDotEx(
     handle: cublasHandle_t,
     n: Int16,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -3950,7 +3950,7 @@ def cublasDotEx(
     )
 
 
-def cublasSswap(
+fn cublasSswap(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[Float32, _],
@@ -3971,7 +3971,7 @@ def cublasSswap(
     ]()(handle, n, x, incx, y, incy)
 
 
-def cublasDrotm(
+fn cublasDrotm(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[Float64, _],
@@ -3994,7 +3994,7 @@ def cublasDrotm(
     ]()(handle, n, x, incx, y, incy, param)
 
 
-def cublasSgemmEx(
+fn cublasSgemmEx(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -4055,7 +4055,7 @@ def cublasSgemmEx(
     )
 
 
-def cublasDgemm(
+fn cublasDgemm(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -4092,7 +4092,7 @@ def cublasDgemm(
     ]()(handle, transa, transb, m, n, k, alpha, _a, lda, _b, ldb, beta, _c, ldc)
 
 
-def cublasSsyrk(
+fn cublasSsyrk(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -4123,7 +4123,7 @@ def cublasSsyrk(
     ]()(handle, uplo, trans, n, k, alpha, _a, lda, beta, _c, ldc)
 
 
-def cublasDnrm2(
+fn cublasDnrm2(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[mut=False, Float64, _],
@@ -4142,7 +4142,7 @@ def cublasDnrm2(
     ]()(handle, n, x, incx, result)
 
 
-def cublasDasum(
+fn cublasDasum(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[mut=False, Float64, _],
@@ -4161,7 +4161,7 @@ def cublasDasum(
     ]()(handle, n, x, incx, result)
 
 
-def cublasDsyrkx(
+fn cublasDsyrkx(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -4196,7 +4196,7 @@ def cublasDsyrkx(
     ]()(handle, uplo, trans, n, k, alpha, _a, lda, _b, ldb, beta, _c, ldc)
 
 
-def cublasRotmEx(
+fn cublasRotmEx(
     handle: cublasHandle_t,
     n: Int64,
     x: OpaquePointer[MutAnyOrigin],
@@ -4239,7 +4239,7 @@ def cublasRotmEx(
     )
 
 
-def cublasDtpsv(
+fn cublasDtpsv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -4264,7 +4264,7 @@ def cublasDtpsv(
     ]()(handle, uplo, trans, diag, n, _ap, x, incx)
 
 
-def cublasSspr2(
+fn cublasSspr2(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -4291,7 +4291,7 @@ def cublasSspr2(
     ]()(handle, uplo, n, alpha, x, incx, y, incy, _ap)
 
 
-def cublasSetMatrix(
+fn cublasSetMatrix(
     rows: Int64,
     cols: Int64,
     elem_size: Int64,
@@ -4314,7 +4314,7 @@ def cublasSetMatrix(
     ]()(rows, cols, elem_size, _a, lda, _b, ldb)
 
 
-def cublasDrotg(
+fn cublasDrotg(
     handle: cublasHandle_t,
     a: UnsafePointer[Float64, _],
     b: UnsafePointer[Float64, _],
@@ -4333,7 +4333,7 @@ def cublasDrotg(
     ]()(handle, a, b, c, s)
 
 
-def cublasGetAtomicsMode(
+fn cublasGetAtomicsMode(
     handle: cublasHandle_t,
     mode: UnsafePointer[cublasAtomicsMode_t, _],
 ) raises -> Result:
@@ -4346,7 +4346,7 @@ def cublasGetAtomicsMode(
     ]()(handle, mode)
 
 
-def cublasStbmv(
+fn cublasStbmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -4375,7 +4375,7 @@ def cublasStbmv(
     ]()(handle, uplo, trans, diag, n, k, _a, lda, x, incx)
 
 
-def cublasAxpyEx(
+fn cublasAxpyEx(
     handle: cublasHandle_t,
     n: Int64,
     alpha: OpaquePointer[ImmutAnyOrigin],
@@ -4418,7 +4418,7 @@ def cublasAxpyEx(
     )
 
 
-def cublasIaminEx(
+fn cublasIaminEx(
     handle: cublasHandle_t,
     n: Int64,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -4439,7 +4439,7 @@ def cublasIaminEx(
     ]()(handle, n, x, x_type, incx, result)
 
 
-def cublasDspr2(
+fn cublasDspr2(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -4466,7 +4466,7 @@ def cublasDspr2(
     ]()(handle, uplo, n, alpha, x, incx, y, incy, _ap)
 
 
-def cublasDotEx(
+fn cublasDotEx(
     handle: cublasHandle_t,
     n: Int64,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -4509,7 +4509,7 @@ def cublasDotEx(
     )
 
 
-def cublasScopy(
+fn cublasScopy(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[mut=False, Float32, _],
@@ -4530,7 +4530,7 @@ def cublasScopy(
     ]()(handle, n, x, incx, y, incy)
 
 
-def cublasDsyrk(
+fn cublasDsyrk(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -4561,14 +4561,14 @@ def cublasDsyrk(
     ]()(handle, uplo, trans, n, k, alpha, _a, lda, beta, _c, ldc)
 
 
-def cublasDestroy(handle: cublasHandle_t) raises -> Result:
+fn cublasDestroy(handle: cublasHandle_t) raises -> Result:
     return _get_dylib_function[
         "cublasDestroy_v2",
         def(type_of(handle)) thin -> Result,
     ]()(handle)
 
 
-def cublasSetVectorAsync(
+fn cublasSetVectorAsync(
     n: Int16,
     elem_size: Int16,
     host_ptr: OpaquePointer[ImmutAnyOrigin],
@@ -4591,7 +4591,7 @@ def cublasSetVectorAsync(
     ]()(n, elem_size, host_ptr, incx, device_ptr, incy, stream)
 
 
-def cublasIamaxEx(
+fn cublasIamaxEx(
     handle: cublasHandle_t,
     n: Int64,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -4612,7 +4612,7 @@ def cublasIamaxEx(
     ]()(handle, n, x, x_type, incx, result)
 
 
-def cublasSsyrkx(
+fn cublasSsyrkx(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -4647,7 +4647,7 @@ def cublasSsyrkx(
     ]()(handle, uplo, trans, n, k, alpha, _a, lda, _b, ldb, beta, _c, ldc)
 
 
-def cublasDswap(
+fn cublasDswap(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[Float64, _],
@@ -4668,7 +4668,7 @@ def cublasDswap(
     ]()(handle, n, x, incx, y, incy)
 
 
-def cublasAsumEx(
+fn cublasAsumEx(
     handle: cublasHandle_t,
     n: Int64,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -4700,16 +4700,16 @@ struct FillMode(TrivialRegisterPassable, Writable):
     comptime UPPER = Self(1)
     comptime FULL = Self(2)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self == Self.LOWER:
             return writer.write_string("LOWER")
         if self == Self.UPPER:
@@ -4718,11 +4718,11 @@ struct FillMode(TrivialRegisterPassable, Writable):
             return writer.write_string("FULL")
         abort("invalid FillMode entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasSspr2(
+fn cublasSspr2(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int64,
@@ -4749,7 +4749,7 @@ def cublasSspr2(
     ]()(handle, uplo, n, alpha, x, incx, y, incy, _ap)
 
 
-def cublasSgbmv(
+fn cublasSgbmv(
     handle: cublasHandle_t,
     trans: cublasOperation_t,
     m: Int64,
@@ -4786,7 +4786,7 @@ def cublasSgbmv(
     ]()(handle, trans, m, n, kl, ku, alpha, _a, lda, x, incx, beta, y, incy)
 
 
-def cublasAsumEx(
+fn cublasAsumEx(
     handle: cublasHandle_t,
     n: Int16,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -4811,7 +4811,7 @@ def cublasAsumEx(
     ]()(handle, n, x, x_type, incx, result, result_type, executiontype)
 
 
-def cublasGetVersion(
+fn cublasGetVersion(
     handle: cublasHandle_t,
     version: UnsafePointer[Int16, _],
 ) raises -> Result:
@@ -4821,7 +4821,7 @@ def cublasGetVersion(
     ]()(handle, version)
 
 
-def cublasScalEx(
+fn cublasScalEx(
     handle: cublasHandle_t,
     n: Int64,
     alpha: OpaquePointer[ImmutAnyOrigin],
@@ -4846,7 +4846,7 @@ def cublasScalEx(
     ]()(handle, n, alpha, alpha_type, x, x_type, incx, execution_type)
 
 
-def cublasSetPointerMode(
+fn cublasSetPointerMode(
     handle: cublasHandle_t,
     mode: cublasPointerMode_t,
 ) raises -> Result:
@@ -4856,7 +4856,7 @@ def cublasSetPointerMode(
     ]()(handle, mode)
 
 
-def cublasDgemv(
+fn cublasDgemv(
     handle: cublasHandle_t,
     trans: cublasOperation_t,
     m: Int64,
@@ -4889,7 +4889,7 @@ def cublasDgemv(
     ]()(handle, trans, m, n, alpha, _a, lda, x, incx, beta, y, incy)
 
 
-def cublasGetStatusString(
+fn cublasGetStatusString(
     status: Result,
 ) raises -> UnsafePointer[Int8, ImmutAnyOrigin]:
     return _get_dylib_function[
@@ -4898,7 +4898,7 @@ def cublasGetStatusString(
     ]()(status)
 
 
-def cublasSnrm2(
+fn cublasSnrm2(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[mut=False, Float32, _],
@@ -4917,7 +4917,7 @@ def cublasSnrm2(
     ]()(handle, n, x, incx, result)
 
 
-def cublasDgbmv(
+fn cublasDgbmv(
     handle: cublasHandle_t,
     trans: cublasOperation_t,
     m: Int64,
@@ -4954,7 +4954,7 @@ def cublasDgbmv(
     ]()(handle, trans, m, n, kl, ku, alpha, _a, lda, x, incx, beta, y, incy)
 
 
-def cublasDsyr2(
+fn cublasDsyr2(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -4983,7 +4983,7 @@ def cublasDsyr2(
     ]()(handle, uplo, n, alpha, x, incx, y, incy, _a, lda)
 
 
-def cublasDtpsv(
+fn cublasDtpsv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -5008,7 +5008,7 @@ def cublasDtpsv(
     ]()(handle, uplo, trans, diag, n, _ap, x, incx)
 
 
-def cublasSetVector(
+fn cublasSetVector(
     n: Int64,
     elem_size: Int64,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -5029,7 +5029,7 @@ def cublasSetVector(
     ]()(n, elem_size, x, incx, device_ptr, incy)
 
 
-def cublasDgemvStridedBatched(
+fn cublasDgemvStridedBatched(
     handle: cublasHandle_t,
     trans: cublasOperation_t,
     m: Int64,
@@ -5087,7 +5087,7 @@ def cublasDgemvStridedBatched(
     )
 
 
-def cublasSsyrkx(
+fn cublasSsyrkx(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -5122,7 +5122,7 @@ def cublasSsyrkx(
     ]()(handle, uplo, trans, n, k, alpha, _a, lda, _b, ldb, beta, _c, ldc)
 
 
-def cublasGetStatusName(
+fn cublasGetStatusName(
     status: Result,
 ) raises -> UnsafePointer[Int8, ImmutAnyOrigin]:
     return _get_dylib_function[
@@ -5131,7 +5131,7 @@ def cublasGetStatusName(
     ]()(status)
 
 
-def cublasDtbmv(
+fn cublasDtbmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -5160,7 +5160,7 @@ def cublasDtbmv(
     ]()(handle, uplo, trans, diag, n, k, _a, lda, x, incx)
 
 
-def cublasSrotg(
+fn cublasSrotg(
     handle: cublasHandle_t,
     a: UnsafePointer[Float32, _],
     b: UnsafePointer[Float32, _],
@@ -5179,7 +5179,7 @@ def cublasSrotg(
     ]()(handle, a, b, c, s)
 
 
-def cublasCherkEx(
+fn cublasCherkEx(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -5216,7 +5216,7 @@ def cublasCherkEx(
     )
 
 
-def cublasDrotmg(
+fn cublasDrotmg(
     handle: cublasHandle_t,
     d1: UnsafePointer[Float64, _],
     d2: UnsafePointer[Float64, _],
@@ -5237,7 +5237,7 @@ def cublasDrotmg(
     ]()(handle, d1, d2, x1, y1, param)
 
 
-def cublasDger(
+fn cublasDger(
     handle: cublasHandle_t,
     m: Int16,
     n: Int16,
@@ -5266,7 +5266,7 @@ def cublasDger(
     ]()(handle, m, n, alpha, x, incx, y, incy, _a, lda)
 
 
-def cublasSscal(
+fn cublasSscal(
     handle: cublasHandle_t,
     n: Int64,
     alpha: UnsafePointer[mut=False, Float32, _],
@@ -5285,7 +5285,7 @@ def cublasSscal(
     ]()(handle, n, alpha, x, incx)
 
 
-def cublasSetWorkspace(
+fn cublasSetWorkspace(
     handle: cublasHandle_t,
     workspace: OpaquePointer[MutAnyOrigin],
     workspace_size_in_bytes: Int,
@@ -5296,7 +5296,7 @@ def cublasSetWorkspace(
     ]()(handle, workspace, workspace_size_in_bytes)
 
 
-def cublasStpsv(
+fn cublasStpsv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -5321,7 +5321,7 @@ def cublasStpsv(
     ]()(handle, uplo, trans, diag, n, _ap, x, incx)
 
 
-def cublasDspr(
+fn cublasDspr(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int64,
@@ -5344,7 +5344,7 @@ def cublasDspr(
     ]()(handle, uplo, n, alpha, x, incx, _ap)
 
 
-def cublasGemmEx(
+fn cublasGemmEx(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -5411,7 +5411,7 @@ def cublasGemmEx(
     )
 
 
-def cublasSsbmv(
+fn cublasSsbmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -5444,7 +5444,7 @@ def cublasSsbmv(
     ]()(handle, uplo, n, k, alpha, _a, lda, x, incx, beta, y, incy)
 
 
-def cublasDgemvStridedBatched(
+fn cublasDgemvStridedBatched(
     handle: cublasHandle_t,
     trans: cublasOperation_t,
     m: Int16,
@@ -5502,7 +5502,7 @@ def cublasDgemvStridedBatched(
     )
 
 
-def cublasDsymv(
+fn cublasDsymv(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -5533,7 +5533,7 @@ def cublasDsymv(
     ]()(handle, uplo, n, alpha, _a, lda, x, incx, beta, y, incy)
 
 
-def cublasLoggerConfigure(
+fn cublasLoggerConfigure(
     log_is_on: Int16,
     log_to_std_out: Int16,
     log_to_std_err: Int16,
@@ -5545,7 +5545,7 @@ def cublasLoggerConfigure(
     ]()(log_is_on, log_to_std_out, log_to_std_err, log_file_name)
 
 
-def cublasStpmv(
+fn cublasStpmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -5570,7 +5570,7 @@ def cublasStpmv(
     ]()(handle, uplo, trans, diag, n, _ap, x, incx)
 
 
-def cublasSgemvStridedBatched(
+fn cublasSgemvStridedBatched(
     handle: cublasHandle_t,
     trans: cublasOperation_t,
     m: Int64,
@@ -5628,7 +5628,7 @@ def cublasSgemvStridedBatched(
     )
 
 
-def cublasIsamin(
+fn cublasIsamin(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[mut=False, Float32, _],
@@ -5647,7 +5647,7 @@ def cublasIsamin(
     ]()(handle, n, x, incx, result)
 
 
-def cublasDrot(
+fn cublasDrot(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[Float64, _],
@@ -5672,7 +5672,7 @@ def cublasDrot(
     ]()(handle, n, x, incx, y, incy, c, s)
 
 
-def cublasDgeam(
+fn cublasDgeam(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -5707,7 +5707,7 @@ def cublasDgeam(
     ]()(handle, transa, transb, m, n, alpha, _a, lda, beta, _b, ldb, _c, ldc)
 
 
-def cublasGetVectorAsync(
+fn cublasGetVectorAsync(
     n: Int64,
     elem_size: Int64,
     device_ptr: OpaquePointer[ImmutAnyOrigin],
@@ -5730,7 +5730,7 @@ def cublasGetVectorAsync(
     ]()(n, elem_size, device_ptr, incx, host_ptr, incy, stream)
 
 
-def cublasStrsm(
+fn cublasStrsm(
     handle: cublasHandle_t,
     side: cublasSideMode_t,
     uplo: FillMode,
@@ -5763,7 +5763,7 @@ def cublasStrsm(
     ]()(handle, side, uplo, trans, diag, m, n, alpha, _a, lda, _b, ldb)
 
 
-def cublasSgemmEx(
+fn cublasSgemmEx(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -5824,7 +5824,7 @@ def cublasSgemmEx(
     )
 
 
-def cublasStpmv(
+fn cublasStpmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -5849,7 +5849,7 @@ def cublasStpmv(
     ]()(handle, uplo, trans, diag, n, _ap, x, incx)
 
 
-def cublasDtrmv(
+fn cublasDtrmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -5876,7 +5876,7 @@ def cublasDtrmv(
     ]()(handle, uplo, trans, diag, n, _a, lda, x, incx)
 
 
-def cublasDtrsv(
+fn cublasDtrsv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -5903,7 +5903,7 @@ def cublasDtrsv(
     ]()(handle, uplo, trans, diag, n, _a, lda, x, incx)
 
 
-def cublasDsyr2(
+fn cublasDsyr2(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int64,
@@ -5932,7 +5932,7 @@ def cublasDsyr2(
     ]()(handle, uplo, n, alpha, x, incx, y, incy, _a, lda)
 
 
-def cublasSrot(
+fn cublasSrot(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[Float32, _],
@@ -5957,7 +5957,7 @@ def cublasSrot(
     ]()(handle, n, x, incx, y, incy, c, s)
 
 
-def cublasDscal(
+fn cublasDscal(
     handle: cublasHandle_t,
     n: Int16,
     alpha: UnsafePointer[mut=False, Float64, _],
@@ -5976,7 +5976,7 @@ def cublasDscal(
     ]()(handle, n, alpha, x, incx)
 
 
-def cublasCreate(
+fn cublasCreate(
     handle: UnsafePointer[cublasHandle_t[MutAnyOrigin], _],
 ) raises -> Result:
     return _get_dylib_function[
@@ -5985,7 +5985,7 @@ def cublasCreate(
     ]()(handle)
 
 
-def cublasSetSmCountTarget(
+fn cublasSetSmCountTarget(
     handle: cublasHandle_t, sm_count_target: Int16
 ) raises -> Result:
     return _get_dylib_function[
@@ -5994,7 +5994,7 @@ def cublasSetSmCountTarget(
     ]()(handle, sm_count_target)
 
 
-def cublasDswap(
+fn cublasDswap(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[Float64, _],
@@ -6015,7 +6015,7 @@ def cublasDswap(
     ]()(handle, n, x, incx, y, incy)
 
 
-def cublasStrsv(
+fn cublasStrsv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -6042,7 +6042,7 @@ def cublasStrsv(
     ]()(handle, uplo, trans, diag, n, _a, lda, x, incx)
 
 
-def cublasDspr2(
+fn cublasDspr2(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int64,
@@ -6069,7 +6069,7 @@ def cublasDspr2(
     ]()(handle, uplo, n, alpha, x, incx, y, incy, _ap)
 
 
-def cublasSsyr(
+fn cublasSsyr(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int64,
@@ -6094,7 +6094,7 @@ def cublasSsyr(
     ]()(handle, uplo, n, alpha, x, incx, _a, lda)
 
 
-def cublasNrm2Ex(
+fn cublasNrm2Ex(
     handle: cublasHandle_t,
     n: Int16,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -6119,7 +6119,7 @@ def cublasNrm2Ex(
     ]()(handle, n, x, x_type, incx, result, result_type, execution_type)
 
 
-def cublasDtbmv(
+fn cublasDtbmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -6154,28 +6154,28 @@ struct cublasAtomicsMode_t(TrivialRegisterPassable, Writable):
     comptime CUBLAS_ATOMICS_NOT_ALLOWED = cublasAtomicsMode_t(0)
     comptime CUBLAS_ATOMICS_ALLOWED = cublasAtomicsMode_t(1)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self == Self.CUBLAS_ATOMICS_NOT_ALLOWED:
             return writer.write_string("CUBLAS_ATOMICS_NOT_ALLOWED")
         if self == Self.CUBLAS_ATOMICS_ALLOWED:
             return writer.write_string("CUBLAS_ATOMICS_ALLOWED")
         abort("invalid cublasAtomicsMode_t entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasSsyr2k(
+fn cublasSsyr2k(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -6210,7 +6210,7 @@ def cublasSsyr2k(
     ]()(handle, uplo, trans, n, k, alpha, _a, lda, _b, ldb, beta, _c, ldc)
 
 
-def cublasCherk3mEx(
+fn cublasCherk3mEx(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -6247,7 +6247,7 @@ def cublasCherk3mEx(
     )
 
 
-def cublasScalEx(
+fn cublasScalEx(
     handle: cublasHandle_t,
     n: Int16,
     alpha: OpaquePointer[ImmutAnyOrigin],
@@ -6272,7 +6272,7 @@ def cublasScalEx(
     ]()(handle, n, alpha, alpha_type, x, x_type, incx, execution_type)
 
 
-def cublasDotcEx(
+fn cublasDotcEx(
     handle: cublasHandle_t,
     n: Int64,
     x: OpaquePointer[ImmutAnyOrigin],
@@ -6315,7 +6315,7 @@ def cublasDotcEx(
     )
 
 
-def cublasDsymm(
+fn cublasDsymm(
     handle: cublasHandle_t,
     side: cublasSideMode_t,
     uplo: FillMode,
@@ -6350,7 +6350,7 @@ def cublasDsymm(
     ]()(handle, side, uplo, m, n, alpha, _a, lda, _b, ldb, beta, _c, ldc)
 
 
-def cublasIsamax(
+fn cublasIsamax(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[mut=False, Float32, _],
@@ -6369,7 +6369,7 @@ def cublasIsamax(
     ]()(handle, n, x, incx, result)
 
 
-def cublasSaxpy(
+fn cublasSaxpy(
     handle: cublasHandle_t,
     n: Int16,
     alpha: UnsafePointer[mut=False, Float32, _],
@@ -6392,7 +6392,7 @@ def cublasSaxpy(
     ]()(handle, n, alpha, x, incx, y, incy)
 
 
-def cublasSnrm2(
+fn cublasSnrm2(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[mut=False, Float32, _],
@@ -6411,7 +6411,7 @@ def cublasSnrm2(
     ]()(handle, n, x, incx, result)
 
 
-def cublasCherkEx(
+fn cublasCherkEx(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -6454,28 +6454,28 @@ struct cublasSideMode_t(TrivialRegisterPassable, Writable):
     comptime CUBLAS_SIDE_LEFT = cublasSideMode_t(0)
     comptime CUBLAS_SIDE_RIGHT = cublasSideMode_t(1)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self == Self.CUBLAS_SIDE_LEFT:
             return writer.write_string("CUBLAS_SIDE_LEFT")
         if self == Self.CUBLAS_SIDE_RIGHT:
             return writer.write_string("CUBLAS_SIDE_RIGHT")
         abort("invalid cublasSideMode_t entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasSetMatrix(
+fn cublasSetMatrix(
     rows: Int16,
     cols: Int16,
     elem_size: Int16,
@@ -6498,7 +6498,7 @@ def cublasSetMatrix(
     ]()(rows, cols, elem_size, _a, lda, _b, ldb)
 
 
-def cublasDtrsm(
+fn cublasDtrsm(
     handle: cublasHandle_t,
     side: cublasSideMode_t,
     uplo: FillMode,
@@ -6531,7 +6531,7 @@ def cublasDtrsm(
     ]()(handle, side, uplo, trans, diag, m, n, alpha, _a, lda, _b, ldb)
 
 
-def cublasDcopy(
+fn cublasDcopy(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[mut=False, Float64, _],
@@ -6552,7 +6552,7 @@ def cublasDcopy(
     ]()(handle, n, x, incx, y, incy)
 
 
-def cublasSetVectorAsync(
+fn cublasSetVectorAsync(
     n: Int64,
     elem_size: Int64,
     host_ptr: OpaquePointer[ImmutAnyOrigin],
@@ -6575,7 +6575,7 @@ def cublasSetVectorAsync(
     ]()(n, elem_size, host_ptr, incx, device_ptr, incy, stream)
 
 
-def cublasDspr(
+fn cublasDspr(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -6598,7 +6598,7 @@ def cublasDspr(
     ]()(handle, uplo, n, alpha, x, incx, _ap)
 
 
-def cublasSgemv(
+fn cublasSgemv(
     handle: cublasHandle_t,
     trans: cublasOperation_t,
     m: Int16,
@@ -6631,7 +6631,7 @@ def cublasSgemv(
     ]()(handle, trans, m, n, alpha, _a, lda, x, incx, beta, y, incy)
 
 
-def cublasDtrttp(
+fn cublasDtrttp(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -6652,7 +6652,7 @@ def cublasDtrttp(
     ]()(handle, uplo, n, _a, lda, _ap)
 
 
-def cublasDdot(
+fn cublasDdot(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[mut=False, Float64, _],
@@ -6675,7 +6675,7 @@ def cublasDdot(
     ]()(handle, n, x, incx, y, incy, result)
 
 
-def cublasGemmStridedBatchedEx(
+fn cublasGemmStridedBatchedEx(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -6754,7 +6754,7 @@ def cublasGemmStridedBatchedEx(
     )
 
 
-def cublasStrmm(
+fn cublasStrmm(
     handle: cublasHandle_t,
     side: cublasSideMode_t,
     uplo: FillMode,
@@ -6791,7 +6791,7 @@ def cublasStrmm(
     ]()(handle, side, uplo, trans, diag, m, n, alpha, _a, lda, _b, ldb, _c, ldc)
 
 
-def cublasDsyrk(
+fn cublasDsyrk(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -6822,7 +6822,7 @@ def cublasDsyrk(
     ]()(handle, uplo, trans, n, k, alpha, _a, lda, beta, _c, ldc)
 
 
-def cublasDscal(
+fn cublasDscal(
     handle: cublasHandle_t,
     n: Int64,
     alpha: UnsafePointer[mut=False, Float64, _],
@@ -6841,7 +6841,7 @@ def cublasDscal(
     ]()(handle, n, alpha, x, incx)
 
 
-def cublasDtpmv(
+fn cublasDtpmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     trans: cublasOperation_t,
@@ -6866,7 +6866,7 @@ def cublasDtpmv(
     ]()(handle, uplo, trans, diag, n, _ap, x, incx)
 
 
-def cublasSgbmv(
+fn cublasSgbmv(
     handle: cublasHandle_t,
     trans: cublasOperation_t,
     m: Int16,
@@ -6903,7 +6903,7 @@ def cublasSgbmv(
     ]()(handle, trans, m, n, kl, ku, alpha, _a, lda, x, incx, beta, y, incy)
 
 
-def cublasSrotm(
+fn cublasSrotm(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[Float32, _],
@@ -6926,7 +6926,7 @@ def cublasSrotm(
     ]()(handle, n, x, incx, y, incy, param)
 
 
-def cublasSetAtomicsMode(
+fn cublasSetAtomicsMode(
     handle: cublasHandle_t,
     mode: cublasAtomicsMode_t,
 ) raises -> Result:
@@ -6936,7 +6936,7 @@ def cublasSetAtomicsMode(
     ]()(handle, mode)
 
 
-def cublasDsbmv(
+fn cublasDsbmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -6969,7 +6969,7 @@ def cublasDsbmv(
     ]()(handle, uplo, n, k, alpha, _a, lda, x, incx, beta, y, incy)
 
 
-def cublasSger(
+fn cublasSger(
     handle: cublasHandle_t,
     m: Int16,
     n: Int16,
@@ -6998,7 +6998,7 @@ def cublasSger(
     ]()(handle, m, n, alpha, x, incx, y, incy, _a, lda)
 
 
-def cublasDsymv(
+fn cublasDsymv(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int64,
@@ -7029,7 +7029,7 @@ def cublasDsymv(
     ]()(handle, uplo, n, alpha, _a, lda, x, incx, beta, y, incy)
 
 
-def cublasSetStream(
+fn cublasSetStream(
     handle: cublasHandle_t, stream_id: CUstream
 ) raises -> Result:
     return _get_dylib_function[
@@ -7038,7 +7038,7 @@ def cublasSetStream(
     ]()(handle, stream_id)
 
 
-def cublasStrmm(
+fn cublasStrmm(
     handle: cublasHandle_t,
     side: cublasSideMode_t,
     uplo: FillMode,
@@ -7084,17 +7084,17 @@ struct cublasOperation_t(TrivialRegisterPassable, Writable):
     comptime CUBLAS_OP_HERMITAN = cublasOperation_t(2)
     comptime CUBLAS_OP_CONJG = cublasOperation_t(3)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return not (self == other)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self == Self.CUBLAS_OP_N:
             return writer.write_string("CUBLAS_OP_N")
         if self == Self.CUBLAS_OP_T:
@@ -7107,11 +7107,11 @@ struct cublasOperation_t(TrivialRegisterPassable, Writable):
             return writer.write_string("CUBLAS_OP_CONJG")
         abort("invalid cublasOperation_t entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cublasIdamin(
+fn cublasIdamin(
     handle: cublasHandle_t,
     n: Int16,
     x: UnsafePointer[mut=False, Float64, _],
@@ -7130,7 +7130,7 @@ def cublasIdamin(
     ]()(handle, n, x, incx, result)
 
 
-def cublasSspmv(
+fn cublasSspmv(
     handle: cublasHandle_t,
     uplo: FillMode,
     n: Int16,
@@ -7159,7 +7159,7 @@ def cublasSspmv(
     ]()(handle, uplo, n, alpha, _ap, x, incx, beta, y, incy)
 
 
-def cublasSgemmStridedBatched(
+fn cublasSgemmStridedBatched(
     handle: cublasHandle_t,
     transa: cublasOperation_t,
     transb: cublasOperation_t,
@@ -7223,7 +7223,7 @@ def cublasSgemmStridedBatched(
     )
 
 
-def cublasSasum(
+fn cublasSasum(
     handle: cublasHandle_t,
     n: Int64,
     x: UnsafePointer[mut=False, Float32, _],

@@ -25,7 +25,7 @@ comptime COARSE_FACTOR = 4
 
 
 # ========================== KERNEL CODE ==========================
-def histogram_kernel(
+fn histogram_kernel(
     image: UnsafePointer[UInt8, ImmutAnyOrigin],
     bins: UnsafePointer[UInt32, MutAnyOrigin],
     width: UInt32,
@@ -73,7 +73,7 @@ def histogram_kernel(
 
 
 # ========================== TEST CODE ==========================
-def cpu_histogram(
+fn cpu_histogram(
     image: UnsafePointer[mut=False, UInt8, _],
     bins: UnsafePointer[mut=True, UInt32, _],
     width: UInt32,
@@ -91,7 +91,7 @@ def cpu_histogram(
         bins[Int(image[i])] += 1
 
 
-def main() raises:
+fn main() raises:
     """Example usage of GPU histogram with coarsening (contiguous)."""
     var width = UInt32(1024)
     var height = UInt32(1024)

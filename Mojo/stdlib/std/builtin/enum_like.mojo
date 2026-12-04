@@ -47,14 +47,14 @@ trait EnumLike:
     ]()[id]
     """Payload type for case `id`."""
 
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         """Return the active case index."""
         ...
 
     # FIXME: Prefer an interior origin so payload refs preserve subject
     # mutability cleanly. Return type uses TypeList directly (not
     # `_enum_elt_type_for_case`) to avoid a recursive alias cycle.
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id

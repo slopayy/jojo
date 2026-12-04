@@ -25,7 +25,7 @@ from std.testing import assert_almost_equal
 from std.utils.index import Index
 
 
-def test_matmul_dynamic_scaled_fp8[
+fn test_matmul_dynamic_scaled_fp8[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -157,7 +157,7 @@ def test_matmul_dynamic_scaled_fp8[
     c_host_ref_ptr.free()
 
 
-def test_matmul_dynamic_scaled_fp8_tensor[
+fn test_matmul_dynamic_scaled_fp8_tensor[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -320,7 +320,7 @@ def test_matmul_dynamic_scaled_fp8_tensor[
     b_ref_scales_host_ptr.free()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_matmul_dynamic_scaled_fp8[
             in_dtype=DType.float8_e4m3fn,

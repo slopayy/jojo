@@ -91,7 +91,7 @@ comptime _ProbeTile[LayoutType: TensorLayout] = TileTensor[
 ]
 
 
-def write_layout_dims_through_device_pointer_kernel[
+fn write_layout_dims_through_device_pointer_kernel[
     LayoutType: TensorLayout,
 ](tile: _ProbeTile[LayoutType]):
     """Writes each layout extent back through the device pointer.
@@ -106,7 +106,7 @@ def write_layout_dims_through_device_pointer_kernel[
     tile.raw_store[width=1](1, Float32(Int(tile.dim[1]())))
 
 
-def fill_tile_via_layout_and_device_pointer_kernel[
+fn fill_tile_via_layout_and_device_pointer_kernel[
     LayoutType: TensorLayout,
 ](tile: _ProbeTile[LayoutType]):
     """Fills every element with its linear index.
@@ -123,7 +123,7 @@ def fill_tile_via_layout_and_device_pointer_kernel[
         tile.raw_store[width=1](i, Float32(i))
 
 
-def test_kernel_reads_dynamic_layout_dims_after_device_pointer(
+fn test_kernel_reads_dynamic_layout_dims_after_device_pointer(
     ctx: DeviceContext,
 ) raises:
     """A whole `TileTensor[..., Engine=DevicePointerEngine]` round-trips its
@@ -159,7 +159,7 @@ def test_kernel_reads_dynamic_layout_dims_after_device_pointer(
         assert_equal(host[i], Float32(-1))
 
 
-def test_kernel_fills_tile_via_dynamic_layout_and_device_pointer(
+fn test_kernel_fills_tile_via_dynamic_layout_and_device_pointer(
     ctx: DeviceContext,
 ) raises:
     """The kernel walks the decoded dynamic layout and writes a ramp through
@@ -188,7 +188,7 @@ def test_kernel_fills_tile_via_dynamic_layout_and_device_pointer(
         assert_equal(host[i], Float32(i))
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_kernel_reads_dynamic_layout_dims_after_device_pointer(ctx)
         test_kernel_fills_tile_via_dynamic_layout_and_device_pointer(ctx)

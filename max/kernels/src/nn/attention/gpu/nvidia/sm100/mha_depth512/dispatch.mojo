@@ -57,7 +57,7 @@ comptime logger = Logger()
 
 
 @inline(.always)
-def mha_sm100_depth512_dispatch[
+fn mha_sm100_depth512_dispatch[
     q_type: DType,
     KVType: MHAOperand,
     MaskType: MHAMask,
@@ -284,15 +284,15 @@ def mha_sm100_depth512_dispatch[
         ](ctx, q, num_rows_q)
 
         @inline(.always)
-        def with_sink[
+        fn with_sink[
             SinkType: OptionalPointer
         ](sink_ptr: SinkType) raises {imm}:
             @inline(.always)
-            def with_kv_offsets[
+            fn with_kv_offsets[
                 KVRowOffsetsType: OptionalPointer
             ](kv_row_offsets: KVRowOffsetsType) raises {imm}:
                 @inline(.always)
-                def with_valid_length[
+                fn with_valid_length[
                     ValidLengthType: OptionalPointer
                 ](valid_len: ValidLengthType) raises {imm}:
                     comptime PackType = Pack[
@@ -413,15 +413,15 @@ def mha_sm100_depth512_dispatch[
         ](ctx, q, num_rows_q)
 
         @inline(.always)
-        def with_sink_q[
+        fn with_sink_q[
             SinkType: OptionalPointer
         ](sink_ptr: SinkType) raises {imm}:
             @inline(.always)
-            def with_kv_offsets_q[
+            fn with_kv_offsets_q[
                 KVRowOffsetsType: OptionalPointer
             ](kv_row_offsets: KVRowOffsetsType) raises {imm}:
                 @inline(.always)
-                def with_valid_length_q[
+                fn with_valid_length_q[
                     ValidLengthType: OptionalPointer
                 ](valid_len: ValidLengthType) raises {imm}:
                     comptime PackType = Pack[

@@ -29,7 +29,7 @@ from linalg.matmul.gpu.sm100_structured.default.dispatch import (
 from std.testing import assert_equal
 
 
-def test_dispatch_epilogue_fn[
+fn test_dispatch_epilogue_fn[
     a_type: DType,
     c_type: DType,
     N: Int,
@@ -61,7 +61,7 @@ def test_dispatch_epilogue_fn[
     var c = TileTensor(c_dev, row_major(m, Idx[N]))
     var d = TileTensor(d_dev, row_major(m, Idx[N]))
 
-    def store_odd_rows_negated[
+    fn store_odd_rows_negated[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var d}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -84,7 +84,7 @@ def test_dispatch_epilogue_fn[
                 assert_equal(h_c[i], Scalar[c_type](7))
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # GEMV.
         test_dispatch_epilogue_fn[.bfloat16, .bfloat16, 4096, 4096](ctx, 1)

@@ -70,7 +70,7 @@ comptime _VENDOR_DISPATCH = 1
 comptime _COLD_LOAD = 2
 
 
-def _spin_until_released(flag: MutPointer[Int32, MutAnyOrigin]):
+fn _spin_until_released(flag: MutPointer[Int32, MutAnyOrigin]):
     """Occupy the whole GPU until a peer sets `flag`, or the bound expires.
 
     Filling the device is the point: a one-block kernel leaves enough of the
@@ -83,12 +83,12 @@ def _spin_until_released(flag: MutPointer[Int32, MutAnyOrigin]):
             return
 
 
-def _release(flag: MutPointer[Int32, MutAnyOrigin]):
+fn _release(flag: MutPointer[Int32, MutAnyOrigin]):
     """Peer arrival: releases device 0's spin over P2P."""
     flag.store[volatile=True](Int32(1))
 
 
-def _unrelated():
+fn _unrelated():
     """Stands in for any kernel a concurrent lane happens to load first."""
     pass
 
@@ -102,10 +102,10 @@ struct _Clock(ImplicitlyCopyable, Movable):
 
     var _start_ns: Int
 
-    def __init__(out self):
+    fn __init__(out self):
         self._start_ns = monotonic()
 
-    def mark(self, label: StaticString):
+    fn mark(self, label: StaticString):
         """Prints `label` stamped with the time since the run began."""
         print(
             "[",
@@ -115,12 +115,12 @@ struct _Clock(ImplicitlyCopyable, Movable):
             sep="",
         )
 
-    def elapsed_sec(self) -> Float64:
+    fn elapsed_sec(self) -> Float64:
         """Seconds since the run began."""
         return Float64(monotonic() - self._start_ns) / 1.0e9
 
 
-def _require_two_peer_gpus() raises:
+fn _require_two_peer_gpus() raises:
     """Skips out unless two GPUs can reach each other's memory."""
     assert_true(
         DeviceContext.number_of_devices() > 1, "must have multiple GPUs"
@@ -128,7 +128,7 @@ def _require_two_peer_gpus() raises:
     assert_true(enable_p2p(), "failed to enable P2P access between GPUs")
 
 
-def _create_release_flag(ctx: DeviceContext) raises -> DeviceBuffer[.int32]:
+fn _create_release_flag(ctx: DeviceContext) raises -> DeviceBuffer[.int32]:
     """Allocates the flag device 0 spins on and device 1 sets over P2P."""
     var flag_buf = ctx.enqueue_create_buffer[.int32](1)
     ctx.enqueue_memset(flag_buf, Int32(0))
@@ -136,7 +136,7 @@ def _create_release_flag(ctx: DeviceContext) raises -> DeviceBuffer[.int32]:
     return flag_buf
 
 
-def _enqueue_spinner(
+fn _enqueue_spinner(
     ctx: DeviceContext, flag: MutPointer[Int32, MutAnyOrigin], clock: _Clock
 ) raises:
     """Saturates device 0 until its peer arrives, modelling a barrier wait."""
@@ -150,7 +150,7 @@ def _enqueue_spinner(
     clock.mark("dev0: spinner enqueued")
 
 
-def _enqueue_release(
+fn _enqueue_release(
     ctx: DeviceContext, flag: MutPointer[Int32, MutAnyOrigin], clock: _Clock
 ) raises:
     """Releases device 0's spin, modelling the last peer reaching the barrier.
@@ -173,7 +173,7 @@ def _enqueue_release(
     clock.mark("dev1: release enqueued")
 
 
-def _bring_up_vendor_handle_on_busy_device(ctx: DeviceContext, clock: _Clock):
+fn _bring_up_vendor_handle_on_busy_device(ctx: DeviceContext, clock: _Clock):
     """Brings up the vendor BLAS handle for `ctx` while it is saturated.
 
     Creating the handle blocks on a busy device like a kernel load does, but
@@ -189,7 +189,7 @@ def _bring_up_vendor_handle_on_busy_device(ctx: DeviceContext, clock: _Clock):
     clock.mark("loader: vendor handle bring-up returned")
 
 
-def _vendor_matmul_on_busy_device(
+fn _vendor_matmul_on_busy_device(
     ctx: DeviceContext,
     c: TileTensor[mut=True, ...],
     a: TileTensor,
@@ -209,7 +209,7 @@ def _vendor_matmul_on_busy_device(
     clock.mark("loader: vendor matmul returned")
 
 
-def _cold_load_onto_busy_device(ctx: DeviceContext, clock: _Clock):
+fn _cold_load_onto_busy_device(ctx: DeviceContext, clock: _Clock):
     """Cold-loads an unrelated kernel onto `ctx` while it is saturated.
 
     The shared-memory opt-in is what gives this teeth. `loadFunction` issues
@@ -229,7 +229,7 @@ def _cold_load_onto_busy_device(ctx: DeviceContext, clock: _Clock):
     clock.mark("loader: cold load returned")
 
 
-def _spin_and_release(
+fn _spin_and_release(
     ctx0: DeviceContext,
     ctx1: DeviceContext,
     flag: MutPointer[Int32, MutAnyOrigin],
@@ -243,7 +243,7 @@ def _spin_and_release(
     """
 
     @inline(.always)
-    def launch[index: Int]() raises {imm ctx0, imm ctx1, imm flag, imm clock}:
+    fn launch[index: Int]() raises {imm ctx0, imm ctx1, imm flag, imm clock}:
         comptime if index == 0:
             _enqueue_spinner(ctx0, flag, clock)
         else:
@@ -259,7 +259,7 @@ def _spin_and_release(
     return error^
 
 
-def _assert_peer_arrived(
+fn _assert_peer_arrived(
     ctx: DeviceContext, flag_buf: DeviceBuffer[.int32]
 ) raises:
     """Checks device 1 released the spin rather than device 0 timing out."""
@@ -275,7 +275,7 @@ def _assert_peer_arrived(
     )
 
 
-def _assert_no_stall(clock: _Clock) raises:
+fn _assert_no_stall(clock: _Clock) raises:
     """Checks the run finished near the loader's delay, not the spin bound."""
     var elapsed_sec = clock.elapsed_sec()
     assert_true(
@@ -291,7 +291,7 @@ def _assert_no_stall(clock: _Clock) raises:
     )
 
 
-def _run_round[call: Int](ctx0: DeviceContext, ctx1: DeviceContext) raises:
+fn _run_round[call: Int](ctx0: DeviceContext, ctx1: DeviceContext) raises:
     """Lands one blocking call from the starved lane in a fresh window.
 
     Parameters:
@@ -337,7 +337,7 @@ def _run_round[call: Int](ctx0: DeviceContext, ctx1: DeviceContext) raises:
     @__copy_capture(c_tt)
     @inline(.always)
     @__parameter
-    __async def loader() -> None:
+    __async fn loader() -> None:
         sleep(LOADER_DELAY_SEC)
         comptime if call == _HANDLE_BRING_UP:
             _bring_up_vendor_handle_on_busy_device(ctx0, clock)
@@ -365,7 +365,7 @@ def _run_round[call: Int](ctx0: DeviceContext, ctx1: DeviceContext) raises:
     _ = c_buf^
 
 
-def main() raises:
+fn main() raises:
     _require_two_peer_gpus()
 
     var ctx0 = DeviceContext(device_id=0)

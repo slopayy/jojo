@@ -50,7 +50,7 @@ from std.collections import OptionalReg
 
 
 @inline(.always)
-def _unsafe_normalize_neg_index[
+fn _unsafe_normalize_neg_index[
     dtype: DType, width: SIMDLength, out_type: DType = .int
 ](idx: SIMD[dtype, width], dim_size: Int) -> SIMD[out_type, width]:
     return idx.lt(0).select(
@@ -60,7 +60,7 @@ def _unsafe_normalize_neg_index[
 
 
 @inline(.always)
-def normalize_neg_index[
+fn normalize_neg_index[
     dtype: DType, width: SIMDLength, out_type: DType = .int
 ](idx: SIMD[dtype, width], dim_size: Int) raises -> SIMD[out_type, width]:
     """Indices passed to gather and scatter ops may be negative. This performs
@@ -101,20 +101,20 @@ struct Axis(Indexer, Intable, TrivialRegisterPassable):
     var axis: Int
 
     @inline(.always)
-    def __init__(out self, axis: Int):
+    fn __init__(out self, axis: Int):
         self.axis = axis
 
     @inline(.always)
-    def __init__(out self, axis: Int, rank: Int) raises:
+    fn __init__(out self, axis: Int, rank: Int) raises:
         self.axis = normalize_neg_index(axis, rank)
 
     @inline(.always)
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return self.axis
 
     @doc_hidden
     @inline(.nodebug)
-    def __mlir_index__(self) -> __mlir_type.index:
+    fn __mlir_index__(self) -> __mlir_type.index:
         """Convert to index.
 
         Returns:
@@ -124,7 +124,7 @@ struct Axis(Indexer, Intable, TrivialRegisterPassable):
 
 
 @inline(.always)
-def gather_reduce[
+fn gather_reduce[
     dtype: DType,
     gather_axis: Int,
     reduce_axis: Int,
@@ -210,7 +210,7 @@ def gather_reduce[
     var gather_axis_size = Int(input.dim(gather_axis))
 
     @inline(.always)
-    def task_func(
+    fn task_func(
         task_id: Int,
     ) {
         var output_bind,
@@ -255,11 +255,11 @@ def gather_reduce[
             # TODO(MOCO-4664): `var i` copy-captures the loop variable to work
             # around wrong debug-info scopes on implicit nested-scope captures.
             @inline(.always)
-            def gather_k_tile[
+            fn gather_k_tile[
                 simd_width: Int
             ](k: Int) {var i, var input, var indices, var output, imm}:
                 @inline(.always)
-                def reduce_j_tile[
+                fn reduce_j_tile[
                     unroll_factor: Int
                 ](
                     accums: StaticTuple[SIMD[dtype, simd_width], unroll_factor],
@@ -311,7 +311,7 @@ def gather_reduce[
 
 
 @inline(.always)
-def gather_sum[
+fn gather_sum[
     dtype: DType,
     //,
     target: StaticString = "cpu",
@@ -357,7 +357,7 @@ def gather_sum[
 
     comptime if is_cpu[target]():
 
-        def add[
+        fn add[
             dtype: DType, simd_width: SIMDLength
         ](x: SIMD[dtype, simd_width], y: SIMD[dtype, simd_width]) -> SIMD[
             dtype, simd_width
@@ -385,7 +385,7 @@ def gather_sum[
         )
 
         @inline(.always)
-        def gather_sum_elementwise_fn[
+        fn gather_sum_elementwise_fn[
             width: Int, alignment: Int = 1
         ](coords: Coord) {
             # Copy-capture the tensors: an `imm` (by-reference) capture
@@ -439,7 +439,7 @@ def gather_sum[
 
 
 # TODO: Delete / for testing purposes (test_gather.mojo)
-def gather[
+fn gather[
     dtype: DType,
     indices_type: DType,
     //,
@@ -477,7 +477,7 @@ def gather[
     var end_indices_ptr = indices.ptr.unsafe_offset(indices.num_elements())
 
     @inline(.always)
-    def prefetch_fn(
+    fn prefetch_fn(
         _input_coords: Coord, indices_coords: Coord
     ) {var end_indices_ptr, var indices, var input}:
         # `input_coords` is written below; arguments are immutable.
@@ -514,7 +514,7 @@ def gather[
             input.prefetch(input_coords)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, element_alignment: Int
     ](coords: Coord) {var input} -> SIMD[dtype, width]:
         comptime assert input.flat_rank >= coords.flat_rank
@@ -523,7 +523,7 @@ def gather[
         ](coords)
 
     @inline(.always)
-    def indices_fn[
+    fn indices_fn[
         width: Int
     ](coords: Coord) {var indices} -> SIMD[indices_type, width]:
         comptime assert indices.flat_rank >= coords.flat_rank
@@ -532,7 +532,7 @@ def gather[
         )
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         width: SIMDLength, element_alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) {var output}:
         comptime assert output.flat_rank >= coords.flat_rank
@@ -558,7 +558,7 @@ def gather[
     )
 
 
-def gather_guards(
+fn gather_guards(
     axis: Axis,
     input_shape: IndexList,
     indices_shape: IndexList,
@@ -603,7 +603,7 @@ def gather_guards(
 
 
 @inline(.always)
-def gather_elementwise_fn_wrapper[
+fn gather_elementwise_fn_wrapper[
     dtype: DType,
     indices_type: DType,
     InputFnType: ImplicitlyCopyable
@@ -753,13 +753,13 @@ def gather_elementwise_fn_wrapper[
 
 
 @inline(.always)
-def _no_prefetch(input_coords: Coord, indices_coords: Coord):
+fn _no_prefetch(input_coords: Coord, indices_coords: Coord):
     pass
 
 
 # TODO: Delete / for testing purposes (test_gather.mojo)
 @inline(.always)
-def gather[
+fn gather[
     dtype: DType,
     indices_type: DType,
     InputFnType: ImplicitlyCopyable
@@ -832,7 +832,7 @@ def gather[
 
 
 @inline(.always)
-def _gather_impl[
+fn _gather_impl[
     dtype: DType,
     indices_type: DType,
     InputFnType: ImplicitlyCopyable
@@ -889,7 +889,7 @@ def _gather_impl[
             )
 
         @inline(.always)
-        def gather_elementwise_fn[
+        fn gather_elementwise_fn[
             simd_width: Int, alignment: Int = 1
         ](idx: Coord) {
             var axis,
@@ -992,11 +992,11 @@ struct ScatterOobIndexStrategy(
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -1005,7 +1005,7 @@ struct ScatterOobIndexStrategy(
 
 
 @inline(.always)
-def _has_native_atomic_add[dtype: DType]() -> Bool:
+fn _has_native_atomic_add[dtype: DType]() -> Bool:
     """Whether adding `dtype` is a single hardware atomic on this target.
 
     Apple GPUs keep the compare-exchange loop. Sub-32-bit types would compile
@@ -1021,7 +1021,7 @@ def _has_native_atomic_add[dtype: DType]() -> Bool:
 
 
 @inline(.always)
-def _atomic_reduce[
+fn _atomic_reduce[
     dtype: DType,
     //,
     reduction_fn: def[dtype: DType, width: SIMDLength](
@@ -1064,7 +1064,7 @@ comptime _AtomicUpdateFn = def[dtype: DType](
 
 
 @inline(.always)
-def _atomic_add[
+fn _atomic_add[
     dtype: DType, //
 ](ptr: MutPointer[Scalar[dtype], ...], update: Scalar[dtype]):
     """Adds an update atomically, using compare-exchange on unsupported targets.
@@ -1074,7 +1074,7 @@ def _atomic_add[
     else:
 
         @inline(.always)
-        def add[
+        fn add[
             ty: DType, width: SIMDLength
         ](lhs: SIMD[ty, width], rhs: SIMD[ty, width]) -> SIMD[ty, width]:
             return lhs + rhs
@@ -1083,7 +1083,7 @@ def _atomic_add[
 
 
 @inline(.always)
-def scatter_nd_generator[
+fn scatter_nd_generator[
     output_type: DType,
     indices_type: DType,
     //,
@@ -1208,7 +1208,7 @@ def scatter_nd_generator[
         comptime updates_rank = updates.rank
 
         @inline(.always)
-        def update_func[
+        fn update_func[
             simd_width: Int,
             alignment: Int = 1,
         ](_indices_coords: Coord) {
@@ -1301,7 +1301,7 @@ def scatter_nd_generator[
                     ]
 
         @inline(.always)
-        def update_element_func[
+        fn update_element_func[
             simd_width: Int,
             alignment: Int = 1,
         ](_coords: Coord) {
@@ -1451,7 +1451,7 @@ def scatter_nd_generator[
 
 
 @inline(.always)
-def scatter_nd[
+fn scatter_nd[
     output_type: DType,
     indices_type: DType,
     //,
@@ -1485,7 +1485,7 @@ def scatter_nd[
 
 
 @inline(.always)
-def scatter_nd_shape[
+fn scatter_nd_shape[
     input_type: DType,
     indices_type: DType,
 ](
@@ -1552,7 +1552,7 @@ def scatter_nd_shape[
 
 
 @inline(.always)
-def gather_shape[
+fn gather_shape[
     output_rank: Int,
     input_type: DType,
     indices_type: DType,
@@ -1611,7 +1611,7 @@ def gather_shape[
 
 
 @inline(.always)
-def scatter_elements[
+fn scatter_elements[
     rank: Int,
     input_type: DType,
     indices_type: DType,
@@ -1686,7 +1686,7 @@ def scatter_elements[
 
     var input_ax_dim = input.dim_size(axis)
 
-    def update_func[
+    fn update_func[
         simd_width: Int, alignment: Int = 1
     ](indices_coords: Coord) {var}:
         var idx_on_axis = indices.to_tile_tensor()[indices_coords]
@@ -1718,7 +1718,7 @@ def scatter_elements[
 
 
 @inline(.always)
-def scatter_elements_shape[
+fn scatter_elements_shape[
     input_type: DType,
     indices_type: DType,
 ](
@@ -1774,7 +1774,7 @@ def scatter_elements_shape[
 
 
 @inline(.always)
-def gather_elements[
+fn gather_elements[
     input_type: DType,
     indices_type: DType,
 ](
@@ -1824,7 +1824,7 @@ def gather_elements[
 
     var input_ax_dim = Int(input.dim(axis))
 
-    def gather_func[
+    fn gather_func[
         simd_width: Int, alignment: Int = 1
     ](output_coords: Coord) {var}:
         comptime assert indices.flat_rank >= output_coords.flat_rank
@@ -1848,7 +1848,7 @@ def gather_elements[
 
 
 @inline(.always)
-def gather_nd_shape[
+fn gather_nd_shape[
     output_rank: Int,
     input_type: DType,
     indices_type: DType,
@@ -1913,7 +1913,7 @@ def gather_nd_shape[
 # ===-----------------------------------------------------------------------===#
 
 
-def gather_nd[
+fn gather_nd[
     dtype: DType,
     indices_type: DType,
     //,
@@ -1956,7 +1956,7 @@ def gather_nd[
 
     # This is modeled as an elementwise function mapping an index in the
     # output to an index in the input
-    def gather_nd_elementwise_fn[
+    fn gather_nd_elementwise_fn[
         simd_width: Int, alignment: Int = 1
     ](output_idx_arg: Coord) {var}:
         var output_idx = coord_to_index_list(output_idx_arg)
@@ -2043,7 +2043,7 @@ def gather_nd[
 # ===-----------------------------------------------------------------------===#
 
 
-def scatter_set_constant[
+fn scatter_set_constant[
     data_type: DType,
     index_type: DType,
     //,
@@ -2100,7 +2100,7 @@ def scatter_set_constant[
         raise Error("scatter_set: indices must have shape [total_seq_len, 2]")
 
     @inline(.always)
-    def scatter_set_constant_fn[
+    fn scatter_set_constant_fn[
         width: Int, alignment: Int = 1
     ](idx: Coord) {var}:
         comptime assert idx.rank == 1, "scatter_set_constant_fn: rank must be 1"
@@ -2115,7 +2115,7 @@ def scatter_set_constant[
     ](scatter_set_constant_fn, dispatch_shape, ctx)
 
 
-def apply_packed_bitmask[
+fn apply_packed_bitmask[
     dtype: DType,
     //,
     target: StaticString,
@@ -2161,7 +2161,7 @@ def apply_packed_bitmask[
     comptime assert packed.flat_rank == 2, "apply_packed_bitmask: packed rank 2"
 
     @inline(.always)
-    def apply_packed_bitmask_fn[
+    fn apply_packed_bitmask_fn[
         width: Int, alignment: Int = 1
     ](idx: Coord) {var}:
         comptime assert idx.rank == 2, "apply_packed_bitmask_fn: rank must be 2"

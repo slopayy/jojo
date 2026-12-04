@@ -31,7 +31,7 @@ comptime K: Int = 128
 comptime kc = 128
 
 
-def test_pack_b() raises:
+fn test_pack_b() raises:
     var packed_b = tt_stack_allocation[dtype=type,](
         row_major[width // kernel_cols, K, kernel_cols]()
     )
@@ -61,5 +61,5 @@ def test_pack_b() raises:
     assert_equal(packed_b[0, 0, 0], 1.0)
 
 
-def main() raises:
+fn main() raises:
     test_pack_b()

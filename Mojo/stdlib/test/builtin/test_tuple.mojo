@@ -27,7 +27,7 @@ from test_utils import (
 )
 
 
-def test_tuple_first_of() raises:
+fn test_tuple_first_of() raises:
     var t = (1, String("two"), 3.0, 4)
 
     assert_equal(t.first_of[Int](), 1)
@@ -45,7 +45,7 @@ def test_tuple_first_of() raises:
     assert_equal(m.first_of[MoveOnly[Int]]().data, 7)
 
 
-def test_tuple_first_of_picks_first_match() raises:
+fn test_tuple_first_of_picks_first_match() raises:
     var t = (10, String("x"), 20)
 
     assert_equal(t.first_of[Int](), 10)
@@ -56,7 +56,7 @@ def test_tuple_first_of_picks_first_match() raises:
     assert_equal(t[2], 20)
 
 
-def test_tuple_contains() raises:
+fn test_tuple_contains() raises:
     var a = (123, True, StaticString("Mojo is awesome"))
 
     assert_true(StaticString("Mojo is awesome") in a)
@@ -133,7 +133,7 @@ def test_tuple_contains() raises:
     assert_false(d_alias.__contains__("Hello world"))
 
 
-def test_tuple_unpack() raises:
+fn test_tuple_unpack() raises:
     (var list) = [a + b for a, b in [(1, 2), (3, 4)]]
     assert_equal(list, [3, 7])
 
@@ -141,18 +141,18 @@ def test_tuple_unpack() raises:
     assert_equal(list2, [3, 7])
 
 
-def test_tuple_default() raises:
+fn test_tuple_default() raises:
     var t: Tuple[Int, String, Float32] = {}
     assert_equal(t[0], 0)
     assert_equal(t[1], "")
     assert_equal(t[2], 0.0)
 
 
-def _default_construct[T: Defaultable]() -> T:
+fn _default_construct[T: Defaultable]() -> T:
     return T()
 
 
-def test_tuple_defaultable_generic_constraint() raises:
+fn test_tuple_defaultable_generic_constraint() raises:
     var direct = Tuple[Int, String]()
     assert_equal(direct[0], 0)
     assert_equal(direct[1], "")
@@ -167,7 +167,7 @@ def test_tuple_defaultable_generic_constraint() raises:
     assert_equal(nested[1][1], 0.0)
 
 
-def test_tuple_comparison() raises:
+fn test_tuple_comparison() raises:
     assert_equal((1, 2, 3), (1, 2, 3))
     assert_false((1, 2, 3) != (1, 2, 3))
     assert_not_equal((1, 2, 3), (1, 2, 4))
@@ -186,58 +186,58 @@ def test_tuple_comparison() raises:
     assert_true(Tuple() <= Tuple())
 
 
-def test_tuple_comparison_different_types() raises:
+fn test_tuple_comparison_different_types() raises:
     assert_false((1, "foo") == (1, "bar"))
     assert_true((1, "foo") != (1, "bar"))
     assert_false((1, "foo") < (1, "bar"))
     assert_true((1, "foo") > (1, "bar"))
 
 
-def test_tuple_reverse_odd() raises:
+fn test_tuple_reverse_odd() raises:
     var t = ("hi", 1, 4.5)
     var reversed_t = t^.reverse()
     assert_equal(reversed_t, (4.5, 1, "hi"))
 
 
-def test_tuple_reverse_empty() raises:
+fn test_tuple_reverse_empty() raises:
     var t = Tuple[]()
     assert_equal(t^.reverse(), ())
 
 
-def test_tuple_reverse_even() raises:
+fn test_tuple_reverse_even() raises:
     var t = (Bool(True), Int(42))
     var t_reversed = t^.reverse()
     assert_equal(t_reversed, (Int(42), Bool(True)))
 
 
-def test_tuple_reverse_copy_count() raises:
+fn test_tuple_reverse_copy_count() raises:
     var t = (CopyCounter(),)
     var t2 = t^.reverse()
     assert_equal(t2[0].copy_count, 0)
 
 
-def test_tuple_concat() raises:
+fn test_tuple_concat() raises:
     var t = ("hi", "hey", 1)
     var t2 = (4.5, "hello")
     var concatted = t^.concat(t2^)
     assert_equal(concatted, ("hi", "hey", 1, 4.5, "hello"))
 
 
-def test_tuple_empty_concat() raises:
+fn test_tuple_empty_concat() raises:
     var t = ()
     var t2 = ()
     var concatted = t^.concat(t2^)
     assert_equal(concatted, ())
 
 
-def test_tuple_identity_concat() raises:
+fn test_tuple_identity_concat() raises:
     var t = (Bool(True),)
     var t2 = ()
     var concatted = t^.concat(t2^)
     assert_equal(concatted, (Bool(True),))
 
 
-def test_tuple_concat_copy_count() raises:
+fn test_tuple_concat_copy_count() raises:
     var t = (CopyCounter(),)
     var t2 = (String(""),)
     var t3 = t^.concat(t2^)
@@ -245,21 +245,21 @@ def test_tuple_concat_copy_count() raises:
 
 
 # This test doesn't need to run, it just needs to compile
-def test_tuple_size_parse_time() raises:
-    def func_with_where_clause(t: Tuple) where type_of(t).__len__() < 4:
+fn test_tuple_size_parse_time() raises:
+    fn func_with_where_clause(t: Tuple) where type_of(t).__len__() < 4:
         pass
 
     func_with_where_clause((1, 3, 2))
 
 
-def test_tuple_works_with_non_copyable_types() raises:
+fn test_tuple_works_with_non_copyable_types() raises:
     var tuple = (MoveOnly[Int](42), 55)
     var moved = tuple^
     assert_equal(moved[0].data, 42)
     assert_equal(moved[1], 55)
 
 
-def test_tuple_write_to() raises:
+fn test_tuple_write_to() raises:
     var s = String()
     (1, 2, 3).write_to(s)
     assert_equal(s, "(1, 2, 3)")
@@ -282,7 +282,7 @@ def test_tuple_write_to() raises:
     assert_equal(s, "(True, 42, hi)")
 
 
-def test_tuple_write_repr_to() raises:
+fn test_tuple_write_repr_to() raises:
     var s = String()
     (1, 2, 3).write_repr_to(s)
     assert_equal(
@@ -313,7 +313,7 @@ def test_tuple_write_repr_to() raises:
     )
 
 
-def test_tuple_assert_equal() raises:
+fn test_tuple_assert_equal() raises:
     # Direct tuple-to-tuple comparisons via assert_equal.
     assert_equal((), ())
     assert_equal((1,), (1,))
@@ -322,12 +322,12 @@ def test_tuple_assert_equal() raises:
     assert_equal((True, 42, "hi"), (True, 42, "hi"))
 
 
-def test_tuple_assert_not_equal() raises:
+fn test_tuple_assert_not_equal() raises:
     assert_not_equal((1, 2), (1, 3))
     assert_not_equal((1, "foo"), (1, "bar"))
 
 
-def test_tuple_conditional_conformances() raises:
+fn test_tuple_conditional_conformances() raises:
     # Copyable conformance is conditional on all element types being Copyable.
     assert_true(conforms_to(Tuple[], Comparable))
     assert_true(conforms_to(Tuple[Int], Comparable))
@@ -381,7 +381,7 @@ def test_tuple_conditional_conformances() raises:
     assert_false(conforms_to(Tuple[MoveOnly[Int]], ImplicitlyCopyable))
 
 
-def test_tuple_hash() raises:
+fn test_tuple_hash() raises:
     # Equal tuples should produce the same hash.
     assert_equal(hash((1, 2, 3)), hash((1, 2, 3)))
     assert_equal(hash(("a", "b")), hash(("a", "b")))
@@ -394,12 +394,12 @@ def test_tuple_hash() raises:
     assert_not_equal(hash((1, 2)), hash((2, 1)))
 
 
-def test_tuple_assert_equal_failure_message() raises:
+fn test_tuple_assert_equal_failure_message() raises:
     with assert_raises(contains="left: (1, 2)"):
         assert_equal((1, 2), (1, 3))
 
 
-def test_tuple_conditional_register_passable() raises:
+fn test_tuple_conditional_register_passable() raises:
     # All RP types
     assert_true(conforms_to(Tuple[Int, Bool], RegisterPassable))
     assert_true(conforms_to(Tuple[Int], RegisterPassable))
@@ -417,18 +417,18 @@ def test_tuple_conditional_register_passable() raises:
 # ===-------------------------------------------------------------------===#
 
 
-def test_tuple_consume_elements_move_only() raises:
+fn test_tuple_consume_elements_move_only() raises:
     var t = (MoveOnly[Int](10), MoveOnly[Int](20), MoveOnly[Int](30))
     var collected = [0, 0, 0]
 
-    def handler[idx: Int](var elt: t.Ts[idx]) {mut collected}:
+    fn handler[idx: Int](var elt: t.Ts[idx]) {mut collected}:
         collected[idx] = elt.data
 
     t^.consume_elements(handler)
     assert_equal(collected, [10, 20, 30])
 
 
-def test_tuple_consume_elements_destroys_once() raises:
+fn test_tuple_consume_elements_destroys_once() raises:
     var actions = List[String]()
     var actions_ptr = Pointer(to=actions).as_imm()
     comptime Observed = ObservableMoveOnly[actions_ptr.origin]
@@ -441,7 +441,7 @@ def test_tuple_consume_elements_destroys_once() raises:
     assert_equal(actions_ptr[unsafe_offset=0].count("__deinit__"), 0)
 
     # TODO(MOCO-4969): Drop the `{imm}` here.
-    def handler[idx: Int](var elt: t.Ts[idx]) {imm}:
+    fn handler[idx: Int](var elt: t.Ts[idx]) {imm}:
         # Discarding the owned `elt` runs its destructor exactly once.
         _ = elt^
 
@@ -451,13 +451,13 @@ def test_tuple_consume_elements_destroys_once() raises:
     assert_equal(actions_ptr[unsafe_offset=0].count("__deinit__"), 3)
 
 
-def test_tuple_consume_elements_heterogeneous() raises:
+fn test_tuple_consume_elements_heterogeneous() raises:
     var t = (String("hello"), 42, List([1, 2, 3]))
     var got_str = String()
     var got_int = 0
     var got_sum = 0
 
-    def handler[
+    fn handler[
         idx: Int
     ](var elt: t.Ts[idx]) {mut got_str, mut got_int, mut got_sum}:
         comptime if idx == 0:
@@ -475,11 +475,11 @@ def test_tuple_consume_elements_heterogeneous() raises:
     assert_equal(got_sum, 6)
 
 
-def test_tuple_consume_elements_single() raises:
+fn test_tuple_consume_elements_single() raises:
     var t = (MoveOnly[Int](7),)
     var collected = [0]
 
-    def handler[idx: Int](var elt: t.Ts[idx]) {mut collected}:
+    fn handler[idx: Int](var elt: t.Ts[idx]) {mut collected}:
         collected[idx] = elt.data
 
     t^.consume_elements(handler)
@@ -489,10 +489,10 @@ def test_tuple_consume_elements_single() raises:
 # Drives `consume_elements` in a generic context, where the element bound stays
 # `Movable & Deinitable`, so an empty tuple compiles (a concrete
 # `Tuple[]()` degrades its element type to a non-deletable `AnyType`).
-def _count_consumed[*Ts: Movable & Deinitable](var t: Tuple[*Ts]) -> Int:
+fn _count_consumed[*Ts: Movable & Deinitable](var t: Tuple[*Ts]) -> Int:
     var count = 0
 
-    def handler[idx: Int](var elt: t.Ts[idx]) {mut count}:
+    fn handler[idx: Int](var elt: t.Ts[idx]) {mut count}:
         _ = elt^
         count += 1
 
@@ -500,18 +500,18 @@ def _count_consumed[*Ts: Movable & Deinitable](var t: Tuple[*Ts]) -> Int:
     return count
 
 
-def test_tuple_consume_elements_empty() raises:
+fn test_tuple_consume_elements_empty() raises:
     assert_equal(_count_consumed(Tuple[]()), 0)
     assert_equal(_count_consumed((1, 2, 3)), 3)
 
 
-def test_tuple_deinit_with() raises:
+fn test_tuple_deinit_with() raises:
     # A `Tuple` with a linear (non-`Deinitable`) element must be torn
     # down explicitly with `deinit_with()`.
     var t = (ExplicitDestroy(0), ExplicitDestroy(1), ExplicitDestroy(2))
     var destroyed = List[Int]()
 
-    def dispose[idx: Int](var elt: ExplicitDestroy) {mut destroyed}:
+    fn dispose[idx: Int](var elt: ExplicitDestroy) {mut destroyed}:
         destroyed.append(elt.value)
         elt^.destroy()
 
@@ -519,14 +519,14 @@ def test_tuple_deinit_with() raises:
     assert_equal(destroyed, [0, 1, 2])
 
 
-def test_tuple_deinit_with_heterogeneous() raises:
+fn test_tuple_deinit_with_heterogeneous() raises:
     # `deinit_with` also works when only some elements are linear; the closure
     # is handed each element by value and destroys it however is appropriate.
     var t = (String("hello"), ExplicitDestroy(42))
     var got_str = String()
     var got_val = 0
 
-    def dispose[idx: Int](var elt: t.Ts[idx]) {mut got_str, mut got_val}:
+    fn dispose[idx: Int](var elt: t.Ts[idx]) {mut got_str, mut got_val}:
         comptime if idx == 0:
             got_str = rebind_var[String](elt^)
         else:
@@ -539,5 +539,5 @@ def test_tuple_deinit_with_heterogeneous() raises:
     assert_equal(got_val, 42)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

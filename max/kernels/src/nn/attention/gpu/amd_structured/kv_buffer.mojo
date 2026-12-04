@@ -113,7 +113,7 @@ struct KVCacheIterator[
     var kv_head_idx: Int
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         cache: Self.cache_t,
         batch_idx: Int,
@@ -127,7 +127,7 @@ struct KVCacheIterator[
         self.kv_head_idx = kv_head_idx
 
     @inline(.always)
-    def next_tile(mut self) -> Self.GmemTileType:
+    fn next_tile(mut self) -> Self.GmemTileType:
         """Returns a TileTensor for the next DRAM tile."""
         var valid_rows = max(
             0,
@@ -153,12 +153,12 @@ struct KVCacheIterator[
         return tile
 
     @inline(.always)
-    def increment(mut self):
+    fn increment(mut self):
         self.tile_start_row += Self.tile_size
 
 
 @inline(.always)
-def _get_k_swizzle[mma_m: Int, bk: Int]() -> Optional[Swizzle]:
+fn _get_k_swizzle[mma_m: Int, bk: Int]() -> Optional[Swizzle]:
     """K swizzle for decode.
 
     XORs upper row bits into lower address bits to spread different rows
@@ -421,12 +421,12 @@ struct KVBuffer[
     var _next_srcs_ready: Bool
 
     @inline(.always)
-    def _smem_view(self) -> Self.SmemParentType:
+    fn _smem_view(self) -> Self.SmemParentType:
         """Full 2-stage SMEM view with strides (BK, BN)."""
         return self.smem_tile
 
     @inline(.always)
-    def smem_block_tile[
+    fn smem_block_tile[
         tile_rows: Int,
     ](self, tile_row: Int, block_col: Int) -> TileTensor[
         Self.kv_t.dtype,
@@ -455,7 +455,7 @@ struct KVBuffer[
         ](Coord(tile_row, block_col))
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         k_cache: Self.kv_t,
         batch_idx: Int,
@@ -476,7 +476,7 @@ struct KVBuffer[
         self._next_srcs_ready = False
 
     @inline(.always)
-    def _resolve_indexed_srcs(
+    fn _resolve_indexed_srcs(
         self, tile_start_row: Int
     ) -> type_of(self._next_srcs):
         """Returns this lane's source address for every strip it copies.
@@ -510,7 +510,7 @@ struct KVBuffer[
         return srcs
 
     @inline(.always)
-    def _load_indexed_from_dram[buffer_idx: Int](mut self):
+    fn _load_indexed_from_dram[buffer_idx: Int](mut self):
         """Loads the next tile's rows from per-key addresses.
 
         Same sub-tile split and LDS image as the full-depth `load_from_dram`
@@ -553,7 +553,7 @@ struct KVBuffer[
         self._next_srcs_ready = True
 
     @inline(.always)
-    def load_from_dram[buffer_idx: Int](mut self):
+    fn load_from_dram[buffer_idx: Int](mut self):
         comptime if Self.kv_t.rows_indexed:
             self._load_indexed_from_dram[buffer_idx]()
             return
@@ -653,7 +653,7 @@ struct KVBuffer[
     comptime _rows_per_k_mma = Self.num_mmas
 
     @inline(.always)
-    def get_mma_tile[
+    fn get_mma_tile[
         k_mma_tile_idx: Int,
         bk_tile_idx: Int,
     ](self) -> TileTensor[
@@ -666,7 +666,7 @@ struct KVBuffer[
         return self.kv_mma_op.mma_tile_at[reg_slot, k_mma_tile_idx]()
 
     @inline(.always)
-    def mma_subtile[
+    fn mma_subtile[
         k_mma_tile_idx: Int,
         bk_tile_idx: Int,
     ](self) -> TileTensor[
@@ -686,7 +686,7 @@ struct KVBuffer[
         return self.get_mma_tile[k_mma_tile_idx, bk_tile_idx]()
 
     @inline(.always)
-    def zero_partial_tile_pad(self):
+    fn zero_partial_tile_pad(self):
         """Register-side zero for the OOB tail of the partial K-tile.
 
         When `depth % BK != 0`, the last K-tile (i = depth // BK) spans
@@ -744,7 +744,7 @@ struct KVBuffer[
                 )
 
     @inline(.always)
-    def load_from_shared(self, buffer: Int):
+    fn load_from_shared(self, buffer: Int):
         # The no-index form loads every strip into the reg tile. When the
         # reg tile is chunked (_reg_num_k_tiles < num_k_tiles) slots alias,
         # so the caller must drive the chunk loop explicitly via the
@@ -847,7 +847,7 @@ struct KVBuffer[
                 self.load_from_shared[bk_tile](buffer)
 
     @inline(.always)
-    def load_from_shared[bk_tile: Int](self, buffer: Int):
+    fn load_from_shared[bk_tile: Int](self, buffer: Int):
         var smem_base = self.smem_tile.tile[Self.BN, Self.BK](
             0, buffer * Self._blocks_per_stage
         ).ptr
@@ -1044,7 +1044,7 @@ struct DecodeStreamingKVBuffer[
     var warp_id: UInt32
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         cache: Self.kv_t,
         batch_idx: Int,
@@ -1060,7 +1060,7 @@ struct DecodeStreamingKVBuffer[
         self.warp_id = warp_id
 
     @inline(.always)
-    def _k_smem_view(
+    fn _k_smem_view(
         self,
     ) -> TileTensor[
         Self.kv_t.dtype,
@@ -1077,7 +1077,7 @@ struct DecodeStreamingKVBuffer[
         ](self.smem_ptr, Self._KSmemParentLayout())
 
     @inline(.always)
-    def k_smem_block_tile[
+    fn k_smem_block_tile[
         tile_rows: Int,
     ](self, tile_row: Int) -> TileTensor[
         Self.kv_t.dtype,
@@ -1104,7 +1104,7 @@ struct DecodeStreamingKVBuffer[
         ](Coord(tile_row, Idx[0]))
 
     @inline(.always)
-    def load_from_dram[
+    fn load_from_dram[
         strip_idx: Int
     ](self, gmem_tile: TileTensor[Self.kv_t.dtype, ...],):
         """Load one BK-wide strip from an external DRAM tile to SMEM.
@@ -1245,7 +1245,7 @@ struct DecodeStreamingKVBuffer[
             )
 
     @inline(.always)
-    def load_from_shared(self):
+    fn load_from_shared(self):
         """Load from SMEM to MMA registers."""
         comptime if Self.transpose:
             comptime if Self.kv_t.dtype.is_float8():
@@ -1326,7 +1326,7 @@ struct DecodeStreamingKVBuffer[
                     reg_vec[kg * _v_num_mmas_v + i, 0] = frag
 
     @inline(.always)
-    def get_mma_tile[
+    fn get_mma_tile[
         k_mma_idx: Int,
     ](self) -> TileTensor[
         Self.kv_t.dtype,
@@ -1367,7 +1367,7 @@ trait KVBufferConfig:
 
     @staticmethod
     @inline(.always)
-    def get_wtile_coord() -> IndexList[2]:
+    fn get_wtile_coord() -> IndexList[2]:
         ...
 
 
@@ -1396,7 +1396,7 @@ struct KBufferConfig[BN: Int, BK: Int, WN: Int](KVBufferConfig):
 
     @staticmethod
     @inline(.always)
-    def get_wtile_coord() -> IndexList[2]:
+    fn get_wtile_coord() -> IndexList[2]:
         var warp_col = get_warp_coords[Self.BN, Self.WN]()[1]
         return IndexList[2](warp_col, 0)
 
@@ -1427,7 +1427,7 @@ struct VBufferConfig[BN: Int, BK: Int, WN: Int, depth: Int](KVBufferConfig):
 
     @staticmethod
     @inline(.always)
-    def get_wtile_coord() -> IndexList[2]:
+    fn get_wtile_coord() -> IndexList[2]:
         var warp_col = get_warp_coords[Self.BN, Self.WN]()[1]
         return IndexList[2](0, warp_col)
 
@@ -1574,7 +1574,7 @@ struct DecodeKVBuffer[
     var load_tile_id: Int
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         gmem_tile: Self.GmemTileType,
         smem_tile: Self.SmemTile,
@@ -1592,7 +1592,7 @@ struct DecodeKVBuffer[
         self.load_tile_id = 0
 
     @inline(.always)
-    def load_from_dram(
+    fn load_from_dram(
         mut self,
     ):
         # Build per-iteration DRAM sub-tile on-the-fly.
@@ -1612,7 +1612,7 @@ struct DecodeKVBuffer[
         self.load_tile_id = (self.load_tile_id + 1) % Self.num_stages
 
     @inline(.always)
-    def get_mma_tile(
+    fn get_mma_tile(
         self,
     ) -> TileTensor[
         Self.dtype,
@@ -1630,7 +1630,7 @@ struct DecodeKVBuffer[
         ](self.mma_tile)
 
     @inline(.always)
-    def copy_to_shared[
+    fn copy_to_shared[
         tile_id: Int = 0
     ](self,):
         RegTileWriterLDS[
@@ -1645,7 +1645,7 @@ struct DecodeKVBuffer[
         )
 
     @inline(.always)
-    def load_from_shared[
+    fn load_from_shared[
         k_mma: Int,
     ](self):
         var wtile_coord0 = Self.config.get_wtile_coord()[0]

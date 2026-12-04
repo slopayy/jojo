@@ -22,7 +22,7 @@ from std.benchmark import Bench, BenchConfig, Bencher, BenchId, black_box, keep
 # ===-----------------------------------------------------------------------===#
 # Benchmark Data
 # ===-----------------------------------------------------------------------===#
-def make_dict[size: Int, *, random: Bool = False]() -> Dict[Int, Int]:
+fn make_dict[size: Int, *, random: Bool = False]() -> Dict[Int, Int]:
     var d = Dict[Int, Int]()
     for i in range(0, size):
         comptime if random:
@@ -35,9 +35,9 @@ def make_dict[size: Int, *, random: Bool = False]() -> Dict[Int, Int]:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Dict init
 # ===-----------------------------------------------------------------------===#
-def bench_dict_init(mut b: Bencher) raises:
+fn bench_dict_init(mut b: Bencher) raises:
     @inline(.always)
-    def call_fn():
+    fn call_fn():
         for _ in range(1000):
             var d = Dict[Int, Int]()
             keep(d)
@@ -48,12 +48,12 @@ def bench_dict_init(mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Dict Insert
 # ===-----------------------------------------------------------------------===#
-def bench_dict_insert[size: Int](mut b: Bencher) raises:
+fn bench_dict_insert[size: Int](mut b: Bencher) raises:
     """Insert 10 new items 100_000 times."""
     var items = make_dict[size]()
 
     @inline(.always)
-    def call_fn() raises {mut items}:
+    fn call_fn() raises {mut items}:
         for _ in range(10_000):
             for key in range(size, size + 10):
                 items[key] = Int(random_si64(0, Int64(size)))
@@ -64,12 +64,12 @@ def bench_dict_insert[size: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Dict Lookup
 # ===-----------------------------------------------------------------------===#
-def bench_dict_lookup[size: Int](mut b: Bencher) raises:
+fn bench_dict_lookup[size: Int](mut b: Bencher) raises:
     """Lookup 10 items 100_000 times."""
     var items = make_dict[size]()
 
     @inline(.always)
-    def call_fn() raises {imm items}:
+    fn call_fn() raises {imm items}:
         for _ in range(10_000):
             for key in range(10):
                 var res = items[key]
@@ -81,12 +81,12 @@ def bench_dict_lookup[size: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Dict contains
 # ===-----------------------------------------------------------------------===#
-def bench_dict_contains[size: Int](mut b: Bencher) raises:
+fn bench_dict_contains[size: Int](mut b: Bencher) raises:
     """Check if the dict contains 10 keys 100_000 times."""
     var items = make_dict[size]()
 
     @inline(.always)
-    def call_fn() raises {imm items}:
+    fn call_fn() raises {imm items}:
         for _ in range(100_000):
             for key in range(10):
                 var res = key in items
@@ -98,12 +98,12 @@ def bench_dict_contains[size: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Dict Lookup Miss
 # ===-----------------------------------------------------------------------===#
-def bench_dict_lookup_miss[size: Int](mut b: Bencher) raises:
+fn bench_dict_lookup_miss[size: Int](mut b: Bencher) raises:
     """Lookup 10 missing keys 100_000 times."""
     var items = make_dict[size]()
 
     @inline(.always)
-    def call_fn() raises {imm items}:
+    fn call_fn() raises {imm items}:
         for _ in range(10_000):
             for key in range(size, size + 10):
                 var res = black_box(key) in items
@@ -115,12 +115,12 @@ def bench_dict_lookup_miss[size: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Dict Defaulting Get / Find
 # ===-----------------------------------------------------------------------===#
-def bench_dict_get_default_miss[size: Int](mut b: Bencher) raises:
+fn bench_dict_get_default_miss[size: Int](mut b: Bencher) raises:
     """Look up 10 missing keys through the defaulting `get` 10_000 times."""
     var items = make_dict[size]()
 
     @inline(.always)
-    def call_fn() {imm items}:
+    fn call_fn() {imm items}:
         var total = 0
         for _ in range(10_000):
             for key in range(size, size + 10):
@@ -130,12 +130,12 @@ def bench_dict_get_default_miss[size: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-def bench_dict_find_hit[size: Int](mut b: Bencher) raises:
+fn bench_dict_find_hit[size: Int](mut b: Bencher) raises:
     """Look up 10 present keys through `find` 10_000 times."""
     var items = make_dict[size]()
 
     @inline(.always)
-    def call_fn() {imm items}:
+    fn call_fn() {imm items}:
         var total = 0
         for _ in range(10_000):
             for key in range(10):
@@ -148,12 +148,12 @@ def bench_dict_find_hit[size: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Dict Insert/Delete
 # ===-----------------------------------------------------------------------===#
-def bench_dict_insert_delete[size: Int](mut b: Bencher) raises:
+fn bench_dict_insert_delete[size: Int](mut b: Bencher) raises:
     """Insert and immediately delete 10_000 times."""
     var items = make_dict[size]()
 
     @inline(.always)
-    def call_fn() raises {mut items}:
+    fn call_fn() raises {mut items}:
         for i in range(10_000):
             var key = black_box(size + i)
             items[key] = i
@@ -166,12 +166,12 @@ def bench_dict_insert_delete[size: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Dict Iteration
 # ===-----------------------------------------------------------------------===#
-def bench_dict_iter[size: Int](mut b: Bencher) raises:
+fn bench_dict_iter[size: Int](mut b: Bencher) raises:
     """Iterate over all keys."""
     var items = make_dict[size]()
 
     @inline(.always)
-    def call_fn() raises {imm items}:
+    fn call_fn() raises {imm items}:
         for key in black_box(items):
             keep(key)
 
@@ -188,11 +188,11 @@ def bench_dict_iter[size: Int](mut b: Bencher) raises:
 # subtract it from `bench_dict_popitem_drain` to isolate the drain itself.
 
 
-def bench_dict_build[size: Int](mut b: Bencher) raises:
+fn bench_dict_build[size: Int](mut b: Bencher) raises:
     """Build a dictionary of `size` entries from empty."""
 
     @inline(.always)
-    def call_fn():
+    fn call_fn():
         var items = Dict[Int, Int]()
         for i in range(black_box(size)):
             items[i] = i
@@ -201,7 +201,7 @@ def bench_dict_build[size: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-def bench_dict_accumulate[size: Int](mut b: Bencher) raises:
+fn bench_dict_accumulate[size: Int](mut b: Bencher) raises:
     """Tally a stream of `4 * size` draws over a keyspace of `size`.
 
     This is the shape accumulating code has — word counts, grouping,
@@ -216,7 +216,7 @@ def bench_dict_accumulate[size: Int](mut b: Bencher) raises:
     """
 
     @inline(.always)
-    def call_fn():
+    fn call_fn():
         var n = black_box(size)
         var counts = Dict[Int, Int]()
         var x = UInt64(0x9E3779B97F4A7C15)
@@ -231,7 +231,7 @@ def bench_dict_accumulate[size: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-def bench_dict_popitem_drain[size: Int](mut b: Bencher) raises:
+fn bench_dict_popitem_drain[size: Int](mut b: Bencher) raises:
     """Drain a dictionary entirely through `popitem`.
 
     `popitem` scans the insertion-order array backwards for a live slot, so a
@@ -240,7 +240,7 @@ def bench_dict_popitem_drain[size: Int](mut b: Bencher) raises:
     """
 
     @inline(.always)
-    def call_fn() raises:
+    fn call_fn() raises:
         var items = Dict[Int, Int]()
         for i in range(black_box(size)):
             items[i] = i
@@ -252,12 +252,12 @@ def bench_dict_popitem_drain[size: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-def bench_dict_update[size: Int](mut b: Bencher) raises:
+fn bench_dict_update[size: Int](mut b: Bencher) raises:
     """Merge a dictionary of `size` entries into an empty one."""
     var other = make_dict[size]()
 
     @inline(.always)
-    def call_fn() {imm other}:
+    fn call_fn() {imm other}:
         var items = Dict[Int, Int]()
         items.update(other)
         keep(items)
@@ -265,13 +265,13 @@ def bench_dict_update[size: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-def bench_dict_eq[size: Int](mut b: Bencher) raises:
+fn bench_dict_eq[size: Int](mut b: Bencher) raises:
     """Compare two equal dictionaries, which probes every key."""
     var left = make_dict[size]()
     var right = make_dict[size]()
 
     @inline(.always)
-    def call_fn() {imm left, imm right}:
+    fn call_fn() {imm left, imm right}:
         keep(left == right)
 
     b.iter(call_fn)
@@ -282,7 +282,7 @@ def bench_dict_eq[size: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def total_bytes_used[
+fn total_bytes_used[
     H: Hasher & Defaultable & Deinitable
 ](items: Dict[Int, Int, H]) -> Int:
     # The SIMD group width used internally by Dict's Swiss Table.
@@ -299,7 +299,7 @@ def total_bytes_used[
 # ===-----------------------------------------------------------------------===#
 # Benchmark Main
 # ===-----------------------------------------------------------------------===#
-def main() raises:
+fn main() raises:
     seed()
     var m = Bench(BenchConfig(num_repetitions=5))
     m.bench_function(bench_dict_init, BenchId("bench_dict_init"))

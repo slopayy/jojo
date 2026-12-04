@@ -26,7 +26,7 @@ from std.testing import assert_almost_equal
 from kv_cache_test_utils import CacheLengthsTable, PagedLookupTable
 
 
-def execute_ragged_flash_attention[
+fn execute_ragged_flash_attention[
     num_q_heads: Int,
     kv_params: KVCacheStaticParams,
     type: DType,
@@ -245,7 +245,7 @@ def execute_ragged_flash_attention[
     _ = paged_lut^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # group=4 fp32 (original config)
         execute_ragged_flash_attention[

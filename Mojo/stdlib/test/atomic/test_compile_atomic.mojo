@@ -17,7 +17,7 @@ from std.compile import compile_info
 from std.testing import TestSuite, assert_false, assert_true
 
 
-def _assert_ordered(text: String, first: String, second: String) raises:
+fn _assert_ordered(text: String, first: String, second: String) raises:
     """Asserts that both substrings appear in `text` and that `first`
     occurs before `second`."""
     var first_pos = text.find(first)
@@ -30,8 +30,8 @@ def _assert_ordered(text: String, first: String, second: String) raises:
     )
 
 
-def test_compile_atomic() raises:
-    def my_add_function[
+fn test_compile_atomic() raises:
+    fn my_add_function[
         dtype: DType
     ](mut x: Atomic[Scalar[dtype], scope="agent"]) -> Scalar[dtype]:
         return x.fetch_add(1)
@@ -44,8 +44,8 @@ def test_compile_atomic() raises:
     )
 
 
-def test_compile_fence() raises:
-    def my_fence_function():
+fn test_compile_fence() raises:
+    fn my_fence_function():
         fence[scope="agent"]()
 
     var asm = compile_info[my_fence_function, emission_kind="llvm"]()
@@ -53,8 +53,8 @@ def test_compile_fence() raises:
     assert_true('fence syncscope("agent") seq_cst' in asm)
 
 
-def test_compile_compare_exchange() raises:
-    def my_cmpxchg_function(mut atm: Atomic[Int32, scope="agent"]) -> Bool:
+fn test_compile_compare_exchange() raises:
+    fn my_cmpxchg_function(mut atm: Atomic[Int32, scope="agent"]) -> Bool:
         var expected = Int32(0)
         return atm.compare_exchange(expected, 42)
 
@@ -69,8 +69,8 @@ def test_compile_compare_exchange() raises:
     assert_false("cmpxchg weak" in asm)
 
 
-def test_compile_store() raises:
-    def my_store_function(mut atm: Atomic[Int32, scope="agent"], v: Int32):
+fn test_compile_store() raises:
+    fn my_store_function(mut atm: Atomic[Int32, scope="agent"], v: Int32):
         Atomic[Int32, scope="agent"].store[ordering=Ordering.RELEASE](
             Pointer(to=atm._value), v
         )
@@ -81,8 +81,8 @@ def test_compile_store() raises:
     assert_false("atomicrmw xchg" in asm)
 
 
-def test_compile_store_default_scope() raises:
-    def my_store_function(mut atm: Atomic[Int64], v: Int64):
+fn test_compile_store_default_scope() raises:
+    fn my_store_function(mut atm: Atomic[Int64], v: Int64):
         Atomic[Int64].store[ordering=Ordering.RELEASE](
             Pointer(to=atm._value), v
         )
@@ -94,8 +94,8 @@ def test_compile_store_default_scope() raises:
     assert_false("atomicrmw xchg" in asm)
 
 
-def test_compile_xchg() raises:
-    def my_xchg_function(
+fn test_compile_xchg() raises:
+    fn my_xchg_function(
         mut atm: Atomic[Int32, scope="agent"], v: Int32
     ) -> Int32:
         return Atomic[Int32, scope="agent"]._xchg[ordering=Ordering.SEQUENTIAL](
@@ -109,5 +109,5 @@ def test_compile_xchg() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

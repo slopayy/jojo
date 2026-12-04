@@ -42,7 +42,7 @@ from std.testing import assert_almost_equal
 from std.utils.index import Index, IndexList
 
 
-def test_blockwise_fp8_1d2d_structured[
+fn test_blockwise_fp8_1d2d_structured[
     in_type: DType,
     out_type: DType,
     num_experts: Int,
@@ -315,7 +315,7 @@ def test_blockwise_fp8_1d2d_structured[
     _ = a_host_ptr^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # ============================================================
         # DeepSeek V3 Down projection shapes: K=2048, N=7168

@@ -39,7 +39,7 @@ from std.sys import align_of, size_of
 # ===----------------------------------------------------------------------=== #
 
 
-def _all_types_unique[*Ts: AnyType]() -> Bool:
+fn _all_types_unique[*Ts: AnyType]() -> Bool:
     """Check if all types in the variadic pack are unique.
 
     Returns True if no type appears more than once, False otherwise.
@@ -53,7 +53,7 @@ def _all_types_unique[*Ts: AnyType]() -> Bool:
 
 
 @inline(.nodebug)
-def _check_union_types[*Ts: AnyType]():
+fn _check_union_types[*Ts: AnyType]():
     """Compile-time check that union types are valid.
 
     This function enforces the constraints:
@@ -158,7 +158,7 @@ struct UnsafeUnion[*Ts: AnyType](ImplicitlyCopyable, Movable, Writable):
     # Life cycle methods
     # ===-------------------------------------------------------------------===#
 
-    def __init__(out self, *, unsafe_uninitialized: Tuple[]):
+    fn __init__(out self, *, unsafe_uninitialized: Tuple[]):
         """Unsafely create an uninitialized `UnsafeUnion`.
 
         The storage contains garbage data. You must call `unsafe_set` before
@@ -171,7 +171,7 @@ struct UnsafeUnion[*Ts: AnyType](ImplicitlyCopyable, Movable, Writable):
         _check_union_types[*Self.Ts]()
         __mlir_op.`lit.ownership.mark_initialized`(__get_mvalue_as_litref(self))
 
-    def __init__[T: Movable](out self, var value: T):
+    fn __init__[T: Movable](out self, var value: T):
         """Create a union initialized with the given value.
 
         Parameters:
@@ -195,7 +195,7 @@ struct UnsafeUnion[*Ts: AnyType](ImplicitlyCopyable, Movable, Writable):
         ](), "type is not a union element type"
         self._get_ptr[T]().unsafe_write(value^)
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         """Creates a bitwise copy of the union.
 
         Args:
@@ -205,7 +205,7 @@ struct UnsafeUnion[*Ts: AnyType](ImplicitlyCopyable, Movable, Writable):
         __mlir_op.`lit.ownership.mark_initialized`(__get_mvalue_as_litref(self))
         self._storage = copy._storage
 
-    def __init__(out self, *, deinit move: Self):
+    fn __init__(out self, *, deinit move: Self):
         """Move initializer for the union.
 
         Args:
@@ -223,7 +223,7 @@ struct UnsafeUnion[*Ts: AnyType](ImplicitlyCopyable, Movable, Writable):
     # ===-------------------------------------------------------------------===#
 
     @inline(.nodebug)
-    def _get_ptr[
+    fn _get_ptr[
         origin: Origin, address_space: AddressSpace, //, T: AnyType
     ](ref[origin, address_space] self) -> Pointer[
         T, origin, address_space=address_space
@@ -243,7 +243,7 @@ struct UnsafeUnion[*Ts: AnyType](ImplicitlyCopyable, Movable, Writable):
     # ===-------------------------------------------------------------------===#
 
     @inline(.nodebug)
-    def unsafe_get[
+    fn unsafe_get[
         origin: Origin, address_space: AddressSpace, //, T: AnyType
     ](ref[origin, address_space] self) -> ref[origin, address_space] T:
         """Get a reference to the stored value as type T.
@@ -270,7 +270,7 @@ struct UnsafeUnion[*Ts: AnyType](ImplicitlyCopyable, Movable, Writable):
         """
         return self._get_ptr[T]()[]
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes a representation of the union to the writer.
 
         Since `UnsafeUnion` is untagged and doesn't track the stored type,
@@ -296,7 +296,7 @@ struct UnsafeUnion[*Ts: AnyType](ImplicitlyCopyable, Movable, Writable):
             Named("align", align_of[Self._union_type]()),
         )
 
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """Writes the repr representation of the union to the writer.
 
         Args:
@@ -309,7 +309,7 @@ struct UnsafeUnion[*Ts: AnyType](ImplicitlyCopyable, Movable, Writable):
     # ===-------------------------------------------------------------------===#
 
     @inline(.nodebug)
-    def unsafe_take[T: Movable](mut self) -> T:
+    fn unsafe_take[T: Movable](mut self) -> T:
         """Move the stored value out of the union.
 
         This takes ownership of the stored value, leaving the union in an
@@ -343,7 +343,7 @@ struct UnsafeUnion[*Ts: AnyType](ImplicitlyCopyable, Movable, Writable):
         return self._get_ptr[T]().unsafe_take_pointee()
 
     @inline(.nodebug)
-    def unsafe_set[T: Movable](mut self, var value: T):
+    fn unsafe_set[T: Movable](mut self, var value: T):
         """Set the union to hold the given value.
 
         This overwrites whatever was previously stored. Since all union element
@@ -371,7 +371,7 @@ struct UnsafeUnion[*Ts: AnyType](ImplicitlyCopyable, Movable, Writable):
         self._get_ptr[T]().unsafe_write(value^)
 
     @inline(.nodebug)
-    def unsafe_ptr[
+    fn unsafe_ptr[
         origin: Origin, address_space: AddressSpace, //, T: AnyType
     ](ref[origin, address_space] self) -> Pointer[
         T, origin, address_space=address_space
@@ -408,7 +408,7 @@ struct UnsafeUnion[*Ts: AnyType](ImplicitlyCopyable, Movable, Writable):
     # ===-------------------------------------------------------------------===#
 
     @staticmethod
-    def _is_element[T: AnyType]() -> Bool:
+    fn _is_element[T: AnyType]() -> Bool:
         """Check if T is one of the union's element types.
 
         Returns True if found, False otherwise.

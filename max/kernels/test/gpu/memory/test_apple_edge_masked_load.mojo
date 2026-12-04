@@ -32,7 +32,7 @@ comptime IN_COLS = 3
 comptime OUT_COLS = 4
 
 
-def _gmem_kernel(
+fn _gmem_kernel(
     in_ptr: MutPointer[BFloat16, MutAnyOrigin],
     out_ptr: MutPointer[BFloat16, MutAnyOrigin],
 ):
@@ -43,7 +43,7 @@ def _gmem_kernel(
     (out_ptr + lane * OUT_COLS).store(v)
 
 
-def _general_kernel(
+fn _general_kernel(
     in_ptr: MutPointer[BFloat16, MutAnyOrigin],
     out_ptr: MutPointer[BFloat16, MutAnyOrigin],
 ):
@@ -55,7 +55,7 @@ def _general_kernel(
     (out_ptr + lane * OUT_COLS).store(v)
 
 
-def _check(buf: HostBuffer[.bfloat16]) raises:
+fn _check(buf: HostBuffer[.bfloat16]) raises:
     # Skip rows 0-1: a separate known M5 first-rows blit->compute hazard, not emask.
     for l in range(2, ROWS):
         assert_equal(Float32(buf[l * OUT_COLS + 0]), Float32(3 * l))
@@ -64,7 +64,7 @@ def _check(buf: HostBuffer[.bfloat16]) raises:
         assert_equal(Float32(buf[l * OUT_COLS + 3]), Float32(0))
 
 
-def main() raises:
+fn main() raises:
     var ctx = DeviceContext()
     if ctx.compute_capability() != 5:
         print("SKIP: Apple M5 (compute_capability == 5) required")

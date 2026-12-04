@@ -22,7 +22,7 @@ from std.testing import assert_equal, assert_false, assert_true
 from std.testing import TestSuite
 
 
-def test_os_query() raises:
+fn test_os_query() raises:
     assert_true(CompilationTarget.is_macos())
     assert_false(CompilationTarget.is_linux())
 
@@ -32,7 +32,7 @@ def test_os_query() raises:
     assert_equal(Endian.native(), Endian.little)
 
 
-def test_os_version() raises:
+fn test_os_version() raises:
     var major, minor, patch = _macos_version()
 
     assert_true(major >= 12)
@@ -40,5 +40,5 @@ def test_os_version() raises:
     assert_true(patch >= 0)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

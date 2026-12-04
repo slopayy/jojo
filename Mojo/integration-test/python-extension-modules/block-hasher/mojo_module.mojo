@@ -21,7 +21,7 @@ from std.python.bindings import PythonModuleBuilder
 
 
 @export
-def PyInit_mojo_module() abi("C") -> PythonObject:
+fn PyInit_mojo_module() abi("C") -> PythonObject:
     """Create a Python module with function bindings for `mojo_block_hasher`."""
     try:
         var b = PythonModuleBuilder("mojo_module")
@@ -58,7 +58,7 @@ struct PyArrayObject[dtype: DType](ImplicitlyCopyable):
     # version dependent private members are omitted
     # ...
 
-    def num_elts(self) -> Int:
+    fn num_elts(self) -> Int:
         var num_elts = 1
         for i in range(self.nd):
             num_elts *= self.dimensions[unsafe_offset=i]
@@ -66,7 +66,7 @@ struct PyArrayObject[dtype: DType](ImplicitlyCopyable):
 
 
 @inline(.always)
-def _mojo_block_hasher[
+fn _mojo_block_hasher[
     dtype: DType,
     //,
 ](
@@ -108,7 +108,7 @@ def _mojo_block_hasher[
     return PythonObject(from_owned=result_py_list)
 
 
-def mojo_block_hasher(
+fn mojo_block_hasher(
     py_array_object: PythonObject,
     block_size_obj: PythonObject,
 ) raises -> PythonObject:

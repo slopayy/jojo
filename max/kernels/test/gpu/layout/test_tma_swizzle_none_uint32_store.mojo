@@ -54,7 +54,7 @@ comptime ITERS = (M * N) // ELEMS_PER_ITER  # 8192 / 512 == 16
 
 
 @__llvm_arg_metadata(tma_tile, `nvvm.grid_constant`)
-def tma_store_uint32_kernel[
+fn tma_store_uint32_kernel[
     tile_shape: Coord,
     desc_shape: Coord,
 ](tma_tile: TMATensorTile[.uint32, tile_shape, desc_shape]):
@@ -88,7 +88,7 @@ def tma_store_uint32_kernel[
     cp_async_bulk_wait_group[0]()
 
 
-def test_tma_swizzle_none_uint32_store(ctx: DeviceContext) raises:
+fn test_tma_swizzle_none_uint32_store(ctx: DeviceContext) raises:
     var dst = HostDeviceTileTensor[.uint32](row_major[M, N](), ctx)
 
     # Seed the destination with a distinct ramp so a missing/partial store
@@ -121,7 +121,7 @@ def test_tma_swizzle_none_uint32_store(ctx: DeviceContext) raises:
             assert_equal(dst_host[i, j], UInt32(i * N + j))
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         print("test_tma_swizzle_none_uint32_store")
         test_tma_swizzle_none_uint32_store(ctx)

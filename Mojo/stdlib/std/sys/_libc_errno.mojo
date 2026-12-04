@@ -15,7 +15,7 @@ from std.ffi import CStringSpan, c_char, c_int, external_call
 from std.sys.info import CompilationTarget, platform_map
 
 
-def _errno_ptr(out result: Pointer[c_int, MutUntrackedOrigin]):
+fn _errno_ptr(out result: Pointer[c_int, MutUntrackedOrigin]):
     comptime if CompilationTarget.is_linux():
         result = external_call["__errno_location", type_of(result)]()
     elif CompilationTarget.is_macos():
@@ -24,7 +24,7 @@ def _errno_ptr(out result: Pointer[c_int, MutUntrackedOrigin]):
         CompilationTarget.unsupported_target_error[operation="get_errno"]()
 
 
-def get_errno() -> ErrNo:
+fn get_errno() -> ErrNo:
     """Gets the current value of the libc errno.
 
     This function retrieves the thread-local errno value set by the last
@@ -40,7 +40,7 @@ def get_errno() -> ErrNo:
     return ErrNo(_errno_ptr()[])
 
 
-def set_errno(errno: ErrNo):
+fn set_errno(errno: ErrNo):
     """Sets the C library errno to a specific value.
 
     This function sets the thread-local errno value. It's typically used to
@@ -397,7 +397,7 @@ struct ErrNo(Equatable, TrivialRegisterPassable, Writable):
     """Interface output queue is full."""
     # fmt: on
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         """Constructs an ErrNo from an integer value.
 
         Args:
@@ -408,7 +408,7 @@ struct ErrNo(Equatable, TrivialRegisterPassable, Writable):
         ), "constructed ErrNo from an `Int` out of range of `c_int`"
         self.value = c_int(value)
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes the human-readable error description to a writer.
 
         Args:
@@ -426,7 +426,7 @@ struct ErrNo(Equatable, TrivialRegisterPassable, Writable):
         string.write_to(writer)
 
     @inline(.always)
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         """Checks if two `ErrNo` values are equal.
 
         Args:
@@ -438,7 +438,7 @@ struct ErrNo(Equatable, TrivialRegisterPassable, Writable):
         return self.value == other.value
 
     @inline(.always)
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         """Checks if two `ErrNo` values are not equal.
 
         Args:

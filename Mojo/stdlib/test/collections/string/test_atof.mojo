@@ -21,7 +21,7 @@ from std.testing import assert_equal, assert_raises, assert_true
 from std.testing import TestSuite
 
 
-def test_basic_parsing() raises:
+fn test_basic_parsing() raises:
     """Test basic parsing functionality."""
     assert_equal(atof("123"), 123.0)
     assert_equal(atof("123.456"), 123.456)
@@ -29,7 +29,7 @@ def test_basic_parsing() raises:
     assert_equal(atof("+123.456"), 123.456)
 
 
-def test_scientific_notation() raises:
+fn test_scientific_notation() raises:
     """Test scientific notation parsing, which contained the primary bug."""
     assert_equal(atof("1.23e2"), 123.0)
     assert_equal(atof("1.23e+2"), 123.0)
@@ -39,14 +39,14 @@ def test_scientific_notation() raises:
     assert_equal(atof("1.23E-2"), 0.0123)
 
 
-def test_short_decimal_scan_bounds() raises:
+fn test_short_decimal_scan_bounds() raises:
     var empty = ""
     assert_true(not scan_short_decimal(empty.as_bytes(), 0).ok)
     var text = "1234567"
     assert_true(not scan_short_decimal(text.as_bytes(), text.byte_length()).ok)
 
 
-def test_short_mantissa_with_long_exponent() raises:
+fn test_short_mantissa_with_long_exponent() raises:
     # The long exponent makes these inputs reach the word scanner in atof.
     assert_equal(atof("1234567e00000001"), 12345670.0)
     assert_equal(atof("12345.6e00000001"), 123456.0)
@@ -61,7 +61,7 @@ def test_short_mantissa_with_long_exponent() raises:
         _ = atof("1/2e000000000001")
 
 
-def test_short_decimal_scan_paths() raises:
+fn test_short_decimal_scan_paths() raises:
     """Test the word-scan paths of `scan_short_decimal`.
 
     `atof` reaches the scanner only for inputs of sixteen bytes or more,
@@ -92,7 +92,7 @@ def test_short_decimal_scan_paths() raises:
     assert_equal(signed.terminator, Byte(0))
 
 
-def test_nan_and_inf() raises:
+fn test_nan_and_inf() raises:
     """Test NaN and infinity parsing."""
     assert_true(isnan(atof("nan")))
     assert_true(isnan(atof("NaN")))
@@ -103,26 +103,26 @@ def test_nan_and_inf() raises:
     assert_true(isinf(atof("-infinity")))
 
 
-def test_leading_decimal() raises:
+fn test_leading_decimal() raises:
     """Test parsing with leading decimal point."""
     assert_equal(atof(".123"), 0.123)
     assert_equal(atof("-.123"), -0.123)
     assert_equal(atof("+.123"), 0.123)
 
 
-def test_trailing_f() raises:
+fn test_trailing_f() raises:
     """Test parsing with trailing 'f'."""
     assert_equal(atof("123.456f"), 123.456)
     assert_equal(atof("123.456F"), 123.456)
 
 
-def test_large_exponents() raises:
+fn test_large_exponents() raises:
     """Test handling of large exponents."""
     assert_equal(atof("1e309"), inf[.float64]())
     assert_equal(atof("1e-309"), 1e-309)
 
 
-def test_malformed_numbers_rejected() raises:
+fn test_malformed_numbers_rejected() raises:
     """Test that malformed numbers raise instead of being partially parsed."""
     # The old right-to-left parser silently skipped the offending
     # characters, reading "1-2" as 12.0, "1e--5" as 1e-5, and so on.
@@ -145,7 +145,7 @@ def test_malformed_numbers_rejected() raises:
             _ = atof(text)
 
 
-def test_error_cases() raises:
+fn test_error_cases() raises:
     """Test error cases."""
     with assert_raises(
         contains=(
@@ -165,7 +165,7 @@ def test_error_cases() raises:
     assert_equal(atof("47421763.548648646474532187448684"), 47421763.54864865)
 
 
-def test_slow_path() raises:
+fn test_slow_path() raises:
     """Test exact rounding of long mantissas via the big-integer slow path.
 
     Numbers with more than 19 significant digits only fall back to the
@@ -237,7 +237,7 @@ def test_slow_path() raises:
     assert_equal(atof(sticky), 1.0000000000000002)
 
 
-def test_digit_runs_at_buffer_end() raises:
+fn test_digit_runs_at_buffer_end() raises:
     """Test digit runs that stop exactly at the end of the input.
 
     `scan_digits` consumes runs eight bytes at a time with a byte loop for
@@ -287,7 +287,7 @@ def test_digit_runs_at_buffer_end() raises:
     assert_equal(atof("1.e5"), 100000.0)
 
 
-def test_leading_zeros() raises:
+fn test_leading_zeros() raises:
     """Test long runs of leading zeros.
 
     Leading zeros must not consume the 19-digit mantissa budget, whether
@@ -367,7 +367,7 @@ comptime numbers_to_test = [
 ]
 
 
-def test_atof_generate_cases() raises:
+fn test_atof_generate_cases() raises:
     for number, number_as_str in materialize[numbers_to_test]():
         for suffix in ["", "f", "F"]:
             for exponent in ["e", "E"]:
@@ -382,7 +382,7 @@ def test_atof_generate_cases() raises:
                     assert_equal(atof(final_string), final_value)
 
 
-def test_normal_subnormal_boundary() raises:
+fn test_normal_subnormal_boundary() raises:
     var as_bits = lambda (f: Float64) -> UInt64: bitcast[.uint64](f)
 
     # Smallest normal: biased exponent 1, mantissa 0
@@ -403,7 +403,7 @@ def test_normal_subnormal_boundary() raises:
     assert_true(as_bits(reported_bug) >= UInt64(0x0010000000000000))
 
 
-def test_large_mantissa_rounding() raises:
+fn test_large_mantissa_rounding() raises:
     """Mantissas above 2^53 take the Eisel-Lemire path and must round to
     nearest, ties to even."""
     # Both inputs round to ...680, where adjacent doubles are spaced by 16.
@@ -417,5 +417,5 @@ def test_large_mantissa_rounding() raises:
     assert_equal(atof("1234567890123456789"), 1.2345678901234568e18)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

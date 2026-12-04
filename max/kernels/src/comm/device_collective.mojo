@@ -24,7 +24,7 @@ from max.runtime.asyncrt import task_id_for_device
 
 
 @inline(.always)
-def _launch_device_collective[
+fn _launch_device_collective[
     num_devices: Int,
     F: def[Int]() raises -> None,
 ](func: F, var dev_ctxs: Array[DeviceContext, num_devices]) raises:
@@ -70,7 +70,7 @@ def _launch_device_collective[
 
     # Wrap the launch function in a Mojo async function which does not raise.
     @inline(.always)
-    __async def wrapper[index: Int]() {mut errors, mut gate, imm} -> None:
+    __async fn wrapper[index: Int]() {mut errors, mut gate, imm} -> None:
         # Lets this worker's own loads through the gate its collective holds.
         with CollectiveEnqueueScope(dev_ctxs[index]):
             try:
@@ -81,12 +81,12 @@ def _launch_device_collective[
 
     # Dispatch to the worker threads that have affinity for each device.
     @inline(.always)
-    def dispatch() {imm}:
+    fn dispatch() {imm}:
         comptime for i in range(num_devices):
             group[]._create_task(wrapper[i](), desired_worker_id=worker_ids[i])
 
     @inline(.always)
-    __async def dispatch_when_granted() {imm} -> None:
+    __async fn dispatch_when_granted() {imm} -> None:
         __await gate
         dispatch()
 
@@ -109,7 +109,7 @@ def _launch_device_collective[
 
 
 @inline(.always)
-def _launch_device_collective[
+fn _launch_device_collective[
     num_devices: Int,
     F: def[Int]() raises -> None,
 ](func: F, var dev_ctxs: DeviceContextArray) raises:

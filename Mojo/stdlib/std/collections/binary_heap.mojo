@@ -44,7 +44,7 @@ struct BinaryHeap[T: Copyable & Comparable & Deinitable](
     var _data: List[Self.T]
     """Backing storage for heap"""
 
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         """Gets the size of the binary heap.
 
         Returns:
@@ -52,11 +52,11 @@ struct BinaryHeap[T: Copyable & Comparable & Deinitable](
         """
         return len(self._data)
 
-    def __init__(out self):
+    fn __init__(out self):
         """Constructs an empty heap."""
         self._data = List[Self.T]()
 
-    def __init__(out self, *, capacity: Int):
+    fn __init__(out self, *, capacity: Int):
         """Constructs a heap with a given capacity.
 
         Args:
@@ -64,11 +64,11 @@ struct BinaryHeap[T: Copyable & Comparable & Deinitable](
         """
         self._data = List[Self.T](capacity=capacity)
 
-    def clear(mut self):
+    fn clear(mut self):
         """Clears the elements in the heap."""
         self._data.clear()
 
-    def _heapify_up(mut self, start: Int, var pos: Int):
+    fn _heapify_up(mut self, start: Int, var pos: Int):
         """Pulls a new element at `pos` up into the heap starting at `start`.
 
         Args:
@@ -93,7 +93,7 @@ struct BinaryHeap[T: Copyable & Comparable & Deinitable](
         # fill the hole back in
         (data_ptr.unsafe_offset(pos)).unsafe_write(element^)
 
-    def _heapify_down(mut self, var pos: Int):
+    fn _heapify_down(mut self, var pos: Int):
         """Restores the heap property.
 
         First sinks the element at "pos" down to the bottom of the heap
@@ -125,7 +125,7 @@ struct BinaryHeap[T: Copyable & Comparable & Deinitable](
 
         self._heapify_up(start, pos)
 
-    def push(mut self, var val: Self.T):
+    fn push(mut self, var val: Self.T):
         """Adds a value to the heap.
 
         Args:
@@ -134,7 +134,7 @@ struct BinaryHeap[T: Copyable & Comparable & Deinitable](
         self._data.append(val^)
         self._heapify_up(0, len(self) - 1)
 
-    def pop(mut self) -> Self.T:
+    fn pop(mut self) -> Self.T:
         """Removes the largest item from the heap and returns it.
 
         Aborts if the heap is empty.
@@ -151,7 +151,7 @@ struct BinaryHeap[T: Copyable & Comparable & Deinitable](
             self._heapify_down(0)
         return item^
 
-    def peek(imm self) -> ref[self._data[0]] Self.T:
+    fn peek(imm self) -> ref[self._data[0]] Self.T:
         """Gets a reference to the largest element in the heap.
 
         Returns:

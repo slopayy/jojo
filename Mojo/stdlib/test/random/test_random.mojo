@@ -28,7 +28,7 @@ from std.random import (
 from std.testing import assert_equal, assert_false, assert_true, TestSuite
 
 
-def test_random() raises:
+fn test_random() raises:
     """Test basic random number generation for all numeric types.
 
     This is a smoke test verifying that random number generators produce
@@ -86,7 +86,7 @@ def test_random() raises:
         )
 
 
-def test_seed_normal() raises:
+fn test_seed_normal() raises:
     """Test that `randn_float64` produces a proper normal distribution.
 
     This validates that the Box-Muller transform implementation correctly
@@ -137,7 +137,7 @@ def test_seed_normal() raises:
     )
 
 
-def test_seed() raises:
+fn test_seed() raises:
     """Test that seeding produces reproducible random sequences."""
     seed(5)
     var some_float = random_float64(0, 1)
@@ -150,7 +150,7 @@ def test_seed() raises:
     assert_equal(some_unsigned_integer, random_ui64(0, 255))
 
 
-def test_shuffle() raises:
+fn test_shuffle() raises:
     """Test the Fisher-Yates shuffle implementation.
 
     This validates that `shuffle()` correctly randomizes list order while
@@ -251,7 +251,7 @@ def test_shuffle() raises:
     assert_true(l != m)
 
 
-def test_random_edge_cases() raises:
+fn test_random_edge_cases() raises:
     """Test edge cases in random number generation.
 
     This validates correct behavior for unusual but valid inputs that often
@@ -305,7 +305,7 @@ def test_random_edge_cases() raises:
     assert_equal(edge1, edge2)
 
 
-def test_random_float64_special_values() raises:
+fn test_random_float64_special_values() raises:
     """Test random_float64 with extreme and special IEEE 754 values."""
     # Test with very large ranges (near infinity)
     # These should not overflow or produce inf/nan
@@ -321,7 +321,7 @@ def test_random_float64_special_values() raises:
     assert_true(near_zero <= 1e-100)
 
 
-def test_uniformity_basic() raises:
+fn test_uniformity_basic() raises:
     """Basic test for uniform distribution of random numbers.
 
     This performs a simple chi-square-like test to verify that random_ui64
@@ -383,7 +383,7 @@ def test_uniformity_basic() raises:
     assert_equal(sum_samples, total_samples)
 
 
-def test_normal_distribution_edge_cases() raises:
+fn test_normal_distribution_edge_cases() raises:
     """Test edge cases for normal distribution generation.
 
     The Box-Muller transform can behave unexpectedly with extreme parameters.
@@ -492,7 +492,7 @@ def test_normal_distribution_edge_cases() raises:
     assert_true(abs(large_mean - 1e100) < 10.0)
 
 
-def test_full_range_integers() raises:
+fn test_full_range_integers() raises:
     """Test random integers with full type range don't always return min."""
     seed(42)
 
@@ -512,5 +512,5 @@ def test_full_range_integers() raises:
     assert_true(got_non_min, "Full-range Int64 should not always return MIN")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

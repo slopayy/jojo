@@ -77,7 +77,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var num_tokens: Int
     var dist: Int  # score value-distribution id (see _fuzz: VD_*)
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(
             "num_tokens=",
             self.num_tokens,
@@ -90,7 +90,7 @@ struct CaseSpec(Copyable, Movable, Writable):
         )
 
 
-def gen_specs(n: Int) -> List[CaseSpec]:
+fn gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         var num_tokens = boundary_int(1, 4096, 128)
@@ -104,7 +104,7 @@ def gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-def _check_router(
+fn _check_router(
     actual_idx: Span[Int32, _],
     actual_w: Span[Scalar[scores_type], _],
     scores: Span[Scalar[scores_type], _],
@@ -205,7 +205,7 @@ def _check_router(
     return True
 
 
-def _token_all_finite(scores: Span[Scalar[scores_type], _], t: Int) -> Bool:
+fn _token_all_finite(scores: Span[Scalar[scores_type], _], t: Int) -> Bool:
     """Whether every score for token `t` is finite."""
     var base = t * N_EXPERTS
     for e in range(N_EXPERTS):
@@ -214,7 +214,7 @@ def _token_all_finite(scores: Span[Scalar[scores_type], _], t: Int) -> Bool:
     return True
 
 
-def _check_index_contract(
+fn _check_index_contract(
     actual_idx: Span[Int32, _],
     scores: Span[Scalar[scores_type], _],
     num_tokens: Int,
@@ -256,7 +256,7 @@ def _check_index_contract(
     return True
 
 
-def run_one_case(
+fn run_one_case(
     ctx: DeviceContext,
     spec: CaseSpec,
     check: Bool = False,
@@ -329,7 +329,7 @@ def run_one_case(
     _ = w_dev
 
 
-def main() raises:
+fn main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

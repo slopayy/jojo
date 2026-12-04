@@ -74,7 +74,7 @@ from extensibility import (
 
 
 @inline(.always)
-def generic_fused_qkv_matmul_kv_cache_bshd_paged[
+fn generic_fused_qkv_matmul_kv_cache_bshd_paged[
     dtype: DType,
     target: StaticString = "cpu",
 ](
@@ -106,7 +106,7 @@ def generic_fused_qkv_matmul_kv_cache_bshd_paged[
     """
 
     @inline(.always)
-    def description_fn() {imm} -> String:
+    fn description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -155,7 +155,7 @@ def generic_fused_qkv_matmul_kv_cache_bshd_paged[
 
 
 @inline(.always)
-def _fused_qkv_matmul_kv_cache[
+fn _fused_qkv_matmul_kv_cache[
     dtype: DType,
     collection_t: KVCollectionT,
     //,
@@ -206,7 +206,7 @@ def _fused_qkv_matmul_kv_cache[
 
 
 @inline(.always)
-def _fused_qkv_matmul_kv_cache_impl[
+fn _fused_qkv_matmul_kv_cache_impl[
     dtype: DType,
     collection_t: KVCollectionT,
     //,
@@ -265,7 +265,7 @@ def _fused_qkv_matmul_kv_cache_impl[
     @__parameter
     @__copy_capture(q_dim, qk_offset, SEQ_LEN, k_cache, v_cache, valid_lengths)
     @inline(.always)
-    def write_to_cache[
+    fn write_to_cache[
         dtype_: DType, width: SIMDLength, *, alignment: Int = 1
     ](idx: Coord, val: SIMD[dtype_, width]):
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -310,7 +310,7 @@ def _fused_qkv_matmul_kv_cache_impl[
 
 
 @inline(.always)
-def _matmul_common[
+fn _matmul_common[
     dtype: DType,
     //,
     *,
@@ -373,7 +373,7 @@ def _matmul_common[
 
 
 @inline(.always)
-def generic_flash_attention_kv_cache_padded[
+fn generic_flash_attention_kv_cache_padded[
     collection_t: KVCollectionT,
     dtype: DType,
     //,
@@ -393,7 +393,7 @@ def generic_flash_attention_kv_cache_padded[
     sink_weights: OptionalReg[ImmutTileTensor1D[dtype]] = None,
 ) raises:
     @inline(.always)
-    def description_fn() {imm} -> String:
+    fn description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -438,7 +438,7 @@ def generic_flash_attention_kv_cache_padded[
         )
 
 
-def _flash_attention_dispatch[
+fn _flash_attention_dispatch[
     dtype: DType,
     collection_t: KVCollectionT,
     //,
@@ -459,7 +459,7 @@ def _flash_attention_dispatch[
     var k = kv_cache.get_key_cache(Int(layer_idx))
     var v = kv_cache.get_value_cache(Int(layer_idx))
 
-    def _dispatch_flash_attention[
+    fn _dispatch_flash_attention[
         mask_t: MHAMask
     ](mask: mask_t) raises {var k, var v, imm}:
         comptime if is_cpu[target]():
@@ -493,7 +493,7 @@ def _flash_attention_dispatch[
 
 
 @__name(t"fused_qk_rms_norm_ragged_paged_gpu_{dtype}_{multiply_before_cast}")
-def _fused_qk_rms_norm_ragged_paged_gpu[
+fn _fused_qk_rms_norm_ragged_paged_gpu[
     cache_t: KVCacheT,
     q_out_layout: TensorLayout,
     q_out_origin: Origin[mut=True],
@@ -618,7 +618,7 @@ def _fused_qk_rms_norm_ragged_paged_gpu[
             )
 
 
-def fused_qk_rms_norm_ragged_paged[
+fn fused_qk_rms_norm_ragged_paged[
     dtype: DType,
     params: KVCacheStaticParams,
     page_size: Int,
@@ -681,7 +681,7 @@ def fused_qk_rms_norm_ragged_paged[
     var rows = q_rows + k_rows
 
     @inline(.always)
-    def description_fn() {imm} -> String:
+    fn description_fn() {imm} -> String:
         return (
             trace_arg(
                 "q_proj", coord_to_index_list(q_proj.layout.shape_coord())
@@ -762,7 +762,7 @@ def fused_qk_rms_norm_ragged_paged[
 
 
 @inline(.always)
-def _fused_qk_rms_norm_rope_process_row[
+fn _fused_qk_rms_norm_rope_process_row[
     cache_t: KVCacheT,
     q_out_layout: TensorLayout,
     q_out_origin: Origin[mut=True],
@@ -999,7 +999,7 @@ def _fused_qk_rms_norm_rope_process_row[
 @__name(
     t"fused_qk_rms_norm_rope_ragged_paged_gpu_{dtype}_{q_out_dtype}_{multiply_before_cast}_{interleaved}"
 )
-def _fused_qk_rms_norm_rope_ragged_paged_gpu[
+fn _fused_qk_rms_norm_rope_ragged_paged_gpu[
     cache_t: KVCacheT,
     q_out_layout: TensorLayout,
     q_out_origin: Origin[mut=True],
@@ -1104,7 +1104,7 @@ def _fused_qk_rms_norm_rope_ragged_paged_gpu[
 
 
 @inline(.always)
-def fused_qk_rms_norm_rope_ragged_paged[
+fn fused_qk_rms_norm_rope_ragged_paged[
     dtype: DType,
     q_out_dtype: DType,
     freq_dtype: DType,
@@ -1207,7 +1207,7 @@ def fused_qk_rms_norm_rope_ragged_paged[
     var rows = q_rows + k_rows
 
     @inline(.always)
-    def description_fn() {imm} -> String:
+    fn description_fn() {imm} -> String:
         return (
             trace_arg(
                 "q_output", coord_to_index_list(q_output.layout.shape_coord())
@@ -1302,7 +1302,7 @@ def fused_qk_rms_norm_rope_ragged_paged[
 @__name(
     t"fused_dual_qk_rms_norm_rope_ragged_paged_gpu_{dtype}_{q_main_out_dtype}_{multiply_before_cast}_{interleaved}"
 )
-def _fused_dual_qk_rms_norm_rope_ragged_paged_gpu[
+fn _fused_dual_qk_rms_norm_rope_ragged_paged_gpu[
     main_cache_t: KVCacheT,
     index_cache_t: KVCacheT,
     q_main_out_layout: TensorLayout,
@@ -1492,7 +1492,7 @@ def _fused_dual_qk_rms_norm_rope_ragged_paged_gpu[
 
 
 @inline(.always)
-def fused_dual_qk_rms_norm_rope_ragged_paged[
+fn fused_dual_qk_rms_norm_rope_ragged_paged[
     dtype: DType,
     q_main_out_dtype: DType,
     q_index_out_dtype: DType,
@@ -1652,7 +1652,7 @@ def fused_dual_qk_rms_norm_rope_ragged_paged[
     var rows = q_main_rows + k_main_rows + q_index_rows + k_index_rows
 
     @inline(.always)
-    def description_fn() {imm} -> String:
+    fn description_fn() {imm} -> String:
         return (
             trace_arg(
                 "q_main_output",
@@ -1767,7 +1767,7 @@ def fused_dual_qk_rms_norm_rope_ragged_paged[
 
 
 @inline(.always)
-def nvfp4_kv_write_row[
+fn nvfp4_kv_write_row[
     cache_t: KVCacheT,
     gamma_layout: TensorLayout,
     gamma_origin: ImmOrigin,
@@ -2005,7 +2005,7 @@ def nvfp4_kv_write_row[
 @__name(
     t"fused_dual_qk_rms_norm_rope_nvfp4_ragged_paged_gpu_{dtype}_{q_main_out_dtype}_{multiply_before_cast}_{interleaved}"
 )
-def fused_dual_qk_rms_norm_rope_nvfp4_ragged_paged_gpu[
+fn fused_dual_qk_rms_norm_rope_nvfp4_ragged_paged_gpu[
     main_cache_t: KVCacheT,
     main_v_cache_t: KVCacheT,
     index_cache_t: KVCacheT,
@@ -2280,7 +2280,7 @@ def fused_dual_qk_rms_norm_rope_nvfp4_ragged_paged_gpu[
 
 
 @inline(.always)
-def fused_dual_qk_rms_norm_rope_nvfp4_ragged_paged[
+fn fused_dual_qk_rms_norm_rope_nvfp4_ragged_paged[
     dtype: DType,
     q_main_out_dtype: DType,
     q_index_out_dtype: DType,
@@ -2424,7 +2424,7 @@ def fused_dual_qk_rms_norm_rope_nvfp4_ragged_paged[
     )
 
     @inline(.always)
-    def description_fn() {imm} -> String:
+    fn description_fn() {imm} -> String:
         return (
             trace_arg(
                 "q_main_output",
@@ -2537,7 +2537,7 @@ def fused_dual_qk_rms_norm_rope_nvfp4_ragged_paged[
         )
 
 
-def rms_norm_kv_cache_ragged_paged[
+fn rms_norm_kv_cache_ragged_paged[
     dtype: DType,
     params: KVCacheStaticParams,
     page_size: Int,
@@ -2612,7 +2612,7 @@ def rms_norm_kv_cache_ragged_paged[
     @inline(.always)
     @__parameter
     @__copy_capture(k_cache, input_row_offsets)
-    def key_cache_input_fn[
+    fn key_cache_input_fn[
         width: Int, alignment: Int
     ](idx: Coord) -> SIMD[dtype, width]:
         comptime assert (
@@ -2650,7 +2650,7 @@ def rms_norm_kv_cache_ragged_paged[
     @inline(.always)
     @__parameter
     @__copy_capture(k_cache)
-    def key_cache_output_fn[
+    fn key_cache_output_fn[
         width: SIMDLength, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) -> None:
         comptime assert (
@@ -2708,7 +2708,7 @@ def rms_norm_kv_cache_ragged_paged[
         )
 
 
-def rms_norm_value_cache_ragged_paged[
+fn rms_norm_value_cache_ragged_paged[
     dtype: DType,
     params: KVCacheStaticParams,
     page_size: Int,
@@ -2764,7 +2764,7 @@ def rms_norm_value_cache_ragged_paged[
     @inline(.always)
     @__parameter
     @__copy_capture(v_cache, input_row_offsets)
-    def value_cache_input_fn[
+    fn value_cache_input_fn[
         width: Int, alignment: Int
     ](idx: Coord) -> SIMD[dtype, width]:
         comptime assert idx.rank == rank, (
@@ -2801,7 +2801,7 @@ def rms_norm_value_cache_ragged_paged[
     @inline(.always)
     @__parameter
     @__copy_capture(v_cache)
-    def value_cache_output_fn[
+    fn value_cache_output_fn[
         width: SIMDLength, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) -> None:
         comptime assert idx.rank == rank, (
@@ -2871,7 +2871,7 @@ def rms_norm_value_cache_ragged_paged[
 # wrappers stay origin-generic (`...`) instead of pinning their args to
 # any-origin.
 @__unsafe_nested_origins_read_only
-def _print_cache[
+fn _print_cache[
     collection_t: KVCollectionT,
     *,
 ](
@@ -2913,7 +2913,7 @@ def _print_cache[
             print()
 
 
-def print_kv_cache_paged_generic_cpu[
+fn print_kv_cache_paged_generic_cpu[
     target: StaticString,
     dtype: DType,
     kv_params: KVCacheStaticParams,
@@ -2950,7 +2950,7 @@ def print_kv_cache_paged_generic_cpu[
     )
 
 
-def print_kv_cache_paged_generic_gpu[
+fn print_kv_cache_paged_generic_gpu[
     target: StaticString,
     dtype: DType,
     kv_params: KVCacheStaticParams,
@@ -3089,7 +3089,7 @@ def print_kv_cache_paged_generic_gpu[
 # ===-----------------------------------------------------------------------===#
 
 
-def generic_get_paged_cache[
+fn generic_get_paged_cache[
     dtype: DType,
 ](
     blocks: MutableInputTensor[dtype=dtype, rank=6, ...],
@@ -3138,7 +3138,7 @@ def generic_get_paged_cache[
     )
 
 
-def generic_get_paged_cache_with_scales[
+fn generic_get_paged_cache_with_scales[
     dtype: DType,
     scale_dtype: DType,
 ](
@@ -3217,7 +3217,7 @@ def generic_get_paged_cache_with_scales[
     )
 
 
-def generic_get_paged_cache[
+fn generic_get_paged_cache[
     dtype: DType,
     kv_params: KVCacheStaticParams,
     page_size: Int,
@@ -3252,7 +3252,7 @@ def generic_get_paged_cache[
     }
 
 
-def generic_get_paged_cache_with_scales[
+fn generic_get_paged_cache_with_scales[
     dtype: DType,
     scale_dtype: DType,
     kv_params: KVCacheStaticParams,

@@ -84,7 +84,7 @@ struct Struct_kv_cache_store_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         kv_type: DType,
         target: StaticString,
@@ -119,7 +119,7 @@ struct Struct_kv_cache_store_paged:
 
         @__parameter
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             width: Int, alignment: Int
         ](idx: Coord) capturing -> SIMD[kv_type, width]:
             # The value dtype is the producer compute dtype (bf16), which need
@@ -149,7 +149,7 @@ struct Struct_kv_cache_gather_rows_ragged_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         kv_type: DType,
         //,
         key_or_value: Int,
@@ -199,7 +199,7 @@ struct Struct_kv_cache_store_k_scales_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         cache_dtype: DType,
         scale_dtype: DType,
         target: StaticString,
@@ -253,7 +253,7 @@ struct Struct_kv_cache_store_k_scales_paged:
             DType.int64
         ]()
 
-        def write_scale_to_cache[
+        fn write_scale_to_cache[
             width: Int,
             alignment: Int = 1,
         ](idx: Coord) {
@@ -315,7 +315,7 @@ struct Struct_kv_cache_store_padded:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType, target: StaticString, key_or_value: Int
     ](
         inputs: FusedInputTensor[dtype=dtype, rank=4, ...],
@@ -347,7 +347,7 @@ struct Struct_kv_cache_store_padded:
 
         @__parameter
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             width: Int, alignment: Int
         ](idx: Coord) capturing -> SIMD[dtype, width]:
             comptime assert idx.rank == 4
@@ -370,7 +370,7 @@ struct Struct_rms_norm_kv_cache_ragged_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         multiply_before_cast: Bool,
         per_head_norm: Bool,
@@ -423,7 +423,7 @@ struct Struct_fused_qk_rms_norm_ragged_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         multiply_before_cast: Bool,
         cache_dtype: DType,
@@ -482,7 +482,7 @@ struct Struct_fused_qk_rms_norm_rope_ragged_paged[interleaved: Bool]:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         q_out_dtype: DType,
         freq_dtype: DType,
@@ -524,7 +524,7 @@ struct Struct_fused_qk_rms_norm_rope_ragged_paged[interleaved: Bool]:
         )
 
         @inline(.always)
-        def q_input_fn[
+        fn q_input_fn[
             width: Int, alignment: Int
         ](token: Int, head: Int, col: Int) {var q_proj} -> SIMD[dtype, width]:
             return q_proj._fused_load[width=width, element_alignment=alignment](
@@ -569,7 +569,7 @@ struct Struct_fused_qk_rms_norm_rope_ragged_paged_dual[interleaved: Bool]:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         q_main_out_dtype: DType,
         q_index_out_dtype: DType,
@@ -631,7 +631,7 @@ struct Struct_fused_qk_rms_norm_rope_ragged_paged_dual[interleaved: Bool]:
         )
 
         @inline(.always)
-        def main_q_input_fn[
+        fn main_q_input_fn[
             width: Int, alignment: Int
         ](token: Int, head: Int, col: Int) {var q_main_proj} -> SIMD[
             dtype, width
@@ -641,7 +641,7 @@ struct Struct_fused_qk_rms_norm_rope_ragged_paged_dual[interleaved: Bool]:
             ]((token, head, col))
 
         @inline(.always)
-        def index_q_input_fn[
+        fn index_q_input_fn[
             width: Int, alignment: Int
         ](token: Int, head: Int, col: Int) {var q_index_proj} -> SIMD[
             dtype, width
@@ -676,7 +676,7 @@ struct Struct_fused_qk_rms_norm_rope_ragged_paged_dual[interleaved: Bool]:
 
 
 @inline(.always)
-def load_staged_row[
+fn load_staged_row[
     width: Int, alignment: Int
 ](proj: FusedInputTensor[rank=3, ...], token: Int, head: Int, col: Int) -> SIMD[
     proj.dtype, width
@@ -702,7 +702,7 @@ def load_staged_row[
 
 
 @inline(.always)
-def fused_dual_qk_rms_norm_rope_nvfp4_from_graph[
+fn fused_dual_qk_rms_norm_rope_nvfp4_from_graph[
     dtype: DType,
     q_main_out_dtype: DType,
     q_index_out_dtype: DType,
@@ -773,31 +773,31 @@ def fused_dual_qk_rms_norm_rope_nvfp4_from_graph[
     """
 
     @inline(.always)
-    def q_main_fn[
+    fn q_main_fn[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var q_main_proj} -> SIMD[dtype, width]:
         return load_staged_row[width, alignment](q_main_proj, token, head, col)
 
     @inline(.always)
-    def k_main_fn[
+    fn k_main_fn[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var k_main_proj} -> SIMD[dtype, width]:
         return load_staged_row[width, alignment](k_main_proj, token, head, col)
 
     @inline(.always)
-    def v_main_fn[
+    fn v_main_fn[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var v_main_proj} -> SIMD[dtype, width]:
         return load_staged_row[width, alignment](v_main_proj, token, head, col)
 
     @inline(.always)
-    def q_index_fn[
+    fn q_index_fn[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var q_index_proj} -> SIMD[dtype, width]:
         return load_staged_row[width, alignment](q_index_proj, token, head, col)
 
     @inline(.always)
-    def k_index_fn[
+    fn k_index_fn[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var k_index_proj} -> SIMD[dtype, width]:
         return load_staged_row[width, alignment](k_index_proj, token, head, col)
@@ -848,7 +848,7 @@ struct Struct_fused_qk_rms_norm_rope_ragged_paged_dual_nvfp4[interleaved: Bool]:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         q_main_out_dtype: DType,
         q_index_out_dtype: DType,
@@ -969,7 +969,7 @@ struct Struct_fused_qk_rms_norm_rope_ragged_paged_dual_nvfp4_nvfp4_index[
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         q_main_out_dtype: DType,
         q_index_out_dtype: DType,
@@ -1081,7 +1081,7 @@ struct Struct_rms_norm_value_cache_ragged_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         multiply_before_cast: Bool,
         per_head_norm: Bool,
@@ -1134,7 +1134,7 @@ struct Struct_print_kv_cache_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         //,
         target: StaticString,
@@ -1174,7 +1174,7 @@ struct Struct_kv_matmul_ragged_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         //,
         target: StaticString,
@@ -1216,7 +1216,7 @@ struct Struct_k_matmul_ragged_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         //,
         target: StaticString,
@@ -1258,7 +1258,7 @@ struct Struct_k_matmul_ragged_paged_scale:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         scale_dtype: DType,
         kv_cache_t: DType,
@@ -1316,7 +1316,7 @@ struct Struct_kv_cache_row_offsets_ragged_paged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         cache_row_offsets: OutputTensor[dtype=.uint32, rank=1, ...],
@@ -1339,7 +1339,7 @@ struct Struct_kv_cache_ragged_paged_radd:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         //,
         target: StaticString,
@@ -1382,7 +1382,7 @@ struct Struct_kv_cache_ragged_paged_2m_iadd:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         //,
         target: StaticString,

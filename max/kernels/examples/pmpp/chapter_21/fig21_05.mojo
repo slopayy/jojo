@@ -29,7 +29,7 @@ from max.gpu.host import DeviceContext
 from dcs_utils import GridDim, init_atoms, verify_grid
 
 
-def cenergy_scatter_kernel(
+fn cenergy_scatter_kernel(
     energygrid: UnsafePointer[Float32, MutAnyOrigin],
     atoms: UnsafePointer[Float32, ImmutAnyOrigin],
     grid_x_dev: Int32,
@@ -88,7 +88,7 @@ def cenergy_scatter_kernel(
                 )
 
 
-def cenergy_cpu_reference(
+fn cenergy_cpu_reference(
     energygrid: UnsafePointer[mut=True, Float32, _],
     grid: GridDim,
     gridspacing: Float32,
@@ -119,7 +119,7 @@ def cenergy_cpu_reference(
                 ] += charge / sqrt(dx * dx + dy2 + dz2)
 
 
-def main() raises:
+fn main() raises:
     print("Figure 21.5: DCS Scatter Kernel")
 
     var ctx = DeviceContext()

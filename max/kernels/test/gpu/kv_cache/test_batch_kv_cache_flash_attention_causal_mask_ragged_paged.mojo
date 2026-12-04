@@ -36,7 +36,7 @@ from std.testing import assert_almost_equal, assert_equal
 from std.utils import IndexList
 
 
-def execute_ragged_flash_attention[
+fn execute_ragged_flash_attention[
     num_q_heads: Int,
     dtype: DType,
     kv_params: KVCacheStaticParams,
@@ -379,7 +379,7 @@ def execute_ragged_flash_attention[
                         ref_out[ragged_offset + s, h, d] = 123.4567
 
 
-def execute_flash_attention_suite[
+fn execute_flash_attention_suite[
     num_q_heads: Int,
     kv_params: KVCacheStaticParams,
     mask_t: MHAMask,
@@ -461,7 +461,7 @@ def execute_flash_attention_suite[
     )
 
 
-def main() raises:
+fn main() raises:
     comptime head_size_val = get_defined_int["head_size", 128]()
     comptime num_q_heads = 32 if head_size_val <= 128 else 8
     comptime kv_num_heads = 8 if head_size_val <= 128 else 4

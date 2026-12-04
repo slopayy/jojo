@@ -23,7 +23,7 @@ from std.sys.info import is_gpu
 from layout import Coord, CoordLike, Idx, TensorLayout
 
 
-def _layout_row_major[L: TensorLayout]() -> Bool:
+fn _layout_row_major[L: TensorLayout]() -> Bool:
     """Returns True if `L` has fully static, gap-free row-major strides.
 
     Checks the flattened dimensions: the layout is row-major when each flat
@@ -45,7 +45,7 @@ def _layout_row_major[L: TensorLayout]() -> Bool:
     return True
 
 
-def _copy_widen_factor[
+fn _copy_widen_factor[
     dst_dtype: DType,
     src_dtype: DType,
     element_size: Int,
@@ -77,7 +77,7 @@ def _copy_widen_factor[
 
 
 @inline(.always)
-def _offset_elements(offset_coord: Coord) -> Int:
+fn _offset_elements(offset_coord: Coord) -> Int:
     """Sums a flat offset coordinate into one scalar-element count.
 
     A view hands the engine its offset in one component per provenance: a
@@ -136,7 +136,7 @@ trait TensorEngine:
     """
 
     @staticmethod
-    def write_type_name_to(mut writer: Some[Writer]):
+    fn write_type_name_to(mut writer: Some[Writer]):
         """Writes the engine type name representation to the writer.
 
         Args:
@@ -146,7 +146,7 @@ trait TensorEngine:
 
     @doc_hidden
     @staticmethod
-    def unsafe_ptr[
+    fn unsafe_ptr[
         mut: Bool,
         dtype: DType,
         origin: Origin[mut=mut],
@@ -183,7 +183,7 @@ trait TensorEngine:
         ...
 
     @staticmethod
-    def unsafe_cast[
+    fn unsafe_cast[
         to_mut: Bool,
         //,
         to_dtype: DType,
@@ -225,7 +225,7 @@ trait TensorEngine:
 
     @staticmethod
     @inline(.always)
-    def offset[
+    fn offset[
         offset_mut: Bool,
         offset_types: TypeList[Trait=CoordLike, ...],
         //,
@@ -262,7 +262,7 @@ trait TensorEngine:
         ...
 
     @staticmethod
-    def copy_from[
+    fn copy_from[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -332,7 +332,7 @@ trait TensorEngine:
 
     @staticmethod
     @inline(.always)
-    def copy_to[
+    fn copy_to[
         SelfLayoutType: TensorLayout,
         self_mut: Bool,
         self_origin: Origin[mut=self_mut],
@@ -387,7 +387,7 @@ trait TensorEngine:
 
 
 @inline(.always)
-def _copy_from[
+fn _copy_from[
     SelfLayoutType: TensorLayout,
     self_origin: MutOrigin,
     OtherLayoutType: TensorLayout,
@@ -505,7 +505,7 @@ def _copy_from[
 
 
 @inline(.always)
-def _elementwise_binary_out_with_broadcast[
+fn _elementwise_binary_out_with_broadcast[
     DstLayoutType: TensorLayout,
     dst_origin: MutOrigin,
     LhsLayoutType: TensorLayout,
@@ -679,7 +679,7 @@ def _elementwise_binary_out_with_broadcast[
 
 
 @inline(.always)
-def _elementwise_binary_with_broadcast[
+fn _elementwise_binary_with_broadcast[
     SelfLayoutType: TensorLayout,
     self_origin: MutOrigin,
     OtherLayoutType: TensorLayout,
@@ -786,7 +786,7 @@ def _elementwise_binary_with_broadcast[
 
 
 @inline(.always)
-def _elementwise_unary_out[
+fn _elementwise_unary_out[
     DstLayoutType: TensorLayout,
     dst_origin: MutOrigin,
     SrcLayoutType: TensorLayout,
@@ -881,7 +881,7 @@ trait TensorOps(TensorEngine):
     """
 
     @staticmethod
-    def iadd[
+    fn iadd[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -926,7 +926,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def imul[
+    fn imul[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -971,7 +971,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def isub[
+    fn isub[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -1016,7 +1016,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def ifloordiv[
+    fn ifloordiv[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -1061,7 +1061,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def itruediv[
+    fn itruediv[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -1106,7 +1106,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def imin[
+    fn imin[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -1151,7 +1151,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def imax[
+    fn imax[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -1196,7 +1196,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def iabs[
+    fn iabs[
         dtype: DType, //
     ](
         storage: Self.StorageType[mut=True, dtype, ...],
@@ -1216,7 +1216,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def irecip[
+    fn irecip[
         dtype: DType, //
     ](
         storage: Self.StorageType[mut=True, dtype, ...],
@@ -1238,7 +1238,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def iexp[
+    fn iexp[
         dtype: DType,
         scale_dtype: DType = dtype,
         //,
@@ -1270,7 +1270,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def add[
+    fn add[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -1333,7 +1333,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def mul[
+    fn mul[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -1396,7 +1396,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def sub[
+    fn sub[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -1459,7 +1459,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def floordiv[
+    fn floordiv[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -1522,7 +1522,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def truediv[
+    fn truediv[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -1585,7 +1585,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def min[
+    fn min[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -1648,7 +1648,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def max[
+    fn max[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -1711,7 +1711,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def abs[
+    fn abs[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -1757,7 +1757,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def recip[
+    fn recip[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -1804,7 +1804,7 @@ trait TensorOps(TensorEngine):
         ...
 
     @staticmethod
-    def exp[
+    fn exp[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -1898,7 +1898,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
     """
 
     @staticmethod
-    def write_type_name_to(mut writer: Some[Writer]):
+    fn write_type_name_to(mut writer: Some[Writer]):
         """Writes the engine type name representation to the writer.
 
         Args:
@@ -1909,7 +1909,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
     @doc_hidden
     @staticmethod
     @inline(.always)
-    def unsafe_ptr[
+    fn unsafe_ptr[
         mut: Bool,
         dtype: DType,
         origin: Origin[mut=mut],
@@ -1943,7 +1943,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
 
     @staticmethod
     @inline(.always)
-    def unsafe_cast[
+    fn unsafe_cast[
         to_mut: Bool,
         //,
         to_dtype: DType,
@@ -1989,7 +1989,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
 
     @staticmethod
     @inline(.always)
-    def offset[
+    fn offset[
         offset_mut: Bool,
         offset_types: TypeList[Trait=CoordLike, ...],
         //,
@@ -2041,7 +2041,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
 
     @staticmethod
     @inline(.always)
-    def copy_from[
+    fn copy_from[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -2106,7 +2106,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         ](storage, other)
 
     @staticmethod
-    def iadd[
+    fn iadd[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -2157,7 +2157,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         ](storage, other, SIMD[dtype, Self.element_size].__add__)
 
     @staticmethod
-    def imul[
+    fn imul[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -2208,7 +2208,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         ](storage, other, SIMD[dtype, Self.element_size].__mul__)
 
     @staticmethod
-    def isub[
+    fn isub[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -2259,7 +2259,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         ](storage, other, SIMD[dtype, Self.element_size].__sub__)
 
     @staticmethod
-    def ifloordiv[
+    fn ifloordiv[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -2310,7 +2310,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         ](storage, other, SIMD[dtype, Self.element_size].__floordiv__)
 
     @staticmethod
-    def itruediv[
+    fn itruediv[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -2361,7 +2361,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         ](storage, other, SIMD[dtype, Self.element_size].__truediv__)
 
     @staticmethod
-    def imin[
+    fn imin[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -2418,7 +2418,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         )
 
     @staticmethod
-    def imax[
+    fn imax[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -2476,7 +2476,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
 
     @inline(.always)
     @staticmethod
-    def _elementwise_unary[
+    fn _elementwise_unary[
         dtype: DType, //
     ](
         storage: Self.StorageType[mut=True, dtype, ...],
@@ -2518,7 +2518,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
             )
 
     @staticmethod
-    def iabs[
+    fn iabs[
         dtype: DType, //
     ](
         storage: Self.StorageType[mut=True, dtype, ...],
@@ -2545,7 +2545,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         )
 
     @staticmethod
-    def irecip[
+    fn irecip[
         dtype: DType, //
     ](
         storage: Self.StorageType[mut=True, dtype, ...],
@@ -2577,7 +2577,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         )
 
     @staticmethod
-    def iexp[
+    fn iexp[
         dtype: DType,
         scale_dtype: DType = dtype,
         //,
@@ -2633,7 +2633,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
             )
 
     @staticmethod
-    def add[
+    fn add[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -2703,7 +2703,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         ](dst, lhs, rhs, SIMD[dtype, Self.element_size].__add__)
 
     @staticmethod
-    def mul[
+    fn mul[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -2773,7 +2773,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         ](dst, lhs, rhs, SIMD[dtype, Self.element_size].__mul__)
 
     @staticmethod
-    def sub[
+    fn sub[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -2843,7 +2843,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         ](dst, lhs, rhs, SIMD[dtype, Self.element_size].__sub__)
 
     @staticmethod
-    def floordiv[
+    fn floordiv[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -2913,7 +2913,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         ](dst, lhs, rhs, SIMD[dtype, Self.element_size].__floordiv__)
 
     @staticmethod
-    def truediv[
+    fn truediv[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -2983,7 +2983,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         ](dst, lhs, rhs, SIMD[dtype, Self.element_size].__truediv__)
 
     @staticmethod
-    def min[
+    fn min[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -3060,7 +3060,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         )
 
     @staticmethod
-    def max[
+    fn max[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -3137,7 +3137,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         )
 
     @staticmethod
-    def abs[
+    fn abs[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -3193,7 +3193,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         )
 
     @staticmethod
-    def recip[
+    fn recip[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -3252,7 +3252,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
         )
 
     @staticmethod
-    def exp[
+    fn exp[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -3344,7 +3344,7 @@ struct DefaultEngine[*, element_width: Int = 1](TensorOps):
 
 
 @inline(.always)
-def _device_leaf_ptr[
+fn _device_leaf_ptr[
     dtype: DType, //
 ](storage: DevicePointer[dtype, _]) -> MutPointer[
     Scalar[dtype], MutAnyOrigin, address_space=.GLOBAL
@@ -3447,7 +3447,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
     """
 
     @staticmethod
-    def write_type_name_to(mut writer: Some[Writer]):
+    fn write_type_name_to(mut writer: Some[Writer]):
         """Writes the engine type name representation to the writer.
 
         Args:
@@ -3460,7 +3460,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
     @doc_hidden
     @staticmethod
     @inline(.always)
-    def unsafe_ptr[
+    fn unsafe_ptr[
         mut: Bool,
         dtype: DType,
         origin: Origin[mut=mut],
@@ -3514,7 +3514,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
 
     @staticmethod
     @inline(.always)
-    def unsafe_cast[
+    fn unsafe_cast[
         to_mut: Bool,
         //,
         to_dtype: DType,
@@ -3561,7 +3561,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
 
     @staticmethod
     @inline(.always)
-    def offset[
+    fn offset[
         offset_mut: Bool,
         offset_types: TypeList[Trait=CoordLike, ...],
         //,
@@ -3618,7 +3618,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
 
     @staticmethod
     @inline(.always)
-    def copy_from[
+    fn copy_from[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -3684,7 +3684,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         ](storage, other)
 
     @staticmethod
-    def iadd[
+    fn iadd[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -3735,7 +3735,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         ](storage, other, SIMD[dtype, Self.element_size].__add__)
 
     @staticmethod
-    def imul[
+    fn imul[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -3786,7 +3786,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         ](storage, other, SIMD[dtype, Self.element_size].__mul__)
 
     @staticmethod
-    def isub[
+    fn isub[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -3837,7 +3837,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         ](storage, other, SIMD[dtype, Self.element_size].__sub__)
 
     @staticmethod
-    def ifloordiv[
+    fn ifloordiv[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -3888,7 +3888,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         ](storage, other, SIMD[dtype, Self.element_size].__floordiv__)
 
     @staticmethod
-    def itruediv[
+    fn itruediv[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -3939,7 +3939,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         ](storage, other, SIMD[dtype, Self.element_size].__truediv__)
 
     @staticmethod
-    def imin[
+    fn imin[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -3996,7 +3996,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         )
 
     @staticmethod
-    def imax[
+    fn imax[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -4054,7 +4054,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
 
     @inline(.always)
     @staticmethod
-    def _elementwise_unary[
+    fn _elementwise_unary[
         self_origin: MutOrigin,
         //,
         dtype: DType,
@@ -4102,7 +4102,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
             )
 
     @staticmethod
-    def iabs[
+    fn iabs[
         dtype: DType, //
     ](
         storage: Self.StorageType[mut=True, dtype, ...],
@@ -4131,7 +4131,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         )
 
     @staticmethod
-    def irecip[
+    fn irecip[
         dtype: DType, //
     ](
         storage: Self.StorageType[mut=True, dtype, ...],
@@ -4164,7 +4164,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         )
 
     @staticmethod
-    def iexp[
+    fn iexp[
         dtype: DType,
         scale_dtype: DType = dtype,
         //,
@@ -4222,7 +4222,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
             )
 
     @staticmethod
-    def add[
+    fn add[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -4292,7 +4292,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         ](dst, lhs, rhs, SIMD[dtype, Self.element_size].__add__)
 
     @staticmethod
-    def mul[
+    fn mul[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -4362,7 +4362,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         ](dst, lhs, rhs, SIMD[dtype, Self.element_size].__mul__)
 
     @staticmethod
-    def sub[
+    fn sub[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -4432,7 +4432,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         ](dst, lhs, rhs, SIMD[dtype, Self.element_size].__sub__)
 
     @staticmethod
-    def floordiv[
+    fn floordiv[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -4502,7 +4502,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         ](dst, lhs, rhs, SIMD[dtype, Self.element_size].__floordiv__)
 
     @staticmethod
-    def truediv[
+    fn truediv[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -4572,7 +4572,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         ](dst, lhs, rhs, SIMD[dtype, Self.element_size].__truediv__)
 
     @staticmethod
-    def min[
+    fn min[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -4649,7 +4649,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         )
 
     @staticmethod
-    def max[
+    fn max[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -4726,7 +4726,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         )
 
     @staticmethod
-    def abs[
+    fn abs[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -4782,7 +4782,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         )
 
     @staticmethod
-    def recip[
+    fn recip[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -4828,7 +4828,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         ), "recip requires a floating-point dtype"
 
         @inline(.always)
-        def recip_fn(val: SIMD[dtype, Self.element_size]) -> type_of(val):
+        fn recip_fn(val: SIMD[dtype, Self.element_size]) -> type_of(val):
             return 1 / val
 
         _elementwise_unary_out[
@@ -4845,7 +4845,7 @@ struct DevicePointerEngine[*, element_width: Int = 1](TensorOps):
         )
 
     @staticmethod
-    def exp[
+    fn exp[
         DstLayoutType: TensorLayout,
         dst_origin: MutOrigin,
         dst_address_space: AddressSpace,
@@ -4984,7 +4984,7 @@ struct StaticOffsetEngine[*, static_offset: Int, element_width: Int = 1](
     @doc_hidden
     @staticmethod
     @inline(.always)
-    def unsafe_ptr[
+    fn unsafe_ptr[
         mut: Bool,
         dtype: DType,
         origin: Origin[mut=mut],
@@ -5015,7 +5015,7 @@ struct StaticOffsetEngine[*, static_offset: Int, element_width: Int = 1](
 
     @staticmethod
     @inline(.always)
-    def unsafe_cast[
+    fn unsafe_cast[
         to_mut: Bool,
         //,
         to_dtype: DType,
@@ -5065,7 +5065,7 @@ struct StaticOffsetEngine[*, static_offset: Int, element_width: Int = 1](
 
     @staticmethod
     @inline(.always)
-    def offset[
+    fn offset[
         offset_mut: Bool,
         offset_types: TypeList[Trait=CoordLike, ...],
         //,
@@ -5110,7 +5110,7 @@ struct StaticOffsetEngine[*, static_offset: Int, element_width: Int = 1](
 
     @staticmethod
     @inline(.always)
-    def copy_from[
+    fn copy_from[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,

@@ -46,7 +46,7 @@ struct StackTrace(ImplicitlyCopyable, Movable, Writable):
     """A reference-counted, owning pointer to a null-terminated C string
     containing the stack trace."""
 
-    def __init__(
+    fn __init__(
         out self,
         *,
         unsafe_from_raw_pointer: Pointer[UInt8, MutUntrackedOrigin],
@@ -67,7 +67,7 @@ struct StackTrace(ImplicitlyCopyable, Movable, Writable):
 
     @staticmethod
     @inline(.never)
-    def collect_if_enabled(depth: Int = 0) -> Optional[StackTrace]:
+    fn collect_if_enabled(depth: Int = 0) -> Optional[StackTrace]:
         """Collect a stack trace if enabled by configuration.
 
         This method checks the `max-debug.stack-trace-on-error` Config key
@@ -102,7 +102,7 @@ struct StackTrace(ImplicitlyCopyable, Movable, Writable):
         # If num_bytes > 0, `buffer` will not be left null.
         return StackTrace(unsafe_from_raw_pointer=buffer.unsafe_value())
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes the StackTrace to the provided Writer.
 
         Args:
@@ -116,7 +116,7 @@ struct StackTrace(ImplicitlyCopyable, Movable, Writable):
             )
         )
 
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """Writes the StackTrace to the provided Writer in repr format.
 
         Args:
@@ -163,7 +163,7 @@ struct Error(
 
     @inline(.always)
     @implicit
-    def __init__(out self, var value: String, *, depth: Int = -1):
+    fn __init__(out self, var value: String, *, depth: Int = -1):
         """Construct an Error object with a given String.
 
         Args:
@@ -176,7 +176,7 @@ struct Error(
 
     @inline(.always)
     @implicit
-    def __init__(out self, value: StringLiteral):
+    fn __init__(out self, value: StringLiteral):
         """Construct an Error object with a given string literal.
 
         Args:
@@ -187,7 +187,7 @@ struct Error(
 
     @implicit
     @inline(.never)
-    def __init__[*Ts: Writable](out self, *args: *Ts):
+    fn __init__[*Ts: Writable](out self, *args: *Ts):
         """Construct an Error by concatenating a sequence of Writable arguments.
 
         Args:
@@ -204,7 +204,7 @@ struct Error(
     # ===-------------------------------------------------------------------===#
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """
         Formats this error to the provided Writer.
 
@@ -214,7 +214,7 @@ struct Error(
         self._error.write_to(writer)
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """
         Formats this error to the provided Writer.
 
@@ -227,7 +227,7 @@ struct Error(
     # Methods
     # ===-------------------------------------------------------------------===#
 
-    def get_stack_trace(self) -> Optional[String]:
+    fn get_stack_trace(self) -> Optional[String]:
         """Returns the stack trace of the error, if available.
 
         Returns:
@@ -241,6 +241,6 @@ struct Error(
 
 
 @doc_hidden
-def __mojo_debugger_raise_hook():
+fn __mojo_debugger_raise_hook():
     """This function is used internally by the Mojo Debugger."""
     pass

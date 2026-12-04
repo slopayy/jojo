@@ -36,7 +36,7 @@ from layout import Coord, TileTensor
 from nn._ragged_utils import get_batch_from_row_offsets
 
 
-def kv_cache_gather_rows_ragged[
+fn kv_cache_gather_rows_ragged[
     cache_t: KVCacheT,
     dtype: DType,
     //,
@@ -85,7 +85,7 @@ def kv_cache_gather_rows_ragged[
 
     # Same closure form as `kv_cache_store_ragged`: a KV cache view cannot be
     # captured by a unified closure yet.
-    def copy_row[width: Int, alignment: Int = 1](idx: Coord) {var}:
+    fn copy_row[width: Int, alignment: Int = 1](idx: Coord) {var}:
         var r = Int(idx[0].value())
         var j = Int(idx[1].value())
         var d = Int(idx[2].value())

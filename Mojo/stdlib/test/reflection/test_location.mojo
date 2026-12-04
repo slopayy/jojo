@@ -23,14 +23,14 @@ from std.sys import size_of
 from std.testing import assert_equal, assert_false, assert_true, TestSuite
 
 
-def check_source_loc(line: Int, col: Int, source_loc: SourceLocation) raises:
+fn check_source_loc(line: Int, col: Int, source_loc: SourceLocation) raises:
     """Utility function to help writing source location tests."""
     assert_equal(source_loc.line(), line)
     assert_equal(source_loc.column(), col)
     assert_true(String(source_loc.file_name()).endswith("test_location.mojo"))
 
 
-def get_locs() -> Tuple[SourceLocation, SourceLocation]:
+fn get_locs() -> Tuple[SourceLocation, SourceLocation]:
     return (
         source_location(),
         source_loc_with_debug(),
@@ -38,14 +38,14 @@ def get_locs() -> Tuple[SourceLocation, SourceLocation]:
 
 
 @inline(.always)
-def get_locs_inlined() -> Tuple[SourceLocation, SourceLocation]:
+fn get_locs_inlined() -> Tuple[SourceLocation, SourceLocation]:
     return (
         source_location(),
         source_loc_with_debug(),
     )
 
 
-def get_four_locs() -> (
+fn get_four_locs() -> (
     Tuple[
         SourceLocation,
         SourceLocation,
@@ -59,7 +59,7 @@ def get_four_locs() -> (
 
 
 @inline(.always)
-def get_four_locs_inlined() -> (
+fn get_four_locs_inlined() -> (
     Tuple[
         SourceLocation,
         SourceLocation,
@@ -72,7 +72,7 @@ def get_four_locs_inlined() -> (
     return (p1[0], p1[1], p2[0], p2[1])
 
 
-def test_builtin_source_loc() raises:
+fn test_builtin_source_loc() raises:
     var source_loc = source_location()
     check_source_loc(76, 37, source_loc)
     check_source_loc(78, 45, source_location())
@@ -100,20 +100,20 @@ def test_builtin_source_loc() raises:
     check_source_loc(l[3], c[3], loc_quad[3])
 
 
-def get_inner_location_statically() -> SourceLocation:
+fn get_inner_location_statically() -> SourceLocation:
     return source_location()
 
 
-def get_inner_location_statically_with_debug() -> SourceLocation:
+fn get_inner_location_statically_with_debug() -> SourceLocation:
     return source_loc_with_debug()
 
 
 @inline(.nodebug)
-def get_callsite_statically() -> SourceLocation:
+fn get_callsite_statically() -> SourceLocation:
     return call_location()
 
 
-def test_parameter_context() raises:
+fn test_parameter_context() raises:
     # TODO: enable these in parameter contexts
     comptime sloc = source_location()
     assert_equal(sloc.line(), 0)
@@ -132,7 +132,7 @@ def test_parameter_context() raises:
 
 
 @inline(.always)
-def capture_call_loc[depth: Int = 1](cond: Bool = False) -> SourceLocation:
+fn capture_call_loc[depth: Int = 1](cond: Bool = False) -> SourceLocation:
     if (
         not cond
     ):  # NOTE: we test that call_location works even in a nested scope.
@@ -141,7 +141,7 @@ def capture_call_loc[depth: Int = 1](cond: Bool = False) -> SourceLocation:
 
 
 @inline(.nodebug)
-def capture_call_loc_nodebug[
+fn capture_call_loc_nodebug[
     depth: Int = 1
 ](cond: Bool = False) -> SourceLocation:
     if (
@@ -151,7 +151,7 @@ def capture_call_loc_nodebug[
     return SourceLocation(-1, -1, "")
 
 
-def get_call_locs() -> Tuple[SourceLocation, SourceLocation]:
+fn get_call_locs() -> Tuple[SourceLocation, SourceLocation]:
     return (
         capture_call_loc(),
         capture_call_loc_nodebug(),
@@ -159,7 +159,7 @@ def get_call_locs() -> Tuple[SourceLocation, SourceLocation]:
 
 
 @inline(.nodebug)
-def get_call_locs_inlined[
+fn get_call_locs_inlined[
     depth: Int = 1
 ]() -> Tuple[SourceLocation, SourceLocation]:
     return (
@@ -169,13 +169,13 @@ def get_call_locs_inlined[
 
 
 @inline(.always)
-def get_call_locs_inlined_twice[
+fn get_call_locs_inlined_twice[
     depth: Int = 1
 ]() -> Tuple[SourceLocation, SourceLocation]:
     return get_call_locs_inlined[depth]()
 
 
-def get_four_call_locs() -> (
+fn get_four_call_locs() -> (
     Tuple[
         SourceLocation,
         SourceLocation,
@@ -189,7 +189,7 @@ def get_four_call_locs() -> (
 
 
 @inline(.always)
-def get_four_call_locs_inlined() -> (
+fn get_four_call_locs_inlined() -> (
     Tuple[
         SourceLocation,
         SourceLocation,
@@ -202,7 +202,7 @@ def get_four_call_locs_inlined() -> (
     return (p1[0], p1[1], p2[0], p2[1])
 
 
-def test_builtin_call_loc() raises:
+fn test_builtin_call_loc() raises:
     var l = (156, 157, 166, 167)
     var c = (25, 33, 32, 40)
     var loc_pair = get_call_locs()
@@ -231,7 +231,7 @@ def test_builtin_call_loc() raises:
 
 
 @inline(.always)
-def source_loc_with_debug() -> SourceLocation:
+fn source_loc_with_debug() -> SourceLocation:
     var line: __mlir_type.index
     var col: __mlir_type.index
     var file_name: __mlir_type.`!kgen.string`
@@ -251,12 +251,12 @@ def source_loc_with_debug() -> SourceLocation:
     )
 
 
-def test_source_location_struct() raises:
+fn test_source_location_struct() raises:
     var source_loc = SourceLocation(50, 60, "/path/to/some_file.mojo")
     assert_equal(String(source_loc), "/path/to/some_file.mojo:50:60")
 
 
-def test_source_location_niche() raises:
+fn test_source_location_niche() raises:
     assert_equal(SourceLocation.niche_count(), 1)
     assert_equal(size_of[SourceLocation](), size_of[Optional[SourceLocation]]())
 
@@ -269,5 +269,5 @@ def test_source_location_niche() raises:
     assert_false(SourceLocation.isa_niche(Pointer(to=storage)))
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

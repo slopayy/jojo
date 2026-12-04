@@ -32,7 +32,7 @@ from linalg.fp6_utils import FP6Format, fp6_reference_table, pack_fp6_x4
 from linalg.mxfp6_dequant import dequant_mxfp6
 
 
-def _e8m0_to_float32(bits: UInt8) -> Float32:
+fn _e8m0_to_float32(bits: UInt8) -> Float32:
     """Converts a float8_e8m0fnu scale byte to float32: `2^(exp - 127)`."""
     if bits == UInt8(0):
         return Float32(0.0)
@@ -40,7 +40,7 @@ def _e8m0_to_float32(bits: UInt8) -> Float32:
     return bitcast[.float32](f32_bits)
 
 
-def _code_at(
+fn _code_at(
     stream: ImmPointer[UInt8, _],
     row_base: Int,
     row_bytes: Int,
@@ -60,7 +60,7 @@ def _code_at(
     return Int(low & UInt32(0x3F))
 
 
-def _cpu_dequant_mxfp6[
+fn _cpu_dequant_mxfp6[
     fmt: FP6Format, out_dtype: DType
 ](
     expected: MutPointer[Scalar[out_dtype], _],
@@ -87,7 +87,7 @@ def _cpu_dequant_mxfp6[
             ]()
 
 
-def test_mxfp6_dequant[
+fn test_mxfp6_dequant[
     fmt: FP6Format,
     num_rows: Int,
     num_cols: Int,
@@ -208,7 +208,7 @@ def test_mxfp6_dequant[
     print("    PASS max_err=", max_err)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         print("MXFP6 Dequant Smoke Tests")
         print("=========================")

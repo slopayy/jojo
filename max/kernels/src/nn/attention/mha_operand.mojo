@@ -77,7 +77,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
     """
 
     @inline(.always)
-    def indexed_row_ptr(
+    fn indexed_row_ptr(
         self, batch_idx: UInt32, key_idx: UInt32
     ) -> UnsafePointer[Scalar[Self.dtype], ImmutAnyOrigin]:
         """Returns the start of key `key_idx`'s row for `batch_idx`.
@@ -95,7 +95,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         return self.block_paged_ptr[1](batch_idx, key_idx, 0)
 
     @inline(.always)
-    def block_paged_storage[
+    fn block_paged_storage[
         tile_size: Int,
     ](
         self,
@@ -110,7 +110,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
 
     # TODO: change this to return a TileTensor once MOCO-1471 is fixed
     @inline(.always)
-    def block_paged_ptr[
+    fn block_paged_ptr[
         tile_size: Int,
     ](
         self,
@@ -122,7 +122,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def block_paged_tile[
+    fn block_paged_tile[
         layout_t: TensorLayout,
         //,
         tile_size: Int,
@@ -160,7 +160,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         )
 
     @inline(.always)
-    def scales_block_paged_ptr(
+    fn scales_block_paged_ptr(
         self,
         batch_idx: Int,
         start_tok_idx: Int,
@@ -170,7 +170,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def load_scale[
+    fn load_scale[
         width: Int
     ](
         self,
@@ -182,17 +182,17 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def cache_length(self, batch_idx: Int) -> Int:
+    fn cache_length(self, batch_idx: Int) -> Int:
         """Returns the length of the cache for a given batch index."""
         ...
 
     @inline(.always)
-    def max_context_length(self) -> UInt32:
+    fn max_context_length(self) -> UInt32:
         """Returns the maximum cache length in a given batch index."""
         ...
 
     @inline(.always)
-    def num_kv_rows(self) -> Int:
+    fn num_kv_rows(self) -> Int:
         """Returns the total number of virtual rows in the KV memory view.
 
         For paged caches this accounts for the paging stride so that TMA
@@ -201,12 +201,12 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
+    fn row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
         """Returns the row idx when viewing the memory as a matrix."""
         ...
 
     @inline(.always)
-    def scale_tma_coords(
+    fn scale_tma_coords(
         self, batch_idx: UInt32, start_tok_idx: UInt32
     ) -> Tuple[Int32, Int32]:
         """The `(row, block)` coordinate of a token's scale tile.
@@ -231,7 +231,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         )
 
     @inline(.always)
-    def kv_tma_coords(
+    fn kv_tma_coords(
         self, batch_idx: UInt32, start_tok_idx: UInt32
     ) -> Tuple[Int32, Int32]:
         """The `(row_in_block, block)` coordinate of a token's KV tile.
@@ -253,7 +253,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         return (Int32(self.row_idx(batch_idx, start_tok_idx)), Int32(0))
 
     @inline(.always)
-    def populate[
+    fn populate[
         BN: Int,
         base_alignment: Int,
         pair_cta: Bool = False,
@@ -281,7 +281,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         single SIMD load from the underlying lookup table.
         """
 
-        def _row(batch_idx: UInt32, start_tok_idx: UInt32) {imm} -> UInt32:
+        fn _row(batch_idx: UInt32, start_tok_idx: UInt32) {imm} -> UInt32:
             return self.row_idx(batch_idx, start_tok_idx)
 
         return _populate_via_row_idx[BN, Self.page_size, pair_cta, is_leader](
@@ -289,7 +289,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         )
 
     @inline(.always)
-    def get_tma_row(self, encoded_index: Int32) -> Int32:
+    fn get_tma_row(self, encoded_index: Int32) -> Int32:
         """Convert an encoded sparse index to a physical TMA row.
 
         For paged caches the encoded index is
@@ -300,7 +300,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def sparse_tma_row(self, batch_idx: UInt32, logical_index: Int32) -> Int32:
+    fn sparse_tma_row(self, batch_idx: UInt32, logical_index: Int32) -> Int32:
         """Returns the TMA row of a sparse selection's logical token, or `-1`.
 
         Default: `row_idx`, with a negative (unused) slot staying `-1`.
@@ -320,7 +320,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         return Int32(self.row_idx(batch_idx, UInt32(logical_index)))
 
     @inline(.always)
-    def create_tma_tile[
+    fn create_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -350,7 +350,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def create_scale_tma_tile[
+    fn create_scale_tma_tile[
         BMN: Int
     ](self, ctx: DeviceContext) raises -> TMATensorTile[
         Self.scale_dtype,
@@ -362,7 +362,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def create_index_scale_tma_tile[
+    fn create_index_scale_tma_tile[
         TILE: Int
     ](self, ctx: DeviceContext) raises -> TMATensorTile[
         Self.dtype,
@@ -383,7 +383,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         )
 
     @inline(.always)
-    def create_rope_tma_tile[
+    fn create_rope_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -399,7 +399,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def create_gather4_tma_tile[
+    fn create_gather4_tma_tile[
         tile_width: Int,
         tile_stride: Int = tile_width,
         swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,
@@ -451,7 +451,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def create_rope_gather4_tma_tile[
+    fn create_rope_gather4_tma_tile[
         tile_width: Int,
         padded_depth: Int,
         swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,
@@ -492,7 +492,7 @@ trait MHAOperand(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def scales_raw_ptr(
+    fn scales_raw_ptr(
         self,
     ) -> UnsafePointer[Float32, MutAnyOrigin]:
         """Returns the base pointer to the quantization scales tensor.
@@ -544,16 +544,16 @@ struct SparseRowsMHAOperand[
 
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return "SparseRowsMHAOperand"
 
-    def __init__(
+    fn __init__(
         out self,
         base: Self.base_t,
         blocks_base: UnsafePointer[Scalar[Self.dtype], _],
@@ -591,7 +591,7 @@ struct SparseRowsMHAOperand[
         self.indices_stride = Int32(indices_stride)
 
     @inline(.always)
-    def indexed_row_ptr(
+    fn indexed_row_ptr(
         self, batch_idx: UInt32, key_idx: UInt32
     ) -> UnsafePointer[Scalar[Self.dtype], ImmutAnyOrigin]:
         # Branch-free so a caller resolving many keys can issue all the index
@@ -609,7 +609,7 @@ struct SparseRowsMHAOperand[
         return (row_ptr if valid else self.zero_row).as_unsafe_any_origin()
 
     @inline(.always)
-    def block_paged_storage[
+    fn block_paged_storage[
         tile_size: Int,
     ](
         self,
@@ -625,7 +625,7 @@ struct SparseRowsMHAOperand[
         )
 
     @inline(.always)
-    def block_paged_ptr[
+    fn block_paged_ptr[
         tile_size: Int,
     ](
         self,
@@ -639,7 +639,7 @@ struct SparseRowsMHAOperand[
         )
 
     @inline(.always)
-    def scales_block_paged_ptr(
+    fn scales_block_paged_ptr(
         self,
         batch_idx: Int,
         start_tok_idx: Int,
@@ -651,7 +651,7 @@ struct SparseRowsMHAOperand[
         )
 
     @inline(.always)
-    def load_scale[
+    fn load_scale[
         width: Int
     ](
         self,
@@ -665,27 +665,27 @@ struct SparseRowsMHAOperand[
         )
 
     @inline(.always)
-    def cache_length(self, batch_idx: Int) -> Int:
+    fn cache_length(self, batch_idx: Int) -> Int:
         return Int(self.indices_stride)
 
     @inline(.always)
-    def max_context_length(self) -> UInt32:
+    fn max_context_length(self) -> UInt32:
         return UInt32(self.indices_stride)
 
     @inline(.always)
-    def num_kv_rows(self) -> Int:
+    fn num_kv_rows(self) -> Int:
         return self.base.num_kv_rows()
 
     @inline(.always)
-    def row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
+    fn row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
         return self.base.row_idx(batch_idx, start_tok_idx)
 
     @inline(.always)
-    def get_tma_row(self, encoded_index: Int32) -> Int32:
+    fn get_tma_row(self, encoded_index: Int32) -> Int32:
         return self.base.get_tma_row(encoded_index)
 
     @inline(.always)
-    def create_tma_tile[
+    fn create_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -708,7 +708,7 @@ struct SparseRowsMHAOperand[
         ](ctx)
 
     @inline(.always)
-    def create_scale_tma_tile[
+    fn create_scale_tma_tile[
         BMN: Int
     ](self, ctx: DeviceContext) raises -> TMATensorTile[
         Self.scale_dtype,
@@ -717,7 +717,7 @@ struct SparseRowsMHAOperand[
         return self.base.create_scale_tma_tile[BMN](ctx)
 
     @inline(.always)
-    def create_rope_tma_tile[
+    fn create_rope_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -733,7 +733,7 @@ struct SparseRowsMHAOperand[
         ](ctx)
 
     @inline(.always)
-    def create_gather4_tma_tile[
+    fn create_gather4_tma_tile[
         tile_width: Int,
         tile_stride: Int = tile_width,
         swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,
@@ -760,7 +760,7 @@ struct SparseRowsMHAOperand[
         ](ctx)
 
     @inline(.always)
-    def create_rope_gather4_tma_tile[
+    fn create_rope_gather4_tma_tile[
         tile_width: Int,
         padded_depth: Int,
         swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,
@@ -781,7 +781,7 @@ struct SparseRowsMHAOperand[
         ](ctx)
 
     @inline(.always)
-    def scales_raw_ptr(
+    fn scales_raw_ptr(
         self,
     ) -> UnsafePointer[Float32, MutAnyOrigin]:
         return self.base.scales_raw_ptr()
@@ -810,20 +810,20 @@ struct KVCacheMHAOperand[
     comptime Engine: TensorEngine = Self.cache_t.Engine
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return "KVCacheMHAOperand"
 
-    def __init__(out self, cache: Self.cache_t):
+    fn __init__(out self, cache: Self.cache_t):
         self.cache = cache
 
     @inline(.always)
-    def block_paged_ptr[
+    fn block_paged_ptr[
         tile_size: Int
     ](
         self,
@@ -837,7 +837,7 @@ struct KVCacheMHAOperand[
         )
 
     @inline(.always)
-    def block_paged_storage[
+    fn block_paged_storage[
         tile_size: Int,
     ](
         self,
@@ -862,7 +862,7 @@ struct KVCacheMHAOperand[
         )
 
     @inline(.always)
-    def scales_block_paged_ptr(
+    fn scales_block_paged_ptr(
         self,
         batch_idx: Int,
         start_tok_idx: Int,
@@ -874,7 +874,7 @@ struct KVCacheMHAOperand[
         )
 
     @inline(.always)
-    def load_scale[
+    fn load_scale[
         width: Int
     ](
         self,
@@ -888,20 +888,20 @@ struct KVCacheMHAOperand[
         )
 
     @inline(.always)
-    def cache_length(self, batch_idx: Int) -> Int:
+    fn cache_length(self, batch_idx: Int) -> Int:
         return self.cache.cache_length(batch_idx)
 
     @inline(.always)
-    def max_context_length(self) -> UInt32:
+    fn max_context_length(self) -> UInt32:
         return self.cache.max_context_length()
 
     @inline(.always)
-    def num_kv_rows(self) -> Int:
+    fn num_kv_rows(self) -> Int:
         """Returns the total number of virtual rows in the KV memory view."""
         return self.cache.num_kv_rows()
 
     @inline(.always)
-    def kv_tma_coords(
+    fn kv_tma_coords(
         self, batch_idx: UInt32, start_tok_idx: UInt32
     ) -> Tuple[Int32, Int32]:
         """Forwards to the cache, which knows its own paging.
@@ -920,7 +920,7 @@ struct KVCacheMHAOperand[
         return self.cache.kv_tma_coords(batch_idx, start_tok_idx)
 
     @inline(.always)
-    def row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
+    fn row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
         """Returns the row idx when viewing the memory as a matrix.
 
         Args:
@@ -930,7 +930,7 @@ struct KVCacheMHAOperand[
         return self.cache.row_idx(batch_idx, start_tok_idx)
 
     @inline(.always)
-    def populate[
+    fn populate[
         BN: Int,
         base_alignment: Int,
         pair_cta: Bool = False,
@@ -963,7 +963,7 @@ struct KVCacheMHAOperand[
         )
 
     @inline(.always)
-    def get_tma_row(self, encoded_index: Int32) -> Int32:
+    fn get_tma_row(self, encoded_index: Int32) -> Int32:
         """Convert an encoded sparse index to a physical TMA row.
 
         Args:
@@ -973,7 +973,7 @@ struct KVCacheMHAOperand[
         return self.cache.get_tma_row(encoded_index)
 
     @inline(.always)
-    def sparse_tma_row(self, batch_idx: UInt32, logical_index: Int32) -> Int32:
+    fn sparse_tma_row(self, batch_idx: UInt32, logical_index: Int32) -> Int32:
         """Forwards to the cache, which knows its own paging.
 
         Args:
@@ -983,7 +983,7 @@ struct KVCacheMHAOperand[
         return self.cache.sparse_tma_row(batch_idx, logical_index)
 
     @inline(.always)
-    def create_tma_tile[
+    fn create_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -1034,7 +1034,7 @@ struct KVCacheMHAOperand[
         )
 
     @inline(.always)
-    def create_scale_tma_tile[
+    fn create_scale_tma_tile[
         BMN: Int
     ](
         self,
@@ -1057,7 +1057,7 @@ struct KVCacheMHAOperand[
         comptime assert False, "create_scale_tma_tile is not implemented"
 
     @inline(.always)
-    def create_rope_tma_tile[
+    fn create_rope_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -1089,7 +1089,7 @@ struct KVCacheMHAOperand[
         ](ctx)
 
     @inline(.always)
-    def create_gather4_tma_tile[
+    fn create_gather4_tma_tile[
         tile_width: Int,
         tile_stride: Int = tile_width,
         swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,
@@ -1142,7 +1142,7 @@ struct KVCacheMHAOperand[
         )
 
     @inline(.always)
-    def create_rope_gather4_tma_tile[
+    fn create_rope_gather4_tma_tile[
         tile_width: Int,
         padded_depth: Int,
         swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,
@@ -1193,7 +1193,7 @@ struct KVCacheMHAOperand[
         )
 
     @inline(.always)
-    def scales_raw_ptr(
+    fn scales_raw_ptr(
         self,
     ) -> UnsafePointer[Float32, MutAnyOrigin]:
         """Returns the base pointer to the quantization scales tensor."""
@@ -1226,20 +1226,20 @@ struct KVCacheScalesMHAOperand[
     comptime Engine: TensorEngine = DefaultEngine[element_width=1]
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return "KVCacheScalesMHAOperand"
 
-    def __init__(out self, cache: Self.cache_t):
+    fn __init__(out self, cache: Self.cache_t):
         self.cache = cache
 
     @inline(.always)
-    def block_paged_ptr[
+    fn block_paged_ptr[
         tile_size: Int
     ](
         self,
@@ -1254,7 +1254,7 @@ struct KVCacheScalesMHAOperand[
         )
 
     @inline(.always)
-    def block_paged_storage[
+    fn block_paged_storage[
         tile_size: Int,
     ](
         self,
@@ -1279,7 +1279,7 @@ struct KVCacheScalesMHAOperand[
         )
 
     @inline(.always)
-    def scales_block_paged_ptr(
+    fn scales_block_paged_ptr(
         self,
         batch_idx: Int,
         start_tok_idx: Int,
@@ -1293,7 +1293,7 @@ struct KVCacheScalesMHAOperand[
         ].unsafe_dangling()
 
     @inline(.always)
-    def load_scale[
+    fn load_scale[
         width: Int
     ](
         self,
@@ -1305,20 +1305,20 @@ struct KVCacheScalesMHAOperand[
         return SIMD[Self.scale_dtype, width](0)
 
     @inline(.always)
-    def cache_length(self, batch_idx: Int) -> Int:
+    fn cache_length(self, batch_idx: Int) -> Int:
         return self.cache.cache_length(batch_idx)
 
     @inline(.always)
-    def max_context_length(self) -> UInt32:
+    fn max_context_length(self) -> UInt32:
         return self.cache.max_context_length()
 
     @inline(.always)
-    def num_kv_rows(self) -> Int:
+    fn num_kv_rows(self) -> Int:
         """Returns the total number of virtual rows in the KV memory view."""
         return self.cache.num_kv_rows()
 
     @inline(.always)
-    def row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
+    fn row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
         """Returns the row idx in the SCALE pool -- what this operand addresses.
 
         The scale pool has its own lookup table and its own block stride, which
@@ -1329,7 +1329,7 @@ struct KVCacheScalesMHAOperand[
         return self.cache.scale_row_idx(batch_idx, start_tok_idx)
 
     @inline(.always)
-    def scale_tma_coords(
+    fn scale_tma_coords(
         self, batch_idx: UInt32, start_tok_idx: UInt32
     ) -> Tuple[Int32, Int32]:
         """The paged `(row_in_block, block)` coordinate; see the cache's own.
@@ -1344,12 +1344,12 @@ struct KVCacheScalesMHAOperand[
         return self.cache.scale_tma_coords(batch_idx, start_tok_idx)
 
     @inline(.always)
-    def get_tma_row(self, encoded_index: Int32) -> Int32:
+    fn get_tma_row(self, encoded_index: Int32) -> Int32:
         """Convert an encoded sparse index to a physical TMA row."""
         return self.cache.get_tma_row(encoded_index)
 
     @inline(.always)
-    def sparse_tma_row(self, batch_idx: UInt32, logical_index: Int32) -> Int32:
+    fn sparse_tma_row(self, batch_idx: UInt32, logical_index: Int32) -> Int32:
         """Forwards to the cache, in the same value-pool space as `get_tma_row`.
 
         Args:
@@ -1359,7 +1359,7 @@ struct KVCacheScalesMHAOperand[
         return self.cache.sparse_tma_row(batch_idx, logical_index)
 
     @inline(.always)
-    def create_tma_tile[
+    fn create_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -1380,7 +1380,7 @@ struct KVCacheScalesMHAOperand[
         comptime assert False, "TMA not supported for KVCacheScalesMHAOperand"
 
     @inline(.always)
-    def create_scale_tma_tile[
+    fn create_scale_tma_tile[
         BMN: Int
     ](
         self,
@@ -1393,7 +1393,7 @@ struct KVCacheScalesMHAOperand[
         comptime assert False, "create_scale_tma_tile is not implemented"
 
     @inline(.always)
-    def create_index_scale_tma_tile[
+    fn create_index_scale_tma_tile[
         TILE: Int
     ](
         self,
@@ -1412,7 +1412,7 @@ struct KVCacheScalesMHAOperand[
         return self.cache.create_index_scale_tma_tile[TILE](ctx)
 
     @inline(.always)
-    def create_rope_tma_tile[
+    fn create_rope_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -1433,7 +1433,7 @@ struct KVCacheScalesMHAOperand[
         ), "create_rope_tma_tile is not supported for KVCacheScalesMHAOperand"
 
     @inline(.always)
-    def create_gather4_tma_tile[
+    fn create_gather4_tma_tile[
         tile_width: Int,
         tile_stride: Int = tile_width,
         swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,
@@ -1479,7 +1479,7 @@ struct KVCacheScalesMHAOperand[
         )
 
     @inline(.always)
-    def create_rope_gather4_tma_tile[
+    fn create_rope_gather4_tma_tile[
         tile_width: Int,
         padded_depth: Int,
         swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,
@@ -1506,7 +1506,7 @@ struct KVCacheScalesMHAOperand[
         )
 
     @inline(.always)
-    def scales_raw_ptr(
+    fn scales_raw_ptr(
         self,
     ) -> UnsafePointer[Float32, MutAnyOrigin]:
         """Returns a dangling pointer. KVCacheScalesMHAOperand already points to the
@@ -1517,7 +1517,7 @@ struct KVCacheScalesMHAOperand[
 
 
 @inline(.always)
-def _null_scale_tile_tensor[
+fn _null_scale_tile_tensor[
     scale_dtype: DType,
     scale_layout: TensorLayout,
 ]() -> TileTensor[scale_dtype, scale_layout, ImmutAnyOrigin]:
@@ -1606,16 +1606,16 @@ struct TileTensorMHAOperand[
     comptime Engine: TensorEngine = Self.buffer_engine
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return "TileTensorMHAOperand"
 
-    def __init__(
+    fn __init__(
         out self,
         buffer: TileTensor[
             Self.dtype,
@@ -1636,7 +1636,7 @@ struct TileTensorMHAOperand[
         self.scale_buffer = scale_buffer
 
     @inline(.always)
-    def block_paged_ptr[
+    fn block_paged_ptr[
         tile_size: Int
     ](
         self,
@@ -1658,7 +1658,7 @@ struct TileTensorMHAOperand[
         return ret_ptr.as_imm().as_unsafe_any_origin()
 
     @inline(.always)
-    def block_paged_storage[
+    fn block_paged_storage[
         tile_size: Int,
     ](
         self,
@@ -1693,7 +1693,7 @@ struct TileTensorMHAOperand[
         )
 
     @inline(.always)
-    def scales_block_paged_ptr(
+    fn scales_block_paged_ptr(
         self,
         batch_idx: Int,
         start_tok_idx: Int,
@@ -1713,7 +1713,7 @@ struct TileTensorMHAOperand[
         return ret_ptr.as_imm().as_unsafe_any_origin()
 
     @inline(.always)
-    def load_scale[
+    fn load_scale[
         width: Int
     ](
         self,
@@ -1732,27 +1732,27 @@ struct TileTensorMHAOperand[
         )
 
     @inline(.always)
-    def cache_length(self, batch_idx: Int) -> Int:
+    fn cache_length(self, batch_idx: Int) -> Int:
         # Contiguous tensor path assumes BSHD layout and all cache entries have
         # the same length.
         return Int(self.buffer.dim[1]())
 
     @inline(.always)
-    def max_context_length(self) -> UInt32:
+    fn max_context_length(self) -> UInt32:
         return UInt32(Int(self.buffer.dim[1]()))
 
     @inline(.always)
-    def num_kv_rows(self) -> Int:
+    fn num_kv_rows(self) -> Int:
         """Returns the total number of virtual rows (batch * seq_len)."""
         return Int(self.buffer.dim[0]()) * Int(self.buffer.dim[1]())
 
     @inline(.always)
-    def row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
+    fn row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
         """Returns the row idx when viewing the memory as a matrix."""
         return batch_idx * UInt32(Int(self.buffer.dim[1]())) + start_tok_idx
 
     @inline(.always)
-    def get_tma_row(self, encoded_index: Int32) -> Int32:
+    fn get_tma_row(self, encoded_index: Int32) -> Int32:
         """Convert an encoded sparse index to a physical TMA row.
 
         Non-paged operand: identity (no paging translation needed).
@@ -1760,7 +1760,7 @@ struct TileTensorMHAOperand[
         return encoded_index
 
     @inline(.always)
-    def create_tma_tile[
+    fn create_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -1800,7 +1800,7 @@ struct TileTensorMHAOperand[
         )
 
     @inline(.always)
-    def create_scale_tma_tile[
+    fn create_scale_tma_tile[
         BMN: Int
     ](
         self,
@@ -1829,7 +1829,7 @@ struct TileTensorMHAOperand[
         ](ctx, scale_tensor)
 
     @inline(.always)
-    def create_rope_tma_tile[
+    fn create_rope_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -1863,7 +1863,7 @@ struct TileTensorMHAOperand[
         ), "create_rope_tma_tile is not supported for TileTensorMHAOperand"
 
     @inline(.always)
-    def create_gather4_tma_tile[
+    fn create_gather4_tma_tile[
         tile_width: Int,
         tile_stride: Int = tile_width,
         swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,
@@ -1917,7 +1917,7 @@ struct TileTensorMHAOperand[
         ](ctx, self.buffer.ptr.bitcast[Scalar[tma_dtype]](), rows)
 
     @inline(.always)
-    def create_rope_gather4_tma_tile[
+    fn create_rope_gather4_tma_tile[
         tile_width: Int,
         padded_depth: Int,
         swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,
@@ -1961,7 +1961,7 @@ struct TileTensorMHAOperand[
         )
 
     @inline(.always)
-    def scales_raw_ptr(
+    fn scales_raw_ptr(
         self,
     ) -> UnsafePointer[Float32, MutAnyOrigin]:
         """Returns a dangling pointer for unsupported raw-scale access."""
@@ -2018,16 +2018,16 @@ struct RaggedMHAOperand[
 
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return "RaggedMHAOperand"
 
-    def __init__(
+    fn __init__(
         # The dangling scale tile this constructor builds is only expressible
         # through a bare pointer, so pin that engine here rather than give the
         # struct a default every caller would silently inherit.
@@ -2077,7 +2077,7 @@ struct RaggedMHAOperand[
             )
         )
 
-    def __init__(
+    fn __init__(
         out self,
         buffer: TileTensor[
             Self.dtype, Self.layout, Self.origin, Engine=Self.buffer_engine
@@ -2100,7 +2100,7 @@ struct RaggedMHAOperand[
         self.scale_buffer = scale_buffer
 
     @inline(.always)
-    def block_paged_ptr[
+    fn block_paged_ptr[
         tile_size: Int
     ](
         self,
@@ -2124,7 +2124,7 @@ struct RaggedMHAOperand[
         return ret_ptr.as_imm().as_unsafe_any_origin()
 
     @inline(.always)
-    def block_paged_storage[
+    fn block_paged_storage[
         tile_size: Int,
     ](
         self,
@@ -2161,7 +2161,7 @@ struct RaggedMHAOperand[
         )
 
     @inline(.always)
-    def scales_block_paged_ptr(
+    fn scales_block_paged_ptr(
         self,
         batch_idx: Int,
         start_tok_idx: Int,
@@ -2175,7 +2175,7 @@ struct RaggedMHAOperand[
         ].unsafe_dangling()
 
     @inline(.always)
-    def load_scale[
+    fn load_scale[
         width: Int
     ](
         self,
@@ -2187,30 +2187,30 @@ struct RaggedMHAOperand[
         return SIMD[Self.scale_dtype, width](0)
 
     @inline(.always)
-    def cache_length(self, batch_idx: Int) -> Int:
+    fn cache_length(self, batch_idx: Int) -> Int:
         return Int(
             self.cache_row_offsets[batch_idx + 1]
             - self.cache_row_offsets[batch_idx]
         )
 
     @inline(.always)
-    def max_context_length(self) -> UInt32:
+    fn max_context_length(self) -> UInt32:
         comptime assert (
             False
         ), "For RaggedMHAOperand, max_context_length is not implemented."
 
     @inline(.always)
-    def num_kv_rows(self) -> Int:
+    fn num_kv_rows(self) -> Int:
         """Returns the total number of tokens in the ragged buffer."""
         return Int(self.buffer.dim[0]())
 
     @inline(.always)
-    def row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
+    fn row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
         """Returns the row idx when viewing the memory as a matrix."""
         return self.cache_row_offsets[Int(batch_idx)][0] + start_tok_idx
 
     @inline(.always)
-    def get_tma_row(self, encoded_index: Int32) -> Int32:
+    fn get_tma_row(self, encoded_index: Int32) -> Int32:
         """Convert an encoded sparse index to a physical TMA row.
 
         Non-paged operand: identity (no paging translation needed).
@@ -2218,7 +2218,7 @@ struct RaggedMHAOperand[
         return encoded_index
 
     @inline(.always)
-    def create_tma_tile[
+    fn create_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -2258,7 +2258,7 @@ struct RaggedMHAOperand[
         )
 
     @inline(.always)
-    def create_scale_tma_tile[
+    fn create_scale_tma_tile[
         BMN: Int
     ](
         self,
@@ -2311,7 +2311,7 @@ struct RaggedMHAOperand[
             )
 
     @inline(.always)
-    def create_index_scale_tma_tile[
+    fn create_index_scale_tma_tile[
         TILE: Int
     ](
         self,
@@ -2345,7 +2345,7 @@ struct RaggedMHAOperand[
         ](ctx, self.buffer.ptr, total_elements)
 
     @inline(.always)
-    def create_rope_tma_tile[
+    fn create_rope_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -2366,7 +2366,7 @@ struct RaggedMHAOperand[
         ), "create_rope_tma_tile is not supported for RaggedMHAOperand"
 
     @inline(.always)
-    def create_gather4_tma_tile[
+    fn create_gather4_tma_tile[
         tile_width: Int,
         tile_stride: Int = tile_width,
         swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,
@@ -2400,7 +2400,7 @@ struct RaggedMHAOperand[
         ](ctx, self.buffer.ptr.bitcast[Scalar[tma_dtype]](), rows)
 
     @inline(.always)
-    def create_rope_gather4_tma_tile[
+    fn create_rope_gather4_tma_tile[
         tile_width: Int,
         padded_depth: Int,
         swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,
@@ -2426,7 +2426,7 @@ struct RaggedMHAOperand[
         ), "create_rope_gather4_tma_tile is not supported for RaggedMHAOperand"
 
     @inline(.always)
-    def scales_raw_ptr(
+    fn scales_raw_ptr(
         self,
     ) -> UnsafePointer[Float32, MutAnyOrigin]:
         """Returns a dangling pointer. Ragged operands do not support

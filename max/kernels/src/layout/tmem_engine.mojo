@@ -95,7 +95,7 @@ lane."""
 
 
 @inline(.always)
-def _grid_index(addr: UInt32) -> UInt32:
+fn _grid_index(addr: UInt32) -> UInt32:
     """Returns the cell `addr` encodes as a flat lane-first index on the
     grid, `col * TMEM_NUM_LANES + lane`.
 
@@ -109,14 +109,14 @@ def _grid_index(addr: UInt32) -> UInt32:
 
 
 @inline(.always)
-def _encode(grid_index: UInt32) -> UInt32:
+fn _encode(grid_index: UInt32) -> UInt32:
     """Returns the address of the cell at flat grid index `grid_index`."""
     var lane = grid_index & (TMEM_NUM_LANES - 1)
     var col = grid_index >> _LANE_BITS
     return (lane << _LANE_SHIFT) | col
 
 
-def _is_lane_run[L: TensorLayout]() -> Bool:
+fn _is_lane_run[L: TensorLayout]() -> Bool:
     """Returns True if `L` views consecutive columns of one lane.
 
     Every flat dimension of extent above 1 must advance by whole columns
@@ -198,11 +198,11 @@ struct TMemAccessShape(EnumLike, Equatable, TrivialRegisterPassable):
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -210,7 +210,7 @@ struct TMemAccessShape(EnumLike, Equatable, TrivialRegisterPassable):
         comptime assert False, "TMemAccessShape has no payload"
 
 
-def _access_shape_for_layout[L: TensorLayout]() -> TMemAccessShape:
+fn _access_shape_for_layout[L: TensorLayout]() -> TMemAccessShape:
     """Returns the instruction shape selected by this thread's TMEM view."""
     comptime if _is_lane_run[L]():
         return TMemAccessShape.ROW_32X32B
@@ -230,7 +230,7 @@ def _access_shape_for_layout[L: TensorLayout]() -> TMemAccessShape:
 
 
 @inline(.always)
-def _gather[
+fn _gather[
     ptr_dtype: DType,
     mut: Bool,
     origin: Origin[mut=mut],
@@ -271,7 +271,7 @@ def _gather[
 
 
 @inline(.always)
-def _scatter[
+fn _scatter[
     ptr_dtype: DType,
     origin: MutOrigin,
     address_space: AddressSpace,
@@ -331,7 +331,7 @@ struct TMemStorage[
     """The encoded TMEM address of the first element."""
 
     @inline(.always)
-    def __init__(out self, addr: UInt32):
+    fn __init__(out self, addr: UInt32):
         """Wraps a raw TMEM address as produced by `tcgen05_alloc`.
 
         Args:
@@ -427,7 +427,7 @@ struct TMemEngine(TensorEngine):
     """
 
     @staticmethod
-    def write_type_name_to(mut writer: Some[Writer]):
+    fn write_type_name_to(mut writer: Some[Writer]):
         """Writes the engine type name representation to the writer.
 
         Args:
@@ -437,7 +437,7 @@ struct TMemEngine(TensorEngine):
 
     @doc_hidden
     @staticmethod
-    def unsafe_ptr[
+    fn unsafe_ptr[
         mut: Bool,
         dtype: DType,
         origin: Origin[mut=mut],
@@ -468,7 +468,7 @@ struct TMemEngine(TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def unsafe_cast[
+    fn unsafe_cast[
         to_mut: Bool,
         //,
         to_dtype: DType,
@@ -508,7 +508,7 @@ struct TMemEngine(TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def offset[
+    fn offset[
         offset_mut: Bool,
         offset_types: TypeList[Trait=CoordLike, ...],
         //,
@@ -555,7 +555,7 @@ struct TMemEngine(TensorEngine):
         )
 
     @staticmethod
-    def _check_copy[
+    fn _check_copy[
         TMemLayoutType: TensorLayout,
         PtrLayoutType: TensorLayout,
         tmem_dtype: DType,
@@ -587,7 +587,7 @@ struct TMemEngine(TensorEngine):
         ), "TMemEngine copies must fit in the columns of one lane"
 
     @staticmethod
-    def _check_async_fits[num_regs: Int, *, wait: Bool]():
+    fn _check_async_fits[num_regs: Int, *, wait: Bool]():
         """Rejects at compile time an async copy wider than one slice.
 
         Without a wait between slices the store side could not reuse its
@@ -603,7 +603,7 @@ struct TMemEngine(TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def _move_chunk[
+    fn _move_chunk[
         dtype: DType,
         num_regs: Int,
         //,
@@ -639,7 +639,7 @@ struct TMemEngine(TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def _move_columns[
+    fn _move_columns[
         dtype: DType,
         num_regs: Int,
         //,
@@ -677,7 +677,7 @@ struct TMemEngine(TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def wait_store():
+    fn wait_store():
         """Waits for every `tcgen05.st` this thread has issued.
 
         Call it after one or more `copy_from_async` before the source tiles
@@ -687,7 +687,7 @@ struct TMemEngine(TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def wait_load():
+    fn wait_load():
         """Waits for every `tcgen05.ld` this thread has issued.
 
         Call it after one or more `copy_to_async` before the destination
@@ -697,7 +697,7 @@ struct TMemEngine(TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def _copy_in[
+    fn _copy_in[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         OtherLayoutType: TensorLayout,
@@ -771,7 +771,7 @@ struct TMemEngine(TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def _copy_out[
+    fn _copy_out[
         SelfLayoutType: TensorLayout,
         self_mut: Bool,
         self_origin: Origin[mut=self_mut],
@@ -842,7 +842,7 @@ struct TMemEngine(TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def copy_from[
+    fn copy_from[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -901,7 +901,7 @@ struct TMemEngine(TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def copy_from_async[
+    fn copy_from_async[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -958,7 +958,7 @@ struct TMemEngine(TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def copy_to[
+    fn copy_to[
         SelfLayoutType: TensorLayout,
         self_mut: Bool,
         self_origin: Origin[mut=self_mut],
@@ -1019,7 +1019,7 @@ struct TMemEngine(TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def copy_to_async[
+    fn copy_to_async[
         SelfLayoutType: TensorLayout,
         self_mut: Bool,
         self_origin: Origin[mut=self_mut],
@@ -1079,7 +1079,7 @@ struct TMemEngine(TensorEngine):
 
 
 @inline(.always)
-def tmem_16x256b(
+fn tmem_16x256b(
     block: TileTensor[Engine=TMemEngine, ...],
 ) -> TileTensor[
     block.dtype,
@@ -1118,7 +1118,7 @@ def tmem_16x256b(
 
 
 @inline(.always)
-def tmem_cell(
+fn tmem_cell(
     view: TileTensor[Engine=TMemEngine, ...], coord: Coord
 ) -> Tuple[Int, Int]:
     """Returns the lane and column this thread's element at `coord` of a TMEM
@@ -1150,7 +1150,7 @@ def tmem_cell(
 
 
 @inline(.always)
-def tmem_copy_async(
+fn tmem_copy_async(
     dst: TileTensor[mut=True, Engine=TMemEngine, ...], src: TileTensor
 ):
     """Issues the stores that copy `src` into the TMEM row `dst`, without
@@ -1175,7 +1175,7 @@ def tmem_copy_async(
 
 
 @inline(.always)
-def tmem_copy_async(
+fn tmem_copy_async(
     dst: TileTensor[mut=True, ...], src: TileTensor[Engine=TMemEngine, ...]
 ):
     """Issues the loads that copy the TMEM row `src` into `dst`, without

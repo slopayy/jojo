@@ -41,7 +41,7 @@ comptime _4x4 = RowMajorLayout[ComptimeInt[4], ComptimeInt[4]]
 # ===-----------------------------------------------------------------------===#
 
 
-def global_load_store_kernel(
+fn global_load_store_kernel(
     tensor: TileTensor[
         mut=True, .float32, _4x4, MutAnyOrigin, address_space=.GLOBAL
     ],
@@ -51,7 +51,7 @@ def global_load_store_kernel(
     tensor.store(coord[1, 0], val)
 
 
-def shared_load_kernel(
+fn shared_load_kernel(
     src: TileTensor[.float32, _4x4, MutAnyOrigin, address_space=.SHARED],
     dst: TileTensor[
         mut=True, .float32, _4x4, MutAnyOrigin, address_space=.GLOBAL
@@ -62,7 +62,7 @@ def shared_load_kernel(
     dst.store(coord[0, 0], val)
 
 
-def shared_store_kernel(
+fn shared_store_kernel(
     dst: TileTensor[
         mut=True, .float32, _4x4, MutAnyOrigin, address_space=.SHARED
     ],
@@ -73,7 +73,7 @@ def shared_store_kernel(
     dst.store(coord[0, 0], val)
 
 
-def invariant_load_kernel(
+fn invariant_load_kernel(
     src: TileTensor[.float32, _4x4, ImmutAnyOrigin, address_space=.GLOBAL],
     dst: TileTensor[
         mut=True, .float32, _4x4, MutAnyOrigin, address_space=.GLOBAL
@@ -85,7 +85,7 @@ def invariant_load_kernel(
     dst.store(coord[0, 0], val)
 
 
-def vectorized_load_store_kernel(
+fn vectorized_load_store_kernel(
     tensor: TileTensor[
         mut=True, .float32, _4x4, MutAnyOrigin, address_space=.GLOBAL
     ],
@@ -95,7 +95,7 @@ def vectorized_load_store_kernel(
     tensor.store[width=4](coord[1, 0], val)
 
 
-def host_scalar_kernel(
+fn host_scalar_kernel(
     tensor: TileTensor[mut=True, DType.float16, _4x4, MutAnyOrigin],
 ):
     """Scalar access taking whatever alignment the off-GPU default promises."""
@@ -103,7 +103,7 @@ def host_scalar_kernel(
     tensor.store[width=1](coord[1, 0], val)
 
 
-def host_scalar_byte_aligned_kernel(
+fn host_scalar_byte_aligned_kernel(
     tensor: TileTensor[mut=True, DType.float16, _4x4, MutAnyOrigin],
 ):
     """The same access asking for byte alignment, as the control arm."""
@@ -116,7 +116,7 @@ def host_scalar_byte_aligned_kernel(
 # ===-----------------------------------------------------------------------===#
 
 
-def test_tile_tensor_global_load_store() raises:
+fn test_tile_tensor_global_load_store() raises:
     """Global-memory TileTensor load/store emits ld.global and st.global."""
     var asm = _compile_code[global_load_store_kernel, target=_SM80]()
     assert_true(
@@ -129,7 +129,7 @@ def test_tile_tensor_global_load_store() raises:
     )
 
 
-def test_tile_tensor_shared_load() raises:
+fn test_tile_tensor_shared_load() raises:
     """Shared-memory TileTensor load emits ld.shared."""
     var asm = _compile_code[shared_load_kernel, target=_SM80]()
     assert_true(
@@ -138,7 +138,7 @@ def test_tile_tensor_shared_load() raises:
     )
 
 
-def test_tile_tensor_shared_store() raises:
+fn test_tile_tensor_shared_store() raises:
     """Shared-memory TileTensor store emits st.shared."""
     var asm = _compile_code[shared_store_kernel, target=_SM80]()
     assert_true(
@@ -147,7 +147,7 @@ def test_tile_tensor_shared_store() raises:
     )
 
 
-def test_tile_tensor_invariant_load() raises:
+fn test_tile_tensor_invariant_load() raises:
     """Invariant TileTensor load emits ld.global.nc (non-coherent)."""
     var asm = _compile_code[invariant_load_kernel, target=_SM80]()
     assert_true(
@@ -156,7 +156,7 @@ def test_tile_tensor_invariant_load() raises:
     )
 
 
-def test_tile_tensor_vectorized_load_store() raises:
+fn test_tile_tensor_vectorized_load_store() raises:
     """Width-4 TileTensor load/store emits v4 vectorized instructions."""
     var asm = _compile_code[vectorized_load_store_kernel, target=_SM80]()
     assert_true(
@@ -165,7 +165,7 @@ def test_tile_tensor_vectorized_load_store() raises:
     )
 
 
-def test_tile_tensor_off_gpu_access_is_element_aligned() raises:
+fn test_tile_tensor_off_gpu_access_is_element_aligned() raises:
     """Off GPU, a scalar access promises element alignment, not byte alignment.
 
     Telling LLVM an fp16 access may sit on any byte costs real instructions on
@@ -188,7 +188,7 @@ def test_tile_tensor_off_gpu_access_is_element_aligned() raises:
     )
 
 
-def test_tile_tensor_off_gpu_alignment_is_still_overridable() raises:
+fn test_tile_tensor_off_gpu_alignment_is_still_overridable() raises:
     """The control arm: stating alignment=1 still emits a byte-aligned access.
 
     Without this the test above could pass against an implementation that
@@ -204,5 +204,5 @@ def test_tile_tensor_off_gpu_alignment_is_still_overridable() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

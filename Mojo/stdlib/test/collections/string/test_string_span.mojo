@@ -56,7 +56,7 @@ For further visualization and analysis involving this sequence, see:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_string_span_layout() raises:
+fn test_string_span_layout() raises:
     # Test that the layout of `StringSpan` is the same as `llvm::StringRef`.
     # This is necessary for `StringSpan` to be validly bitcasted to and from
     # `llvm::StringRef`
@@ -80,8 +80,8 @@ def test_string_span_layout() raises:
     assert_equal(second_word_ptr - base_ptr, size_of[Int]())
 
 
-def test_constructors() raises:
-    def take_string_span(b: StringSlice[_]) raises:
+fn test_constructors() raises:
+    fn take_string_span(b: StringSlice[_]) raises:
         comptime assert not type_of(b.as_bytes()).mut
 
     var a = "123"
@@ -89,7 +89,7 @@ def test_constructors() raises:
     take_string_span(StringSlice(a))
 
 
-def test_string_slice_from_string_static_repr() raises:
+fn test_string_slice_from_string_static_repr() raises:
     """Tests special case of StringSlice from String pointing to static data."""
 
     var is_static_string = lambda (s: String) -> Bool: (
@@ -105,7 +105,7 @@ def test_string_slice_from_string_static_repr() raises:
     assert_true(is_static_string(s1))
 
 
-def test_string_span_from_shared_heap_string_does_not_copy() raises:
+fn test_string_span_from_shared_heap_string_does_not_copy() raises:
     var original = String("a long string that uses reference-counted storage")
     original += "!"
     assert_true(original._is_ref_counted())
@@ -117,7 +117,7 @@ def test_string_span_from_shared_heap_string_does_not_copy() raises:
     assert_equal(Int(original.unsafe_ptr()), Int(shared.unsafe_ptr()))
 
 
-def test_string_literal_byte_span() raises:
+fn test_string_literal_byte_span() raises:
     comptime slc = "Hello".as_bytes()
 
     assert_equal(len(slc), 5)
@@ -128,7 +128,7 @@ def test_string_literal_byte_span() raises:
     assert_equal(slc[4], Byte(ord("o")))
 
 
-def test_string_byte_span() raises:
+fn test_string_byte_span() raises:
     var string = "Hello"
     var str_slice = string.unsafe_as_bytes_mut()
 
@@ -267,7 +267,7 @@ def test_string_byte_span() raises:
     assert_equal(unicode_str2[byte=2:4], "̈")
 
 
-def test_heap_string_from_string_slice() raises:
+fn test_heap_string_from_string_slice() raises:
     comptime static_str = StringSlice("Hello")
 
     comptime heap_string = String(static_str)
@@ -275,7 +275,7 @@ def test_heap_string_from_string_slice() raises:
     assert_equal(heap_string, "Hello")
 
 
-def test_string_substring() raises:
+fn test_string_substring() raises:
     var string = "Hello"
     var str_slice = StringSlice(string)
 
@@ -329,7 +329,7 @@ def test_string_substring() raises:
     )
 
 
-def test_slice_len() raises:
+fn test_slice_len() raises:
     assert_equal(5, StringSlice("12345").byte_length())
     assert_equal(4, StringSlice("1234").byte_length())
     assert_equal(3, StringSlice("123").byte_length())
@@ -348,7 +348,7 @@ def test_slice_len() raises:
     assert_equal(len(s1.codepoints()), 3)
 
 
-def test_slice_count_codepoints() raises:
+fn test_slice_count_codepoints() raises:
     var s0 = StringSlice("")
     assert_equal(s0.byte_length(), 0)
     assert_equal(s0.count_codepoints(), 0)
@@ -375,7 +375,7 @@ def test_slice_count_codepoints() raises:
     # TODO: assert_equal(s4.grapheme_count(), 1)
 
 
-def test_slice_eq() raises:
+fn test_slice_eq() raises:
     var str1: String = "12345"
     var str2: String = "12345"
     var str3: StaticString = "12345"
@@ -400,7 +400,7 @@ def test_slice_eq() raises:
     assert_true(StringSlice(str1).__ne__(str6))
 
 
-def test_slice_bool() raises:
+fn test_slice_bool() raises:
     var str1: String = "abc"
     assert_true(StringSlice(str1).__bool__())
     var str2: String = ""
@@ -456,14 +456,14 @@ comptime REPR_MAPPINGS = [
 ]
 
 
-def test_slice_write_repr_to() raises:
+fn test_slice_write_repr_to() raises:
     for item in materialize[REPR_MAPPINGS]():
         var string = String()
         StringSlice.write_repr_to(item[0], string)
         assert_equal(string, item[1])
 
 
-def test_find() raises:
+fn test_find() raises:
     var haystack = StringSlice("abcdefg")
     var haystack_with_special_chars = StringSlice("abcdefg@#$")
     var haystack_repeated_chars = StringSlice("aaaaaaaaaaaaaaaaaaaaaaaa")
@@ -489,7 +489,7 @@ def test_find() raises:
     assert_equal(StringSlice(String()).find(StringSlice("abc")), -1)
 
 
-def test_find_compile_time() raises:
+fn test_find_compile_time() raises:
     comptime haystack = StringSlice("abcdefg")
     comptime haystack_with_special_chars = StringSlice("abcdefg@#$")
     comptime haystack_repeated_chars = StringSlice("aaaaaaaaaaaaaaaaaaaaaaaa")
@@ -527,7 +527,7 @@ def test_find_compile_time() raises:
     assert_equal(c15, -1)
 
 
-def test_find_mstdl_2258() raises:
+fn test_find_mstdl_2258() raises:
     # Bug - when searching for a needle with the following conditions:
     # - needle length is longer than the SIMD width
     # - the haystack prefix is larger than UInt16.MAX
@@ -546,7 +546,7 @@ def test_find_mstdl_2258() raises:
     assert_true(needle in haystack)
 
 
-def test_is_codepoint_boundary() raises:
+fn test_is_codepoint_boundary() raises:
     var abc = StringSlice("abc")
     assert_equal(abc.byte_length(), 3)
     assert_true(abc.is_codepoint_boundary(0))
@@ -568,7 +568,7 @@ def test_is_codepoint_boundary() raises:
     assert_false(empty.is_codepoint_boundary(1))
 
 
-def test_comparison_operators() raises:
+fn test_comparison_operators() raises:
     var abc = StringSlice("abc")
     var de = StringSlice("de")
     var ABC = StringSlice("ABC")
@@ -614,7 +614,7 @@ def test_comparison_operators() raises:
     assert_true(StringSlice.__ge__("", ""))
 
 
-def test_split() raises:
+fn test_split() raises:
     comptime S = StaticString
 
     # Should add all whitespace-like chars as one
@@ -695,7 +695,7 @@ def test_split() raises:
     assert_equal(S(",").join(S("123").split("")), ",1,2,3,")
 
 
-def _check_empty_sep_split(s: StaticString) raises:
+fn _check_empty_sep_split(s: StaticString) raises:
     var parts = s.split("")
     assert_equal(len(parts), s.count_codepoints() + 2)
     # An empty slice compares equal to "" wherever it points, so only these
@@ -708,7 +708,7 @@ def _check_empty_sep_split(s: StaticString) raises:
     assert_equal(StaticString("").join(parts), s)
 
 
-def test_split_empty_separator_bounds() raises:
+fn test_split_empty_separator_bounds() raises:
     _check_empty_sep_split("")
     _check_empty_sep_split("1")
     _check_empty_sep_split("123")
@@ -716,7 +716,7 @@ def test_split_empty_separator_bounds() raises:
     _check_empty_sep_split("🔥ab🔥")
 
 
-def test_splitlines() raises:
+fn test_splitlines() raises:
     comptime S = StaticString
 
     # Test with no line breaks
@@ -785,7 +785,7 @@ def test_splitlines() raises:
         )
 
 
-def test_rstrip() raises:
+fn test_rstrip() raises:
     # with default rstrip chars
     var empty_string = StringSlice("")
     assert_true(empty_string.rstrip() == "")
@@ -819,7 +819,7 @@ def test_rstrip() raises:
     assert_true(str6.rstrip("Ò") == "eeeeÑ")
 
 
-def test_lstrip() raises:
+fn test_lstrip() raises:
     # with default lstrip chars
     var empty_string = StringSlice("")
     assert_true(empty_string.lstrip() == "")
@@ -852,7 +852,7 @@ def test_lstrip() raises:
     assert_true(str6.lstrip("Ò") == "Ñeeee")
 
 
-def test_strip() raises:
+fn test_strip() raises:
     # with default strip chars
     var empty_string = StringSlice("")
     assert_true(empty_string.strip() == "")
@@ -903,7 +903,7 @@ def test_strip() raises:
     assert_true(str6.strip("Ò") == "ÑeeeeÑ")
 
 
-def test_strip_mutable_chars() raises:
+fn test_strip_mutable_chars() raises:
     # `chars` is read-only, so a mutable argument must not be borrowed mutably;
     # otherwise it can't alias `self` and it can't be a mutable local at all
     # once `self` is an interior slice of it.
@@ -918,7 +918,7 @@ def test_strip_mutable_chars() raises:
     assert_equal(self_aliasing.strip(self_aliasing), "")
 
 
-def test_startswith() raises:
+fn test_startswith() raises:
     var empty = StringSlice("")
     assert_true(empty.startswith(""))
     assert_false(empty.startswith("a"))
@@ -938,7 +938,7 @@ def test_startswith() raises:
     assert_true(ab.startswith("ab"))
 
 
-def test_endswith() raises:
+fn test_endswith() raises:
     var empty = StringSlice("")
     assert_true(empty.endswith(""))
     assert_false(empty.endswith("a"))
@@ -958,7 +958,7 @@ def test_endswith() raises:
     assert_true(ab.endswith("ab"))
 
 
-def test_startswith_endswith_no_match_long() raises:
+fn test_startswith_endswith_no_match_long() raises:
     var long = StringSlice(
         "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij"
     )
@@ -994,7 +994,7 @@ def test_startswith_endswith_no_match_long() raises:
     assert_false(long.endswith("", start=Int.MAX))
 
 
-def test_startswith_endswith_explicit_end() raises:
+fn test_startswith_endswith_explicit_end() raises:
     var s = StringSlice("hello")
 
     assert_true(s.startswith("ell", start=1, end=4))
@@ -1018,7 +1018,7 @@ def test_startswith_endswith_explicit_end() raises:
     assert_true(s.startswith("", start=2, end=2))
 
 
-def test_mul() raises:
+fn test_mul() raises:
     assert_equal(StringSlice("ab") * 3, "ababab")
     assert_equal(StringSlice("ab") * 1, "ab")
     assert_equal(StringSlice("ab") * 0, "")
@@ -1030,7 +1030,7 @@ def test_mul() raises:
     assert_equal(StringSlice("abcde") * 5, "abcdeabcdeabcdeabcdeabcde")
 
 
-def test_isupper() raises:
+fn test_isupper() raises:
     assert_true(StringSlice("ASDG").isupper())
     assert_false(StringSlice("AsDG").isupper())
     assert_true(StringSlice("ABC123").isupper())
@@ -1039,7 +1039,7 @@ def test_isupper() raises:
     assert_false(StringSlice("é").isupper())
 
 
-def test_islower() raises:
+fn test_islower() raises:
     assert_true(StringSlice("asdfg").islower())
     assert_false(StringSlice("asdFDg").islower())
     assert_true(StringSlice("abc123").islower())
@@ -1048,7 +1048,7 @@ def test_islower() raises:
     assert_false(StringSlice("É").islower())
 
 
-def test_lower() raises:
+fn test_lower() raises:
     assert_equal(StringSlice("HELLO").lower(), "hello")
     assert_equal(StringSlice("hello").lower(), "hello")
     assert_equal(StringSlice("FoOBaR").lower(), "foobar")
@@ -1066,7 +1066,7 @@ def test_lower() raises:
     assert_equal(StringSlice("Ⱥ").lower(), "ⱥ")
 
 
-def test_upper() raises:
+fn test_upper() raises:
     assert_equal(StringSlice("hello").upper(), "HELLO")
     assert_equal(StringSlice("HELLO").upper(), "HELLO")
     assert_equal(StringSlice("FoOBaR").upper(), "FOOBAR")
@@ -1101,20 +1101,20 @@ def test_upper() raises:
     assert_equal(StringSlice(input).upper(), expected)
 
 
-def test_is_ascii_digit() raises:
+fn test_is_ascii_digit() raises:
     assert_false(StringSlice("").is_ascii_digit())
     assert_true(StringSlice("123").is_ascii_digit())
     assert_false(StringSlice("asdg").is_ascii_digit())
     assert_false(StringSlice("123asdg").is_ascii_digit())
 
 
-def test_is_ascii_printable() raises:
+fn test_is_ascii_printable() raises:
     assert_true(StringSlice("aasdg").is_ascii_printable())
     assert_false(StringSlice("aa\nae").is_ascii_printable())
     assert_false(StringSlice("aa\tae").is_ascii_printable())
 
 
-def test_ascii_rjust() raises:
+fn test_ascii_rjust() raises:
     assert_equal(StringSlice("hello").ascii_rjust(4), "hello")
     assert_equal(StringSlice("hello").ascii_rjust(8), "   hello")
     assert_equal(StringSlice("hello").ascii_rjust(8, "*"), "***hello")
@@ -1130,7 +1130,7 @@ def test_ascii_rjust() raises:
     )
 
 
-def test_ascii_ljust() raises:
+fn test_ascii_ljust() raises:
     assert_equal(StringSlice("hello").ascii_ljust(4), "hello")
     assert_equal(StringSlice("hello").ascii_ljust(8), "hello   ")
     assert_equal(StringSlice("hello").ascii_ljust(8, "*"), "hello***")
@@ -1138,7 +1138,7 @@ def test_ascii_ljust() raises:
     assert_equal(StringSlice("").ascii_ljust(3, "*"), "***")
 
 
-def test_ascii_center() raises:
+fn test_ascii_center() raises:
     assert_equal(StringSlice("hello").ascii_center(4), "hello")
     assert_equal(StringSlice("hello").ascii_center(8), " hello  ")
     assert_equal(StringSlice("hello").ascii_center(8, "*"), "*hello**")
@@ -1147,7 +1147,7 @@ def test_ascii_center() raises:
     assert_equal(StringSlice("").ascii_center(3, "*"), "***")
 
 
-def test_count() raises:
+fn test_count() raises:
     var str = StringSlice("Hello world")
 
     assert_equal(12, str.count(""))
@@ -1161,7 +1161,7 @@ def test_count() raises:
     assert_equal(StringSlice("aaaaaa").count("aa"), 3)
 
 
-def test_replace() raises:
+fn test_replace() raises:
     assert_equal(StringSlice("").replace("", "hello world"), "")
     assert_equal(
         StringSlice("hello").replace("", "something"),
@@ -1195,7 +1195,7 @@ def test_replace() raises:
     )
 
 
-def test_join() raises:
+fn test_join() raises:
     # TODO(MOCO-2908): This explicit origin should not be necessary; the
     #   compiler ought to infer some default "bottom" origin.
     assert_equal(StaticString("").join(Span[String, ImmutAnyOrigin]()), "")
@@ -1225,7 +1225,7 @@ def test_join() raises:
     assert_equal(s5, "1")
 
 
-def test_string_slice_intern() raises:
+fn test_string_slice_intern() raises:
     assert_equal(get_static_string["hello"](), "hello")
     assert_equal(get_static_string[String("hello")](), "hello")
     assert_equal(get_static_string[String(42)](), "42")
@@ -1237,11 +1237,11 @@ def test_string_slice_intern() raises:
 
 # This is just a compile test
 # it does not need to be run
-def test_merge() raises:
+fn test_merge() raises:
     var a = ""
     var b = "hi"
 
-    def cond(
+    fn cond(
         pred: Bool, a: StringSlice, b: StringSlice
     ) -> StringSlice[origin_of(a.origin, b.origin)]:
         return a if pred else b
@@ -1249,7 +1249,7 @@ def test_merge() raises:
     _ = cond(True, a, b)
 
 
-def test_codepoint_indexing() raises:
+fn test_codepoint_indexing() raises:
     assert_equal(StringSlice("abc")[codepoint=0], "a")
     assert_equal(StringSlice("abc")[codepoint=2], "c")
     assert_equal(EVERY_CODEPOINT_LENGTH_STR[codepoint=0], "߷")
@@ -1268,7 +1268,7 @@ def test_codepoint_indexing() raises:
     assert_equal(mixed[codepoint=3], "c")
 
 
-def test_codepoint_slicing() raises:
+fn test_codepoint_slicing() raises:
     assert_equal(StringSlice("abc")[codepoint=0:1], "a")
     assert_equal(StringSlice("abc")[codepoint=2:3], "c")
     assert_equal(EVERY_CODEPOINT_LENGTH_STR[codepoint=0:1], "߷")
@@ -1312,7 +1312,7 @@ def test_codepoint_slicing() raises:
     assert_equal(mixed[codepoint=3:4], "c")
 
 
-def test_grapheme_indexing() raises:
+fn test_grapheme_indexing() raises:
     assert_equal(StringSlice("abc")[grapheme=0], "a")
     assert_equal(StringSlice("abc")[grapheme=1], "b")
     assert_equal(StringSlice("abc")[grapheme=2], "c")
@@ -1324,8 +1324,8 @@ def test_grapheme_indexing() raises:
     assert_equal(StringSlice("👨‍🚀🧑‍🌾क्षि")[grapheme=2], "क्षि")
 
 
-def test_immutable_string_span_compatibility_aliases() raises:
-    def byte_sum(s: ImmStringSpan[_]) -> Int:
+fn test_immutable_string_span_compatibility_aliases() raises:
+    fn byte_sum(s: ImmStringSpan[_]) -> Int:
         var total = 0
         for b in s.as_bytes():
             total += Int(b)
@@ -1341,5 +1341,5 @@ def test_immutable_string_span_compatibility_aliases() raises:
     assert_equal(byte_sum_compat(immutable_data), 294)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

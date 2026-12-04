@@ -42,12 +42,12 @@ from std.testing import assert_true
 
 
 @inline(.always)
-def _per_gpu_value[dtype: DType](gpu_rank: Int, j: Int) -> Scalar[dtype]:
+fn _per_gpu_value[dtype: DType](gpu_rank: Int, j: Int) -> Scalar[dtype]:
     # 251 is the largest prime < 256; using a prime avoids power-of-two aliasing.
     return Scalar[dtype](Scalar[dtype](gpu_rank + 1) + Scalar[dtype](j % 251))
 
 
-def _compute_lengths[
+fn _compute_lengths[
     ngpus: Int, length_mode: StaticString
 ](num_bytes: Int, elem_size: Int) -> Array[Int, ngpus]:
     """Compute per-GPU element counts based on the length distribution mode.
@@ -85,7 +85,7 @@ def _compute_lengths[
     return lengths^
 
 
-def _get_test_str[
+fn _get_test_str[
     dtype: DType,
     cache_busting: Bool,
     length_mode: StaticString,
@@ -107,7 +107,7 @@ def _get_test_str[
     )
 
 
-def bench_allgather[
+fn bench_allgather[
     dtype: DType,
     ngpus: Int,
     length_mode: StaticString,
@@ -217,11 +217,11 @@ def bench_allgather[
         list_of_ctx[gpu_idx].synchronize()
 
     @inline(.always)
-    def bench_iter(
+    fn bench_iter(
         mut bencher: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {mut tt_in, imm}:
         @inline(.always)
-        def call_fn(
+        fn call_fn(
             ctx_inner: DeviceContext, cache_iter: Int
         ) raises {mut tt_in, imm}:
             # Update input pointers to the cache-busted offset.
@@ -309,7 +309,7 @@ def bench_allgather[
     _ = verify_host^
 
 
-def main() raises:
+fn main() raises:
     var num_bytes = arg_parse("num_bytes", 64 * 1024 * 1024)
 
     comptime dtype = get_defined_dtype["dtype", .bfloat16]()

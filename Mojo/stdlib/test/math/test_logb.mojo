@@ -21,20 +21,20 @@ from std.utils.numerics import FPUtils
 comptime length = 16384
 
 
-def _xorshift64(mut state: UInt64) -> UInt64:
+fn _xorshift64(mut state: UInt64) -> UInt64:
     state ^= state << 13
     state ^= state >> 7
     state ^= state << 17
     return state
 
 
-def _same[
+fn _same[
     dtype: DType
 ](a: Scalar[dtype], b: Scalar[dtype]) -> Bool where dtype.is_floating_point():
     return (isnan(a) and isnan(b)) or a.to_bits() == b.to_bits()
 
 
-def _logb_inputs[
+fn _logb_inputs[
     dtype: DType
 ]() -> List[Scalar[dtype]] where dtype.is_floating_point():
     comptime I = FPUtils[dtype].uint_type
@@ -71,7 +71,7 @@ def _logb_inputs[
     return v^
 
 
-def _test_logb[dtype: DType]() raises where dtype.is_floating_point():
+fn _test_logb[dtype: DType]() raises where dtype.is_floating_point():
     for x in _logb_inputs[dtype]():
         var expected = _call_libm["logb"](x)
         var got = logb(x)
@@ -81,7 +81,7 @@ def _test_logb[dtype: DType]() raises where dtype.is_floating_point():
         )
 
 
-def test_logb() raises:
+fn test_logb() raises:
     _test_logb[.float32]()
     _test_logb[.float16]()
     _test_logb[.bfloat16]()
@@ -100,7 +100,7 @@ def test_logb() raises:
     assert_true(isnan(logb(bitcast[.float64](f64_snan_bits))))
 
 
-def test_logb_simd_mixed() raises:
+fn test_logb_simd_mixed() raises:
     var v = SIMD[.float32, 8](
         0.0,
         -0.0,
@@ -122,7 +122,7 @@ def test_logb_simd_mixed() raises:
     assert_equal(r[7], -2.0)
 
 
-def _test_logb_cast_fallback[
+fn _test_logb_cast_fallback[
     dtype: DType
 ]() raises where dtype.is_floating_point():
     # Dtypes without a native bit-level path go through float32. Zero is left
@@ -133,12 +133,12 @@ def _test_logb_cast_fallback[
     assert_equal(logb(Scalar[dtype](-8.0)).cast[.float32](), 3.0)
 
 
-def test_logb_cast_fallback() raises:
+fn test_logb_cast_fallback() raises:
     _test_logb_cast_fallback[.float8_e5m2]()
     _test_logb_cast_fallback[.float8_e4m3fn]()
 
 
-def _test_logb_subnormal[dtype: DType]() raises where dtype.is_floating_point():
+fn _test_logb_subnormal[dtype: DType]() raises where dtype.is_floating_point():
     comptime I = FPUtils[dtype].uint_type
     comptime mantissa_width = FPUtils[dtype].mantissa_width()
     comptime emin = 1 - FPUtils[dtype].exponent_bias()
@@ -151,7 +151,7 @@ def _test_logb_subnormal[dtype: DType]() raises where dtype.is_floating_point():
             assert_equal(logb(v), expected, String(t"logb[{dtype}]({v})"))
 
 
-def test_logb_subnormal() raises:
+fn test_logb_subnormal() raises:
     _test_logb_subnormal[.float32]()
     _test_logb_subnormal[.float64]()
     assert_equal(logb(Float32(1.0e-40)), -133.0)
@@ -160,5 +160,5 @@ def test_logb_subnormal() raises:
     assert_equal(logb(bitcast[.float64](UInt64(1))), -1074.0)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

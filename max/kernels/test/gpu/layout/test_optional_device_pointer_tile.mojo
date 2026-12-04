@@ -50,12 +50,12 @@ comptime _Tile[LayoutType: TensorLayout] = TileTensor[
 ]
 
 
-def _fill_ramp[LayoutType: TensorLayout](tile: _Tile[LayoutType]):
+fn _fill_ramp[LayoutType: TensorLayout](tile: _Tile[LayoutType]):
     for i in range(Int(tile.dim[0]())):
         tile.raw_store[width=1](i, Float32(i + 1))
 
 
-def optional_reg_kernel[
+fn optional_reg_kernel[
     LayoutType: TensorLayout
 ](tile: OptionalReg[_Tile[LayoutType]]):
     if global_idx.x != 0:
@@ -64,7 +64,7 @@ def optional_reg_kernel[
         _fill_ramp(tile)
 
 
-def optional_kernel[
+fn optional_kernel[
     LayoutType: TensorLayout
 ](tile: Optional[_Tile[LayoutType]]):
     if global_idx.x != 0:
@@ -73,7 +73,7 @@ def optional_kernel[
         _fill_ramp(tile)
 
 
-def _check(
+fn _check(
     ctx: DeviceContext, buf: DeviceBuffer[.float32], engaged: Bool
 ) raises:
     var host = ctx.enqueue_create_host_buffer[.float32](_N)
@@ -83,7 +83,7 @@ def _check(
         assert_equal(host[i], Float32(i + 1) if engaged else Float32(-1))
 
 
-def test_optional_reg_argument(ctx: DeviceContext, engaged: Bool) raises:
+fn test_optional_reg_argument(ctx: DeviceContext, engaged: Bool) raises:
     print("== test_optional_reg_argument engaged =", engaged)
     var buf = ctx.enqueue_create_buffer[.float32](_N)
     buf.enqueue_fill(Float32(-1))
@@ -97,7 +97,7 @@ def test_optional_reg_argument(ctx: DeviceContext, engaged: Bool) raises:
     _check(ctx, buf, engaged)
 
 
-def test_optional_argument(ctx: DeviceContext, engaged: Bool) raises:
+fn test_optional_argument(ctx: DeviceContext, engaged: Bool) raises:
     print("== test_optional_argument engaged =", engaged)
     var buf = ctx.enqueue_create_buffer[.float32](_N)
     buf.enqueue_fill(Float32(-1))
@@ -111,7 +111,7 @@ def test_optional_argument(ctx: DeviceContext, engaged: Bool) raises:
     _check(ctx, buf, engaged)
 
 
-def test_optional_reg_capture(ctx: DeviceContext, engaged: Bool) raises:
+fn test_optional_reg_capture(ctx: DeviceContext, engaged: Bool) raises:
     print("== test_optional_reg_capture engaged =", engaged)
     var buf = ctx.enqueue_create_buffer[.float32](_N)
     buf.enqueue_fill(Float32(-1))
@@ -122,7 +122,7 @@ def test_optional_reg_capture(ctx: DeviceContext, engaged: Bool) raises:
 
     # The capture is encoded through `encode_closure_state`, which dispatches
     # to `OptionalReg._to_device_type` like a direct argument.
-    def kernel() {var arg}:
+    fn kernel() {var arg}:
         if case .Some(arg) = arg:
             _fill_ramp(arg)
 
@@ -130,7 +130,7 @@ def test_optional_reg_capture(ctx: DeviceContext, engaged: Bool) raises:
     _check(ctx, buf, engaged)
 
 
-def optional_pointer_kernel(
+fn optional_pointer_kernel(
     ptr: Optional[UnsafePointer[Float32, MutAnyOrigin]], n: Int32
 ):
     if global_idx.x != 0:
@@ -140,7 +140,7 @@ def optional_pointer_kernel(
             p[unsafe_offset=i] = Float32(i + 1)
 
 
-def test_optional_device_buffer_argument(
+fn test_optional_device_buffer_argument(
     ctx: DeviceContext, engaged: Bool
 ) raises:
     print("== test_optional_device_buffer_argument engaged =", engaged)
@@ -154,7 +154,7 @@ def test_optional_device_buffer_argument(
     _check(ctx, buf, engaged)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_optional_reg_argument(ctx, engaged=True)
         test_optional_reg_argument(ctx, engaged=False)

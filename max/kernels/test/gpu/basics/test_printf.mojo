@@ -17,14 +17,14 @@ from max.gpu.host import DeviceContext
 
 
 # CHECK-LABEL: == test_gpu_printf
-def test_gpu_printf() raises:
+fn test_gpu_printf() raises:
     print("== test_gpu_printf")
 
     #
     # Test that stdlib _printf works on GPU
     #
 
-    def do_print(x_dev: Int32, y: Float64):
+    fn do_print(x_dev: Int32, y: Float64):
         var x = Int(x_dev)
         # CHECK: printf printed 98 123.456!
         _printf["printf printed %ld %g!\n"](x, y)
@@ -42,5 +42,5 @@ def test_gpu_printf() raises:
         ctx.synchronize()
 
 
-def main() raises:
+fn main() raises:
     test_gpu_printf()

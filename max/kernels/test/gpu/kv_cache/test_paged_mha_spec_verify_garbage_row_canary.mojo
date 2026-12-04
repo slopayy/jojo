@@ -83,7 +83,7 @@ comptime NUM_LAYERS = 1
 comptime LAYER_IDX = 0
 
 
-def _fill_randn[
+fn _fill_randn[
     dtype: DType
 ](buf: HostBuffer[dtype], n: Int, ctx: DeviceContext) raises:
     """Fills `buf` with standard normals, going through bf16 for narrow dtypes.
@@ -96,7 +96,7 @@ def _fill_randn[
     _ = tmp
 
 
-def _run_paged_mha[
+fn _run_paged_mha[
     *,
     dtype: DType,
     out_dtype: DType,
@@ -256,7 +256,7 @@ def _run_paged_mha[
     return out^
 
 
-def test_garbage_row_canary[
+fn test_garbage_row_canary[
     *,
     dtype: DType,
     out_dtype: DType,
@@ -368,7 +368,7 @@ def test_garbage_row_canary[
     _ = kv_rand
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         var failures = List[String]()
 

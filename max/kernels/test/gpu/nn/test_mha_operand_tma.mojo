@@ -52,7 +52,7 @@ from std.math import ceildiv
 
 @__llvm_arg_metadata(src_tma_tile, `nvvm.grid_constant`)
 @__llvm_arg_metadata(dst_tma_tile, `nvvm.grid_constant`)
-def mha_operand_tma_copy_kernel[
+fn mha_operand_tma_copy_kernel[
     tile_shape: Coord,
     desc_shape: Coord,
     smem_layout: Layout,
@@ -137,7 +137,7 @@ def mha_operand_tma_copy_kernel[
             dst_tma_tile.wait_group()
 
 
-def mha_operand_copy[
+fn mha_operand_copy[
     kv_t: MHAOperand,
     //,
     tile_m: Int,
@@ -192,7 +192,7 @@ def mha_operand_copy[
     ctx.synchronize()
 
 
-def test_mha_host_operand[
+fn test_mha_host_operand[
     kv_t: MHAOperand,
     //,
     tile_m: Int,
@@ -225,7 +225,7 @@ def test_mha_host_operand[
                         assert_equal(src_val, dst_val)
 
 
-def test_continuous_kv_cache[
+fn test_continuous_kv_cache[
     dtype: DType,
     tile_m: Int,
     kv_params: KVCacheStaticParams,
@@ -424,7 +424,7 @@ def test_continuous_kv_cache[
     print("    ContinuousBatchingKVCache test passed!")
 
 
-def test_paged_kv_cache[
+fn test_paged_kv_cache[
     dtype: DType,
     tile_m: Int,
     kv_params: KVCacheStaticParams,
@@ -653,7 +653,7 @@ def test_paged_kv_cache[
     print("    PagedKVCache test passed!")
 
 
-def test_tile_tensor[
+fn test_tile_tensor[
     dtype: DType,
     tile_m: Int,
     kv_params: KVCacheStaticParams,
@@ -784,7 +784,7 @@ def test_tile_tensor[
     print("    TileTensor test passed!")
 
 
-def test_ragged[
+fn test_ragged[
     dtype: DType, tile_m: Int, kv_params: KVCacheStaticParams
 ](ctx: DeviceContext, batch_size: Int) raises:
     comptime msg = "  Testing RaggedTensor with tile_m=" + String(
@@ -944,7 +944,7 @@ def test_ragged[
     print("    RaggedTensor test passed!")
 
 
-def main() raises:
+fn main() raises:
     seed(42)
     with DeviceContext() as ctx:
         comptime batch_size = 4

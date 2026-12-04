@@ -21,17 +21,17 @@ from max.gpu.host.compile import _compile_code
 from std.testing import *
 
 
-def check_sm9x() -> Bool:
+fn check_sm9x() -> Bool:
     comptime v = _is_sm_9x()
     return v
 
 
-def check_sm9x_or_newer() -> Bool:
+fn check_sm9x_or_newer() -> Bool:
     comptime v = _is_sm_9x_or_newer()
     return v
 
 
-def main() raises:
+fn main() raises:
     # CHECK-NV80: ret i1 false
     # CHECK-NV90: ret i1 true
     # CHECK-NV120: ret i1 false

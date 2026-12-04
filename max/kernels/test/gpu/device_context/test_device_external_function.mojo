@@ -21,7 +21,7 @@ from std.os import getenv
 from std.testing import assert_equal
 
 
-def test_external_cubin_vec_add(ctx: DeviceContext) raises:
+fn test_external_cubin_vec_add(ctx: DeviceContext) raises:
     """Test loading and executing an external cubin for vector addition."""
     var cubin_data: List[UInt8]
     with open(getenv("CUBIN_PATH"), "r") as file:
@@ -65,7 +65,7 @@ def test_external_cubin_vec_add(ctx: DeviceContext) raises:
             assert_equal(out_host[i], Float32(i + 1))
 
 
-def test_external_cubin_vec_add_graph(ctx: DeviceContext) raises:
+fn test_external_cubin_vec_add_graph(ctx: DeviceContext) raises:
     """Test adding an external cubin function as a device graph node."""
     var cubin_data: List[UInt8]
     with open(getenv("CUBIN_PATH"), "r") as file:
@@ -92,7 +92,7 @@ def test_external_cubin_vec_add_graph(ctx: DeviceContext) raises:
             in0_host[i] = Float32(i)
             in1_host[i] = 2
 
-    def build(mut builder: DeviceGraphBuilder) raises {imm}:
+    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
         _ = builder.add_function(
             external_func,
             in0,
@@ -112,7 +112,7 @@ def test_external_cubin_vec_add_graph(ctx: DeviceContext) raises:
             assert_equal(out_host[i], Float32(i + 2))
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_external_cubin_vec_add(ctx)
         test_external_cubin_vec_add_graph(ctx)

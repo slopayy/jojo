@@ -26,7 +26,7 @@ from nn.attention.gpu.nvidia.sm100.mla_decode_utils import (
 )
 
 
-def _config[
+fn _config[
     page_size: Int, num_heads: Int, unified_gather: Bool
 ]() -> MLA_SM100_Decode_Config:
     return MLA_SM100_Decode_Config(
@@ -48,7 +48,7 @@ def _config[
     )
 
 
-def _check[page_size: Int, num_heads: Int]() raises:
+fn _check[page_size: Int, num_heads: Int]() raises:
     comptime cfg = _config[page_size, num_heads, True]()
     if cfg.num_kv_mma_stages != cfg.num_kv_stages + 1:
         raise Error(
@@ -90,7 +90,7 @@ def _check[page_size: Int, num_heads: Int]() raises:
         )
 
 
-def main() raises:
+fn main() raises:
     _check[64, 8]()
     _check[128, 8]()
     _check[64, 16]()

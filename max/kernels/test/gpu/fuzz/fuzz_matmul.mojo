@@ -54,7 +54,7 @@ comptime fuzz_seed = get_defined_int["fuzz_seed", 12345]()
 comptime budget = get_defined_int["budget", 16]()
 
 
-def naive_matmul_ref_kernel(
+fn naive_matmul_ref_kernel(
     c: MutPointer[Scalar[dtype], MutAnyOrigin],
     a: MutPointer[Scalar[dtype], MutAnyOrigin],
     b: MutPointer[Scalar[dtype], MutAnyOrigin],
@@ -88,18 +88,18 @@ def naive_matmul_ref_kernel(
 struct CaseSpec(Copyable, Movable, Writable):
     var m: Int
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("m=", self.m, " N=", N, " K=", K)
 
 
-def gen_specs(n: Int) -> List[CaseSpec]:
+fn gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         specs.append(CaseSpec(boundary_int(1, 4096, TILE)))
     return specs^
 
 
-def run_one_case(
+fn run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False, rerun: Int = 0
 ) raises:
     var m = spec.m
@@ -207,7 +207,7 @@ comptime B_SEED = 0xB1A5  # B weights; identical across every launch.
 comptime N_PROBES = 8  # probe rows compared per case (see flakiness note above).
 
 
-def _run_rows(
+fn _run_rows(
     ctx: DeviceContext, m: Int, base_seed: Int
 ) raises -> HostBuffer[dtype]:
     """Launches a [m, K] x [N, K]^T matmul where row j of A is seeded from
@@ -249,7 +249,7 @@ def _run_rows(
     return c_host^
 
 
-def _row_bit_diff(
+fn _row_bit_diff(
     row_out: HostBuffer[dtype],
     off: Int,
     ref_out: HostBuffer[dtype],
@@ -270,7 +270,7 @@ def _row_bit_diff(
     return (n_diff, max_abs)
 
 
-def run_batch_variance_case(
+fn run_batch_variance_case(
     ctx: DeviceContext, spec: CaseSpec, same_regime: Bool = False
 ) raises:
     """Negative control: assert probe rows DIVERGE across the M=1 -> M>1
@@ -361,7 +361,7 @@ def run_batch_variance_case(
     _ = batched^
 
 
-def main() raises:
+fn main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

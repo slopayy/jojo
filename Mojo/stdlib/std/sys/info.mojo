@@ -35,11 +35,11 @@ comptime _TargetType = __mlir_type.`!kgen.target`
 
 
 @inline(.nodebug)
-def _current_target() -> _TargetType:
+fn _current_target() -> _TargetType:
     return __mlir_attr.`#kgen.param.expr<current_target> : !kgen.target`
 
 
-def default_accelerator() -> type_of(get_gpu_target()):
+fn default_accelerator() -> type_of(get_gpu_target()):
     """Get the default accelerator target.
 
     The default accelerator is determined automatically by the compiler, but
@@ -92,7 +92,7 @@ def default_accelerator() -> type_of(get_gpu_target()):
     return {}
 
 
-def current_accelerator() -> type_of(CompilationTarget.current()):
+fn current_accelerator() -> type_of(CompilationTarget.current()):
     """Get the current compilation target, which must be an accelerator.
 
     This function returns a value identical to `CompilationTarget.current()`,
@@ -169,7 +169,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
     var _dummy: Int
 
     @always_inline("builtin")
-    def __init__(out self):
+    fn __init__(out self):
         """Initialize a `CompilationTarget` with the default target."""
         self._dummy = 0
 
@@ -199,7 +199,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
 
     @staticmethod
     @always_inline("builtin")
-    def default_accelerator() -> type_of(get_gpu_target()):
+    fn default_accelerator() -> type_of(get_gpu_target()):
         """Get the accelerator target.
 
         This value is derived from the `--target-accelerator` command line flag.
@@ -215,7 +215,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
     @doc_hidden
     @staticmethod
     @inline(.nodebug)
-    def from[
+    fn from[
         info: GPUInfo
     ]() -> CompilationTarget[
         _mlir_value=TargetAccelerator.from_gpu_name[info.name].mlir_target
@@ -225,7 +225,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
     @doc_hidden
     @staticmethod
     @inline(.nodebug)
-    def from_gpu_arch[
+    fn from_gpu_arch[
         target_arch: StaticString
     ]() -> type_of(get_gpu_target[target_arch]()):
         return {}
@@ -236,7 +236,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
 
     @inline(.nodebug)
     @staticmethod
-    def unsupported_target_error[
+    fn unsupported_target_error[
         *,
         operation: Optional[String] = None,
         note: Optional[String] = None,
@@ -259,7 +259,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
 
     @inline(.nodebug)
     @staticmethod
-    def is_triple[name: StringLiteral]() -> Bool:
+    fn is_triple[name: StringLiteral]() -> Bool:
         """Returns True if the triple of this target matches the input and
         False otherwise.
 
@@ -273,7 +273,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
 
     @inline(.nodebug)
     @staticmethod
-    def _has_feature[name: StaticString]() -> Bool:
+    fn _has_feature[name: StaticString]() -> Bool:
         """Checks if the target has a specific feature.
 
         Parameters:
@@ -296,12 +296,12 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
 
     @inline(.nodebug)
     @staticmethod
-    def _arch() -> StaticString:
+    fn _arch() -> StaticString:
         return StaticString(Self.__arch())
 
     @inline(.nodebug)
     @staticmethod
-    def __arch() -> __mlir_type.`!kgen.string`:
+    fn __arch() -> __mlir_type.`!kgen.string`:
         """Get the target processor string from the compilation target.
 
         Returns:
@@ -317,7 +317,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         ]
 
     @staticmethod
-    def _is_arch[name: StaticString]() -> Bool:
+    fn _is_arch[name: StaticString]() -> Bool:
         """Helper function to check if the target processor is the same as given
         by the name.
 
@@ -338,7 +338,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
 
     @inline(.nodebug)
     @staticmethod
-    def __triple_arch() -> __mlir_type.`!kgen.string`:
+    fn __triple_arch() -> __mlir_type.`!kgen.string`:
         """Get the architecture of the compilation target's triple.
 
         Returns:
@@ -355,7 +355,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
 
     @inline(.nodebug)
     @staticmethod
-    def __triple() -> __mlir_type.`!kgen.string`:
+    fn __triple() -> __mlir_type.`!kgen.string`:
         return __mlir_attr[
             `#kgen.param.expr<target_get_field,`,
             Self._mlir_value,
@@ -364,7 +364,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         ]
 
     @staticmethod
-    def _is_triple_arch[name: StaticString]() -> Bool:
+    fn _is_triple_arch[name: StaticString]() -> Bool:
         """Helper function to check if the target's architecture is the same as
         given by the name.
 
@@ -384,7 +384,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         )
 
     @staticmethod
-    def _eq_triple_and_arch[other: CompilationTarget]() -> Bool:
+    fn _eq_triple_and_arch[other: CompilationTarget]() -> Bool:
         """Checks whether this target and `other` have the same triple and
         processor architecture.
 
@@ -405,7 +405,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
 
     @inline(.nodebug)
     @staticmethod
-    def _os() -> StaticString:
+    fn _os() -> StaticString:
         var res = __mlir_attr[
             `#kgen.param.expr<target_get_field,`,
             Self._mlir_value,
@@ -443,7 +443,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
 
     @inline(.nodebug)
     @staticmethod
-    def default_compile_options() -> StaticString:
+    fn default_compile_options() -> StaticString:
         """Returns the default compile options for the compilation target.
 
         Returns:
@@ -459,7 +459,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
     # Features
 
     @staticmethod
-    def has_sse4() -> Bool:
+    fn has_sse4() -> Bool:
         """Checks if the target supports SSE4 instructions.
 
         Returns:
@@ -468,7 +468,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         return Self._has_feature["sse4.1"]()
 
     @staticmethod
-    def has_avx() -> Bool:
+    fn has_avx() -> Bool:
         """Returns True if the host system has AVX, otherwise returns False.
 
         Returns:
@@ -477,7 +477,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         return Self._has_feature["avx"]()
 
     @staticmethod
-    def has_avx2() -> Bool:
+    fn has_avx2() -> Bool:
         """Returns True if the host system has AVX2, otherwise returns False.
 
         Returns:
@@ -486,7 +486,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         return Self._has_feature["avx2"]()
 
     @staticmethod
-    def has_avx512f() -> Bool:
+    fn has_avx512f() -> Bool:
         """Returns True if the host system has AVX512, otherwise returns False.
 
         Returns:
@@ -495,7 +495,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         return Self._has_feature["avx512f"]()
 
     @staticmethod
-    def has_intel_amx() -> Bool:
+    fn has_intel_amx() -> Bool:
         """Returns True if the host system has Intel AMX support, otherwise returns
         False.
 
@@ -505,7 +505,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         return Self._has_feature["amx-tile"]()
 
     @staticmethod
-    def has_fma() -> Bool:
+    fn has_fma() -> Bool:
         """Returns True if the target has FMA (Fused Multiply-Add) support,
         otherwise returns False.
 
@@ -515,7 +515,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         return Self._has_feature["fma"]()
 
     @staticmethod
-    def has_vnni() -> Bool:
+    fn has_vnni() -> Bool:
         """Returns True if the target has avx512_vnni, otherwise returns False.
 
         Returns:
@@ -526,7 +526,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         )
 
     @staticmethod
-    def has_neon() -> Bool:
+    fn has_neon() -> Bool:
         """Returns True if the target has Neon support, otherwise returns
         False.
 
@@ -536,7 +536,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         return Self._has_feature["neon"]() or Self.is_apple_silicon()
 
     @staticmethod
-    def has_neon_int8_dotprod() -> Bool:
+    fn has_neon_int8_dotprod() -> Bool:
         """Returns True if the target has the Neon int8 dot product extension,
         otherwise returns False.
 
@@ -547,7 +547,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         return Self.has_neon() and Self._has_feature["dotprod"]()
 
     @staticmethod
-    def has_neon_int8_matmul() -> Bool:
+    fn has_neon_int8_matmul() -> Bool:
         """Returns True if the target has the Neon int8 matrix multiplication
         extension (I8MM), otherwise returns False.
 
@@ -558,7 +558,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         return Self.has_neon() and Self._has_feature["i8mm"]()
 
     @staticmethod
-    def has_riscv_extension[name: StaticString]() -> Bool:
+    fn has_riscv_extension[name: StaticString]() -> Bool:
         """Returns True if the target implements a RISC-V ISA extension.
 
         RISC-V has too many extensions to give each one a predicate, so this
@@ -598,7 +598,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
     # Platforms
 
     @staticmethod
-    def is_x86() -> Bool:
+    fn is_x86() -> Bool:
         """Checks if the target is an x86 architecture.
 
         This is an architecture check, not an instruction-set check: use
@@ -613,7 +613,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         )
 
     @staticmethod
-    def is_arm() -> Bool:
+    fn is_arm() -> Bool:
         """Checks if the target is an ARM architecture.
 
         This is an architecture check, not an instruction-set check: use
@@ -633,7 +633,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         )
 
     @staticmethod
-    def is_riscv() -> Bool:
+    fn is_riscv() -> Bool:
         """Checks if the target is a RISC-V architecture.
 
         This is an architecture check, not an instruction-set check: use
@@ -645,7 +645,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         return Self.is_rv32() or Self.is_rv64()
 
     @staticmethod
-    def is_rv32() -> Bool:
+    fn is_rv32() -> Bool:
         """Checks if the target is a 32-bit RISC-V architecture.
 
         Returns:
@@ -657,7 +657,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         )
 
     @staticmethod
-    def is_rv64() -> Bool:
+    fn is_rv64() -> Bool:
         """Checks if the target is a 64-bit RISC-V architecture.
 
         Returns:
@@ -669,7 +669,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         )
 
     @staticmethod
-    def is_apple_m1() -> Bool:
+    fn is_apple_m1() -> Bool:
         """Check if the target is an Apple M1 system.
 
         Returns:
@@ -678,7 +678,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         return Self._is_arch["apple-m1"]()
 
     @staticmethod
-    def is_apple_m2() -> Bool:
+    fn is_apple_m2() -> Bool:
         """Check if the target is an Apple M2 system.
 
         Returns:
@@ -687,7 +687,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         return Self._is_arch["apple-m2"]()
 
     @staticmethod
-    def is_apple_m3() -> Bool:
+    fn is_apple_m3() -> Bool:
         """Check if the target is an Apple M3 system.
 
         Returns:
@@ -696,7 +696,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         return Self._is_arch["apple-m3"]()
 
     @staticmethod
-    def is_apple_m4() -> Bool:
+    fn is_apple_m4() -> Bool:
         """Check if the target is an Apple M4 system.
 
         Returns:
@@ -705,7 +705,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         return Self._is_arch["apple-m4"]()
 
     @staticmethod
-    def is_apple_m5() -> Bool:
+    fn is_apple_m5() -> Bool:
         """Check if the target is an Apple M5 system.
 
         Returns:
@@ -714,7 +714,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         return Self._is_arch["apple-m5"]()
 
     @staticmethod
-    def is_apple_silicon() -> Bool:
+    fn is_apple_silicon() -> Bool:
         """Check if the host system is an Apple Silicon with AMX support.
 
         Returns:
@@ -730,7 +730,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         )
 
     @staticmethod
-    def is_neoverse_n1() -> Bool:
+    fn is_neoverse_n1() -> Bool:
         """Returns True if the host system is a Neoverse N1 system, otherwise
         returns False.
 
@@ -745,7 +745,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
 
     # TODO(MOCO-5022): Make these @staticmethod's once side effect bug is fixed
     @inline(.nodebug)
-    def is_accelerator(self) -> Bool:
+    fn is_accelerator(self) -> Bool:
         """Returns True if the target triple is an accelerator, and False
         otherwise.
 
@@ -759,7 +759,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
 
     # TODO(MOCO-5022): Make these @staticmethod's once side effect bug is fixed
     @inline(.nodebug)
-    def is_gpu(self) -> Bool:
+    fn is_gpu(self) -> Bool:
         """Returns True if the target triple is a GPU and False otherwise.
 
         Returns:
@@ -770,7 +770,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
     # NOTE: Uses a sentinel instead of Optional to avoid recursive elaboration.
     # TODO(MOCO-5022): Make these @staticmethod's once side effect bug is fixed
     @inline(.nodebug)
-    def is_nvidia_gpu[subarch: StaticString = _ANY](self) -> Bool:
+    fn is_nvidia_gpu[subarch: StaticString = _ANY](self) -> Bool:
         """Returns True if the target triple is `nvptx64-nvidia-cuda`,
         and optionally if the target is also the specified sub-architecture, and False otherwise.
 
@@ -790,7 +790,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
     # NOTE: Uses a sentinel instead of Optional to avoid recursive elaboration.
     # TODO(MOCO-5022): Make these @staticmethod's once side effect bug is fixed
     @inline(.nodebug)
-    def is_amd_gpu[subarch: StaticString = _ANY](self) -> Bool:
+    fn is_amd_gpu[subarch: StaticString = _ANY](self) -> Bool:
         """Returns True if the target triple is an AMD GPU triple, and
         optionally if the target is also the specified sub-architecture,
         and False otherwise.
@@ -816,7 +816,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
     # NOTE: Uses a sentinel instead of Optional to avoid recursive elaboration.
     # TODO(MOCO-5022): Make these @staticmethod's once side effect bug is fixed
     @inline(.nodebug)
-    def is_apple_gpu[subarch: StaticString = _ANY](self) -> Bool:
+    fn is_apple_gpu[subarch: StaticString = _ANY](self) -> Bool:
         """Returns True if the target triple is for Apple GPU (Metal, `air64-apple-macosx`),
         and optionally if the target is alos the specified sub-architecture, and False otherwise.
 
@@ -838,7 +838,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
     # ===----------------------------------------------------------------------=== #
 
     @staticmethod
-    def is_linux() -> Bool:
+    fn is_linux() -> Bool:
         """Returns True if the host operating system is Linux.
 
         Returns:
@@ -847,7 +847,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         return Self._os() == "linux"
 
     @staticmethod
-    def is_macos() -> Bool:
+    fn is_macos() -> Bool:
         """Returns True if the host operating system is macOS.
 
         Returns:
@@ -856,7 +856,7 @@ struct CompilationTarget[_mlir_value: _TargetType = _current_target(), //](
         return Self._os() in ["darwin", "macosx"]
 
 
-def platform_map[
+fn platform_map[
     T: Copyable,
     //,
     operation: Optional[String] = None,
@@ -922,7 +922,7 @@ Parameters:
 
 
 @inline(.nodebug)
-def _accelerator_arch() -> StaticString:
+fn _accelerator_arch() -> StaticString:
     """Returns the accelerator architecture string for the current target
     accelerator.
 
@@ -939,7 +939,7 @@ def _accelerator_arch() -> StaticString:
 
 @inline(.nodebug)
 @deprecated("use CompilationTarget.is_triple instead")
-def is_triple[
+fn is_triple[
     name: StringLiteral, target: CompilationTarget = CompilationTarget.current()
 ]() -> Bool:
     """Returns True if the target triple of the compiler matches the input and
@@ -956,7 +956,7 @@ def is_triple[
 
 
 @inline(.nodebug)
-def _is_nvidia_gpu_any[archs: List[StaticString]]() -> Bool:
+fn _is_nvidia_gpu_any[archs: List[StaticString]]() -> Bool:
     comptime for arch in archs:
         comptime if is_nvidia_gpu[arch]():
             return True
@@ -964,7 +964,7 @@ def _is_nvidia_gpu_any[archs: List[StaticString]]() -> Bool:
 
 
 @inline(.nodebug)
-def _has_nvidia_gpu_any[archs: List[StaticString]]() -> Bool:
+fn _has_nvidia_gpu_any[archs: List[StaticString]]() -> Bool:
     comptime if not _has_nvidia_gpu_accelerator():
         return False
 
@@ -978,12 +978,12 @@ comptime _SM_80X_ARCHS: List[StaticString] = ["sm_80", "sm_86", "sm_89"]
 
 
 @inline(.nodebug)
-def _is_sm_8x() -> Bool:
+fn _is_sm_8x() -> Bool:
     return _is_nvidia_gpu_any[_SM_80X_ARCHS]()
 
 
 @inline(.nodebug)
-def _has_sm_8x() -> Bool:
+fn _has_sm_8x() -> Bool:
     return _has_nvidia_gpu_any[_SM_80X_ARCHS]()
 
 
@@ -991,12 +991,12 @@ comptime _SM_90X_ARCHS: List[StaticString] = ["sm_90", "sm_90a"]
 
 
 @inline(.nodebug)
-def _is_sm_9x() -> Bool:
+fn _is_sm_9x() -> Bool:
     return _is_nvidia_gpu_any[_SM_90X_ARCHS]()
 
 
 @inline(.nodebug)
-def _has_sm_9x() -> Bool:
+fn _has_sm_9x() -> Bool:
     return _has_nvidia_gpu_any[_SM_90X_ARCHS]()
 
 
@@ -1004,12 +1004,12 @@ comptime _SM_100X_ARCHS: List[StaticString] = ["sm_100", "sm_100a"]
 
 
 @inline(.nodebug)
-def _is_sm_100x() -> Bool:
+fn _is_sm_100x() -> Bool:
     return _is_nvidia_gpu_any[_SM_100X_ARCHS]()
 
 
 @inline(.nodebug)
-def _has_sm_100x() -> Bool:
+fn _has_sm_100x() -> Bool:
     return _has_nvidia_gpu_any[_SM_100X_ARCHS]()
 
 
@@ -1017,12 +1017,12 @@ comptime _SM_101X_ARCHS: List[StaticString] = ["sm_101", "sm_101a"]
 
 
 @inline(.nodebug)
-def _is_sm_101x() -> Bool:
+fn _is_sm_101x() -> Bool:
     return _is_nvidia_gpu_any[_SM_101X_ARCHS]()
 
 
 @inline(.nodebug)
-def _has_sm_101x() -> Bool:
+fn _has_sm_101x() -> Bool:
     return _has_nvidia_gpu_any[_SM_101X_ARCHS]()
 
 
@@ -1030,12 +1030,12 @@ comptime _SM_103X_ARCHS: List[StaticString] = ["sm_103", "sm_103a"]
 
 
 @inline(.nodebug)
-def _is_sm_103x() -> Bool:
+fn _is_sm_103x() -> Bool:
     return _is_nvidia_gpu_any[_SM_103X_ARCHS]()
 
 
 @inline(.nodebug)
-def _has_sm_103x() -> Bool:
+fn _has_sm_103x() -> Bool:
     return _has_nvidia_gpu_any[_SM_103X_ARCHS]()
 
 
@@ -1043,12 +1043,12 @@ comptime _SM_110X_ARCHS: List[StaticString] = ["sm_110", "sm_110a"]
 
 
 @inline(.nodebug)
-def _is_sm_110x() -> Bool:
+fn _is_sm_110x() -> Bool:
     return _is_nvidia_gpu_any[_SM_110X_ARCHS]()
 
 
 @inline(.nodebug)
-def _has_sm_110x() -> Bool:
+fn _has_sm_110x() -> Bool:
     return _has_nvidia_gpu_any[_SM_110X_ARCHS]()
 
 
@@ -1056,12 +1056,12 @@ comptime _SM_120X_ARCHS: List[StaticString] = ["sm_120", "sm_120a"]
 
 
 @inline(.nodebug)
-def _is_sm_120x() -> Bool:
+fn _is_sm_120x() -> Bool:
     return _is_nvidia_gpu_any[_SM_120X_ARCHS]()
 
 
 @inline(.nodebug)
-def _has_sm_120x() -> Bool:
+fn _has_sm_120x() -> Bool:
     return _has_nvidia_gpu_any[_SM_120X_ARCHS]()
 
 
@@ -1069,49 +1069,49 @@ comptime _SM_121X_ARCHS: List[StaticString] = ["sm_121", "sm_121a"]
 
 
 @inline(.nodebug)
-def _is_sm_121x() -> Bool:
+fn _is_sm_121x() -> Bool:
     return _is_nvidia_gpu_any[_SM_121X_ARCHS]()
 
 
 @inline(.nodebug)
-def _has_sm_121x() -> Bool:
+fn _has_sm_121x() -> Bool:
     return _has_nvidia_gpu_any[_SM_121X_ARCHS]()
 
 
 @inline(.nodebug)
-def _has_blackwell_tcgen05() -> Bool:
+fn _has_blackwell_tcgen05() -> Bool:
     return _has_nvidia_gpu_any[
         _SM_100X_ARCHS + _SM_101X_ARCHS + _SM_103X_ARCHS
     ]()
 
 
 @inline(.nodebug)
-def _is_sm_8x_or_newer() -> Bool:
+fn _is_sm_8x_or_newer() -> Bool:
     return _is_sm_8x() or _is_sm_9x_or_newer()
 
 
 @inline(.nodebug)
-def _has_sm_8x_or_newer() -> Bool:
+fn _has_sm_8x_or_newer() -> Bool:
     return _has_sm_8x() or _has_sm_9x_or_newer()
 
 
 @inline(.nodebug)
-def _is_sm_9x_or_newer() -> Bool:
+fn _is_sm_9x_or_newer() -> Bool:
     return _is_sm_9x() or _is_sm_100x_or_newer()
 
 
 @inline(.nodebug)
-def _has_sm_9x_or_newer() -> Bool:
+fn _has_sm_9x_or_newer() -> Bool:
     return _has_sm_9x() or _has_sm_100x_or_newer()
 
 
 @inline(.nodebug)
-def _is_sm_100x_or_newer() -> Bool:
+fn _is_sm_100x_or_newer() -> Bool:
     return _is_sm_100x() or _is_sm_103x() or _is_sm_110x_or_newer()
 
 
 @inline(.nodebug)
-def _has_sm_100x_or_newer() -> Bool:
+fn _has_sm_100x_or_newer() -> Bool:
     return (
         _has_blackwell_tcgen05()
         or _has_sm_100x()
@@ -1121,27 +1121,27 @@ def _has_sm_100x_or_newer() -> Bool:
 
 
 @inline(.nodebug)
-def _is_sm_110x_or_newer() -> Bool:
+fn _is_sm_110x_or_newer() -> Bool:
     return _is_sm_110x() or _is_sm_120x_or_newer()
 
 
 @inline(.nodebug)
-def _has_sm_110x_or_newer() -> Bool:
+fn _has_sm_110x_or_newer() -> Bool:
     return _has_sm_110x() or _has_sm_120x_or_newer()
 
 
 @inline(.nodebug)
-def _is_sm_120x_or_newer() -> Bool:
+fn _is_sm_120x_or_newer() -> Bool:
     return _is_sm_120x() or _is_sm_121x()
 
 
 @inline(.nodebug)
-def _has_sm_120x_or_newer() -> Bool:
+fn _has_sm_120x_or_newer() -> Bool:
     return _has_sm_120x() or _has_sm_121x()
 
 
 @inline(.nodebug)
-def is_apple_m5() -> Bool:
+fn is_apple_m5() -> Bool:
     """Returns True if the target is an Apple M5 GPU and False otherwise.
 
     Returns:
@@ -1151,7 +1151,7 @@ def is_apple_m5() -> Bool:
 
 
 @inline(.nodebug)
-def is_gpu() -> Bool:
+fn is_gpu() -> Bool:
     """Returns True if the target triple is GPU and False otherwise.
 
     Equivalent to `CompilationTarget.current().is_gpu()`.
@@ -1163,7 +1163,7 @@ def is_gpu() -> Bool:
 
 
 @inline(.nodebug)
-def is_nvidia_gpu[subarch: StaticString = _ANY]() -> Bool:
+fn is_nvidia_gpu[subarch: StaticString = _ANY]() -> Bool:
     """Checks whether the current compilation target is an NVIDIA GPU.
 
     Equivalent to `CompilationTarget.current().is_nvidia_gpu[subarch]()`.
@@ -1178,7 +1178,7 @@ def is_nvidia_gpu[subarch: StaticString = _ANY]() -> Bool:
 
 
 @inline(.nodebug)
-def is_amd_gpu[subarch: StaticString = _ANY]() -> Bool:
+fn is_amd_gpu[subarch: StaticString = _ANY]() -> Bool:
     """Checks whether the current compilation target is an AMD GPU.
 
     Equivalent to `CompilationTarget.current().is_amd_gpu[subarch]()`.
@@ -1193,7 +1193,7 @@ def is_amd_gpu[subarch: StaticString = _ANY]() -> Bool:
 
 
 @inline(.nodebug)
-def is_apple_gpu[subarch: StaticString = _ANY]() -> Bool:
+fn is_apple_gpu[subarch: StaticString = _ANY]() -> Bool:
     """Checks whether the current compilation target is an Apple GPU.
 
     Equivalent to `CompilationTarget.current().is_apple_gpu[subarch]()`.
@@ -1231,7 +1231,7 @@ comptime _AMD_GCN_ARCHS: List[StaticString] = [
 
 
 @inline(.nodebug)
-def _is_amd_gcn() -> Bool:
+fn _is_amd_gcn() -> Bool:
     """Returns True if the target triple of the compiler is an AMD GPU triple
     and we are compiling for any of the GCN (Graphics Core Next) architectures.
 
@@ -1253,7 +1253,7 @@ comptime _AMD_RDNA1_ARCHS: List[StaticString] = [
 
 
 @inline(.nodebug)
-def _is_amd_rdna1() -> Bool:
+fn _is_amd_rdna1() -> Bool:
     """Returns True if the target triple of the compiler is an AMD GPU triple
     and we are compiling for the any of the Radeon RX 5000 series
     sub-architectures:
@@ -1284,7 +1284,7 @@ comptime _AMD_RDNA2_ARCHS: List[StaticString] = [
 
 
 @inline(.nodebug)
-def _is_amd_rdna2() -> Bool:
+fn _is_amd_rdna2() -> Bool:
     """Returns True if the target triple of the compiler is an AMD GPU triple
     and we are compiling for the any of the Radeon RX 6000 series
     sub-architectures:
@@ -1319,7 +1319,7 @@ comptime _AMD_RDNA3_ARCHS: List[StaticString] = [
 
 
 @inline(.nodebug)
-def _is_amd_rdna3() -> Bool:
+fn _is_amd_rdna3() -> Bool:
     """Returns True if the target triple of the compiler is an AMD GPU triple
     and we are compiling for the any of the Radeon RX 7000 series
     sub-architectures:
@@ -1343,19 +1343,19 @@ def _is_amd_rdna3() -> Bool:
 
 
 @inline(.nodebug)
-def _is_amd_rdna4() -> Bool:
+fn _is_amd_rdna4() -> Bool:
     return is_amd_gpu["gfx1200"]() or is_amd_gpu["gfx1201"]()
 
 
 @inline(.nodebug)
-def _is_amd_rdna() -> Bool:
+fn _is_amd_rdna() -> Bool:
     return (
         _is_amd_rdna1() or _is_amd_rdna2() or _is_amd_rdna3() or _is_amd_rdna4()
     )
 
 
 @inline(.nodebug)
-def _is_amd_rdna2_or_earlier() -> Bool:
+fn _is_amd_rdna2_or_earlier() -> Bool:
     """Returns True if the target is GCN, RDNA1, or RDNA2.
 
     Returns:
@@ -1365,27 +1365,27 @@ def _is_amd_rdna2_or_earlier() -> Bool:
 
 
 @inline(.nodebug)
-def _is_amd_mi250x() -> Bool:
+fn _is_amd_mi250x() -> Bool:
     return is_amd_gpu["gfx90a"]()
 
 
 @inline(.nodebug)
-def _is_amd_mi300x() -> Bool:
+fn _is_amd_mi300x() -> Bool:
     return is_amd_gpu["gfx942"]()
 
 
 @inline(.nodebug)
-def _is_amd_mi355x() -> Bool:
+fn _is_amd_mi355x() -> Bool:
     return is_amd_gpu["gfx950"]()
 
 
 @inline(.nodebug)
-def _is_amd_mi455x() -> Bool:
+fn _is_amd_mi455x() -> Bool:
     return is_amd_gpu["gfx1250"]()
 
 
 @inline(.nodebug)
-def _cdna_version() -> Int:
+fn _cdna_version() -> Int:
     comptime assert (
         _is_amd_cdna()
     ), "querying the cdna version is only supported on AMD hardware"
@@ -1401,28 +1401,28 @@ def _cdna_version() -> Int:
 
 
 @inline(.nodebug)
-def _cdna_3_or_newer() -> Bool:
+fn _cdna_3_or_newer() -> Bool:
     comptime if _is_amd_cdna():
         return _cdna_version() >= 3
     return False
 
 
 @inline(.nodebug)
-def _cdna_4_or_newer() -> Bool:
+fn _cdna_4_or_newer() -> Bool:
     comptime if _is_amd_cdna():
         return _cdna_version() >= 4
     return False
 
 
 @inline(.nodebug)
-def _cdna_5_or_newer() -> Bool:
+fn _cdna_5_or_newer() -> Bool:
     comptime if _is_amd_cdna():
         return _cdna_version() >= 5
     return False
 
 
 @inline(.nodebug)
-def _is_amd_cdna() -> Bool:
+fn _is_amd_cdna() -> Bool:
     return (
         _is_amd_mi250x()
         or _is_amd_mi300x()
@@ -1433,7 +1433,7 @@ def _is_amd_cdna() -> Bool:
 
 @deprecated("Use `Endian.native() == .little` instead.")
 @inline(.nodebug)
-def is_little_endian[
+fn is_little_endian[
     target: CompilationTarget = CompilationTarget.current()
 ]() -> Bool:
     """Returns True if the target's endianness is little and False otherwise.
@@ -1449,7 +1449,7 @@ def is_little_endian[
 
 @deprecated("Use `Endian.native() == .big` instead.")
 @inline(.nodebug)
-def is_big_endian[
+fn is_big_endian[
     target: CompilationTarget = CompilationTarget.current()
 ]() -> Bool:
     """Returns True if the target's endianness is big and False otherwise.
@@ -1482,12 +1482,12 @@ struct Endian(EnumLike, Equatable, TrivialRegisterPassable, Writable):
 
     @doc_hidden
     @inline(.always)
-    def __init__(out self, *, _value: Int8):
+    fn __init__(out self, *, _value: Int8):
         self._value = _value
 
     @staticmethod
     @inline(.always)
-    def native[
+    fn native[
         target: CompilationTarget = CompilationTarget.current()
     ]() -> Self:
         """Returns the byte order of a compilation target.
@@ -1528,11 +1528,11 @@ struct Endian(EnumLike, Equatable, TrivialRegisterPassable, Writable):
     ] = TypeList.splat[2, NoneType].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -1541,7 +1541,7 @@ struct Endian(EnumLike, Equatable, TrivialRegisterPassable, Writable):
 
 
 @inline(.nodebug)
-def is_32bit[target: CompilationTarget = CompilationTarget.current()]() -> Bool:
+fn is_32bit[target: CompilationTarget = CompilationTarget.current()]() -> Bool:
     """Returns True if the maximum integral value is 32 bit.
 
     Parameters:
@@ -1554,7 +1554,7 @@ def is_32bit[target: CompilationTarget = CompilationTarget.current()]() -> Bool:
 
 
 @inline(.nodebug)
-def is_64bit[target: CompilationTarget = CompilationTarget.current()]() -> Bool:
+fn is_64bit[target: CompilationTarget = CompilationTarget.current()]() -> Bool:
     """Returns True if the maximum integral value is 64 bit.
 
     Parameters:
@@ -1567,7 +1567,7 @@ def is_64bit[target: CompilationTarget = CompilationTarget.current()]() -> Bool:
 
 
 @inline(.nodebug)
-def simd_bit_width[
+fn simd_bit_width[
     target: CompilationTarget = CompilationTarget.current()
 ]() -> Int:
     """Returns the vector size (in bits) of the specified target.
@@ -1589,7 +1589,7 @@ def simd_bit_width[
 
 
 @inline(.nodebug)
-def simd_byte_width[
+fn simd_byte_width[
     target: CompilationTarget = CompilationTarget.current()
 ]() -> Int:
     """Returns the vector size (in bytes) of the specified target.
@@ -1605,7 +1605,7 @@ def simd_byte_width[
 
 
 @inline(.nodebug)
-def stdlib_plugin[target: _TargetType = _current_target()]() -> StaticString:
+fn stdlib_plugin[target: _TargetType = _current_target()]() -> StaticString:
     """Returns the stdlib plugin name for the specified target.
 
     Parameters:
@@ -1625,7 +1625,7 @@ def stdlib_plugin[target: _TargetType = _current_target()]() -> StaticString:
 
 
 @inline(.nodebug)
-def size_of[
+fn size_of[
     type: AnyType, target: CompilationTarget = CompilationTarget.current()
 ]() -> Int:
     """Returns the size of (in bytes) of the type.
@@ -1678,7 +1678,7 @@ def size_of[
 
 
 @inline(.nodebug)
-def size_of[
+fn size_of[
     dtype: DType, target: CompilationTarget = CompilationTarget.current()
 ]() -> Int:
     """Returns the size of (in bytes) of the dtype.
@@ -1702,7 +1702,7 @@ def size_of[
 
 
 @always_inline("builtin")
-def align_of[
+fn align_of[
     type: AnyType, target: CompilationTarget = CompilationTarget.current()
 ]() -> Int:
     """Returns the align of (in bytes) of the type.
@@ -1735,7 +1735,7 @@ def align_of[
 
 
 @inline(.nodebug)
-def align_of[
+fn align_of[
     dtype: DType, target: CompilationTarget = CompilationTarget.current()
 ]() -> Int:
     """Returns the align of (in bytes) of the dtype.
@@ -1761,7 +1761,7 @@ def align_of[
 
 
 @inline(.nodebug)
-def bit_width_of[
+fn bit_width_of[
     type: RegisterPassable,
     target: CompilationTarget = CompilationTarget.current(),
 ]() -> Int:
@@ -1779,7 +1779,7 @@ def bit_width_of[
 
 
 @inline(.nodebug)
-def bit_width_of[
+fn bit_width_of[
     dtype: DType, target: CompilationTarget = CompilationTarget.current()
 ]() -> Int:
     """Returns the size of (in bits) of the dtype.
@@ -1795,7 +1795,7 @@ def bit_width_of[
 
 
 @inline(.nodebug)
-def simd_width_of[
+fn simd_width_of[
     type: RegisterPassable,
     target: CompilationTarget = CompilationTarget.current(),
 ]() -> Int:
@@ -1812,7 +1812,7 @@ def simd_width_of[
 
 
 @inline(.nodebug)
-def simd_width_of[
+fn simd_width_of[
     dtype: DType, target: CompilationTarget = CompilationTarget.current()
 ]() -> Int:
     """Returns the vector size of the type on the host system.
@@ -1828,7 +1828,7 @@ def simd_width_of[
 
 
 @inline(.nodebug)
-def num_physical_cores() -> Int:
+fn num_physical_cores() -> Int:
     """Returns the number of physical cores across all CPU sockets.
 
 
@@ -1839,7 +1839,7 @@ def num_physical_cores() -> Int:
 
 
 @inline(.always)
-def num_logical_cores() -> Int:
+fn num_logical_cores() -> Int:
     """Returns the number of hardware threads, including hyperthreads across all
     CPU sockets.
 
@@ -1850,7 +1850,7 @@ def num_logical_cores() -> Int:
 
 
 @inline(.always)
-def num_performance_cores() -> Int:
+fn num_performance_cores() -> Int:
     """Returns the number of physical performance cores across all CPU sockets.
     If not known, returns the total number of physical cores.
 
@@ -1861,7 +1861,7 @@ def num_performance_cores() -> Int:
 
 
 @inline(.always)
-def _macos_version() raises -> Tuple[Int, Int, Int]:
+fn _macos_version() raises -> Tuple[Int, Int, Int]:
     """Gets the macOS version.
 
     Returns:
@@ -1921,7 +1921,7 @@ def _macos_version() raises -> Tuple[Int, Int, Int]:
 
 
 @inline(.nodebug)
-def has_accelerator() -> Bool:
+fn has_accelerator() -> Bool:
     """Returns True if the host system has an accelerator and False otherwise.
 
     Returns:
@@ -1931,7 +1931,7 @@ def has_accelerator() -> Bool:
 
 
 @inline(.nodebug)
-def has_amd_rdna_gpu_accelerator() -> Bool:
+fn has_amd_rdna_gpu_accelerator() -> Bool:
     """Returns True if the host system has an AMD RDNA GPU and False otherwise.
 
     Returns:
@@ -1944,7 +1944,7 @@ def has_amd_rdna_gpu_accelerator() -> Bool:
 
 
 @inline(.nodebug)
-def _has_nvidia_gpu_accelerator() -> Bool:
+fn _has_nvidia_gpu_accelerator() -> Bool:
     """Returns True if the host system has an NVIDIA GPU and False otherwise.
 
     Returns:

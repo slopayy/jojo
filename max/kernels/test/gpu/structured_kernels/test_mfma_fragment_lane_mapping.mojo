@@ -67,11 +67,11 @@ comptime C_DUMP_SIZE = 64 * C_FRAG
 #   row_in_tile = ACC_ROW_OFFSETS_32x32[p] + (4 if lane >= 32 else 0)
 #   col_in_tile = lane % 32
 # ---------------------------------------------------------------------------
-def _c_row_for(lane: Int, p: Int) -> Int:
+fn _c_row_for(lane: Int, p: Int) -> Int:
     return Int(ACC_ROW_OFFSETS_32x32[p]) + (4 if lane >= 32 else 0)
 
 
-def _c_col_for(lane: Int) -> Int:
+fn _c_col_for(lane: Int) -> Int:
     return lane % 32
 
 
@@ -88,11 +88,11 @@ def _c_col_for(lane: Int) -> Int:
 # (i.e. the half-warp owns 8 contiguous K-rows; high half owns rows 8..15,
 # low half owns rows 0..7. Each lane spans the 8 K rows of its half at
 # the same N column.)
-def _bf16_b_k_for(lane: Int, elt: Int) -> Int:
+fn _bf16_b_k_for(lane: Int, elt: Int) -> Int:
     return (lane // 32) * 8 + elt
 
 
-def _bf16_b_n_for(lane: Int) -> Int:
+fn _bf16_b_n_for(lane: Int) -> Int:
     return lane % 32
 
 
@@ -100,11 +100,11 @@ def _bf16_b_n_for(lane: Int) -> Int:
 # BF16_FRAG=8 elements arranged as 8 K-elements at one M row. Lane mapping:
 #   m_in_tile = lane % 32
 #   k_in_tile = (lane // 32) * 8 + elt
-def _bf16_a_m_for(lane: Int) -> Int:
+fn _bf16_a_m_for(lane: Int) -> Int:
     return lane % 32
 
 
-def _bf16_a_k_for(lane: Int, elt: Int) -> Int:
+fn _bf16_a_k_for(lane: Int, elt: Int) -> Int:
     return (lane // 32) * 8 + elt
 
 
@@ -117,29 +117,29 @@ def _bf16_a_k_for(lane: Int, elt: Int) -> Int:
 #
 #   n_in_tile = lane % 32
 #   k_in_tile = (lane // 32) * 32 + elt   for elt in [0, 32)
-def _fp8_b_k_for(lane: Int, elt: Int) -> Int:
+fn _fp8_b_k_for(lane: Int, elt: Int) -> Int:
     return (lane // 32) * 32 + elt
 
 
-def _fp8_b_n_for(lane: Int) -> Int:
+fn _fp8_b_n_for(lane: Int) -> Int:
     return lane % 32
 
 
 # A side for FP8 32x32x64: A is 32x64. Each lane holds 32 FP8 at one m row:
 #   m_in_tile = lane % 32
 #   k_in_tile = (lane // 32) * 32 + elt
-def _fp8_a_m_for(lane: Int) -> Int:
+fn _fp8_a_m_for(lane: Int) -> Int:
     return lane % 32
 
 
-def _fp8_a_k_for(lane: Int, elt: Int) -> Int:
+fn _fp8_a_k_for(lane: Int, elt: Int) -> Int:
     return (lane // 32) * 32 + elt
 
 
 # ===========================================================================
 # Kernel: BF16 32x32x16 — uniform C value (sum-of-k validation)
 # ===========================================================================
-def kernel_bf16_32x32x16(
+fn kernel_bf16_32x32x16(
     dump_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
     """Per-lane test of v_mfma_f32_32x32x16_bf16 with uniform output.
@@ -178,7 +178,7 @@ def kernel_bf16_32x32x16(
 # ===========================================================================
 # Kernel: BF16 32x32x16 — non-uniform C (validates row/col fragment layout)
 # ===========================================================================
-def kernel_bf16_32x32x16_col(
+fn kernel_bf16_32x32x16_col(
     dump_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
     """Stress per-lane (row, col) decomposition of the C fragment.
@@ -206,7 +206,7 @@ def kernel_bf16_32x32x16_col(
         dump_ptr[lid * C_FRAG + p] = c_frag[p]
 
 
-def kernel_bf16_32x32x16_row(
+fn kernel_bf16_32x32x16_row(
     dump_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
     """Stress per-lane row mapping by placing the M-index in A.
@@ -237,7 +237,7 @@ def kernel_bf16_32x32x16_row(
 # ===========================================================================
 # Kernel: FP8 32x32x64 — non-uniform variants
 # ===========================================================================
-def kernel_fp8_32x32x64_col(
+fn kernel_fp8_32x32x64_col(
     dump_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
     """FP8 analogue of `kernel_bf16_32x32x16_col`.
@@ -266,7 +266,7 @@ def kernel_fp8_32x32x64_col(
         dump_ptr[lid * C_FRAG + p] = c_frag[p]
 
 
-def kernel_fp8_32x32x64_row(
+fn kernel_fp8_32x32x64_row(
     dump_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
     """FP8 analogue of `kernel_bf16_32x32x16_row`. Tests row mapping.
@@ -294,7 +294,7 @@ def kernel_fp8_32x32x64_row(
 # ===========================================================================
 # Kernel: BF16 32x32x16 swap_a_b
 # ===========================================================================
-def kernel_bf16_32x32x16_swap(
+fn kernel_bf16_32x32x16_swap(
     dump_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
     """Emulates swap_a_b by calling gpu_mma with A and B swapped.
@@ -332,7 +332,7 @@ def kernel_bf16_32x32x16_swap(
 # ===========================================================================
 # Kernel: FP8 32x32x64
 # ===========================================================================
-def kernel_fp8_32x32x64(
+fn kernel_fp8_32x32x64(
     dump_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
     """Per-lane test of v_mfma_scale_f32_32x32x64_f8f6f4 (e4m3fn).
@@ -369,7 +369,7 @@ def kernel_fp8_32x32x64(
 # ===========================================================================
 # Kernel: FP8 32x32x64 swap_a_b
 # ===========================================================================
-def kernel_fp8_32x32x64_swap(
+fn kernel_fp8_32x32x64_swap(
     dump_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
     """Emulates swap_a_b for FP8 32x32x64. Same idea as BF16 swap test."""
@@ -399,7 +399,7 @@ def kernel_fp8_32x32x64_swap(
 # ===========================================================================
 
 
-def test_bf16_32x32x16(ctx: DeviceContext) raises:
+fn test_bf16_32x32x16(ctx: DeviceContext) raises:
     print("--- BF16 32x32x16 (gpu_mma direct) ---")
 
     var dev_dump = ctx.enqueue_create_buffer[.float32](C_DUMP_SIZE)
@@ -457,7 +457,7 @@ def test_bf16_32x32x16(ctx: DeviceContext) raises:
     print("  PASSED")
 
 
-def test_bf16_32x32x16_col(ctx: DeviceContext) raises:
+fn test_bf16_32x32x16_col(ctx: DeviceContext) raises:
     """Validates per-lane C-fragment col mapping for BF16 32x32x16."""
     print("--- BF16 32x32x16 col-pattern (validates fragment col mapping) ---")
 
@@ -512,7 +512,7 @@ def test_bf16_32x32x16_col(ctx: DeviceContext) raises:
     print("  PASSED")
 
 
-def test_bf16_32x32x16_row(ctx: DeviceContext) raises:
+fn test_bf16_32x32x16_row(ctx: DeviceContext) raises:
     """Validates per-lane C-fragment row mapping for BF16 32x32x16."""
     print("--- BF16 32x32x16 row-pattern (validates fragment row mapping) ---")
 
@@ -568,7 +568,7 @@ def test_bf16_32x32x16_row(ctx: DeviceContext) raises:
 
 
 @inline(.always)
-def _fp8_quantize(x: Float32) -> Float32:
+fn _fp8_quantize(x: Float32) -> Float32:
     """Round-trip a value through FP8 e4m3fn to get the nearest representable value.
 
     Used by the FP8 col/row validators to compute expected values that
@@ -577,7 +577,7 @@ def _fp8_quantize(x: Float32) -> Float32:
     return Float32(x.cast[.float8_e4m3fn]())
 
 
-def test_fp8_32x32x64_col(ctx: DeviceContext) raises:
+fn test_fp8_32x32x64_col(ctx: DeviceContext) raises:
     """Validates per-lane C-fragment col mapping for FP8 32x32x64."""
     print("--- FP8 32x32x64 col-pattern (KEY DATAPOINT for fragment col) ---")
 
@@ -636,7 +636,7 @@ def test_fp8_32x32x64_col(ctx: DeviceContext) raises:
     print("  PASSED")
 
 
-def test_fp8_32x32x64_row(ctx: DeviceContext) raises:
+fn test_fp8_32x32x64_row(ctx: DeviceContext) raises:
     """Validates per-lane C-fragment row mapping for FP8 32x32x64."""
     print("--- FP8 32x32x64 row-pattern (KEY DATAPOINT for fragment row) ---")
 
@@ -693,7 +693,7 @@ def test_fp8_32x32x64_row(ctx: DeviceContext) raises:
     print("  PASSED")
 
 
-def test_bf16_32x32x16_swap(ctx: DeviceContext) raises:
+fn test_bf16_32x32x16_swap(ctx: DeviceContext) raises:
     print("--- BF16 32x32x16 swap_a_b ---")
 
     var dev_dump = ctx.enqueue_create_buffer[.float32](C_DUMP_SIZE)
@@ -746,7 +746,7 @@ def test_bf16_32x32x16_swap(ctx: DeviceContext) raises:
     print("  PASSED")
 
 
-def test_fp8_32x32x64(ctx: DeviceContext) raises:
+fn test_fp8_32x32x64(ctx: DeviceContext) raises:
     print("--- FP8 32x32x64 (gpu_mma direct) ---")
 
     var dev_dump = ctx.enqueue_create_buffer[.float32](C_DUMP_SIZE)
@@ -804,7 +804,7 @@ def test_fp8_32x32x64(ctx: DeviceContext) raises:
     print("  PASSED")
 
 
-def test_fp8_32x32x64_swap(ctx: DeviceContext) raises:
+fn test_fp8_32x32x64_swap(ctx: DeviceContext) raises:
     print("--- FP8 32x32x64 swap_a_b ---")
 
     var dev_dump = ctx.enqueue_create_buffer[.float32](C_DUMP_SIZE)
@@ -856,7 +856,7 @@ def test_fp8_32x32x64_swap(ctx: DeviceContext) raises:
     print("  PASSED")
 
 
-def main() raises:
+fn main() raises:
     print("=" * 70)
     print("MFMA fragment lane-mapping isolation test")
     print("=" * 70)

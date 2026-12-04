@@ -35,7 +35,7 @@ comptime _host_target = CompilationTarget[
 ]()
 
 
-def test_payload_plugin_selection() raises:
+fn test_payload_plugin_selection() raises:
     # fmt: off
     comptime assert _host_target.stdlib_plugin == DefaultPluginHooks[_host_target]
     comptime assert _a100_target.stdlib_plugin == CUDAPluginHooks[_a100_target]
@@ -45,9 +45,9 @@ def test_payload_plugin_selection() raises:
     # fmt: on
 
 
-def test_plugin_for_target_specializes_on_target() raises:
+fn test_plugin_for_target_specializes_on_target() raises:
     assert_false(_h100_target.stdlib_plugin._handles_debug_assert)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

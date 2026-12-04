@@ -23,7 +23,7 @@ from testdata.fused_qk_rope_goldens import (
 )
 
 
-def test_rope_ragged[
+fn test_rope_ragged[
     rope_dim: Int, dtype: DType
 ](ctx: DeviceContext) raises -> None:
     """Verifies fused_qk_rope against golden values computed with PyTorch."""
@@ -37,7 +37,7 @@ def test_rope_ragged[
     comptime max_seq_len = 16
     comptime num_layers = 1
 
-    def _max[dtype: DType](items: List[Scalar[dtype]]) -> Scalar[dtype]:
+    fn _max[dtype: DType](items: List[Scalar[dtype]]) -> Scalar[dtype]:
         assert len(items) > 0, "empty list in _max"
         var max_item = items[0]
 
@@ -139,7 +139,7 @@ def test_rope_ragged[
     var start_pos_tensor = TileTensor(start_pos_host_buffer, start_pos_layout)
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         width: SIMDLength, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var q_out_tensor} -> None:
         q_out_tensor.store[width=width](idx, val)
@@ -191,7 +191,7 @@ def test_rope_ragged[
                 )
 
 
-def test_rope_ragged_non_interleaved[
+fn test_rope_ragged_non_interleaved[
     dtype: DType
 ](ctx: DeviceContext) raises -> None:
     """Checks non-interleaved RoPE against a scalar rotate-half reference.
@@ -277,7 +277,7 @@ def test_rope_ragged_non_interleaved[
     var q_out_tensor = TileTensor(q_out_host_buffer, q_layout)
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) {var q_out_tensor} -> None:
         comptime assert coords.rank == 3, "the rope output contract is rank 3"
@@ -322,7 +322,7 @@ def test_rope_ragged_non_interleaved[
     )
 
 
-def test_rope_ragged_rope_first[
+fn test_rope_ragged_rope_first[
     rope_dim: Int, dtype: DType
 ](ctx: DeviceContext) raises -> None:
     """Checks `rope_first` against an explicit slice -> RoPE -> concat.
@@ -419,13 +419,13 @@ def test_rope_ragged_rope_first[
     var start_pos_tensor = TileTensor(start_pos_host_buffer, start_pos_layout)
 
     @inline(.always)
-    def full_output_fn[
+    fn full_output_fn[
         width: SIMDLength, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var full_out_tensor} -> None:
         full_out_tensor.store[width=width](idx, val)
 
     @inline(.always)
-    def prefix_output_fn[
+    fn prefix_output_fn[
         width: SIMDLength, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var prefix_out_tensor} -> None:
         prefix_out_tensor.store[width=width](idx, val)
@@ -482,7 +482,7 @@ def test_rope_ragged_rope_first[
             )
 
 
-def main() raises -> None:
+fn main() raises -> None:
     with DeviceContext(api="cpu") as ctx:
         # Full head RoPE - this works correctly and is production ready
         print("Full head RoPE")

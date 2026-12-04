@@ -78,7 +78,7 @@ from std.utils.numerics import get_accum_type, min_or_neg_inf
 # ===-----------------------------------------------------------------------===#
 
 
-def reduce_add_simd[
+fn reduce_add_simd[
     simd_width: SIMDLength,
     step_simd_width: SIMDLength,
     dtype: DType,
@@ -116,7 +116,7 @@ def reduce_add_simd[
 
 
 @inline(.always)
-def sub(x: SIMD, y: type_of(x)) -> type_of(x):
+fn sub(x: SIMD, y: type_of(x)) -> type_of(x):
     """Returns the element-wise difference `x - y`.
 
     Args:
@@ -130,7 +130,7 @@ def sub(x: SIMD, y: type_of(x)) -> type_of(x):
 
 
 @inline(.always)
-def mul(x: SIMD, y: type_of(x)) -> type_of(x):
+fn mul(x: SIMD, y: type_of(x)) -> type_of(x):
     """Returns the element-wise product `x * y`.
 
     Args:
@@ -144,7 +144,7 @@ def mul(x: SIMD, y: type_of(x)) -> type_of(x):
 
 
 @inline(.always)
-def identity(x: SIMD) -> type_of(x):
+fn identity(x: SIMD) -> type_of(x):
     """Returns the input SIMD vector unchanged.
 
     Args:
@@ -157,7 +157,7 @@ def identity(x: SIMD) -> type_of(x):
 
 
 @inline(.always)
-def reciprocal(x: SIMD) -> type_of(x):
+fn reciprocal(x: SIMD) -> type_of(x):
     """Returns the element-wise reciprocal `1 / x`.
 
     Args:
@@ -170,7 +170,7 @@ def reciprocal(x: SIMD) -> type_of(x):
 
 
 @inline(.always)
-def _exp_concrete(x: SIMD) -> type_of(x):
+fn _exp_concrete(x: SIMD) -> type_of(x):
     """The concrete implementation of the exp function.
 
     This is a helper function that is used to provide a concrete implementation
@@ -182,14 +182,14 @@ def _exp_concrete(x: SIMD) -> type_of(x):
 
 
 @inline(.always)
-def _exp2_concrete(x: SIMD) -> type_of(x):
+fn _exp2_concrete(x: SIMD) -> type_of(x):
     """The concrete implementation of the exp2 function."""
     comptime assert x.dtype.is_floating_point(), "dtype must be floating point"
     return exp2(x)
 
 
 @inline(.always)
-def _log_concrete(x: SIMD) -> type_of(x):
+fn _log_concrete(x: SIMD) -> type_of(x):
     """The concrete implementation of the log function."""
     comptime assert x.dtype.is_floating_point(), "dtype must be floating point"
     return log(x)
@@ -201,7 +201,7 @@ def _log_concrete(x: SIMD) -> type_of(x):
 # FA4 path uses (sm100/attention_utils.mojo). Gated comptime-OFF for the
 # generic helpers below; only the MSA single-tile path opts in.
 @inline(.always)
-def _fma_f32x2(
+fn _fma_f32x2(
     a: SIMD[.float32, 2],
     b: SIMD[.float32, 2],
     c: SIMD[.float32, 2],
@@ -215,7 +215,7 @@ def _fma_f32x2(
 
 
 @inline(.always)
-def _add_f32x2(a: SIMD[.float32, 2], b: SIMD[.float32, 2]) -> SIMD[.float32, 2]:
+fn _add_f32x2(a: SIMD[.float32, 2], b: SIMD[.float32, 2]) -> SIMD[.float32, 2]:
     return inlined_assembly[
         "add.ftz.f32x2 $0, $1, $2;",
         SIMD[.float32, 2],
@@ -229,7 +229,7 @@ def _add_f32x2(a: SIMD[.float32, 2], b: SIMD[.float32, 2]) -> SIMD[.float32, 2]:
 # ===-----------------------------------------------------------------------===#
 
 
-def _softmax_2_pass_step1[
+fn _softmax_2_pass_step1[
     simd_width: Int,
     dtype: DType,
 ](input: TileTensor[mut=False, dtype, ...]) -> StaticTuple[Scalar[dtype], 2]:
@@ -278,7 +278,7 @@ def _softmax_2_pass_step1[
     return StaticTuple[Scalar[dtype], 2](running_max[0], running_sum[0])
 
 
-def _softmax_2_pass_step2[
+fn _softmax_2_pass_step2[
     simd_width: Int,
     unroll_factor: Int,
     dtype: DType,
@@ -298,7 +298,7 @@ def _softmax_2_pass_step2[
     #   end for
 
     @inline(.always)
-    def _step_2[
+    fn _step_2[
         simd_width: Int
     ](idx: Int) {running_max, running_sum, input, output, mut}:
         var running_max_simd = SIMD[dtype, simd_width](running_max)
@@ -316,7 +316,7 @@ def _softmax_2_pass_step2[
     )
 
 
-def softmax_2_pass[
+fn softmax_2_pass[
     simd_width: Int,
     dtype: DType,
 ](
@@ -373,7 +373,7 @@ def softmax_2_pass[
 # ===-----------------------------------------------------------------------===#
 
 
-def _softmax_3_pass_step_2[
+fn _softmax_3_pass_step_2[
     dtype: DType,
     InputFn1DType: def[_simd_width: Int](Int) -> SIMD[dtype, _simd_width],
     //,
@@ -402,7 +402,7 @@ def _softmax_3_pass_step_2[
     var accum_simd: SIMD[dtype, outer_simd_width] = 0
 
     @inline(.always)
-    def step_2[
+    fn step_2[
         simd_width: Int
     ](idx: Int) {max_val, output, imm input_fn_1d, mut}:
         var vin = input_fn_1d[simd_width](idx)
@@ -424,7 +424,7 @@ def _softmax_3_pass_step_2[
     return accum_scalar + accum_simd.reduce_add()
 
 
-def _softmax_3_pass_step_3[
+fn _softmax_3_pass_step_3[
     simd_width: Int,
     unroll_factor: Int,
     dtype: DType,
@@ -444,7 +444,7 @@ def _softmax_3_pass_step_3[
     var accum_proc = accum_proc_func[dtype, 1](accum)
 
     @inline(.always)
-    def step_3[simd_width: Int](idx: Int) {var accum_proc, output}:
+    fn step_3[simd_width: Int](idx: Int) {var accum_proc, output}:
         var accum_simd = SIMD[dtype, simd_width](accum_proc)
         var elem = output.load_linear[width=simd_width, alignment=1](
             IndexList[1](idx)
@@ -459,7 +459,7 @@ def _softmax_3_pass_step_3[
     )
 
 
-def _softmax_3_pass_base[
+fn _softmax_3_pass_base[
     dtype: DType,
     InputFn1DType: def[_simd_width: Int](Int) -> SIMD[dtype, _simd_width],
     //,
@@ -501,7 +501,7 @@ def _softmax_3_pass_base[
     # Use _reduce_generator to fuse input lambda with max-reduction
     # Reduce function
     @inline(.always)
-    def reduce_impl[
+    fn reduce_impl[
         ty: DType, width: SIMDLength
     ](v1: SIMD[ty, width], v2: SIMD[ty, width]) -> SIMD[ty, width]:
         return max(v1, v2)
@@ -510,7 +510,7 @@ def _softmax_3_pass_base[
     # Translate the given input lambda from 1D to n-D because _reduce_generator
     # needs n-D.
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         _dtype: DType, _width: Int
     ](coords: Coord) capturing -> SIMD[_dtype, _width]:
         comptime assert coords.rank == 1
@@ -521,7 +521,7 @@ def _softmax_3_pass_base[
     # Output function
     @__parameter
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         _dtype: DType, _width: SIMDLength
     ](coords: Coord, val: SIMD[_dtype, _width]):
         comptime assert coords.rank == 1
@@ -559,7 +559,7 @@ def _softmax_3_pass_base[
     ](output, accum)
 
 
-def softmax_3_pass[
+fn softmax_3_pass[
     dtype: DType,
     InputFn1DType: def[_simd_width: Int](Int) -> SIMD[dtype, _simd_width],
     //,
@@ -624,7 +624,7 @@ def softmax_3_pass[
 # ===-----------------------------------------------------------------------===#
 
 
-def logsoftmax_inline[
+fn logsoftmax_inline[
     dtype: DType,
     simd_width: Int,
     rank: Int,
@@ -669,7 +669,7 @@ def logsoftmax_inline[
     ](shape, output, axis, context)
 
 
-def logsoftmax_inline[
+fn logsoftmax_inline[
     dtype: DType,
     simd_width: Int,
     rank: Int,
@@ -700,7 +700,7 @@ def logsoftmax_inline[
 
     @__parameter
     @inline(.always)
-    def input_fn[_simd_width: Int](coords: Coord) -> SIMD[dtype, _simd_width]:
+    fn input_fn[_simd_width: Int](coords: Coord) -> SIMD[dtype, _simd_width]:
         return input.load[width=_simd_width, alignment=1](coords)
 
     softmax_inline[dtype, simd_width, rank, input_fn, target, logsoftmax=True](
@@ -716,7 +716,7 @@ def logsoftmax_inline[
 # ===-----------------------------------------------------------------------===#
 
 
-def _softmax_cpu[
+fn _softmax_cpu[
     dtype: DType,
     simd_width: Int,
     rank: Int,
@@ -745,7 +745,7 @@ def _softmax_cpu[
     var chunk_size = ceildiv(outer_dim, num_workers)
 
     @inline(.always)
-    def task_func(
+    fn task_func(
         task_id: Int,
     ) raises {var chunk_size, var inner_dim, var outer_dim, imm}:
         var start_offset = task_id * chunk_size
@@ -762,7 +762,7 @@ def _softmax_cpu[
             # Given input lambda accepts N-dimensional coordinates, but the
             # softmax base routines operate on 1D buffers. Here we wrap the
             # given input lambda with some 1D-to-n-D translation logic.
-            def input_fn_1d[
+            fn input_fn_1d[
                 _width: Int
             ](idx: Int) {mut indices, imm} -> SIMD[dtype, _width]:
                 indices[rank - 1] = idx
@@ -776,7 +776,7 @@ def _softmax_cpu[
     sync_parallelize(task_func, num_workers, ctx)
 
 
-def _softmax_cpu[
+fn _softmax_cpu[
     dtype: DType,
     simd_width: Int,
     rank: Int,
@@ -792,7 +792,7 @@ def _softmax_cpu[
     ctx: Optional[DeviceContext.CPU] = None,
 ) raises:
     @inline(.always)
-    def input_fn_value[
+    fn input_fn_value[
         _simd_width: Int
     ](coords: Coord) -> SIMD[dtype, _simd_width]:
         return input_fn[_simd_width](coords)
@@ -803,7 +803,7 @@ def _softmax_cpu[
 
 
 # Softmax (no input lambda)
-def softmax_inline[
+fn softmax_inline[
     dtype: DType,
     simd_width: Int,
     rank: Int,
@@ -830,7 +830,7 @@ def softmax_inline[
 
     @__parameter
     @inline(.always)
-    def input_fn[_simd_width: Int](coords: Coord) -> SIMD[dtype, _simd_width]:
+    fn input_fn[_simd_width: Int](coords: Coord) -> SIMD[dtype, _simd_width]:
         return input.load[width=_simd_width, alignment=1](coords)
 
     softmax_inline[dtype, simd_width, rank, input_fn](
@@ -841,7 +841,7 @@ def softmax_inline[
 
 
 @__name(t"softmax_kernel_{dtype}_{sink}_{logsoftmax}")
-def softmax_kernel[
+fn softmax_kernel[
     BLOCK_SIZE: Int,
     input_fn: def[_dtype: DType, _simd_width: Int](Coord) capturing[_] -> SIMD[
         _dtype, _simd_width
@@ -906,13 +906,13 @@ def softmax_kernel[
     ](row_major[1]())
 
     @inline(.always)
-    def _max[
+    fn _max[
         dtype: DType, width: SIMDLength
     ](x: SIMD[dtype, width], y: SIMD[dtype, width]) -> SIMD[dtype, width]:
         return max(x, y)
 
     @inline(.always)
-    def _sum[
+    fn _sum[
         dtype: DType, width: SIMDLength
     ](x: SIMD[dtype, width], y: SIMD[dtype, width]) -> SIMD[dtype, width]:
         return x + y
@@ -1018,7 +1018,7 @@ comptime _SinkWeightsTTLayout = InternalLayout[
 
 
 @__name(t"softmax_warp_{dtype}_{WARP_ROWS}_fused_{has_prologue_fusion}")
-def _softmax_warp_kernel[
+fn _softmax_warp_kernel[
     WARP_ROWS: Int,
     has_prologue_fusion: Bool,
     input_fn: def[_dtype: DType, _simd_width: Int](Coord) capturing[_] -> SIMD[
@@ -1095,7 +1095,7 @@ def _softmax_warp_kernel[
                 output.store[width=1](coords, SIMD[dtype, 1](out_val))
 
 
-def _softmax_gpu[
+fn _softmax_gpu[
     dtype: DType,
     simd_width: Int,
     rank: Int,
@@ -1120,7 +1120,7 @@ def _softmax_gpu[
         raise Error("softmax not supported on non-inner axis yet")
 
     @inline(.always)
-    def input_fn_wrapper[
+    fn input_fn_wrapper[
         _dtype: DType, width: Int
     ](idx: Coord) -> SIMD[_dtype, width]:
         return rebind[SIMD[_dtype, width]](input_fn[width](idx))
@@ -1139,7 +1139,7 @@ def _softmax_gpu[
         # Short inner axes (<32) use a warp-local kernel with one
         # element per lane for coalesced loads. Longer rows stay on the
         # block/online path below.
-        def dispatch_warp_or_block[
+        fn dispatch_warp_or_block[
             use_warp: Bool
         ]() raises {var num_rows, var shape_il, var output, var sm_count, imm}:
             comptime if use_warp:
@@ -1194,7 +1194,7 @@ def _softmax_gpu[
                 # per row to amortise the wider tile dispatch. Otherwise downgrade
                 # to scalar; `unswitch` lifts the predicate so each kernel variant
                 # has one inner-loop shape.
-                def dispatch[
+                fn dispatch[
                     use_vectorized: Bool
                 ]() raises {
                     var num_blocks,
@@ -1321,7 +1321,7 @@ def _softmax_gpu[
         )
 
 
-def softmax_inline[
+fn softmax_inline[
     dtype: DType,
     simd_width: Int,
     rank: Int,
@@ -1359,7 +1359,7 @@ def softmax_inline[
     """
     var shape_il = rebind[IndexList[rank]](coord_to_index_list(shape))
 
-    def trace_information() {imm} -> String:
+    fn trace_information() {imm} -> String:
         return trace_arg("input", shape_il, dtype)
 
     with Trace[TraceLevel.OP, target=target](
@@ -1403,7 +1403,7 @@ def softmax_inline[
 
 
 @__name(t"softmax_temperature_{dtype}_{temp_dtype}_{simd_width}")
-def _softmax_temperature_kernel[
+fn _softmax_temperature_kernel[
     BLOCK_SIZE: Int,
     simd_width: Int,
     input_fn: def[_dtype: DType, _simd_width: Int](Coord) capturing[_] -> SIMD[
@@ -1480,7 +1480,7 @@ def _softmax_temperature_kernel[
                     var lane_count = min(row_size - lane_base, simd_width)
 
                     @inline(.always)
-                    def online_max_sum[
+                    fn online_max_sum[
                         width: Int
                     ](offset: Int) {row_coords, lane_base, mut}:
                         var coords = row_coords
@@ -1519,7 +1519,7 @@ def _softmax_temperature_kernel[
                     var lane_count = min(row_size - lane_base, simd_width)
 
                     @inline(.always)
-                    def normalize[
+                    fn normalize[
                         width: Int
                     ](offset: Int) {row_coords, lane_base, output, mut}:
                         var coords = row_coords
@@ -1549,7 +1549,7 @@ def _softmax_temperature_kernel[
 
 
 @__name(t"softmax_split_partial_{dtype}_{temp_dtype}_{simd_width}")
-def _softmax_split_partial_kernel[
+fn _softmax_split_partial_kernel[
     BLOCK_SIZE: Int,
     simd_width: Int,
     input_fn: def[_dtype: DType, _simd_width: Int](Coord) capturing[_] -> SIMD[
@@ -1619,7 +1619,7 @@ def _softmax_split_partial_kernel[
                 var lane_count = min(row_size - lane_base, simd_width)
 
                 @inline(.always)
-                def online_max_sum[
+                fn online_max_sum[
                     width: Int
                 ](offset: Int) {row_coords, lane_base, mut}:
                     var coords = row_coords
@@ -1650,7 +1650,7 @@ def _softmax_split_partial_kernel[
 
 
 @__name(t"softmax_split_combine_{dtype}_{temp_dtype}_{simd_width}")
-def _softmax_split_combine_kernel[
+fn _softmax_split_combine_kernel[
     BLOCK_SIZE: Int,
     simd_width: Int,
     input_fn: def[_dtype: DType, _simd_width: Int](Coord) capturing[_] -> SIMD[
@@ -1731,7 +1731,7 @@ def _softmax_split_combine_kernel[
                 var lane_count = min(row_size - lane_base, simd_width)
 
                 @inline(.always)
-                def normalize[
+                fn normalize[
                     width: Int
                 ](offset: Int) {row_coords, lane_base, output, mut}:
                     var coords = row_coords
@@ -1748,7 +1748,7 @@ def _softmax_split_combine_kernel[
                 vectorize[simd_width](lane_count, normalize)
 
 
-def softmax_with_temperature[
+fn softmax_with_temperature[
     dtype: DType,
     temp_dtype: DType = .float32,
     TempLayoutType: TensorLayout = RowMajorLayout[Int64],
@@ -1810,7 +1810,7 @@ def softmax_with_temperature[
     @inline(.always)
     @__parameter
     @__copy_capture(input_immut)
-    def input_load_fn[
+    fn input_load_fn[
         _dtype: DType, width: Int
     ](idx: Coord) -> SIMD[_dtype, width]:
         comptime assert idx.rank == 2
@@ -1844,7 +1844,7 @@ def softmax_with_temperature[
 
 
 @inline(.always)
-def _online_softmax_iter_for_mma_output[
+fn _online_softmax_iter_for_mma_output[
     dtype: DType,
     score_layout_by_mma_unit: Layout,
     block_layout_by_warp: Layout,
@@ -2178,7 +2178,7 @@ def _online_softmax_iter_for_mma_output[
 # split-K decode runs the TMEM path in sm100/mla_decode_dispatch.mojo
 # instead). Retained with the warp-split-K branch it serves.
 @inline(.always)
-def _online_softmax_iter_for_mma_output_split_warp_reduce[
+fn _online_softmax_iter_for_mma_output_split_warp_reduce[
     dtype: DType,
     score_layout_by_mma_unit: Layout,
     block_layout_by_warp: Layout,
@@ -2500,7 +2500,7 @@ def _online_softmax_iter_for_mma_output_split_warp_reduce[
 
 
 @inline(.always)
-def _rowmax_online_softmax[
+fn _rowmax_online_softmax[
     dtype: DType,
     ScoreLayoutType: TensorLayout,
     RowAccumLayoutType: TensorLayout,
@@ -2639,7 +2639,7 @@ def _rowmax_online_softmax[
 
 
 @inline(.always)
-def _rowsum[
+fn _rowsum[
     dtype: DType,
     ScoreLayoutType: TensorLayout,
     //,
@@ -2736,7 +2736,7 @@ def _rowsum[
 
 
 @inline(.always)
-def _online_softmax_correction[
+fn _online_softmax_correction[
     dtype: DType,
     row_accum_layout: TensorLayout,
     //,

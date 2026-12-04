@@ -30,7 +30,7 @@ from linalg.block_scaled_quantization import (
 )
 
 
-def test_grouped_nvfp4_quantization[
+fn test_grouped_nvfp4_quantization[
     dtype: DType,
     scales_dtype: DType,
     SF_VECTOR_SIZE: Int,
@@ -365,7 +365,7 @@ def test_grouped_nvfp4_quantization[
     tile_starts.free()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Aligned expert counts.
         test_grouped_nvfp4_quantization[

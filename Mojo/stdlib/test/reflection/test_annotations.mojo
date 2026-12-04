@@ -55,7 +55,7 @@ struct Tagged:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_annotation_types_are_materialized() raises:
+fn test_annotation_types_are_materialized() raises:
     comptime types = type_of(reflect[Target].annotations()).Ts
     assert_equal(types.length, 3)
     comptime assert types[0] == String
@@ -63,13 +63,13 @@ def test_annotation_types_are_materialized() raises:
     comptime assert types[2] == Int
 
 
-def test_annotations_empty() raises:
+fn test_annotations_empty() raises:
     # A struct with no annotations reads as an empty tuple rather than failing.
     assert_equal(len(reflect[Plain].annotations()), 0)
     assert_equal(type_of(reflect[Plain].annotations()).Ts.length, 0)
 
 
-def test_annotations_tuple() raises:
+fn test_annotations_tuple() raises:
     var values = reflect[Target].annotations()
     assert_equal(len(values), 3)
     assert_equal(values[0], "a")
@@ -82,13 +82,13 @@ def test_annotations_tuple() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_field_annotation_types() raises:
+fn test_field_annotation_types() raises:
     comptime types = type_of(reflect[Target].field_annotations[0]()).Ts
     assert_equal(types.length, 1)
     comptime assert types[0] == Int
 
 
-def test_field_annotations_tuple() raises:
+fn test_field_annotations_tuple() raises:
     var values = reflect[Target].field_annotations[0]()
     assert_equal(len(values), 1)
     assert_equal(values[0], 3)
@@ -97,7 +97,7 @@ def test_field_annotations_tuple() raises:
     assert_equal(len(reflect[Plain].field_annotations[0]()), 0)
 
 
-def test_user_struct_annotation_values() raises:
+fn test_user_struct_annotation_values() raises:
     # A constructor call is stored unevaluated and folded on a concrete read.
     assert_equal(reflect[Tagged].annotations()[1].name, "first")
     assert_equal(reflect[Tagged].field_annotations[0]()[0].to, "renamed")
@@ -108,7 +108,7 @@ def test_user_struct_annotation_values() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_annotation_binds_struct_parameters() raises:
+fn test_annotation_binds_struct_parameters() raises:
     # Annotations are written in the struct's own scope, so each
     # instantiation reads back its own parameter values.
     assert_equal(reflect[Param[3]].annotations()[0], 3)
@@ -117,21 +117,21 @@ def test_annotation_binds_struct_parameters() raises:
     assert_equal(reflect[Param[5]].field_annotations[0]()[0], 10)
 
 
-def _first_of[T: AnyType]() -> Int:
+fn _first_of[T: AnyType]() -> Int:
     # The element's type depends on `T`, so generic code names it explicitly.
     return rebind[Int](reflect[T].annotations()[0])
 
 
-def _field_first_of[T: AnyType, field_index: Int]() -> Int:
+fn _field_first_of[T: AnyType, field_index: Int]() -> Int:
     return rebind[Int](reflect[T].field_annotations[field_index]()[0])
 
 
-def _tuple_len[T: AnyType]() -> Int:
+fn _tuple_len[T: AnyType]() -> Int:
     var values = reflect[T].annotations()
     return len(values)
 
 
-def test_annotation_through_generic() raises:
+fn test_annotation_through_generic() raises:
     assert_equal(_first_of[Param[7]](), 7)
     assert_equal(_field_first_of[Param[7], 0](), 14)
     assert_equal(_field_first_of[Target, 0](), 3)
@@ -139,11 +139,11 @@ def test_annotation_through_generic() raises:
     assert_equal(_tuple_len[Plain](), 0)
 
 
-def test_annotation_tuple_through_generic() raises:
+fn test_annotation_tuple_through_generic() raises:
     assert_equal(_tuple_len[Target](), 3)
 
 
-def test_annotation_iteration() raises:
+fn test_annotation_iteration() raises:
     comptime types = type_of(reflect[Target].annotations()).Ts
     var names = List[StaticString]()
     comptime for i in range(types.length):
@@ -154,5 +154,5 @@ def test_annotation_iteration() raises:
     assert_equal(names[2], reflect[Int].name())
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

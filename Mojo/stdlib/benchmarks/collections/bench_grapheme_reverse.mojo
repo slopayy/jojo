@@ -23,7 +23,7 @@ from std.sys import stderr
 from std.benchmark import Bench, BenchConfig, Bencher, BenchId, black_box, keep
 
 
-def make_string[
+fn make_string[
     length: Int = 0
 ](filename: String = "UN_charter_EN.txt") -> String:
     try:
@@ -48,13 +48,13 @@ def make_string[
     abort(String())
 
 
-def bench_grapheme_iter_forward[
+fn bench_grapheme_iter_forward[
     length: Int, filename: StaticString
 ](mut b: Bencher) raises:
     var items = make_string[length](filename + ".txt")
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         var count = 0
         for _ in black_box(items).graphemes():
             count += 1
@@ -63,13 +63,13 @@ def bench_grapheme_iter_forward[
     b.iter(call_fn)
 
 
-def bench_grapheme_iter_reversed[
+fn bench_grapheme_iter_reversed[
     length: Int, filename: StaticString
 ](mut b: Bencher) raises:
     var items = make_string[length](filename + ".txt")
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         var count = 0
         for _ in black_box(items).graphemes_reversed():
             count += 1
@@ -78,13 +78,13 @@ def bench_grapheme_iter_reversed[
     b.iter(call_fn)
 
 
-def bench_grapheme_iter_alternating[
+fn bench_grapheme_iter_alternating[
     length: Int, filename: StaticString
 ](mut b: Bencher) raises:
     var items = make_string[length](filename + ".txt")
 
     @inline(.always)
-    def call_fn() {imm}:
+    fn call_fn() {imm}:
         var count = 0
         var iter = black_box(items).graphemes()
         while True:
@@ -101,7 +101,7 @@ def bench_grapheme_iter_alternating[
     b.iter(call_fn)
 
 
-def main() raises:
+fn main() raises:
     var m = Bench(BenchConfig(num_repetitions=1))
     comptime filenames = (
         StaticString("UN_charter_EN"),

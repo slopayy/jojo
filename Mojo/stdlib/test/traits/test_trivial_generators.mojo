@@ -34,16 +34,16 @@ struct NoneTrivial(Copyable):
 
     var value: Int
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self.value = value
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         self.value = copy.value
 
-    def __init__(out self, *, deinit move: Self):
+    fn __init__(out self, *, deinit move: Self):
         self.value = move.value
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         pass
 
 
@@ -59,7 +59,7 @@ struct NonDeinitable(not Deinitable, Movable):
     pass
 
 
-def test_builtin_scalar_types() raises:
+fn test_builtin_scalar_types() raises:
     assert_true(IsTriviallyMovable[Int])
     assert_true(IsTriviallyCopyable[Int])
     assert_true(IsTriviallyDeinitable[Int])
@@ -73,7 +73,7 @@ def test_builtin_scalar_types() raises:
     assert_true(IsTriviallyDeinitable[Float64])
 
 
-def test_string_is_non_trivial_copy_and_del() raises:
+fn test_string_is_non_trivial_copy_and_del() raises:
     # `String` owns a heap buffer, so copy and destruction are not trivial.
     assert_false(IsTriviallyCopyable[String])
     assert_false(IsTriviallyDeinitable[String])
@@ -81,34 +81,34 @@ def test_string_is_non_trivial_copy_and_del() raises:
     assert_true(IsTriviallyMovable[String])
 
 
-def test_struct_with_only_trivial_fields() raises:
+fn test_struct_with_only_trivial_fields() raises:
     assert_true(IsTriviallyMovable[AllTrivial])
     assert_true(IsTriviallyCopyable[AllTrivial])
     assert_true(IsTriviallyDeinitable[AllTrivial])
 
 
-def test_struct_with_user_defined_lifecycle() raises:
+fn test_struct_with_user_defined_lifecycle() raises:
     assert_false(IsTriviallyMovable[NoneTrivial])
     assert_false(IsTriviallyCopyable[NoneTrivial])
     assert_false(IsTriviallyDeinitable[NoneTrivial])
 
 
-def test_non_movable_type_is_never_trivial() raises:
+fn test_non_movable_type_is_never_trivial() raises:
     assert_false(IsTriviallyMovable[NonMovable])
     assert_false(IsTriviallyCopyable[NonMovable])
 
 
-def test_non_copyable_type_is_trivially_movable_but_not_copyable() raises:
+fn test_non_copyable_type_is_trivially_movable_but_not_copyable() raises:
     assert_true(IsTriviallyMovable[NonCopyable])
     assert_false(IsTriviallyCopyable[NonCopyable])
 
 
-def test_non_deinitable_type_is_never_trivially_deletable() raises:
+fn test_non_deinitable_type_is_never_trivially_deletable() raises:
     assert_false(IsTriviallyDeinitable[NonDeinitable])
     assert_true(IsTriviallyMovable[NonDeinitable])
 
 
-def test_configure_trivial_flags() raises:
+fn test_configure_trivial_flags() raises:
     # Each flag can be toggled independently.
     comptime AllOn = ConfigureTrivial[
         del_is_trivial=True,
@@ -147,7 +147,7 @@ def test_configure_trivial_flags() raises:
     assert_true(IsTriviallyDeinitable[OnlyDel])
 
 
-def test_helpers_match_underlying_flags() raises:
+fn test_helpers_match_underlying_flags() raises:
     # The helpers must agree with the raw trait fields they wrap.
     assert_equal(IsTriviallyMovable[Int], Int.__move_ctor_is_trivial)
     assert_equal(IsTriviallyCopyable[Int], Int.__copy_ctor_is_trivial)
@@ -157,7 +157,7 @@ def test_helpers_match_underlying_flags() raises:
     assert_equal(IsTriviallyDeinitable[String], String.__del__is_trivial)
 
 
-def has_trivial_where_clauses[
+fn has_trivial_where_clauses[
     T: AnyType
 ]() where (
     IsTriviallyDeinitable[T]
@@ -171,9 +171,9 @@ def has_trivial_where_clauses[
 # We only need to make sure the passing `T` to `has_trivial_where_clauses` compiles successfully.
 # As this proves the `T` conforming to `TrivialRegisterPassable` is enough evidence to conclude
 # that the deinit/move/copy are trivial.
-def takes_TRP_type[T: TrivialRegisterPassable]():
+fn takes_TRP_type[T: TrivialRegisterPassable]():
     has_trivial_where_clauses[T]()
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

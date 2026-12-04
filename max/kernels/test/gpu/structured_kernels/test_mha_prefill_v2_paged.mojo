@@ -67,7 +67,7 @@ comptime LAYER_IDX = 0
 comptime _LUT_PERM = StaticTuple[Int, PAGES_PER_SEQ](3, 1, 0, 2)
 
 
-def test_v2_causal_paged[depth: Int](ctx: DeviceContext) raises:
+fn test_v2_causal_paged[depth: Int](ctx: DeviceContext) raises:
     comptime SIZE_Q = BM * depth
     comptime SIZE_OUT = BM * depth
     # kv_block layout: (NUM_PAGES, 2 [K|V], NUM_LAYERS, PAGE_SIZE, NUM_KV_HEADS, depth)
@@ -244,7 +244,7 @@ def test_v2_causal_paged[depth: Int](ctx: DeviceContext) raises:
     print("  PASSED")
 
 
-def main() raises:
+fn main() raises:
     print("=" * 60)
     print("MhaPrefillV2 CAUSAL paged-K/V GPU test")
     print("=" * 60)

@@ -23,7 +23,7 @@ from std.memory import unsafe_stack_allocation
 # ========================== KERNEL CODE ==========================
 
 
-def matrix_mul_tiled_boundary_kernel(
+fn matrix_mul_tiled_boundary_kernel(
     M: UnsafePointer[Float32, MutUntrackedOrigin],
     N: UnsafePointer[Float32, MutUntrackedOrigin],
     P: UnsafePointer[Float32, MutUntrackedOrigin],
@@ -96,7 +96,7 @@ def matrix_mul_tiled_boundary_kernel(
         P[Row * Width + Col] = Pvalue
 
 
-def matmul_tiled_boundary(
+fn matmul_tiled_boundary(
     h_a: UnsafePointer[Float32, MutUntrackedOrigin],
     h_b: UnsafePointer[Float32, MutUntrackedOrigin],
     h_c: UnsafePointer[Float32, MutUntrackedOrigin],
@@ -159,7 +159,7 @@ def matmul_tiled_boundary(
 # ========================== TEST CODE ==========================
 
 
-def cpu_matmul(
+fn cpu_matmul(
     a: UnsafePointer[Float32, MutUntrackedOrigin],
     b: UnsafePointer[Float32, MutUntrackedOrigin],
     c: UnsafePointer[Float32, MutUntrackedOrigin],
@@ -180,7 +180,7 @@ def cpu_matmul(
                 c[row * width + col] += a[row * width + k] * b[k * width + col]
 
 
-def initialize(
+fn initialize(
     a: UnsafePointer[Float32, MutUntrackedOrigin],
     b: UnsafePointer[Float32, MutUntrackedOrigin],
     width: Int,
@@ -197,7 +197,7 @@ def initialize(
         b[i] = Float32(i)
 
 
-def main() raises:
+fn main() raises:
     # Use width not divisible by TILE_WIDTH (16) to test boundary handling
     var width = 280
     var size = width * width

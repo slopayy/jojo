@@ -43,10 +43,10 @@ struct _Chain(Boolable, Defaultable, ImplicitlyCopyable, RegisterPassable):
     # Actually an AsyncValueRef<_Chain>, which is just an AsyncValue*
     var storage: OptionalPointer[Int, MutUntrackedOrigin]
 
-    def __init__(out self):
+    fn __init__(out self):
         self.storage = {}
 
-    def __bool__(self) -> Bool:
+    fn __bool__(self) -> Bool:
         return Bool(self.storage)
 
 
@@ -68,13 +68,13 @@ struct _AsyncContext(ImplicitlyCopyable, RegisterPassable):
     var chain: _Chain
 
     @staticmethod
-    def get_chain(
+    fn get_chain(
         ctx: MutPointer[_AsyncContext, _]
     ) -> Pointer[_Chain, origin_of(ctx[].chain)]:
         return Pointer(to=ctx[].chain)
 
     @staticmethod
-    def complete(ch: _Chain):
+    fn complete(ch: _Chain):
         var tmp = ch
         _async_complete(Pointer(to=tmp))
 
@@ -84,41 +84,41 @@ struct _AsyncContext(ImplicitlyCopyable, RegisterPassable):
 # ===-----------------------------------------------------------------------===#
 
 
-def _init_asyncrt_chain(chain: MutPointer[_Chain, _]):
+fn _init_asyncrt_chain(chain: MutPointer[_Chain, _]):
     external_call["KGEN_CompilerRT_AsyncRT_InitializeChain", NoneType](chain)
 
 
-def _del_asyncrt_chain(chain: MutPointer[_Chain, _]):
+fn _del_asyncrt_chain(chain: MutPointer[_Chain, _]):
     external_call["KGEN_CompilerRT_AsyncRT_DestroyChain", NoneType](chain)
 
 
-def _async_and_then(hdl: AnyCoroutine, chain: MutPointer[_Chain, _]):
+fn _async_and_then(hdl: AnyCoroutine, chain: MutPointer[_Chain, _]):
     external_call["KGEN_CompilerRT_AsyncRT_AndThen", NoneType](
         _coro_resume_fn, chain, hdl
     )
 
 
-def _async_execute[type: AnyType](handle: AnyCoroutine, desired_worker_id: Int):
+fn _async_execute[type: AnyType](handle: AnyCoroutine, desired_worker_id: Int):
     external_call["KGEN_CompilerRT_AsyncRT_Execute", NoneType](
         _coro_resume_fn, handle, desired_worker_id
     )
 
 
-def _async_wait(chain: MutPointer[_Chain, _]):
+fn _async_wait(chain: MutPointer[_Chain, _]):
     external_call["KGEN_CompilerRT_AsyncRT_Wait", NoneType](chain)
 
 
-def _async_complete(chain: MutPointer[_Chain, _]):
+fn _async_complete(chain: MutPointer[_Chain, _]):
     external_call["KGEN_CompilerRT_AsyncRT_Complete", NoneType](chain)
 
 
-def _async_wait_timeout(chain: MutPointer[_Chain, _], timeout: Int) -> Bool:
+fn _async_wait_timeout(chain: MutPointer[_Chain, _], timeout: Int) -> Bool:
     return external_call["KGEN_CompilerRT_AsyncRT_Wait_Timeout", Bool](
         chain, timeout
     )
 
 
-def create_task(
+fn create_task(
     var handle: Coroutine[...], out task: Task[handle.type, handle.origins]
 ):
     """Run the coroutine as a task on the AsyncRT Runtime.
@@ -140,7 +140,7 @@ def create_task(
     _async_execute[handle.type](task._handle._handle, desired_worker_id=-1)
 
 
-def _create_task(
+fn _create_task(
     var handle: Coroutine[...],
     *,
     desired_worker_id: Int,
@@ -173,7 +173,7 @@ def _create_task(
 
 
 @inline(.always)
-def _run(var handle: Coroutine[...], out result: handle.type):
+fn _run(var handle: Coroutine[...], out result: handle.type):
     """Executes a coroutine and waits for its completion.
     This function runs the given coroutine on the async runtime and blocks until
     it completes. The result of the coroutine is stored in the output parameter.
@@ -215,7 +215,7 @@ struct Task[type: Deinitable, origins: OriginSet](not Movable):
     var _result: Self.type
     """Storage for the result value produced by the task."""
 
-    def __init__(out self, var handle: Coroutine[Self.type, Self.origins]):
+    fn __init__(out self, var handle: Coroutine[Self.type, Self.origins]):
         """Initialize a task with a coroutine.
 
         Takes ownership of the provided coroutine and sets up the task to receive
@@ -230,7 +230,7 @@ struct Task[type: Deinitable, origins: OriginSet](not Movable):
         )
         self._handle._set_result_slot(Pointer(to=self._result))
 
-    def get(self) -> ref[self._result] Self.type:
+    fn get(self) -> ref[self._result] Self.type:
         """Get the task's result value. Calling this on an incomplete task is
         undefined behavior.
 
@@ -239,7 +239,7 @@ struct Task[type: Deinitable, origins: OriginSet](not Movable):
         """
         return self._result
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         """Destroy the memory associated with a task. This must be manually
         called when a task goes out of scope.
         """
@@ -248,7 +248,7 @@ struct Task[type: Deinitable, origins: OriginSet](not Movable):
         self._handle^._unsafe_force_deinit()
 
     @inline(.always)
-    def __await__(self) -> ref[self.get()] Self.type:
+    fn __await__(self) -> ref[self.get()] Self.type:
         """Suspend the current async function until the task completes and its
         result becomes available. This function must be force inlined into the
         calling async function.
@@ -263,7 +263,7 @@ struct Task[type: Deinitable, origins: OriginSet](not Movable):
         var ctx = self._handle._get_ctx[_AsyncContext]()
 
         @inline(.always)
-        def await_body(cur_hdl: AnyCoroutine) {var}:
+        fn await_body(cur_hdl: AnyCoroutine) {var}:
             _async_and_then(
                 cur_hdl,
                 _AsyncContext.get_chain(ctx),
@@ -272,7 +272,7 @@ struct Task[type: Deinitable, origins: OriginSet](not Movable):
         _suspend_async(await_body)
         return self.get()
 
-    def wait(self) -> ref[self.get()] Self.type:
+    fn wait(self) -> ref[self.get()] Self.type:
         """Block the current thread until the future value becomes available.
 
         This method is used in synchronous code to wait for an asynchronous task
@@ -293,7 +293,7 @@ struct Task[type: Deinitable, origins: OriginSet](not Movable):
 # ===-----------------------------------------------------------------------===#
 
 
-def create_raising_task[
+fn create_raising_task[
     type: Movable, origins: OriginSet
 ](
     var handle: RaisingCoroutine[type, origins],
@@ -350,7 +350,7 @@ struct RaisingTask[type: Movable, origins: OriginSet](
     var _error_alloc: ThinAllocation[Error]
     """Heap-allocated storage for the error value."""
 
-    def __init__(
+    fn __init__(
         out self, var handle: RaisingCoroutine[Self.type, Self.origins]
     ):
         """Initialize a raising task with a raising coroutine.
@@ -365,7 +365,7 @@ struct RaisingTask[type: Movable, origins: OriginSet](
             self._result_alloc.unsafe_ptr(), self._error_alloc.unsafe_ptr()
         )
 
-    def _has_error(self) -> Bool:
+    fn _has_error(self) -> Bool:
         """Check whether the coroutine raised an error.
 
         Reads the error flag from the coroutine's continuation struct via
@@ -378,7 +378,7 @@ struct RaisingTask[type: Movable, origins: OriginSet](
             self._handle._handle
         )
 
-    def _into_result(deinit self, out result: Self.type) raises:
+    fn _into_result(deinit self, out result: Self.type) raises:
         """Consumes the finished task, returning its result or raising its error.
 
         Tears down the coroutine and the async-runtime chain, releases the heap
@@ -409,7 +409,7 @@ struct RaisingTask[type: Movable, origins: OriginSet](
         dealloc(self._result_alloc^.unsafe_with_layout({count = 1}))
 
     @inline(.always)
-    def __await__(deinit self, out result: Self.type) raises:
+    fn __await__(deinit self, out result: Self.type) raises:
         """Suspend the current async function until the task completes.
 
         Consumes the task. On success, moves the result out. On failure,
@@ -427,13 +427,13 @@ struct RaisingTask[type: Movable, origins: OriginSet](
         var ctx = self._handle._get_ctx[_AsyncContext]()
 
         @inline(.always)
-        def await_body(cur_hdl: AnyCoroutine) {var}:
+        fn await_body(cur_hdl: AnyCoroutine) {var}:
             _async_and_then(cur_hdl, _AsyncContext.get_chain(ctx))
 
         _suspend_async(await_body)
         result = self^._into_result()
 
-    def wait(deinit self, out result: Self.type) raises:
+    fn wait(deinit self, out result: Self.type) raises:
         """Block until the task completes and return the result or raise.
 
         Consumes the task. On success, moves the result out. On failure,
@@ -484,15 +484,15 @@ struct _TaskGroupBox(Copyable, RegisterPassable):
 
     var handle: AnyCoroutine
 
-    def __init__[type: Deinitable](out self, var coro: Coroutine[type, ...]):
+    fn __init__[type: Deinitable](out self, var coro: Coroutine[type, ...]):
         self.handle = coro^._take_handle()
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         __mlir_op.`co.destroy`(self.handle)
 
     # FIXME(MSTDL-573): `List` requires copyability. Just crash here because it
     # should never get called.
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         abort("_TaskGroupBox copy ctor should never get called")
 
 
@@ -512,7 +512,7 @@ struct TaskGroup(Defaultable):
     var tasks: List[_TaskGroupBox]
     """Collection of tasks managed by this TaskGroup."""
 
-    def __init__(out self):
+    fn __init__(out self):
         """Initialize a new TaskGroup with an empty task list and initialized chain.
         """
         var chain = _Chain()
@@ -521,24 +521,24 @@ struct TaskGroup(Defaultable):
         self.chain = chain
         self.tasks = List[_TaskGroupBox](capacity=16)
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         """Clean up resources associated with the TaskGroup."""
         _del_asyncrt_chain(Pointer(to=self.chain))
 
     @inline(.always)
-    def _counter_decr(mut self) -> Int:
+    fn _counter_decr(mut self) -> Int:
         var prev: Int = self.counter.fetch_sub(1)
         return prev - 1
 
     @staticmethod
-    def _task_complete_callback(mut tg: TaskGroup):
+    fn _task_complete_callback(mut tg: TaskGroup):
         tg._task_complete()
 
-    def _task_complete(mut self):
+    fn _task_complete(mut self):
         if self._counter_decr() == 0:
             _async_complete(Pointer(to=self.chain))
 
-    def create_task(
+    fn create_task(
         mut self,
         # FIXME(MSTDL-722): Avoid accessing ._mlir_type here, use `NoneType`.
         var task: Coroutine[NoneType._mlir_type, ...],
@@ -552,7 +552,7 @@ struct TaskGroup(Defaultable):
 
     # Deprecated, use create_task() instead
     # Only sync_parallelize() uses this to pass desired_worker_id
-    def _create_task(
+    fn _create_task(
         mut self,
         # FIXME(MSTDL-722): Avoid accessing ._mlir_type here, use `NoneType`.
         var task: Coroutine[NoneType._mlir_type, ...],
@@ -569,7 +569,7 @@ struct TaskGroup(Defaultable):
         self.tasks.append(_TaskGroupBox(task^))
 
     @staticmethod
-    def await_body_impl(hdl: AnyCoroutine, mut task_group: Self):
+    fn await_body_impl(hdl: AnyCoroutine, mut task_group: Self):
         """Implementation of the await functionality for TaskGroup.
 
         Args:
@@ -580,20 +580,20 @@ struct TaskGroup(Defaultable):
         task_group._task_complete()
 
     @inline(.always)
-    def __await__(mut self):
+    fn __await__(mut self):
         """Make TaskGroup awaitable in async contexts.
 
         This allows using '__await task_group' syntax in async functions.
         """
 
         @inline(.always)
-        def await_body(cur_hdl: AnyCoroutine) {mut}:
+        fn await_body(cur_hdl: AnyCoroutine) {mut}:
             Self.await_body_impl(cur_hdl, self)
 
         _suspend_async(await_body)
 
     # FIXME: OriginSet isn't a first class type.  This API isn't very usable.
-    def wait[origins: OriginSet = origin_of()._mlir_origin](mut self):
+    fn wait[origins: OriginSet = origin_of()._mlir_origin](mut self):
         """Wait for all tasks in the `TaskGroup` to complete.
 
         This is a blocking call that returns only when all tasks have finished.

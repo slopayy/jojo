@@ -252,6 +252,7 @@ def initialize(cache_dir: Union[str, "os.PathLike[str]", None] = None) -> None:
     mojo_grammar.mojo_keywords = True
     mojo_grammar.declaration_keywords = [
         "def",
+        "fn",
         "__mlir_region",
         "struct",
         "trait",

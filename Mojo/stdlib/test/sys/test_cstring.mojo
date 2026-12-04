@@ -22,7 +22,7 @@ from std.ffi import CStringSpan, c_char, external_call
 from test_utils import check_write_to
 
 
-def test_init_from_invalid_string() raises:
+fn test_init_from_invalid_string() raises:
     with assert_raises(contains="not nul-terminated"):
         _ = CStringSpan(String(""))
 
@@ -33,7 +33,7 @@ def test_init_from_invalid_string() raises:
         _ = CStringSpan(String("mojo\0mojo"))
 
 
-def test_init_from_invalid_byte_span() raises:
+fn test_init_from_invalid_byte_span() raises:
     with assert_raises(contains="not nul-terminated"):
         _ = CStringSpan(Span[Byte, ImmUntrackedOrigin]())
 
@@ -44,7 +44,7 @@ def test_init_from_invalid_byte_span() raises:
         _ = CStringSpan([Byte(1), Byte(0), Byte(2)])
 
 
-def test_c_string_span_from_ptr() raises:
+fn test_c_string_span_from_ptr() raises:
     var string = String("mojo!\0")
     var ptr = string.as_bytes().unsafe_ptr().unsafe_bitcast[c_char]()
     var cslice = CStringSpan(unsafe_from_ptr=ptr)
@@ -53,7 +53,7 @@ def test_c_string_span_from_ptr() raises:
     assert_equal(Int(cslice.ptr()), Int(ptr))
 
 
-def test_c_string_span_from_nul_string() raises:
+fn test_c_string_span_from_nul_string() raises:
     var string = String("\0")
     var cslice = CStringSpan(string)
     assert_equal(len(cslice), 0)
@@ -61,7 +61,7 @@ def test_c_string_span_from_nul_string() raises:
     assert_equal(Int(cslice.ptr()), Int(string.as_bytes().unsafe_ptr()))
 
 
-def test_c_string_span_from_nul_span() raises:
+fn test_c_string_span_from_nul_span() raises:
     var span: List[Byte] = [Byte(0)]
     var cslice = CStringSpan(span)
     assert_equal(len(cslice), 0)
@@ -69,7 +69,7 @@ def test_c_string_span_from_nul_span() raises:
     assert_equal(Int(cslice.ptr()), Int(span.unsafe_ptr()))
 
 
-def test_c_string_span_from_string() raises:
+fn test_c_string_span_from_string() raises:
     var string = String("mojo!\0")
     var cslice = CStringSpan(string)
     assert_equal(len(cslice), 5)
@@ -77,7 +77,7 @@ def test_c_string_span_from_string() raises:
     assert_equal(Int(cslice.ptr()), Int(string.as_bytes().unsafe_ptr()))
 
 
-def test_c_string_span_from_span() raises:
+fn test_c_string_span_from_span() raises:
     var string: List[Byte] = [
         Byte(109),
         Byte(111),
@@ -92,7 +92,7 @@ def test_c_string_span_from_span() raises:
     assert_equal(Int(cslice.ptr()), Int(string.unsafe_ptr()))
 
 
-def test_c_string_copy() raises:
+fn test_c_string_copy() raises:
     var string = String("mojo!\0")
     var cslice = CStringSpan(string)
 
@@ -101,7 +101,7 @@ def test_c_string_copy() raises:
     assert_equal(Int(copy.ptr()), Int(cslice.ptr()))
 
 
-def test_c_string_eq() raises:
+fn test_c_string_eq() raises:
     var first = CStringSpan(String("mojo!\0"))
     var second = CStringSpan(String("mojo!\0"))
     var third = CStringSpan(String("not mojo\0"))
@@ -112,7 +112,7 @@ def test_c_string_eq() raises:
     assert_true(second != third)
 
 
-def test_c_string_write_to() raises:
+fn test_c_string_write_to() raises:
     var string = String("mojo\0")
     var cslice = CStringSpan(string)
     check_write_to(cslice, expected="mojo", is_repr=False)
@@ -126,7 +126,7 @@ def test_c_string_write_to() raises:
     check_write_to(emptyslice, expected="CStringSpan([0])", is_repr=True)
 
 
-def test_c_string_as_bytes() raises:
+fn test_c_string_as_bytes() raises:
     var string = String("mojo!\0")
     var cslice = CStringSpan(string)
 
@@ -137,7 +137,7 @@ def test_c_string_as_bytes() raises:
     assert_true(string.as_bytes() == cslice.as_bytes_with_nul())
 
 
-def test_c_string_external_call() raises:
+fn test_c_string_external_call() raises:
     var string = "THIS-ENV-VAR-DOES-NOT-EXIST-MOJO-IS-COOL"
     var result = external_call[
         "getenv",
@@ -146,5 +146,5 @@ def test_c_string_external_call() raises:
     assert_false(result)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

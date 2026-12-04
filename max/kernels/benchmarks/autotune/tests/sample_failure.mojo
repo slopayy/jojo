@@ -22,11 +22,11 @@ from std.time import sleep
 from internal_utils import arg_parse, update_bench_config_args
 
 
-def bench_func(mut m: Bench, pe_rank: Int, sleep_secs: Float64) raises:
+fn bench_func(mut m: Bench, pe_rank: Int, sleep_secs: Float64) raises:
     @inline(.always)
-    def bench_iter(mut b: Bencher) {var sleep_secs}:
+    fn bench_iter(mut b: Bencher) {var sleep_secs}:
         @inline(.always)
-        def call_fn() {var sleep_secs}:
+        fn call_fn() {var sleep_secs}:
             sleep(sleep_secs)
 
         b.iter(call_fn)
@@ -36,7 +36,7 @@ def bench_func(mut m: Bench, pe_rank: Int, sleep_secs: Float64) raises:
     )
 
 
-def main() raises:
+fn main() raises:
     var sleep_secs = arg_parse("sleep_secs", 0.01)
     var should_crash = arg_parse("should_crash", False)
 

@@ -89,7 +89,7 @@ comptime DEPTH = 128
 
 
 @inline(.always)
-def _K_fp32(m_kv: Int, d: Int) -> Float32:
+fn _K_fp32(m_kv: Int, d: Int) -> Float32:
     # Distinct (m_kv, d) coefficients so a swap or off-by-one in the loader
     # produces wrong values. Range ~[-0.25, 1.5] -> FP8 e4m3fn representable
     # with ~5-6 bits of fractional precision, so the per-element
@@ -98,7 +98,7 @@ def _K_fp32(m_kv: Int, d: Int) -> Float32:
 
 
 @inline(.always)
-def _Q_fp32(n_q: Int, d: Int) -> Float32:
+fn _Q_fp32(n_q: Int, d: Int) -> Float32:
     # Different coefficients so K and Q can't trivially "swap" without
     # detection. Negative-tilt vs K so the product range spans sign.
     return (Float32(n_q) * 0.07 - Float32(d) * 0.04 + 0.5) / 16.0
@@ -119,7 +119,7 @@ def _Q_fp32(n_q: Int, d: Int) -> Float32:
 # --------------------------------------------------------------------------- #
 
 
-def kernel_qk_chain[
+fn kernel_qk_chain[
     cfg: MhaConfigV2,
     T: DType,
 ](
@@ -219,7 +219,7 @@ def kernel_qk_chain[
 
 
 @inline(.always)
-def _quantize_to_K[T: DType](v: Float32) -> Scalar[T]:
+fn _quantize_to_K[T: DType](v: Float32) -> Scalar[T]:
     comptime if T == .bfloat16:
         return rebind[Scalar[T]](BFloat16(v))
     else:
@@ -227,7 +227,7 @@ def _quantize_to_K[T: DType](v: Float32) -> Scalar[T]:
 
 
 @inline(.always)
-def _dequantize_to_f32[T: DType](v: Scalar[T]) -> Float32:
+fn _dequantize_to_f32[T: DType](v: Scalar[T]) -> Float32:
     return v.cast[.float32]()
 
 
@@ -236,7 +236,7 @@ def _dequantize_to_f32[T: DType](v: Scalar[T]) -> Float32:
 # --------------------------------------------------------------------------- #
 
 
-def test_qk_chain[T: DType](ctx: DeviceContext) raises -> Bool:
+fn test_qk_chain[T: DType](ctx: DeviceContext) raises -> Bool:
     var dtype_name = "BF16" if T == DType.bfloat16 else "FP8"
     print("--- test_qk_chain[", dtype_name, "] ---")
 
@@ -451,7 +451,7 @@ def test_qk_chain[T: DType](ctx: DeviceContext) raises -> Bool:
 # --------------------------------------------------------------------------- #
 
 
-def main() raises:
+fn main() raises:
     print("=" * 60)
     print("Phase 14c: load_K + Q + mma_QK chain pure-FP32 reference test")
     print("=" * 60)

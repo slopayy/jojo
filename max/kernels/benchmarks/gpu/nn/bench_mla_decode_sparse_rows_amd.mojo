@@ -59,7 +59,7 @@ comptime ITERS = 20
 comptime REPEATS = 5
 
 
-def _bench(batch_size: Int, valid_len: Int, ctx: DeviceContext) raises:
+fn _bench(batch_size: Int, valid_len: Int, ctx: DeviceContext) raises:
     comptime dtype = DType.float8_e4m3fn
     comptime out_dtype = DType.bfloat16
     comptime scale = Float32(0.0625)
@@ -206,7 +206,7 @@ def _bench(batch_size: Int, valid_len: Int, ctx: DeviceContext) raises:
     var blocks_base = k_cache.blocks_raw_ptr()
 
     @inline(.always)
-    def gather(c: DeviceContext) raises {imm}:
+    fn gather(c: DeviceContext) raises {imm}:
         c.enqueue_function[
             _amd_sparse_mla_gather_kv_rows[
                 type_of(k_cache), K_CACHE_DIM, GATHER_ROWS_PER_BLOCK
@@ -227,7 +227,7 @@ def _bench(batch_size: Int, valid_len: Int, ctx: DeviceContext) raises:
         )
 
     @inline(.always)
-    def decode(c: DeviceContext) raises {imm}:
+    fn decode(c: DeviceContext) raises {imm}:
         flare_mla_decoding[
             config=MHAConfig[dtype](NUM_HEADS, K_CACHE_DIM),
             decoding_warp_split_k=False,
@@ -242,7 +242,7 @@ def _bench(batch_size: Int, valid_len: Int, ctx: DeviceContext) raises:
         )
 
     @inline(.always)
-    def fused(c: DeviceContext) raises {imm}:
+    fn fused(c: DeviceContext) raises {imm}:
         flare_mla_decoding_rows[
             config=MHAConfig[dtype](NUM_HEADS, K_CACHE_DIM)
         ](
@@ -317,7 +317,7 @@ def _bench(batch_size: Int, valid_len: Int, ctx: DeviceContext) raises:
     _ = scalar_args
 
 
-def main() raises:
+fn main() raises:
     comptime if default_accelerator().is_amd_gpu():
         with DeviceContext() as ctx:
             for batch_size in [1, 8, 64, 256, 1024]:

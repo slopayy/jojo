@@ -72,11 +72,11 @@ comptime BM = NUM_WARPS * Q_BLOCK_SIZE  # 256 Q rows per block
 comptime KV_BLOCK = 64  # MHA d=128 shape
 
 
-def _ceil_to_block(n: Int, block: Int) -> Int:
+fn _ceil_to_block(n: Int, block: Int) -> Int:
     return ceildiv(n, block) * block
 
 
-def run_partial_k_case[
+fn run_partial_k_case[
     num_heads: Int,
     depth: Int,
 ](
@@ -217,7 +217,7 @@ def run_partial_k_case[
     print("  PASSED")
 
 
-def main() raises:
+fn main() raises:
     print("=" * 64)
     print("MhaPrefillV2 partial-K-tile SRD regression (NullMask)")
     print("=" * 64)

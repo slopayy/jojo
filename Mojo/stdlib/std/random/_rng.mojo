@@ -58,7 +58,7 @@ struct _PhiloxWrapper(Copyable):
     var _cache_index: Int
     """Index into the cache for the next value to return."""
 
-    def __init__(out self, seed: UInt64 = 0x3D30F19CD101):
+    fn __init__(out self, seed: UInt64 = 0x3D30F19CD101):
         """Initializes the Philox wrapper.
 
         Args:
@@ -70,7 +70,7 @@ struct _PhiloxWrapper(Copyable):
             Self._cache_length
         )  # Start empty to trigger generation
 
-    def next_uint32(mut self) -> UInt32:
+    fn next_uint32(mut self) -> UInt32:
         """Generates the next 32-bit random number.
 
         Returns:
@@ -84,7 +84,7 @@ struct _PhiloxWrapper(Copyable):
         self._cache_index += 1
         return result
 
-    def next_uint64(mut self) -> UInt64:
+    fn next_uint64(mut self) -> UInt64:
         """Generates a 64-bit random number from two 32-bit values.
 
         Returns:
@@ -94,7 +94,7 @@ struct _PhiloxWrapper(Copyable):
         var low = UInt64(self.next_uint32())
         return (high << 32) | low
 
-    def next_float64(mut self) -> Float64:
+    fn next_float64(mut self) -> Float64:
         """Generates a random Float64 in the range [0, 1).
 
         Returns:
@@ -121,11 +121,11 @@ struct _RandomState(Copyable):
     var _generator: _PhiloxWrapper
     """The underlying Philox wrapper generator."""
 
-    def __init__(out self):
+    fn __init__(out self):
         """Initializes with default seed."""
         self._generator = _PhiloxWrapper(0)
 
-    def __init__(out self, seed: UInt64):
+    fn __init__(out self, seed: UInt64):
         """Initializes with a specific seed.
 
         Args:
@@ -133,7 +133,7 @@ struct _RandomState(Copyable):
         """
         self._generator = _PhiloxWrapper(seed)
 
-    def seed(mut self, value: UInt64):
+    fn seed(mut self, value: UInt64):
         """Re-seeds the generator.
 
         Args:
@@ -141,7 +141,7 @@ struct _RandomState(Copyable):
         """
         self._generator = _PhiloxWrapper(value)
 
-    def random_uint64(mut self, min: UInt64, max: UInt64) -> UInt64:
+    fn random_uint64(mut self, min: UInt64, max: UInt64) -> UInt64:
         """Generates a random UInt64 in the range [min, max].
 
         Args:
@@ -167,7 +167,7 @@ struct _RandomState(Copyable):
             if value >= threshold:
                 return min + (value % range)
 
-    def random_int64(mut self, min: Int64, max: Int64) -> Int64:
+    fn random_int64(mut self, min: Int64, max: Int64) -> Int64:
         """Generates a random Int64 in the range [min, max].
 
         Args:
@@ -192,7 +192,7 @@ struct _RandomState(Copyable):
             if value >= threshold:
                 return min + Int64(value % range)
 
-    def random_float64(mut self, min: Float64, max: Float64) -> Float64:
+    fn random_float64(mut self, min: Float64, max: Float64) -> Float64:
         """Generates a random Float64 in the range [min, max).
 
         Args:
@@ -217,7 +217,7 @@ struct _RandomState(Copyable):
 
         return min + unit * range
 
-    def normal_float64(mut self, mean: Float64, std_dev: Float64) -> Float64:
+    fn normal_float64(mut self, mean: Float64, std_dev: Float64) -> Float64:
         """Generates a random Float64 from a normal distribution.
 
         Uses the Box-Muller transform to generate normally distributed values.
@@ -257,7 +257,7 @@ struct _RandomState(Copyable):
         return mean + z0
 
 
-def _init_random_state() -> _RandomState:
+fn _init_random_state() -> _RandomState:
     """Initializes the global random state.
 
     Returns:
@@ -266,7 +266,7 @@ def _init_random_state() -> _RandomState:
     return _RandomState()
 
 
-def _get_global_random_state(
+fn _get_global_random_state(
     out result: Pointer[_RandomState, MutUntrackedOrigin]
 ):
     """Gets the global random state.

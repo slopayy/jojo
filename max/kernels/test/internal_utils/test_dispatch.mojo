@@ -20,13 +20,13 @@ struct TestConfig(TrivialRegisterPassable, TuningConfig):
     var k: Int
     var tile: Int
 
-    def __init__(out self, m: Int, n: Int, k: Int, tile: Int):
+    fn __init__(out self, m: Int, n: Int, k: Int, tile: Int):
         self.m = m
         self.n = n
         self.k = k
         self.tile = tile
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(
             "config: ",
             "m:",
@@ -49,7 +49,7 @@ comptime TEST_TABLE = Table(
 )
 
 
-def dispatch[static_n: Int, static_k: Int](m: Int) raises -> Int:
+fn dispatch[static_n: Int, static_k: Int](m: Int) raises -> Int:
     comptime nk_indices = TEST_TABLE.query_index(
         rule=lambda (config: TestConfig) -> Bool: config.n == static_n
         and config.k == static_k
@@ -75,7 +75,7 @@ def dispatch[static_n: Int, static_k: Int](m: Int) raises -> Int:
     return -1
 
 
-def main() raises:
+fn main() raises:
     assert dispatch[128, 256](1) == 16
     assert dispatch[128, 256](2) == 32
     assert dispatch[128, 256](3) == 64

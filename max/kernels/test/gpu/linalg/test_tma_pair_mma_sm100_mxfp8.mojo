@@ -77,7 +77,7 @@ from linalg.fp4_utils import (
 from linalg.matmul.vendor.blas import matmul
 
 
-def simple_init() -> Bool:
+fn simple_init() -> Bool:
     for arg in argv():
         if arg == "--simple-init":
             return True
@@ -89,7 +89,7 @@ def simple_init() -> Bool:
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(a_scales_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_scales_tma_op, `nvvm.grid_constant`)
-def blockscaled_pair_cta_mxfp8[
+fn blockscaled_pair_cta_mxfp8[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -546,7 +546,7 @@ def blockscaled_pair_cta_mxfp8[
             )
 
 
-def sm100_blockscaled_mxfp8_cta_pair[
+fn sm100_blockscaled_mxfp8_cta_pair[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -722,7 +722,7 @@ def sm100_blockscaled_mxfp8_cta_pair[
     )
 
 
-def test_blockscaled_pair_cta_mxfp8[
+fn test_blockscaled_pair_cta_mxfp8[
     MType: CoordLike,
     NType: CoordLike,
     //,
@@ -980,7 +980,7 @@ def test_blockscaled_pair_cta_mxfp8[
     )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime dtype = DType.float8_e4m3fn
         comptime MMA_K = 32

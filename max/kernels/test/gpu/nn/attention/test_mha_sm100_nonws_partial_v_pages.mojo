@@ -68,7 +68,7 @@ comptime poison_blocks = 4 * DeviceContext.default_device_info.sm_count
 comptime reps = 10
 
 
-def poison_smem_kernel(sink: MutPointer[Float32, MutAnyOrigin]):
+fn poison_smem_kernel(sink: MutPointer[Float32, MutAnyOrigin]):
     """Fills this block's whole dynamic SMEM allocation with bf16 NaN."""
     var smem = external_memory[
         Scalar[dtype],
@@ -85,7 +85,7 @@ def poison_smem_kernel(sink: MutPointer[Float32, MutAnyOrigin]):
         sink[0] = smem[poison_elems - 1].cast[.float32]()
 
 
-def main() raises:
+fn main() raises:
     comptime Collection = PagedKVCacheCollection[
         dtype,
         kv_params,

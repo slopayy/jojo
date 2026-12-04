@@ -14,7 +14,7 @@
 from std.math import iota
 
 
-def test_matrix(ptr: MutPointer[Int32, MutAnyOrigin], rows: Int, cols: Int):
+fn test_matrix(ptr: MutPointer[Int32, MutAnyOrigin], rows: Int, cols: Int):
     # CHECK: [0, 1, 2, 3]
     print(ptr.load[width=4](0 * cols + 0))
     # CHECK: [4, 5, 6, 7]
@@ -30,25 +30,25 @@ def test_matrix(ptr: MutPointer[Int32, MutAnyOrigin], rows: Int, cols: Int):
     print(ptr.load[width=4](3 * cols + 0))
 
 
-def test_matrix_static():
+fn test_matrix_static():
     print("== test_matrix_static")
     var data = Array[Int32, 16](fill_with=lambda (i: Int) -> Int32: Int32(i))
     test_matrix(data.unsafe_ptr().as_unsafe_any_origin(), 4, 4)
 
 
-def test_matrix_dynamic():
+fn test_matrix_dynamic():
     print("== test_matrix_dynamic")
     var data = Array[Int32, 16](fill_with=lambda (i: Int) -> Int32: Int32(i))
     test_matrix(data.unsafe_ptr().as_unsafe_any_origin(), 4, 4)
 
 
-def test_matrix_dynamic_shape():
+fn test_matrix_dynamic_shape():
     print("== test_matrix_dynamic_shape")
     var data = Array[Int32, 16](fill_with=lambda (i: Int) -> Int32: Int32(i))
     test_matrix(data.unsafe_ptr().as_unsafe_any_origin(), 4, 4)
 
 
-def main():
+fn main():
     test_matrix_static()
     test_matrix_dynamic()
     test_matrix_dynamic_shape()

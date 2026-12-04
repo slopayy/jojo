@@ -47,18 +47,18 @@ struct CollectiveGate:
     var grant: _Chain
     """The pending grant when `try_acquire` returned False; empty otherwise."""
 
-    def __init__(out self, ctx: DeviceContext, num_enqueues: Int):
+    fn __init__(out self, ctx: DeviceContext, num_enqueues: Int):
         # Any participating context resolves the same gate: it belongs to the
         # backend's driver, which every device in the collective shares.
         self._ctx = ctx
         self._remaining = Atomic[Int](num_enqueues)
         self.grant = _Chain()
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         if self.grant:
             _del_asyncrt_chain(Pointer(to=self.grant))
 
-    def try_acquire(mut self) -> Bool:
+    fn try_acquire(mut self) -> Bool:
         """Claims the gate, or queues this collective for it.
 
         Returns:
@@ -70,7 +70,7 @@ struct CollectiveGate:
         ](self._ctx._handle, Pointer(to=self.grant))
 
     @inline(.always)
-    def __await__(self):
+    fn __await__(self):
         """Suspends the calling task until the pending grant is available.
 
         Only valid after `try_acquire` returned False. Suspending frees the
@@ -84,12 +84,12 @@ struct CollectiveGate:
         var grant = self.grant
 
         @inline(.always)
-        def await_body(hdl: AnyCoroutine) {var grant}:
+        fn await_body(hdl: AnyCoroutine) {var grant}:
             _async_and_then(hdl, Pointer(to=grant))
 
         _suspend_async(await_body)
 
-    def enqueue_done(mut self):
+    fn enqueue_done(mut self):
         """Records one per-device enqueue as finished; the last releases."""
         if self._remaining.fetch_sub(1) == 1:
             external_call["AsyncRT_KernelLoadGate_releaseCollective", NoneType](
@@ -107,15 +107,15 @@ struct CollectiveEnqueueScope:
 
     var _ctx: DeviceContext
 
-    def __init__(out self, ctx: DeviceContext):
+    fn __init__(out self, ctx: DeviceContext):
         self._ctx = ctx
 
-    def __enter__(self):
+    fn __enter__(self):
         external_call["AsyncRT_KernelLoadGate_beginEnqueue", NoneType](
             self._ctx._handle
         )
 
-    def __exit__(self):
+    fn __exit__(self):
         external_call["AsyncRT_KernelLoadGate_endEnqueue", NoneType](
             self._ctx._handle
         )
@@ -133,15 +133,15 @@ struct KernelLoadScope:
 
     var _ctx: DeviceContext
 
-    def __init__(out self, ctx: DeviceContext):
+    fn __init__(out self, ctx: DeviceContext):
         self._ctx = ctx
 
-    def __enter__(self):
+    fn __enter__(self):
         external_call["AsyncRT_KernelLoadGate_beginLoad", NoneType](
             self._ctx._handle
         )
 
-    def __exit__(self):
+    fn __exit__(self):
         external_call["AsyncRT_KernelLoadGate_endLoad", NoneType](
             self._ctx._handle
         )

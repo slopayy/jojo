@@ -27,7 +27,7 @@ from nn.attention.gpu.nvidia.sm100.mla_decode_sparse_qkv_fp8 import (
 )
 
 
-def main() raises:
+fn main() raises:
     comptime if not default_accelerator().is_nvidia_gpu():
         return
 

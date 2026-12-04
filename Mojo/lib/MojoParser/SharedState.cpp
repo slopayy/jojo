@@ -1062,6 +1062,16 @@ ASTType SharedState::lookupBuiltinType(StringRef name, ASTDecl &context,
   return getTypeCheckErrorType();
 }
 
+ASTType SharedState::getPythonObjectType(ASTDecl &context, llvm::SMLoc loc) {
+  if (LLVM_LIKELY(hasBuiltinModule()))
+    return getCachedBuiltinType({"std", "python", "python_object"},
+                                "PythonObject", loc);
+
+  if (ASTDecl *decl = lookupNamedTypeDecl("PythonObject", context, loc))
+    return typeForResolvedTypeDecl(*this, decl, loc);
+  return getTypeCheckErrorType();
+}
+
 ASTDecl *SharedState::getCachedBuiltinTypeDecl(const ImportPath &path,
                                                StringRef name,
                                                llvm::SMLoc loc) {

@@ -34,11 +34,11 @@ from state_space.gated_group_rmsnorm import (
 )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()
 
 
-def run_gated_group_rmsnorm[
+fn run_gated_group_rmsnorm[
     y_dtype: DType,
     gate_dtype: DType,
     group_size: Int,
@@ -105,7 +105,7 @@ def run_gated_group_rmsnorm[
     var weight_t = TileTensor(weight_d, row_major(intermediate))
     var out_t = TileTensor(out_d, row_major(n_rows, intermediate))
 
-    def gate_aligned[
+    fn gate_aligned[
         width: Int, alignment: Int
     ](n: Int, col: Int) {var gate_t} -> SIMD[gate_dtype, width]:
         return gate_t.load[
@@ -114,7 +114,7 @@ def run_gated_group_rmsnorm[
 
     # A view that cannot prove 16-byte alignment claims none, as the graph
     # compiler's fused input does.
-    def gate_unaligned[
+    fn gate_unaligned[
         width: Int, alignment: Int
     ](n: Int, col: Int) {var gate_t} -> SIMD[gate_dtype, width]:
         return gate_t.load[width=width, alignment=size_of[gate_dtype]()](
@@ -164,7 +164,7 @@ def run_gated_group_rmsnorm[
 # =============================================================================
 
 
-def test_gated_group_rmsnorm_decode_production() raises:
+fn test_gated_group_rmsnorm_decode_production() raises:
     """Nemotron-H decode shape: n_rows=1, intermediate=7680, group_size=960."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -174,7 +174,7 @@ def test_gated_group_rmsnorm_decode_production() raises:
     )
 
 
-def test_gated_group_rmsnorm_prefill_rows() raises:
+fn test_gated_group_rmsnorm_prefill_rows() raises:
     """Prefill-like: multiple rows, production group geometry."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -184,7 +184,7 @@ def test_gated_group_rmsnorm_prefill_rows() raises:
     )
 
 
-def test_gated_group_rmsnorm_small() raises:
+fn test_gated_group_rmsnorm_small() raises:
     """Small shape: group_size not a multiple of WARP_SIZE (strided-loop tail).
     """
     var ctx = DeviceContext()
@@ -195,7 +195,7 @@ def test_gated_group_rmsnorm_small() raises:
     )
 
 
-def test_gated_group_rmsnorm_bf16_gate() raises:
+fn test_gated_group_rmsnorm_bf16_gate() raises:
     """BF16 gate (the fused-in-proj split path, no upstream fp32 cast)."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -205,7 +205,7 @@ def test_gated_group_rmsnorm_bf16_gate() raises:
     )
 
 
-def test_gated_group_rmsnorm_strided_gate() raises:
+fn test_gated_group_rmsnorm_strided_gate() raises:
     """Strided gate (production layout): the gate tile's row stride is STRICTLY
     GREATER than intermediate, mirroring the fused-in-proj split view (bf16
     gate). `y`/`output` stay contiguous. A strided-access bug would pass the
@@ -220,7 +220,7 @@ def test_gated_group_rmsnorm_strided_gate() raises:
     )
 
 
-def test_gated_group_rmsnorm_f32() raises:
+fn test_gated_group_rmsnorm_f32() raises:
     """All-fp32 path (cross-platform reference-equivalence, tight tol)."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -230,7 +230,7 @@ def test_gated_group_rmsnorm_f32() raises:
     )
 
 
-def test_gated_group_rmsnorm_nemotron_lightning_decode() raises:
+fn test_gated_group_rmsnorm_nemotron_lightning_decode() raises:
     """Nemotron-3.5-Lightning: 8 groups of 512, gate row stride 10304."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -241,7 +241,7 @@ def test_gated_group_rmsnorm_nemotron_lightning_decode() raises:
         )
 
 
-def test_gated_group_rmsnorm_nemotron_lightning_prefill() raises:
+fn test_gated_group_rmsnorm_nemotron_lightning_prefill() raises:
     var ctx = DeviceContext()
     if not ctx.is_compatible():
         return
@@ -250,7 +250,7 @@ def test_gated_group_rmsnorm_nemotron_lightning_prefill() raises:
     )
 
 
-def test_gated_group_rmsnorm_vector_tail() raises:
+fn test_gated_group_rmsnorm_vector_tail() raises:
     """65 vectors per group: the last warp iteration has idle lanes."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -260,7 +260,7 @@ def test_gated_group_rmsnorm_vector_tail() raises:
     )
 
 
-def test_gated_group_rmsnorm_unaligned_gate_stride() raises:
+fn test_gated_group_rmsnorm_unaligned_gate_stride() raises:
     """A gate row stride that breaks 16-byte alignment claims no alignment."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():

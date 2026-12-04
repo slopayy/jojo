@@ -44,7 +44,7 @@ comptime FRAG8 = 2  # 8x8 = 64 elems / 32 lanes = 2 per lane
 
 
 @inline(.always)
-def _frag8_layout(lane: Int) -> Tuple[Int, Int]:
+fn _frag8_layout(lane: Int) -> Tuple[Int, Int]:
     """Apple 8x8 simdgroup-matrix per-lane layout (ground-truthed via Metal
     `thread_elements()`). Lane owns (row, col_base) and (row, col_base+1)."""
     return (
@@ -54,7 +54,7 @@ def _frag8_layout(lane: Int) -> Tuple[Int, Int]:
 
 
 @inline(.always)
-def _mma8_k_block[
+fn _mma8_k_block[
     transpose_b: Bool,
     NT_M: Int,
     NT_N: Int,
@@ -137,7 +137,7 @@ def _mma8_k_block[
 
 
 @inline(.always)
-def _mma8_k_loop[
+fn _mma8_k_loop[
     transpose_b: Bool,
     SG_M: Int,
     SG_N: Int,
@@ -193,7 +193,7 @@ def _mma8_k_loop[
 
 
 @inline(.always)
-def _mma8_store[
+fn _mma8_store[
     c_type: DType,
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
@@ -260,7 +260,7 @@ def _mma8_store[
 
 
 @inline(.always)
-def _simdgroup8x8_matmul_kernel[
+fn _simdgroup8x8_matmul_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -359,7 +359,7 @@ def _simdgroup8x8_matmul_kernel[
     t"gemm_kernel_apple_8x8_{c_type}_{a_type}_{b_type}_{transpose_b}"
     t"_{BLOCK_M}x{BLOCK_N}"
 )
-def gemm_kernel_apple_8x8[
+fn gemm_kernel_apple_8x8[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -423,7 +423,7 @@ def gemm_kernel_apple_8x8[
 comptime _BLOCK_CALIBRATION_CORES = 40
 
 
-def _apple_8x8_block_choice(m: Int, n: Int, cores: Int) -> Int:
+fn _apple_8x8_block_choice(m: Int, n: Int, cores: Int) -> Int:
     """Picks the largest block whose grid still fills the GPU: 0 = 16x32,
     1 = 32x32, 2 = 64x32, 3 = 64x64 (BLOCK_M x BLOCK_N)."""
     var elems = m * n * _BLOCK_CALIBRATION_CORES // max(cores, 1)
@@ -436,7 +436,7 @@ def _apple_8x8_block_choice(m: Int, n: Int, cores: Int) -> Int:
     return 3
 
 
-def enqueue_apple_matmul_8x8[
+fn enqueue_apple_matmul_8x8[
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
     ComputeFnType: ElementwiseComputeFn = type_of(no_compute_fn),
     //,

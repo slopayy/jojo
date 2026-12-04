@@ -27,7 +27,7 @@ from std.testing import assert_equal
 from std.utils import StaticTuple
 
 
-def print_swizzle(thread_layout: Layout, swizzle: Swizzle):
+fn print_swizzle(thread_layout: Layout, swizzle: Swizzle):
     for tid in range(thread_layout.size()):
         print(swizzle(tid), end=" ")
         if (tid + 1) % (2**swizzle.shift) == 0:
@@ -35,7 +35,7 @@ def print_swizzle(thread_layout: Layout, swizzle: Swizzle):
 
 
 # CHECK-LABEL: test_swizzle_basic
-def test_swizzle_basic():
+fn test_swizzle_basic():
     print("== test_swizzle_basic")
 
     comptime thread_layout = Layout.row_major(8, 8)
@@ -81,7 +81,7 @@ def test_swizzle_basic():
             print()
 
 
-def cat_layout(layout_a: Layout, layout_b: Layout) -> Layout:
+fn cat_layout(layout_a: Layout, layout_b: Layout) -> Layout:
     var shape = IntTuple()
     var stride = IntTuple()
     for i in range(len(layout_a.shape)):
@@ -93,7 +93,7 @@ def cat_layout(layout_a: Layout, layout_b: Layout) -> Layout:
     return Layout(shape, stride)
 
 
-def append_layout(layout_a: Layout, layout_b: Layout) -> Layout:
+fn append_layout(layout_a: Layout, layout_b: Layout) -> Layout:
     var shape = IntTuple()
     var stride = IntTuple()
     shape.append(layout_a.shape)
@@ -104,13 +104,13 @@ def append_layout(layout_a: Layout, layout_b: Layout) -> Layout:
     return Layout(shape, stride)
 
 
-def vectorize_layout[layout: Layout, *tile_sizes: Int]() -> Layout:
+fn vectorize_layout[layout: Layout, *tile_sizes: Int]() -> Layout:
     return zipped_divide(
         materialize[layout](), MakeTileLayoutList[*tile_sizes]()
     )
 
 
-def vectorize_distribute_layout[
+fn vectorize_distribute_layout[
     *element_tile_sizes: Int, data_layout: Layout, thread_layout: Layout
 ]() -> Layout:
     comptime vlayout = vectorize_layout[data_layout, *element_tile_sizes]()
@@ -124,14 +124,14 @@ struct WaveFrontSummary(
     var total_wavefronts: Int
     var expected_wavefronts: Int
 
-    def __init__(out self):
+    fn __init__(out self):
         self.total_wavefronts = 0
         self.expected_wavefronts = 0
 
-    def excess_wavefronts(self) -> Int:
+    fn excess_wavefronts(self) -> Int:
         return self.total_wavefronts - self.expected_wavefronts
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(
             "WaveFrontSummary(total_wavefronts=",
             self.total_wavefronts,
@@ -143,7 +143,7 @@ struct WaveFrontSummary(
         )
 
 
-def count_wavefronts[
+fn count_wavefronts[
     *element_tile_sizes: Int,
     thread_layout: Layout,
     data_layout: Layout,
@@ -223,7 +223,7 @@ def count_wavefronts[
     return wavefronts
 
 
-def test_swizzle_gemm_store() raises:
+fn test_swizzle_gemm_store() raises:
     comptime WM = 64
     comptime WN = 64
     comptime MMA_M = 16
@@ -288,6 +288,6 @@ def test_swizzle_gemm_store() raises:
     assert_equal(wfs_swizzle_smem_to_gmem_bf16.excess_wavefronts(), 0)
 
 
-def main() raises:
+fn main() raises:
     test_swizzle_basic()
     test_swizzle_gemm_store()

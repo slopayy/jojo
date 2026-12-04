@@ -30,7 +30,7 @@ from nn.gather_scatter import gather_sum
 from std.utils.index import IndexList
 
 
-def bench_gather_sum_gpu[
+fn bench_gather_sum_gpu[
     dtype: DType,
     batch: Int,
     multi_hot: Int,
@@ -59,11 +59,11 @@ def bench_gather_sum_gpu[
     var indices = TileTensor(indices_device, row_major(Coord(batch, multi_hot)))
 
     @inline(.always)
-    def bench_fn(
+    fn bench_fn(
         mut b: Bencher,
     ) raises {mut output, imm input, imm indices, imm ctx}:
         @inline(.always)
-        def kernel_launch(
+        fn kernel_launch(
             ctx: DeviceContext,
         ) raises {mut output, imm input, imm indices,}:
             gather_sum[target="gpu"](output, input, indices, ctx)
@@ -103,7 +103,7 @@ def bench_gather_sum_gpu[
     _ = indices_device
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = get_defined_dtype["dtype", .float32]()
     comptime table_size = get_defined_int["table_size", 100000]()
     comptime embedding_dim = get_defined_int["embedding_dim", 64]()

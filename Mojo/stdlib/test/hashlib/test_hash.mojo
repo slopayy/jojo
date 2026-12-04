@@ -24,12 +24,12 @@ from std.testing import TestSuite
 from test_utils.reflection import SimplePoint, NestedStruct, EmptyStruct
 
 
-def same_low_bits(i1: UInt64, i2: UInt64, bits: Int = 5) raises -> UInt8:
+fn same_low_bits(i1: UInt64, i2: UInt64, bits: Int = 5) raises -> UInt8:
     var mask = (1 << bits) - 1
     return UInt8(Int(not (i1 ^ i2) & UInt64(mask)))
 
 
-def test_hash_byte_array() raises:
+fn test_hash_byte_array() raises:
     # Test that values hash deterministically
     assert_equal(hash_bytes("a".as_bytes()), hash_bytes("a".as_bytes()))
     assert_equal(hash_bytes("b".as_bytes()), hash_bytes("b".as_bytes()))
@@ -67,7 +67,7 @@ def test_hash_byte_array() raises:
     # assert_true(num_same < 6, "too little entropy in hash def low bits")
 
 
-def _test_hash_int_simd[
+fn _test_hash_int_simd[
     dtype: DType
 ](bits: Int = 4, max_num_same: Int = 2) raises:
     var a = Scalar[dtype](0)
@@ -96,7 +96,7 @@ def _test_hash_int_simd[
     )
 
 
-def test_hash_simd() raises:
+fn test_hash_simd() raises:
     _test_hash_int_simd[.int8]()
     _test_hash_int_simd[.int16]()
     _test_hash_int_simd[.int32]()
@@ -139,7 +139,7 @@ def test_hash_simd() raises:
     )
 
 
-def _test_hash_signed_zero[dtype: DType]() raises:
+fn _test_hash_signed_zero[dtype: DType]() raises:
     var pos = Scalar[dtype](0.0)
     var neg = Scalar[dtype](-0.0)
 
@@ -151,7 +151,7 @@ def _test_hash_signed_zero[dtype: DType]() raises:
     assert_equal(hash(pos), hash(neg))
 
 
-def test_hash_signed_zero() raises:
+fn test_hash_signed_zero() raises:
     _test_hash_signed_zero[DType.float8_e3m4]()
     _test_hash_signed_zero[DType.float8_e4m3fn]()
     _test_hash_signed_zero[DType.float8_e5m2]()
@@ -175,7 +175,7 @@ def test_hash_signed_zero() raises:
     assert_equal(pos, neg)
 
 
-def test_hash_exotic_float_vectors() raises:
+fn test_hash_exotic_float_vectors() raises:
     """Test that every 8-bit float encoding still lowers, including those with
     no negative zero (`fnuz`) and no zero at all (`e8m0fnu`)."""
     _ = hash(SIMD[DType.float8_e3m4, 4](0))
@@ -186,11 +186,11 @@ def test_hash_exotic_float_vectors() raises:
     _ = hash(SIMD[DType.float8_e8m0fnu, 4](1))
 
 
-def test_issue_31111() raises:
+fn test_issue_31111() raises:
     _ = hash(Int(1))
 
 
-def test_hash_comptime() raises:
+fn test_hash_comptime() raises:
     comptime hash_123 = hash[default_comp_time_hasher](StaticString("123"))
     assert_equal(hash_123, hash[default_comp_time_hasher](StaticString("123")))
 
@@ -205,7 +205,7 @@ struct TestStruct(Hashable):
     var z: Float32
 
 
-def test_default_conformance() raises:
+fn test_default_conformance() raises:
     # Test that two instances with the same values hash to the same value
     var a = TestStruct("hello", 42, 3.14)
     var b = TestStruct("hello", 42, 3.14)
@@ -221,7 +221,7 @@ def test_default_conformance() raises:
     assert_not_equal(hash(a), hash(e))  # different z
 
 
-def test_default_conformance_deterministic() raises:
+fn test_default_conformance_deterministic() raises:
     var a = TestStruct("hello", 42, 3.14)
     var b = TestStruct("world", 42, 3.14)
     # Test that hash is deterministic across multiple calls
@@ -229,7 +229,7 @@ def test_default_conformance_deterministic() raises:
     assert_equal(hash(b), hash(b))
 
 
-def test_default_hash_simple() raises:
+fn test_default_hash_simple() raises:
     """Test the reflection-based default __hash__ with a simple struct."""
     var p1 = SimplePoint(1, 2)
     var p2 = SimplePoint(1, 2)
@@ -247,7 +247,7 @@ def test_default_hash_simple() raises:
     assert_equal(hash(p1), hash(p1))
 
 
-def test_default_hash_nested() raises:
+fn test_default_hash_nested() raises:
     """Test the reflection-based default __hash__ with nested structs."""
     var s1 = NestedStruct(SimplePoint(1, 2), "hello")
     var s2 = NestedStruct(SimplePoint(1, 2), "hello")
@@ -262,7 +262,7 @@ def test_default_hash_nested() raises:
     assert_not_equal(hash(s1), hash(s4))
 
 
-def test_default_hash_empty() raises:
+fn test_default_hash_empty() raises:
     """Test the reflection-based default __hash__ with an empty struct."""
     var e1 = EmptyStruct()
     var e2 = EmptyStruct()
@@ -271,7 +271,7 @@ def test_default_hash_empty() raises:
     assert_equal(hash(e1), hash(e2))
 
 
-def test_default_hash_equatable_consistency() raises:
+fn test_default_hash_equatable_consistency() raises:
     """Test that default __hash__ is consistent with default __eq__."""
     var p1 = SimplePoint(42, 99)
     var p2 = SimplePoint(42, 99)
@@ -286,5 +286,5 @@ def test_default_hash_equatable_consistency() raises:
     assert_not_equal(hash(p1), hash(p3))
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

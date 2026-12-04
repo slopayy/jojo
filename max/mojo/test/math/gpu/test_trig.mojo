@@ -17,7 +17,7 @@ from max.gpu.host import DeviceContext
 from std.testing import assert_almost_equal, TestSuite
 
 
-def run_func[
+fn run_func[
     dtype: DType, kernel_fn: def(Scalar[dtype]) capturing -> Scalar[dtype]
 ](
     out_prefix: String,
@@ -29,7 +29,7 @@ def run_func[
 
     var out = ctx.enqueue_create_buffer[dtype](1)
 
-    def kernel(
+    fn kernel(
         out_dev: Pointer[Scalar[dtype], MutAnyOrigin], lhs: Scalar[dtype]
     ):
         var result = kernel_fn(lhs)
@@ -45,17 +45,17 @@ def run_func[
         )
 
 
-def test_trig() raises:
-    def cos_fn(val: Float16) -> Float16:
+fn test_trig() raises:
+    fn cos_fn(val: Float16) -> Float16:
         return cos(val)
 
-    def cos_fn(val: Float32) -> Float32:
+    fn cos_fn(val: Float32) -> Float32:
         return cos(val)
 
-    def sin_fn(val: Float16) -> Float16:
+    fn sin_fn(val: Float16) -> Float16:
         return sin(val)
 
-    def sin_fn(val: Float32) -> Float32:
+    fn sin_fn(val: Float32) -> Float32:
         return sin(val)
 
     with DeviceContext() as ctx:
@@ -65,5 +65,5 @@ def test_trig() raises:
         run_func[.float16, sin_fn]("sin", 10, -0.5439453125, ctx)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

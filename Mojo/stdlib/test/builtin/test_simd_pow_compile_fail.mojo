@@ -19,5 +19,5 @@
 
 
 # CHECK: constraint failed: unsupported type combination
-def main():
+fn main():
     _ = Float32(4.0) ** Float64(0.5)

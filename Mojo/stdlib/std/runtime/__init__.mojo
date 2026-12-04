@@ -27,7 +27,7 @@ from std.builtin._startup import _ensure_runtime_init
 from std.ffi import external_call
 
 
-def initialize_runtime():
+fn initialize_runtime():
     """Initializes the global Mojo runtime if it is not already initialized.
 
     The Mojo runtime manages the thread pool used by parallel APIs such as
@@ -69,7 +69,7 @@ def initialize_runtime():
 
 
 @inline(.always)
-def parallelism_level() -> Int:
+fn parallelism_level() -> Int:
     """Gets the parallelism level of the Runtime.
 
     Returns:

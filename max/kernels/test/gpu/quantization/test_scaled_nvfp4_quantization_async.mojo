@@ -30,7 +30,7 @@ from linalg.block_scaled_quantization import (
 )
 
 
-def test_nvfp4_quantization[
+fn test_nvfp4_quantization[
     BType: CoordLike,
     MType: CoordLike,
     NType: CoordLike,
@@ -193,7 +193,7 @@ def test_nvfp4_quantization[
     scales_host_ptr.free()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_nvfp4_quantization[
             DType.bfloat16,

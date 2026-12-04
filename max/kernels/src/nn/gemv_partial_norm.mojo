@@ -125,7 +125,7 @@ through 15 are reserved for future per-iteration instrumentation."""
 @__name(
     t"gemv_partial_norm_kernel_{c_type}_{a_type}_{b_type}_{num_threads}_{tile_n}",
 )
-def gemv_partial_norm_kernel[
+fn gemv_partial_norm_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -475,7 +475,7 @@ def gemv_partial_norm_kernel[
 # ===----------------------------------------------------------------------=== #
 
 
-def _gemv_partial_norm_fused[
+fn _gemv_partial_norm_fused[
     c_type: DType,
     a_type: DType,
     TraceBufT: TraceBuf,
@@ -578,7 +578,7 @@ def _gemv_partial_norm_fused[
     )
 
 
-def _gemv_partial_norm_unfused_with_scratch[
+fn _gemv_partial_norm_unfused_with_scratch[
     c_type: DType,
     a_type: DType,
     //,
@@ -627,14 +627,14 @@ def _gemv_partial_norm_unfused_with_scratch[
     @inline(.always)
     @__copy_capture(y)
     @__parameter
-    def input_fn[width: Int](coords: Coord) -> SIMD[c_type, width]:
+    fn input_fn[width: Int](coords: Coord) -> SIMD[c_type, width]:
         var idx = y.layout(coords)
         return y.ptr.unsafe_load[width=width](idx)
 
     @inline(.always)
     @__copy_capture(normed_output)
     @__parameter
-    def output_fn[
+    fn output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[c_type, width]) -> None:
         var idx = normed_output.layout(coords)
@@ -667,7 +667,7 @@ def _gemv_partial_norm_unfused_with_scratch[
 # ===----------------------------------------------------------------------=== #
 
 
-def gemv_and_partial_norm[
+fn gemv_and_partial_norm[
     c_type: DType,
     a_type: DType,
     //,
@@ -762,7 +762,7 @@ def gemv_and_partial_norm[
         _ = y_buf^
 
 
-def gemv_and_partial_norm_unfused_with_scratch[
+fn gemv_and_partial_norm_unfused_with_scratch[
     c_type: DType,
     a_type: DType,
     //,
@@ -828,7 +828,7 @@ def gemv_and_partial_norm_unfused_with_scratch[
     )
 
 
-def gemv_and_partial_norm_with_scratch[
+fn gemv_and_partial_norm_with_scratch[
     c_type: DType,
     a_type: DType,
     TraceBufT: TraceBuf = NullTrace,

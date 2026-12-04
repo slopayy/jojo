@@ -24,17 +24,17 @@ from std.testing import assert_equal, assert_raises, TestSuite
 
 # Launched single-threaded (grid=1/block=1), so the kernels write
 # unconditionally and need no `global_idx`.
-def _fill_kernel(dst: Pointer[Int32, MutAnyOrigin]):
+fn _fill_kernel(dst: Pointer[Int32, MutAnyOrigin]):
     dst[] = 7
     dst[unsafe_offset=1] = 8
     dst[unsafe_offset=2] = 9
 
 
-def _double_kernel(dst: Pointer[Int32, MutAnyOrigin]):
+fn _double_kernel(dst: Pointer[Int32, MutAnyOrigin]):
     dst[] = dst[] * 2
 
 
-def test_host_ptr_reads_kernel_writes() raises:
+fn test_host_ptr_reads_kernel_writes() raises:
     with DeviceContext() as ctx:
         if ctx.api() != "metal":
             return
@@ -49,7 +49,7 @@ def test_host_ptr_reads_kernel_writes() raises:
         assert_equal(Int(host[unsafe_offset=2]), 9)
 
 
-def test_kernel_reads_host_writes() raises:
+fn test_kernel_reads_host_writes() raises:
     with DeviceContext() as ctx:
         if ctx.api() != "metal":
             return
@@ -62,7 +62,7 @@ def test_kernel_reads_host_writes() raises:
         assert_equal(Int(dev.unsafe_host_ptr()[]), 42)
 
 
-def test_host_ptr_carries_sub_buffer_offset() raises:
+fn test_host_ptr_carries_sub_buffer_offset() raises:
     with DeviceContext() as ctx:
         if ctx.api() != "metal":
             return
@@ -72,7 +72,7 @@ def test_host_ptr_carries_sub_buffer_offset() raises:
         assert_equal(Int(sub.unsafe_host_ptr()[]), 55)
 
 
-def test_host_ptr_raises_without_unified_memory() raises:
+fn test_host_ptr_raises_without_unified_memory() raises:
     with DeviceContext() as ctx:
         if ctx.api() == "metal":
             return
@@ -81,5 +81,5 @@ def test_host_ptr_raises_without_unified_memory() raises:
             _ = dev.unsafe_host_ptr()
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

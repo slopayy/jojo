@@ -20,7 +20,7 @@ trait MMAOperandDescriptor(TrivialRegisterPassable):
     """
 
     @inline(.always)
-    def __add__(self, offset: Int) -> Self:
+    fn __add__(self, offset: Int) -> Self:
         """Adds an offset to the operand descriptor.
 
         Args:

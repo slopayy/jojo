@@ -171,7 +171,7 @@ comptime AMD_MLA_DECODE_FOLD_MAX_NUM_HEADS = 16
 
 
 @inline(.always)
-def mla_decode_max_seq_len[
+fn mla_decode_max_seq_len[
     dtype: DType, num_heads: Int, sparse_mla: Bool
 ]() -> Int:
     """Max query tokens (S) the MLA *decode* branch can fold for this config.
@@ -226,7 +226,7 @@ comptime AMD_MLA_DECODE_FOLD_M_MAX = 128
 # provably-disjoint origins instead of sharing the collection's).
 @__unsafe_nested_origins_read_only
 @inline(.always)
-def flare_mla_decoding[
+fn flare_mla_decoding[
     rank: Int,
     cache_t: KVCacheT,
     mask_t: MHAMask,
@@ -443,7 +443,7 @@ def flare_mla_decoding[
     )
 
     @inline(.always)
-    def description_fn() {imm} -> String:
+    fn description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -574,7 +574,7 @@ def flare_mla_decoding[
 
 
 # entrypoint for TileTensor as K input, used by tests and benchmarks.
-def flare_mla_decoding[
+fn flare_mla_decoding[
     mask_t: MHAMask,
     dtype: DType,
     //,
@@ -633,7 +633,7 @@ def flare_mla_decoding[
     )
 
 
-def flare_mla_decoding_rows[
+fn flare_mla_decoding_rows[
     k_t: MHAOperand,
     mask_t: MHAMask,
     dtype: DType,
@@ -712,7 +712,7 @@ def flare_mla_decoding_rows[
 
 
 @inline(.always)
-def flare_mla_decoding_dispatch[
+fn flare_mla_decoding_dispatch[
     k_t: MHAOperand,
     mask_t: MHAMask,
     dtype: DType,
@@ -1172,7 +1172,7 @@ def flare_mla_decoding_dispatch[
         comptime amd_fp8 = ctx.target.is_amd_gpu() and q.dtype.is_float8()
 
         @inline(.always)
-        def launch_with_BM[
+        fn launch_with_BM[
             BM: Int,
             q_seq_len: Int = 1,
             WM: Int = BM,
@@ -1609,7 +1609,7 @@ def flare_mla_decoding_dispatch[
 @__name(
     t"mla_splitk_reduce_{intermediate_type}_{output_type}",
 )
-def mla_splitk_reduce[
+fn mla_splitk_reduce[
     intermediate_type: DType,
     output_type: DType,
     ValidLT: TensorLayout,
@@ -1877,7 +1877,7 @@ def mla_splitk_reduce[
 @__name(
     t"mla_decoding_{q_type}_{output_type}_{BM}x{BN}x{BK}_{ragged}_nqh{num_heads}_nkvh{num_heads // group}",
 )
-def mla_decoding[
+fn mla_decoding[
     q_type: DType,
     k_t: MHAOperand,
     output_type: DType,
@@ -2126,7 +2126,7 @@ def mla_decoding[
 
 
 @inline(.always)
-def mla_decoding_single_batch[
+fn mla_decoding_single_batch[
     q_type: DType,
     k_t: MHAOperand,
     output_type: DType,
@@ -2382,7 +2382,7 @@ def mla_decoding_single_batch[
         q_gmem_iter._incr()
 
     @inline(.always)
-    def loop_over_kvcache[
+    fn loop_over_kvcache[
         tile_size: Int, not_last_iter: Bool
     ](kv_tile_start_row: Int, end: Int) {
         mut mask_warp_col,
@@ -2488,7 +2488,7 @@ def mla_decoding_single_batch[
         # Vectorize by 2.
         var p_reg_vec2 = p_reg_tile.vectorize[1, p_frag_simdwidth]()
 
-        def _apply_mask[masked: Bool]() {imm}:
+        fn _apply_mask[masked: Bool]() {imm}:
             var scale_log2e: Scalar[accum_type] = (
                 scale.cast[
                     accum_type
@@ -2717,7 +2717,7 @@ def mla_decoding_single_batch[
 
 
 @inline(.always)
-def _ragged_kv_view(
+fn _ragged_kv_view(
     src: TileTensor[address_space=.GENERIC, ...],
 ) -> TileTensor[
     src.dtype,
@@ -2739,7 +2739,7 @@ def _ragged_kv_view(
 
 
 @inline(.always)
-def _ragged_offsets_view(
+fn _ragged_offsets_view(
     src: TileTensor[.uint32, address_space=.GENERIC, ...],
 ) -> TileTensor[
     .uint32, RowMajorLayout[*Coord[Int].element_types], ImmutAnyOrigin
@@ -2755,7 +2755,7 @@ def _ragged_offsets_view(
 
 
 @inline(.always)
-def _ragged_scales_view(
+fn _ragged_scales_view(
     src: TileTensor[address_space=.GENERIC, ...],
 ) -> TileTensor[
     src.dtype, RowMajorLayout[*Coord[Int, Int].element_types], ImmutAnyOrigin
@@ -2773,7 +2773,7 @@ def _ragged_scales_view(
 
 # entrypoint for MLA prefill kernels
 @inline(.always)
-def flare_mla_prefill[
+fn flare_mla_prefill[
     rank: Int,
     cache_t: KVCacheT,
     mask_t: MHAMask,
@@ -2880,7 +2880,7 @@ def flare_mla_prefill[
             ), "Q, K, V, output dtype combination not supported"
 
     @inline(.always)
-    def description_fn() {imm} -> String:
+    fn description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -2959,7 +2959,7 @@ def flare_mla_prefill[
 
 # entrypoint for TileTensor as K_rope input, used by tests.
 @inline(.always)
-def flare_mla_prefill[
+fn flare_mla_prefill[
     rank: Int,
     mask_t: MHAMask,
     dtype: DType,
@@ -3003,7 +3003,7 @@ def flare_mla_prefill[
         comptime assert False, "Q, K, V, output dtype combination not supported"
 
     @inline(.always)
-    def description_fn() {imm} -> String:
+    fn description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -3080,7 +3080,7 @@ def flare_mla_prefill[
 
 # entrypoint for TileTensor as K_rope input with scales, used by tests.
 @inline(.always)
-def flare_mla_prefill[
+fn flare_mla_prefill[
     rank: Int,
     mask_t: MHAMask,
     dtype: DType,
@@ -3116,7 +3116,7 @@ def flare_mla_prefill[
     ), "Only support single and half precision."
 
     @inline(.always)
-    def description_fn() {imm} -> String:
+    fn description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -3196,7 +3196,7 @@ def flare_mla_prefill[
 
 
 @inline(.always)
-def flare_mla_prefill[
+fn flare_mla_prefill[
     rank: Int,
     mask_t: MHAMask,
     dtype: DType,
@@ -3222,7 +3222,7 @@ def flare_mla_prefill[
     cache_offsets: OptionalReg[ImmutTileTensor1D[.uint32]] = None,
 ) raises:
     @inline(.always)
-    def description_fn() {imm} -> String:
+    fn description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -3331,7 +3331,7 @@ def flare_mla_prefill[
 # above but swaps K_rope from a TileTensor to a paged KVCacheT
 # operand (matching the generic paged entrypoint at ~:1517).
 @inline(.always)
-def flare_mla_prefill[
+fn flare_mla_prefill[
     rank: Int,
     cache_t: KVCacheT,
     mask_t: MHAMask,
@@ -3358,7 +3358,7 @@ def flare_mla_prefill[
     cache_offsets: OptionalReg[ImmutTileTensor1D[.uint32]] = None,
 ) raises:
     @inline(.always)
-    def description_fn() {imm} -> String:
+    fn description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -3462,7 +3462,7 @@ def flare_mla_prefill[
 
 
 @inline(.always)
-def flare_mla_prefill_dispatch[
+fn flare_mla_prefill_dispatch[
     k_t: MHAOperand,
     v_t: MHAOperand,
     k_rope_t: MHAOperand,
@@ -3671,7 +3671,7 @@ def flare_mla_prefill_dispatch[
 @__name(
     t"mla_prefill_{q_type}_{output_type}_{q_depth}_{cache_depth}_nqh{config.num_heads}_nkvh{config.num_heads // group}",
 )
-def mla_prefill[
+fn mla_prefill[
     q_type: DType,
     k_t: MHAOperand,
     v_t: MHAOperand,
@@ -3717,7 +3717,7 @@ def mla_prefill[
     seq_len = end_of_seq - start_of_seq
 
     @inline(.always)
-    def q_block_idx() -> Int:
+    fn q_block_idx() -> Int:
         return block_idx.x if is_nvidia_gpu() else block_idx.y
 
     # @inline(.always)
@@ -3789,7 +3789,7 @@ def mla_prefill[
 
 
 @inline(.always)
-def mla_prefill_single_batch[
+fn mla_prefill_single_batch[
     q_type: DType,
     k_t: MHAOperand,
     v_t: MHAOperand,
@@ -4058,7 +4058,7 @@ def mla_prefill_single_batch[
     #   ```
     # Only the last iteration is doing boundary check.
     @inline(.always)
-    def loop_over_kvcache[
+    fn loop_over_kvcache[
         tile_size: Int, not_last_iter: Bool
     ](kv_tile_start_row: Int, end: Int) {
         var seq_len,
@@ -4225,7 +4225,7 @@ def mla_prefill_single_batch[
         # Vectorize by 2.
         var p_reg_vec2 = p_reg_tile.vectorize[1, p_frag_simdwidth]()
 
-        def _apply_mask[masked: Bool]() {imm}:
+        fn _apply_mask[masked: Bool]() {imm}:
             var scale_log2e: Scalar[accum_type] = (
                 scale.cast[
                     accum_type
@@ -4545,7 +4545,7 @@ def mla_prefill_single_batch[
 # ===-----------------------------------------------------------------------===#
 
 
-def set_buffer_lengths_to_zero[
+fn set_buffer_lengths_to_zero[
     BufferLengthsLayoutType: TensorLayout,
 ](
     buffer_lengths: TileTensor[
@@ -4573,7 +4573,7 @@ def set_buffer_lengths_to_zero[
 
 
 @inline(.always)
-def mla_prefill_plan[
+fn mla_prefill_plan[
     cache_t: KVCacheT,
 ](
     buffer_row_offsets: TileTensor[mut=True, .uint32, ...],
@@ -4651,7 +4651,7 @@ def mla_prefill_plan[
 
 @__llvm_metadata(MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](128))
 @__name(t"mla_prefill_plan")
-def mla_prefill_plan_kernel[
+fn mla_prefill_plan_kernel[
     BufferRowOffsetsLayoutType: TensorLayout,
     CacheOffsetsLayoutType: TensorLayout,
     BufferLengthsLayoutType: TensorLayout,
@@ -4813,7 +4813,7 @@ def mla_prefill_plan_kernel[
 
 
 @inline(.always)
-def _k_cache_to_buffer[
+fn _k_cache_to_buffer[
     dtype: DType,
     cache_t: KVCacheT,
     BufferRowOffsetsLayoutType: TensorLayout,
@@ -4833,7 +4833,7 @@ def _k_cache_to_buffer[
     comptime assert cache_offsets.flat_rank == 1
 
     @inline(.always)
-    def copy_fn[
+    fn copy_fn[
         width: Int, rank: Int, alignment: Int = 1
     ](idx: IndexList[rank]) {var}:
         comptime assert rank == 2, "rank should be equal to 2"
@@ -4874,7 +4874,7 @@ def _k_cache_to_buffer[
     var launch_shape = Coord(Int(length), Int(buffer.dim[1]()))
     comptime target_simd_width = simd_width_of[dtype, target=context.target]()
 
-    def copy_fn_unified[
+    fn copy_fn_unified[
         width: Int, alignment: Int = 1
     ](idx: Coord) {var copy_fn}:
         copy_fn[width, idx.rank, alignment](coord_to_index_list(idx))

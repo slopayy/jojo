@@ -19,33 +19,33 @@ struct TestStruct(Defaultable, Movable, Writable):
     var a: Int
     var b: Int
 
-    def __init__(out self):
+    fn __init__(out self):
         self.a = 0
         self.b = 0
 
-    def __init__(out self, a: Int, b: Int):
+    fn __init__(out self, a: Int, b: Int):
         self.a = a
         self.b = b
 
-    def print(self) -> None:
+    fn print(self) -> None:
         print(self.a, self.b)
 
     @staticmethod
-    def set_a(py_self: PythonObject, a: PythonObject):
+    fn set_a(py_self: PythonObject, a: PythonObject):
         try:
             Self._get_self_ptr(py_self)[].a = Int(py=a)
         except e:
             abort(String("failed to set a: ", a))
 
     @staticmethod
-    def set_b(py_self: PythonObject, b: PythonObject):
+    fn set_b(py_self: PythonObject, b: PythonObject):
         try:
             Self._get_self_ptr(py_self)[].b = Int(py=b)
         except e:
             abort(String("failed to set b: ", b))
 
     @staticmethod
-    def _get_self_ptr(
+    fn _get_self_ptr(
         py_self: PythonObject,
     ) -> Pointer[Self, MutAnyOrigin]:
         try:

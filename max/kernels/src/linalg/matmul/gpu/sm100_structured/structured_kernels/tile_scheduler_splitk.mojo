@@ -71,12 +71,12 @@ struct WorkInfo(TrivialRegisterPassable, Writable):
     comptime INVALID_WORK_INFO = Self(0, 0, 0, 0, False)
 
     @inline(.always)
-    def is_valid(self) -> Bool:
+    fn is_valid(self) -> Bool:
         """Returns whether this work tile is in bounds."""
         return self.is_valid_tile
 
     @inline(.always)
-    def is_final_split(self, k_tiles_per_output_tile: UInt32) -> Bool:
+    fn is_final_split(self, k_tiles_per_output_tile: UInt32) -> Bool:
         """Returns whether this split covers the final K tiles of the output tile.
 
         Args:
@@ -85,7 +85,7 @@ struct WorkInfo(TrivialRegisterPassable, Writable):
         return (self.k_start + self.num_k_tiles) == k_tiles_per_output_tile
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes a parenthesized summary of this work info to the given writer.
 
         Args:
@@ -123,7 +123,7 @@ struct WaitAndAdvanceContextSplitK[
     var next_work: WorkInfo
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         work_info_ptr: Pointer[WorkInfo, Self.work_origin],
         next_work: WorkInfo,
@@ -132,11 +132,11 @@ struct WaitAndAdvanceContextSplitK[
         self.next_work = next_work
 
     @inline(.always)
-    def __enter__(self) -> WorkInfo:
+    fn __enter__(self) -> WorkInfo:
         return self.work_info_ptr[]
 
     @inline(.always)
-    def __exit__(mut self):
+    fn __exit__(mut self):
         self.work_info_ptr[] = self.next_work
 
 
@@ -193,7 +193,7 @@ struct WorkIteratorSplitK[
     ]: Iterator = Self
 
     @inline(.always)
-    def __init__(out self, scheduler: Self.SchedulerType, work_info: WorkInfo):
+    fn __init__(out self, scheduler: Self.SchedulerType, work_info: WorkInfo):
         """Create work iterator with initial work_info.
 
         Args:
@@ -206,11 +206,11 @@ struct WorkIteratorSplitK[
         self.needs_fetch = False
 
     @inline(.always)
-    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self.copy()
 
     @inline(.always)
-    def __next__(mut self) raises StopIteration -> WorkInfo:
+    fn __next__(mut self) raises StopIteration -> WorkInfo:
         """Return current work item, deferring fetch to next call.
 
         Raises:
@@ -285,7 +285,7 @@ struct SchedulerWorkIteratorSplitK[
     ]: Iterator = Self
 
     @inline(.always)
-    def __init__(out self, scheduler: Self.SchedulerType, work_info: WorkInfo):
+    fn __init__(out self, scheduler: Self.SchedulerType, work_info: WorkInfo):
         """Create scheduler iterator. Throttle pipeline from scheduler.
 
         Args:
@@ -300,11 +300,11 @@ struct SchedulerWorkIteratorSplitK[
         self.needs_fetch = False
 
     @inline(.always)
-    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self.copy()
 
     @inline(.always)
-    def __next__(mut self) raises StopIteration -> WorkInfo:
+    fn __next__(mut self) raises StopIteration -> WorkInfo:
         """Return current work item, deferring fetch to next call.
 
         Raises:
@@ -321,7 +321,7 @@ struct SchedulerWorkIteratorSplitK[
         return self.work_info
 
     @inline(.always)
-    def signal_and_advance(mut self):
+    fn signal_and_advance(mut self):
         """Signal CLC throttle consumer and advance to next work request."""
         self.throttle_pipeline.consumer_signal_and_step()
         self.producer_state = self.scheduler.advance_to_next_work(
@@ -329,7 +329,7 @@ struct SchedulerWorkIteratorSplitK[
         )
 
     @inline(.always)
-    def drain(mut self):
+    fn drain(mut self):
         """Drain all pending CLC requests before kernel exit."""
 
         comptime for i in range(Self.num_stages):
@@ -396,7 +396,7 @@ struct TileScheduler[
     var throttle_pipeline: Self.ThrottlePipeline
 
     @staticmethod
-    def init_throttle_barriers(
+    fn init_throttle_barriers(
         storage_ptr: SMemPtr[SharedMemBarrier],
         producer_arv_count: Int32,
         consumer_arv_count: Int32,
@@ -416,7 +416,7 @@ struct TileScheduler[
         )
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         cluster_dim: StaticTuple[Int32, 3],
         mnk: StaticTuple[UInt32, 3],
@@ -464,7 +464,7 @@ struct TileScheduler[
         self.throttle_pipeline = Self.ThrottlePipeline(clc_throttle.ptr)
 
     @inline(.always)
-    def convert_to_splitk_work_info(self, work_info: B200WorkInfo) -> WorkInfo:
+    fn convert_to_splitk_work_info(self, work_info: B200WorkInfo) -> WorkInfo:
         var current_k_start = work_info.k_start * self.k_tiles_per_split
         var remaining_k_tiles = self.total_k_tiles - current_k_start
         return WorkInfo(
@@ -476,20 +476,20 @@ struct TileScheduler[
         )
 
     @inline(.always)
-    def initial_work_info(self) -> WorkInfo:
+    fn initial_work_info(self) -> WorkInfo:
         return self.convert_to_splitk_work_info(
             self.scheduler.initial_work_info()
         )
 
     @inline(.always)
-    def advance_to_next_work(
+    fn advance_to_next_work(
         self,
         mut clc_state: PipelineState[Self.num_stages],
     ) -> PipelineState[Self.num_stages]:
         return self.scheduler.advance_to_next_work(clc_state)
 
     @inline(.always)
-    def fetch_next_work(
+    fn fetch_next_work(
         self,
         work_info: WorkInfo,
         consumer_state: PipelineState[Self.num_stages],
@@ -506,7 +506,7 @@ struct TileScheduler[
     # =========================================================================
 
     @inline(.always)
-    def throttle_signal(mut self, is_first_cta_in_cluster: Bool):
+    fn throttle_signal(mut self, is_first_cta_in_cluster: Bool):
         """Signal CLC throttle if this is the first CTA in cluster.
 
         Args:
@@ -520,7 +520,7 @@ struct TileScheduler[
     # =========================================================================
 
     @inline(.always)
-    def wait_and_advance_work[
+    fn wait_and_advance_work[
         work_origin: MutOrigin, //
     ](
         self,
@@ -551,7 +551,7 @@ struct TileScheduler[
         return WaitAndAdvanceContextSplitK(Pointer(to=work_info), next)
 
     @inline(.always)
-    def work_iterator(
+    fn work_iterator(
         self,
     ) -> WorkIteratorSplitK[
         Self.num_stages,
@@ -567,7 +567,7 @@ struct TileScheduler[
         return WorkIteratorSplitK(self, self.initial_work_info())
 
     @inline(.always)
-    def scheduler_iterator(
+    fn scheduler_iterator(
         self,
     ) -> SchedulerWorkIteratorSplitK[
         Self.num_stages,
@@ -583,19 +583,19 @@ struct TileScheduler[
         return SchedulerWorkIteratorSplitK(self, self.initial_work_info())
 
     @inline(.always)
-    def is_last_split(self, work_tile_info: WorkInfo) -> Bool:
+    fn is_last_split(self, work_tile_info: WorkInfo) -> Bool:
         return work_tile_info.is_valid() and work_tile_info.is_final_split(
             self.total_k_tiles
         )
 
     @inline(.always)
-    def output_tile_index(self, work_info: WorkInfo) -> UInt32:
+    fn output_tile_index(self, work_info: WorkInfo) -> UInt32:
         return work_info.m * UInt32(grid_dim.y) + work_info.n
 
     comptime WorkspaceTileLayout = static_row_major[Self.BM, Self.MMA_N]
 
     @inline(.always)
-    def _get_workspace_tile[
+    fn _get_workspace_tile[
         accum_type: DType,
         workspace_layout: TensorLayout,
         workspace_engine: TensorEngine,
@@ -622,12 +622,12 @@ struct TileScheduler[
 
     @inline(.always)
     @staticmethod
-    def _get_max_width_per_stage[max_width: Int]() -> Int:
+    fn _get_max_width_per_stage[max_width: Int]() -> Int:
         return min(max_width, Self.ROW_SIZE & -Self.ROW_SIZE)
 
     @inline(.always)
     @staticmethod
-    def _get_widths_per_stage[max_width: Int]() -> Tuple[Array[Int, 4], Int]:
+    fn _get_widths_per_stage[max_width: Int]() -> Tuple[Array[Int, 4], Int]:
         """helper functions to decompose MMA_N into widths that are powers of two
         """
         var arr = Array[Int, 4](uninitialized=True)
@@ -647,7 +647,7 @@ struct TileScheduler[
 
     @inline(.always)
     @staticmethod
-    def _to_next_subtile[
+    fn _to_next_subtile[
         accum_type: DType,
         tile_layout: TensorLayout,
         tile_engine: TensorEngine,
@@ -672,7 +672,7 @@ struct TileScheduler[
         MutAnyOrigin,
         Engine=tile_engine.OffsetResultType[TypeList.of[Int]()],
     ]:
-        def _get_current_width(widths: Array[Int, 4], curr_stage: Int) -> Int:
+        fn _get_current_width(widths: Array[Int, 4], curr_stage: Int) -> Int:
             var width = 0
             for i in range(curr_stage):
                 width += widths[i]
@@ -690,7 +690,7 @@ struct TileScheduler[
         }
 
     @inline(.always)
-    def store_to_workspace[
+    fn store_to_workspace[
         accum_type: DType,
         workspace_layout: TensorLayout,
         workspace_engine: TensorEngine,
@@ -814,7 +814,7 @@ struct TileScheduler[
     (ids 0 and 1 belong to the output writer and the MMA handshake)."""
 
     @inline(.always)
-    def store_partial_slot[
+    fn store_partial_slot[
         accum_type: DType
     ](
         self,
@@ -868,7 +868,7 @@ struct TileScheduler[
                 )
 
     @inline(.always)
-    def reduce_slice_to_output[
+    fn reduce_slice_to_output[
         accum_type: DType,
         c_type: DType,
         //,
@@ -994,7 +994,7 @@ struct TileScheduler[
                 )
 
     @inline(.always)
-    def reduction[
+    fn reduction[
         accum_type: DType,
         workspace_layout: TensorLayout,
         workspace_engine: TensorEngine,
@@ -1069,7 +1069,7 @@ struct TileScheduler[
 
     @inline(.always)
     @staticmethod
-    def wait_eq(
+    fn wait_eq(
         lock_ptr: UnsafePointer[Int32, MutAnyOrigin],
         barrier_id: Int32,
         barrier_group_thread_idx: Int,
@@ -1083,7 +1083,7 @@ struct TileScheduler[
 
     @staticmethod
     @inline(.always)
-    def wait_lt(
+    fn wait_lt(
         lock_ptr: UnsafePointer[Int32, MutAnyOrigin],
         barrier_id: Int32,
         barrier_group_thread_idx: Int,
@@ -1094,7 +1094,7 @@ struct TileScheduler[
 
     @staticmethod
     @inline(.always)
-    def arrive_set(
+    fn arrive_set(
         lock_ptr: UnsafePointer[Int32, MutAnyOrigin],
         barrier_id: Int32,
         barrier_group_thread_idx: Int,
@@ -1130,7 +1130,7 @@ comptime SplitKTileCounters = UnsafePointer[
 
 
 @inline(.always)
-def splitk_tile_counters() -> SplitKTileCounters:
+fn splitk_tile_counters() -> SplitKTileCounters:
     """Returns the calling kernel's tile counters for the parallel split-K
     reduction.
 
@@ -1156,7 +1156,7 @@ def splitk_tile_counters() -> SplitKTileCounters:
 
 
 @inline(.always)
-def splitk_k_tiles_per_split(
+fn splitk_k_tiles_per_split(
     total_k_tiles: Int, num_split_k: Int, k_group_size: Int
 ) -> Int:
     """Returns the K tiles per split, rounded up to a whole K group.
@@ -1177,7 +1177,7 @@ def splitk_k_tiles_per_split(
 
 
 @inline(.always)
-def get_num_tiles(
+fn get_num_tiles(
     problem_shape: IndexList[3],
     block_tile_shape: IndexList[3],
     cluster_shape: IndexList[2],
@@ -1202,7 +1202,7 @@ def get_num_tiles(
 
 
 @inline(.always)
-def get_required_locks_buffer_size_bytes[
+fn get_required_locks_buffer_size_bytes[
     accum_type: DType
 ](
     problem_shape: IndexList[3],

@@ -98,7 +98,7 @@ from std.utils import IndexList
 from std.utils.index import Index
 
 
-def num_matrix_reg[dim_1: Int, dim_2: Int]() -> Int:
+fn num_matrix_reg[dim_1: Int, dim_2: Int]() -> Int:
     """Calculates the number of matrix registers required per thread.
 
     Determines how many registers each thread in a warp needs to store a matrix
@@ -145,11 +145,11 @@ comptime shape_32x32x64 = IndexList[3](32, 32, 64)
 """AMDGPU tensor core shape 32x32x64."""
 
 
-def _get_a_k_group_size[a: Layout, shape: IndexList[3]]() -> Int:
+fn _get_a_k_group_size[a: Layout, shape: IndexList[3]]() -> Int:
     return product(a.shape[1]) // shape[2]
 
 
-def _get_b_k_group_size[
+fn _get_b_k_group_size[
     b: Layout, shape: IndexList[3], transpose_b: Bool
 ]() -> Int:
     return (
@@ -159,14 +159,14 @@ def _get_b_k_group_size[
     )
 
 
-def _get_a_reg_tile_layout[a: Layout, shape: IndexList[3]]() -> Layout:
+fn _get_a_reg_tile_layout[a: Layout, shape: IndexList[3]]() -> Layout:
     return Layout.col_major(
         1,
         num_matrix_reg[shape[0], shape[2]]() * _get_a_k_group_size[a, shape](),
     )
 
 
-def _get_b_reg_tile_layout[
+fn _get_b_reg_tile_layout[
     b: Layout, shape: IndexList[3], transpose_b: Bool
 ]() -> Layout:
     return Layout.row_major(
@@ -274,14 +274,14 @@ struct TensorCore[
     ]
     """Native local-memory type for the C register fragment."""
 
-    def __init__(out self):
+    fn __init__(out self):
         """
         Initialize a new TensorCore instance.
         """
         pass
 
     @staticmethod
-    def get_shapes[_out_type: DType, _in_type: DType]() -> List[IndexList[3]]:
+    fn get_shapes[_out_type: DType, _in_type: DType]() -> List[IndexList[3]]:
         """
         Get supported shapes for given data types.
 
@@ -315,7 +315,7 @@ struct TensorCore[
 
     @staticmethod
     @inline(.always)
-    def _check_cdna_input_fragment[extent: Int, registers: Int]():
+    fn _check_cdna_input_fragment[extent: Int, registers: Int]():
         comptime assert _is_amd_cdna(), "native A/B loads require AMD CDNA"
         comptime assert extent in (16, 32)
         comptime fp8_dtype = get_amd_fp8_dtype()
@@ -331,7 +331,7 @@ struct TensorCore[
 
     @staticmethod
     @inline(.always)
-    def _nvidia_input_pack_width[registers: Int, a_operand: Bool]() -> Int:
+    fn _nvidia_input_pack_width[registers: Int, a_operand: Bool]() -> Int:
         comptime match Self.in_type:
             case .float32:
                 comptime assert (
@@ -360,7 +360,7 @@ struct TensorCore[
                 return 4
 
     @inline(.always)
-    def load_a[
+    fn load_a[
         swizzle: Optional[Swizzle] = None
     ](
         self,
@@ -435,7 +435,7 @@ struct TensorCore[
         return fragment
 
     @inline(.always)
-    def load_b[
+    fn load_b[
         swizzle: Optional[Swizzle] = None
     ](
         self,
@@ -526,7 +526,7 @@ struct TensorCore[
     # need always_inline, otherwise the stack allocated LayoutTensor will not be valid
 
     @inline(.always)
-    def load_a[
+    fn load_a[
         swizzle: Optional[Swizzle] = None
     ](
         self,
@@ -562,7 +562,7 @@ struct TensorCore[
             return self._load_a_amd[swizzle](a)
 
     @inline(.always)
-    def _load_a_amd[
+    fn _load_a_amd[
         swizzle: Optional[Swizzle]
     ](
         self,
@@ -624,7 +624,7 @@ struct TensorCore[
         return a_reg_tile
 
     @inline(.always)
-    def _load_a_nvidia(
+    fn _load_a_nvidia(
         self,
         a: LayoutTensor,
         out res: LayoutTensor[
@@ -692,7 +692,7 @@ struct TensorCore[
 
     # need always_inline, otherwise the stack allocated LayoutTensor will not be valid
     @inline(.always)
-    def load_b[
+    fn load_b[
         swizzle: Optional[Swizzle] = None
     ](
         self,
@@ -735,7 +735,7 @@ struct TensorCore[
 
     # need always_inline, otherwise the stack allocated LayoutTensor will not be valid
     @inline(.always)
-    def _load_b_amd[
+    fn _load_b_amd[
         swizzle: Optional[Swizzle]
     ](
         self,
@@ -806,7 +806,7 @@ struct TensorCore[
 
     # need always_inline, otherwise the stack allocated LayoutTensor will not be valid
     @inline(.always)
-    def _load_b_nvidia(
+    fn _load_b_nvidia(
         self,
         b: LayoutTensor,
         out res: LayoutTensor[
@@ -878,7 +878,7 @@ struct TensorCore[
 
     # need always_inline, otherwise the stack allocated LayoutTensor will not be valid
     @inline(.always)
-    def load_c(self, c: LayoutTensor, out res: Self.c_reg_tile_type):
+    fn load_c(self, c: LayoutTensor, out res: Self.c_reg_tile_type):
         """
         Load the C matrix fragments.
 
@@ -899,7 +899,7 @@ struct TensorCore[
 
     @staticmethod
     @inline(.always)
-    def _c_fragment_coord[
+    fn _c_fragment_coord[
         register: Int, rows: Int = 4
     ](lane: Int) -> Tuple[Int, Int]:
         comptime if is_nvidia_gpu():
@@ -922,7 +922,7 @@ struct TensorCore[
             )
 
     @inline(.always)
-    def load_c(
+    fn load_c(
         self, c: TileTensor[Self.out_type, ...], out res: Self.c_fragment_type
     ):
         """Loads a scalar matrix tile into the MMA accumulator registers.
@@ -960,7 +960,7 @@ struct TensorCore[
         return fragment
 
     @inline(.always)
-    def _load_c_amd(self, c: LayoutTensor, out res: Self.c_reg_tile_type):
+    fn _load_c_amd(self, c: LayoutTensor, out res: Self.c_reg_tile_type):
         comptime mma_m = Self.shape[0]
         comptime mma_n = Self.shape[1]
         comptime mma_k = Self.shape[2]
@@ -981,7 +981,7 @@ struct TensorCore[
         return c_reg_tile
 
     @inline(.always)
-    def _load_c_nvidia(self, c: LayoutTensor, out res: Self.c_reg_tile_type):
+    fn _load_c_nvidia(self, c: LayoutTensor, out res: Self.c_reg_tile_type):
         comptime mma_m = Self.shape[0]
         comptime mma_n = Self.shape[1]
         comptime mma_k = Self.shape[2]
@@ -1012,7 +1012,7 @@ struct TensorCore[
         return c_reg_tile
 
     @inline(.always)
-    def store_d(self, d_dst: LayoutTensor[mut=True, ...], d_src: LayoutTensor):
+    fn store_d(self, d_dst: LayoutTensor[mut=True, ...], d_src: LayoutTensor):
         """
         Store matrix D to destination memory.
 
@@ -1029,7 +1029,7 @@ struct TensorCore[
             self._store_d_amd(d_dst, d_src)
 
     @inline(.always)
-    def store_d(
+    fn store_d(
         self,
         d_dst: TileTensor[mut=True, Self.out_type, ...],
         d_src: LayoutTensor[Self.out_type, ...],
@@ -1049,7 +1049,7 @@ struct TensorCore[
         )
 
     @inline(.always)
-    def store_d(
+    fn store_d(
         self,
         d_dst: TileTensor[mut=True, Self.out_type, ...],
         d_src: TileTensor[Self.out_type, ...],
@@ -1079,7 +1079,7 @@ struct TensorCore[
         )
 
     @inline(.always)
-    def _store_d_fragment(
+    fn _store_d_fragment(
         self,
         d_dst: TileTensor[mut=True, Self.out_type, ...],
         registers_src: Self.c_reg_type,
@@ -1109,7 +1109,7 @@ struct TensorCore[
             d_dst.store((row, col), registers_src[register])
 
     @inline(.always)
-    def _store_d_amd(
+    fn _store_d_amd(
         self, d_dst: LayoutTensor[mut=True, ...], d_src: LayoutTensor
     ):
         comptime assert (
@@ -1140,7 +1140,7 @@ struct TensorCore[
             dst.copy_from(d_src.vectorize[1, 4]())
 
     @inline(.always)
-    def _store_d_nvidia(
+    fn _store_d_nvidia(
         self, d_dst: LayoutTensor[mut=True, ...], d_src: LayoutTensor
     ):
         comptime assert (
@@ -1179,7 +1179,7 @@ struct TensorCore[
 
     # Inlining keeps the stack-allocated result in the caller's allocation scope.
     @inline(.always)
-    def mma_op(
+    fn mma_op(
         self,
         a: LayoutTensor,
         b: LayoutTensor,
@@ -1209,7 +1209,7 @@ struct TensorCore[
         return Self.c_reg_tile_type(d.unsafe_ptr().as_unsafe_any_origin())
 
     @inline(.always)
-    def mma_op(
+    fn mma_op(
         self,
         a: TileTensor[Self.in_type, ...],
         b: TileTensor[Self.in_type, ...],
@@ -1258,7 +1258,7 @@ struct TensorCore[
         return d
 
     @inline(.always)
-    def _mma_into(self, a: SIMD, b: SIMD, c: SIMD, d: Self.c_fragment_type):
+    fn _mma_into(self, a: SIMD, b: SIMD, c: SIMD, d: Self.c_fragment_type):
         var d_reg = c
         mma(d_reg, a, b, d_reg)
         var d_packed = d.vectorize[1, Self.c_reg_type.length]()
@@ -1268,7 +1268,7 @@ struct TensorCore[
         )
 
     @inline(.always)
-    def load_a[
+    fn load_a[
         swizzle: Optional[Swizzle] = None,
         *,
     ](
@@ -1303,7 +1303,7 @@ struct TensorCore[
             self._load_a_amd[swizzle](warp_tile, fragments, mma_tile_coord_k)
 
     @inline(.always)
-    def _load_a_amd[
+    fn _load_a_amd[
         swizzle: Optional[Swizzle],
         *,
     ](
@@ -1329,7 +1329,7 @@ struct TensorCore[
             fragments[i, 0] = rebind[frag_type](a)
 
     @inline(.always)
-    def _load_a_nvidia[
+    fn _load_a_nvidia[
         swizzle: Optional[Swizzle],
         *,
     ](
@@ -1355,7 +1355,7 @@ struct TensorCore[
             )
 
     @inline(.always)
-    def load_b[
+    fn load_b[
         swizzle: Optional[Swizzle] = None,
         *,
     ](
@@ -1405,7 +1405,7 @@ struct TensorCore[
             )
 
     @inline(.always)
-    def _load_b_amd[
+    fn _load_b_amd[
         swizzle: Optional[Swizzle],
         *,
     ](
@@ -1440,7 +1440,7 @@ struct TensorCore[
                 fragments[i, 0] = rebind[frag_type](frag)
 
     @inline(.always)
-    def _load_b_nvidia(
+    fn _load_b_nvidia(
         self,
         warp_tile: LayoutTensor,
         fragments: LayoutTensor[mut=True, ...],
@@ -1579,7 +1579,7 @@ struct TensorCore[
                             ](vec)
 
     @inline(.always)
-    def load_a[
+    fn load_a[
         swizzle: Optional[Swizzle] = None,
         *,
     ](
@@ -1634,7 +1634,7 @@ struct TensorCore[
         )
 
     @inline(.always)
-    def load_b[
+    fn load_b[
         swizzle: Optional[Swizzle] = None,
         *,
     ](
@@ -1694,7 +1694,7 @@ struct TensorCore[
         )
 
     @inline(.always)
-    def load_b(
+    fn load_b(
         self,
         warp_tile: TileTensor,
         fragments: TileTensor[mut=True, .bfloat16, ...],
@@ -1768,7 +1768,7 @@ struct TensorCore[
             )
 
     @inline(.always)
-    def load_b(
+    fn load_b(
         self,
         warp_tile: LayoutTensor,
         fragments: LayoutTensor[mut=True, ...],
@@ -1834,7 +1834,7 @@ struct TensorCore[
             fragments[i + 1, 0] = rebind[frag_type](v1.join(v2))
 
     @inline(.always)
-    def mma(
+    fn mma(
         self,
         a_frag: LayoutTensor,
         b_frag: LayoutTensor,
@@ -1882,7 +1882,7 @@ struct TensorCore[
                 )
 
     @inline(.always)
-    def mma(
+    fn mma(
         self,
         a_frag: TileTensor[Self.in_type, ...],
         b_frag: TileTensor[Self.in_type, ...],
@@ -1936,7 +1936,7 @@ struct TensorCore[
 
 
 @inline(.always)
-def _int4_to_bf16(i4: Int32, scale: BFloat16) -> SIMD[.bfloat16, 2]:
+fn _int4_to_bf16(i4: Int32, scale: BFloat16) -> SIMD[.bfloat16, 2]:
     comptime MASK: Int32 = 0x000F000F
     comptime I4s_TO_BF16s_MAGIC_NUM: Int32 = 0x43004300
 
@@ -1957,7 +1957,7 @@ def _int4_to_bf16(i4: Int32, scale: BFloat16) -> SIMD[.bfloat16, 2]:
 
 
 @inline(.always)
-def _load_matrix_frag[
+fn _load_matrix_frag[
     # Refactor the three parameters with ComposedLayout
     # swizzle: OptionalReg[_swizzle_signature] = None,
     swizzle: Optional[Swizzle] = None,
@@ -2035,7 +2035,7 @@ def _load_matrix_frag[
 
 
 @inline(.always)
-def get_mma_shape[
+fn get_mma_shape[
     input_type: DType, accum_type: DType, shape_id: Int = 0
 ]() -> IndexList[3]:
     """Returns the appropriate matrix multiply-accumulate (MMA) shape for tensor core operations.
@@ -2117,7 +2117,7 @@ def get_mma_shape[
 
 
 @inline(.always)
-def get_fragment_size[mma_shape: IndexList[3]]() -> IndexList[3]:
+fn get_fragment_size[mma_shape: IndexList[3]]() -> IndexList[3]:
     """Calculates the fragment size per thread for a given MMA shape.
 
     For tensor core operations, each thread in a warp handles a portion of the
@@ -2167,7 +2167,7 @@ struct TiledTensorCore[
 
     @staticmethod
     @inline(.always)
-    def mma[
+    fn mma[
         swap_a_b: Bool = False
     ](
         a_reg_tile: LayoutTensor,
@@ -2210,7 +2210,7 @@ struct TiledTensorCore[
             num_n_mmas, num_m_mmas
         ) if swap_a_b else Layout.col_major(num_m_mmas, num_n_mmas)
 
-        def _inner_loop(
+        fn _inner_loop(
             a_frag: LayoutTensor,
             b_frag: LayoutTensor,
             c_frag: LayoutTensor[mut=True, ...],

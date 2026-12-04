@@ -69,7 +69,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
     # Initialization
     # ===-------------------------------------------------------------------===#
 
-    def __init__(out self, re: Self.element_type, im: Self.element_type = 0):
+    fn __init__(out self, re: Self.element_type, im: Self.element_type = 0):
         """Initializes a complex SIMD value.
 
         Args:
@@ -79,7 +79,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
         self.re = re
         self.im = im
 
-    def __init__(
+    fn __init__(
         out self, *, from_interleaved: SIMD[Self.dtype, 2 * Self.length]
     ):
         """Initializes a complex SIMD value.
@@ -91,7 +91,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
         comptime T = Tuple[Self.element_type, Self.element_type]
         self.re, self.im = rebind[T](from_interleaved.deinterleave())
 
-    def __init__(
+    fn __init__(
         out self, *, from_deinterleaved: SIMD[Self.dtype, 2 * Self.length]
     ):
         """Initializes a complex SIMD value.
@@ -110,7 +110,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
     # Trait implementations
     # ===-------------------------------------------------------------------===#
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """
         Formats this complex value to the provided Writer.
 
@@ -140,7 +140,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
             writer.write_string("]")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """Formats the complex value for debug representation.
 
         Args:
@@ -152,7 +152,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
         ).fields(self)
 
     @inline(.always)
-    def __abs__(self) -> SIMD[Self.dtype, Self.length]:
+    fn __abs__(self) -> SIMD[Self.dtype, Self.length]:
         """Returns the magnitude of the complex value.
 
         Returns:
@@ -165,7 +165,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    def __add__(self, rhs: Self) -> Self:
+    fn __add__(self, rhs: Self) -> Self:
         """Adds two complex values.
 
         Args:
@@ -177,7 +177,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
         return Self(self.re + rhs.re, self.im + rhs.im)
 
     @inline(.always)
-    def __mul__(self, rhs: Self) -> Self:
+    fn __mul__(self, rhs: Self) -> Self:
         """Multiplies two complex values.
 
         Args:
@@ -192,7 +192,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
         )
 
     @inline(.always)
-    def __mul__(self, rhs: Scalar[Self.dtype]) -> Self:
+    fn __mul__(self, rhs: Scalar[Self.dtype]) -> Self:
         """Multiplies a complex value to a scalar.
 
         Args:
@@ -204,7 +204,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
         return Self(self.re * rhs, self.im * rhs)
 
     @inline(.always)
-    def __rmul__(self, lhs: Scalar[Self.dtype]) -> Self:
+    fn __rmul__(self, lhs: Scalar[Self.dtype]) -> Self:
         """Multiplies a complex value to a scalar.
 
         Args:
@@ -216,7 +216,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
         return Self(self.re * lhs, self.im * lhs)
 
     @inline(.always)
-    def __imul__(mut self, rhs: Self):
+    fn __imul__(mut self, rhs: Self):
         """Multiplies two complex values inplace.
 
         Args:
@@ -225,7 +225,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
         self = self * rhs
 
     @inline(.always)
-    def __imul__(mut self, rhs: Scalar[Self.dtype]):
+    fn __imul__(mut self, rhs: Scalar[Self.dtype]):
         """Multiplies a complex value to a scalar inplace.
 
         Args:
@@ -235,7 +235,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
         self.im *= rhs
 
     @inline(.always)
-    def __sub__(self, rhs: Self) -> Self:
+    fn __sub__(self, rhs: Self) -> Self:
         """Subtracts two complex values.
 
         Args:
@@ -247,7 +247,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
         return Self(self.re - rhs.re, self.im - rhs.im)
 
     @inline(.always)
-    def __truediv__(self, rhs: Self) -> Self:
+    fn __truediv__(self, rhs: Self) -> Self:
         """Divides two complex values.
 
         Args:
@@ -263,7 +263,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
         )
 
     @inline(.always)
-    def __neg__(self) -> Self:
+    fn __neg__(self) -> Self:
         """Negates the complex value.
 
         Returns:
@@ -272,7 +272,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
         return ComplexSIMD(-self.re, -self.im)
 
     @inline(.always)
-    def __eq__(self, rhs: Self) -> Bool:
+    fn __eq__(self, rhs: Self) -> Bool:
         """Compares two ComplexSIMD for equality.
 
         Args:
@@ -288,7 +288,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    def conj(self) -> Self:
+    fn conj(self) -> Self:
         """Return the complex conjugate of self.
 
         Returns:
@@ -297,7 +297,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
         return Self(self.re, -self.im)
 
     @inline(.always)
-    def norm(self) -> SIMD[Self.dtype, Self.length]:
+    fn norm(self) -> SIMD[Self.dtype, Self.length]:
         """Returns the magnitude of the complex value.
 
         Returns:
@@ -308,7 +308,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
         )
 
     @inline(.always)
-    def squared_norm(self) -> SIMD[Self.dtype, Self.length]:
+    fn squared_norm(self) -> SIMD[Self.dtype, Self.length]:
         """Returns the squared magnitude of the complex value.
 
         Returns:
@@ -318,7 +318,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
 
     # fma(self, b, c)
     @inline(.always)
-    def fma(self, b: Self, c: Self) -> Self:
+    fn fma(self, b: Self, c: Self) -> Self:
         """Computes FMA operation.
 
         Compute fused multiple-add with two other complex values:
@@ -338,7 +338,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
 
     # fma(self, self, c)
     @inline(.always)
-    def squared_add(self, c: Self) -> Self:
+    fn squared_add(self, c: Self) -> Self:
         """Computes Square-Add operation.
 
         Compute `Self * Self + C`.
@@ -355,7 +355,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
         )
 
     @inline(.always)
-    def __exp__(self) -> Self:
+    fn __exp__(self) -> Self:
         """Computes the exponential of the complex value.
 
         Returns:
@@ -373,7 +373,7 @@ struct ComplexSIMD[dtype: DType, length: SIMDLength](
 # TODO: we need this overload, because the Absable trait requires returning Self
 # dtype. We could maybe get rid of this if we had associated dtypes?
 @inline(.always)
-def abs(x: ComplexSIMD[...]) -> SIMD[x.dtype, x.length]:
+fn abs(x: ComplexSIMD[...]) -> SIMD[x.dtype, x.length]:
     """Performs elementwise abs (norm) on each element of the complex value.
 
     Args:

@@ -31,7 +31,7 @@ from std.utils.numerics import isnan, max_finite, min_finite
 from internal_utils.fp8_utils import fp8_quantize, cast_saturating
 
 
-def _check_kernel():
+fn _check_kernel():
     # ---- fp8_quantize: scaled value lands out of range -> must saturate ----
     # scale_recip = 1.0 (so result == input); feed values past ±448 and +Inf.
     comptime fp8_max = Float32(max_finite[.float8_e4m3fn]())
@@ -133,7 +133,7 @@ def _check_kernel():
         _ = Float32(1.0) / Float32(0.0)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         ctx.enqueue_function[_check_kernel](grid_dim=1, block_dim=1)
         ctx.synchronize()

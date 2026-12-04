@@ -24,7 +24,7 @@ struct LargeAlign:
     var x: Int
 
 
-def main() raises:
+fn main() raises:
     comptime if std.sys.get_defined_int["ALLOC_TEST"]() == 1:
         comptime to_small = 2
         # CHECK-TEST1: note: constraint failed: `Layout` alignment must be at least `align_of[T]()`

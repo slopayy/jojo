@@ -21,7 +21,7 @@ from std.utils import IndexList
 from std.utils.index import Index
 
 
-def test_vendor[
+fn test_vendor[
     in_type: DType,
     out_type: DType,
     num_experts: Int,
@@ -215,7 +215,7 @@ def test_vendor[
     _ = expert_ids_dev_buffer^
 
 
-def test_negative_lora_id_vendor[
+fn test_negative_lora_id_vendor[
     in_type: DType,
     out_type: DType,
     num_experts: Int,
@@ -419,7 +419,7 @@ def test_negative_lora_id_vendor[
     _ = expert_ids_dev_buffer^
 
 
-def test_vendor_expert_offset_past_int32(ctx: DeviceContext) raises:
+fn test_vendor_expert_offset_past_int32(ctx: DeviceContext) raises:
     """Routes experts on both sides of the 32-bit element offset.
 
     The shape is Kimi K3's routed gate/up weight at eight devices. It calls
@@ -496,7 +496,7 @@ def test_vendor_expert_offset_past_int32(ctx: DeviceContext) raises:
     _ = c_dev^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Single matmul
         test_vendor[

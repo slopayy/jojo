@@ -21,9 +21,9 @@ from nn.gather_scatter import gather_elements
 from std.utils.index import Index
 
 
-def bench_gather(mut m: Bench, spec: GatherSpec) raises:
+fn bench_gather(mut m: Bench, spec: GatherSpec) raises:
     @inline(.always)
-    def bench_gather_wrapper(
+    fn bench_gather_wrapper(
         mut b: Bencher, concrete_spec: GatherSpec
     ) raises {}:
         bench_gather(b, concrete_spec)
@@ -33,7 +33,7 @@ def bench_gather(mut m: Bench, spec: GatherSpec) raises:
     )
 
 
-def bench_gather(mut bencher: Bencher, spec: GatherSpec) raises:
+fn bench_gather(mut bencher: Bencher, spec: GatherSpec) raises:
     var index_rand_min = 0
     var index_rand_max = spec.m1 - 1
 
@@ -62,7 +62,7 @@ def bench_gather(mut bencher: Bencher, spec: GatherSpec) raises:
     var output_tensor = TileTensor(output_ptr, row_major(Coord(indices_shape)))
 
     @inline(.always)
-    def bench_fn() raises {
+    fn bench_fn() raises {
         var data_tensor,
         var indices_tensor,
         var output_tensor,
@@ -88,7 +88,7 @@ struct GatherSpec(ImplicitlyCopyable, Writable):
     var n2: Int
 
     # fmt: off
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes a string representation of the gather spec.
 
         Args:
@@ -102,7 +102,7 @@ struct GatherSpec(ImplicitlyCopyable, Writable):
     # fmt: on
 
 
-def main() raises:
+fn main() raises:
     var m = Bench(BenchConfig(num_repetitions=2))
     bench_gather(m, GatherSpec(axis=1, m1=400, m2=400, n1=200, n2=200))
     bench_gather(m, GatherSpec(axis=1, m1=1000, m2=1000, n1=200, n2=200))

@@ -23,19 +23,19 @@ from .utils import _get_dylib_function
 comptime cufftHandle = ffi.c_uint
 
 
-def cufftCreate(handle: UnsafePointer[cufftHandle, _]) raises -> Status:
+fn cufftCreate(handle: UnsafePointer[cufftHandle, _]) raises -> Status:
     return _get_dylib_function[
         "cufftCreate", def(type_of(handle)) thin -> Status
     ]()(handle)
 
 
-def cufftGetVersion(version: UnsafePointer[ffi.c_int, _]) raises -> Status:
+fn cufftGetVersion(version: UnsafePointer[ffi.c_int, _]) raises -> Status:
     return _get_dylib_function[
         "cufftGetVersion", def(type_of(version)) thin -> Status
     ]()(version)
 
 
-def cufftExecZ2Z(
+fn cufftExecZ2Z(
     plan: cufftHandle,
     idata: UnsafePointer[ComplexFloat64, _],
     odata: UnsafePointer[ComplexFloat64, _],
@@ -52,7 +52,7 @@ def cufftExecZ2Z(
     ]()(plan, idata, odata, direction)
 
 
-def cufftExecC2C(
+fn cufftExecC2C(
     plan: cufftHandle,
     idata: UnsafePointer[ComplexFloat32, _],
     odata: UnsafePointer[ComplexFloat32, _],
@@ -69,7 +69,7 @@ def cufftExecC2C(
     ]()(plan, idata, odata, direction)
 
 
-def cufftExecR2C(
+fn cufftExecR2C(
     plan: cufftHandle,
     idata: UnsafePointer[ffi.c_float, _],
     odata: UnsafePointer[ComplexFloat32, _],
@@ -84,7 +84,7 @@ def cufftExecR2C(
     ]()(plan, idata, odata)
 
 
-def cufftSetWorkArea(
+fn cufftSetWorkArea(
     plan: cufftHandle, work_area: OpaquePointer[_]
 ) raises -> Status:
     return _get_dylib_function[
@@ -92,7 +92,7 @@ def cufftSetWorkArea(
     ]()(plan, work_area)
 
 
-def cufftPlan1d(
+fn cufftPlan1d(
     plan: UnsafePointer[cufftHandle, _],
     nx: ffi.c_int,
     type: Type,
@@ -104,7 +104,7 @@ def cufftPlan1d(
     ]()(plan, nx, type, batch)
 
 
-def cufftMakePlan2d(
+fn cufftMakePlan2d(
     plan: cufftHandle,
     nx: ffi.c_int,
     ny: ffi.c_int,
@@ -119,7 +119,7 @@ def cufftMakePlan2d(
     ]()(plan, nx, ny, type, work_size)
 
 
-def cufftSetPlanPropertyInt64(
+fn cufftSetPlanPropertyInt64(
     plan: cufftHandle, property: Property, input_value_int: ffi.c_long_long
 ) raises -> Status:
     return _get_dylib_function[
@@ -128,7 +128,7 @@ def cufftSetPlanPropertyInt64(
     ]()(plan, property, input_value_int)
 
 
-def cufftPlan2d(
+fn cufftPlan2d(
     plan: UnsafePointer[cufftHandle, _],
     nx: ffi.c_int,
     ny: ffi.c_int,
@@ -140,7 +140,7 @@ def cufftPlan2d(
     ]()(plan, nx, ny, type)
 
 
-def cufftMakePlan1d(
+fn cufftMakePlan1d(
     plan: cufftHandle,
     nx: ffi.c_int,
     type: Type,
@@ -155,7 +155,7 @@ def cufftMakePlan1d(
     ]()(plan, nx, type, batch, work_size)
 
 
-def cufftExecC2R(
+fn cufftExecC2R(
     plan: cufftHandle,
     idata: UnsafePointer[ComplexFloat32, _],
     odata: UnsafePointer[ffi.c_float, _],
@@ -170,7 +170,7 @@ def cufftExecC2R(
     ]()(plan, idata, odata)
 
 
-def cufftMakePlanMany(
+fn cufftMakePlanMany(
     plan: cufftHandle,
     rank: ffi.c_int,
     n: UnsafePointer[ffi.c_int, _],
@@ -216,7 +216,7 @@ def cufftMakePlanMany(
     )
 
 
-def cufftSetAutoAllocation(
+fn cufftSetAutoAllocation(
     plan: cufftHandle, auto_allocate: ffi.c_int
 ) raises -> Status:
     return _get_dylib_function[
@@ -224,7 +224,7 @@ def cufftSetAutoAllocation(
     ]()(plan, auto_allocate)
 
 
-def cufftEstimate1d(
+fn cufftEstimate1d(
     nx: ffi.c_int,
     type: Type,
     batch: ffi.c_int,
@@ -236,7 +236,7 @@ def cufftEstimate1d(
     ]()(nx, type, batch, work_size)
 
 
-def cufftGetSize(
+fn cufftGetSize(
     handle: cufftHandle, work_size: UnsafePointer[Int, _]
 ) raises -> Status:
     return _get_dylib_function[
@@ -244,7 +244,7 @@ def cufftGetSize(
     ]()(handle, work_size)
 
 
-def cufftExecZ2D(
+fn cufftExecZ2D(
     plan: cufftHandle,
     idata: UnsafePointer[ComplexFloat64, _],
     odata: UnsafePointer[ffi.c_double, _],
@@ -259,7 +259,7 @@ def cufftExecZ2D(
     ]()(plan, idata, odata)
 
 
-def cufftEstimate2d(
+fn cufftEstimate2d(
     nx: ffi.c_int, ny: ffi.c_int, type: Type, work_size: UnsafePointer[Int, _]
 ) raises -> Status:
     return _get_dylib_function[
@@ -268,13 +268,13 @@ def cufftEstimate2d(
     ]()(nx, ny, type, work_size)
 
 
-def cufftSetStream(plan: cufftHandle, stream: CUstream) raises -> Status:
+fn cufftSetStream(plan: cufftHandle, stream: CUstream) raises -> Status:
     return _get_dylib_function[
         "cufftSetStream", def(cufftHandle, CUstream) thin -> Status
     ]()(plan, stream)
 
 
-def cufftMakePlanMany64(
+fn cufftMakePlanMany64(
     plan: cufftHandle,
     rank: ffi.c_int,
     n: UnsafePointer[ffi.c_long_long, _],
@@ -320,7 +320,7 @@ def cufftMakePlanMany64(
     )
 
 
-def cufftGetSize1d(
+fn cufftGetSize1d(
     handle: cufftHandle,
     nx: ffi.c_int,
     type: Type,
@@ -335,7 +335,7 @@ def cufftGetSize1d(
     ]()(handle, nx, type, batch, work_size)
 
 
-def cufftMakePlan3d(
+fn cufftMakePlan3d(
     plan: cufftHandle,
     nx: ffi.c_int,
     ny: ffi.c_int,
@@ -356,7 +356,7 @@ def cufftMakePlan3d(
     ]()(plan, nx, ny, nz, type, work_size)
 
 
-def cufftGetSizeMany(
+fn cufftGetSizeMany(
     handle: cufftHandle,
     rank: ffi.c_int,
     n: UnsafePointer[ffi.c_int, _],
@@ -402,7 +402,7 @@ def cufftGetSizeMany(
     )
 
 
-def cufftPlan3d(
+fn cufftPlan3d(
     plan: UnsafePointer[cufftHandle, _],
     nx: ffi.c_int,
     ny: ffi.c_int,
@@ -417,7 +417,7 @@ def cufftPlan3d(
     ]()(plan, nx, ny, nz, type)
 
 
-def cufftPlanMany(
+fn cufftPlanMany(
     plan: UnsafePointer[cufftHandle, _],
     rank: ffi.c_int,
     n: UnsafePointer[ffi.c_int, _],
@@ -460,7 +460,7 @@ def cufftPlanMany(
     )
 
 
-def cufftResetPlanProperty(
+fn cufftResetPlanProperty(
     plan: cufftHandle, property: Property
 ) raises -> Status:
     return _get_dylib_function[
@@ -468,7 +468,7 @@ def cufftResetPlanProperty(
     ]()(plan, property)
 
 
-def cufftGetSize3d(
+fn cufftGetSize3d(
     handle: cufftHandle,
     nx: ffi.c_int,
     ny: ffi.c_int,
@@ -489,7 +489,7 @@ def cufftGetSize3d(
     ]()(handle, nx, ny, nz, type, work_size)
 
 
-def cufftGetProperty(
+fn cufftGetProperty(
     type: LibraryProperty, value: UnsafePointer[ffi.c_int, _]
 ) raises -> Status:
     return _get_dylib_function[
@@ -498,7 +498,7 @@ def cufftGetProperty(
     ]()(type, value)
 
 
-def cufftGetSizeMany64(
+fn cufftGetSizeMany64(
     plan: cufftHandle,
     rank: ffi.c_int,
     n: UnsafePointer[ffi.c_long_long, _],
@@ -544,13 +544,13 @@ def cufftGetSizeMany64(
     )
 
 
-def cufftDestroy(plan: cufftHandle) raises -> Status:
+fn cufftDestroy(plan: cufftHandle) raises -> Status:
     return _get_dylib_function[
         "cufftDestroy", def(cufftHandle) thin -> Status
     ]()(plan)
 
 
-def cufftEstimateMany(
+fn cufftEstimateMany(
     rank: ffi.c_int,
     n: UnsafePointer[ffi.c_int, _],
     inembed: UnsafePointer[ffi.c_int, _],
@@ -593,7 +593,7 @@ def cufftEstimateMany(
     )
 
 
-def cufftExecD2Z(
+fn cufftExecD2Z(
     plan: cufftHandle,
     idata: UnsafePointer[ffi.c_double, _],
     odata: UnsafePointer[ComplexFloat64, _],
@@ -608,7 +608,7 @@ def cufftExecD2Z(
     ]()(plan, idata, odata)
 
 
-def cufftEstimate3d(
+fn cufftEstimate3d(
     nx: ffi.c_int,
     ny: ffi.c_int,
     nz: ffi.c_int,
@@ -623,7 +623,7 @@ def cufftEstimate3d(
     ]()(nx, ny, nz, type, work_size)
 
 
-def cufftGetSize2d(
+fn cufftGetSize2d(
     handle: cufftHandle,
     nx: ffi.c_int,
     ny: ffi.c_int,
@@ -638,7 +638,7 @@ def cufftGetSize2d(
     ]()(handle, nx, ny, type, work_size)
 
 
-def cufftGetPlanPropertyInt64(
+fn cufftGetPlanPropertyInt64(
     plan: cufftHandle,
     property: Property,
     return_ptr_value: UnsafePointer[ffi.c_long_long, _],

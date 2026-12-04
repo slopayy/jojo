@@ -16,7 +16,7 @@
 from std.memory import MaybeUninit
 
 
-def main() raises:
+fn main() raises:
     var uninit = MaybeUninit[String]()
     # CHECK: error: invalid call to 'write': violated constraint
     uninit.write("hello")

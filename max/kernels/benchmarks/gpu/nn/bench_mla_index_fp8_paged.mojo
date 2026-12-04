@@ -94,7 +94,7 @@ comptime _ARM_PHYSICAL = 3
 comptime _NUM_ARMS = 4
 
 
-def _arm_label(label: String, arm: Int) -> String:
+fn _arm_label(label: String, arm: Int) -> String:
     var name = StaticString("remap=none")
     if arm == _ARM_FUSED:
         name = "remap=fused"
@@ -107,7 +107,7 @@ def _arm_label(label: String, arm: Int) -> String:
     return String(name)
 
 
-def _budget_list(s: String) raises -> List[Int]:
+fn _budget_list(s: String) raises -> List[Int]:
     """Parse `a,b,c` into MB budgets; `0` means the op's own default.
 
     Args:
@@ -131,7 +131,7 @@ def _budget_list(s: String) raises -> List[Int]:
     return out^
 
 
-def _run_name[
+fn _run_name[
     num_heads: Int,
     depth: Int,
     page_size: Int,
@@ -167,7 +167,7 @@ def _run_name[
     # fmt: on
 
 
-def execute_mla_indexer_paged[
+fn execute_mla_indexer_paged[
     num_heads: Int,
     depth: Int,
     page_size: Int,
@@ -409,7 +409,7 @@ def execute_mla_indexer_paged[
         comptime for arm in range(_NUM_ARMS):
 
             @inline(.always)
-            def kernel_launch(
+            fn kernel_launch(
                 launch_ctx: DeviceContext,
             ) raises {mut o_tile, imm}:
                 comptime if arm == _ARM_FUSED or arm == _ARM_PHYSICAL:
@@ -474,7 +474,7 @@ def execute_mla_indexer_paged[
                     )
 
             @inline(.always)
-            def bench_func(mut b: Bencher) raises {imm}:
+            fn bench_func(mut b: Bencher) raises {imm}:
                 bencher_iter_custom(b, kernel_launch, ctx)
 
             var name = _run_name[
@@ -523,7 +523,7 @@ def execute_mla_indexer_paged[
     _ = phys_device
 
 
-def main() raises:
+fn main() raises:
     # The indexer is REPLICATED per tensor-parallel rank, not sharded: the
     # `Indexer` layer computes an `n_local_heads` but never uses it, reshaping
     # to the full `index_n_heads` instead. So GLM 5.2 puts 32 heads through this

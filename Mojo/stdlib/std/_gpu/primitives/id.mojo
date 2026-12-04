@@ -42,14 +42,14 @@ from std.sys.info import (
 # TODO: Some day we should use typed string literals or 'requires' clauses to
 #       enforce this at the type system level.
 # https://github.com/modular/modular/issues/1278
-def _verify_xyz[dim: StaticString]():
+fn _verify_xyz[dim: StaticString]():
     comptime assert (
         dim == "x" or dim == "y" or dim == "z"
     ), "the dimension must be x, y, or z"
 
 
 @inline(.always)
-def _get_gcn_idx[offset: Int, dtype: DType]() -> Int:
+fn _get_gcn_idx[offset: Int, dtype: DType]() -> Int:
     var ptr = llvm_intrinsic[
         "llvm.amdgcn.implicitarg.ptr",
         Pointer[Scalar[dtype], MutUntrackedOrigin, address_space=.CONSTANT],
@@ -64,7 +64,7 @@ def _get_gcn_idx[offset: Int, dtype: DType]() -> Int:
 
 
 @inline(.nodebug)
-def lane_id() -> Int:
+fn lane_id() -> Int:
     """Returns the lane ID of the current thread within its warp.
 
     The lane ID is a unique identifier for each thread within a warp, ranging from 0 to
@@ -78,7 +78,7 @@ def lane_id() -> Int:
 
 
 @inline(.nodebug)
-def _lane_id() -> Int:
+fn _lane_id() -> Int:
     comptime assert is_gpu(), "This function only applies to GPUs."
 
     comptime if is_nvidia_gpu():
@@ -125,12 +125,12 @@ struct _ThreadIdx(Defaultable, TrivialRegisterPassable):
     """
 
     @inline(.nodebug)
-    def __init__(out self):
+    fn __init__(out self):
         return
 
     @inline(.nodebug)
     @staticmethod
-    def _get_intrinsic_name[dim: StringLiteral]() -> StaticString:
+    fn _get_intrinsic_name[dim: StringLiteral]() -> StaticString:
         comptime if is_nvidia_gpu():
             return "llvm.nvvm.read.ptx.sreg.tid." + dim
         elif is_amd_gpu():
@@ -143,7 +143,7 @@ struct _ThreadIdx(Defaultable, TrivialRegisterPassable):
             ]()
 
     @inline(.nodebug)
-    def __getattr_param__[dim: StringLiteral](self) -> Int:
+    fn __getattr_param__[dim: StringLiteral](self) -> Int:
         """Gets the `x`, `y`, or `z` coordinates of a thread within a block.
 
         Returns:
@@ -170,12 +170,12 @@ struct _BlockIdx(Defaultable, TrivialRegisterPassable):
     """
 
     @inline(.nodebug)
-    def __init__(out self):
+    fn __init__(out self):
         return
 
     @inline(.nodebug)
     @staticmethod
-    def _get_intrinsic_name[dim: StringLiteral]() -> StaticString:
+    fn _get_intrinsic_name[dim: StringLiteral]() -> StaticString:
         comptime if is_nvidia_gpu():
             return "llvm.nvvm.read.ptx.sreg.ctaid." + dim
         elif is_amd_gpu():
@@ -188,7 +188,7 @@ struct _BlockIdx(Defaultable, TrivialRegisterPassable):
             ]()
 
     @inline(.nodebug)
-    def __getattr_param__[dim: StringLiteral](self) -> Int:
+    fn __getattr_param__[dim: StringLiteral](self) -> Int:
         """Gets the `x`, `y`, or `z` coordinates of a block within a grid.
 
         Returns:
@@ -213,11 +213,11 @@ struct _BlockDim(Defaultable, TrivialRegisterPassable):
     block."""
 
     @inline(.nodebug)
-    def __init__(out self):
+    fn __init__(out self):
         return
 
     @inline(.nodebug)
-    def __getattr_param__[dim: StaticString](self) -> Int:
+    fn __getattr_param__[dim: StaticString](self) -> Int:
         """Gets the `x`, `y`, or `z` dimension of the block.
 
         Returns:
@@ -240,7 +240,7 @@ struct _BlockDim(Defaultable, TrivialRegisterPassable):
             return Int(i)
         elif is_amd_gpu():
 
-            def _get_offset() -> Int:
+            fn _get_offset() -> Int:
                 comptime match dim:
                     case "x":
                         return 6
@@ -274,11 +274,11 @@ struct _GridDim(Defaultable, TrivialRegisterPassable):
     grid."""
 
     @inline(.nodebug)
-    def __init__(out self):
+    fn __init__(out self):
         return
 
     @inline(.nodebug)
-    def __getattr_param__[dim: StaticString](self) -> Int:
+    fn __getattr_param__[dim: StaticString](self) -> Int:
         """Gets the `x`, `y`, or `z` dimension of the grid.
 
         Returns:
@@ -294,7 +294,7 @@ struct _GridDim(Defaultable, TrivialRegisterPassable):
             return Int(i)
         elif is_amd_gpu():
 
-            def _get_offset() -> Int:
+            fn _get_offset() -> Int:
                 comptime match dim:
                     case "x":
                         return 0
@@ -336,11 +336,11 @@ struct _GlobalIdx(Defaultable, TrivialRegisterPassable):
     the kernel launch."""
 
     @inline(.nodebug)
-    def __init__(out self):
+    fn __init__(out self):
         return
 
     @inline(.nodebug)
-    def __getattr_param__[dim: StringLiteral](self) -> Int:
+    fn __getattr_param__[dim: StringLiteral](self) -> Int:
         """Gets the `x`, `y`, or `z` dimension of the program.
 
         Returns:
@@ -369,11 +369,11 @@ struct _ClusterDim(Defaultable, TrivialRegisterPassable):
     cluster."""
 
     @inline(.nodebug)
-    def __init__(out self):
+    fn __init__(out self):
         return
 
     @inline(.nodebug)
-    def __getattr_param__[dim: StaticString](self) -> Int:
+    fn __getattr_param__[dim: StaticString](self) -> Int:
         """Gets the `x`, `y`, or `z` dimension of the cluster.
 
         Returns:
@@ -404,16 +404,16 @@ struct _ClusterIdx(Defaultable, TrivialRegisterPassable):
     a cluster within a grid."""
 
     @inline(.nodebug)
-    def __init__(out self):
+    fn __init__(out self):
         return
 
     @inline(.nodebug)
     @staticmethod
-    def _get_intrinsic_name[dim: StringLiteral]() -> StaticString:
+    fn _get_intrinsic_name[dim: StringLiteral]() -> StaticString:
         return "llvm.nvvm.read.ptx.sreg.clusterid." + dim
 
     @inline(.nodebug)
-    def __getattr_param__[dim: StringLiteral](self) -> Int:
+    fn __getattr_param__[dim: StringLiteral](self) -> Int:
         """Gets the `x`, `y`, or `z` coordinates of a cluster within a grid.
 
         Returns:
@@ -443,16 +443,16 @@ struct _ClusterBlockIdx(Defaultable, TrivialRegisterPassable):
     a threadblock within a cluster."""
 
     @inline(.nodebug)
-    def __init__(out self):
+    fn __init__(out self):
         return
 
     @inline(.nodebug)
     @staticmethod
-    def _get_intrinsic_name[dim: StringLiteral]() -> StaticString:
+    fn _get_intrinsic_name[dim: StringLiteral]() -> StaticString:
         return "llvm.nvvm.read.ptx.sreg.cluster.ctaid." + dim
 
     @inline(.nodebug)
-    def __getattr_param__[dim: StringLiteral](self) -> Int:
+    fn __getattr_param__[dim: StringLiteral](self) -> Int:
         """Gets the `x`, `y`, or `z` coordinates of a threadblock within a cluster.
 
         Returns:

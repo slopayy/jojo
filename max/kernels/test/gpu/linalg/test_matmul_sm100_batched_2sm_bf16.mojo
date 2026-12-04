@@ -36,14 +36,14 @@ from std.utils.index import Index, IndexList
 from std.utils.static_tuple import StaticTuple
 
 
-def simple_init() -> Bool:
+fn simple_init() -> Bool:
     for arg in argv():
         if arg == "--simple-init":
             return True
     return False
 
 
-def test_blackwell_batched_matmul_tma_umma_warp_specialized[
+fn test_blackwell_batched_matmul_tma_umma_warp_specialized[
     BatchType: CoordLike,
     MType: CoordLike,
     NType: CoordLike,
@@ -191,7 +191,7 @@ def test_blackwell_batched_matmul_tma_umma_warp_specialized[
     _ = c_device_ref^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime dtype = DType.bfloat16
         comptime swizzle = TensorMapSwizzle.SWIZZLE_128B

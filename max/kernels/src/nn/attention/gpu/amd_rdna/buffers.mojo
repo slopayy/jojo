@@ -143,7 +143,7 @@ struct KBufferRDNA[
     var load_tile_id: Int
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         gmem_tile: TileTensor[
             Self.cache_dtype,
@@ -168,11 +168,11 @@ struct KBufferRDNA[
 
     @inline(.always)
     @staticmethod
-    def get_dtype() -> DType:
+    fn get_dtype() -> DType:
         return Self._dtype
 
     @inline(.always)
-    def load_from_dram(mut self):
+    fn load_from_dram(mut self):
         """Load the next BK strip of K from DRAM into the staging
         register slot. The gmem_tile's runtime row count drives SRD
         OOB clamping for unaligned tail tiles."""
@@ -191,11 +191,11 @@ struct KBufferRDNA[
         self.load_tile_id = (self.load_tile_id + 1) % Self.num_stages
 
     @inline(.always)
-    def get_mma_tile(self) -> Self.MMATileType:
+    fn get_mma_tile(self) -> Self.MMATileType:
         return self.mma_tile
 
     @inline(.always)
-    def copy_to_shared[tile_id: Int = 0](self):
+    fn copy_to_shared[tile_id: Int = 0](self):
         """Write the staging register slot `tile_id` to LDS, distributing
         the (BN, BK) tile across threads using the same row_major(
         _thread_rows, _thread_cols) layout as `load_from_dram`.
@@ -225,7 +225,7 @@ struct KBufferRDNA[
                 self.smem_tile[smem_row, smem_col + j] = src[i, j]
 
     @inline(.always)
-    def load_from_shared[k_mma: Int](self):
+    fn load_from_shared[k_mma: Int](self):
         """SMEM->fragment, wave-cooperative.
 
         K is the A operand under swap_a_b. RDNA WMMA A maps
@@ -366,7 +366,7 @@ struct VBufferRDNA[
     var remaining_rows: Int
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         gmem_tile: TileTensor[
             Self.cache_dtype,
@@ -400,16 +400,16 @@ struct VBufferRDNA[
 
     @inline(.always)
     @staticmethod
-    def get_dtype() -> DType:
+    fn get_dtype() -> DType:
         return Self._dtype
 
     @inline(.always)
     @staticmethod
-    def pad[dim: Int]() -> Int:
+    fn pad[dim: Int]() -> Int:
         return pad[Self.cache_dtype, Self.depth, dim]()
 
     @inline(.always)
-    def load_from_dram(mut self):
+    fn load_from_dram(mut self):
         """Load the next BK strip of V from DRAM into the staging
         register slot. Per-thread chunks are bounds-clamped via
         `remaining_rows` for the unaligned tail tile."""
@@ -459,11 +459,11 @@ struct VBufferRDNA[
         self.current_stage = (self.current_stage + 1) % Self.num_stages
 
     @inline(.always)
-    def get_mma_tile(self) -> Self.MMATileType:
+    fn get_mma_tile(self) -> Self.MMATileType:
         return self.mma_tile
 
     @inline(.always)
-    def copy_to_shared[tile_id: Int = 0](self):
+    fn copy_to_shared[tile_id: Int = 0](self):
         """V transpose-on-write: smem[depth_pos, seq_pos] from
         load_tile[seq_pos, depth_pos] (with depth_pos blocked into
         `simd_width`-wide column groups along the SMEM row axis).
@@ -517,7 +517,7 @@ struct VBufferRDNA[
                     self.smem_tile[smem_row, Int(smem_col)] = val
 
     @inline(.always)
-    def load_from_shared[k_mma: Int](self):
+    fn load_from_shared[k_mma: Int](self):
         """SMEM->fragment, wave-cooperative.
 
         V is transposed in SMEM as `[depth, key]`. Under swap_a_b V is
@@ -626,11 +626,11 @@ struct QRegisterBufferRDNA[
 
     @staticmethod
     @inline(.always)
-    def get_dtype() -> DType:
+    fn get_dtype() -> DType:
         return Self.reg_dtype
 
     @inline(.always)
-    def __init__[
+    fn __init__[
         q_layout: TensorLayout,
         q_engine: TensorEngine,
     ](
@@ -704,7 +704,7 @@ struct QRegisterBufferRDNA[
                             self.reg_tile[frag_idx, Self.simd_width + j] = 0
 
     @inline(.always)
-    def get_mma_tile[tile_idx: Int, k_idx: Int](self) -> Self.MMATileType:
+    fn get_mma_tile[tile_idx: Int, k_idx: Int](self) -> Self.MMATileType:
         """MMA fragment for the `tile_idx`-th depth tile, `k_idx`-th K
         strip within it.
 
@@ -719,11 +719,11 @@ struct QRegisterBufferRDNA[
         )
 
     @inline(.always)
-    def get_reg_tile[stage: Int = 0](self) -> Self.RegisterTileType:
+    fn get_reg_tile[stage: Int = 0](self) -> Self.RegisterTileType:
         return self.reg_tile
 
     @inline(.always)
-    def zero(self):
+    fn zero(self):
         _ = self.reg_tile.fill(0)
 
 
@@ -764,22 +764,22 @@ struct OutputRegisterBufferRDNA[
     var reg_tile: Self.RegisterTileType
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         self.reg_tile = tt_stack_allocation[Self.dtype, address_space=.LOCAL](
             Self.reg_tile_layout
         )
 
     @staticmethod
     @inline(.always)
-    def get_dtype() -> DType:
+    fn get_dtype() -> DType:
         return Self.reg_dtype
 
     @inline(.always)
-    def zero(self):
+    fn zero(self):
         _ = self.reg_tile.fill(0)
 
     @inline(.always)
-    def get_reg_tile[stage: Int = 0](self) -> Self.RegisterTileType:
+    fn get_reg_tile[stage: Int = 0](self) -> Self.RegisterTileType:
         return self.reg_tile
 
 
@@ -854,7 +854,7 @@ struct PRegisterBufferRDNA[
     ]
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         shared_ptr: UnsafePointer[
             Scalar[Self.dtype], MutAnyOrigin, address_space=.SHARED
@@ -866,7 +866,7 @@ struct PRegisterBufferRDNA[
         self.shared_memory_ptr = shared_ptr
 
     @inline(.always)
-    def get_mma_tile[tile_idx: Int, k_idx: Int](self) -> Self.MMATileType:
+    fn get_mma_tile[tile_idx: Int, k_idx: Int](self) -> Self.MMATileType:
         """Load one MMA fragment from the SMEM-staged P scores. SMEM is
         keyed as `key * BM + seq`; each lane reads its (seq, key) slot.
 
@@ -895,19 +895,19 @@ struct PRegisterBufferRDNA[
 
     @staticmethod
     @inline(.always)
-    def get_dtype() -> DType:
+    fn get_dtype() -> DType:
         return Self.mma_dtype
 
     @inline(.always)
-    def zero(self):
+    fn zero(self):
         _ = self.reg_tile.fill(0)
 
     @inline(.always)
-    def get_reg_tile[stage: Int = 0](self) -> Self.RegisterTileType:
+    fn get_reg_tile[stage: Int = 0](self) -> Self.RegisterTileType:
         return self.reg_tile
 
     @inline(.always)
-    def copy_to_shared[chunk_idx: Int](self):
+    fn copy_to_shared[chunk_idx: Int](self):
         """Cast accumulator → dtype and write the `chunk_idx`-th BK
         chunk of P to SMEM. Only the warp that owns that chunk
         participates.

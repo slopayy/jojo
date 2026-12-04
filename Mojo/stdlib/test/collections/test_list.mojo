@@ -40,7 +40,7 @@ from std.testing.prop import PropTest
 from std.testing.prop.strategy import SIMD, List
 
 
-def test_mojo_issue_698() raises:
+fn test_mojo_issue_698() raises:
     var list = List[Float64]()
     for i in range(5):
         list.append(Float64(i))
@@ -52,7 +52,7 @@ def test_mojo_issue_698() raises:
     assert_equal(4.0, list[4])
 
 
-def test_list() raises:
+fn test_list() raises:
     var list = List[Int]()
 
     for i in range(5):
@@ -81,7 +81,7 @@ def test_list() raises:
     assert_equal(7, list[len(list) - 1])
 
 
-def test_list_pattern_starred_element() raises:
+fn test_list_pattern_starred_element() raises:
     var values: List[Int] = [1, 2, 3, 4, 5, 6]
 
     var [a, b, *middle, e, f] = values
@@ -109,15 +109,15 @@ def test_list_pattern_starred_element() raises:
 
 
 struct WeirdList[T: AnyType]:
-    def __init__(out self, var *values: Self.T, __list_literal__: NoneType):
+    fn __init__(out self, var *values: Self.T, __list_literal__: NoneType):
         pass
 
 
-def take_generic_weird_list(list: WeirdList[_]) raises:
+fn take_generic_weird_list(list: WeirdList[_]) raises:
     pass
 
 
-def test_list_literal() raises:
+fn test_list_literal() raises:
     var list: List[Int] = [1, 2, 3]
     assert_equal(3, len(list))
     assert_equal(1, list[0])
@@ -137,7 +137,7 @@ def test_list_literal() raises:
     # take_generic_weird_list([1, 2.0])
 
 
-def test_list_unsafe_get() raises:
+fn test_list_unsafe_get() raises:
     var list = List[Int]()
 
     for i in range(5):
@@ -158,7 +158,7 @@ def test_list_unsafe_get() raises:
     assert_equal(2, list.unsafe_get(0))
 
 
-def test_list_unsafe_set() raises:
+fn test_list_unsafe_set() raises:
     var list = List[Int]()
 
     for i in range(5):
@@ -178,7 +178,7 @@ def test_list_unsafe_set() raises:
     assert_equal(list[4], 40)
 
 
-def test_list_clear() raises:
+fn test_list_clear() raises:
     var list: List = [1, 2, 3]
     assert_equal(len(list), 3)
     assert_equal(list.capacity(), 3)
@@ -188,14 +188,14 @@ def test_list_clear() raises:
     assert_equal(list.capacity(), 3)
 
 
-def test_list_to_bool_conversion() raises:
+fn test_list_to_bool_conversion() raises:
     assert_false(List[String]())
     assert_true(List[String](["a"]))
     assert_true(List[String](["", "a"]))
     assert_true(List[String]([""]))
 
 
-def test_list_pop() raises:
+fn test_list_pop() raises:
     var list = List[Int]()
     # Test pop with index
     for i in range(6):
@@ -224,7 +224,7 @@ def test_list_pop() raises:
     assert_equal(0, len(list))
 
 
-def test_list_variadic_constructor() raises:
+fn test_list_variadic_constructor() raises:
     var l: List = [2, 4, 6]
     assert_equal(3, len(l))
     assert_equal(2, l[0])
@@ -247,7 +247,7 @@ def test_list_variadic_constructor() raises:
     assert_equal(l2[2].copy_count, 0)
 
 
-def test_list_resize() raises:
+fn test_list_resize() raises:
     var l: List[Int] = [1]
     assert_equal(1, len(l))
     l.resize(2, 0)
@@ -258,8 +258,8 @@ def test_list_resize() raises:
 
 
 # TODO: Rework to use property testing framework.
-def test_list_reverse_property_test() raises:
-    def properties(forward: List[Int]) raises:
+fn test_list_reverse_property_test() raises:
+    fn properties(forward: List[Int]) raises:
         var rev = forward.copy()
         rev.reverse()
 
@@ -270,7 +270,7 @@ def test_list_reverse_property_test() raises:
     PropTest().test[properties](List[Int].strategy(Int.strategy()))
 
 
-def test_list_reverse() raises:
+fn test_list_reverse() raises:
     #
     # Test reversing the list []
     #
@@ -336,7 +336,7 @@ def test_list_reverse() raises:
     assert_equal(vec[1], 5)
 
 
-def test_list_reverse_move_count() raises:
+fn test_list_reverse_move_count() raises:
     # Create this vec with enough capacity to avoid moves due to resizing.
     var vec = List[MoveCounter[Int]](capacity=5)
     vec.append(MoveCounter(1))
@@ -381,7 +381,7 @@ def test_list_reverse_move_count() raises:
     assert_equal(vec[4].move_count, 3)
 
 
-def test_list_insert() raises:
+fn test_list_insert() raises:
     #
     # Test the list [1, 2, 3] created with insert
     #
@@ -443,7 +443,7 @@ def test_list_insert() raises:
         assert_equal(value, i + 1)
 
 
-def test_list_index() raises:
+fn test_list_index() raises:
     var test_list_a: List = [10, 20, 30, 40, 50]
 
     # Basic Functionality Tests
@@ -524,7 +524,7 @@ def test_list_index() raises:
         _ = test_list_b.index(20, start=4, stop=5)
 
 
-def test_list_append() raises:
+fn test_list_append() raises:
     var items = List[UInt32]()
     items.append(1)
     items.append(2)
@@ -532,7 +532,7 @@ def test_list_append() raises:
     assert_equal(items, [UInt32(1), 2, 3])
 
 
-def test_list_insert_move_count() raises:
+fn test_list_insert_move_count() raises:
     # Preallocate so reallocation does not contribute moves.
     var vec = List[MoveCounter[Int]](capacity=4)
     vec.append(MoveCounter(1))
@@ -555,7 +555,7 @@ def test_list_insert_move_count() raises:
     assert_equal(vec[3].move_count, 2)
 
 
-def test_list_insert_middle_move_count() raises:
+fn test_list_insert_middle_move_count() raises:
     # Inserting past the front must leave everything before `i` alone. Index 0
     # drops `i` out of the shift arithmetic, so an off-by-one in it only shows
     # up on a middle insert.
@@ -578,7 +578,7 @@ def test_list_insert_middle_move_count() raises:
     assert_equal(vec[4].move_count, 2)
 
 
-def test_list_extend() raises:
+fn test_list_extend() raises:
     var items: List[UInt32] = [1, 2, 3]
     var copy = items.copy()
     items.extend(copy^)
@@ -601,7 +601,7 @@ def test_list_extend() raises:
     assert_equal(items, [UInt32(1), 2, 3, 1, 2, 3])
 
 
-def test_list_extend_non_trivial() raises:
+fn test_list_extend_non_trivial() raises:
     # Tests three things:
     #   - extend() for non-plain-old-data types
     #   - extend() with mixed-length self and other lists
@@ -634,7 +634,7 @@ def test_list_extend_non_trivial() raises:
     assert_equal(v1[4].move_count, 2)
 
 
-def test_list_extend_trivial_copy_nontrivial_move() raises:
+fn test_list_extend_trivial_copy_nontrivial_move() raises:
     var v1 = List[TriviallyCopyableMoveCounter](capacity=1)
     var v2: List = [TriviallyCopyableMoveCounter(0)]
 
@@ -646,7 +646,7 @@ def test_list_extend_trivial_copy_nontrivial_move() raises:
     assert_equal(v1[0].move_count, 2)
 
 
-def test_list_extend_growth_is_amortized() raises:
+fn test_list_extend_growth_is_amortized() raises:
     # Extending in a loop must at least double the capacity each time it
     # reallocates, otherwise repeated extends are quadratic. Seven chunks of
     # four separate the two policies: growing to exactly what each call asks
@@ -671,7 +671,7 @@ def test_list_extend_growth_is_amortized() raises:
     assert_equal(exact.capacity(), 5)
 
 
-def test_list_resize_growth_is_amortized() raises:
+fn test_list_resize_growth_is_amortized() raises:
     # `resize` grows through the same path as `extend`, so growing by a fixed
     # increment must double as well.
     var filled = List[Int]()
@@ -686,7 +686,7 @@ def test_list_resize_growth_is_amortized() raises:
     assert_true(uninit.capacity() >= 32)
 
 
-def test_2d_dynamic_list() raises:
+fn test_2d_dynamic_list() raises:
     var list = List[List[Int]]()
 
     for i in range(2):
@@ -716,7 +716,7 @@ def test_2d_dynamic_list() raises:
     assert_equal(2, list.capacity())
 
 
-def test_list_explicit_copy() raises:
+fn test_list_explicit_copy() raises:
     var list = List[CopyCounter[]]()
     list.append(CopyCounter())
     var list_copy = list.copy()
@@ -733,7 +733,7 @@ def test_list_explicit_copy() raises:
         assert_equal(val1, val2)
 
 
-def test_no_extra_copies_with_sugared_set_by_field() raises:
+fn test_no_extra_copies_with_sugared_set_by_field() raises:
     var list = List[List[CopyCountedStruct]](capacity=1)
     var child_list = List[CopyCountedStruct](capacity=2)
     child_list.append(CopyCountedStruct("Hello"))
@@ -754,21 +754,21 @@ def test_no_extra_copies_with_sugared_set_by_field() raises:
 # Ensure correct behavior of copy ctor
 # as reported in GH issue 27875 internally and
 # https://github.com/modular/modular/issues/1493
-def test_list_copy_constructor() raises:
+fn test_list_copy_constructor() raises:
     var vec = List[Int](capacity=1)
     var vec_copy = vec.copy()
     vec_copy.append(1)  # Ensure copy constructor doesn't crash
     _ = vec^  # To ensure previous one doesn't invoke move constructor
 
 
-def test_list_iter() raises:
+fn test_list_iter() raises:
     var vs = List[Int]()
     vs.append(1)
     vs.append(2)
     vs.append(3)
 
     # Borrow immutably
-    def sum(vs: List[Int]) -> Int:
+    fn sum(vs: List[Int]) -> Int:
         var sum = 0
         for v in vs:
             sum += v
@@ -777,7 +777,7 @@ def test_list_iter() raises:
     assert_equal(6, sum(vs))
 
 
-def test_list_iter_mutable() raises:
+fn test_list_iter_mutable() raises:
     var vs = [1, 2, 3]
 
     for ref v in vs:
@@ -800,7 +800,7 @@ comptime ObservableElement = Observable[
 ]
 
 
-def make_observable_list(
+fn make_observable_list(
     *, mut copies: Int, mut moves: Int, mut dels: Int, length: Int
 ) -> List[ObservableElement]:
     var list = List[ObservableElement](capacity=length)
@@ -815,7 +815,7 @@ def make_observable_list(
     return list^
 
 
-def test_list_iter_owned() raises:
+fn test_list_iter_owned() raises:
     var copies = 0
     var moves = 0
     var dels = 0
@@ -835,7 +835,7 @@ def test_list_iter_owned() raises:
     assert_equal(dels, 2)
 
 
-def test_list_iter_owned_destroys_elements_if_not_consumed() raises:
+fn test_list_iter_owned_destroys_elements_if_not_consumed() raises:
     var copies = 0
     var moves = 0
     var dels = 0
@@ -849,7 +849,7 @@ def test_list_iter_owned_destroys_elements_if_not_consumed() raises:
     assert_equal(dels, 2)
 
 
-def test_list_iter_owned_destroys_elements_if_partially_consumed() raises:
+fn test_list_iter_owned_destroys_elements_if_partially_consumed() raises:
     var copies = 0
     var moves = 0
     var dels = 0
@@ -874,7 +874,7 @@ def test_list_iter_owned_destroys_elements_if_partially_consumed() raises:
     assert_equal(dels, 2)
 
 
-def test_list_iter_owned_move_only() raises:
+fn test_list_iter_owned_move_only() raises:
     # Consuming iteration only requires `Movable & Deinitable`, not
     # `Copyable`: each element is moved out of the list, not copied.
     var list = [MoveOnly[Int](0), MoveOnly[Int](1), MoveOnly[Int](2)]
@@ -886,14 +886,14 @@ def test_list_iter_owned_move_only() raises:
     assert_equal(total, 3)
 
 
-def test_list_iter_owned_bounds() raises:
+fn test_list_iter_owned_bounds() raises:
     var iter = iter([1, 2, 3])
     for i in range(3, 0, -1):
         assert_equal((i, Optional(i)), iter.bounds())
         _ = iter.__next__()
 
 
-def _test_list_iter_bounds[
+fn _test_list_iter_bounds[
     I: Iterator
 ](var list_iter: I, list_len: Int) raises where conforms_to(
     I.Element, Deinitable
@@ -911,13 +911,13 @@ def _test_list_iter_bounds[
     assert_equal(Optional(0), upper)
 
 
-def test_list_iter_bounds() raises:
+fn test_list_iter_bounds() raises:
     var list = [1, 2, 3]
     _test_list_iter_bounds(iter(list), len(list))
     _test_list_iter_bounds(reversed(list), len(list))
 
 
-def test_list_span() raises:
+fn test_list_span() raises:
     var vs: List = [1, 2, 3]
 
     var es = List(vs[1:])
@@ -976,7 +976,7 @@ def test_list_span() raises:
     assert_equal(es[0], 1)
 
 
-def test_list_realloc_trivial_types() raises:
+fn test_list_realloc_trivial_types() raises:
     var a = List[Int]()
     for i in range(100):
         a.append(i)
@@ -994,7 +994,7 @@ def test_list_realloc_trivial_types() raises:
         assert_equal(b[i], Int8(i))
 
 
-def test_list_realloc_trivial_copy_nontrivial_move() raises:
+fn test_list_realloc_trivial_copy_nontrivial_move() raises:
     var lst = List[TriviallyCopyableMoveCounter](capacity=1)
 
     lst.append(TriviallyCopyableMoveCounter(0))
@@ -1006,12 +1006,12 @@ def test_list_realloc_trivial_copy_nontrivial_move() raises:
     assert_equal(lst[0].move_count, 2)
 
 
-def test_list_boolable() raises:
+fn test_list_boolable() raises:
     assert_true(List[Int]([1]))
     assert_false(List[Int]())
 
 
-def test_list_write_to() raises:
+fn test_list_write_to() raises:
     check_write_to([1, 2, 3], expected="[1, 2, 3]", is_repr=False)
     check_write_to(
         ["a", "b", "c", "foo"], expected="[a, b, c, foo]", is_repr=False
@@ -1020,7 +1020,7 @@ def test_list_write_to() raises:
     check_write_to([42], expected="[42]", is_repr=False)
 
 
-def test_list_count() raises:
+fn test_list_count() raises:
     var list: List = [1, 2, 3, 2, 5, 6, 7, 8, 9, 10]
     assert_equal(1, list.count(1))
     assert_equal(2, list.count(2))
@@ -1030,7 +1030,7 @@ def test_list_count() raises:
     assert_equal(0, list2.count(1))
 
 
-def test_list_add() raises:
+fn test_list_add() raises:
     var a: List = [1, 2, 3]
     var b: List = [4, 5, 6]
     var c = a + b.copy()
@@ -1061,7 +1061,7 @@ def test_list_add() raises:
     assert_equal(len(l), 3)
 
 
-def test_list_mult() raises:
+fn test_list_mult() raises:
     var a: List = [1, 2, 3]
     var b = a * 2
     assert_equal(len(b), 6)
@@ -1082,7 +1082,7 @@ def test_list_mult() raises:
     assert_equal(len(List[Int]([1, 2, 3]) * 0), 0)
 
 
-def test_list_contains() raises:
+fn test_list_contains() raises:
     var x = [1, 2, 3]
     assert_false(0 in x)
     assert_true(1 in x)
@@ -1095,7 +1095,7 @@ def test_list_contains() raises:
     # assert_equal([0, 1] in y,False)
 
 
-def test_list_eq_ne() raises:
+fn test_list_eq_ne() raises:
     var l1: List = [1, 2, 3]
     var l2: List = [1, 2, 3]
     assert_true(l1 == l2)
@@ -1122,7 +1122,7 @@ struct NonEquatable(Copyable):
     pass
 
 
-def test_list_conditional_conformances() raises:
+fn test_list_conditional_conformances() raises:
     assert_true(conforms_to(List[Int], Equatable))
     assert_false(conforms_to(List[NonEquatable], Equatable))
 
@@ -1143,7 +1143,7 @@ def test_list_conditional_conformances() raises:
     assert_true(conforms_to(List[Pinned], Movable))
 
 
-def test_list_init_span() raises:
+fn test_list_init_span() raises:
     var l = [String("a"), "bb", "cc", "def"]
     var sp = Span(l)
     var l2 = List[String](sp)
@@ -1151,7 +1151,7 @@ def test_list_init_span() raises:
         assert_equal(val1, val2)
 
 
-def test_list_init_iter() raises:
+fn test_list_init_iter() raises:
     var l = [String("a"), "bb", "cc", "def"]
     var it = iter(l)
     var l2 = List[String](it)
@@ -1162,7 +1162,7 @@ def test_list_init_iter() raises:
     assert_equal(l[3], l2[3])
 
 
-def test_indexing() raises:
+fn test_indexing() raises:
     var l = [1, 2, 3]
     assert_equal(l[Int(1)], 2)
     assert_equal(l[2], 3)
@@ -1173,7 +1173,7 @@ def test_indexing() raises:
 # ===-------------------------------------------------------------------===#
 
 
-def test_list_dtor() raises:
+fn test_list_dtor() raises:
     var dtor_count = 0
 
     var ptr = Pointer(to=dtor_count).as_imm()
@@ -1187,7 +1187,7 @@ def test_list_dtor() raises:
     assert_equal(dtor_count, 1)
 
 
-def test_destructor_trivial_elements() raises:
+fn test_destructor_trivial_elements() raises:
     var dtor_count = 0
 
     var ptr = Pointer(to=dtor_count).as_imm()
@@ -1199,7 +1199,7 @@ def test_destructor_trivial_elements() raises:
     assert_equal(dtor_count, 0)
 
 
-def test_list_write_repr_to() raises:
+fn test_list_write_repr_to() raises:
     check_write_to(
         List([1, 2, 3]),
         expected="List[SIMD[DType.int, 1]]([Int(1), Int(2), Int(3)])",
@@ -1226,7 +1226,7 @@ def test_list_write_repr_to() raises:
     )
 
 
-def test_list_fill_constructor() raises:
+fn test_list_fill_constructor() raises:
     var l = List[Int32](length=10, fill=3)
     assert_equal(len(l), 10)
 
@@ -1240,7 +1240,7 @@ def test_list_fill_constructor() raises:
         assert_equal(l2[i], "hi")
 
 
-def test_list_fill_with_constructor() raises:
+fn test_list_fill_with_constructor() raises:
     var squares = List(length=5, fill_with=lambda (i: Int) -> Int: i * i)
     assert_equal(len(squares), 5)
     for i in range(5):
@@ -1252,8 +1252,8 @@ def test_list_fill_with_constructor() raises:
         assert_equal(strs[i], String(i))
 
 
-def test_list_fill_with_named_function() raises:
-    def cube(i: Int) {imm} -> Int:
+fn test_list_fill_with_named_function() raises:
+    fn cube(i: Int) {imm} -> Int:
         return i * i * i
 
     var cubes = List(length=4, fill_with=cube)
@@ -1262,7 +1262,7 @@ def test_list_fill_with_named_function() raises:
         assert_equal(cubes[i], i * i * i)
 
 
-def test_list_fill_with_non_movable() raises:
+fn test_list_fill_with_non_movable() raises:
     # `fill_with=` constructs each element in place, so it works even for a
     # non-`Movable` element type -- no constraint on `T` at all.
     var l = List(
@@ -1273,7 +1273,7 @@ def test_list_fill_with_non_movable() raises:
     assert_equal(l[2].value, 20)
 
 
-def test_uninit_ctor() raises:
+fn test_uninit_ctor() raises:
     var list = List[String](unsafe_uninit_length=2)
 
     Pointer(to=list[0]).unsafe_write("hello ")
@@ -1290,7 +1290,7 @@ def test_uninit_ctor() raises:
     assert_equal(list2[1], "world")
 
 
-def _test_copyinit_trivial_types[dt: DType]() raises:
+fn _test_copyinit_trivial_types[dt: DType]() raises:
     comptime sizes = (1, 2, 4, 8, 16, 32, 64, 128, 256, 512)
     assert_equal(len(sizes), 10)
     var test_current_size = 1
@@ -1311,7 +1311,7 @@ def _test_copyinit_trivial_types[dt: DType]() raises:
     assert_equal(test_current_size, 1024)
 
 
-def test_copyinit_trivial_types_dtypes() raises:
+fn test_copyinit_trivial_types_dtypes() raises:
     comptime dtypes = (
         DType.int64,
         DType.int32,
@@ -1326,7 +1326,7 @@ def test_copyinit_trivial_types_dtypes() raises:
         _test_copyinit_trivial_types[dtypes[index_dtype]]()
 
 
-def test_list_comprehension() raises:
+fn test_list_comprehension() raises:
     var l1 = [x * x for x in range(10) if x & 1]
     assert_equal(l1, [1, 9, 25, 49, 81])
 
@@ -1334,7 +1334,7 @@ def test_list_comprehension() raises:
     assert_equal(l2, [0, 0, 0, 0, 0, 1, 9, 25, 49, 81, 2, 18, 50, 98, 162])
 
 
-def test_list_can_infer_iterable_element_type() raises:
+fn test_list_can_infer_iterable_element_type() raises:
     var string = "Mojo🔥"
     var l = List(string.codepoints())
     assert_true(type_of(l) == List[Codepoint])
@@ -1350,7 +1350,7 @@ def test_list_can_infer_iterable_element_type() raises:
     )
 
 
-def test_list_hash() raises:
+fn test_list_hash() raises:
     # Equal lists should produce the same hash.
     assert_equal(hash([1, 2, 3]), hash([1, 2, 3]))
 
@@ -1366,7 +1366,7 @@ def test_list_hash() raises:
     assert_true(conforms_to(List[String], Hashable))
 
 
-def test_list_move_only() raises:
+fn test_list_move_only() raises:
     # `MoveOnly[Int]` is not `Copyable`; this exercises the conditional
     # conformance path of `List[T: Movable]`.
     assert_false(conforms_to(List[MoveOnly[Int]], Copyable))
@@ -1391,12 +1391,12 @@ def test_list_move_only() raises:
     assert_equal(len(l), 0)
 
 
-def test_list_with_explicit_destroy_type() raises:
+fn test_list_with_explicit_destroy_type() raises:
     var list = [ExplicitDestroy(0), ExplicitDestroy(1)]
 
     var destroyed = List[Int]()
 
-    def destroy_closure(var e: ExplicitDestroy) {mut}:
+    fn destroy_closure(var e: ExplicitDestroy) {mut}:
         destroyed.append(e.value)
         e^.destroy()
 
@@ -1405,12 +1405,12 @@ def test_list_with_explicit_destroy_type() raises:
     assert_equal(destroyed, [0, 1])
 
 
-def test_empty_list_with_explicit_destroy_type() raises:
+fn test_empty_list_with_explicit_destroy_type() raises:
     var list = List[ExplicitDestroy]()
 
     var destroyed = 0
 
-    def destroy_closure(var e: ExplicitDestroy) {mut}:
+    fn destroy_closure(var e: ExplicitDestroy) {mut}:
         destroyed += 1
         e^.destroy()
 
@@ -1419,14 +1419,14 @@ def test_empty_list_with_explicit_destroy_type() raises:
     assert_equal(destroyed, 0)
 
 
-def test_extend_list_with_explicit_destroy_type() raises:
+fn test_extend_list_with_explicit_destroy_type() raises:
     var list1: List = [ExplicitDestroy(0)]
     var list2: List = [ExplicitDestroy(1), ExplicitDestroy(2)]
     list1.extend(list2^)
 
     var destroyed = List[Int]()
 
-    def destroy_closure(var e: ExplicitDestroy) {mut}:
+    fn destroy_closure(var e: ExplicitDestroy) {mut}:
         destroyed.append(e.value)
         e^.destroy()
 
@@ -1440,7 +1440,7 @@ struct Overaligned(Copyable, Movable):
     var x: Float32
 
 
-def test_overaligned_struct_realloc() raises:
+fn test_overaligned_struct_realloc() raises:
     # `@align` pads the struct's stride, and size_of must match it.
     assert_equal(size_of[Overaligned](), 32)
     var l = List[Overaligned]()
@@ -1454,7 +1454,7 @@ struct Pinned(not Movable):
     pass
 
 
-def test_list_non_movable() raises:
+fn test_list_non_movable() raises:
     var empty = List[Pinned]()
     assert_equal(len(empty), 0)
 
@@ -1462,5 +1462,5 @@ def test_list_non_movable() raises:
 # ===-------------------------------------------------------------------===#
 # main
 # ===-------------------------------------------------------------------===#
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

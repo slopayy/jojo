@@ -17,7 +17,7 @@ from max.gpu.host import DeviceContext
 from max.gpu.host.info import GPUInfo
 
 
-def api() -> String:
+fn api() -> String:
     comptime if is_defined["MODULAR_ASYNCRT_DEVICE_CONTEXT_V2"]():
         comptime api = get_defined_string["MODULAR_ASYNCRT_DEVICE_CONTEXT_V2"]()
 
@@ -27,7 +27,7 @@ def api() -> String:
     return "default"
 
 
-def create_test_device_context(*, device_id: Int = 0) raises -> DeviceContext:
+fn create_test_device_context(*, device_id: Int = 0) raises -> DeviceContext:
     # Create an instance of the DeviceContext
     var test_ctx: DeviceContext
 

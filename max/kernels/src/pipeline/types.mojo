@@ -57,7 +57,7 @@ struct ResourceKind(Equatable, ImplicitlyCopyable, Movable, Writable):
     comptime NONE = Self(255)  # No-op sentinel
 
     @inline(.always)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         match self:
             case .GLOBAL_MEM:
                 writer.write("GLOBAL_MEM")
@@ -103,7 +103,7 @@ trait ScheduleOps(Equatable):
     structs. Each constant is a Self-typed value wrapping an Int tag.
     """
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         ...
 
     comptime BARRIER = Self(128)
@@ -151,7 +151,7 @@ struct _Ops(EnumLike, ScheduleOps):
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         match self.value:
             case Self.BARRIER.value:
                 return 0
@@ -171,7 +171,7 @@ struct _Ops(EnumLike, ScheduleOps):
                 return -1
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -201,7 +201,7 @@ struct KOffsetKind(Equatable, ImplicitlyCopyable, Movable):
     comptime NONE = Self(255)  # Not applicable (non-load ops)
 
     @inline(.always)
-    def signed_bk_multiple(self) -> Int:
+    fn signed_bk_multiple(self) -> Int:
         """Return the signed BK multiplier (K_PREV=3 maps to -1)."""
         return -1 if self.bk_multiple == 3 else self.bk_multiple
 
@@ -232,11 +232,11 @@ struct Phase(EnumLike, Equatable, ImplicitlyCopyable, Movable):
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -290,11 +290,11 @@ struct OpRole(EnumLike, Equatable, ImplicitlyCopyable, Movable):
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         return 7 if self._value == 255 else self._value
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -327,7 +327,7 @@ struct OpCost(ImplicitlyCopyable, Movable):
     """VGPRs this op releases (last use of some register buffer)."""
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         resource: ResourceKind,
         latency: Int,
@@ -352,7 +352,7 @@ struct OpCost(ImplicitlyCopyable, Movable):
         self.vgpr_kill = vgpr_kill
 
     @staticmethod
-    def none() -> OpCost:
+    fn none() -> OpCost:
         """Sentinel for unregistered op tags."""
         return OpCost(ResourceKind.NONE, 0, OpRole.NONE)
 
@@ -380,13 +380,13 @@ struct TargetCostModel(ImplicitlyCopyable, Movable):
 
     var _costs: Array[OpCost, 128]
 
-    def __init__(out self):
+    fn __init__(out self):
         self._costs = Array[OpCost, 128](fill=OpCost.none())
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         self._costs = copy._costs.copy()
 
-    def set_cost(mut self, tag: Int, cost: OpCost):
+    fn set_cost(mut self, tag: Int, cost: OpCost):
         """Register a cost annotation for a kernel op tag (0-127).
 
         Args:
@@ -396,7 +396,7 @@ struct TargetCostModel(ImplicitlyCopyable, Movable):
         debug_assert(tag < 128, "only kernel op tags (0-127) can be registered")
         self._costs[tag] = cost
 
-    def get_cost(self, tag: Int) -> OpCost:
+    fn get_cost(self, tag: Int) -> OpCost:
         """Look up the cost for a kernel op tag.
 
         Args:
@@ -443,7 +443,7 @@ struct OpDesc(ImplicitlyCopyable, Movable):
     """VGPRs this op releases (last use of some register buffer)."""
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         *,
         tag: Int,
@@ -475,7 +475,7 @@ struct OpDesc(ImplicitlyCopyable, Movable):
         self.vgpr_kill = vgpr_kill
 
     @inline(.always)
-    def is_present(self) -> Bool:
+    fn is_present(self) -> Bool:
         """True if this is a real op (not the NONE sentinel)."""
         return self.tag != _Ops.NONE.value
 
@@ -483,7 +483,7 @@ struct OpDesc(ImplicitlyCopyable, Movable):
 
     @staticmethod
     @inline(.always)
-    def op(
+    fn op(
         tag: Int,
         resource: ResourceKind,
         latency: Int,
@@ -550,7 +550,7 @@ struct OpDesc(ImplicitlyCopyable, Movable):
 
     @staticmethod
     @inline(.always)
-    def logical(
+    fn logical(
         tag: Int,
         *,
         channel: Int = -1,
@@ -586,7 +586,7 @@ struct OpDesc(ImplicitlyCopyable, Movable):
     # --- Infrastructure factory methods (used by framework phase derivation) ---
 
     @staticmethod
-    def barrier() -> OpDesc:
+    fn barrier() -> OpDesc:
         return OpDesc(
             tag=_Ops.BARRIER.value,
             resource=ResourceKind.SCALAR,
@@ -594,7 +594,7 @@ struct OpDesc(ImplicitlyCopyable, Movable):
         )
 
     @staticmethod
-    def wait_vm[count: Int]() -> OpDesc:
+    fn wait_vm[count: Int]() -> OpDesc:
         return OpDesc(
             tag=_Ops.WAIT_VM.value,
             wait_value=count,
@@ -603,7 +603,7 @@ struct OpDesc(ImplicitlyCopyable, Movable):
         )
 
     @staticmethod
-    def wait_vm_n(count: Int) -> OpDesc:
+    fn wait_vm_n(count: Int) -> OpDesc:
         """Runtime-parameterized wait_vm (for ScheduleConfig-driven waits).
 
         Args:
@@ -618,7 +618,7 @@ struct OpDesc(ImplicitlyCopyable, Movable):
         )
 
     @staticmethod
-    def wait_lgkm[count: Int]() -> OpDesc:
+    fn wait_lgkm[count: Int]() -> OpDesc:
         return OpDesc(
             tag=_Ops.WAIT_LGKM.value,
             wait_value=count,
@@ -627,7 +627,7 @@ struct OpDesc(ImplicitlyCopyable, Movable):
         )
 
     @staticmethod
-    def wait_lgkm_n(count: Int) -> OpDesc:
+    fn wait_lgkm_n(count: Int) -> OpDesc:
         """Runtime-parameterized wait_lgkm (for ScheduleConfig-driven waits).
 
         Args:
@@ -642,7 +642,7 @@ struct OpDesc(ImplicitlyCopyable, Movable):
         )
 
     @staticmethod
-    def set_prio[priority: Int]() -> OpDesc:
+    fn set_prio[priority: Int]() -> OpDesc:
         """Priority hint: s_setprio[priority]().
 
         Parameters:
@@ -657,7 +657,7 @@ struct OpDesc(ImplicitlyCopyable, Movable):
         )
 
     @staticmethod
-    def schedule_barrier() -> OpDesc:
+    fn schedule_barrier() -> OpDesc:
         """Compiler scheduling fence."""
         return OpDesc(
             tag=_Ops.SCHEDULE_BARRIER.value,
@@ -666,12 +666,12 @@ struct OpDesc(ImplicitlyCopyable, Movable):
         )
 
     @staticmethod
-    def none() -> OpDesc:
+    fn none() -> OpDesc:
         """No-op sentinel (used for optional MMA block fields)."""
         return OpDesc(tag=_Ops.NONE.value)
 
     @staticmethod
-    def sched_group_barrier[mask: Int, count: Int]() -> OpDesc:
+    fn sched_group_barrier[mask: Int, count: Int]() -> OpDesc:
         """Schedule_group_barrier hint. Mask encoded in subtile, count in
         wait_value.
 
@@ -688,7 +688,7 @@ struct OpDesc(ImplicitlyCopyable, Movable):
         )
 
 
-def annotate_ops(
+fn annotate_ops(
     ops: List[OpDesc],
     model: TargetCostModel,
 ) -> List[OpDesc]:
@@ -770,7 +770,7 @@ struct DepEdge(ImplicitlyCopyable, Movable):
     """Loop iterations between producer and consumer (`0` = same iteration)."""
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         producer_idx: Int,
         consumer_idx: Int,
@@ -783,11 +783,11 @@ struct DepEdge(ImplicitlyCopyable, Movable):
         self.loop_distance = loop_distance
 
     @staticmethod
-    def flow(producer: Int, consumer: Int, loop_distance: Int = 0) -> DepEdge:
+    fn flow(producer: Int, consumer: Int, loop_distance: Int = 0) -> DepEdge:
         return DepEdge(producer, consumer, DepKind.FLOW, loop_distance)
 
     @staticmethod
-    def anti(producer: Int, consumer: Int, loop_distance: Int = 0) -> DepEdge:
+    fn anti(producer: Int, consumer: Int, loop_distance: Int = 0) -> DepEdge:
         return DepEdge(producer, consumer, DepKind.ANTI, loop_distance)
 
 
@@ -894,7 +894,7 @@ struct EdgeRule(ImplicitlyCopyable, Movable):
 # =============================================================================
 
 
-def _is_prefetch(op: OpDesc) -> Bool:
+fn _is_prefetch(op: OpDesc) -> Bool:
     """K-offset-based prefetch: K0/K1 loads are initial-fill data (used by
     the prologue to identify which loads pre-fill LDS). K_PREV/NONE are
     not prefetch; they reference the previous iteration.

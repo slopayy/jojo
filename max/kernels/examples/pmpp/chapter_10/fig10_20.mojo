@@ -30,7 +30,7 @@ comptime COARSE_FACTOR = 4
 
 
 # ========================== KERNEL CODE ==========================
-def warp_reduce(val: Float32) -> Float32:
+fn warp_reduce(val: Float32) -> Float32:
     """Warp-level reduction using shuffle operations (loop unrolled).
 
     Args:
@@ -51,7 +51,7 @@ def warp_reduce(val: Float32) -> Float32:
     return partial_sum
 
 
-def coarsened_sum_reduction_kernel(
+fn coarsened_sum_reduction_kernel(
     input: UnsafePointer[Float32, ImmutAnyOrigin],
     output: UnsafePointer[Float32, MutAnyOrigin],
 ):
@@ -95,7 +95,7 @@ def coarsened_sum_reduction_kernel(
 
 
 # ========================== TEST CODE ==========================
-def cpu_sum(
+fn cpu_sum(
     input: UnsafePointer[mut=False, Float32, _],
     output: UnsafePointer[mut=True, Float32, _],
     N: Int,
@@ -113,7 +113,7 @@ def cpu_sum(
     output[0] = sum
 
 
-def main() raises:
+fn main() raises:
     """Example usage of coarsened sum reduction kernel."""
     comptime N = BLOCK_DIM * COARSE_FACTOR * 2
 

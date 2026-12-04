@@ -24,7 +24,7 @@ from std.utils.index import IndexList
 # ===-----------------------------------------------------------------------===#
 
 
-def _stencil_impl_gpu[
+fn _stencil_impl_gpu[
     shape_element_type: DType,
     input_shape_element_type: DType,
     //,
@@ -111,7 +111,7 @@ def _stencil_impl_gpu[
 
     # GPU kernel implementation
     @inline(.always)
-    def stencil_kernel() {
+    fn stencil_kernel() {
         var shape,
         var input_shape,
         var map_func,

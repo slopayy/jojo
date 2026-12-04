@@ -123,48 +123,48 @@ struct BlockwiseFP8TileCore[
 
     # ========== Tile Accessors ==========
     @inline(.always)
-    def a_tiles(ref[AddressSpace.SHARED] self) -> Self.ATileArray:
+    fn a_tiles(ref[AddressSpace.SHARED] self) -> Self.ATileArray:
         """Get A tile array accessor."""
         return self.tiles.a_tiles()
 
     @inline(.always)
-    def b_tiles(ref[AddressSpace.SHARED] self) -> Self.BTileArray:
+    fn b_tiles(ref[AddressSpace.SHARED] self) -> Self.BTileArray:
         """Get B tile array accessor."""
         return self.tiles.b_tiles()
 
     @inline(.always)
-    def c_tiles(ref[AddressSpace.SHARED] self) -> Self.CTileArray:
+    fn c_tiles(ref[AddressSpace.SHARED] self) -> Self.CTileArray:
         """Get C tile array accessor."""
         return self.tiles.c_tiles()
 
     @inline(.always)
-    def a_scales_tiles(ref[AddressSpace.SHARED] self) -> Self.AScalesTileArray:
+    fn a_scales_tiles(ref[AddressSpace.SHARED] self) -> Self.AScalesTileArray:
         """Get A-scales tile array accessor."""
         return self.tiles.a_scales_tiles()
 
     # ========== Size Utilities ==========
     @staticmethod
     @inline(.always)
-    def ab_pipeline_size() -> Int:
+    fn ab_pipeline_size() -> Int:
         """Total size of A+B tiles for all pipeline stages (in elements)."""
         return Self.ATileArray.num_elements + Self.BTileArray.num_elements
 
     @staticmethod
     @inline(.always)
-    def a_scales_pipeline_size() -> Int:
+    fn a_scales_pipeline_size() -> Int:
         """Total size of A-scales tiles for all pipeline stages (in elements).
         """
         return Self.AScalesTileArray.num_elements
 
     @staticmethod
     @inline(.always)
-    def c_output_size() -> Int:
+    fn c_output_size() -> Int:
         """Size of C tiles for all output stages (in elements)."""
         return Self.CTileArray.num_elements
 
     @staticmethod
     @inline(.always)
-    def total_tile_size() -> Int:
+    fn total_tile_size() -> Int:
         """Total tile storage size (A+B+A-scales+C) in elements."""
         return (
             Self.ab_pipeline_size()
@@ -224,22 +224,22 @@ struct BlockwiseFP8Smem[
 
     # ========== Tile Accessors (forwarding) ==========
     @inline(.always)
-    def a_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.ATileArray:
+    fn a_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.ATileArray:
         """Get A tile array accessor."""
         return self.core.a_tiles()
 
     @inline(.always)
-    def b_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.BTileArray:
+    fn b_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.BTileArray:
         """Get B tile array accessor."""
         return self.core.b_tiles()
 
     @inline(.always)
-    def c_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.CTileArray:
+    fn c_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.CTileArray:
         """Get C tile array accessor."""
         return self.core.c_tiles()
 
     @inline(.always)
-    def a_scales_tiles(
+    fn a_scales_tiles(
         ref[AddressSpace.SHARED] self,
     ) -> Self.Core.AScalesTileArray:
         """Get A-scales tile array accessor."""
@@ -248,25 +248,25 @@ struct BlockwiseFP8Smem[
     # ========== Size Utilities (forwarding) ==========
     @staticmethod
     @inline(.always)
-    def ab_pipeline_size() -> Int:
+    fn ab_pipeline_size() -> Int:
         """Total size of A+B tiles for all pipeline stages (in elements)."""
         return Self.Core.ab_pipeline_size()
 
     @staticmethod
     @inline(.always)
-    def a_scales_pipeline_size() -> Int:
+    fn a_scales_pipeline_size() -> Int:
         """Total size of A-scales tiles for all pipeline stages (in elements).
         """
         return Self.Core.a_scales_pipeline_size()
 
     @staticmethod
     @inline(.always)
-    def c_output_size() -> Int:
+    fn c_output_size() -> Int:
         """Size of C tiles for all output stages (in elements)."""
         return Self.Core.c_output_size()
 
     @staticmethod
     @inline(.always)
-    def total_tile_size() -> Int:
+    fn total_tile_size() -> Int:
         """Total tile storage size (A+B+A-scales+C) in elements."""
         return Self.Core.total_tile_size()

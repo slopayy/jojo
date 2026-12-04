@@ -20,7 +20,7 @@ from layout.tile_tensor import stack_allocation
 from std.testing import assert_equal
 
 
-def copy_kernel[
+fn copy_kernel[
     src_dtype: DType, dst_dtype: DType, M: Int, swizzled: Bool
 ](output: MutPointer[Scalar[dst_dtype], MutAnyOrigin],):
     comptime P = M // 8
@@ -54,7 +54,7 @@ def copy_kernel[
         output[i + 8] = shared.raw_load[width=1](i)
 
 
-def test_copy[
+fn test_copy[
     src_dtype: DType, dst_dtype: DType, M: Int, swizzled: Bool
 ](ctx: DeviceContext,) raises:
     comptime count = M * 16
@@ -89,7 +89,7 @@ def test_copy[
                     )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_copy[.float32, .float16, 16, False](ctx)
         test_copy[.float32, .float16, 16, True](ctx)

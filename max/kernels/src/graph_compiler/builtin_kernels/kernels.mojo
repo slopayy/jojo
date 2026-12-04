@@ -190,7 +190,7 @@ from nn.tpool_patch_merger import (
 
 
 @inline(.nodebug)
-def reduce_shape(
+fn reduce_shape(
     input_buf: Some[Tensor], axis: Int
 ) raises -> IndexList[type_of(input_buf).rank]:
     """
@@ -214,7 +214,7 @@ def reduce_shape(
 
 
 @inline(.always)
-def _unsafe_str_to_coord[
+fn _unsafe_str_to_coord[
     str_slice: StaticString
 ]() -> DynamicCoord[.int64, len(str_slice.split("_"))]:
     """
@@ -243,7 +243,7 @@ def _unsafe_str_to_coord[
 
 # TODO(MOCO-1413): remove this need to keep imported exported funcs alive.
 @export
-def export() abi("Mojo"):
+fn export() abi("Mojo"):
     """Keeps the managed-tensor-slice load/store entry points alive for export when this package is linked.
     """
     comptime _simd_load_from_managed_tensor_slice = simd_load_from_managed_tensor_slice
@@ -260,7 +260,7 @@ struct Range:
     """Registers the `mo.range` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         target: StaticString,
         _trace_name: StaticString,
@@ -272,7 +272,7 @@ struct Range:
         ctx: DeviceContext,
     ) capturing raises:
         @inline(.always)
-        def func[
+        fn func[
             width: Int, element_alignment: Int
         ](idx: IndexList[1]) {var start, var step} -> SIMD[dtype, width]:
             return start + step * (iota[dtype, width](Scalar[dtype](idx[0])))
@@ -284,7 +284,7 @@ struct Range:
 
 
 @extensibility.register_shape_function("mo.range")
-def range_shape[
+fn range_shape[
     dtype: DType
 ](
     start: Scalar[dtype],
@@ -318,7 +318,7 @@ struct Copy:
     """Registers the `copy` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
     ](
@@ -327,7 +327,7 @@ struct Copy:
         ctx: DeviceContext,
     ) capturing raises:
         @inline(.always)
-        def func[
+        fn func[
             width: Int, element_alignment: Int
         ](idx: IndexList[rank]) {var} -> SIMD[dtype, width]:
             return input._fused_load[
@@ -345,7 +345,7 @@ struct NanCheckCountOp:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -371,7 +371,7 @@ struct NanCheckRaiseOp:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         _trace_name: StaticString = "",
         label: StaticString = "",
@@ -452,7 +452,7 @@ struct MaxPool:
     """Registers the `mo.max_pool` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         int_type: DType,
         target: StaticString,
@@ -478,7 +478,7 @@ struct MaxPool:
 
 
 @extensibility.register_shape_function("mo.max_pool")
-def max_pool_shape(
+fn max_pool_shape(
     input: Some[TileTensorable],
     filter: Some[TileTensorable],
     strides: Some[TileTensorable],
@@ -529,7 +529,7 @@ struct MaxPoolCeilModeTrue:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         int_type: DType,
         target: StaticString,
@@ -555,7 +555,7 @@ struct MaxPoolCeilModeTrue:
 
 
 @extensibility.register_shape_function("mo.max_pool_ceil_mode_true")
-def max_pool_ceil_mode_true_shape(
+fn max_pool_ceil_mode_true_shape(
     input: Some[TileTensorable],
     filter: Some[TileTensorable],
     strides: Some[TileTensorable],
@@ -611,7 +611,7 @@ struct NonMaximumSuppression:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         target: StaticString,
     ](
@@ -639,7 +639,7 @@ struct NonMaximumSuppression:
 
 
 @extensibility.register_shape_function("mo.non_maximum_suppression")
-def non_maximum_suppression_shape(
+fn non_maximum_suppression_shape(
     boxes: Some[TileTensorable],
     scores: Some[TileTensorable],
     max_output_boxes_per_class: Int64,
@@ -692,7 +692,7 @@ struct ROIAlign:
     """Registers the `mo.roi_align` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         aligned: Bool,
         mode: StaticString,
         dtype: DType,
@@ -737,7 +737,7 @@ struct ROIAlign:
 
 
 @extensibility.register_shape_function("mo.roi_align")
-def roi_align_shape(
+fn roi_align_shape(
     input: Some[Tensor],
     rois: Some[Tensor],
     output_height: Int64,
@@ -789,7 +789,7 @@ struct RepeatInterleave:
     """Registers the `repeat_interleave` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         output: OutputTensor,
@@ -812,7 +812,7 @@ struct RepeatInterleave:
 
 
 @extensibility.register_shape_function("repeat_interleave")
-def repeat_interleave_kernel_shape(
+fn repeat_interleave_kernel_shape(
     input: Some[TileTensorable], repeats: Some[TileTensorable], axis: Scalar
 ) raises -> IndexList[type_of(input).rank]:
     """Computes the output shape for the `repeat_interleave` graph op.
@@ -850,7 +850,7 @@ struct RandomNormal:
     """Registers the `mo.random.normal` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         target: StaticString,
     ](
@@ -862,7 +862,7 @@ struct RandomNormal:
         ctx: DeviceContext,
     ) capturing raises:
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             _width: SIMDLength
         ](coords: Coord, val: SIMD[dtype, _width]) {imm output}:
             output._lambda_store[width=_width](
@@ -880,7 +880,7 @@ struct RandomNormal:
 
 
 @extensibility.register_shape_function("mo.random.normal")
-def random_normal_shape[
+fn random_normal_shape[
     output_rank: Int,
 ](
     shape: Some[TileTensorable],
@@ -925,7 +925,7 @@ struct RandomUniform:
     """Registers the `mo.random.uniform` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         target: StaticString,
     ](
@@ -937,7 +937,7 @@ struct RandomUniform:
         ctx: DeviceContext,
     ) capturing raises:
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             _width: SIMDLength
         ](coords: Coord, val: SIMD[dtype, _width]) {imm output}:
             output._lambda_store[width=_width](
@@ -955,7 +955,7 @@ struct RandomUniform:
 
 
 @extensibility.register_shape_function("mo.random.uniform")
-def random_uniform_shape[
+fn random_uniform_shape[
     output_rank: Int,
 ](
     shape: Some[TileTensorable],
@@ -1002,7 +1002,7 @@ def random_uniform_shape[
 # ===-----------------------------------------------------------------------===#
 
 
-def concat_shape_impl[
+fn concat_shape_impl[
     Ins: TypeList[Trait=Tensor, ...], //
 ](axis0: Int, inputs: TensorTuple[*Ins]) raises -> IndexList[Ins[0].rank]:
     """Computes the concatenated output shape from the input tensor shapes.
@@ -1024,7 +1024,7 @@ def concat_shape_impl[
     var axis = normalize_neg_index(axis0, rank)
 
     @inline(.always)
-    def shape_equal_ignore_axis(
+    fn shape_equal_ignore_axis(
         s1: IndexList[rank], s2: IndexList[rank]
     ) {imm} -> Bool:
         comptime for i in range(rank):
@@ -1055,7 +1055,7 @@ def concat_shape_impl[
 
 # NOTE: there are a lot of similarities between this and the shape func
 # for mo.concat.
-def concat_from_list_shape_impl[
+fn concat_from_list_shape_impl[
     dtype: DType, rank: Int
 ](
     axis0: Int,
@@ -1084,7 +1084,7 @@ def concat_from_list_shape_impl[
     var axis = normalize_neg_index(axis0, rank)
 
     @inline(.always)
-    def shape_equal_ignore_axis(
+    fn shape_equal_ignore_axis(
         s1: IndexList[rank], s2: IndexList[rank]
     ) {imm} -> Bool:
         for i in range(rank):
@@ -1132,7 +1132,7 @@ struct Fold:
     """Registers the `fold` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         stride_h: Int,
         stride_w: Int,
@@ -1171,7 +1171,7 @@ struct Fold:
 
 
 @extensibility.register_shape_function("fold")
-def fold_kernel_shape[
+fn fold_kernel_shape[
     stride_h: Int,
     stride_w: Int,
     dilation_h: Int,
@@ -1238,7 +1238,7 @@ struct IRFFT:
     """Registers the `irfft` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         dtype: DType,
         rank: Int,
@@ -1301,7 +1301,7 @@ struct IRFFT:
 
 
 @inline(.always)
-def generic_fused_qkv_matmul_kv_cache_paged_ragged_kernel_api[
+fn generic_fused_qkv_matmul_kv_cache_paged_ragged_kernel_api[
     dtype: DType,
     weight_type: DType,
     kv_type: DType,
@@ -1368,7 +1368,7 @@ def generic_fused_qkv_matmul_kv_cache_paged_ragged_kernel_api[
 
 
 @inline(.always)
-def generic_fused_qkv_matmul_kv_cache_paged_ragged_kernel_api_bias[
+fn generic_fused_qkv_matmul_kv_cache_paged_ragged_kernel_api_bias[
     dtype: DType,
     weight_type: DType,
     kv_type: DType,
@@ -1451,7 +1451,7 @@ struct Struct_rope_split_store_ragged_paged[interleaved: Bool]:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         out_dtype: DType,
         qkv_dtype: DType,
         freq_dtype: DType,
@@ -1508,7 +1508,7 @@ struct Struct_rope_split_store_ragged_paged_with_position_id[interleaved: Bool]:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         out_dtype: DType,
         qkv_dtype: DType,
         freq_dtype: DType,
@@ -1579,7 +1579,7 @@ struct Struct_rope_split_store_ragged_paged_with_position_id[interleaved: Bool]:
 
 
 @inline(.always)
-def generic_fused_qk_rope_bshd_paged_ragged_kernel_api[
+fn generic_fused_qk_rope_bshd_paged_ragged_kernel_api[
     dtype: DType,
     freq_dtype: DType,
     cache_dtype: DType,
@@ -1678,7 +1678,7 @@ struct Struct_rope_ragged_paged[interleaved: Bool, rope_first: Bool]:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         out_dtype: DType,
         dtype: DType,
         freq_dtype: DType,
@@ -1693,7 +1693,7 @@ struct Struct_rope_ragged_paged[interleaved: Bool, rope_first: Bool]:
         ctx: DeviceContext,
     ) capturing raises:
         @inline(.always)
-        def description_fn() {imm} -> String:
+        fn description_fn() {imm} -> String:
             return String(";").join(
                 Span(
                     [
@@ -1712,7 +1712,7 @@ struct Struct_rope_ragged_paged[interleaved: Bool, rope_first: Bool]:
             )
 
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             width: SIMDLength, alignment: Int
         ](idx: Coord, val: SIMD[dtype, width]) {var output} -> None:
             output._lambda_store[width=width, element_alignment=alignment](
@@ -1755,7 +1755,7 @@ struct Struct_rope_ragged_paged_with_position_id[interleaved: Bool]:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         freq_dtype: DType,
         //,
@@ -1770,7 +1770,7 @@ struct Struct_rope_ragged_paged_with_position_id[interleaved: Bool]:
         ctx: DeviceContext,
     ) capturing raises:
         @inline(.always)
-        def description_fn() {imm} -> String:
+        fn description_fn() {imm} -> String:
             return String(";").join(
                 Span(
                     [
@@ -1789,7 +1789,7 @@ struct Struct_rope_ragged_paged_with_position_id[interleaved: Bool]:
             )
 
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             width: SIMDLength, alignment: Int
         ](idx: Coord, val: SIMD[dtype, width]) {var output} -> None:
             output._lambda_store[width=width, element_alignment=alignment](
@@ -1830,7 +1830,7 @@ struct Struct_rope_ragged_paged_with_position_id[interleaved: Bool]:
 
 
 @inline(.always)
-def _unmarshal_mha_decode_dispatch_metadata(
+fn _unmarshal_mha_decode_dispatch_metadata(
     mha_decode_dispatch_metadata: InputTensor[dtype=.int64, rank=1, ...],
 ) -> MHADecodeDispatchMetadata:
     return MHADecodeDispatchMetadata(
@@ -1842,7 +1842,7 @@ def _unmarshal_mha_decode_dispatch_metadata(
 
 
 @inline(.always)
-def _execute_mha_ragged_paged_scalar_args[
+fn _execute_mha_ragged_paged_scalar_args[
     q_dtype: DType,
     //,
     target: StaticString,
@@ -1919,7 +1919,7 @@ def _execute_mha_ragged_paged_scalar_args[
 
 
 @inline(.always)
-def _execute_mha_ragged_paged_rel_logits[
+fn _execute_mha_ragged_paged_rel_logits[
     q_dtype: DType,
     //,
     target: StaticString,
@@ -2015,7 +2015,7 @@ struct Struct_moe_create_indices:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         token_expert_order: OutputTensor[dtype=.uint32, rank=1, ...],
@@ -2043,7 +2043,7 @@ struct Struct_moe_finalize:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         out_type: DType,
         down_type: DType,
         weight_type: DType,
@@ -2072,7 +2072,7 @@ struct Struct_moe_router_group_limited:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         scores_type: DType,
         bias_type: DType,
         //,
@@ -2092,7 +2092,7 @@ struct Struct_moe_router_group_limited:
     ) raises:
         @__parameter
         @inline(.always)
-        def scores_input_fn[
+        fn scores_input_fn[
             width: Int
         ](coords: Coord) -> SIMD[scores_type, width]:
             comptime assert (
@@ -2125,7 +2125,7 @@ struct Struct_moe_create_indices_with_scales_offset:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         token_expert_order: OutputTensor[dtype=.uint32, rank=1, ...],
@@ -2156,7 +2156,7 @@ struct Struct_moe_single_group_router_eplb:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         scores_type: DType,
         bias_type: DType,
         //,
@@ -2181,7 +2181,7 @@ struct Struct_moe_single_group_router_eplb:
     ) raises:
         @__parameter
         @inline(.always)
-        def scores_input_fn[
+        fn scores_input_fn[
             width: Int
         ](coords: Coord) -> SIMD[scores_type, width]:
             comptime assert (
@@ -2219,7 +2219,7 @@ struct Struct_moe_single_group_router:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         scores_type: DType,
         bias_type: DType,
         //,
@@ -2237,7 +2237,7 @@ struct Struct_moe_single_group_router:
     ) raises:
         @__parameter
         @inline(.always)
-        def scores_input_fn[
+        fn scores_input_fn[
             width: Int
         ](coords: Coord) -> SIMD[scores_type, width]:
             comptime assert (
@@ -2270,7 +2270,7 @@ struct Struct_moe_sigmoid_gemv_single_group_router:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         hidden_type: DType,
         weight_type: DType,
         bias_type: DType,
@@ -2311,7 +2311,7 @@ struct Struct_moe_sink_gate_router:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         bias_type: DType,
         //,
@@ -2352,7 +2352,7 @@ struct Struct_moe_eplb_remap:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         num_log: Int,
         max_replicas: Int,
         K: Int,
@@ -2394,7 +2394,7 @@ struct Struct_hyper_connection_gates:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         hc_mult: Int,
         hc_sinkhorn_iters: Int,
         target: StaticString,
@@ -2438,7 +2438,7 @@ struct Struct_hyper_connection_gates:
 
 
 # TODO(GEX-1492): use filter_rank+1 instead of packed_filter_rank
-def layout_transform_conv_transpose_filter_common[
+fn layout_transform_conv_transpose_filter_common[
     dtype: DType,
     filter_rank: Int,
     packed_filter_rank: Int,
@@ -2478,7 +2478,7 @@ struct PackConvTransposeFilterShape:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         rank: Int,
         filter_type: DType,
     ](filter_buf: InputTensor[dtype=filter_type, rank=rank, ...]) raises:
@@ -2486,7 +2486,7 @@ struct PackConvTransposeFilterShape:
 
 
 @extensibility.register_shape_function("pack_conv_transpose_filter_shape")
-def pack_conv_transpose_filter_shape_shape(
+fn pack_conv_transpose_filter_shape_shape(
     filter_buf: Some[TileTensorable],
 ) -> IndexList[type_of(filter_buf).rank + 1]:
     """Computes the output shape for the `pack_conv_transpose_filter_shape` graph op.
@@ -2503,7 +2503,7 @@ def pack_conv_transpose_filter_shape_shape(
 # Wrapper that take `num_groups` as a parameter.
 # This is required unti `mo.layout.transform` passes `num_groups` as a runtime
 # value.
-def layout_transform_conv_filter_common[
+fn layout_transform_conv_filter_common[
     dtype: DType, filter_rank: Int, packed_rank: Int, num_groups: Int
 ](
     packed_filter: ManagedTensorSlice[dtype=dtype, rank=packed_rank, ...],
@@ -2535,7 +2535,7 @@ def layout_transform_conv_filter_common[
     )
 
 
-def _layout_transform_conv_filter_from_fcrs[
+fn _layout_transform_conv_filter_from_fcrs[
     dtype: DType, filter_rank: Int, packed_rank: Int, num_groups: Int
 ](
     packed_filter: ManagedTensorSlice[dtype=dtype, rank=packed_rank, ...],
@@ -2574,7 +2574,7 @@ def _layout_transform_conv_filter_from_fcrs[
 # ===-----------------------------------------------------------------------===#
 
 
-def print_kv_cache_paged_generic_kernel_api[
+fn print_kv_cache_paged_generic_kernel_api[
     dtype: DType,
     //,
     target: StaticString,
@@ -2654,7 +2654,7 @@ struct Struct_fused_token_sampling:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         out_idx_type: DType,
@@ -2738,7 +2738,7 @@ struct Struct_fused_token_sampling_with_dist:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         dist_dtype: DType,
         target: StaticString,
@@ -2794,7 +2794,7 @@ struct Struct_topk_topp_masked_probs:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         target: StaticString,
         _trace_name: StaticString,
@@ -2839,7 +2839,7 @@ struct Struct_gumbel_argmax_from_probs:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         _trace_name: StaticString,
     ](
@@ -2871,7 +2871,7 @@ struct Struct_argmax_with_bias:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         bias_dtype: DType,
         target: StaticString,
@@ -2907,7 +2907,7 @@ struct Struct_keyed_uniform:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         _trace_name: StaticString,
     ](
@@ -2928,7 +2928,7 @@ struct Struct_min_p_sampling:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         out_idx_type: DType,
@@ -2967,7 +2967,7 @@ struct Struct_sampler_apply_penalties:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         logit_type: DType,
         penalty_type: DType,
         rank: Int,
@@ -3004,7 +3004,7 @@ struct Struct_sampler_apply_packed_bitmask_with_penalties:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         penalty_type: DType,
         //,
@@ -3048,7 +3048,7 @@ struct Struct_sampler_update_frequency_data:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         token_type: DType,
         //,
         target: StaticString,
@@ -3077,7 +3077,7 @@ struct Struct_sampler_update_frequency_data:
 
 
 @inline(.always)
-def _check_signal_buffer_size(
+fn _check_signal_buffer_size(
     signal_buffer_size: Int, input_size_bytes: Int
 ) raises:
     # The signal buffer has to be large enough to hold the entire input buffer.
@@ -3097,7 +3097,7 @@ def _check_signal_buffer_size(
         )
 
 
-def _partitioned_scratch_requirement[
+fn _partitioned_scratch_requirement[
     num_devices: Int, dtype: DType
 ](input_elems: Int) -> Int:
     """Calculate a trivial scratch memory requirement for comm kernels.
@@ -3117,7 +3117,7 @@ struct BundledAllReduceSum:
     """
 
     @staticmethod
-    def _launch[
+    fn _launch[
         dtype: DType,
         rank: Int,
         num_devices: Int,
@@ -3163,7 +3163,7 @@ struct BundledAllReduceSum:
 
         @inline(.always)
         @__parameter
-        def output_lambda[
+        fn output_lambda[
             _dtype: DType,
             _width: SIMDLength,
             *,
@@ -3185,7 +3185,7 @@ struct BundledAllReduceSum:
         )
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -3230,7 +3230,7 @@ struct BundledAllReduceSum:
         Self._launch(output, in_tensors, inputs[0].size(), signal_buffers, ctx)
 
     @staticmethod
-    def build_graph[
+    fn build_graph[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -3280,7 +3280,7 @@ struct BundledAllReduceAddRMSNormQuantFP8:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         output_type: DType,
         scales_type: DType,
@@ -3410,7 +3410,7 @@ struct EaglePrefillShiftTokens:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         //,
@@ -3443,7 +3443,7 @@ struct Learnable2DInterpPosEmb:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         //,
         target: StaticString,
@@ -3475,7 +3475,7 @@ struct SpatialMerge:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         //,
         target: StaticString,
@@ -3505,7 +3505,7 @@ struct TPoolPatchMerger:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         //,
         target: StaticString,
@@ -3550,7 +3550,7 @@ struct TPoolPatchMerger:
 
 
 @extensibility.register_shape_function("tpool_patch_merger")
-def tpool_patch_merger_shape(
+fn tpool_patch_merger_shape(
     input: Some[Tensor],
     _grid_thws: Some[Tensor],
     _kH: Int32,
@@ -3614,7 +3614,7 @@ struct GatedDeltaConv1dFwd[write_state: Bool = True]:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         work_dtype: DType,
         state_dtype: DType,
         target: StaticString,
@@ -3756,7 +3756,7 @@ struct GatedDeltaConv1dFwd[write_state: Bool = True]:
 
 
 @extensibility.register_shape_function("gated_delta_conv1d_fwd")
-def gated_delta_conv1d_fwd_shape(
+fn gated_delta_conv1d_fwd_shape(
     qkv_input_ragged: Some[Tensor],
     conv_weight: Some[Tensor],
     conv_state: Some[Tensor],
@@ -3824,7 +3824,7 @@ struct GatedDeltaConv1dVerifyFwd[rollback: Bool]:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         work_dtype: DType,
         state_dtype: DType,
         target: StaticString,
@@ -3888,7 +3888,7 @@ struct GatedDeltaConv1dVerifyFwd[rollback: Bool]:
 
 
 @extensibility.register_shape_function("gated_delta_conv1d_verify_fwd")
-def gated_delta_conv1d_verify_fwd_shape(
+fn gated_delta_conv1d_verify_fwd_shape(
     qkv_input_ragged: Some[Tensor],
     conv_weight: Some[Tensor],
     conv_state: Some[Tensor],
@@ -3930,7 +3930,7 @@ struct _GatedDeltaRecurrenceShape(TrivialRegisterPassable):
     var value_head_dim: Int
 
     @staticmethod
-    def of[
+    fn of[
         work_dtype: DType,
         state_dtype: DType,
         //,
@@ -4022,7 +4022,7 @@ struct _GatedDeltaRecurrenceShape(TrivialRegisterPassable):
         )
 
 
-def _check_ring_record_stride[
+fn _check_ring_record_stride[
     KEY_HEAD_DIM: Int, VALUE_HEAD_DIM: Int
 ](op_name: StaticString, record_stride: Int, group_size: Int) raises:
     """Raises unless a ring's records have room for a GQA group's fields."""
@@ -4061,7 +4061,7 @@ struct GatedDeltaRecurrenceFwd:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         work_dtype: DType,
         state_dtype: DType,
         target: StaticString,
@@ -4151,7 +4151,7 @@ struct GatedDeltaRecurrenceFwd:
 
 
 @extensibility.register_shape_function("gated_delta_recurrence_fwd")
-def gated_delta_recurrence_fwd_shape(
+fn gated_delta_recurrence_fwd_shape(
     qkv_conv_output: Some[Tensor],
     decay_per_token: Some[Tensor],
     beta_per_token: Some[Tensor],
@@ -4248,7 +4248,7 @@ struct GatedDeltaRecurrenceVerifyRingFwd:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         work_dtype: DType,
         state_dtype: DType,
         ring_dtype: DType,
@@ -4391,7 +4391,7 @@ struct GatedDeltaRecurrenceVerifyRingFwd:
 
 
 @extensibility.register_shape_function("gated_delta_recurrence_verify_ring_fwd")
-def gated_delta_recurrence_verify_ring_fwd_shape(
+fn gated_delta_recurrence_verify_ring_fwd_shape(
     qkv_conv_output: Some[Tensor],
     decay_per_token: Some[Tensor],
     beta_per_token: Some[Tensor],
@@ -4457,7 +4457,7 @@ struct GatedDeltaStateFold:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         state_dtype: DType,
         ring_dtype: DType,
         target: StaticString,
@@ -4604,7 +4604,7 @@ struct Mamba2SSDChunkScanVarlenFwdInplace[dt_softplus: Bool = True]:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         state_dtype: DType,
         target: StaticString,
@@ -4662,31 +4662,31 @@ struct Mamba2SSDChunkScanVarlenFwdInplace[dt_softplus: Bool = True]:
         # x, dt, B, C and the slot indices are fused inputs: a slice feeding
         # one is folded into its loads instead of being copied.
         @inline(.always)
-        def x_fn[
+        fn x_fn[
             width: Int, alignment: Int
         ](t: Int, h: Int, p: Int) {var x} -> SIMD[dtype, width]:
             return x._fused_load[width, element_alignment=alignment]((t, h, p))
 
         @inline(.always)
-        def dt_fn[
+        fn dt_fn[
             width: Int, alignment: Int
         ](t: Int, h: Int) {var dt} -> SIMD[dtype, width]:
             return dt._fused_load[width, element_alignment=alignment]((t, h))
 
         @inline(.always)
-        def b_fn[
+        fn b_fn[
             width: Int, alignment: Int
         ](t: Int, g: Int, n: Int) {var B} -> SIMD[dtype, width]:
             return B._fused_load[width, element_alignment=alignment]((t, g, n))
 
         @inline(.always)
-        def c_fn[
+        fn c_fn[
             width: Int, alignment: Int
         ](t: Int, g: Int, n: Int) {var C} -> SIMD[dtype, width]:
             return C._fused_load[width, element_alignment=alignment]((t, g, n))
 
         @inline(.always)
-        def slot_fn[
+        fn slot_fn[
             width: Int, alignment: Int
         ](b: Int) {var cache_indices} -> SIMD[DType.uint32, width]:
             comptime if cache_indices.rank == 2:
@@ -4699,7 +4699,7 @@ struct Mamba2SSDChunkScanVarlenFwdInplace[dt_softplus: Bool = True]:
                 ]((b,))
 
         @inline(.always)
-        def launch[DSTATE: Int]() raises {imm}:
+        fn launch[DSTATE: Int]() raises {imm}:
             comptime if is_cpu[target]():
                 mamba2_ssd_chunk_scan_varlen_fwd_inplace_cpu[
                     DSTATE, dt_softplus=Self.dt_softplus
@@ -4853,7 +4853,7 @@ struct Mamba2SSDChunkScanVarlenFwdInplace[dt_softplus: Bool = True]:
 @extensibility.register_shape_function(
     "mamba2_ssd_chunk_scan_varlen_fwd_inplace"
 )
-def mamba2_ssd_chunk_scan_varlen_fwd_inplace_shape(
+fn mamba2_ssd_chunk_scan_varlen_fwd_inplace_shape(
     x: Some[Tensor],
     dt: Some[Tensor],
     A: Some[Tensor],
@@ -4983,7 +4983,7 @@ struct CausalConv1DVarlenFwd[
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         conv_states_dtype: DType,
         target: StaticString,
@@ -5020,7 +5020,7 @@ struct CausalConv1DVarlenFwd[
         # x and the slot indices are fused inputs: a slice feeding one is
         # folded into its loads instead of being copied.
         @inline(.always)
-        def x_fn[
+        fn x_fn[
             width: Int, _alignment: Int
         ](i: Int, j: Int) {var x} -> SIMD[dtype, width]:
             # A fused load applies its slice offset inside the functor. The
@@ -5038,7 +5038,7 @@ struct CausalConv1DVarlenFwd[
         )
 
         @inline(.always)
-        def slot_fn[
+        fn slot_fn[
             width: Int, alignment: Int
         ](b: Int) {var cache_indices, var has_cache_indices} -> SIMD[
             DType.uint32, width
@@ -5073,7 +5073,7 @@ struct CausalConv1DVarlenFwd[
         elif is_gpu[target]():
 
             @inline(.always)
-            def launch_gpu[WIDTH: Int]() raises {imm}:
+            fn launch_gpu[WIDTH: Int]() raises {imm}:
                 # `x` is a fused input. Its tile pointer is not the address
                 # `_fused_load` uses, and the prologue stamps the device's
                 # preferred alignment rather than the view's, so that metadata
@@ -5118,7 +5118,7 @@ struct CausalConv1DVarlenFwd[
 
 
 @extensibility.register_shape_function("causal_conv1d_varlen_fwd")
-def causal_conv1d_varlen_fwd_shape(
+fn causal_conv1d_varlen_fwd_shape(
     x: Some[Tensor],
     weight: Some[Tensor],
     bias: Some[Tensor],
@@ -5213,7 +5213,7 @@ struct GatedGroupRMSNorm[group_size: Int]:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         gate_dtype: DType,
         target: StaticString,
@@ -5249,7 +5249,7 @@ struct GatedGroupRMSNorm[group_size: Int]:
         # The gate is often a slice of the in-projection output, fused into
         # this input instead of being copied.
         @inline(.always)
-        def gate_fn[
+        fn gate_fn[
             width: Int, alignment: Int
         ](n: Int, col: Int) {var gate} -> SIMD[gate_dtype, width]:
             return gate._fused_load[width, element_alignment=alignment](
@@ -5283,7 +5283,7 @@ struct GatedGroupRMSNorm[group_size: Int]:
 
 
 @extensibility.register_shape_function("gated_group_rmsnorm")
-def gated_group_rmsnorm_shape(
+fn gated_group_rmsnorm_shape(
     y: Some[Tensor],
     gate: Some[Tensor],
     weight: Some[Tensor],
@@ -5308,7 +5308,7 @@ struct Sleep:
     """Registers the `mo.sleep` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         # In order to prevent this kernel from being DCE'd, we pass in a mutable
@@ -5327,7 +5327,7 @@ struct Sleep:
         if is_gpu[target]():
 
             @__name("sleep")
-            def sleep_kernel(duration_sec: Float64):
+            fn sleep_kernel(duration_sec: Float64):
                 sleep(duration_sec)
 
             var device_ctx = ctx
@@ -5352,7 +5352,7 @@ struct StateSpaceCopyRows:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType, rank: Int, target: StaticString
     ](
         dst: MutableInputTensor[dtype=dtype, rank=rank, ...],
@@ -5377,7 +5377,7 @@ struct StateSpaceCopyRows:
             return
 
         @__name("state_space_copy_rows")
-        def copy_rows_kernel(
+        fn copy_rows_kernel(
             dst_ptr: Pointer[Scalar[dtype], MutAnyOrigin],
             src_ptr: ImmPointer[Scalar[dtype], ImmutAnyOrigin],
             dst_ids: Pointer[UInt32, ImmutAnyOrigin],
@@ -5440,7 +5440,7 @@ struct InplaceMemcpy[DstDevice: StaticString, SrcDevice: StaticString]:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         dtype: DType,
         rank: Int,
@@ -5500,7 +5500,7 @@ struct LaunchHostFunc:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         # A mutable input buffer prevents the op from being DCE'd (see
@@ -5544,7 +5544,7 @@ struct WaitHostValue:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         # MutableInputTensor mirrors `mo.launch_host_func` so this op is
@@ -5578,7 +5578,7 @@ struct WaitHostValueWithDep:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         dep_dtype: DType,
         dep_rank: Int,

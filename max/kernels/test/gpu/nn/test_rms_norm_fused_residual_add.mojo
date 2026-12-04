@@ -24,7 +24,7 @@ from std.testing import assert_almost_equal
 from std.utils.index import Index, IndexList
 
 
-def run_rms_norm_fused_residual_add_gpu[
+fn run_rms_norm_fused_residual_add_gpu[
     rank: Int,
     //,
     dtype: DType,
@@ -114,21 +114,21 @@ def run_rms_norm_fused_residual_add_gpu[
 
     # Test fused operation
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int
     ](coords: Coord) {var data_buf} -> SIMD[dtype, width]:
         var idx = data_buf.layout(coords)
         return data_buf.raw_load[width=width](idx)
 
     @inline(.always)
-    def residual_input_fn[
+    fn residual_input_fn[
         width: Int
     ](coords: Coord) {var data_buf_res} -> SIMD[dtype, width]:
         var idx = data_buf_res.layout(coords)
         return data_buf_res.raw_load[width=width](idx)
 
     @inline(.always)
-    def fused_output_fn[
+    fn fused_output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) {var result_fused_buf} -> None:
         var idx = result_fused_buf.layout(coords)
@@ -137,7 +137,7 @@ def run_rms_norm_fused_residual_add_gpu[
         ](idx, val)
 
     @inline(.always)
-    def fused_residual_output_fn[
+    fn fused_residual_output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) {
         var residual_fused_output_buf
@@ -173,7 +173,7 @@ def run_rms_norm_fused_residual_add_gpu[
     @inline(.always)
     @__copy_capture(unfused_intermediate_buf)
     @__parameter
-    def unfused_output_fn[
+    fn unfused_output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) -> None:
         var idx = unfused_intermediate_buf.layout(coords)
@@ -184,7 +184,7 @@ def run_rms_norm_fused_residual_add_gpu[
     @inline(.always)
     @__copy_capture(data_buf)
     @__parameter
-    def rms_input_fn_coord[width: Int](coords: Coord) -> SIMD[dtype, width]:
+    fn rms_input_fn_coord[width: Int](coords: Coord) -> SIMD[dtype, width]:
         var idx = data_buf.layout(coords)
         return data_buf.raw_load[width=width](idx)
 
@@ -199,7 +199,7 @@ def run_rms_norm_fused_residual_add_gpu[
     ](Coord(shape), gamma1, ctx)
 
     @inline(.always)
-    def sum_fn[width: Int, alignment: Int = 1](coords: Coord) {var}:
+    fn sum_fn[width: Int, alignment: Int = 1](coords: Coord) {var}:
         var data_idx = data_buf.layout(coords)
         var residual_val = data_buf.raw_load[width=width](data_idx)
         var unfused_idx = unfused_intermediate_buf.layout(coords)
@@ -219,7 +219,7 @@ def run_rms_norm_fused_residual_add_gpu[
     @__parameter
     @inline(.always)
     @__copy_capture(unfused_intermediate_buf)
-    def unfused_input2_fn[width: Int](coords: Coord) -> SIMD[dtype, width]:
+    fn unfused_input2_fn[width: Int](coords: Coord) -> SIMD[dtype, width]:
         var idx = unfused_intermediate_buf.layout(coords)
         return unfused_intermediate_buf.raw_load[width=width](idx)
 
@@ -227,7 +227,7 @@ def run_rms_norm_fused_residual_add_gpu[
     @inline(.always)
     @__copy_capture(result_unfused_buf)
     @__parameter
-    def unfused_output2_fn[
+    fn unfused_output2_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) -> None:
         var idx = result_unfused_buf.layout(coords)
@@ -263,7 +263,7 @@ def run_rms_norm_fused_residual_add_gpu[
                         )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Test various shapes similar to test_rms_norm.mojo
         run_rms_norm_fused_residual_add_gpu[.float32](ctx, Index(5))

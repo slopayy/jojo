@@ -126,7 +126,7 @@ comptime IndexCollection = PagedKVCacheCollection[
 ]
 
 
-def bench_shape(
+fn bench_shape(
     ctx: DeviceContext,
     mut m: Bench,
     prompt_lens: List[Int],
@@ -288,7 +288,7 @@ def bench_shape(
 
     # ============ FUSED: one GEMM over the stacked weight ============
     @inline(.always)
-    def fused_launch(
+    fn fused_launch(
         ctx: DeviceContext, iteration: Int
     ) raises {mut cb_hs, mut cb_w, mut fused_out, imm,}:
         var hs_tensor = (
@@ -320,7 +320,7 @@ def bench_shape(
         )
 
     @inline(.always)
-    def fused_bench(mut b: Bencher) raises {imm}:
+    fn fused_bench(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, fused_launch, ctx)
 
     m.bench_function(
@@ -334,7 +334,7 @@ def bench_shape(
 
     # ============ UNFUSED: main QKV then indexer QKV (2 calls) ============
     @inline(.always)
-    def unfused_launch(
+    fn unfused_launch(
         ctx: DeviceContext, iteration: Int
     ) raises {mut cb_hs, mut cb_w, mut q_out, mut iq_out, imm,}:
         var hs_tensor = (
@@ -381,7 +381,7 @@ def bench_shape(
         )
 
     @inline(.always)
-    def unfused_bench(mut b: Bencher) raises {imm}:
+    fn unfused_bench(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, unfused_launch, ctx)
 
     m.bench_function(
@@ -406,7 +406,7 @@ def bench_shape(
     _ = index_blocks_dev^
 
 
-def main() raises:
+fn main() raises:
     seed(0)
     var m = Bench()
     with DeviceContext() as ctx:

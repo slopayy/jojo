@@ -23,7 +23,7 @@ comptime nr = 64
 comptime simd_size = 16
 
 
-def kernel6x4(
+fn kernel6x4(
     a_ptr: ImmPointer[Float32, _],
     b_ptr: ImmPointer[Float32, _],
     c_ptr: MutPointer[Float32, _],
@@ -144,7 +144,7 @@ def kernel6x4(
     c_ptr.store[width=simd_size](n * 5 + simd_size * 3, cv23)
 
 
-def kernel6x4_naive(
+fn kernel6x4_naive(
     a_ptr: ImmPointer[Float32, _],
     b_ptr: ImmPointer[Float32, _],
     c_ptr: MutPointer[Float32, _],

@@ -29,12 +29,12 @@ struct Dim(ImplicitlyCopyable, RegisterPassable, Writable):
     var n: Int
     var k: Int
 
-    def subrange(self, sub_dim: Self) -> Self:
+    fn subrange(self, sub_dim: Self) -> Self:
         return Self(
             self.m // sub_dim.m, self.n // sub_dim.n, self.k // sub_dim.k
         )
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes a string representation of the dim.
 
         Args:
@@ -45,7 +45,7 @@ struct Dim(ImplicitlyCopyable, RegisterPassable, Writable):
 
 trait TiledOp:
     @staticmethod
-    def op(
+    fn op(
         dst: TileTensor[mut=True, Engine=DefaultEngine[element_width=1], ...],
         lhs: TileTensor[Engine=DefaultEngine[element_width=1], ...],
         rhs: TileTensor[Engine=DefaultEngine[element_width=1], ...],
@@ -56,7 +56,7 @@ trait TiledOp:
 # matrix multiply and accumulate
 struct MMA(TiledOp):
     @staticmethod
-    def op(
+    fn op(
         dst: TileTensor[mut=True, Engine=DefaultEngine[element_width=1], ...],
         lhs: TileTensor[Engine=DefaultEngine[element_width=1], ...],
         rhs: TileTensor[Engine=DefaultEngine[element_width=1], ...],
@@ -90,7 +90,7 @@ struct MMA(TiledOp):
 # matrix multiply and accumulate, vectorized and parallelized
 struct MMA_Vec(TiledOp):
     @staticmethod
-    def op(
+    fn op(
         dst: TileTensor[mut=True, Engine=DefaultEngine[element_width=1], ...],
         lhs: TileTensor[Engine=DefaultEngine[element_width=1], ...],
         rhs: TileTensor[Engine=DefaultEngine[element_width=1], ...],
@@ -116,7 +116,7 @@ struct MMA_Vec(TiledOp):
         for var m in range(M):
             for var n in range(N):
 
-                def dot[width: Int](k: Int) {imm}:
+                fn dot[width: Int](k: Int) {imm}:
                     dst.store[width=width, alignment=align_of[dst.dtype]()](
                         Coord(m, n),
                         rebind[SIMD[dst.dtype, width]](
@@ -135,7 +135,7 @@ struct MMA_Vec(TiledOp):
                 vectorize[width, size=K](dot)
 
 
-def gemm_l2_cache[
+fn gemm_l2_cache[
     mma: TiledOp, L1: Dim, L2: Dim
 ](
     dst: TileTensor[mut=True, Engine=DefaultEngine[element_width=1], ...],
@@ -199,7 +199,7 @@ def gemm_l2_cache[
     _ = l2_rhs_storage^
 
 
-def gemm_l1_cache[
+fn gemm_l1_cache[
     mma: TiledOp, L1: Dim, L2: Dim
 ](
     dst: TileTensor[mut=True, Engine=DefaultEngine[element_width=1], ...],
@@ -229,7 +229,7 @@ def gemm_l1_cache[
     comptime l1_size = op_dim.subrange(L1)
     comptime l2_size = L1.subrange(L2)
 
-    def process_raw(m_1: Int) {imm}:
+    fn process_raw(m_1: Int) {imm}:
         # Cache the current lhs tile and reuse it for all rhs tiles in the column
         var l1_lhs_cache = stack_allocation[dtype=dst.dtype](
             col_major[L1.m, L1.k]()
@@ -269,7 +269,7 @@ def gemm_l1_cache[
     sync_parallelize(process_raw, l1_size.m)
 
 
-def test_tiled_matmul[use_l1_cache: Bool]() raises:
+fn test_tiled_matmul[use_l1_cache: Bool]() raises:
     if use_l1_cache:
         print("=== test_tiled_matmul_l1_cache")
     else:
@@ -308,7 +308,7 @@ def test_tiled_matmul[use_l1_cache: Bool]() raises:
     _ = dst_storage^
 
 
-def main() raises:
+fn main() raises:
     # CHECK: === test_tiled_matmul_l1_cache
     # CHECK: 1120.0   1148.0   1176.0   1204.0   1232.0   1260.0   1288.0   1316.0
     # CHECK: 2912.0   3004.0   3096.0   3188.0   3280.0   3372.0   3464.0   3556.0

@@ -50,7 +50,7 @@ comptime BYTES_PER_THREAD = (ELEMENTS_PER_THREAD * 6) // 8
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(512))
 )
 @__name(t"quantize_mxfp6_{in_dtype}")
-def _quantize_mxfp6_amd_kernel[
+fn _quantize_mxfp6_amd_kernel[
     scales_dtype: DType,
     in_dtype: DType,
     output_layout: TensorLayout,
@@ -135,7 +135,7 @@ def _quantize_mxfp6_amd_kernel[
 
 
 @inline(.always)
-def quantize_mxfp6_amd[
+fn quantize_mxfp6_amd[
     fmt: FP6Format, *, SF_VECTOR_SIZE: Int = 32, num_max_threads: Int = 512
 ](
     ctx: DeviceContext,
@@ -225,7 +225,7 @@ def quantize_mxfp6_amd[
     )
 
 
-def quantize_mxfp6_lane_group[
+fn quantize_mxfp6_lane_group[
     in_dtype: DType,
     width: Int,
     //,

@@ -15,11 +15,11 @@ from std.reflection import get_linkage_name
 from std.testing import assert_equal
 
 
-def foo():
+fn foo():
     pass
 
 
-def bar(x: Int) -> Int:
+fn bar(x: Int) -> Int:
     return 1
 
 
@@ -28,7 +28,7 @@ def bar(x: Int) -> Int:
 comptime funcs = __functions_in_module()
 
 
-def main() raises:
+fn main() raises:
     var expected_names = [
         "test_functions_in_module::foo()",
         "test_functions_in_module::bar(::SIMD[DType.int, 1])",
@@ -44,9 +44,9 @@ def main() raises:
         assert_equal(name, expected_names[i])
 
 
-def bar(y: Int, z: Int):
+fn bar(y: Int, z: Int):
     pass
 
 
-def foobar(*, z: Float64 = 1.6) raises:
+fn foobar(*, z: Float64 = 1.6) raises:
     pass

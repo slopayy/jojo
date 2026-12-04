@@ -55,7 +55,7 @@ comptime _POISON = Float32(111)
 the write."""
 
 
-def _run_reduce_sum_inner[
+fn _run_reduce_sum_inner[
     dtype: DType = DType.float32
 ](num_rows: Int, axis_size: Int) raises -> List[Scalar[dtype]]:
     """`reduce_sum` over a `[num_rows, axis_size]` input, axis=1 (inner)."""
@@ -65,7 +65,7 @@ def _run_reduce_sum_inner[
     var output_ptr = output_buf.unsafe_ptr()
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var input_ptr, var axis_size} -> SIMD[dtype, width]:
         return input_ptr.unsafe_load[width=width](
@@ -73,7 +73,7 @@ def _run_reduce_sum_inner[
         )
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         width: SIMDLength
     ](coords: Coord, val: SIMD[dtype, width]) {var output_ptr}:
         output_ptr.unsafe_store[width=width](Int(coords[0].value()), val)
@@ -84,7 +84,7 @@ def _run_reduce_sum_inner[
     return output_buf^
 
 
-def _run_reduce_max_non_inner[
+fn _run_reduce_max_non_inner[
     dtype: DType = DType.float32
 ](axis_size: Int, num_rows: Int) raises -> List[Scalar[dtype]]:
     """`reduce_max` over an `[axis_size, num_rows]` input, axis=0
@@ -95,7 +95,7 @@ def _run_reduce_max_non_inner[
     var output_ptr = output_buf.unsafe_ptr()
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var input_ptr, var num_rows} -> SIMD[dtype, width]:
         return input_ptr.unsafe_load[width=width](
@@ -103,7 +103,7 @@ def _run_reduce_max_non_inner[
         )
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         width: SIMDLength
     ](coords: Coord, val: SIMD[dtype, width]) {var output_ptr}:
         output_ptr.unsafe_store[width=width](Int(coords[1].value()), val)
@@ -114,7 +114,7 @@ def _run_reduce_max_non_inner[
     return output_buf^
 
 
-def _run_reduce_argmax_inner[
+fn _run_reduce_argmax_inner[
     dtype: DType = DType.float32
 ](num_rows: Int, axis_size: Int) raises -> List[Int64]:
     """`reduce_argmax` over a `[num_rows, axis_size]` input, axis=1."""
@@ -124,7 +124,7 @@ def _run_reduce_argmax_inner[
     var output_ptr = output_buf.unsafe_ptr()
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var input_ptr, var axis_size} -> SIMD[dtype, width]:
         return input_ptr.unsafe_load[width=width](
@@ -132,7 +132,7 @@ def _run_reduce_argmax_inner[
         )
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         width: SIMDLength
     ](coords: Coord, val: SIMD[.int64, width]) {var output_ptr}:
         output_ptr.unsafe_store[width=width](Int(coords[0].value()), val)
@@ -143,7 +143,7 @@ def _run_reduce_argmax_inner[
     return output_buf^
 
 
-def _run_reduce_mean_inner_f32[
+fn _run_reduce_mean_inner_f32[
     dtype: DType = DType.float32
 ](num_rows: Int, axis_size: Int) raises -> List[Scalar[dtype]]:
     """`reduce_mean` (float) over a `[num_rows, axis_size]` input, axis=1."""
@@ -153,7 +153,7 @@ def _run_reduce_mean_inner_f32[
     var output_ptr = output_buf.unsafe_ptr()
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var input_ptr, var axis_size} -> SIMD[dtype, width]:
         return input_ptr.unsafe_load[width=width](
@@ -161,7 +161,7 @@ def _run_reduce_mean_inner_f32[
         )
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         width: SIMDLength
     ](coords: Coord, val: SIMD[dtype, width]) {var output_ptr}:
         output_ptr.unsafe_store[width=width](Int(coords[0].value()), val)
@@ -172,7 +172,7 @@ def _run_reduce_mean_inner_f32[
     return output_buf^
 
 
-def _run_reduce_mean_inner_i32[
+fn _run_reduce_mean_inner_i32[
     dtype: DType = DType.int32
 ](num_rows: Int, axis_size: Int) raises -> List[Scalar[dtype]]:
     """`reduce_mean` (integer) over a `[num_rows, axis_size]` input,
@@ -183,7 +183,7 @@ def _run_reduce_mean_inner_i32[
     var output_ptr = output_buf.unsafe_ptr()
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var input_ptr, var axis_size} -> SIMD[dtype, width]:
         return input_ptr.unsafe_load[width=width](
@@ -191,7 +191,7 @@ def _run_reduce_mean_inner_i32[
         )
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         width: SIMDLength
     ](coords: Coord, val: SIMD[dtype, width]) {var output_ptr}:
         output_ptr.unsafe_store[width=width](Int(coords[0].value()), val)
@@ -202,7 +202,7 @@ def _run_reduce_mean_inner_i32[
     return output_buf^
 
 
-def _run_reduce_sum_rank1[
+fn _run_reduce_sum_rank1[
     dtype: DType = DType.float32
 ](axis_size: Int) raises -> List[Scalar[dtype]]:
     """`reduce_sum` over a rank-1 `[axis_size]` input, axis=0. The output
@@ -214,13 +214,13 @@ def _run_reduce_sum_rank1[
     var output_ptr = output_buf.unsafe_ptr()
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var input_ptr} -> SIMD[dtype, width]:
         return input_ptr.unsafe_load[width=width](Int(coords[0].value()))
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         width: SIMDLength
     ](coords: Coord, val: SIMD[dtype, width]) {var output_ptr}:
         output_ptr.unsafe_store[width=width](0, val)
@@ -231,7 +231,7 @@ def _run_reduce_sum_rank1[
     return output_buf^
 
 
-def test_reduce_sum_empty_axis_inner() raises:
+fn test_reduce_sum_empty_axis_inner() raises:
     """`sum` over an empty inner axis: identity `0`, one per (nonzero)
     row. `(2, 0)` reduced on axis -1 is the shape the original report hit."""
     var out = _run_reduce_sum_inner(num_rows=2, axis_size=0)
@@ -240,7 +240,7 @@ def test_reduce_sum_empty_axis_inner() raises:
     assert_equal(out[1], Float32(0))
 
 
-def test_reduce_sum_empty_axis_inner_many_rows() raises:
+fn test_reduce_sum_empty_axis_inner_many_rows() raises:
     """Enough rows that the cooperative tier chunks them across more than
     one worker, still at `axis_size == 0`."""
     var out = _run_reduce_sum_inner(num_rows=257, axis_size=0)
@@ -248,7 +248,7 @@ def test_reduce_sum_empty_axis_inner_many_rows() raises:
         assert_equal(out[i], Float32(0), String("row ", i))
 
 
-def test_reduce_max_empty_axis_non_inner() raises:
+fn test_reduce_max_empty_axis_non_inner() raises:
     """`max` over an empty *non-inner* axis: the ambiguous monoid (numpy
     raises; this codebase already defines an identity, `ReduceMax`'s
     `min_finite` — see the GPU sibling's module docstring for why every
@@ -263,7 +263,7 @@ def test_reduce_max_empty_axis_non_inner() raises:
         assert_equal(out[i], identity, String("row ", i))
 
 
-def test_reduce_argmax_empty_axis_inner() raises:
+fn test_reduce_argmax_empty_axis_inner() raises:
     """`argmax` over an empty axis: no candidate ever wins, so the
     `ArgMax` monoid's `Int64.MAX` identity index gets clamped to `0` by
     `_in_range_index` — the same contract `test_arg_reduce_nan.mojo`
@@ -275,7 +275,7 @@ def test_reduce_argmax_empty_axis_inner() raises:
     assert_equal(out[1], Int64(0))
 
 
-def test_reduce_mean_empty_axis_float_is_nan() raises:
+fn test_reduce_mean_empty_axis_float_is_nan() raises:
     """`mean` is `sum / axis_size` — `0 / 0` for an empty axis. For a
     floating `dtype` that's the IEEE-754 `0 * inf = NaN` `numpy.mean`
     itself reports (with a warning) for an empty reduction; no dedicated
@@ -287,7 +287,7 @@ def test_reduce_mean_empty_axis_float_is_nan() raises:
     assert_true(isnan(out[1]), "row 1")
 
 
-def test_reduce_mean_empty_axis_int_is_zero() raises:
+fn test_reduce_mean_empty_axis_int_is_zero() raises:
     """Integer `mean` has no NaN to signal "no data" with, and dividing by
     the empty axis size is undefined behavior — `reduce_mean`'s integer
     branch substitutes a nonzero divisor when `axis_size == 0`, which is
@@ -301,7 +301,7 @@ def test_reduce_mean_empty_axis_int_is_zero() raises:
     assert_equal(out[1], Int32(0))
 
 
-def test_reduce_sum_rank1_empty() raises:
+fn test_reduce_sum_rank1_empty() raises:
     """Rank 1, `(0,)`: exactly one identity, from the empty product. The
     old guard returned on `total_size == 0` and left the single output
     unwritten — the shape `ops.sum` over a whole empty tensor
@@ -311,7 +311,7 @@ def test_reduce_sum_rank1_empty() raises:
     assert_equal(out[0], Float32(0))
 
 
-def test_reduce_sum_rank1_nonempty_unchanged() raises:
+fn test_reduce_sum_rank1_nonempty_unchanged() raises:
     """The same rank-1 path at a real axis size, so the empty case above
     is pinned against a working baseline rather than a vacuous one."""
     var out = _run_reduce_sum_rank1(axis_size=4)
@@ -319,5 +319,5 @@ def test_reduce_sum_rank1_nonempty_unchanged() raises:
     assert_equal(out[0], Float32(8))
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

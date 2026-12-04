@@ -25,7 +25,7 @@ struct Person(Movable, Writable):
     var age: Int
 
     @staticmethod
-    def py_init(
+    fn py_init(
         out self: Person, args: PythonObject, kwargs: PythonObject
     ) raises:
         # Validate argument count
@@ -40,7 +40,7 @@ struct Person(Movable, Writable):
 
 
 @export
-def PyInit_person_module() abi("C") -> PythonObject:
+fn PyInit_person_module() abi("C") -> PythonObject:
     try:
         var mb = PythonModuleBuilder("person_module")
 

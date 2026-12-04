@@ -66,7 +66,7 @@ from nn.topk_bitonic import (
 
 
 @inline(.always)
-def _mix64(x: UInt64) -> UInt64:
+fn _mix64(x: UInt64) -> UInt64:
     """SplitMix64's finalizer."""
     var z = x
     z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9
@@ -75,18 +75,18 @@ def _mix64(x: UInt64) -> UInt64:
 
 
 @inline(.always)
-def _u01(i: UInt64) -> Float64:
+fn _u01(i: UInt64) -> Float64:
     var h = _mix64((i + 1) * 0x9E3779B97F4A7C15)
     return Float64(h >> 11) * (1.0 / 9007199254740992.0)
 
 
 @inline(.always)
-def _u_val(r: Int, c: Int, N: Int, k: Int) -> Float64:
+fn _u_val(r: Int, c: Int, N: Int, k: Int) -> Float64:
     return _u01(((UInt64(r) * UInt64(N) + UInt64(c)) << 2) + UInt64(k))
 
 
 @inline(.always)
-def _u_len(r: Int) -> Float64:
+fn _u_len(r: Int) -> Float64:
     return _u01(0x8000000000000000 + UInt64(r))
 
 
@@ -94,7 +94,7 @@ comptime _IH_TERMS: Int = 6
 comptime _IH_SCALE: Float64 = 1.4142135623730951
 
 
-def _sample(dist: String, r: Int, c: Int, N: Int) -> Float32:
+fn _sample(dist: String, r: Int, c: Int, N: Int) -> Float32:
     """One score, generated exactly as `bench_topk_mt` generates it.
 
     Carried verbatim rather than approximated: the select's cost is set by how
@@ -130,7 +130,7 @@ comptime _ARM_STREAM_UNORD_ND: Int = 4
 comptime _ARM_STREAM_RANKED: Int = 5
 
 
-def _pick_arm(N: Int, K: Int, unordered: Bool, deterministic: Bool) -> Int:
+fn _pick_arm(N: Int, K: Int, unordered: Bool, deterministic: Bool) -> Int:
     if unordered:
         if N <= _HSEL_RES_MAX:
             return _ARM_RES_UNORD
@@ -145,7 +145,7 @@ def _pick_arm(N: Int, K: Int, unordered: Bool, deterministic: Bool) -> Int:
     return _ARM_STREAM_RANKED
 
 
-def _arm_runs_column_half(arm: Int) -> Bool:
+fn _arm_runs_column_half(arm: Int) -> Bool:
     """Whether the arm resolves the column half at all.
 
     The resident select skips it under the cheap contract -- it cuts the tie
@@ -154,7 +154,7 @@ def _arm_runs_column_half(arm: Int) -> Bool:
     return arm not in [_ARM_RES_UNORD, _ARM_RES_UNORD_WIDE]
 
 
-def _launch[
+fn _launch[
     in_dtype: DType,
     //,
     *,
@@ -174,7 +174,7 @@ def _launch[
     comptime if unordered:
 
         @inline(.always)
-        def resident[res_vecs: Int]() raises {imm}:
+        fn resident[res_vecs: Int]() raises {imm}:
             ctx.enqueue_function[
                 _histsel_resident_kernel[
                     GmemTrace,
@@ -303,7 +303,7 @@ def _launch[
     )
 
 
-def _run[
+fn _run[
     in_dtype: DType, sched: Int = _hsel_sig_bits[in_dtype]()
 ](
     ctx: DeviceContext,
@@ -345,7 +345,7 @@ def _run[
     # The contract is a comptime parameter of `_launch`, so the three arms are
     # three instantiations and the runtime flags only choose between them.
     @inline(.always)
-    def sweep(reps: Int) raises {var}:
+    fn sweep(reps: Int) raises {var}:
         for _ in range(reps):
             if unordered and not deterministic:
                 _launch[unordered=True, deterministic=False, sched=sched](
@@ -406,7 +406,7 @@ def _run[
     _ = trace_buf
 
 
-def main() raises:
+fn main() raises:
     var rows = arg_parse("rows", 48)
     var N = arg_parse("N", 107228)
     var K = arg_parse("K", 2048)

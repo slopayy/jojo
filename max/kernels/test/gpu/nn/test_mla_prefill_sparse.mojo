@@ -73,7 +73,7 @@ comptime SOFTMAX_SCALE_BASE_DIM = 192
 # ===-----------------------------------------------------------------------===#
 
 
-def _gcd(a: Int, b: Int) -> Int:
+fn _gcd(a: Int, b: Int) -> Int:
     var x = a
     var y = b
     while y != 0:
@@ -83,7 +83,7 @@ def _gcd(a: Int, b: Int) -> Int:
     return x
 
 
-def _coprime_multiplier(n: Int) -> Int:
+fn _coprime_multiplier(n: Int) -> Int:
     """Find a multiplier coprime to n for deterministic token selection."""
     if n <= 1:
         return 1
@@ -106,7 +106,7 @@ def _coprime_multiplier(n: Int) -> Int:
 # ===-----------------------------------------------------------------------===#
 
 
-def host_reference[
+fn host_reference[
     q_type: DType,
 ](
     q_ptr: UnsafePointer[Scalar[q_type], _],
@@ -215,7 +215,7 @@ def host_reference[
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_prefill_sparse[
+fn run_test_prefill_sparse[
     q_type: DType,
     num_heads: Int,
     topk: Int,
@@ -896,7 +896,7 @@ def run_test_prefill_sparse[
     h_topk_lengths.free()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime if ctx.target.is_nvidia_gpu() and _is_sm10x_gpu(
             ctx.default_device_info

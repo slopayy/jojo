@@ -58,7 +58,7 @@ comptime W4A8_A_DTYPE = DType.float8_e4m3fn
 comptime W4A8_B_DTYPE = DType.uint8
 
 
-def is_w4a8_operand_pair[a_type: DType, b_type: DType]() -> Bool:
+fn is_w4a8_operand_pair[a_type: DType, b_type: DType]() -> Bool:
     """Reports whether (activations, weights) is the mixed W4A8 pair.
 
     Directional, for callers that name their operands: activations first,
@@ -68,7 +68,7 @@ def is_w4a8_operand_pair[a_type: DType, b_type: DType]() -> Bool:
     return a_type == W4A8_A_DTYPE and b_type == W4A8_B_DTYPE
 
 
-def _is_packed_fp4[dtype: DType, other_dtype: DType]() -> Bool:
+fn _is_packed_fp4[dtype: DType, other_dtype: DType]() -> Bool:
     """Reports whether this operand is E2M1 that a TMA copy must unpack.
 
     True only for the mixed W4A8 pair. When both operands are `uint8` the UMMA
@@ -78,7 +78,7 @@ def _is_packed_fp4[dtype: DType, other_dtype: DType]() -> Bool:
     return dtype == W4A8_B_DTYPE and other_dtype == W4A8_A_DTYPE
 
 
-def block_scaled_operands_compatible[a_type: DType, b_type: DType]() -> Bool:
+fn block_scaled_operands_compatible[a_type: DType, b_type: DType]() -> Bool:
     """Reports whether A and B may be fed to one block-scaled UMMA.
 
     Every kind but `kind::mxf8f6f4` requires both operands in the same format;
@@ -113,7 +113,7 @@ comptime E2M1_TO_FLOAT32 = SIMD[.float32, 16](
 
 
 @inline(.always)
-def decode_e2m1_to_bf16[
+fn decode_e2m1_to_bf16[
     width: SIMDLength, //
 ](nibble: SIMD[.uint16, width]) -> SIMD[.bfloat16, width]:
     """Decodes E2M1 nibbles to bfloat16 with branch-free bit arithmetic.
@@ -160,7 +160,7 @@ def decode_e2m1_to_bf16[
 
 
 @inline(.always)
-def decode_e2m1_to_f16[
+fn decode_e2m1_to_f16[
     width: SIMDLength, //
 ](nibble: SIMD[.uint16, width]) -> SIMD[.float16, width]:
     """Decodes E2M1 nibbles to float16 by exponent injection (Preston's trick).
@@ -212,7 +212,7 @@ def decode_e2m1_to_f16[
 
 
 @inline(.always)
-def decode_e2m1_to_f32[
+fn decode_e2m1_to_f32[
     width: SIMDLength, //
 ](nibble: SIMD[.uint16, width]) -> SIMD[.float32, width]:
     """Decodes E2M1 nibbles to float32 with branch-free bit arithmetic.
@@ -259,7 +259,7 @@ def decode_e2m1_to_f32[
 
 
 @inline(.always)
-def compute_mxfp4_even_scale(max_val: Float32) -> Float8_e8m0fnu:
+fn compute_mxfp4_even_scale(max_val: Float32) -> Float8_e8m0fnu:
     """Computes the OCP MXFP4 E8M0 scale using even-mode rounding.
 
     Even-mode rounding rounds the block maximum before deriving the scale
@@ -297,7 +297,7 @@ def compute_mxfp4_even_scale(max_val: Float32) -> Float8_e8m0fnu:
     return bitcast[.float8_e8m0fnu](UInt8(scale_exp))
 
 
-def cast_uint_to_fp4e2m1[
+fn cast_uint_to_fp4e2m1[
     in_dtype: DType,
     in_width: SIMDLength,
     //,
@@ -352,7 +352,7 @@ def cast_uint_to_fp4e2m1[
     return result
 
 
-def cast_fp_to_fp4e2m1[
+fn cast_fp_to_fp4e2m1[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -412,7 +412,7 @@ def cast_fp_to_fp4e2m1[
     return result * sign
 
 
-def cast_fp32_to_fp4e2m1[
+fn cast_fp32_to_fp4e2m1[
     width: SIMDLength,
     //,
 ](x: SIMD[.float32, width]) -> UInt32:
@@ -456,7 +456,7 @@ mov.b32 $0, {byte0, byte1, byte2, byte3};
 
 
 @inline(.always)
-def nvfp4_kv_group_scale(amax: Float32) -> Float32:
+fn nvfp4_kv_group_scale(amax: Float32) -> Float32:
     """Returns the E4M3 scale of one 16-element NVFP4 KV cache group.
 
     The scale is `E4M3(max(amax, 1e-12) / 6)` clamped to `[2^-9, 448]`, with
@@ -473,7 +473,7 @@ def nvfp4_kv_group_scale(amax: Float32) -> Float32:
 
 
 @inline(.always)
-def nvfp4_kv_quantize_x8(x: SIMD[.float32, 8], scale: Float32) -> UInt32:
+fn nvfp4_kv_quantize_x8(x: SIMD[.float32, 8], scale: Float32) -> UInt32:
     """Quantizes eight values that share one scale to packed FP4 E2M1.
 
     Each value is divided by `scale` (true division), then rounded by the
@@ -496,7 +496,7 @@ def nvfp4_kv_quantize_x8(x: SIMD[.float32, 8], scale: Float32) -> UInt32:
     return mag | (packed & (nonzero << 3))
 
 
-def cast_f4e2m1x2_to_fp16x2(x: UInt8) -> SIMD[.float16, 2]:
+fn cast_f4e2m1x2_to_fp16x2(x: UInt8) -> SIMD[.float16, 2]:
     """Converts two FP4 E2M1 nibbles packed in one byte to two float16 values using SM100 PTX.
 
     Issues the `cvt.rn.f16x2.e2m1x2` PTX instruction to decode both nibbles in a
@@ -530,7 +530,7 @@ cvt.rn.f16x2.e2m1x2 $0, byte0;
 
 
 @inline(.always)
-def cast_float_to_fp4e2m1_amd[
+fn cast_float_to_fp4e2m1_amd[
     dtype: DType, width: SIMDLength, //
 ](input: SIMD[dtype, width], scale: Float32) -> UInt32:
     """Converts up to eight floating-point values to packed FP4 E2M1 using AMD CDNA4 intrinsics.
@@ -579,7 +579,7 @@ def cast_float_to_fp4e2m1_amd[
     return packed
 
 
-def set_scale_factor[
+fn set_scale_factor[
     scales_dtype: DType,
     width: SIMDLength,
     //,
@@ -624,7 +624,7 @@ def set_scale_factor[
     )
 
 
-def get_scale_factor[
+fn get_scale_factor[
     scales_dtype: DType,
     //,
     SF_VECTOR_SIZE: Int,
@@ -668,7 +668,7 @@ def get_scale_factor[
     )
 
 
-def set_batched_scale_factor[
+fn set_batched_scale_factor[
     scales_dtype: DType,
     //,
     SF_VECTOR_SIZE: Int,
@@ -713,7 +713,7 @@ def set_batched_scale_factor[
     )
 
 
-def convert_ref_scales_to_mxfp8_format[
+fn convert_ref_scales_to_mxfp8_format[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -830,7 +830,7 @@ def convert_ref_scales_to_mxfp8_format[
             )
 
 
-def block_scaled_umma_kind[
+fn block_scaled_umma_kind[
     a_type: DType, b_type: DType, scales_dtype: DType
 ]() -> UMMAKind:
     """Selects the SM100 UMMA kind matching the operand and scale-factor types.
@@ -871,7 +871,7 @@ def block_scaled_umma_kind[
         return UMMAKind.KIND_MXF8F6F4
 
 
-def get_scaling_kind[
+fn get_scaling_kind[
     a_type: DType,
     scales_dtype: DType,
     SF_VECTOR_SIZE: Int,

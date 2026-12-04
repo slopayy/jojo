@@ -22,11 +22,11 @@ from std.testing import TestSuite, assert_almost_equal
 from std.utils.index import Index, IndexList
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()
 
 
-def compute_rms_ref[
+fn compute_rms_ref[
     dtype: DType
 ](data_ptr: ImmPointer[Scalar[dtype], _], size: Int, eps: Float32) -> Scalar[
     DType.float32
@@ -39,7 +39,7 @@ def compute_rms_ref[
     return sqrt((sum_of_squares / Float32(size)) + eps)
 
 
-def _run_rms_norm_fused_residual_gpu_impl[
+fn _run_rms_norm_fused_residual_gpu_impl[
     dtype: DType
 ](
     ctx: DeviceContext,
@@ -103,25 +103,25 @@ def _run_rms_norm_fused_residual_gpu_impl[
     var weight_offset = Scalar[dtype](0.0)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int
     ](coords: Coord) {var input_tensor} -> SIMD[dtype, width]:
         return input_tensor.load[width=width](coords)
 
     @inline(.always)
-    def residual_input_fn[
+    fn residual_input_fn[
         width: Int
     ](coords: Coord) {var residual_tensor} -> SIMD[dtype, width]:
         return residual_tensor.load[width=width](coords)
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) {var output_tensor} -> None:
         output_tensor.store[width=width](coords, val)
 
     @inline(.always)
-    def residual_output_fn[
+    fn residual_output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) {
         var residual_output_tensor
@@ -195,7 +195,7 @@ def _run_rms_norm_fused_residual_gpu_impl[
             assert_almost_equal(expected_norm, output_h[idx], rtol=rtol)
 
 
-def run_rms_norm_fused_residual_gpu[
+fn run_rms_norm_fused_residual_gpu[
     dtype: DType, rank: Int
 ](
     ctx: DeviceContext,
@@ -215,7 +215,7 @@ def run_rms_norm_fused_residual_gpu[
 # =============================================================================
 
 
-def test_rms_norm_fused_residual_gpu_float32_2d() raises:
+fn test_rms_norm_fused_residual_gpu_float32_2d() raises:
     """Test rms_norm_fused_residual GPU with float32 and 2D shape."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -223,7 +223,7 @@ def test_rms_norm_fused_residual_gpu_float32_2d() raises:
     run_rms_norm_fused_residual_gpu[.float32](ctx, Index(4, 16), rtol=1e-3)
 
 
-def test_rms_norm_fused_residual_gpu_float32_small() raises:
+fn test_rms_norm_fused_residual_gpu_float32_small() raises:
     """Test rms_norm_fused_residual GPU with small dimensions."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -231,7 +231,7 @@ def test_rms_norm_fused_residual_gpu_float32_small() raises:
     run_rms_norm_fused_residual_gpu[.float32](ctx, Index(2, 8), rtol=1e-3)
 
 
-def test_rms_norm_fused_residual_gpu_float32_large_cols() raises:
+fn test_rms_norm_fused_residual_gpu_float32_large_cols() raises:
     """Test rms_norm_fused_residual GPU with larger column count."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -239,7 +239,7 @@ def test_rms_norm_fused_residual_gpu_float32_large_cols() raises:
     run_rms_norm_fused_residual_gpu[.float32](ctx, Index(2, 128), rtol=1e-3)
 
 
-def test_rms_norm_fused_residual_gpu_float32_3d() raises:
+fn test_rms_norm_fused_residual_gpu_float32_3d() raises:
     """Test rms_norm_fused_residual GPU with 3D shape."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -247,7 +247,7 @@ def test_rms_norm_fused_residual_gpu_float32_3d() raises:
     run_rms_norm_fused_residual_gpu[.float32](ctx, Index(2, 3, 16), rtol=1e-3)
 
 
-def test_rms_norm_fused_residual_gpu_float32_larger() raises:
+fn test_rms_norm_fused_residual_gpu_float32_larger() raises:
     """Test rms_norm_fused_residual GPU with larger dimensions."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -255,7 +255,7 @@ def test_rms_norm_fused_residual_gpu_float32_larger() raises:
     run_rms_norm_fused_residual_gpu[.float32](ctx, Index(4, 8, 64), rtol=1e-3)
 
 
-def test_rms_norm_fused_residual_gpu_bfloat16() raises:
+fn test_rms_norm_fused_residual_gpu_bfloat16() raises:
     """Test rms_norm_fused_residual GPU with bfloat16."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -263,7 +263,7 @@ def test_rms_norm_fused_residual_gpu_bfloat16() raises:
     run_rms_norm_fused_residual_gpu[.bfloat16](ctx, Index(4, 16), rtol=1e-2)
 
 
-def test_rms_norm_fused_residual_gpu_float16() raises:
+fn test_rms_norm_fused_residual_gpu_float16() raises:
     """Test rms_norm_fused_residual GPU with float16."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -271,7 +271,7 @@ def test_rms_norm_fused_residual_gpu_float16() raises:
     run_rms_norm_fused_residual_gpu[.float16](ctx, Index(4, 16), rtol=1e-2)
 
 
-def test_rms_norm_fused_residual_gpu_many_rows() raises:
+fn test_rms_norm_fused_residual_gpu_many_rows() raises:
     """Test rms_norm_fused_residual GPU with many rows."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -279,7 +279,7 @@ def test_rms_norm_fused_residual_gpu_many_rows() raises:
     run_rms_norm_fused_residual_gpu[.float32](ctx, Index(32, 64), rtol=1e-3)
 
 
-def test_rms_norm_fused_residual_gpu_large_cols_loop() raises:
+fn test_rms_norm_fused_residual_gpu_large_cols_loop() raises:
     """Test rms_norm_fused_residual GPU when num_cols > block_dim * simd_width.
 
     This exercises the loop in the first stage of the GPU kernel that populates
@@ -294,7 +294,7 @@ def test_rms_norm_fused_residual_gpu_large_cols_loop() raises:
     run_rms_norm_fused_residual_gpu[.float32](ctx, Index(2, 4096), rtol=1e-3)
 
 
-def test_rms_norm_fused_residual_gpu_bfloat16_large_cols_loop() raises:
+fn test_rms_norm_fused_residual_gpu_bfloat16_large_cols_loop() raises:
     """Test fused residual GPU with bfloat16 and large cols requiring loop."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -302,7 +302,7 @@ def test_rms_norm_fused_residual_gpu_bfloat16_large_cols_loop() raises:
     run_rms_norm_fused_residual_gpu[.bfloat16](ctx, Index(2, 4096), rtol=1e-2)
 
 
-def test_rms_norm_fused_residual_gpu_static_dims_3d() raises:
+fn test_rms_norm_fused_residual_gpu_static_dims_3d() raises:
     """A rank-3 shape with static inner dims, as `shape_coord()` produces."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -312,7 +312,7 @@ def test_rms_norm_fused_residual_gpu_static_dims_3d() raises:
     )
 
 
-def test_rms_norm_fused_residual_gpu_static_dims_2d() raises:
+fn test_rms_norm_fused_residual_gpu_static_dims_2d() raises:
     """A rank-2 shape whose normalized dim is static."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -322,7 +322,7 @@ def test_rms_norm_fused_residual_gpu_static_dims_2d() raises:
     )
 
 
-def test_rms_norm_fused_residual_gpu_static_dims_all_static() raises:
+fn test_rms_norm_fused_residual_gpu_static_dims_all_static() raises:
     """Every leaf static, which zero-sizes the whole stride list."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -332,7 +332,7 @@ def test_rms_norm_fused_residual_gpu_static_dims_all_static() raises:
     )
 
 
-def test_rms_norm_fused_residual_gpu_static_dims_bfloat16() raises:
+fn test_rms_norm_fused_residual_gpu_static_dims_bfloat16() raises:
     """Static inner dims with a narrower dtype."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -342,7 +342,7 @@ def test_rms_norm_fused_residual_gpu_static_dims_bfloat16() raises:
     )
 
 
-def test_rms_norm_fused_residual_gpu_shared_mem_above_default_cap() raises:
+fn test_rms_norm_fused_residual_gpu_shared_mem_above_default_cap() raises:
     """Test a row whose shared-memory stage exceeds CUDA's 48KB default.
 
     The launch passes no function attribute, so this relies on the
@@ -360,7 +360,7 @@ def test_rms_norm_fused_residual_gpu_shared_mem_above_default_cap() raises:
 # =============================================================================
 
 
-def test_rms_norm_fused_residual_gpu_dropout_float32_2d() raises:
+fn test_rms_norm_fused_residual_gpu_dropout_float32_2d() raises:
     """Test rms_norm_fused_residual GPU with dropout enabled (float32, 2D)."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -370,7 +370,7 @@ def test_rms_norm_fused_residual_gpu_dropout_float32_2d() raises:
     )
 
 
-def test_rms_norm_fused_residual_gpu_dropout_float32_3d() raises:
+fn test_rms_norm_fused_residual_gpu_dropout_float32_3d() raises:
     """Test rms_norm_fused_residual GPU with dropout enabled (float32, 3D)."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -380,7 +380,7 @@ def test_rms_norm_fused_residual_gpu_dropout_float32_3d() raises:
     )
 
 
-def test_rms_norm_fused_residual_gpu_dropout_float32_large_cols() raises:
+fn test_rms_norm_fused_residual_gpu_dropout_float32_large_cols() raises:
     """Test dropout path with large columns requiring loop iterations."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -390,7 +390,7 @@ def test_rms_norm_fused_residual_gpu_dropout_float32_large_cols() raises:
     )
 
 
-def test_rms_norm_fused_residual_gpu_dropout_bfloat16() raises:
+fn test_rms_norm_fused_residual_gpu_dropout_bfloat16() raises:
     """Test rms_norm_fused_residual GPU with dropout enabled (bfloat16)."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():
@@ -400,7 +400,7 @@ def test_rms_norm_fused_residual_gpu_dropout_bfloat16() raises:
     )
 
 
-def test_rms_norm_fused_residual_gpu_dropout_float16() raises:
+fn test_rms_norm_fused_residual_gpu_dropout_float16() raises:
     """Test rms_norm_fused_residual GPU with dropout enabled (float16)."""
     var ctx = DeviceContext()
     if not ctx.is_compatible():

@@ -22,7 +22,7 @@
 from std.memory import unsafe_stack_allocation
 
 
-def _shared_tile() -> (
+fn _shared_tile() -> (
     Span[
         mut=True,
         Float32,
@@ -36,7 +36,7 @@ def _shared_tile() -> (
 
 # `Array[Int, 4]` is trivially copyable but not register passable, so it cannot
 # cross an address-space boundary.
-def _shared_aggregate_tile() -> (
+fn _shared_aggregate_tile() -> (
     Span[
         mut=True,
         Array[Int, 4],
@@ -50,7 +50,7 @@ def _shared_aggregate_tile() -> (
     return {unsafe_ptr = smem, length = 4}
 
 
-def main():
+fn main():
     var tile = _shared_tile()
 
     # CHECK: error: no matching method in call to '__iter__'

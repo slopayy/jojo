@@ -37,19 +37,19 @@ comptime SM_COUNT = 148
 comptime HALF_SMS = SM_COUNT // 2
 
 
-def _expect(what: StringLiteral, got: Int, want: Int) raises:
+fn _expect(what: StringLiteral, got: Int, want: Int) raises:
     if got != want:
         raise Error(what, ": got ", got, ", want ", want)
 
 
-def _is_bucket(num_partitions: Int) -> Bool:
+fn _is_bucket(num_partitions: Int) -> Bool:
     comptime for i in range(_NUM_PARTITION_BUCKETS):
         if _get_partition_bucket[HALF_SMS, i]() == num_partitions:
             return True
     return False
 
 
-def _expect_bucket(
+fn _expect_bucket(
     what: StringLiteral, num_partitions: Int, batch: Int, cache: Int, q: Int
 ) raises:
     if not _is_bucket(num_partitions):
@@ -67,7 +67,7 @@ def _expect_bucket(
         )
 
 
-def test_bucket_tables_agree() raises:
+fn test_bucket_tables_agree() raises:
     """The bucket table is written out three times and nothing keeps the copies
     in sync: as a literal in `_get_partition_bucket`, again in
     `_bucket_num_partitions`, and as the count `_NUM_PARTITION_BUCKETS`. A
@@ -122,7 +122,7 @@ def test_bucket_tables_agree() raises:
     )
 
 
-def _check_every_path(batch: Int, cache: Int, q: Int, page: Int) raises:
+fn _check_every_path(batch: Int, cache: Int, q: Int, page: Int) raises:
     """Every head count, both split-K policies, both floor policies."""
     for r in range(2):
         var relax = r == 1
@@ -220,7 +220,7 @@ def _check_every_path(batch: Int, cache: Int, q: Int, page: Int) raises:
             )
 
 
-def test_every_split_has_a_combine_kernel() raises:
+fn test_every_split_has_a_combine_kernel() raises:
     """Host mirror of the dispatch's runtime guard.
 
     A split outside the bucket set launches the decode and never reduces its
@@ -241,7 +241,7 @@ def test_every_split_has_a_combine_kernel() raises:
                     )
 
 
-def _np_h8(
+fn _np_h8(
     batch: Int, cache: Int, q: Int, page: Int, cost_optimal: Bool
 ) -> Int:
     return _compute_num_partitions[8, True, HALF_SMS, False](
@@ -249,7 +249,7 @@ def _np_h8(
     )
 
 
-def test_cost_model_split_is_pinned() raises:
+fn test_cost_model_split_is_pinned() raises:
     """Pin the shapes the cost model was fitted on.
 
     The dispatch reaches this path only for an unfolded sparse spec-decode
@@ -285,7 +285,7 @@ def test_cost_model_split_is_pinned() raises:
     _expect("page 128, cache 4096", _np_h8(8, 4096, 6, 128, True), 3)
 
 
-def test_multi_head_group_ignores_the_cost_model() raises:
+fn test_multi_head_group_ignores_the_cost_model() raises:
     """The 128-head path documents that it ignores `cost_optimal_split`. That
     claim is otherwise only prose, and the flag is threaded through the shared
     routing function.
@@ -330,7 +330,7 @@ def test_multi_head_group_ignores_the_cost_model() raises:
 comptime _RUNTIME_HEAD_COUNTS = [8, 12, 16, 24, 32, 48, 64, 128]
 
 
-def _probe_shapes() -> List[Tuple[Int, Int, Int]]:
+fn _probe_shapes() -> List[Tuple[Int, Int, Int]]:
     """`(batch, cache, q)` triples that spread the head counts apart.
 
     Within one head group `num_heads` reaches the split count only through the
@@ -347,7 +347,7 @@ def _probe_shapes() -> List[Tuple[Int, Int, Int]]:
     ]
 
 
-def _comptime_np_table[is_fp8_kv: Bool]() -> List[Int]:
+fn _comptime_np_table[is_fp8_kv: Bool]() -> List[Int]:
     """Split count per (head count, probe shape), head-count major."""
     var shapes = _probe_shapes()
     var table = List[Int]()
@@ -361,7 +361,7 @@ def _comptime_np_table[is_fp8_kv: Bool]() -> List[Int]:
     return table^
 
 
-def _head_counts() -> List[Int]:
+fn _head_counts() -> List[Int]:
     """`_RUNTIME_HEAD_COUNTS` as a runtime list, for the pairwise sweep."""
     var out = List[Int]()
     comptime for num_heads in _RUNTIME_HEAD_COUNTS:
@@ -369,7 +369,7 @@ def _head_counts() -> List[Int]:
     return out^
 
 
-def _expect_at(
+fn _expect_at(
     what: StringLiteral,
     num_heads: Int,
     is_fp8_kv: Bool,
@@ -397,7 +397,7 @@ def _expect_at(
         )
 
 
-def test_runtime_binding_matches_its_own_specialization() raises:
+fn test_runtime_binding_matches_its_own_specialization() raises:
     """The runtime entry point hand-writes one arm per head count, and nothing
     else checks that an arm forwards to the specialization it names.
 
@@ -438,7 +438,7 @@ def test_runtime_binding_matches_its_own_specialization() raises:
                 i += 1
 
 
-def _separable_in_principle(a: Int, b: Int) -> Bool:
+fn _separable_in_principle(a: Int, b: Int) -> Bool:
     """Whether any input at all can tell two head counts apart.
 
     Across head groups `ceildiv(num_heads, 64)` scales the CTA count. Within
@@ -455,7 +455,7 @@ def _separable_in_principle(a: Int, b: Int) -> Bool:
     return False
 
 
-def test_the_binding_pin_is_not_vacuous() raises:
+fn test_the_binding_pin_is_not_vacuous() raises:
     """Shapes that map every head count onto one answer would pass the pin
     above whatever the arms are bound to.
 
@@ -505,7 +505,7 @@ def test_the_binding_pin_is_not_vacuous() raises:
                 )
 
 
-def test_unenumerated_head_count_raises() raises:
+fn test_unenumerated_head_count_raises() raises:
     """The enumeration is deliberately partial, so the fall-through is a
     supported outcome and has to stay an error rather than a silent answer.
     """
@@ -518,7 +518,7 @@ def test_unenumerated_head_count_raises() raises:
         raise Error("unenumerated num_heads=7 returned instead of raising")
 
 
-def main() raises:
+fn main() raises:
     test_bucket_tables_agree()
     test_every_split_has_a_combine_kernel()
     test_cost_model_split_is_pinned()

@@ -97,7 +97,7 @@ struct InputRowMode(TrivialRegisterPassable):
 
 
 @inline(.always)
-def _xcd_wgm_swizzle(
+fn _xcd_wgm_swizzle(
     wgid_raw: Int, num_pid_m: Int, num_pid_n: Int
 ) -> Tuple[Int, Int]:
     """HipKittens chiplet + L2 swizzle for MI355X (CDNA4).
@@ -185,7 +185,7 @@ struct MXFP4MoERoutedMatmul[
     comptime sort_block_m: Int = Self.BM
 
     @staticmethod
-    def run[
+    fn run[
         K_BYTES: Int,
         K_SCALES: Int,
         N: Int,
@@ -475,7 +475,7 @@ struct MXFP4MoERoutedMatmul[
 @__name(
     t"mxfp4_moe_routed_{out_dtype}_BM{BM}_BN{BN}_BK{BK_ELEMS}_N{N}_KS{K_SCALES}_topk{topk}"
 )
-def _mxfp4_moe_matmul_routed_kernel[
+fn _mxfp4_moe_matmul_routed_kernel[
     out_dtype: DType,
     CLayout: TensorLayout,
     ALayout: TensorLayout,
@@ -538,7 +538,7 @@ def _mxfp4_moe_matmul_routed_kernel[
     )
 
 
-def mxfp4_moe_matmul_amd_routed[
+fn mxfp4_moe_matmul_amd_routed[
     topk: Int = 1,
     INPUT_ROW_MODE: InputRowMode = InputRowMode.TOKEN_ID,
     BM: Int = 64,
@@ -654,7 +654,7 @@ def mxfp4_moe_matmul_amd_routed[
     )
 
 
-def mxfp4_moe_matmul_amd_routed_dispatch[
+fn mxfp4_moe_matmul_amd_routed_dispatch[
     topk: Int = 1,
     INPUT_ROW_MODE: InputRowMode = InputRowMode.TOKEN_ID,
 ](

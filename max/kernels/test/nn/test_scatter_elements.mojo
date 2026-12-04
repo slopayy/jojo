@@ -17,10 +17,10 @@ from extensibility import DynamicTensor
 from std.testing import assert_equal
 
 
-def main() raises:
+fn main() raises:
     var ctx = DeviceContext(api="cpu")
 
-    def test_scatter_ax0(ctx: DeviceContext) raises:
+    fn test_scatter_ax0(ctx: DeviceContext) raises:
         print("== test_scatter_ax0")
 
         var data_ptr = List(length=9, fill=Float32(0))
@@ -72,7 +72,7 @@ def main() raises:
     # CHECK-NOT: FAIL
     test_scatter_ax0(ctx)
 
-    def test_scatter_ax1(ctx: DeviceContext) raises:
+    fn test_scatter_ax1(ctx: DeviceContext) raises:
         print("== test_scatter_ax1")
 
         var data_ptr = List(length=5, fill=Float32(0))
@@ -116,7 +116,7 @@ def main() raises:
     # CHECK-NOT: FAIL
     test_scatter_ax1(ctx)
 
-    def test_scatter_neg_indices(ctx: DeviceContext) raises:
+    fn test_scatter_neg_indices(ctx: DeviceContext) raises:
         print("== test_scatter_neg_indices")
 
         var data_ptr = List(length=5, fill=Float32(0))
@@ -160,7 +160,7 @@ def main() raises:
     # CHECK-NOT: FAIL
     test_scatter_neg_indices(ctx)
 
-    def test_scatter_reduce_max(ctx: DeviceContext) raises:
+    fn test_scatter_reduce_max(ctx: DeviceContext) raises:
         print("== test_scatter_reduce_max")
 
         var data_ptr = List(length=5, fill=Float32(0))
@@ -192,7 +192,7 @@ def main() raises:
         ]
 
         @inline(.always)
-        def _max[
+        fn _max[
             ty: DType, width: SIMDLength
         ](v1: SIMD[ty, width], v2: SIMD[ty, width]) -> SIMD[ty, width]:
             return max(v1, v2)
@@ -212,7 +212,7 @@ def main() raises:
     # CHECK-NOT: FAIL
     test_scatter_reduce_max(ctx)
 
-    def test_scatter_reduce_add_parallel_duplicates(
+    fn test_scatter_reduce_add_parallel_duplicates(
         ctx: DeviceContext,
     ) raises:
         print("== test_scatter_reduce_add_parallel_duplicates")
@@ -248,7 +248,7 @@ def main() raises:
         )
 
         @inline(.always)
-        def _add[
+        fn _add[
             ty: DType, width: SIMDLength
         ](v1: SIMD[ty, width], v2: SIMD[ty, width]) -> SIMD[ty, width]:
             return v1 + v2

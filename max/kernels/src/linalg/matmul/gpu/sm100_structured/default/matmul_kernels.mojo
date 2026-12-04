@@ -277,19 +277,19 @@ struct B200MatmulSmem[
 
     # ========== Tile Accessors (Delegated) ==========
     @inline(.always)
-    def a_tiles(ref[AddressSpace.SHARED] self) -> Self.ATileArray:
+    fn a_tiles(ref[AddressSpace.SHARED] self) -> Self.ATileArray:
         return self.input_tiles.a_tiles()
 
     @inline(.always)
-    def b_tiles(ref[AddressSpace.SHARED] self) -> Self.BTileArray:
+    fn b_tiles(ref[AddressSpace.SHARED] self) -> Self.BTileArray:
         return self.input_tiles.b_tiles()
 
     @inline(.always)
-    def c_tiles(ref[AddressSpace.SHARED] self) -> Self.CTileArray:
+    fn c_tiles(ref[AddressSpace.SHARED] self) -> Self.CTileArray:
         return self.output_tiles.c_tiles()
 
     @inline(.always)
-    def epilogue_load_tiles(
+    fn epilogue_load_tiles(
         ref[AddressSpace.SHARED] self,
     ) -> Self.EpilogueLoadTileArray:
         return Self.EpilogueLoadTileArray(
@@ -316,26 +316,26 @@ struct B200MatmulSmem[
 
     @staticmethod
     @inline(.always)
-    def ab_pipeline_size() -> Int:
+    fn ab_pipeline_size() -> Int:
         """Total size of A+B tiles for all pipeline stages (in elements)."""
         return Self.ATileArray.num_elements + Self.BTileArray.num_elements
 
     @staticmethod
     @inline(.always)
-    def c_output_size() -> Int:
+    fn c_output_size() -> Int:
         """Size of C tiles for all output stages (in elements)."""
         return Self.CTileArray.num_elements
 
     @staticmethod
     @inline(.always)
-    def epilogue_load_tile_size() -> Int:
+    fn epilogue_load_tile_size() -> Int:
         """Size of epilogue load tiles for all stages (in elements). Zero when config.use_tma_epilogue_load=False.
         """
         return Self.EpilogueLoadTileArray.num_elements
 
     @staticmethod
     @inline(.always)
-    def total_tile_size() -> Int:
+    fn total_tile_size() -> Int:
         """Total tile storage size (A+B+C+epilogue load) in elements."""
         return (
             Self.ab_pipeline_size()
@@ -787,7 +787,7 @@ struct BlackwellMatmulSM100Kernel[
 
     @staticmethod
     @inline(.always)
-    def write_output_tile[
+    fn write_output_tile[
         EpilogueFnType: ElementwiseEpilogueFn,
         ComputeFnType: ElementwiseComputeFn,
         //,
@@ -868,7 +868,7 @@ struct BlackwellMatmulSM100Kernel[
 
     @staticmethod
     @inline(.always)
-    def validate_constraints():
+    fn validate_constraints():
         """Validate parameter constraints at compile time."""
         comptime assert Self.c_type in (
             DType.bfloat16,
@@ -896,7 +896,7 @@ struct BlackwellMatmulSM100Kernel[
 
     @staticmethod
     @inline(.always)
-    def init_barriers[
+    fn init_barriers[
         use_tma_epilogue_load: Bool = False
     ](
         ctx: Self.Context,
@@ -976,7 +976,7 @@ struct BlackwellMatmulSM100Kernel[
 
     @staticmethod
     @inline(.always)
-    def mma[
+    fn mma[
         tiles_origin: MutOrigin,
         //,
     ](
@@ -1045,7 +1045,7 @@ struct BlackwellMatmulSM100Kernel[
 
     @staticmethod
     @inline(.always)
-    def load_input_tiles[
+    fn load_input_tiles[
         tiles_origin: MutOrigin,
         //,
     ](
@@ -1141,7 +1141,7 @@ struct BlackwellMatmulSM100Kernel[
 
     @staticmethod
     @inline(.always)
-    def prefetch_a_tiles[
+    fn prefetch_a_tiles[
         tiles_origin: MutOrigin,
         //,
     ](
@@ -1211,7 +1211,7 @@ struct BlackwellMatmulSM100Kernel[
 
     @staticmethod
     @inline(.always)
-    def complete_b_tiles(
+    fn complete_b_tiles(
         b_tma_op: Self.BTmaOp,
         stage: UInt32,
         barrier: MbarPtr,
@@ -1268,7 +1268,7 @@ struct BlackwellMatmulSM100Kernel[
 
     @staticmethod
     @inline(.always)
-    def prefetch_b_tiles[
+    fn prefetch_b_tiles[
         tiles_origin: MutOrigin,
         //,
     ](
@@ -1341,7 +1341,7 @@ struct BlackwellMatmulSM100Kernel[
 
     @staticmethod
     @inline(.always)
-    def complete_a_tiles(
+    fn complete_a_tiles(
         a_tma_op: Self.ATmaOp,
         stage: UInt32,
         barrier: MbarPtr,
@@ -1395,7 +1395,7 @@ struct BlackwellMatmulSM100Kernel[
 
     @staticmethod
     @inline(.always)
-    def load_input_tiles_splitk[
+    fn load_input_tiles_splitk[
         a_tma_origin: ImmOrigin,
         b_tma_origin: ImmOrigin,
         tiles_origin: MutOrigin,
@@ -1530,7 +1530,7 @@ struct BlackwellMatmulSM100Kernel[
 
     @staticmethod
     @inline(.always)
-    def epilogue_load_producer[
+    fn epilogue_load_producer[
         _epi_pipeline_stages: Int,
     ](
         epi_load_iter: Self.WorkIter,
@@ -1704,7 +1704,7 @@ struct BlackwellMatmulSM100Kernel[
             "_fused_epi" if Self.elementwise_lambda_fn is not None else ""
         ),
     )
-    def run(
+    fn run(
         a_tma_op: Self.ATmaOp,
         b_tma_op: Self.BTmaOp,
         c_tma_ops: Array[Self.CTmaOp, Self.num_c_tma_descriptors],
@@ -1770,7 +1770,7 @@ struct BlackwellMatmulSM100Kernel[
         StaticString(Self.config.get_kernel_name())
         + StaticString("_epilogue_fn")
     )
-    def run_with_epilogue_fn[
+    fn run_with_epilogue_fn[
         EpilogueFnType: ElementwiseEpilogueFn
     ](
         a_tma_op: Self.ATmaOp,
@@ -1839,7 +1839,7 @@ struct BlackwellMatmulSM100Kernel[
         StaticString(Self.config.get_kernel_name())
         + StaticString("_compute_fn")
     )
-    def run_with_compute_fn[
+    fn run_with_compute_fn[
         ComputeFnType: ElementwiseComputeFn
     ](
         a_tma_op: Self.ATmaOp,
@@ -1903,7 +1903,7 @@ struct BlackwellMatmulSM100Kernel[
 
     @staticmethod
     @inline(.always)
-    def _run_impl[
+    fn _run_impl[
         EpilogueFnType: ElementwiseEpilogueFn,
         ComputeFnType: ElementwiseComputeFn,
         //,
@@ -2453,7 +2453,7 @@ struct BlackwellMatmulSM100Kernel[
             "_fused_epi" if Self.elementwise_lambda_fn is not None else ""
         ),
     )
-    def run_splitk[
+    fn run_splitk[
         reduction_layout: TensorLayout,
         reduction_engine: TensorEngine,
     ](
@@ -2912,7 +2912,7 @@ struct BlackwellMatmulSM100FallbackKernel[
     # ========== Validation ==========
     @staticmethod
     @inline(.always)
-    def validate_constraints():
+    fn validate_constraints():
         """Validate compile-time constraints for this kernel configuration."""
         comptime assert Self.num_threads == 128 or Self.num_threads == 256
         comptime assert (
@@ -2928,7 +2928,7 @@ struct BlackwellMatmulSM100FallbackKernel[
     @__llvm_metadata(`nvvm.cluster_dim`=Self.cluster_shape)
     @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
     @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
-    def run(
+    fn run(
         a_tma_op: Self.ATmaOp,
         b_tma_op: Self.BTmaOp,
         c: TileTensor[

@@ -76,16 +76,16 @@ struct BackToBackMatmulConfig[
 
     var num_pipeline_stages: Int
 
-    def num_warps_m(self) -> Int:
+    fn num_warps_m(self) -> Int:
         return self.block_tile_shape[0] // self.warp_tile_shape[0]
 
-    def num_warps_n(self) -> Int:
+    fn num_warps_n(self) -> Int:
         return self.block_tile_shape[1] // self.warp_tile_shape[1]
 
-    def num_threads(self) -> Int:
+    fn num_threads(self) -> Int:
         return self.num_warps_m() * self.num_warps_n() * WARP_SIZE
 
-    def shared_mem_usage(self, K: Int) -> Int:
+    fn shared_mem_usage(self, K: Int) -> Int:
         return (
             self.block_tile_shape[0] * K
             + (
@@ -95,13 +95,13 @@ struct BackToBackMatmulConfig[
             )
         ) * size_of[Self.src_type]()
 
-    def grid_dim(self, M: Int) -> IndexList[3]:
+    fn grid_dim(self, M: Int) -> IndexList[3]:
         return Index(1, uceildiv(M, self.block_tile_shape[0]), 1)
 
-    def block_dim(self) -> IndexList[3]:
+    fn block_dim(self) -> IndexList[3]:
         return Index(self.num_threads(), 1, 1)
 
-    def __init__(
+    fn __init__(
         out self,
         block_tile_shape: IndexList[3, element_type=.uint64],
         warp_tile_shape: IndexList[3, element_type=.uint64],
@@ -144,7 +144,7 @@ struct BackToBackMatmulConfig[
         Int32(config.num_threads())
     )
 )
-def b2b_gemm[
+fn b2b_gemm[
     d_type: DType,
     in_type: DType,
     transpose_b: Bool,
@@ -562,7 +562,7 @@ def b2b_gemm[
             )
 
 
-def multistage_b2b_gemm[
+fn multistage_b2b_gemm[
     dst_type: DType,
     src_type: DType,
     transpose_b: Bool,
@@ -618,7 +618,7 @@ def multistage_b2b_gemm[
         abort(String(e))
 
 
-def matmul_naive(
+fn matmul_naive(
     C: TileTensor[mut=True, ...],
     A: TileTensor[mut=False, ...],
     B: TileTensor[mut=False, ...],
@@ -643,7 +643,7 @@ def matmul_naive(
                 ) * rebind[Scalar[C.dtype]](B[k, n].cast[C.dtype]())
 
 
-def test_b2b_matmul(ctx: DeviceContext) raises:
+fn test_b2b_matmul(ctx: DeviceContext) raises:
     comptime M = 640
     comptime N = 64
     comptime K = 64
@@ -715,6 +715,6 @@ def test_b2b_matmul(ctx: DeviceContext) raises:
             )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_b2b_matmul(ctx)

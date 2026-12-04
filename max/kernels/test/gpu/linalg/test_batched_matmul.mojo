@@ -34,7 +34,7 @@ comptime epilogue_func_type = def[
 
 @inline(.always)
 @__parameter
-def elementwise_epilogue_fn[
+fn elementwise_epilogue_fn[
     dtype: DType,
     width: SIMDLength,
     *,
@@ -43,7 +43,7 @@ def elementwise_epilogue_fn[
     return val + 2
 
 
-def run_bmm_and_check_result[
+fn run_bmm_and_check_result[
     dtype: DType,
     //,
     transpose_b: Bool,
@@ -119,7 +119,7 @@ def run_bmm_and_check_result[
     @__parameter
     @inline(.always)
     @__copy_capture(c_device)
-    def epilogue_fn[
+    fn epilogue_fn[
         dtype: DType,
         width: SIMDLength,
         *,
@@ -197,7 +197,7 @@ def run_bmm_and_check_result[
     comptime pack_size = simd_width_of[dtype, target=ctx.target]()
 
     @inline(.always)
-    def func[simd_width: Int, alignment: Int = 1](coord: Coord) {var}:
+    fn func[simd_width: Int, alignment: Int = 1](coord: Coord) {var}:
         var val = c_device_ref_3d.load[width=simd_width](coord)
         comptime element_lambda = lambda_fn.value()
         var update_val = element_lambda(val)
@@ -227,7 +227,7 @@ def run_bmm_and_check_result[
                 assert_almost_equal(actual, expect, rtol=rtol)
 
 
-def test_dynamic_shapes[
+fn test_dynamic_shapes[
     dtype: DType,
     /,
     *,
@@ -269,7 +269,7 @@ def test_dynamic_shapes[
     )
 
 
-def test_static_NK[
+fn test_static_NK[
     dtype: DType,
     /,
     *,
@@ -314,7 +314,7 @@ def test_static_NK[
         )
 
 
-def test_static_NK_rank4[
+fn test_static_NK_rank4[
     dtype: DType,
     /,
     *,
@@ -369,7 +369,7 @@ def test_static_NK_rank4[
         )
 
 
-def test_non_row_major_layout[
+fn test_non_row_major_layout[
     dtype: DType,
     /,
     *,
@@ -411,7 +411,7 @@ def test_non_row_major_layout[
     ](a_host, b_host, c_host, c_host_ref, ctx, rtol)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Test zero-dimension edge cases
         test_dynamic_shapes[

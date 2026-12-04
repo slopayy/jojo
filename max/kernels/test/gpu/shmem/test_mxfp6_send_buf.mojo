@@ -58,7 +58,7 @@ comptime TokenFmt = MXTokenFormat[
 
 
 @__name("mxfp6_send_buf_probe")
-def _send_buf_probe_kernel(
+fn _send_buf_probe_kernel(
     buf: Pointer[UInt8, MutAnyOrigin],
     src: Pointer[BFloat16, MutAnyOrigin],
 ):
@@ -66,7 +66,7 @@ def _send_buf_probe_kernel(
     TokenFmt.copy_token_to_send_buf[.bfloat16, BLOCK](buf, src, Float32(1.0))
 
 
-def main() raises:
+fn main() raises:
     seed(0)
     var ctx = DeviceContext()
     comptime assert (

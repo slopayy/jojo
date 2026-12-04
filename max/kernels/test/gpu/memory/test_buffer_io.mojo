@@ -27,7 +27,7 @@ comptime size = 257
 comptime size_clip = size - 5
 
 
-def kernel[
+fn kernel[
     dtype: DType, width: Int
 ](a: MutPointer[Scalar[dtype], MutAnyOrigin]):
     var aligned_size = align_down(size, width)
@@ -40,7 +40,7 @@ def kernel[
         buffer.store[dtype, 1](Int32(i), 2 * v)
 
 
-def kernel_lds[
+fn kernel_lds[
     dtype: DType, width: Int
 ](a: MutPointer[Scalar[dtype], MutAnyOrigin]):
     var a_shared = unsafe_stack_allocation[size, dtype, address_space=.SHARED]()
@@ -62,7 +62,7 @@ def kernel_lds[
 
 
 # Assembly test kernels for different cache policies
-def cache_policy_kernel_always():
+fn cache_policy_kernel_always():
     var dummy_ptr = MutPointer[Float32, MutAnyOrigin].unsafe_dangling()
     var buffer = AMDBufferResource(dummy_ptr, 1024)
     var offset = Int32(thread_idx.x)  # Use dynamic offset to force offen mode
@@ -70,7 +70,7 @@ def cache_policy_kernel_always():
     buffer.store[.float32, 4, cache_policy=CacheOperation.ALWAYS](offset, v)
 
 
-def cache_policy_kernel_streaming():
+fn cache_policy_kernel_streaming():
     var dummy_ptr = MutPointer[Float32, MutAnyOrigin].unsafe_dangling()
     var buffer = AMDBufferResource(dummy_ptr, 1024)
     var offset = Int32(thread_idx.x)  # Use dynamic offset to force offen mode
@@ -80,7 +80,7 @@ def cache_policy_kernel_streaming():
     buffer.store[.float32, 4, cache_policy=CacheOperation.STREAMING](offset, v)
 
 
-def cache_policy_kernel_global():
+fn cache_policy_kernel_global():
     var dummy_ptr = MutPointer[Float32, MutAnyOrigin].unsafe_dangling()
     var buffer = AMDBufferResource(dummy_ptr, 1024)
     var offset = Int32(thread_idx.x)  # Use dynamic offset to force offen mode
@@ -88,7 +88,7 @@ def cache_policy_kernel_global():
     buffer.store[.float32, 4, cache_policy=CacheOperation.GLOBAL](offset, v)
 
 
-def cache_policy_kernel_volatile():
+fn cache_policy_kernel_volatile():
     var dummy_ptr = MutPointer[Float32, MutAnyOrigin].unsafe_dangling()
     var buffer = AMDBufferResource(dummy_ptr, 1024)
     var offset = Int32(thread_idx.x)  # Use dynamic offset to force offen mode
@@ -99,7 +99,7 @@ def cache_policy_kernel_volatile():
 
 
 @inline(.always)
-def _verify_cache_bits_always(asm: StringSlice) raises -> None:
+fn _verify_cache_bits_always(asm: StringSlice) raises -> None:
     # aux = 0x00 - no cache control bits set
     # Should generate: buffer_load_dwordx4 v[...], v..., s[...], 0 offen
     assert_true("buffer_load_dwordx4" in asm)
@@ -111,7 +111,7 @@ def _verify_cache_bits_always(asm: StringSlice) raises -> None:
 
 
 @inline(.always)
-def _verify_cache_bits_streaming(asm: StringSlice) raises -> None:
+fn _verify_cache_bits_streaming(asm: StringSlice) raises -> None:
     # aux = 0x02 - only NT bit set
     # Should generate: buffer_load_dwordx4 v[...], v..., s[...], 0 offen nt
     assert_true("buffer_load_dwordx4" in asm)
@@ -123,7 +123,7 @@ def _verify_cache_bits_streaming(asm: StringSlice) raises -> None:
 
 
 @inline(.always)
-def _verify_cache_bits_global(asm: StringSlice) raises -> None:
+fn _verify_cache_bits_global(asm: StringSlice) raises -> None:
     # aux = 0x10 - only SC1 bit set
     # Should generate: buffer_load_dwordx4 v[...], v..., s[...], 0 offen sc1
     assert_true("buffer_load_dwordx4" in asm)
@@ -135,7 +135,7 @@ def _verify_cache_bits_global(asm: StringSlice) raises -> None:
 
 
 @inline(.always)
-def _verify_cache_bits_volatile(asm: StringSlice) raises -> None:
+fn _verify_cache_bits_volatile(asm: StringSlice) raises -> None:
     # aux = 0x11 - SC0 and SC1 bits set
     # Should generate: buffer_load_dwordx4 v[...], v..., s[...], 0 offen sc0 sc1
     assert_true("buffer_load_dwordx4" in asm)
@@ -146,35 +146,35 @@ def _verify_cache_bits_volatile(asm: StringSlice) raises -> None:
     assert_true(" nt" not in asm)  # Space prefix to avoid matching "int"
 
 
-def test_cache_policy_assembly_always() raises:
+fn test_cache_policy_assembly_always() raises:
     var asm = _compile_code[
         cache_policy_kernel_always, target=get_gpu_target["mi300x"]()
     ]().asm
     _verify_cache_bits_always(asm)
 
 
-def test_cache_policy_assembly_streaming() raises:
+fn test_cache_policy_assembly_streaming() raises:
     var asm = _compile_code[
         cache_policy_kernel_streaming, target=get_gpu_target["mi300x"]()
     ]().asm
     _verify_cache_bits_streaming(asm)
 
 
-def test_cache_policy_assembly_global() raises:
+fn test_cache_policy_assembly_global() raises:
     var asm = _compile_code[
         cache_policy_kernel_global, target=get_gpu_target["mi300x"]()
     ]().asm
     _verify_cache_bits_global(asm)
 
 
-def test_cache_policy_assembly_volatile() raises:
+fn test_cache_policy_assembly_volatile() raises:
     var asm = _compile_code[
         cache_policy_kernel_volatile, target=get_gpu_target["mi300x"]()
     ]().asm
     _verify_cache_bits_volatile(asm)
 
 
-def test_buffer[dtype: DType, width: Int](ctx: DeviceContext) raises:
+fn test_buffer[dtype: DType, width: Int](ctx: DeviceContext) raises:
     var a_host_buf = alloc[Scalar[dtype]](size)
     var a_device_buf = ctx.enqueue_create_buffer[dtype](size)
 
@@ -196,7 +196,7 @@ def test_buffer[dtype: DType, width: Int](ctx: DeviceContext) raises:
     a_host_buf.free()
 
 
-def test_buffer_lds[dtype: DType, width: Int](ctx: DeviceContext) raises:
+fn test_buffer_lds[dtype: DType, width: Int](ctx: DeviceContext) raises:
     var a_host_buf = alloc[Scalar[dtype]](size)
     var a_device_buf = ctx.enqueue_create_buffer[dtype](size)
 
@@ -216,7 +216,7 @@ def test_buffer_lds[dtype: DType, width: Int](ctx: DeviceContext) raises:
         assert_equal(a_host_buf[i], 0)
 
 
-def main() raises:
+fn main() raises:
     # Test assembly generation for cache policies (AMD GPU only)
     test_cache_policy_assembly_always()
     test_cache_policy_assembly_streaming()

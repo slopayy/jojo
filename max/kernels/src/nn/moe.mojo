@@ -72,7 +72,7 @@ comptime _APPLE_BLOCK_THREADS = 1024
 
 
 @inline(.always)
-def _cta_atomic_scope() -> StaticString:
+fn _cta_atomic_scope() -> StaticString:
     """Returns the narrowest atomic scope the target has for CTA-local counters.
 
     Returns:
@@ -90,7 +90,7 @@ def _cta_atomic_scope() -> StaticString:
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(block_threads))
 )
 @__name(t"moe_create_indices_{input_type}")
-def moe_create_indices_kernel[
+fn moe_create_indices_kernel[
     input_type: DType,
     TokenExpertOrderLayoutType: TensorLayout,
     ExpertStartIndicesLayoutType: TensorLayout,
@@ -251,7 +251,7 @@ def moe_create_indices_kernel[
 
 
 @inline(.always)
-def moe_create_indices[
+fn moe_create_indices[
     input_type: DType,
     //,
     target: StaticString,
@@ -326,7 +326,7 @@ def moe_create_indices[
         )
 
 
-def moe_finalize[
+fn moe_finalize[
     down_type: DType,
     weight_type: DType,
     out_type: DType,
@@ -368,7 +368,7 @@ def moe_finalize[
     var num_experts_per_token = Int(router_weight.dim(1))
 
     @inline(.always)
-    def finalize[width: Int, alignment: Int = 1](idx: Coord) {var}:
+    fn finalize[width: Int, alignment: Int = 1](idx: Coord) {var}:
         var token = Int(idx[0].value())
         var col = Int(idx[1].value())
         var acc = SIMD[.float32, width](0)
@@ -402,7 +402,7 @@ def moe_finalize[
 
 # Function to perform warp-level sorting
 @inline(.always)
-def _warp_bitonic_sort[
+fn _warp_bitonic_sort[
     T: DType,
     num_lanes: Int = WARP_SIZE,
     descending: Bool = True,
@@ -425,7 +425,7 @@ def _warp_bitonic_sort[
     comptime assert num_lanes.is_power_of_two(), "num_lanes must be power of 2"
 
     @inline(.always)
-    def bitonic_sort_step(
+    fn bitonic_sort_step(
         v: TopK_2[T],
         step: UInt32,
         stage: UInt32,
@@ -467,7 +467,7 @@ def _warp_bitonic_sort[
 @__name(
     t"group_limited_router_{scores_type}_{bias_type}_t{num_threads}",
 )
-def group_limited_router_kernel[
+fn group_limited_router_kernel[
     scores_type: DType,
     bias_type: DType,
     ExpertIndicesLayoutType: TensorLayout,
@@ -680,7 +680,7 @@ def group_limited_router_kernel[
 
 
 @inline(.always)
-def router_group_limited[
+fn router_group_limited[
     scores_type: DType,
     bias_type: DType,
     //,
@@ -725,7 +725,7 @@ def router_group_limited[
         context: The device context.
     """
 
-    def load_scores[
+    fn load_scores[
         width: Int
     ](coords: Coord) capturing -> SIMD[scores_type, width]:
         comptime assert (
@@ -751,7 +751,7 @@ def router_group_limited[
     )
 
 
-def router_group_limited[
+fn router_group_limited[
     scores_type: DType,
     bias_type: DType,
     //,
@@ -847,7 +847,7 @@ def router_group_limited[
 
 
 @inline(.always)
-def _block_top_k[
+fn _block_top_k[
     scores_type: DType,
     //,
     n_experts_per_tok: Int,
@@ -982,7 +982,7 @@ def _block_top_k[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(num_threads))
 )
 @__name(t"single_group_router_{scores_type}_{bias_type}_t{num_threads}")
-def single_group_router_kernel[
+fn single_group_router_kernel[
     scores_type: DType,
     bias_type: DType,
     ExpertIndicesLayoutType: TensorLayout,
@@ -1090,7 +1090,7 @@ def single_group_router_kernel[
 @__name(
     t"single_group_router_eplb_{scores_type}_{bias_type}_t{num_threads}_n{num_log}_r{max_replicas}_h{Int(hash_decorrelate)}",
 )
-def single_group_router_eplb_kernel[
+fn single_group_router_eplb_kernel[
     scores_type: DType,
     bias_type: DType,
     ExpertIndicesLayoutType: TensorLayout,  # phy ids out
@@ -1260,7 +1260,7 @@ def single_group_router_eplb_kernel[
 
 
 @inline(.always)
-def single_group_router[
+fn single_group_router[
     scores_type: DType,
     bias_type: DType,
     //,
@@ -1300,7 +1300,7 @@ def single_group_router[
         context: The device context.
     """
 
-    def load_scores[
+    fn load_scores[
         width: Int
     ](coords: Coord) capturing -> SIMD[scores_type, width]:
         comptime assert (
@@ -1324,7 +1324,7 @@ def single_group_router[
     )
 
 
-def single_group_router[
+fn single_group_router[
     scores_type: DType,
     bias_type: DType,
     //,
@@ -1420,7 +1420,7 @@ def single_group_router[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(num_threads))
 )
 @__name(t"router_gemv_partials_{hidden_type}_{weight_type}_t{num_threads}")
-def router_gemv_partials_kernel[
+fn router_gemv_partials_kernel[
     hidden_type: DType,
     weight_type: DType,
     PartialsLayoutType: TensorLayout,
@@ -1509,7 +1509,7 @@ def router_gemv_partials_kernel[
 
 
 @inline(.always)
-def _single_group_router_on_partials[
+fn _single_group_router_on_partials[
     scores_type: DType,
     bias_type: DType,
     //,
@@ -1534,7 +1534,7 @@ def _single_group_router_on_partials[
     """
     var num_tokens = Int(partials.dim(0)) // num_splits
 
-    def load_scores[
+    fn load_scores[
         width: Int
     ](coords: Coord) capturing -> SIMD[scores_type, width]:
         comptime assert (
@@ -1570,7 +1570,7 @@ def _single_group_router_on_partials[
 
 
 @inline(.always)
-def sigmoid_gemv_single_group_router[
+fn sigmoid_gemv_single_group_router[
     hidden_type: DType,
     weight_type: DType,
     bias_type: DType,
@@ -1709,7 +1709,7 @@ def sigmoid_gemv_single_group_router[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(num_threads))
 )
 @__name(t"sink_gate_router_{dtype}_{bias_type}_t{num_threads}")
-def sink_gate_router_kernel[
+fn sink_gate_router_kernel[
     dtype: DType,
     bias_type: DType,
     ExpertIndicesLayoutType: TensorLayout,
@@ -1889,7 +1889,7 @@ def sink_gate_router_kernel[
 
 
 @inline(.always)
-def sink_gate_router[
+fn sink_gate_router[
     dtype: DType,
     bias_type: DType,
     //,
@@ -1983,7 +1983,7 @@ def sink_gate_router[
 
 # EPLB remap (log2hy id) kernel
 @inline(.always)
-def single_group_router_eplb[
+fn single_group_router_eplb[
     scores_type: DType,
     bias_type: DType,
     //,
@@ -2046,7 +2046,7 @@ def single_group_router_eplb[
         context: The device context.
     """
 
-    def load_scores[
+    fn load_scores[
         width: Int
     ](coords: Coord) capturing -> SIMD[scores_type, width]:
         comptime assert (
@@ -2077,7 +2077,7 @@ def single_group_router_eplb[
     )
 
 
-def single_group_router_eplb[
+fn single_group_router_eplb[
     scores_type: DType,
     bias_type: DType,
     //,
@@ -2196,7 +2196,7 @@ def single_group_router_eplb[
 
 
 @inline(.always)
-def _pick_replica[
+fn _pick_replica[
     max_replicas: Int,
     hash_decorrelate: Bool,
     K: Int,
@@ -2218,7 +2218,7 @@ def _pick_replica[
 @__name(
     t"eplb_remap_kernel_n{num_log}_r{max_replicas}_k{K}_t{tile_tokens}_h{Int(hash_decorrelate)}",
 )
-def eplb_remap_kernel[
+fn eplb_remap_kernel[
     PhyIdxLayoutType: TensorLayout,
     RouterIdxLayoutType: TensorLayout,
     LogcntLayoutType: TensorLayout,
@@ -2367,7 +2367,7 @@ def eplb_remap_kernel[
 
 
 @inline(.always)
-def eplb_remap[
+fn eplb_remap[
     num_log: Int,
     max_replicas: Int,
     K: Int,

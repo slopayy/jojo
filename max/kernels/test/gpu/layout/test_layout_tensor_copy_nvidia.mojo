@@ -38,7 +38,7 @@ from layout.tile_io import copy_dram_to_sram_async, copy_sram_to_dram
 # ----------------------------------------------------------------------
 
 
-def print_tile_tensor(tensor: TileTensor):
+fn print_tile_tensor(tensor: TileTensor):
     comptime assert tensor.flat_rank == 2
     for i in range(tensor.dim[0]()):
         for j in range(tensor.dim[1]()):
@@ -46,7 +46,7 @@ def print_tile_tensor(tensor: TileTensor):
         print()
 
 
-def async_dynamic_copy_kernel[
+fn async_dynamic_copy_kernel[
     input_layout: Layout,
     output_layout: Layout,
     BM: Int,
@@ -85,7 +85,7 @@ def async_dynamic_copy_kernel[
     output_tile.copy_from(smem_tile)
 
 
-def test_dynamic_async_copy[
+fn test_dynamic_async_copy[
     M: Int, N: Int, BM: Int, BN: Int, num_rows: Int
 ](ctx: DeviceContext) raises:
     print("=== test_dynamic_async_copy")
@@ -120,7 +120,7 @@ def test_dynamic_async_copy[
     print_tile_tensor(output.host_tensor())
 
 
-def run_dynamic_async_copy_tests(ctx: DeviceContext) raises:
+fn run_dynamic_async_copy_tests(ctx: DeviceContext) raises:
     # CHECK: === test_dynamic_async_copy
     # CHECK: 0.0 1.0 2.0 3.0 4.0 5.0
     # CHECK: 6.0 7.0 8.0 9.0 10.0 11.0
@@ -141,7 +141,7 @@ def run_dynamic_async_copy_tests(ctx: DeviceContext) raises:
 # ----------------------------------------------------------------------
 
 
-def swizzle_copy[
+fn swizzle_copy[
     layout: TensorLayout, BM: Int, BK: Int, num_threads: Int
 ](
     a: TileTensor[.float32, layout, ImmutAnyOrigin],
@@ -181,7 +181,7 @@ def swizzle_copy[
     b_gmem_frag.copy_from(a_smem_frag)
 
 
-def test_swizzle_copy[
+fn test_swizzle_copy[
     M: Int, K: Int, BM: Int, BK: Int, num_threads: Int, skew_M: Int = 0
 ](ctx: DeviceContext) raises:
     print("=== test_swizzle_copy")
@@ -205,7 +205,7 @@ def test_swizzle_copy[
     print_tile_tensor(b_tensor.host_tensor())
 
 
-def run_swizzle_copy_tests(ctx: DeviceContext) raises:
+fn run_swizzle_copy_tests(ctx: DeviceContext) raises:
     # CHECK: === test_swizzle_copy
     # CHECK: 0.0 1.0 2.0 3.0 4.0 5.0 6.0 7.0 8.0 9.0 10.0 11.0 12.0 13.0 14.0 15.0
     # CHECK: 16.0 17.0 18.0 19.0 20.0 21.0 22.0 23.0 24.0 25.0 26.0 27.0 28.0 29.0 30.0 31.0
@@ -231,7 +231,7 @@ def run_swizzle_copy_tests(ctx: DeviceContext) raises:
 
 
 @inline(.always)
-def masked_async_copy_kernel[
+fn masked_async_copy_kernel[
     M: Int, N: Int, num_rows: Int
 ](input: TileTensor[.float32, type_of(row_major[M, N]()), MutAnyOrigin],):
     comptime thread_layout = row_major[4, 2]()
@@ -250,7 +250,7 @@ def masked_async_copy_kernel[
     )
 
 
-def test_masked_async_copy[
+fn test_masked_async_copy[
     layout: MixedLayout, M: Int, N: Int, skew_rows: Int
 ](ctx: DeviceContext) raises:
     print("=== test_masked_async_copy")
@@ -266,7 +266,7 @@ def test_masked_async_copy[
     print_tile_tensor(input.host_tensor())
 
 
-def run_masked_async_copy_tests(ctx: DeviceContext) raises:
+fn run_masked_async_copy_tests(ctx: DeviceContext) raises:
     # CHECK: === test_masked_async_copy
     # CHECK: 0.0 1.0 2.0 3.0 4.0 5.0 6.0 7.0
     # CHECK: 8.0 9.0 10.0 11.0 12.0 13.0 14.0 15.0
@@ -306,7 +306,7 @@ def run_masked_async_copy_tests(ctx: DeviceContext) raises:
 
 
 @inline(.always)
-def masked_copy_kernel[
+fn masked_copy_kernel[
     layout: TensorLayout, num_rows: Int
 ](input: TileTensor[.float32, layout, MutAnyOrigin]):
     comptime thread_layout = Layout.row_major(4, 2)
@@ -344,7 +344,7 @@ def masked_copy_kernel[
     )
 
 
-def test_masked_copy[
+fn test_masked_copy[
     layout: MixedLayout, M: Int, N: Int, skew_rows: Int
 ](ctx: DeviceContext) raises:
     print("=== test_masked_copy")
@@ -362,7 +362,7 @@ def test_masked_copy[
     print_tile_tensor(input.host_tensor())
 
 
-def run_masked_copy_tests(ctx: DeviceContext) raises:
+fn run_masked_copy_tests(ctx: DeviceContext) raises:
     # CHECK: === test_masked_copy
     # CHECK: 0.0 1.0 2.0 3.0 4.0 5.0 6.0 7.0
     # CHECK: 8.0 9.0 10.0 11.0 12.0 13.0 14.0 15.0
@@ -396,7 +396,7 @@ def run_masked_copy_tests(ctx: DeviceContext) raises:
     ](ctx)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         run_dynamic_async_copy_tests(ctx)
         run_swizzle_copy_tests(ctx)

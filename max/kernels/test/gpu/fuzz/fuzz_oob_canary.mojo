@@ -38,7 +38,7 @@ comptime budget = get_defined_int["budget", 16]()
 comptime BLOCK = 256
 
 
-def canary_kernel(
+fn canary_kernel(
     dst: MutPointer[Float32, MutAnyOrigin], n_dev: Int32, overflow_dev: Int32
 ):
     # `Int` is not device-passable; widen the fixed-width args.
@@ -58,11 +58,11 @@ struct CanarySpec(Copyable, Movable, Writable):
     var num_elems: Int
     var overflow: Int
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("num_elems=", self.num_elems, " overflow=", self.overflow)
 
 
-def gen_specs(n: Int) -> List[CanarySpec]:
+fn gen_specs(n: Int) -> List[CanarySpec]:
     """Boundary-aware sizes with a mix of clean (overflow==0) and OOB cases."""
     var specs = List[CanarySpec]()
     for _ in range(n):
@@ -72,7 +72,7 @@ def gen_specs(n: Int) -> List[CanarySpec]:
     return specs^
 
 
-def run_one_case(ctx: DeviceContext, spec: CanarySpec) raises:
+fn run_one_case(ctx: DeviceContext, spec: CanarySpec) raises:
     var n = spec.num_elems
     var dst = ctx.enqueue_create_buffer[.float32](n)
     ctx.enqueue_function[canary_kernel](
@@ -86,7 +86,7 @@ def run_one_case(ctx: DeviceContext, spec: CanarySpec) raises:
     _ = dst
 
 
-def main() raises:
+fn main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

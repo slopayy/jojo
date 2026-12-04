@@ -28,7 +28,7 @@ from ._b64encode import _b64encode
 
 
 @inline(.always)
-def _ascii_to_value(char: Byte) raises -> Byte:
+fn _ascii_to_value(char: Byte) raises -> Byte:
     """Converts an ASCII character to its integer value for base64 decoding.
 
     Args:
@@ -77,7 +77,7 @@ def _ascii_to_value(char: Byte) raises -> Byte:
 
 
 @inline(.always)
-def b64encode(input_bytes: ImmSpan[Byte, _], mut result: String):
+fn b64encode(input_bytes: ImmSpan[Byte, _], mut result: String):
     """Performs base64 encoding on the input string.
 
     Args:
@@ -92,7 +92,7 @@ def b64encode(input_bytes: ImmSpan[Byte, _], mut result: String):
 
 
 @inline(.always)
-def b64encode(input_string: StringSlice[_]) -> String:
+fn b64encode(input_string: StringSlice[_]) -> String:
     """Performs base64 encoding on the input string.
 
     Args:
@@ -105,7 +105,7 @@ def b64encode(input_string: StringSlice[_]) -> String:
 
 
 @inline(.always)
-def b64encode(input_bytes: ImmSpan[Byte, _]) -> String:
+fn b64encode(input_bytes: ImmSpan[Byte, _]) -> String:
     """Performs base64 encoding on the input string.
 
     Args:
@@ -125,7 +125,7 @@ def b64encode(input_bytes: ImmSpan[Byte, _]) -> String:
 
 
 @inline(.always)
-def _is_ascii_whitespace(char: Byte) -> Bool:
+fn _is_ascii_whitespace(char: Byte) -> Bool:
     """Returns True if `char` is one of the six ASCII whitespace bytes.
 
     `Codepoint.is_posix_space()` is not usable here: it also accepts the file,
@@ -148,7 +148,7 @@ def _is_ascii_whitespace(char: Byte) -> Bool:
 
 
 @inline(.always)
-def _next_significant_byte(
+fn _next_significant_byte(
     data: ImmSpan[Byte, _], pos: Int
 ) -> Tuple[Byte, Int]:
     """Returns the next non-whitespace byte in `data` and the position past it.
@@ -169,7 +169,7 @@ def _next_significant_byte(
     return data[i], i + 1
 
 
-def b64decode(str: StringSlice[_]) raises -> List[Byte]:
+fn b64decode(str: StringSlice[_]) raises -> List[Byte]:
     """Performs base64 decoding on the input string.
 
     Whitespace (spaces, tabs, newlines, carriage returns, form feeds, and
@@ -238,7 +238,7 @@ def b64decode(str: StringSlice[_]) raises -> List[Byte]:
 # ===-----------------------------------------------------------------------===#
 
 
-def b16encode(str: StringSlice[_]) -> String:
+fn b16encode(str: StringSlice[_]) -> String:
     """Performs base16 encoding on the input string slice.
 
     Args:
@@ -269,7 +269,7 @@ def b16encode(str: StringSlice[_]) -> String:
 # ===-----------------------------------------------------------------------===#
 
 
-def b16decode(str: StringSlice[_]) raises -> List[Byte]:
+fn b16decode(str: StringSlice[_]) raises -> List[Byte]:
     """Performs base16 decoding on the input string.
 
     Args:
@@ -291,7 +291,7 @@ def b16decode(str: StringSlice[_]) raises -> List[Byte]:
 
     # TODO: Measure perf against lookup table approach
     @inline(.always)
-    def decode(c: Byte) raises -> Byte:
+    fn decode(c: Byte) raises -> Byte:
         if `0` <= c <= `9`:
             return c - `0`
         elif `A` <= c <= `F`:

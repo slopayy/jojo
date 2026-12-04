@@ -16,7 +16,7 @@ from max.gpu.host import DeviceContext
 from std.testing import TestSuite, assert_equal
 
 
-def _timed_iter_func(context: DeviceContext, iter: Int) raises:
+fn _timed_iter_func(context: DeviceContext, iter: Int) raises:
     comptime length = 64
 
     var in_host = context.enqueue_create_host_buffer[.float32](length)
@@ -45,11 +45,11 @@ def _timed_iter_func(context: DeviceContext, iter: Int) raises:
         )
 
 
-def _timed_func(context: DeviceContext) raises:
+fn _timed_func(context: DeviceContext) raises:
     _timed_iter_func(context, 2)
 
 
-def test_timing() raises:
+fn test_timing() raises:
     var ctx = create_test_device_context()
     print("Running test_timing(" + ctx.name() + "):")
 
@@ -64,5 +64,5 @@ def test_timing() raises:
     print("Done.")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

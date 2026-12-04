@@ -16,7 +16,7 @@ from layout import TileTensor, row_major
 from nn.gather_scatter import scatter_set_constant
 
 
-def test_scatter_set_constant(ctx: DeviceContext) raises:
+fn test_scatter_set_constant(ctx: DeviceContext) raises:
     # TODO not sure why this doesn't work with Array?
     var data_stack = Array[Float32, 9](fill=0.0)
     var data = TileTensor(data_stack, row_major[3, 3]())
@@ -66,6 +66,6 @@ def test_scatter_set_constant(ctx: DeviceContext) raises:
                 )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_scatter_set_constant(ctx)

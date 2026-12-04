@@ -32,7 +32,7 @@ from std.math import ceildiv
 comptime TILE_WIDTH = 16
 
 
-def conv_layer_forward_kernel(
+fn conv_layer_forward_kernel(
     N_dev: Int32,
     C_dev: Int32,
     H_dev: Int32,
@@ -92,7 +92,7 @@ def conv_layer_forward_kernel(
         Y[y_idx] = acc
 
 
-def main() raises:
+fn main() raises:
     print("Figure 19.7: Convolution Layer Forward Kernel")
 
     # Parameters

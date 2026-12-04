@@ -20,14 +20,14 @@ from nn.slice import slice_as_copy, slice_as_view
 from std.utils.index import Index, IndexList
 
 
-def print_elements[dtype: DType](tensor: TileTensor[dtype, ...]) raises:
+fn print_elements[dtype: DType](tensor: TileTensor[dtype, ...]) raises:
     var shape = tensor.layout.shape_coord()
     var stride = coord_to_index_list(tensor.layout.stride_coord())
     print("New shape:", coord_to_index_list(shape))
     print("New strides:", stride)
 
     @inline(.always)
-    def print_elements_lambda[
+    fn print_elements_lambda[
         simd_width: Int, alignment: Int = 1
     ](coords: Coord) {var}:
         print(tensor.load(coords))
@@ -36,7 +36,7 @@ def print_elements[dtype: DType](tensor: TileTensor[dtype, ...]) raises:
 
 
 # slice_dim
-def test_slice[
+fn test_slice[
     dtype: DType,
     numelems: Int,
     outer_rank: Int,
@@ -120,7 +120,7 @@ def test_slice[
 
 
 # CHECK-LABEL: == test_slice_basic
-def test_slice_basic() raises:
+fn test_slice_basic() raises:
     print("== test_slice_basic")
 
     # CHECK-NEXT: In shape: (4, 4, 4)
@@ -167,7 +167,7 @@ def test_slice_basic() raises:
 
 
 # CHECK-LABEL: == test_slice_identity
-def test_slice_identity() raises:
+fn test_slice_identity() raises:
     print("== test_slice_identity")
 
     # CHECK-NEXT: In shape: (2, 2, 4)
@@ -204,7 +204,7 @@ def test_slice_identity() raises:
 
 
 # CHECK-LABEL: == test_slice_steps
-def test_slice_steps() raises:
+fn test_slice_steps() raises:
     print("== test_slice_steps")
 
     # CHECK-NEXT: In shape: (2, 4, 8)
@@ -231,7 +231,7 @@ def test_slice_steps() raises:
 
 
 # CHECK-LABEL: == test_slice_1D
-def test_slice_1D() raises:
+fn test_slice_1D() raises:
     print("== test_slice_1D")
 
     # CHECK-NEXT: In shape: (64,)
@@ -250,7 +250,7 @@ def test_slice_1D() raises:
 
 
 # CHECK-LABEL: == test_slice_empty
-def test_slice_empty() raises:
+fn test_slice_empty() raises:
     print("== test_slice_empty")
 
     # CHECK-NEXT: In shape: (64,)
@@ -265,7 +265,7 @@ def test_slice_empty() raises:
 
 
 # CHECK-LABEL: == test_slice_4D
-def test_slice_4D() raises:
+fn test_slice_4D() raises:
     print("== test_slice_4D")
 
     # CHECK-NEXT: In shape: (2, 4, 4, 2)
@@ -288,7 +288,7 @@ def test_slice_4D() raises:
 
 
 # CHECK-LABEL: == test_slice_copy
-def test_slice_copy() raises:
+fn test_slice_copy() raises:
     print("== test_slice_copy")
 
     # CHECK-NEXT: In shape: (2, 4, 4, 2)
@@ -314,7 +314,7 @@ def test_slice_copy() raises:
 
 
 # CHECK-LABEL: == test_slice_negative
-def test_slice_negative() raises:
+fn test_slice_negative() raises:
     print("== test_slice_negative")
 
     # CHECK-NEXT: In shape: (2, 4, 4, 2)
@@ -343,7 +343,7 @@ def test_slice_negative() raises:
 
 
 # CHECK-LABEL: == test_slice_negative_step_1D
-def test_slice_negative_step_1D() raises:
+fn test_slice_negative_step_1D() raises:
     print("== test_slice_negative_step_1D")
 
     # CHECK: In shape: (15,)
@@ -375,7 +375,7 @@ def test_slice_negative_step_1D() raises:
 
 
 # CHECK-LABEL: == test_slice_negative_step_2D
-def test_slice_negative_step_2D() raises:
+fn test_slice_negative_step_2D() raises:
     print("== test_slice_negative_step_2D")
 
     # CHECK: In shape: (16, 4)
@@ -403,7 +403,7 @@ def test_slice_negative_step_2D() raises:
 
 
 # CHECK-LABEL: == test_slice_negative_step_3D
-def test_slice_negative_step_3D() raises:
+fn test_slice_negative_step_3D() raises:
     print("== test_slice_negative_step_3D")
 
     # CHECK: In shape: (8, 2, 4)
@@ -431,7 +431,7 @@ def test_slice_negative_step_3D() raises:
 
 
 # CHECK-LABEL: == test_slice_negative_step_4D
-def test_slice_negative_step_4D() raises:
+fn test_slice_negative_step_4D() raises:
     print("== test_slice_negative_step_4D")
 
     # CHECK: In shape: (2, 4, 2, 4)
@@ -457,7 +457,7 @@ def test_slice_negative_step_4D() raises:
 
 
 # CHECK-LABEL: == test_slice_negative_step_2
-def test_slice_negative_step_2() raises:
+fn test_slice_negative_step_2() raises:
     print("== test_slice_negative_step_2")
 
     # CHECK: In shape: (3, 3)
@@ -478,7 +478,7 @@ def test_slice_negative_step_2() raises:
 
 
 # CHECK-LABEL: == test_slice_negative_step_3
-def test_slice_negative_step_3() raises:
+fn test_slice_negative_step_3() raises:
     print("== test_slice_negative_step_3")
 
     # CHECK: In shape: (3, 3)
@@ -502,7 +502,7 @@ def test_slice_negative_step_3() raises:
 
 
 # CHECK-LABEL: == test_slice_negative_step_4
-def test_slice_negative_step_4() raises:
+fn test_slice_negative_step_4() raises:
     print("== test_slice_negative_step_4")
 
     # CHECK: In shape: (3, 3)
@@ -531,7 +531,7 @@ def test_slice_negative_step_4() raises:
 
 
 # CHECK-LABEL: == test_truncated_last_dim
-def test_truncated_last_dim() raises:
+fn test_truncated_last_dim() raises:
     print("== test_truncated_last_dim")
 
     # CHECK: In shape: (3, 3)
@@ -555,7 +555,7 @@ def test_truncated_last_dim() raises:
 
 
 # CHECK-LABEL: == test_truncated_first_and_last_dim
-def test_truncated_first_and_last_dim() raises:
+fn test_truncated_first_and_last_dim() raises:
     print("== test_truncated_first_and_last_dim")
 
     # CHECK: In shape: (3, 3)
@@ -574,7 +574,7 @@ def test_truncated_first_and_last_dim() raises:
 
 
 # CHECK-LABEL: == test_truncated_last_dim_reverse
-def test_truncated_last_dim_reverse() raises:
+fn test_truncated_last_dim_reverse() raises:
     print("== test_truncated_last_dim_reverse")
 
     # CHECK: In shape: (3, 3)
@@ -600,7 +600,7 @@ def test_truncated_last_dim_reverse() raises:
 
 
 # CHECK-LABEL: == test_truncated_first_and_last_dim_reverse
-def test_truncated_first_and_last_dim_reverse() raises:
+fn test_truncated_first_and_last_dim_reverse() raises:
     print("== test_truncated_first_and_last_dim_reverse")
 
     # CHECK: In shape: (3, 3)
@@ -619,7 +619,7 @@ def test_truncated_first_and_last_dim_reverse() raises:
 
 
 # CHECK-LABEL: == test_last_dim_edge
-def test_last_dim_edge() raises:
+fn test_last_dim_edge() raises:
     print("== test_last_dim_edge")
 
     # CHECK: In shape: (3, 3)
@@ -643,7 +643,7 @@ def test_last_dim_edge() raises:
 
 
 # CHECK-LABEL: == test_last_dim_edge_2
-def test_last_dim_edge_2() raises:
+fn test_last_dim_edge_2() raises:
     print("== test_last_dim_edge_2")
 
     # CHECK: In shape: (3, 3)
@@ -667,7 +667,7 @@ def test_last_dim_edge_2() raises:
 
 
 # CHECK-LABEL: == test_last_dim_edge_3
-def test_last_dim_edge_3() raises:
+fn test_last_dim_edge_3() raises:
     print("== test_last_dim_edge_3")
 
     # CHECK: In shape: (3, 3)
@@ -691,7 +691,7 @@ def test_last_dim_edge_3() raises:
 
 
 # CHECK-LABEL: == test_last_dim_edge_4
-def test_last_dim_edge_4() raises:
+fn test_last_dim_edge_4() raises:
     print("== test_last_dim_edge_4")
 
     # CHECK: In shape: (3, 3)
@@ -720,7 +720,7 @@ def test_last_dim_edge_4() raises:
 
 
 # CHECK-LABEL: == test_out_of_bounds
-def test_out_of_bounds() raises:
+fn test_out_of_bounds() raises:
     print("== test_out_of_bounds")
 
     # CHECK: In shape: (3, 3)
@@ -743,7 +743,7 @@ def test_out_of_bounds() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     test_slice_basic()
     test_slice_identity()
     test_slice_steps()

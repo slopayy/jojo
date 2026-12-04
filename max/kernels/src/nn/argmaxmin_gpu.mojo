@@ -50,7 +50,7 @@ comptime _ARGMAXMIN_MAX_SPLITS = 64
 
 
 @inline(.always)
-def _argmaxmin_vec_update[
+fn _argmaxmin_vec_update[
     dtype: DType, largest: Bool, simd_width: Int
 ](
     mut best_vals: SIMD[dtype, simd_width],
@@ -75,7 +75,7 @@ def _argmaxmin_vec_update[
 
 
 @inline(.always)
-def _argmaxmin_scan[
+fn _argmaxmin_scan[
     dtype: DType,
     largest: Bool,
     simd_width: Int,
@@ -121,7 +121,7 @@ def _argmaxmin_scan[
 
 
 @inline(.always)
-def _argmaxmin_collapse_lanes[
+fn _argmaxmin_collapse_lanes[
     dtype: DType, largest: Bool, simd_width: Int
 ](
     best_vals: SIMD[dtype, simd_width],
@@ -148,7 +148,7 @@ def _argmaxmin_collapse_lanes[
 
 
 @inline(.always)
-def _argmaxmin_block_partial[
+fn _argmaxmin_block_partial[
     dtype: DType, largest: Bool, simd_width: Int, unroll: Int
 ](
     row: ImmPointer[Scalar[dtype], ImmutAnyOrigin],
@@ -191,7 +191,7 @@ def _argmaxmin_block_partial[
 
 
 @__name(t"argmaxmin_scan_{dtype}_{largest}")
-def _argmaxmin_scan_kernel[
+fn _argmaxmin_scan_kernel[
     dtype: DType,
     largest: Bool,
     simd_width: Int,
@@ -263,7 +263,7 @@ def _argmaxmin_scan_kernel[
 
 
 @__name(t"argmaxmin_combine_{dtype}_{out_idx_type}_{largest}")
-def _argmaxmin_combine_kernel[
+fn _argmaxmin_combine_kernel[
     dtype: DType,
     out_idx_type: DType,
     largest: Bool,
@@ -320,7 +320,7 @@ def _argmaxmin_combine_kernel[
             ]()
 
 
-def argmaxmin_gpu[
+fn argmaxmin_gpu[
     dtype: DType, output_type: DType, largest: Bool
 ](
     ctx: DeviceContext,
@@ -352,7 +352,7 @@ def argmaxmin_gpu[
         coord_to_index_list(input.layout.shape_coord())
     )
 
-    def trace_information() {imm} -> String:
+    fn trace_information() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -461,7 +461,7 @@ def argmaxmin_gpu[
         _ = part_idxs^
 
 
-def argmax_gpu[
+fn argmax_gpu[
     dtype: DType, output_type: DType
 ](
     ctx: DeviceContext,
@@ -486,7 +486,7 @@ def argmax_gpu[
     argmaxmin_gpu[largest=True](ctx, input, output)
 
 
-def argmin_gpu[
+fn argmin_gpu[
     dtype: DType, output_type: DType
 ](
     ctx: DeviceContext,
@@ -517,7 +517,7 @@ def argmin_gpu[
 
 
 @inline(.always)
-def _argmax_biased_scan[
+fn _argmax_biased_scan[
     dtype: DType,
     bias_dtype: DType,
     simd_width: Int,
@@ -579,7 +579,7 @@ def _argmax_biased_scan[
 
 
 @__name(t"argmax_biased_scan_{dtype}_{bias_dtype}")
-def _argmax_biased_scan_kernel[
+fn _argmax_biased_scan_kernel[
     dtype: DType,
     bias_dtype: DType,
     simd_width: Int,
@@ -676,7 +676,7 @@ def _argmax_biased_scan_kernel[
             part_idxs.unsafe_offset(slot)[] = Int32(total.p)
 
 
-def argmax_with_bias_gpu[
+fn argmax_with_bias_gpu[
     dtype: DType, bias_dtype: DType, output_type: DType
 ](
     ctx: DeviceContext,
@@ -717,7 +717,7 @@ def argmax_with_bias_gpu[
     var positions = shape[1]
     var num_elements = shape[2]
 
-    def trace_information() {imm} -> String:
+    fn trace_information() {imm} -> String:
         return String(";").join(
             Span(
                 [

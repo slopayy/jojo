@@ -33,7 +33,7 @@ from max.runtime.asyncrt import parallelism_level
 from std.utils.index import IndexList, StaticTuple
 
 
-def _transpose_inplace_4x4[
+fn _transpose_inplace_4x4[
     rows: Int,
     cols: Int,
     dtype: DType,
@@ -64,7 +64,7 @@ def _transpose_inplace_4x4[
     bufloat0.raw_store[width=4](12, r3)
 
 
-def _transpose_inplace_8x8[
+fn _transpose_inplace_8x8[
     rows: Int,
     cols: Int,
     dtype: DType,
@@ -83,12 +83,12 @@ def _transpose_inplace_8x8[
     var row6 = bufloat0.raw_load[width=8](48)
     var row7 = bufloat0.raw_load[width=8](56)
 
-    def _apply_permute_0(
+    fn _apply_permute_0(
         vec: SIMD[dtype, 8], other: SIMD[dtype, 8]
     ) -> SIMD[dtype, 8]:
         return vec.shuffle[0, 8, 1, 9, 4, 12, 5, 13](other)
 
-    def _apply_permute_1(
+    fn _apply_permute_1(
         vec: SIMD[dtype, 8], other: SIMD[dtype, 8]
     ) -> SIMD[dtype, 8]:
         return vec.shuffle[2, 10, 3, 11, 6, 14, 7, 15](other)
@@ -102,12 +102,12 @@ def _transpose_inplace_8x8[
     var k6 = _apply_permute_0(row6, row7)
     var k7 = _apply_permute_1(row6, row7)
 
-    def _apply_permute_2(
+    fn _apply_permute_2(
         vec: SIMD[dtype, 8], other: SIMD[dtype, 8]
     ) -> SIMD[dtype, 8]:
         return vec.shuffle[0, 1, 8, 9, 4, 5, 12, 13](other)
 
-    def _apply_permute_3(
+    fn _apply_permute_3(
         vec: SIMD[dtype, 8], other: SIMD[dtype, 8]
     ) -> SIMD[dtype, 8]:
         return vec.shuffle[2, 3, 10, 11, 6, 7, 14, 15](other)
@@ -121,12 +121,12 @@ def _transpose_inplace_8x8[
     var k570 = _apply_permute_2(k5, k7)
     var k571 = _apply_permute_3(k5, k7)
 
-    def _apply_permute_4(
+    fn _apply_permute_4(
         vec: SIMD[dtype, 8], other: SIMD[dtype, 8]
     ) -> SIMD[dtype, 8]:
         return vec.shuffle[0, 1, 2, 3, 8, 9, 10, 11](other)
 
-    def _apply_permute_5(
+    fn _apply_permute_5(
         vec: SIMD[dtype, 8], other: SIMD[dtype, 8]
     ) -> SIMD[dtype, 8]:
         return vec.shuffle[4, 5, 6, 7, 12, 13, 14, 15](other)
@@ -150,7 +150,7 @@ def _transpose_inplace_8x8[
     bufloat0.raw_store[width=8](56, r7)
 
 
-def _transpose_inplace_16x16[
+fn _transpose_inplace_16x16[
     rows: Int,
     cols: Int,
     dtype: DType,
@@ -159,56 +159,56 @@ def _transpose_inplace_16x16[
     comptime assert cols == 16
     comptime assert bufloat0.flat_rank == 2
 
-    def _apply_permute_0(
+    fn _apply_permute_0(
         vec: SIMD[dtype, 16], other: SIMD[dtype, 16]
     ) -> SIMD[dtype, 16]:
         return vec.shuffle[
             0, 16, 1, 17, 4, 20, 5, 21, 8, 24, 9, 25, 12, 28, 13, 29
         ](other)
 
-    def _apply_permute_1(
+    fn _apply_permute_1(
         vec: SIMD[dtype, 16], other: SIMD[dtype, 16]
     ) -> SIMD[dtype, 16]:
         return vec.shuffle[
             2, 18, 3, 19, 6, 22, 7, 23, 10, 26, 11, 27, 14, 30, 15, 31
         ](other)
 
-    def _apply_permute_2(
+    fn _apply_permute_2(
         vec: SIMD[dtype, 16], other: SIMD[dtype, 16]
     ) -> SIMD[dtype, 16]:
         return vec.shuffle[
             0, 1, 16, 17, 4, 5, 20, 21, 8, 9, 24, 25, 12, 13, 28, 29
         ](other)
 
-    def _apply_permute_3(
+    fn _apply_permute_3(
         vec: SIMD[dtype, 16], other: SIMD[dtype, 16]
     ) -> SIMD[dtype, 16]:
         return vec.shuffle[
             2, 3, 18, 19, 6, 7, 22, 23, 10, 11, 26, 27, 14, 15, 30, 31
         ](other)
 
-    def _apply_permute_4(
+    fn _apply_permute_4(
         vec: SIMD[dtype, 16], other: SIMD[dtype, 16]
     ) -> SIMD[dtype, 16]:
         return vec.shuffle[
             0, 1, 2, 3, 8, 9, 10, 11, 16, 17, 18, 19, 24, 25, 26, 27
         ](other)
 
-    def _apply_permute_5(
+    fn _apply_permute_5(
         vec: SIMD[dtype, 16], other: SIMD[dtype, 16]
     ) -> SIMD[dtype, 16]:
         return vec.shuffle[
             4, 5, 6, 7, 12, 13, 14, 15, 20, 21, 22, 23, 28, 29, 30, 31
         ](other)
 
-    def _apply_permute_6(
+    fn _apply_permute_6(
         vec: SIMD[dtype, 16], other: SIMD[dtype, 16]
     ) -> SIMD[dtype, 16]:
         return vec.shuffle[
             0, 1, 2, 3, 8, 9, 10, 11, 16, 17, 18, 19, 24, 25, 26, 27
         ](other)
 
-    def _apply_permute_7(
+    fn _apply_permute_7(
         vec: SIMD[dtype, 16], other: SIMD[dtype, 16]
     ) -> SIMD[dtype, 16]:
         return vec.shuffle[
@@ -319,7 +319,7 @@ def _transpose_inplace_16x16[
     bufloat0.raw_store[width=16](240, r15)
 
 
-def _transpose_inplace_naive[
+fn _transpose_inplace_naive[
     rows: Int,
     cols: Int,
     dtype: DType,
@@ -333,7 +333,7 @@ def _transpose_inplace_naive[
             buf[j, i] = tmp
 
 
-def transpose_inplace[
+fn transpose_inplace[
     rows: Int,
     cols: Int,
     dtype: DType,
@@ -367,7 +367,7 @@ def transpose_inplace[
             _transpose_inplace_naive[rows, cols, dtype](buf)
 
 
-def _permute_data[
+fn _permute_data[
     size: Int,
     dtype: DType,
 ](
@@ -385,7 +385,7 @@ def _permute_data[
         output[idx] = perm_data
 
 
-def _fill_strides[
+fn _fill_strides[
     dtype: DType,
 ](
     buf: TileTensor[mut=False, dtype, ...],
@@ -417,7 +417,7 @@ def _fill_strides[
 # Transpose Permutation simplification
 # ===------------------------------------------------------------------=== #
 @inline(.always)
-def _collapse_unpermuted_dims[
+fn _collapse_unpermuted_dims[
     rank: Int, tuple_size: Int
 ](
     mut simplified_shape: IndexList[tuple_size],
@@ -442,7 +442,7 @@ def _collapse_unpermuted_dims[
 
 
 @inline(.always)
-def _devare_size_1_dim[
+fn _devare_size_1_dim[
     rank: Int, tuple_size: Int
 ](
     mut simplified_shape: IndexList[tuple_size],
@@ -466,7 +466,7 @@ def _devare_size_1_dim[
 
 
 @inline(.always)
-def _simplify_transpose_perms_impl[
+fn _simplify_transpose_perms_impl[
     rank: Int, tuple_size: Int
 ](
     mut simplified_rank: Int,
@@ -497,7 +497,7 @@ def _simplify_transpose_perms_impl[
 
 
 @inline(.always)
-def _simplify_transpose_perms[
+fn _simplify_transpose_perms[
     rank: Int
 ](
     mut simplified_rank: Int,
@@ -523,7 +523,7 @@ def _simplify_transpose_perms[
 
 
 @inline(.always)
-def _convert_transpose_perms_to_static_int_tuple[
+fn _convert_transpose_perms_to_static_int_tuple[
     rank: Int
 ](perms: UnsafePointer[mut=False, Int, _]) -> IndexList[rank]:
     var simplified_perms = IndexList[rank]()
@@ -537,7 +537,7 @@ def _convert_transpose_perms_to_static_int_tuple[
 #  Transpose special cases
 # ===------------------------------------------------------------------=== #
 @inline(.always)
-def _process_tile[
+fn _process_tile[
     tile_size_m: Int, tile_size_n: Int, dtype: DType
 ](
     m: Int,
@@ -566,7 +566,7 @@ def _process_tile[
         out_ptr.store(output_tile_offset + N * i, output_vals[i])
 
 
-def _transpose_2d_serial_tiled[
+fn _transpose_2d_serial_tiled[
     rank: Int, dtype: DType, //
 ](
     output: TileTensor[mut=True, dtype, address_space=.GENERIC, ...],
@@ -591,7 +591,7 @@ def _transpose_2d_serial_tiled[
     var M = simplified_input_shape[simplified_rank - 1]
 
     @inline(.always)
-    def process_tile[
+    fn process_tile[
         tile_size_m: Int, tile_size_n: Int
     ](m: Int, n: Int) {var N, var M, imm}:
         _process_tile[tile_size_m, tile_size_n, dtype](
@@ -603,7 +603,7 @@ def _transpose_2d_serial_tiled[
 
 
 @inline(.always)
-def _should_run_parallel(
+fn _should_run_parallel(
     M: Int, N: Int, simd_width: Int, min_work_per_task: Int
 ) -> Bool:
     if N == 1:
@@ -625,7 +625,7 @@ def _should_run_parallel(
     return True
 
 
-def _transpose_2d_parallel_tiled[
+fn _transpose_2d_parallel_tiled[
     rank: Int, dtype: DType, //
 ](
     output: TileTensor[mut=True, dtype, address_space=.GENERIC, ...],
@@ -667,7 +667,7 @@ def _transpose_2d_parallel_tiled[
     var work_block_size = ceildiv(work, num_tasks)
 
     @inline(.always)
-    def _parallel_tile(
+    fn _parallel_tile(
         thread_id: Int,
     ) {var work_block_size, var m_tiles, var N, var M, imm}:
         var n_tile_begin = work_block_size * thread_id
@@ -689,7 +689,7 @@ def _transpose_2d_parallel_tiled[
     sync_parallelize(_parallel_tile, num_tasks, ctx)
 
 
-def transpose_2d[
+fn transpose_2d[
     rank: Int, dtype: DType, //
 ](
     output: TileTensor[mut=True, dtype, address_space=.GENERIC, ...],
@@ -750,7 +750,7 @@ def transpose_2d[
         return
 
 
-def _transpose_4d_swap_middle_helper[
+fn _transpose_4d_swap_middle_helper[
     dtype: DType, //
 ](
     dst_ptr: UnsafePointer[mut=True, Scalar[dtype], _],
@@ -796,7 +796,7 @@ def _transpose_4d_swap_middle_helper[
         var work_block_size = ceildiv(work, num_tasks)
 
         @inline(.always)
-        def _parallel_copy(thread_id: Int) {var work, var work_block_size, imm}:
+        fn _parallel_copy(thread_id: Int) {var work, var work_block_size, imm}:
             var begin = work_block_size * thread_id
             var end = min(work_block_size * (thread_id + 1), work)
             for block_idx in range(begin, end):
@@ -814,7 +814,7 @@ def _transpose_4d_swap_middle_helper[
         sync_parallelize(_parallel_copy, num_tasks, ctx)
 
 
-def transpose_4d_swap_middle[
+fn transpose_4d_swap_middle[
     rank: Int, dtype: DType, //
 ](
     output: TileTensor[mut=True, dtype, address_space=.GENERIC, ...],
@@ -856,7 +856,7 @@ def transpose_4d_swap_middle[
     _transpose_4d_swap_middle_helper(dst_ptr, src_ptr, L, M, N, K, ctx)
 
 
-def transpose_3d_swap_outer[
+fn transpose_3d_swap_outer[
     rank: Int, dtype: DType, //
 ](
     output: TileTensor[mut=True, dtype, address_space=.GENERIC, ...],
@@ -897,7 +897,7 @@ def transpose_3d_swap_outer[
     _transpose_4d_swap_middle_helper(dst_ptr, src_ptr, 1, M, N, K)
 
 
-def transpose_3d_swap_inner[
+fn transpose_3d_swap_inner[
     rank: Int, dtype: DType, //
 ](
     output: TileTensor[mut=True, dtype, address_space=.GENERIC, ...],
@@ -945,7 +945,7 @@ def transpose_3d_swap_inner[
         offset += step
 
 
-def transpose_trivial_memcpy[
+fn transpose_trivial_memcpy[
     dtype: DType, //
 ](
     output: TileTensor[mut=True, dtype, address_space=.GENERIC, ...],
@@ -994,7 +994,7 @@ def transpose_trivial_memcpy[
 # ===------------------------------------------------------------------=== #
 #  Transpose generic strided implementation
 # ===------------------------------------------------------------------=== #
-def _copy_with_strides[
+fn _copy_with_strides[
     rank: Int, dtype: DType, //
 ](
     axis: Int,
@@ -1039,7 +1039,7 @@ def _copy_with_strides[
         else:
 
             @inline(.always)
-            def _copy[
+            fn _copy[
                 simd_width: Int
             ](offset: Int) {
                 var input_axis_stride,
@@ -1096,7 +1096,7 @@ def _copy_with_strides[
         var work_block_size = ceildiv(work, num_tasks)
 
         @inline(.always)
-        def _parallel_copy(
+        fn _parallel_copy(
             thread_id: Int,
         ) raises {
             var work_block_size,
@@ -1137,7 +1137,7 @@ def _copy_with_strides[
         sync_parallelize(_parallel_copy, num_tasks, ctx)
 
 
-def transpose_strided[
+fn transpose_strided[
     rank: Int,
     dtype: DType,
 ](
@@ -1217,7 +1217,7 @@ def transpose_strided[
 # ===------------------------------------------------------------------=== #
 #  Transpose entry points
 # ===------------------------------------------------------------------=== #
-def transpose[
+fn transpose[
     dtype: DType, //
 ](
     output: TileTensor[mut=True, dtype, address_space=.GENERIC, ...],

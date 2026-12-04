@@ -46,7 +46,7 @@ from std.utils.coord import Coord
 # COM: one that does not would return -1.
 
 
-def parameterized_on_cuda() -> Int:
+fn parameterized_on_cuda() -> Int:
     comptime if is_nvidia_gpu():
         return 42
     else:
@@ -54,7 +54,7 @@ def parameterized_on_cuda() -> Int:
 
 
 @inline(.always)
-def _verify_parameterized_on_cuda(asm: StringSlice) raises -> None:
+fn _verify_parameterized_on_cuda(asm: StringSlice) raises -> None:
     assert_true("test_cuda_target_parameterized" in asm)
 
     # Now make sure that we have something like this:
@@ -72,14 +72,14 @@ def _verify_parameterized_on_cuda(asm: StringSlice) raises -> None:
     assert_true("42" in instruction_str)
 
 
-def test_parameterized_on_cuda_sm80() raises:
+fn test_parameterized_on_cuda_sm80() raises:
     var asm = _compile_code[
         parameterized_on_cuda, target=get_gpu_target["sm_80"]()
     ]().asm
     _verify_parameterized_on_cuda(asm)
 
 
-def test_parameterized_on_cuda_sm90() raises:
+fn test_parameterized_on_cuda_sm90() raises:
     var asm = _compile_code[
         parameterized_on_cuda, target=get_gpu_target["sm_90"]()
     ]().asm
@@ -91,22 +91,22 @@ def test_parameterized_on_cuda_sm90() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def hello_mojo():
+fn hello_mojo():
     _printf["Hello"]()
 
 
 @inline(.always)
-def _verify_hello(asm: StringSlice) raises -> None:
+fn _verify_hello(asm: StringSlice) raises -> None:
     assert_true("test_cuda_target_hello_mojo" in asm)
     assert_true("vprintf" in asm)
 
 
-def test_hello_mojo_sm80() raises:
+fn test_hello_mojo_sm80() raises:
     var asm = _compile_code[hello_mojo, target=get_gpu_target["sm_80"]()]().asm
     _verify_hello(asm)
 
 
-def test_hello_mojo_sm90() raises:
+fn test_hello_mojo_sm90() raises:
     var asm = _compile_code[hello_mojo, target=get_gpu_target["sm_90"]()]().asm
     _verify_hello(asm)
 
@@ -116,7 +116,7 @@ def test_hello_mojo_sm90() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def erf_elementwise(
+fn erf_elementwise(
     buf: MutPointer[Float32, MutAnyOrigin], len: Int, ctx: DeviceContext
 ) raises:
     # Each thread will process 4 * simd_width elements.
@@ -124,7 +124,7 @@ def erf_elementwise(
     var tid = granularity * global_idx.x
 
     @inline(.always)
-    def func[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
+    fn func[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
         var offset = tid + Int(idx[0].value())
         if offset >= len:
             return
@@ -135,21 +135,21 @@ def erf_elementwise(
     )
 
 
-def _verify_erf_elementwise(asm: StringSlice) raises:
+fn _verify_erf_elementwise(asm: StringSlice) raises:
     assert_true("test_cuda_target_erf_elementwis" in asm)
     assert_true("tid.x" in asm)
     assert_true("ntid.x" in asm)
     assert_true("ctaid.x" in asm)
 
 
-def test_erf_elementwise_sm80() raises:
+fn test_erf_elementwise_sm80() raises:
     var asm = _compile_code[
         erf_elementwise, target=get_gpu_target["sm_80"]()
     ]().asm
     _verify_erf_elementwise(asm)
 
 
-def test_erf_elementwise_sm90() raises:
+fn test_erf_elementwise_sm90() raises:
     var asm = _compile_code[
         erf_elementwise, target=get_gpu_target["sm_90"]()
     ]().asm
@@ -161,7 +161,7 @@ def test_erf_elementwise_sm90() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def erf_kernel(buf: MutPointer[Float32, MutAnyOrigin], len: Int):
+fn erf_kernel(buf: MutPointer[Float32, MutAnyOrigin], len: Int):
     var tid = thread_idx.x + block_dim.y * block_idx.y
 
     if tid >= len:
@@ -171,19 +171,19 @@ def erf_kernel(buf: MutPointer[Float32, MutAnyOrigin], len: Int):
 
 
 @inline(.always)
-def _verify_erf_kernel(asm: StringSlice) raises -> None:
+fn _verify_erf_kernel(asm: StringSlice) raises -> None:
     assert_true("erf_kernel" in asm)
     assert_true("tid.x" in asm)
     assert_true("ntid.y" in asm)
     assert_true("ctaid.y" in asm)
 
 
-def test_erf_kernel_sm80() raises:
+fn test_erf_kernel_sm80() raises:
     var asm = _compile_code[erf_kernel, target=get_gpu_target["sm_80"]()]().asm
     _verify_erf_kernel(asm)
 
 
-def test_erf_kernel_sm90() raises:
+fn test_erf_kernel_sm90() raises:
     var asm = _compile_code[erf_kernel, target=get_gpu_target["sm_90"]()]().asm
     _verify_erf_kernel(asm)
 
@@ -193,26 +193,26 @@ def test_erf_kernel_sm90() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def test_shared_stack_allocation() -> (
+fn test_shared_stack_allocation() -> (
     MutPointer[Int8, MutUntrackedOrigin, address_space=.SHARED]
 ):
     return unsafe_stack_allocation[999, DType.int8, 8, address_space=.SHARED]()
 
 
 @inline(.always)
-def _verify_shared_stack_allocation(asm: StringSlice) raises -> None:
+fn _verify_shared_stack_allocation(asm: StringSlice) raises -> None:
     assert_true("test_cuda_target_test_shared_" in asm)
     assert_true(".shared .align 8 .b8" in asm)
 
 
-def test_shared_stack_allocation_sm80() raises:
+fn test_shared_stack_allocation_sm80() raises:
     var asm = _compile_code[
         test_shared_stack_allocation, target=get_gpu_target["sm_80"]()
     ]().asm
     _verify_shared_stack_allocation(asm)
 
 
-def test_shared_stack_allocation_sm90() raises:
+fn test_shared_stack_allocation_sm90() raises:
     var asm = _compile_code[
         test_shared_stack_allocation, target=get_gpu_target["sm_90"]()
     ]().asm
@@ -224,24 +224,24 @@ def test_shared_stack_allocation_sm90() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def test_barrier():
+fn test_barrier():
     barrier()
 
 
 @inline(.always)
-def _verify_barrier(asm: StringSlice) raises -> None:
+fn _verify_barrier(asm: StringSlice) raises -> None:
     assert_true("barrier" in asm)
     assert_true("bar.sync 	0" in asm)
 
 
-def test_barrier_sm80() raises:
+fn test_barrier_sm80() raises:
     var asm = _compile_code[
         test_barrier, target=get_gpu_target["sm_80"]()
     ]().asm
     _verify_barrier(asm)
 
 
-def test_barrier_sm90() raises:
+fn test_barrier_sm90() raises:
     var asm = _compile_code[
         test_barrier, target=get_gpu_target["sm_90"]()
     ]().asm
@@ -253,7 +253,7 @@ def test_barrier_sm90() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def gemm(
+fn gemm(
     c: MutPointer[Float32, MutAnyOrigin],
     a: ImmPointer[Float32, ImmutAnyOrigin],
     b: ImmPointer[Float32, ImmutAnyOrigin],
@@ -276,15 +276,15 @@ def gemm(
 
     # Utilities for accessing flattened matrices.
     @inline(.always)
-    def get_a(row: Int, col: Int) {imm} -> Float32:
+    fn get_a(row: Int, col: Int) {imm} -> Float32:
         return a.load(row + m * col)
 
     @inline(.always)
-    def get_b(row: Int, col: Int) {imm} -> Float32:
+    fn get_b(row: Int, col: Int) {imm} -> Float32:
         return b.load(row * n + col)
 
     @inline(.always)
-    def set_c(row: Int, col: Int, val: Float32) {imm}:
+    fn set_c(row: Int, col: Int, val: Float32) {imm}:
         c[row + col * m] = val
 
     # Allocate B array into shared memory for tiling.
@@ -340,19 +340,19 @@ def gemm(
             set_c(row, col + out_idx, c_reg.load(out_idx))
 
 
-def _verify_gemm(asm: StringSlice) raises:
+fn _verify_gemm(asm: StringSlice) raises:
     assert_true("gemm" in asm)
     assert_true(".shared .align 4 .b8" in asm)
     assert_true("st.shared.b32" in asm)
     assert_true("ld.shared.b32" in asm)
 
 
-def test_gemm_sm80() raises:
+fn test_gemm_sm80() raises:
     var asm = _compile_code[gemm, target=get_gpu_target["sm_80"]()]().asm
     _verify_gemm(asm)
 
 
-def test_gemm_sm90() raises:
+fn test_gemm_sm90() raises:
     var asm = _compile_code[gemm, target=get_gpu_target["sm_90"]()]().asm
     _verify_gemm(asm)
 
@@ -362,7 +362,7 @@ def test_gemm_sm90() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def test_warp_shuffle_up(val: Float32) -> Float32:
+fn test_warp_shuffle_up(val: Float32) -> Float32:
     var res = val
 
     comptime limit = log2_floor(WARP_SIZE)
@@ -373,26 +373,26 @@ def test_warp_shuffle_up(val: Float32) -> Float32:
 
 
 @inline(.always)
-def _verify_warp_shuffle_up(asm: StringSlice) raises -> None:
+fn _verify_warp_shuffle_up(asm: StringSlice) raises -> None:
     assert_true("test_warp_shuf" in asm)
     assert_true("shfl.sync.up.b32" in asm)
 
 
-def test_warp_shuffle_up_sm80() raises:
+fn test_warp_shuffle_up_sm80() raises:
     var asm = _compile_code[
         test_warp_shuffle_up, target=get_gpu_target["sm_80"]()
     ]().asm
     _verify_warp_shuffle_up(asm)
 
 
-def test_warp_shuffle_up_sm90() raises:
+fn test_warp_shuffle_up_sm90() raises:
     var asm = _compile_code[
         test_warp_shuffle_up, target=get_gpu_target["sm_90"]()
     ]().asm
     _verify_warp_shuffle_up(asm)
 
 
-def test_warp_shuffle_down(val: Int32) -> Int32:
+fn test_warp_shuffle_down(val: Int32) -> Int32:
     var res = val
 
     comptime limit = log2_floor(WARP_SIZE)
@@ -403,19 +403,19 @@ def test_warp_shuffle_down(val: Int32) -> Int32:
 
 
 @inline(.always)
-def _verify_warp_shuffle_down(asm: StringSlice) raises -> None:
+fn _verify_warp_shuffle_down(asm: StringSlice) raises -> None:
     assert_true("test_warp_shuf" in asm)
     assert_true("shfl.sync.down.b32" in asm)
 
 
-def test_warp_shuffle_down_sm80() raises:
+fn test_warp_shuffle_down_sm80() raises:
     var asm = _compile_code[
         test_warp_shuffle_down, target=get_gpu_target["sm_80"]()
     ]().asm
     _verify_warp_shuffle_down(asm)
 
 
-def test_warp_shuffle_down_sm90() raises:
+fn test_warp_shuffle_down_sm90() raises:
     var asm = _compile_code[
         test_warp_shuffle_down, target=get_gpu_target["sm_90"]()
     ]().asm
@@ -427,7 +427,7 @@ def test_warp_shuffle_down_sm90() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def warp_sum_reduce(val: Float32) -> Float32:
+fn warp_sum_reduce(val: Float32) -> Float32:
     var res = val
 
     comptime limit = log2_floor(WARP_SIZE)
@@ -438,26 +438,26 @@ def warp_sum_reduce(val: Float32) -> Float32:
 
 
 @inline(.always)
-def _verify_warp_sum_reduce(asm: StringSlice) raises -> None:
+fn _verify_warp_sum_reduce(asm: StringSlice) raises -> None:
     assert_true("warp_sum_" in asm)
     assert_true("shfl.sync.bfly.b32" in asm)
 
 
-def test_warp_sum_reduce_sm80() raises:
+fn test_warp_sum_reduce_sm80() raises:
     var asm = _compile_code[
         warp_sum_reduce, target=get_gpu_target["sm_80"]()
     ]().asm
     _verify_warp_sum_reduce(asm)
 
 
-def test_warp_sum_reduce_sm90() raises:
+fn test_warp_sum_reduce_sm90() raises:
     var asm = _compile_code[
         warp_sum_reduce, target=get_gpu_target["sm_90"]()
     ]().asm
     _verify_warp_sum_reduce(asm)
 
 
-def block_reduce(val: Float32) -> Float32:
+fn block_reduce(val: Float32) -> Float32:
     var shared = unsafe_stack_allocation[
         WARP_SIZE, DType.float32, address_space=.SHARED
     ]()
@@ -481,26 +481,26 @@ def block_reduce(val: Float32) -> Float32:
 
 
 @inline(.always)
-def _verify_block_reduce(asm: StringSlice) raises -> None:
+fn _verify_block_reduce(asm: StringSlice) raises -> None:
     assert_true("block_reduce" in asm)
     assert_true("mov.u32" in asm)
 
 
-def test_block_reduce_sm80() raises:
+fn test_block_reduce_sm80() raises:
     var asm = _compile_code[
         block_reduce, target=get_gpu_target["sm_80"]()
     ]().asm
     _verify_block_reduce(asm)
 
 
-def test_block_reduce_sm90() raises:
+fn test_block_reduce_sm90() raises:
     var asm = _compile_code[
         block_reduce, target=get_gpu_target["sm_90"]()
     ]().asm
     _verify_block_reduce(asm)
 
 
-def main() raises:
+fn main() raises:
     test_parameterized_on_cuda_sm80()
     test_parameterized_on_cuda_sm90()
     test_hello_mojo_sm80()

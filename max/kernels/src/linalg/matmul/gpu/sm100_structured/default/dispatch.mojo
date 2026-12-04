@@ -97,7 +97,7 @@ comptime logger = Logger()
 
 
 @inline(.always)
-def _small_MN_gemms_impl[
+fn _small_MN_gemms_impl[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,
@@ -266,7 +266,7 @@ def _small_MN_gemms_impl[
 
 
 @inline(.always)
-def dispatch_gemv[
+fn dispatch_gemv[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -363,7 +363,7 @@ def dispatch_gemv[
 
 
 @inline(.always)
-def matmul_dispatch_sm100[
+fn matmul_dispatch_sm100[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -409,7 +409,7 @@ def matmul_dispatch_sm100[
 
 
 @inline(.always)
-def matmul_dispatch_sm100[
+fn matmul_dispatch_sm100[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -470,7 +470,7 @@ def matmul_dispatch_sm100[
 
 
 @inline(.always)
-def matmul_dispatch_sm100[
+fn matmul_dispatch_sm100[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -527,7 +527,7 @@ def matmul_dispatch_sm100[
 
 
 @inline(.always)
-def _matmul_dispatch_sm100_impl[
+fn _matmul_dispatch_sm100_impl[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -675,7 +675,7 @@ def _matmul_dispatch_sm100_impl[
     comptime if has_precise_f32_gemv:
         # tile_m is a comptime kernel param, so each bucket instantiates a
         # distinct gemv_split_k; the runtime `m` selects the bucket.
-        def _dispatch_split_k[tile_m: Int]() raises {imm}:
+        fn _dispatch_split_k[tile_m: Int]() raises {imm}:
             _dispatch_gemv_split_k[
                 transpose_b=transpose_b,
                 has_epilogue_fn=has_epilogue_fn,
@@ -717,7 +717,7 @@ def _matmul_dispatch_sm100_impl[
 
         comptime if has_split_k_band:
 
-            def _dispatch_unaligned_n_split_k[tile_m: Int]() raises {imm}:
+            fn _dispatch_unaligned_n_split_k[tile_m: Int]() raises {imm}:
                 logger.info(
                     (
                         "------ Dispatching to SM100 unaligned-N split-K GEMV"
@@ -860,7 +860,7 @@ def _matmul_dispatch_sm100_impl[
 
 
 @inline(.always)
-def _dispatch_gemv_split_k[
+fn _dispatch_gemv_split_k[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,
@@ -898,7 +898,7 @@ def _dispatch_gemv_split_k[
 # NOTE:
 # 1. SM100 matmul supports compute lambdas, so we should use normal and
 #    compute lambdas.
-def matmul_dispatch_sm100_fp8[
+fn matmul_dispatch_sm100_fp8[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -972,7 +972,7 @@ def matmul_dispatch_sm100_fp8[
         return DISPATCH_HIT
 
     @inline(.nodebug)
-    def _dispatch[entry: TuningConfigSM100]() raises {imm}:
+    fn _dispatch[entry: TuningConfigSM100]() raises {imm}:
         comptime config = MatmulConfig[a_type, b_type, c_type, transpose_b](
             mma_shape=entry.mma_shape,
             cluster_shape=entry.cluster_shape,
@@ -988,7 +988,7 @@ def matmul_dispatch_sm100_fp8[
         ](c, a, b, epilogue_fn, compute_fn, ctx)
 
     @inline(.nodebug)
-    def _search[
+    fn _search[
         T: Table[TuningConfigSM100],
         domain: List[Int] = List[Int](),
     ]() raises {imm} -> Int:
@@ -1047,7 +1047,7 @@ def matmul_dispatch_sm100_fp8[
     ](c, a, b, epilogue_fn, compute_fn, ctx)
 
 
-def _sm100_outlier_configs[
+fn _sm100_outlier_configs[
     a_type: DType, mma_k: Int, bk: Int, static_N: Int, static_K: Int
 ]() -> List[TuningConfigSM100]:
     """Per-dtype heuristic outlier tuning list, filtered to this (N, K).
@@ -1057,7 +1057,7 @@ def _sm100_outlier_configs[
     """
 
     @inline(.always)
-    def rule(x: TuningConfigSM100) {} -> Bool:
+    fn rule(x: TuningConfigSM100) {} -> Bool:
         return x.K == static_K and x.N == static_N
 
     comptime if a_type == .bfloat16:
@@ -1075,7 +1075,7 @@ def _sm100_outlier_configs[
 
 
 @inline(.always)
-def _outlier_fits_device[
+fn _outlier_fits_device[
     tuning_config: TuningConfigSM100
 ](ctx: DeviceContext, m: Int, n: Int) raises -> Bool:
     """Returns whether the device can hold every CTA of a split-K row's grid.
@@ -1111,7 +1111,7 @@ def _outlier_fits_device[
     )
 
 
-def select_and_launch_sm100_config[
+fn select_and_launch_sm100_config[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1275,7 +1275,7 @@ def select_and_launch_sm100_config[
 # NOTE:
 # 1. SM100 matmul supports compute lambdas, so we should use normal and
 #    compute lambdas.
-def matmul_dispatch_sm100_bf16[
+fn matmul_dispatch_sm100_bf16[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1395,7 +1395,7 @@ def matmul_dispatch_sm100_bf16[
     return DISPATCH_HIT
 
 
-def matmul_dispatch_sm100_fp32[
+fn matmul_dispatch_sm100_fp32[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1462,7 +1462,7 @@ def matmul_dispatch_sm100_fp32[
 
 
 @inline(.always)
-def _vendor_blas_matmul_sm100[
+fn _vendor_blas_matmul_sm100[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1611,7 +1611,7 @@ def _vendor_blas_matmul_sm100[
         return
 
 
-def _sm100_batched_outlier_configs[
+fn _sm100_batched_outlier_configs[
     a_type: DType, static_N: Int, static_K: Int
 ]() -> List[TuningConfigSM100]:
     """Per-dtype batched heuristic outlier tuning list, filtered to this (N, K).
@@ -1623,7 +1623,7 @@ def _sm100_batched_outlier_configs[
     """
 
     @inline(.always)
-    def rule(x: TuningConfigSM100) {} -> Bool:
+    fn rule(x: TuningConfigSM100) {} -> Bool:
         return x.K == static_K and x.N == static_N
 
     comptime if a_type == .bfloat16:
@@ -1644,7 +1644,7 @@ def _sm100_batched_outlier_configs[
 
 
 @inline(.always)
-def dispatch_sm100_batched_matmul[
+fn dispatch_sm100_batched_matmul[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1773,7 +1773,7 @@ def dispatch_sm100_batched_matmul[
 
 
 @inline(.always)
-def _blackwell_matmul_with_epilogues[
+fn _blackwell_matmul_with_epilogues[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,
@@ -1817,7 +1817,7 @@ def _blackwell_matmul_with_epilogues[
         ](c, a, b, compute_fn, ctx, epilogue_tensor)
 
 
-def sm100_heuristic_and_outliers_dispatch[
+fn sm100_heuristic_and_outliers_dispatch[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1898,7 +1898,7 @@ def sm100_heuristic_and_outliers_dispatch[
     ), "an elementwise epilogue value excludes the TMA epilogue load"
 
     @inline(.always)
-    def launch_callback[
+    fn launch_callback[
         config: MatmulConfig[...]
     ](
         c_tensor: TileTensor[mut=True, c_type, ...],

@@ -31,7 +31,7 @@ comptime insertion_sort_threshold = 32
 
 
 @inline(.always)
-def _insertion_sort[
+fn _insertion_sort[
     T: Copyable,
     origin: MutOrigin,
     //,
@@ -58,7 +58,7 @@ def _insertion_sort[
 
 # put everything that's "<" to the left of pivot
 @inline(.always)
-def _quicksort_partition_right[
+fn _quicksort_partition_right[
     T: Copyable,
     origin: MutOrigin,
     //,
@@ -86,7 +86,7 @@ def _quicksort_partition_right[
 
 # put everything that's "<=" to the left of pivot
 @inline(.always)
-def _quicksort_partition_left[
+fn _quicksort_partition_left[
     T: Copyable,
     origin: MutOrigin,
     //,
@@ -111,7 +111,7 @@ def _quicksort_partition_left[
         right -= 1
 
 
-def _heap_sort_fix_down[
+fn _heap_sort_fix_down[
     T: Copyable,
     origin: MutOrigin,
     //,
@@ -133,7 +133,7 @@ def _heap_sort_fix_down[
 
 
 @inline(.always)
-def _heap_sort[
+fn _heap_sort[
     T: Copyable,
     origin: MutOrigin,
     //,
@@ -150,7 +150,7 @@ def _heap_sort[
 
 
 @inline(.always)
-def _estimate_initial_height(size: Int) -> Int:
+fn _estimate_initial_height(size: Int) -> Int:
     # Compute the log2 of the size rounded upward.
     var log2: Int = (bit_width_of[DType.int]() - 1) ^ count_leading_zeros(
         size | 1
@@ -161,7 +161,7 @@ def _estimate_initial_height(size: Int) -> Int:
 
 
 @inline(.always)
-def _delegate_small_sort[
+fn _delegate_small_sort[
     T: Copyable,
     origin: MutOrigin,
     //,
@@ -191,7 +191,7 @@ def _delegate_small_sort[
 
 
 @inline(.always)
-def _quicksort[
+fn _quicksort[
     T: Copyable,
     origin: MutOrigin,
     //,
@@ -257,7 +257,7 @@ def _quicksort[
 # This is being passed mutable origins that are taken from the same memory
 # object, so of course they alias.  The caller guarantees they don't overlap.
 @__unsafe_nested_origins_read_only
-def _merge[
+fn _merge[
     T: Copyable,
     span_origin: MutOrigin,
     result_origin: MutOrigin,
@@ -325,7 +325,7 @@ def _merge[
         j += 1
 
 
-def _stable_sort_impl[
+fn _stable_sort_impl[
     T: Copyable,
     span_life: MutOrigin,
     tmp_life: MutOrigin,
@@ -365,7 +365,7 @@ def _stable_sort_impl[
         merge_size *= 2
 
 
-def _stable_sort[
+fn _stable_sort[
     T: Copyable,
     origin: MutOrigin,
     //,
@@ -383,7 +383,7 @@ def _stable_sort[
 
 
 @inline(.always)
-def _partition[
+fn _partition[
     T: Copyable,
     origin: MutOrigin,
     //,
@@ -414,7 +414,7 @@ def _partition[
     return right
 
 
-def _partition[
+fn _partition[
     T: Copyable,
     origin: MutOrigin,
     //,
@@ -431,7 +431,7 @@ def _partition[
             k -= pivot + 1
 
 
-def partition[
+fn partition[
     T: Copyable,
     origin: MutOrigin,
     //,
@@ -459,7 +459,7 @@ def partition[
 
 
 # Junction from public to private API
-def _sort[
+fn _sort[
     T: Copyable,
     origin: MutOrigin,
     //,
@@ -482,7 +482,7 @@ def _sort[
         _quicksort[do_smallsort=do_smallsort](span, cmp_fn)
 
 
-def sort[
+fn sort[
     T: Copyable,
     origin: MutOrigin,
     //,
@@ -505,7 +505,7 @@ def sort[
     _sort[stable=stable](span, cmp_fn)
 
 
-def sort[
+fn sort[
     T: Copyable & Comparable,
     origin: MutOrigin,
     //,
@@ -523,7 +523,7 @@ def sort[
         span: The span to be sorted.
     """
 
-    def _cmp_fn(a: T, b: T) -> Bool:
+    fn _cmp_fn(a: T, b: T) -> Bool:
         return a < b
 
     sort[stable=stable](span, _cmp_fn)
@@ -535,7 +535,7 @@ def sort[
 
 
 @inline(.always)
-def _sort2[
+fn _sort2[
     T: Copyable,
     origin: MutOrigin,
     //,
@@ -550,7 +550,7 @@ def _sort2[
 
 
 @inline(.always)
-def _sort3[
+fn _sort3[
     T: Copyable,
     origin: MutOrigin,
     //,
@@ -567,7 +567,7 @@ def _sort3[
 
 
 @inline(.always)
-def _sort_partial_3[
+fn _sort_partial_3[
     T: Copyable,
     origin: MutOrigin,
     //,
@@ -588,7 +588,7 @@ def _sort_partial_3[
 
 
 @inline(.always)
-def _small_sort[
+fn _small_sort[
     T: Copyable,
     origin: MutOrigin,
     //,

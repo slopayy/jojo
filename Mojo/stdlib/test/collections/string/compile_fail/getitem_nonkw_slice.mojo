@@ -14,7 +14,7 @@
 # RUN: not %mojo %s 2>&1 | FileCheck %s
 
 
-def main() raises:
+fn main() raises:
     var s = "123"
     # CHECK: String does not support direct positional slicing
     print(s[0:2])

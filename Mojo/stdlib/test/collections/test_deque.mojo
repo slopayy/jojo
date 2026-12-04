@@ -22,7 +22,7 @@ from std.testing import TestSuite
 # ===-----------------------------------------------------------------------===#
 
 
-def test_impl_init_default() raises:
+fn test_impl_init_default() raises:
     var q = Deque[Int]()
 
     assert_equal(q._capacity, q.default_capacity)
@@ -33,7 +33,7 @@ def test_impl_init_default() raises:
     assert_equal(q._shrink, True)
 
 
-def test_impl_init_capacity() raises:
+fn test_impl_init_capacity() raises:
     var q = Deque[Int](capacity=-10)
     assert_equal(q._capacity, q.default_capacity)
     assert_equal(q._min_capacity, q.default_capacity)
@@ -51,7 +51,7 @@ def test_impl_init_capacity() raises:
     assert_equal(q._min_capacity, q.default_capacity)
 
 
-def test_impl_init_min_capacity() raises:
+fn test_impl_init_min_capacity() raises:
     var q = Deque[Int](min_capacity=-10)
     assert_equal(q._min_capacity, q.default_capacity)
     assert_equal(q._capacity, q.default_capacity)
@@ -69,7 +69,7 @@ def test_impl_init_min_capacity() raises:
     assert_equal(q._capacity, q.default_capacity)
 
 
-def test_impl_init_maxlen() raises:
+fn test_impl_init_maxlen() raises:
     var q = Deque[Int](maxlen=-10)
     assert_equal(q._maxlen, -1)
     assert_equal(q._capacity, q.default_capacity)
@@ -94,13 +94,13 @@ def test_impl_init_maxlen() raises:
     assert_equal(q._capacity, q.default_capacity)
 
 
-def test_impl_init_shrink() raises:
+fn test_impl_init_shrink() raises:
     var q = Deque[Int](shrink=False)
     assert_equal(q._shrink, False)
     assert_equal(q._capacity, q.default_capacity)
 
 
-def test_impl_shrink_realloc_empty_deque() raises:
+fn test_impl_shrink_realloc_empty_deque() raises:
     # Regression test for issue #5635:
     # When capacity > min_capacity and deque is empty (head == tail),
     # _realloc must recognize this as empty (not full) and shrink correctly.
@@ -128,7 +128,7 @@ def test_impl_shrink_realloc_empty_deque() raises:
     assert_equal(q[0], 42)
 
 
-def test_impl_init_list() raises:
+fn test_impl_init_list() raises:
     var q = Deque(elements=Optional(List([Int(0), 1, 2])))
     assert_equal(q._head, 0)
     assert_equal(q._tail, 3)
@@ -140,7 +140,7 @@ def test_impl_init_list() raises:
     _ = q^
 
 
-def test_impl_init_list_args() raises:
+fn test_impl_init_list_args() raises:
     var q = Deque(elements=Optional(List([0, 1, 2])), maxlen=2, capacity=10)
     assert_equal(q._head, 0)
     assert_equal(q._tail, 2)
@@ -151,7 +151,7 @@ def test_impl_init_list_args() raises:
     _ = q^
 
 
-def test_impl_init_variadic() raises:
+fn test_impl_init_variadic() raises:
     var q = Deque(0, 1, 2)
 
     assert_equal(q._head, 0)
@@ -164,7 +164,7 @@ def test_impl_init_variadic() raises:
     _ = q^
 
 
-def test_impl_len() raises:
+fn test_impl_len() raises:
     var q = Deque[Int]()
 
     q._head = 0
@@ -176,7 +176,7 @@ def test_impl_len() raises:
     assert_equal(len(q), 10)
 
 
-def test_impl_bool() raises:
+fn test_impl_bool() raises:
     var q = Deque[Int]()
     assert_false(q)
 
@@ -184,7 +184,7 @@ def test_impl_bool() raises:
     assert_true(q)
 
 
-def test_impl_append() raises:
+fn test_impl_append() raises:
     var q = Deque[Int](capacity=2)
 
     q.append(0)
@@ -232,7 +232,7 @@ def test_impl_append() raises:
     _ = q^
 
 
-def test_impl_append_with_maxlen() raises:
+fn test_impl_append_with_maxlen() raises:
     var q = Deque[Int](maxlen=3)
 
     assert_equal(q._maxlen, 3)
@@ -257,7 +257,7 @@ def test_impl_append_with_maxlen() raises:
     _ = q^
 
 
-def test_impl_appendleft() raises:
+fn test_impl_appendleft() raises:
     var q = Deque[Int](capacity=2)
 
     q.appendleft(0)
@@ -307,7 +307,7 @@ def test_impl_appendleft() raises:
     _ = q^
 
 
-def test_impl_appendleft_with_maxlen() raises:
+fn test_impl_appendleft_with_maxlen() raises:
     var q = Deque[Int](maxlen=3)
 
     assert_equal(q._maxlen, 3)
@@ -332,7 +332,7 @@ def test_impl_appendleft_with_maxlen() raises:
     _ = q^
 
 
-def test_impl_extend() raises:
+fn test_impl_extend() raises:
     var q = Deque[Int](maxlen=4)
     var lst: List = [0, 1, 2]
 
@@ -396,7 +396,7 @@ def test_impl_extend() raises:
     _ = q^
 
 
-def test_impl_extendleft() raises:
+fn test_impl_extendleft() raises:
     var q = Deque[Int](maxlen=4)
     var lst: List = [0, 1, 2]
 
@@ -461,7 +461,7 @@ def test_impl_extendleft() raises:
     _ = q^
 
 
-def test_impl_insert() raises:
+fn test_impl_insert() raises:
     var q = Deque[Int](0, 1, 2, 3, 4, 5)
 
     q.insert(0, 6)
@@ -487,7 +487,7 @@ def test_impl_insert() raises:
     _ = q^
 
 
-def test_impl_pop() raises:
+fn test_impl_pop() raises:
     var q = Deque[Int](capacity=2, min_capacity=2)
     with assert_raises():
         _ = q.pop()
@@ -501,7 +501,7 @@ def test_impl_pop() raises:
     assert_equal(q._capacity, 2)
 
 
-def test_popleft() raises:
+fn test_popleft() raises:
     var q = Deque[Int](capacity=2, min_capacity=2)
     assert_equal(q._capacity, 2)
     with assert_raises():
@@ -516,7 +516,7 @@ def test_popleft() raises:
     assert_equal(q._capacity, 2)
 
 
-def test_impl_clear() raises:
+fn test_impl_clear() raises:
     var q = Deque[Int](capacity=2)
     q.append(1)
     assert_equal(q._tail, 1)
@@ -527,7 +527,7 @@ def test_impl_clear() raises:
     assert_equal(q._capacity, q._min_capacity)
 
 
-def test_impl_add() raises:
+fn test_impl_add() raises:
     var l1: List = [1, 2, 3, 4, 5, 6, 7, 8]
     var l2: List = [9, 10, 11, 12, 13, 14, 15, 16]
     var q1 = Deque(elements=l1^, capacity=20, maxlen=30)
@@ -593,7 +593,7 @@ def test_impl_add() raises:
     _ = q6^
 
 
-def test_impl_iadd() raises:
+fn test_impl_iadd() raises:
     var l1: List = [1, 2, 3, 4, 5, 6, 7, 8]
     var l2: List = [9, 10, 11, 12, 13, 14, 15, 16]
     var q1 = Deque(elements=l1^, maxlen=10)
@@ -627,7 +627,7 @@ def test_impl_iadd() raises:
     _ = q2^
 
 
-def test_impl_mul() raises:
+fn test_impl_mul() raises:
     var l: List = [1, 2, 3]
     var q = Deque(
         elements=l^, capacity=3, min_capacity=2, maxlen=7, shrink=False
@@ -676,7 +676,7 @@ def test_impl_mul() raises:
     _ = q4^
 
 
-def test_impl_imul() raises:
+fn test_impl_imul() raises:
     var l: List = [1, 2, 3]
 
     var q = Deque(
@@ -742,7 +742,7 @@ def test_impl_imul() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def test_init_variadic_list() raises:
+fn test_init_variadic_list() raises:
     var lst1 = [0, 1]
     var lst2 = [2, 3]
 
@@ -758,7 +758,7 @@ def test_init_variadic_list() raises:
     assert_equal(p[1], [2, 3])
 
 
-def test_copy_trivial() raises:
+fn test_copy_trivial() raises:
     var q = Deque(1, 2, 3)
 
     var p = q.copy()
@@ -769,7 +769,7 @@ def test_copy_trivial() raises:
     assert_equal(q[0], 1)
 
 
-def test_copy_list() raises:
+fn test_copy_list() raises:
     var q = Deque[List[Int]]()
     var lst1: List = [1, 2, 3]
     var lst2: List = [4, 5, 6]
@@ -788,7 +788,7 @@ def test_copy_list() raises:
     assert_equal(q[0], [1, 2, 3])
 
 
-def test_move_list() raises:
+fn test_move_list() raises:
     var q = Deque[List[Int]]()
     var lst1: List = [1, 2, 3]
     var lst2: List = [4, 5, 6]
@@ -804,7 +804,7 @@ def test_move_list() raises:
     assert_equal(p[0], [1, 2, 3])
 
 
-def test_getitem() raises:
+fn test_getitem() raises:
     var q = Deque(1, 2)
     assert_equal(q[0], 1)
     assert_equal(q[1], 2)
@@ -812,7 +812,7 @@ def test_getitem() raises:
     assert_equal(q[len(q) - 2], 1)
 
 
-def test_setitem() raises:
+fn test_setitem() raises:
     var q = Deque(1, 2)
     assert_equal(q[0], 1)
 
@@ -823,7 +823,7 @@ def test_setitem() raises:
     assert_equal(q[1], 4)
 
 
-def test_eq() raises:
+fn test_eq() raises:
     var q = Deque[Int](1, 2, 3)
     var p = Deque[Int](1, 2, 3)
 
@@ -834,7 +834,7 @@ def test_eq() raises:
     assert_true(q == r)
 
 
-def test_ne() raises:
+fn test_ne() raises:
     var q = Deque[Int](1, 2, 3)
     var p = Deque[Int](3, 2, 1)
 
@@ -845,7 +845,7 @@ def test_ne() raises:
     assert_true(q != p)
 
 
-def test_count() raises:
+fn test_count() raises:
     var q = Deque(1, 2, 1, 2, 3, 1)
 
     assert_equal(q.count(1), 3)
@@ -857,14 +857,14 @@ def test_count() raises:
     assert_equal(q.count(2), 3)
 
 
-def test_contains() raises:
+fn test_contains() raises:
     var q = Deque[Int](1, 2, 3)
 
     assert_true(1 in q)
     assert_false(4 in q)
 
 
-def test_index() raises:
+fn test_index() raises:
     var q = Deque(1, 2, 1, 2, 3, 1)
 
     assert_equal(q.index(2), 1)
@@ -878,7 +878,7 @@ def test_index() raises:
         _ = q.index(4)
 
 
-def test_insert() raises:
+fn test_insert() raises:
     var q = Deque[Int](capacity=4, maxlen=7)
 
     # index 0 (clamps to beginning)
@@ -937,7 +937,7 @@ def test_insert() raises:
         q.insert(3, 7)
 
 
-def test_remove() raises:
+fn test_remove() raises:
     var q = Deque[Int](min_capacity=32)
     q.extend([0, 1, 0, 2, 3, 0, 4, 5])
     assert_equal(len(q), 8)
@@ -976,7 +976,7 @@ def test_remove() raises:
         q.remove(5)
 
 
-def test_peek_and_peekleft() raises:
+fn test_peek_and_peekleft() raises:
     var q = Deque[Int](capacity=4)
     assert_equal(q._capacity, 4)
 
@@ -1004,7 +1004,7 @@ def test_peek_and_peekleft() raises:
     assert_equal(q.peek(), 5)
 
 
-def test_reverse() raises:
+fn test_reverse() raises:
     var q = Deque(0, 1, 2, 3)
 
     q.reverse()
@@ -1019,7 +1019,7 @@ def test_reverse() raises:
     assert_equal(q[4], 4)
 
 
-def test_rotate() raises:
+fn test_rotate() raises:
     var q = Deque(0, 1, 2, 3)
 
     q.rotate()
@@ -1039,7 +1039,7 @@ def test_rotate() raises:
     assert_equal(q[3], 3)
 
 
-def test_iter() raises:
+fn test_iter() raises:
     var q = Deque(1, 2, 3)
 
     var i = 0
@@ -1055,7 +1055,7 @@ def test_iter() raises:
     assert_equal(q[0], 4)
 
 
-def test_iter_with_list() raises:
+fn test_iter_with_list() raises:
     var q = Deque[List[Int]]()
     var lst1: List = [1, 2, 3]
     var lst2: List = [4, 5, 6]
@@ -1082,7 +1082,7 @@ def test_iter_with_list() raises:
     assert_equal(q[1], [1, 2, 3])
 
 
-def test_reversed_iter() raises:
+fn test_reversed_iter() raises:
     var q = Deque(1, 2, 3)
 
     var i = 0
@@ -1092,7 +1092,7 @@ def test_reversed_iter() raises:
     assert_equal(i, len(q))
 
 
-def _test_deque_iter_bounds[
+fn _test_deque_iter_bounds[
     I: Iterator
 ](var deque_iter: I, deque_len: Int) raises where conforms_to(
     I.Element, Deinitable
@@ -1110,13 +1110,13 @@ def _test_deque_iter_bounds[
     assert_equal(Optional(0), upper)
 
 
-def test_deque_iter_bounds() raises:
+fn test_deque_iter_bounds() raises:
     var deque = Deque(1, 2, 3)
     _test_deque_iter_bounds(iter(deque), len(deque))
     _test_deque_iter_bounds(reversed(deque), len(deque))
 
 
-def test_deque_literal() raises:
+fn test_deque_literal() raises:
     var q: Deque[Int] = [1, 2, 3]
     assert_equal(3, len(q))
     assert_equal(1, q[0])
@@ -1132,7 +1132,7 @@ def test_deque_literal() raises:
     assert_equal(0, len(q3))
 
 
-def test_repr_wrap() raises:
+fn test_repr_wrap() raises:
     var s = Deque[String]("a", "b", "c")
     assert_equal(
         repr(s),
@@ -1140,7 +1140,7 @@ def test_repr_wrap() raises:
     )
 
 
-def test_write_to() raises:
+fn test_write_to() raises:
     """Test Writable trait implementation."""
     check_write_to(
         Deque[Int](10, 20, 30), expected="[10, 20, 30]", is_repr=False
@@ -1152,7 +1152,7 @@ def test_write_to() raises:
     check_write_to(Deque[Int](42), expected="[42]", is_repr=False)
 
 
-def test_write_repr_to() raises:
+fn test_write_repr_to() raises:
     """Test write_repr_to implementation."""
     check_write_to(
         Deque[Int](1, 2, 3),
@@ -1180,7 +1180,7 @@ struct CopyableExplicitDestroy(Copyable, not Deinitable):
     """Int data."""
 
     @implicit
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         """Constructs a new instance.
 
         Args:
@@ -1188,7 +1188,7 @@ struct CopyableExplicitDestroy(Copyable, not Deinitable):
         """
         self.value = value
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         """Copies from another instance.
 
         Args:
@@ -1196,12 +1196,12 @@ struct CopyableExplicitDestroy(Copyable, not Deinitable):
         """
         self.value = copy.value
 
-    def destroy(deinit self):
+    fn destroy(deinit self):
         """Destroys self."""
         pass
 
 
-def test_deque_conditional_conformances() raises:
+fn test_deque_conditional_conformances() raises:
     assert_true(conforms_to(Deque[Int], Equatable))
     assert_false(conforms_to(Deque[NonEquatable], Equatable))
 
@@ -1232,14 +1232,14 @@ def test_deque_conditional_conformances() raises:
     assert_false(conforms_to(Deque[CopyableExplicitDestroy], Deinitable))
 
 
-def test_deque_with_explicit_destroy_type() raises:
+fn test_deque_with_explicit_destroy_type() raises:
     var deque = Deque[ExplicitDestroy](
         ExplicitDestroy(0), ExplicitDestroy(1), ExplicitDestroy(2)
     )
 
     var destroyed = List[Int]()
 
-    def destroy_closure(var e: ExplicitDestroy) {mut}:
+    fn destroy_closure(var e: ExplicitDestroy) {mut}:
         destroyed.append(e.value)
         e^.destroy()
 
@@ -1248,7 +1248,7 @@ def test_deque_with_explicit_destroy_type() raises:
     assert_equal(destroyed, [0, 1, 2])
 
 
-def test_deque_copy_copyable_explicit_destroy_type() raises:
+fn test_deque_copy_copyable_explicit_destroy_type() raises:
     # Copying requires only `Copyable`, not `Deinitable`: a deque of a
     # `Copyable` but linear element type can be copied, and both the original
     # and the copy must then be drained explicitly.
@@ -1261,7 +1261,7 @@ def test_deque_copy_copyable_explicit_destroy_type() raises:
 
     var destroyed = List[Int]()
 
-    def destroy_closure(var e: CopyableExplicitDestroy) {mut}:
+    fn destroy_closure(var e: CopyableExplicitDestroy) {mut}:
         destroyed.append(e.value)
         e^.destroy()
 
@@ -1271,12 +1271,12 @@ def test_deque_copy_copyable_explicit_destroy_type() raises:
     assert_equal(destroyed, [0, 1, 2, 0, 1, 2])
 
 
-def test_deque_empty_deinit_with() raises:
+fn test_deque_empty_deinit_with() raises:
     var deque = Deque[ExplicitDestroy]()
 
     var destroyed = List[Int]()
 
-    def destroy_closure(var e: ExplicitDestroy) {mut}:
+    fn destroy_closure(var e: ExplicitDestroy) {mut}:
         destroyed.append(e.value)
         e^.destroy()
 
@@ -1299,7 +1299,7 @@ comptime ObservableElement = Observable[
 ]
 
 
-def make_observable_deque(
+fn make_observable_deque(
     *, mut copies: Int, mut moves: Int, mut dels: Int, length: Int
 ) -> Deque[ObservableElement]:
     var deque = Deque[ObservableElement]()
@@ -1314,7 +1314,7 @@ def make_observable_deque(
     return deque^
 
 
-def test_deque_iter_owned() raises:
+fn test_deque_iter_owned() raises:
     var deque = Deque[Int](1, 2, 3, 4, 5)
     var result = List[Int]()
     for elem in deque^:
@@ -1327,7 +1327,7 @@ def test_deque_iter_owned() raises:
     assert_equal(result[4], 5)
 
 
-def test_deque_iter_owned_destroys_elements_if_not_consumed() raises:
+fn test_deque_iter_owned_destroys_elements_if_not_consumed() raises:
     var copies = 0
     var moves = 0
     var dels = 0
@@ -1340,7 +1340,7 @@ def test_deque_iter_owned_destroys_elements_if_not_consumed() raises:
     assert_equal(dels, 2)
 
 
-def test_deque_iter_owned_destroys_elements_if_partially_consumed() raises:
+fn test_deque_iter_owned_destroys_elements_if_partially_consumed() raises:
     var copies = 0
     var moves = 0
     var dels = 0
@@ -1361,7 +1361,7 @@ def test_deque_iter_owned_destroys_elements_if_partially_consumed() raises:
     assert_equal(dels, 2)
 
 
-def test_deque_iter_owned_move_only() raises:
+fn test_deque_iter_owned_move_only() raises:
     # Owned iteration moves elements out, so it works for move-only
     # (non-`Copyable`) element types.
     var d = Deque[MoveOnly[Int]]()
@@ -1375,7 +1375,7 @@ def test_deque_iter_owned_move_only() raises:
     assert_equal(result, [1, 2, 3])
 
 
-def test_deque_iter_owned_bounds() raises:
+fn test_deque_iter_owned_bounds() raises:
     var deque = Deque[Int](1, 2, 3)
     var iter = deque^.__iter__()
     for i in range(3, 0, -1):
@@ -1389,7 +1389,7 @@ def test_deque_iter_owned_bounds() raises:
     assert_equal(Optional(0), upper)
 
 
-def test_deque_move_only() raises:
+fn test_deque_move_only() raises:
     # `MoveOnly[Int]` is not `Copyable`; this exercises the conditional
     # conformance path of `Deque[T: Movable & Deinitable]`.
     assert_false(conforms_to(Deque[MoveOnly[Int]], Copyable))
@@ -1423,5 +1423,5 @@ def test_deque_move_only() raises:
 # ===-------------------------------------------------------------------===#
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

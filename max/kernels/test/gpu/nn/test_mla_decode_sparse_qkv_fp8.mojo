@@ -77,7 +77,7 @@ comptime KV_HEAD_SIZE = V_DEPTH + ROPE_DEPTH  # 576
 # ===-----------------------------------------------------------------------===#
 
 
-def _gcd(a: Int, b: Int) -> Int:
+fn _gcd(a: Int, b: Int) -> Int:
     var x = a
     var y = b
     while y != 0:
@@ -87,7 +87,7 @@ def _gcd(a: Int, b: Int) -> Int:
     return x
 
 
-def _coprime_multiplier(n: Int) -> Int:
+fn _coprime_multiplier(n: Int) -> Int:
     if n <= 1:
         return 1
     if _gcd(3, n) == 1:
@@ -106,7 +106,7 @@ def _coprime_multiplier(n: Int) -> Int:
 # ===-----------------------------------------------------------------------===#
 
 
-def host_reference_with_attn_sink(
+fn host_reference_with_attn_sink(
     q_ptr: Pointer[Float8_e4m3fn, _],
     k_bf16_ptr: Pointer[BFloat16, _],
     output_ptr: MutPointer[BFloat16, _],
@@ -165,7 +165,7 @@ def host_reference_with_attn_sink(
             _ = s_buf^
 
 
-def host_reference_varkeys(
+fn host_reference_varkeys(
     q_ptr: Pointer[Float8_e4m3fn, _],
     k_bf16_ptr: Pointer[BFloat16, _],
     output_ptr: MutPointer[BFloat16, _],
@@ -237,7 +237,7 @@ def host_reference_varkeys(
 # ===-----------------------------------------------------------------------===#
 
 
-def verify_mla_output(
+fn verify_mla_output(
     name: StringLiteral,
     ref_ptr: Pointer[BFloat16, _],
     out_ptr: Pointer[BFloat16, _],
@@ -408,7 +408,7 @@ def verify_mla_output(
 comptime LATENT_DEPTH = 512
 
 
-def run_nope_native_512_fp8[
+fn run_nope_native_512_fp8[
     num_heads: Int,
 ](
     ctx: DeviceContext,
@@ -740,7 +740,7 @@ def run_nope_native_512_fp8[
     _ = row_offsets_device
 
 
-def run_test_sparse_qkv_fp8[
+fn run_test_sparse_qkv_fp8[
     kv_type: DType,  # float8_e4m3fn
     num_heads: Int,
     use_causal: Bool = False,
@@ -1291,7 +1291,7 @@ def run_test_sparse_qkv_fp8[
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_sparse_qkv_fp8_variable_topk[
+fn run_test_sparse_qkv_fp8_variable_topk[
     kv_type: DType,
     num_heads: Int,
     # Width of the KV row and the absorbed Q as the model stores them. 576
@@ -1627,7 +1627,7 @@ def run_test_sparse_qkv_fp8_variable_topk[
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_sparse_qkv_fp8_attn_sink[
+fn run_test_sparse_qkv_fp8_attn_sink[
     kv_type: DType,
     num_heads: Int,
     # Width of the KV row and the absorbed Q as the model stores them. 576
@@ -1948,7 +1948,7 @@ def run_test_sparse_qkv_fp8_attn_sink[
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_sparse_qkv_fp8_extra_kv[
+fn run_test_sparse_qkv_fp8_extra_kv[
     kv_type: DType,
     num_heads: Int,
     # Width of the KV row and the absorbed Q as the model stores them. 576
@@ -2488,7 +2488,7 @@ def run_test_sparse_qkv_fp8_extra_kv[
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_sparse_qkv_fp8_topk_clamping[
+fn run_test_sparse_qkv_fp8_topk_clamping[
     kv_type: DType,
     num_heads: Int,
     # Width of the KV row and the absorbed Q as the model stores them. 576
@@ -2836,7 +2836,7 @@ def run_test_sparse_qkv_fp8_topk_clamping[
     _ = row_offsets_device
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime if ctx.target.is_nvidia_gpu() and _is_sm10x_gpu(
             ctx.default_device_info

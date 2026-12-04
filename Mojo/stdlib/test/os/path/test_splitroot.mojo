@@ -16,7 +16,7 @@ from std.os.path import splitroot
 from std.testing import TestSuite, assert_equal
 
 
-def _splitroot_test(
+fn _splitroot_test(
     path: String,
     expected_drive: String,
     expected_root: String,
@@ -28,7 +28,7 @@ def _splitroot_test(
     assert_equal(tail, expected_tail)
 
 
-def test_absolute_path() raises:
+fn test_absolute_path() raises:
     _splitroot_test("/usr/lib/file.txt", "", "/", "usr/lib/file.txt")
     _splitroot_test("//usr/lib/file.txt", "", "//", "usr/lib/file.txt")
     _splitroot_test("///usr/lib/file.txt", "", "/", "//usr/lib/file.txt")
@@ -37,7 +37,7 @@ def test_absolute_path() raises:
     _splitroot_test("/a/b/", "", "/", "a/b/")
 
 
-def test_relative_path() raises:
+fn test_relative_path() raises:
     _splitroot_test("usr/lib/file.txt", "", "", "usr/lib/file.txt")
     _splitroot_test(".", "", "", ".")
     _splitroot_test("..", "", "", "..")
@@ -52,15 +52,15 @@ def test_relative_path() raises:
     _splitroot_test("a/b/", "", "", "a/b/")
 
 
-def test_root_directory() raises:
+fn test_root_directory() raises:
     _splitroot_test("/", "", "/", "")
     _splitroot_test("//", "", "//", "")
     _splitroot_test("///", "", "/", "//")
 
 
-def test_empty_path() raises:
+fn test_empty_path() raises:
     _splitroot_test("", "", "", "")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

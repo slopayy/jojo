@@ -64,7 +64,7 @@ from std.testing import assert_true
 
 
 @inline(.always)
-def host_cast_fp8_to_bf16[
+fn host_cast_fp8_to_bf16[
     fp8_t: DType,
     bf16_t: DType,
 ](
@@ -79,7 +79,7 @@ def host_cast_fp8_to_bf16[
 
 
 @inline(.always)
-def host_cast_bf16_to_fp8[
+fn host_cast_bf16_to_fp8[
     bf16_t: DType,
     fp8_t: DType,
 ](
@@ -100,13 +100,13 @@ def host_cast_bf16_to_fp8[
 comptime head_dim = get_defined_int["MHA_FP8_HEAD_DIM", 128]()
 
 
-def _label() -> String:
+fn _label() -> String:
     # Built at run time: a comptime `String` holds heap pointers, which trips
     # the elaborator's cached-interpretation determinism check.
     return String(t"test_mha_sm100_qkv_fp8_d{head_dim}_decode")
 
 
-def execute_pure_fp8_decode_test[
+fn execute_pure_fp8_decode_test[
     MaskType: MHAMask,
     *,
     bf16_to_fp8: Bool,
@@ -353,7 +353,7 @@ def execute_pure_fp8_decode_test[
 # ===-----------------------------------------------------------------------===#
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         var causal = CausalMask()
         var sw_1024 = SlidingWindowCausalMask[1024]()

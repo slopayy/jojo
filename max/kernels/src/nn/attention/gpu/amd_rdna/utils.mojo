@@ -19,7 +19,7 @@ from std.utils import IndexList
 
 
 @inline(.always)
-def pad[dtype: DType, depth: Int, size: Int]() -> Int:
+fn pad[dtype: DType, depth: Int, size: Int]() -> Int:
     """V-SMEM row padding to avoid bank conflicts. Skipped for depth=64.
 
     Parameters:
@@ -34,7 +34,7 @@ def pad[dtype: DType, depth: Int, size: Int]() -> Int:
 
 
 @inline(.always)
-def get_warp_coords[BN: Int, WN: Int]() -> IndexList[2]:
+fn get_warp_coords[BN: Int, WN: Int]() -> IndexList[2]:
     """Return `(warp_row, warp_col)` for the current warp given a BN×WN grid.
 
     Parameters:

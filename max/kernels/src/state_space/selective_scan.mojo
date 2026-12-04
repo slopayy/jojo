@@ -40,7 +40,7 @@ comptime MAX_DSTATE = 16
 
 
 @always_inline
-def _is_unit_stride[axis: Int](t: TileTensor[...]) -> Bool:
+fn _is_unit_stride[axis: Int](t: TileTensor[...]) -> Bool:
     """Returns whether `t` has unit stride along `axis`, read from its layout.
     """
     return Int(t.layout.stride[axis]().value()) == 1
@@ -51,7 +51,7 @@ def _is_unit_stride[axis: Int](t: TileTensor[...]) -> Bool:
 # ===----------------------------------------------------------------------=== #
 
 
-def softplus(val: Float32) -> Float32:
+fn softplus(val: Float32) -> Float32:
     """Softplus activation: log(1 + exp(x)) with numerical stability."""
     if val > 20.0:
         return val
@@ -59,7 +59,7 @@ def softplus(val: Float32) -> Float32:
     return std.math.log(1.0 + exp_val)
 
 
-def sigmoid(val: Float32) -> Float32:
+fn sigmoid(val: Float32) -> Float32:
     """Optimized sigmoid using fast approximation for large negative values."""
     if val < -20.0:
         return 0.0
@@ -72,7 +72,7 @@ def sigmoid(val: Float32) -> Float32:
 # ===----------------------------------------------------------------------=== #
 
 
-def selective_scan_fwd_gpu[
+fn selective_scan_fwd_gpu[
     kernel_dtype: DType,
     DSTATE: Int,
     output_LT: TensorLayout,
@@ -376,7 +376,7 @@ def selective_scan_fwd_gpu[
         t += 1
 
 
-def selective_scan_fwd_gpu_minimal[
+fn selective_scan_fwd_gpu_minimal[
     kernel_dtype: DType,
     DSTATE: Int,
     output_LT: TensorLayout,
@@ -546,7 +546,7 @@ def selective_scan_fwd_gpu_minimal[
 # ===----------------------------------------------------------------------=== #
 
 
-def selective_scan_update_gpu[
+fn selective_scan_update_gpu[
     kernel_dtype: DType,
     DSTATE: Int,
     state_out_LT: TensorLayout,
@@ -734,7 +734,7 @@ def selective_scan_update_gpu[
     output.store[width=1]((b, d), out_val.cast[kernel_dtype]())
 
 
-def selective_scan_update_cpu[
+fn selective_scan_update_cpu[
     kernel_dtype: DType,
     DSTATE: Int,
 ](
@@ -801,7 +801,7 @@ def selective_scan_update_cpu[
     var has_z = Int(z.dim[0]()) > 0
     var delta_softplus_bool = Bool(Int(delta_softplus) != 0)
 
-    def worker(idx: Int) {imm}:
+    fn worker(idx: Int) {imm}:
         var b, d = divmod(idx, dim)
 
         # Compute group_id for this dimension
@@ -880,7 +880,7 @@ def selective_scan_update_cpu[
     sync_parallelize(worker, batch * dim, ctx)
 
 
-def selective_scan_fwd_cpu[
+fn selective_scan_fwd_cpu[
     kernel_dtype: DType,
     DSTATE: Int,
 ](
@@ -904,7 +904,7 @@ def selective_scan_fwd_cpu[
 ):
     """CPU kernel for selective scan forward pass."""
 
-    def worker(idx: Int) {imm}:
+    fn worker(idx: Int) {imm}:
         var b, d = divmod(idx, dim)
 
         # Bounds checking
@@ -1106,7 +1106,7 @@ def selective_scan_fwd_cpu[
     sync_parallelize(worker, batch * dim, ctx)
 
 
-def selective_scan_fwd_cpu_minimal[
+fn selective_scan_fwd_cpu_minimal[
     kernel_dtype: DType,
     DSTATE: Int,
 ](
@@ -1154,7 +1154,7 @@ def selective_scan_fwd_cpu_minimal[
         ctx: Device context for parallel execution (defaults to `None`).
     """
 
-    def worker(idx: Int) {imm}:
+    fn worker(idx: Int) {imm}:
         var b, d = divmod(idx, dim)
 
         if b >= batch or d >= dim:
@@ -1241,7 +1241,7 @@ def selective_scan_fwd_cpu_minimal[
 # files (no ops wrapper), so callers construct TileTensors directly.
 
 
-def ssd_combined_gpu[
+fn ssd_combined_gpu[
     kernel_dtype: DType,
     DSTATE: Int,
     output_LT: TensorLayout,
@@ -1599,7 +1599,7 @@ def ssd_combined_gpu[
         t += 1
 
 
-def ssd_combined_cpu[
+fn ssd_combined_cpu[
     kernel_dtype: DType,
     DSTATE: Int,
     output_LT: TensorLayout,
@@ -1713,7 +1713,7 @@ def ssd_combined_cpu[
             (defaults to `None`).
     """
 
-    def worker(idx: Int) {imm}:
+    fn worker(idx: Int) {imm}:
         var b, d = divmod(idx, dim)
 
         var group_id = d // group_size
@@ -1958,7 +1958,7 @@ def ssd_combined_cpu[
 # ===----------------------------------------------------------------------=== #
 
 
-def mamba_split_conv1d_scan_combined_cpu[
+fn mamba_split_conv1d_scan_combined_cpu[
     kernel_dtype: DType,
     DSTATE: Int,
     zxbcdt_layout: TensorLayout,
@@ -2061,7 +2061,7 @@ def mamba_split_conv1d_scan_combined_cpu[
     var xBC_start = dim
     var dt_start = 2 * dim + 2 * ngroups * DSTATE
 
-    def worker(idx: Int) raises {imm}:
+    fn worker(idx: Int) raises {imm}:
         var b, d = divmod(idx, dim)
         var h, p = divmod(d, headdim)
         var group_id = h // ngroups if ngroups > 1 else 0
@@ -2311,7 +2311,7 @@ def mamba_split_conv1d_scan_combined_cpu[
     sync_parallelize(worker, batch * dim, ctx)
 
 
-def mamba_split_conv1d_scan_combined_gpu[
+fn mamba_split_conv1d_scan_combined_gpu[
     kernel_dtype: DType,
     DSTATE: Int,
     zxbcdt_layout: TensorLayout,

@@ -37,7 +37,7 @@ struct Complex(
     # Initializers
     # ===-------------------------------------------------------------------===#
 
-    def __init__(out self, re: Float64):
+    fn __init__(out self, re: Float64):
         self.re = re
         self.im = 0.0
 
@@ -45,7 +45,7 @@ struct Complex(
     # Trait implementations
     # ===-------------------------------------------------------------------===#
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("(", self.re)
         if self.im < 0:
             writer.write(" - ", -self.im)
@@ -53,105 +53,105 @@ struct Complex(
             writer.write(" + ", self.im)
         writer.write("i)")
 
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"Complex(re = {self.re}, im = {self.im})".write_to(writer)
 
-    def __bool__(self) -> Bool:
+    fn __bool__(self) -> Bool:
         return self.re != 0.0 or self.im != 0.0
 
     # ===-------------------------------------------------------------------===#
     # Unary arithmetic operator dunders
     # ===-------------------------------------------------------------------===#
 
-    def __pos__(self) -> Self:
+    fn __pos__(self) -> Self:
         return self
 
-    def __neg__(self) -> Self:
+    fn __neg__(self) -> Self:
         return Self(-self.re, -self.im)
 
     # ===-------------------------------------------------------------------===#
     # Binary arithmetic operator dunders
     # ===-------------------------------------------------------------------===#
 
-    def __add__(self, rhs: Self) -> Self:
+    fn __add__(self, rhs: Self) -> Self:
         return Self(self.re + rhs.re, self.im + rhs.im)
 
-    def __add__(self, rhs: Float64) -> Self:
+    fn __add__(self, rhs: Float64) -> Self:
         return Self(self.re + rhs, self.im)
 
-    def __radd__(self, lhs: Float64) -> Self:
+    fn __radd__(self, lhs: Float64) -> Self:
         return Self(self.re + lhs, self.im)
 
-    def __iadd__(mut self, rhs: Self):
+    fn __iadd__(mut self, rhs: Self):
         self.re += rhs.re
         self.im += rhs.im
 
-    def __iadd__(mut self, rhs: Float64):
+    fn __iadd__(mut self, rhs: Float64):
         self.re += rhs
 
-    def __sub__(self, rhs: Self) -> Self:
+    fn __sub__(self, rhs: Self) -> Self:
         return Self(self.re - rhs.re, self.im - rhs.im)
 
-    def __sub__(self, rhs: Float64) -> Self:
+    fn __sub__(self, rhs: Float64) -> Self:
         return Self(self.re - rhs, self.im)
 
-    def __rsub__(self, lhs: Float64) -> Self:
+    fn __rsub__(self, lhs: Float64) -> Self:
         return Self(lhs - self.re, -self.im)
 
-    def __isub__(mut self, rhs: Self):
+    fn __isub__(mut self, rhs: Self):
         self.re -= rhs.re
         self.im -= rhs.im
 
-    def __isub__(mut self, rhs: Float64):
+    fn __isub__(mut self, rhs: Float64):
         self.re -= rhs
 
-    def __mul__(self, rhs: Self) -> Self:
+    fn __mul__(self, rhs: Self) -> Self:
         return Self(
             self.re * rhs.re - self.im * rhs.im,
             self.re * rhs.im + self.im * rhs.re,
         )
 
-    def __mul__(self, rhs: Float64) -> Self:
+    fn __mul__(self, rhs: Float64) -> Self:
         return Self(self.re * rhs, self.im * rhs)
 
-    def __rmul__(self, lhs: Float64) -> Self:
+    fn __rmul__(self, lhs: Float64) -> Self:
         return Self(lhs * self.re, lhs * self.im)
 
-    def __imul__(mut self, rhs: Self):
+    fn __imul__(mut self, rhs: Self):
         var new_re = self.re * rhs.re - self.im * rhs.im
         var new_im = self.re * rhs.im + self.im * rhs.re
         self.re = new_re
         self.im = new_im
 
-    def __imul__(mut self, rhs: Float64):
+    fn __imul__(mut self, rhs: Float64):
         self.re *= rhs
         self.im *= rhs
 
-    def __truediv__(self, rhs: Self) -> Self:
+    fn __truediv__(self, rhs: Self) -> Self:
         var denom = rhs.squared_norm()
         return Self(
             (self.re * rhs.re + self.im * rhs.im) / denom,
             (self.im * rhs.re - self.re * rhs.im) / denom,
         )
 
-    def __truediv__(self, rhs: Float64) -> Self:
+    fn __truediv__(self, rhs: Float64) -> Self:
         return Self(self.re / rhs, self.im / rhs)
 
-    def __rtruediv__(self, lhs: Float64) -> Self:
+    fn __rtruediv__(self, lhs: Float64) -> Self:
         var denom = self.squared_norm()
         return Self(
             (lhs * self.re) / denom,
             (-lhs * self.im) / denom,
         )
 
-    def __itruediv__(mut self, rhs: Self):
+    fn __itruediv__(mut self, rhs: Self):
         var denom = rhs.squared_norm()
         var new_re = (self.re * rhs.re + self.im * rhs.im) / denom
         var new_im = (self.im * rhs.re - self.re * rhs.im) / denom
         self.re = new_re
         self.im = new_im
 
-    def __itruediv__(mut self, rhs: Float64):
+    fn __itruediv__(mut self, rhs: Float64):
         self.re /= rhs
         self.im /= rhs
 
@@ -159,14 +159,14 @@ struct Complex(
     # Indexing
     # ===-------------------------------------------------------------------===#
 
-    def __getitem__(self, idx: Int) raises -> Float64:
+    fn __getitem__(self, idx: Int) raises -> Float64:
         if idx == 0:
             return self.re
         if idx == 1:
             return self.im
         raise "index out of bounds"
 
-    def __setitem__(mut self, idx: Int, value: Float64) raises:
+    fn __setitem__(mut self, idx: Int, value: Float64) raises:
         if idx == 0:
             self.re = value
         elif idx == 1:
@@ -178,8 +178,8 @@ struct Complex(
     # Methods
     # ===-------------------------------------------------------------------===#
 
-    def squared_norm(self) -> Float64:
+    fn squared_norm(self) -> Float64:
         return self.re * self.re + self.im * self.im
 
-    def norm(self) -> Float64:
+    fn norm(self) -> Float64:
         return sqrt(self.squared_norm())

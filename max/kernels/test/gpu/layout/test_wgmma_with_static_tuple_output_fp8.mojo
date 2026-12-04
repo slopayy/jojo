@@ -35,7 +35,7 @@ from wgmma_test_utils import _lhs_descriptor, _rhs_descriptor
 from std.utils import StaticTuple
 
 
-def wgmma_kernel_ss[
+fn wgmma_kernel_ss[
     ASmemLayout: TensorLayout,
     BSmemLayout: TensorLayout,
     a_type: DType,
@@ -122,7 +122,7 @@ def wgmma_kernel_ss[
         ]()
 
 
-def wgmma_e4m3_e4m3_f32[
+fn wgmma_e4m3_e4m3_f32[
     M: Int,
     N: Int,
     K: Int,
@@ -248,7 +248,7 @@ def wgmma_e4m3_e4m3_f32[
     assert_equal(c_host._storage, c_host_ref._storage, c_host.num_elements())
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime for n in range(8, 32, 8):
             wgmma_e4m3_e4m3_f32[

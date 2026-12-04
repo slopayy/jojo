@@ -14,6 +14,6 @@
 # RUN: not %mojo %s 2>&1 | FileCheck %s
 
 
-def main() raises:
+fn main() raises:
     # CHECK: Pointer is non-nullable
     var _p = Pointer[Int, MutUntrackedOrigin](unsafe_from_address=0)

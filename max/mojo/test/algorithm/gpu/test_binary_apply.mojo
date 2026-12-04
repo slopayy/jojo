@@ -16,7 +16,7 @@ from max.gpu.host import DeviceContext
 from std.testing import assert_equal, TestSuite
 
 
-def vec_func[
+fn vec_func[
     op: def(Float32, Float32) capturing[_] -> Float32
 ](
     in0: Pointer[Float32, ImmutAnyOrigin],
@@ -36,7 +36,7 @@ def vec_func[
 
 # Force the capture to be captured instead of inlined away.
 @inline(.never)
-def run_binary_add(ctx: DeviceContext, capture: Float32) raises:
+fn run_binary_add(ctx: DeviceContext, capture: Float32) raises:
     print("== run_binary_add")
 
     comptime length = 1024
@@ -51,7 +51,7 @@ def run_binary_add(ctx: DeviceContext, capture: Float32) raises:
             in1_host[i] = 2
 
     @__parameter
-    def add(lhs: Float32, rhs: Float32) -> Float32:
+    fn add(lhs: Float32, rhs: Float32) -> Float32:
         return capture + lhs + rhs
 
     var block_dim = 32
@@ -92,12 +92,12 @@ def run_binary_add(ctx: DeviceContext, capture: Float32) raises:
             assert_equal(out_host[i], expected[i])
 
 
-def test_binary_apply() raises:
+fn test_binary_apply() raises:
     with DeviceContext() as ctx:
         run_binary_add(ctx, 2.5)
 
 
-def main() raises:
+fn main() raises:
     # TODO(MOCO-2556): Use automatic discovery when it can handle global_idx.
     # TestSuite.discover_tests[__functions_in_module()]().run()
     var suite = TestSuite()

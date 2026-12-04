@@ -59,7 +59,7 @@ comptime NUM_KEYS = NUM_TILES * KV_BLOCK
 comptime BATCH = 1
 
 
-def test_v2_main_loop[
+fn test_v2_main_loop[
     depth: Int,
     output_dtype: DType = .float32,
 ](ctx: DeviceContext) raises:
@@ -180,7 +180,7 @@ def test_v2_main_loop[
     print("  PASSED")
 
 
-def main() raises:
+fn main() raises:
     print("=" * 60)
     print("MhaPrefillV2 main-loop GPU test")
     print("=" * 60)

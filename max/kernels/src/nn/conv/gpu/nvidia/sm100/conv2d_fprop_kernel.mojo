@@ -445,7 +445,7 @@ struct Conv2dFpropKernel[
 
     @staticmethod
     @inline(.always)
-    def mma[
+    fn mma[
         tiles_origin: MutOrigin,
         //,
     ](
@@ -499,7 +499,7 @@ struct Conv2dFpropKernel[
 
     @staticmethod
     @inline(.always)
-    def init_barriers(
+    fn init_barriers(
         ctx: Self.Context,
         act_tma_op: Self.ActTmaOp,
         filter_tma_op: Self.FilterTmaOp,
@@ -591,7 +591,7 @@ struct Conv2dFpropKernel[
 
     @staticmethod
     @inline(.always)
-    def load_input_tiles[
+    fn load_input_tiles[
         act_tma_origin: ImmOrigin,
         filter_tma_origin: ImmOrigin,
         tiles_origin: MutOrigin,
@@ -711,7 +711,7 @@ struct Conv2dFpropKernel[
     @__name(
         t"sm100_conv2d_fprop_{Self.act_type}_{Self.filter_type}_{Self.out_type}",
     )
-    def run(
+    fn run(
         act_tma_op: Self.ActTmaOp,
         filter_tma_op: Self.FilterTmaOp,
         out_tma_op: Self.OutTmaOp,
@@ -751,7 +751,7 @@ struct Conv2dFpropKernel[
     @__name(
         t"sm100_conv2d_fprop_compute_fn_{Self.act_type}_{Self.filter_type}_{Self.out_type}",
     )
-    def run_with_compute_fn[
+    fn run_with_compute_fn[
         ComputeFnType: ElementwiseComputeFn
     ](
         act_tma_op: Self.ActTmaOp,
@@ -800,7 +800,7 @@ struct Conv2dFpropKernel[
     @__name(
         t"sm100_conv2d_fprop_with_residual_{Self.act_type}_{Self.filter_type}_{Self.out_type}",
     )
-    def run_with_residual(
+    fn run_with_residual(
         act_tma_op: Self.ActTmaOp,
         filter_tma_op: Self.FilterTmaOp,
         out_tma_op: Self.OutTmaOp,
@@ -839,7 +839,7 @@ struct Conv2dFpropKernel[
 
     @staticmethod
     @inline(.always)
-    def _run_impl[
+    fn _run_impl[
         ComputeFnType: ElementwiseComputeFn,
         //,
         has_residual: Bool,

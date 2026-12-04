@@ -35,7 +35,7 @@ from .monoids import (
 )
 
 
-def reduce_sum[
+fn reduce_sum[
     dtype: DType,
     InputFn: ImplicitlyCopyable
     & RegisterPassable
@@ -69,7 +69,7 @@ def reduce_sum[
     var axis_size = Int(input_shape[reduce_dim].value())
 
     @inline(.always)
-    def body[
+    fn body[
         params: rowwise.ContextParams
     ](row_coords: Coord, mut ctx: rowwise.Context[params]) {
         var axis_size, var input_fn, var output_fn
@@ -78,7 +78,7 @@ def reduce_sum[
 
         # Load: fuses the caller's input closure into the row's primary load.
         @inline(.always)
-        def load[
+        fn load[
             width: Int, alignment: Int
         ](idx: RowCoord[rank]) {var input_fn} -> SIMD[dtype, width]:
             return input_fn[width, alignment](idx.coord)
@@ -91,7 +91,7 @@ def reduce_sum[
 
         # Reduce: sum via the ReduceSum monoid.
         @inline(.always)
-        def add[
+        fn add[
             width: Int
         ](tile: SIMD[dtype, width], idx: RowCoord[rank]) {} -> SIMD[
             dtype, width
@@ -102,7 +102,7 @@ def reduce_sum[
 
         # Emit: per-row output — the reduced scalar.
         @inline(.always)
-        def write(oc: RowCoord[rank]) {var acc, var output_fn}:
+        fn write(oc: RowCoord[rank]) {var acc, var output_fn}:
             output_fn[params.emit_tile_width](
                 oc.coord,
                 acc.slice[params.emit_tile_width](),
@@ -126,7 +126,7 @@ def reduce_sum[
 # ===----------------------------------------------------------------------=== #
 
 
-def reduce_max[
+fn reduce_max[
     dtype: DType,
     InputFn: ImplicitlyCopyable
     & RegisterPassable
@@ -154,7 +154,7 @@ def reduce_max[
     var axis_size = Int(input_shape[reduce_dim].value())
 
     @inline(.always)
-    def body[
+    fn body[
         params: rowwise.ContextParams
     ](row_coords: Coord, mut ctx: rowwise.Context[params]) {
         var axis_size, var input_fn, var output_fn
@@ -163,7 +163,7 @@ def reduce_max[
 
         # Load: fuses the caller's input closure into the row's primary load.
         @inline(.always)
-        def load[
+        fn load[
             width: Int, alignment: Int
         ](idx: RowCoord[rank]) {var input_fn} -> SIMD[dtype, width]:
             return input_fn[width, alignment](idx.coord)
@@ -176,7 +176,7 @@ def reduce_max[
 
         # Reduce: max via the ReduceMax monoid.
         @inline(.always)
-        def val[
+        fn val[
             width: Int
         ](tile: SIMD[dtype, width], idx: RowCoord[rank]) {} -> SIMD[
             dtype, width
@@ -187,7 +187,7 @@ def reduce_max[
 
         # Emit: per-row output — the reduced scalar.
         @inline(.always)
-        def write(oc: RowCoord[rank]) {var acc, var output_fn}:
+        fn write(oc: RowCoord[rank]) {var acc, var output_fn}:
             output_fn[params.emit_tile_width](
                 oc.coord,
                 acc.slice[params.emit_tile_width](),
@@ -204,7 +204,7 @@ def reduce_max[
     ](body, input_shape, context)
 
 
-def reduce_min[
+fn reduce_min[
     dtype: DType,
     InputFn: ImplicitlyCopyable
     & RegisterPassable
@@ -232,7 +232,7 @@ def reduce_min[
     var axis_size = Int(input_shape[reduce_dim].value())
 
     @inline(.always)
-    def body[
+    fn body[
         params: rowwise.ContextParams
     ](row_coords: Coord, mut ctx: rowwise.Context[params]) {
         var axis_size, var input_fn, var output_fn
@@ -241,7 +241,7 @@ def reduce_min[
 
         # Load: fuses the caller's input closure into the row's primary load.
         @inline(.always)
-        def load[
+        fn load[
             width: Int, alignment: Int
         ](idx: RowCoord[rank]) {var input_fn} -> SIMD[dtype, width]:
             return input_fn[width, alignment](idx.coord)
@@ -254,7 +254,7 @@ def reduce_min[
 
         # Reduce: min via the ReduceMin monoid.
         @inline(.always)
-        def val[
+        fn val[
             width: Int
         ](tile: SIMD[dtype, width], idx: RowCoord[rank]) {} -> SIMD[
             dtype, width
@@ -265,7 +265,7 @@ def reduce_min[
 
         # Emit: per-row output — the reduced scalar.
         @inline(.always)
-        def write(oc: RowCoord[rank]) {var acc, var output_fn}:
+        fn write(oc: RowCoord[rank]) {var acc, var output_fn}:
             output_fn[params.emit_tile_width](
                 oc.coord,
                 acc.slice[params.emit_tile_width](),
@@ -282,7 +282,7 @@ def reduce_min[
     ](body, input_shape, context)
 
 
-def reduce_product[
+fn reduce_product[
     dtype: DType,
     InputFn: ImplicitlyCopyable
     & RegisterPassable
@@ -310,7 +310,7 @@ def reduce_product[
     var axis_size = Int(input_shape[reduce_dim].value())
 
     @inline(.always)
-    def body[
+    fn body[
         params: rowwise.ContextParams
     ](row_coords: Coord, mut ctx: rowwise.Context[params]) {
         var axis_size, var input_fn, var output_fn
@@ -319,7 +319,7 @@ def reduce_product[
 
         # Load: fuses the caller's input closure into the row's primary load.
         @inline(.always)
-        def load[
+        fn load[
             width: Int, alignment: Int
         ](idx: RowCoord[rank]) {var input_fn} -> SIMD[dtype, width]:
             return input_fn[width, alignment](idx.coord)
@@ -332,7 +332,7 @@ def reduce_product[
 
         # Reduce: product via the ReduceProduct monoid.
         @inline(.always)
-        def val[
+        fn val[
             width: Int
         ](tile: SIMD[dtype, width], idx: RowCoord[rank]) {} -> SIMD[
             dtype, width
@@ -345,7 +345,7 @@ def reduce_product[
 
         # Emit: per-row output — the reduced scalar.
         @inline(.always)
-        def write(oc: RowCoord[rank]) {var acc, var output_fn}:
+        fn write(oc: RowCoord[rank]) {var acc, var output_fn}:
             output_fn[params.emit_tile_width](
                 oc.coord,
                 acc.slice[params.emit_tile_width](),
@@ -362,7 +362,7 @@ def reduce_product[
     ](body, input_shape, context)
 
 
-def reduce_mean[
+fn reduce_mean[
     dtype: DType,
     InputFn: ImplicitlyCopyable
     & RegisterPassable
@@ -390,7 +390,7 @@ def reduce_mean[
     var axis_size = Int(input_shape[reduce_dim].value())
 
     @inline(.always)
-    def body[
+    fn body[
         params: rowwise.ContextParams
     ](row_coords: Coord, mut ctx: rowwise.Context[params]) {
         var axis_size, var input_fn, var output_fn
@@ -399,7 +399,7 @@ def reduce_mean[
 
         # Load: fuses the caller's input closure into the row's primary load.
         @inline(.always)
-        def load[
+        fn load[
             width: Int, alignment: Int
         ](idx: RowCoord[rank]) {var input_fn} -> SIMD[dtype, width]:
             return input_fn[width, alignment](idx.coord)
@@ -412,7 +412,7 @@ def reduce_mean[
 
         # Reduce: sum via the ReduceSum monoid.
         @inline(.always)
-        def add[
+        fn add[
             width: Int
         ](tile: SIMD[dtype, width], idx: RowCoord[rank]) {} -> SIMD[
             dtype, width
@@ -426,7 +426,7 @@ def reduce_mean[
         # cast to `dtype`; ints integer-divide by the axis length.
         # Accumulation stays in `dtype` (no upcast).
         @inline(.always)
-        def write(
+        fn write(
             oc: RowCoord[rank],
         ) {var acc, var axis_size, var output_fn}:
             var total = acc.slice[params.emit_tile_width]()
@@ -473,7 +473,7 @@ def reduce_mean[
 # ===----------------------------------------------------------------------=== #
 
 
-def reduce_argmin[
+fn reduce_argmin[
     dtype: DType,
     InputFn: ImplicitlyCopyable
     & RegisterPassable
@@ -504,7 +504,7 @@ def reduce_argmin[
     var axis_size = Int(input_shape[reduce_dim].value())
 
     @inline(.always)
-    def body[
+    fn body[
         params: rowwise.ContextParams
     ](row_coords: Coord, mut ctx: rowwise.Context[params]) {
         var axis_size, var input_fn, var output_fn
@@ -513,7 +513,7 @@ def reduce_argmin[
 
         # Load: fuses the caller's input closure into the row's primary load.
         @inline(.always)
-        def load[
+        fn load[
             width: Int, alignment: Int
         ](idx: RowCoord[rank]) {var input_fn} -> SIMD[dtype, width]:
             return input_fn[width, alignment](idx.coord)
@@ -526,7 +526,7 @@ def reduce_argmin[
 
         # Reduce: argmin via the ArgMin monoid (lower index wins ties).
         @inline(.always)
-        def val[
+        fn val[
             width: Int
         ](tile: SIMD[dtype, width], idx: RowCoord[rank]) {} -> SIMD[
             dtype, width
@@ -539,7 +539,7 @@ def reduce_argmin[
 
         # Emit: per-row output — the winning index.
         @inline(.always)
-        def write(oc: RowCoord[rank]) {var indices, var output_fn}:
+        fn write(oc: RowCoord[rank]) {var indices, var output_fn}:
             output_fn[params.emit_tile_width](
                 oc.coord,
                 indices.slice[params.emit_tile_width](),
@@ -556,7 +556,7 @@ def reduce_argmin[
     ](body, input_shape, context)
 
 
-def reduce_argmax[
+fn reduce_argmax[
     dtype: DType,
     InputFn: ImplicitlyCopyable
     & RegisterPassable
@@ -584,7 +584,7 @@ def reduce_argmax[
     var axis_size = Int(input_shape[reduce_dim].value())
 
     @inline(.always)
-    def body[
+    fn body[
         params: rowwise.ContextParams
     ](row_coords: Coord, mut ctx: rowwise.Context[params]) {
         var axis_size, var input_fn, var output_fn
@@ -593,7 +593,7 @@ def reduce_argmax[
 
         # Load: fuses the caller's input closure into the row's primary load.
         @inline(.always)
-        def load[
+        fn load[
             width: Int, alignment: Int
         ](idx: RowCoord[rank]) {var input_fn} -> SIMD[dtype, width]:
             return input_fn[width, alignment](idx.coord)
@@ -606,7 +606,7 @@ def reduce_argmax[
 
         # Reduce: argmax via the ArgMax monoid (lower index wins ties).
         @inline(.always)
-        def val[
+        fn val[
             width: Int
         ](tile: SIMD[dtype, width], idx: RowCoord[rank]) {} -> SIMD[
             dtype, width
@@ -619,7 +619,7 @@ def reduce_argmax[
 
         # Emit: per-row output — the winning index.
         @inline(.always)
-        def write(oc: RowCoord[rank]) {var indices, var output_fn}:
+        fn write(oc: RowCoord[rank]) {var indices, var output_fn}:
             output_fn[params.emit_tile_width](
                 oc.coord,
                 indices.slice[params.emit_tile_width](),
@@ -642,7 +642,7 @@ def reduce_argmax[
 # ===----------------------------------------------------------------------=== #
 
 
-def reduce_min_and_max[
+fn reduce_min_and_max[
     dtype: DType,
     InputFn: ImplicitlyCopyable
     & RegisterPassable
@@ -676,7 +676,7 @@ def reduce_min_and_max[
     var axis_size = Int(input_shape[reduce_dim].value())
 
     @inline(.always)
-    def body[
+    fn body[
         params: rowwise.ContextParams
     ](row_coords: Coord, mut ctx: rowwise.Context[params]) {
         var axis_size, var input_fn, var output_min_fn, var output_max_fn
@@ -685,7 +685,7 @@ def reduce_min_and_max[
 
         # Load: fuses the caller's input closure into the row's primary load.
         @inline(.always)
-        def load[
+        fn load[
             width: Int, alignment: Int
         ](idx: RowCoord[rank]) {var input_fn} -> SIMD[dtype, width]:
             return input_fn[width, alignment](idx.coord)
@@ -698,7 +698,7 @@ def reduce_min_and_max[
 
         # Reduce: min and max in one pass via the MinMax monoid.
         @inline(.always)
-        def val[
+        fn val[
             width: Int
         ](tile: SIMD[dtype, width], idx: RowCoord[rank]) {} -> SIMD[
             dtype, width
@@ -711,7 +711,7 @@ def reduce_min_and_max[
 
         # Emit: per-row output — both the min and the max.
         @inline(.always)
-        def write(
+        fn write(
             oc: RowCoord[rank],
         ) {var mn, var mx, var output_min_fn, var output_max_fn,}:
             output_min_fn[params.emit_tile_width](

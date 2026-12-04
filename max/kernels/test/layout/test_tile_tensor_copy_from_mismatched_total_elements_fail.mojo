@@ -16,7 +16,7 @@
 from layout import TileTensor, row_major
 
 
-def main():
+fn main():
     var src_data = Array[Int32, 4](fill=0)
     var dst_data = Array[Int32, 6](fill=0)
 

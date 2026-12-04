@@ -37,7 +37,7 @@ from nn.conv.conv import conv_miopen
 from nn.conv.gpu.amd.amd_4wave_conv import amd_4wave_conv
 
 
-def _cast_fp8_to_bf16_host(
+fn _cast_fp8_to_bf16_host(
     fp8_ptr: ImmPointer[Float8_e4m3fn, _],
     bf16_ptr: MutPointer[BFloat16, _],
     count: Int,
@@ -46,7 +46,7 @@ def _cast_fp8_to_bf16_host(
         bf16_ptr[i] = BFloat16(Float32(fp8_ptr[i]))
 
 
-def _permute_filter_frsc_to_rscf_host[
+fn _permute_filter_frsc_to_rscf_host[
     dtype: DType
 ](
     src_ptr: ImmPointer[Scalar[dtype], _],
@@ -69,7 +69,7 @@ def _permute_filter_frsc_to_rscf_host[
                     dst_ptr[dst_idx] = src_ptr[src_idx]
 
 
-def test_4wave_conv_vs_miopen[
+fn test_4wave_conv_vs_miopen[
     N_batch: Int,
     H: Int,
     W: Int,
@@ -259,7 +259,7 @@ def test_4wave_conv_vs_miopen[
     print("  PASS")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # 3x3 pad=1 same-size convs.
         test_4wave_conv_vs_miopen[

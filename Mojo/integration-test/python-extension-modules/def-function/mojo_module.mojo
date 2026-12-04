@@ -19,7 +19,7 @@ from std.python.bindings import PythonModuleBuilder, raise_python_exception
 
 
 @export
-def PyInit_mojo_module() abi("C") -> PythonObject:
+fn PyInit_mojo_module() abi("C") -> PythonObject:
     try:
         var b = PythonModuleBuilder("mojo_module")
 
@@ -63,7 +63,7 @@ def PyInit_mojo_module() abi("C") -> PythonObject:
         abort(String("failed to create Python module: ", e))
 
 
-def takes_zero_raises_returns() raises -> PythonObject:
+fn takes_zero_raises_returns() raises -> PythonObject:
     var s = Python().evaluate("getattr(sys.modules['test_module'], 's')")
     if s != "just a python string":
         raise Error("`s` must be 'just a python string'")
@@ -71,7 +71,7 @@ def takes_zero_raises_returns() raises -> PythonObject:
     return PythonObject("just another python string")
 
 
-def takes_one_raises_returns(
+fn takes_one_raises_returns(
     a: PythonObject,
 ) raises -> PythonObject:
     if a != PythonObject("foo"):
@@ -79,7 +79,7 @@ def takes_one_raises_returns(
     return a
 
 
-def takes_two_raises_returns(
+fn takes_two_raises_returns(
     a: PythonObject, b: PythonObject
 ) raises -> PythonObject:
     if a != PythonObject("foo"):
@@ -87,7 +87,7 @@ def takes_two_raises_returns(
     return a + b
 
 
-def takes_three_raises_returns(
+fn takes_three_raises_returns(
     a: PythonObject, b: PythonObject, c: PythonObject
 ) raises -> PythonObject:
     if a != PythonObject("foo"):
@@ -95,7 +95,7 @@ def takes_three_raises_returns(
     return a + b + c
 
 
-def takes_seven_raises_returns(
+fn takes_seven_raises_returns(
     a: PythonObject,
     b: PythonObject,
     c: PythonObject,
@@ -109,7 +109,7 @@ def takes_seven_raises_returns(
     return a + b + c + d + e + f + g
 
 
-def takes_eight_raises_returns(
+fn takes_eight_raises_returns(
     a: PythonObject,
     b: PythonObject,
     c: PythonObject,
@@ -124,28 +124,28 @@ def takes_eight_raises_returns(
     return a + b + c + d + e + f + g + h
 
 
-def takes_zero_returns() -> PythonObject:
+fn takes_zero_returns() -> PythonObject:
     try:
         return takes_zero_raises_returns()
     except e:
         abort(String("Unexpected Python error: ", e))
 
 
-def takes_one_returns(a: PythonObject) -> PythonObject:
+fn takes_one_returns(a: PythonObject) -> PythonObject:
     try:
         return takes_one_raises_returns(a)
     except e:
         abort(String("Unexpected Python error: ", e))
 
 
-def takes_two_returns(a: PythonObject, b: PythonObject) -> PythonObject:
+fn takes_two_returns(a: PythonObject, b: PythonObject) -> PythonObject:
     try:
         return takes_two_raises_returns(a, b)
     except e:
         abort(String("Unexpected Python error: ", e))
 
 
-def takes_three_returns(
+fn takes_three_returns(
     a: PythonObject, b: PythonObject, c: PythonObject
 ) -> PythonObject:
     try:
@@ -154,7 +154,7 @@ def takes_three_returns(
         abort(String("Unexpected Python error: ", e))
 
 
-def takes_zero_raises() raises:
+fn takes_zero_raises() raises:
     var s = Python().evaluate("getattr(sys.modules['test_module'], 's')")
     if s != "just a python string":
         raise Error("`s` must be 'just a python string'")
@@ -165,19 +165,19 @@ def takes_zero_raises() raises:
     )
 
 
-def takes_one_raises(list_obj: PythonObject) raises:
+fn takes_one_raises(list_obj: PythonObject) raises:
     if len(list_obj) != 3:
         raise Error("list_obj must have length 3")
     list_obj[PythonObject(0)] = PythonObject("baz")
 
 
-def takes_two_raises(list_obj: PythonObject, obj: PythonObject) raises:
+fn takes_two_raises(list_obj: PythonObject, obj: PythonObject) raises:
     if len(list_obj) != 3:
         raise Error("list_obj must have length 3")
     list_obj[PythonObject(0)] = obj
 
 
-def takes_three_raises(
+fn takes_three_raises(
     list_obj: PythonObject, obj: PythonObject, obj2: PythonObject
 ) raises:
     if len(list_obj) != 3:
@@ -185,28 +185,28 @@ def takes_three_raises(
     list_obj[PythonObject(0)] = obj + obj2
 
 
-def takes_zero():
+fn takes_zero():
     try:
         takes_zero_raises()
     except e:
         abort(String("Unexpected Python error: ", e))
 
 
-def takes_one(list_obj: PythonObject):
+fn takes_one(list_obj: PythonObject):
     try:
         takes_one_raises(list_obj)
     except e:
         abort(String("Unexpected Python error: ", e))
 
 
-def takes_two(list_obj: PythonObject, obj: PythonObject):
+fn takes_two(list_obj: PythonObject, obj: PythonObject):
     try:
         takes_two_raises(list_obj, obj)
     except e:
         abort(String("Unexpected Python error: ", e))
 
 
-def takes_three(list_obj: PythonObject, obj: PythonObject, obj2: PythonObject):
+fn takes_three(list_obj: PythonObject, obj: PythonObject, obj2: PythonObject):
     try:
         takes_three_raises(list_obj, obj, obj2)
     except e:
@@ -218,7 +218,7 @@ def takes_three(list_obj: PythonObject, obj: PythonObject, obj2: PythonObject):
 # ===----------------------------------------------------------------------=== #
 
 
-def sum_kwargs_ints(var **kwargs: PythonObject) raises -> PythonObject:
+fn sum_kwargs_ints(var **kwargs: PythonObject) raises -> PythonObject:
     """Test function that takes kwargs, converts them to Ints, adds them together and returns the sum.
     """
     var total = 0
@@ -229,21 +229,21 @@ def sum_kwargs_ints(var **kwargs: PythonObject) raises -> PythonObject:
     return PythonObject(total)
 
 
-def sum_pos_arg_and_kwargs(
+fn sum_pos_arg_and_kwargs(
     arg1: PythonObject, var **kwargs: PythonObject
 ) raises -> PythonObject:
     return PythonObject(Int(py=arg1) + Int(py=sum_kwargs_ints(**kwargs^)))
 
 
-def append_kwarg(list_obj: PythonObject, var **kwargs: PythonObject) raises:
+fn append_kwarg(list_obj: PythonObject, var **kwargs: PythonObject) raises:
     list_obj.append(kwargs["value"])
 
 
-def ignore_kwargs(var **kwargs: PythonObject):
+fn ignore_kwargs(var **kwargs: PythonObject):
     pass
 
 
-def fastcall_concat(
+fn fastcall_concat(
     py_self: PyObjectPtr,
     args: Pointer[PyObjectPtr, MutUntrackedOrigin],
     nargs: Py_ssize_t,

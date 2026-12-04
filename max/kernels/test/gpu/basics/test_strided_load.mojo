@@ -17,7 +17,7 @@ from max.gpu.host.compile import _compile_code
 from std.testing import assert_true
 
 
-def strided_load_kernel[
+fn strided_load_kernel[
     *, dtype: DType = .uint32, width: SIMDLength = 1
 ](
     output: MutPointer[SIMD[dtype, width], MutAnyOrigin],
@@ -27,12 +27,12 @@ def strided_load_kernel[
     output[] = strided_load[width](ptr, stride)
 
 
-def test_strided_load() raises:
+fn test_strided_load() raises:
     assert_true(
         "@llvm.masked.gather"
         in _compile_code[strided_load_kernel[width=4], emission_kind="llvm"]()
     )
 
 
-def main() raises:
+fn main() raises:
     test_strided_load()

@@ -24,7 +24,7 @@ from nn.pool import (
 from std.testing import assert_almost_equal
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_max_pool_2d(ctx)
         test_avg_pool_2d(ctx)
@@ -36,7 +36,7 @@ def main() raises:
         test_max_pool_pad_dilation_2d_gpu(ctx)
 
 
-def test_max_pool_2d(ctx: DeviceContext) raises:
+fn test_max_pool_2d(ctx: DeviceContext) raises:
     print("== test_max_pool_2d")
 
     # output should have form
@@ -52,7 +52,7 @@ def test_max_pool_2d(ctx: DeviceContext) raises:
     pool(PoolMethod.MAX, ctx)
 
 
-def test_avg_pool_2d(ctx: DeviceContext) raises:
+fn test_avg_pool_2d(ctx: DeviceContext) raises:
     print("== test_avg_pool_2d")
 
     # output should have form
@@ -68,22 +68,22 @@ def test_avg_pool_2d(ctx: DeviceContext) raises:
     pool(PoolMethod.AVG, ctx)
 
 
-def test_maxpool_2d_ceil_gpu(ctx: DeviceContext) raises:
+fn test_maxpool_2d_ceil_gpu(ctx: DeviceContext) raises:
     print("== test_max_pool_2d_ceil_gpu")
     pool_ceil_test(PoolMethod.MAX, ctx)
 
 
-def test_average_pool_2d_ceil_excludeBound_gpu(ctx: DeviceContext) raises:
+fn test_average_pool_2d_ceil_excludeBound_gpu(ctx: DeviceContext) raises:
     print("== test_average_pool_2d_ceil_excludeBound_gpu")
     pool_ceil_test(PoolMethod.AVG, ctx)
 
 
-def test_average_pool_2d_ceil_includeBound_gpu(ctx: DeviceContext) raises:
+fn test_average_pool_2d_ceil_includeBound_gpu(ctx: DeviceContext) raises:
     print("== test_average_pool_2d_ceil_includeBound_gpu")
     pool_ceil_test[True, True](PoolMethod.AVG, ctx)
 
 
-def pool[
+fn pool[
     count_boundary: Bool = False
 ](pool_method: PoolMethod, ctx: DeviceContext) raises:
     comptime in_layout = row_major[2, 5, 7, 2]()
@@ -177,7 +177,7 @@ def pool[
     assert_allclose(h_output_ref, output_tensor)
 
 
-def pool_ceil_test[
+fn pool_ceil_test[
     count_boundary: Bool = False, ceil_mode: Bool = True
 ](pool_method: PoolMethod, ctx: DeviceContext) raises:
     comptime in_layout = row_major[1, 4, 4, 1]()
@@ -275,7 +275,7 @@ def pool_ceil_test[
     assert_allclose(h_output_ref, output_tensor)
 
 
-def test_avg_pool_2d_with_padding_gpu[
+fn test_avg_pool_2d_with_padding_gpu[
     count_boundary: Bool = False
 ](ctx: DeviceContext) raises:
     print("== test_avg_pool_2d_with_padding_gpu:", count_boundary)
@@ -352,7 +352,7 @@ def test_avg_pool_2d_with_padding_gpu[
     assert_allclose(h_output_ref, output_tensor)
 
 
-def test_max_pool_pad_dilation_2d_gpu(ctx: DeviceContext) raises:
+fn test_max_pool_pad_dilation_2d_gpu(ctx: DeviceContext) raises:
     print("== test_max_pool_pad_dilation_2d_gpu")
 
     comptime in_layout = row_major[1, 4, 4, 1]()
@@ -427,7 +427,7 @@ def test_max_pool_pad_dilation_2d_gpu(ctx: DeviceContext) raises:
     assert_allclose(h_output_ref, output_tensor)
 
 
-def assert_allclose[
+fn assert_allclose[
     dtype: DType,
 ](
     h_output_ref: TileTensor[dtype, ...],

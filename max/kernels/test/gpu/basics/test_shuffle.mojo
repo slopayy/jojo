@@ -25,7 +25,7 @@ from max.gpu.primitives.warp import (
 from std.testing import assert_equal
 
 
-def kernel_wrapper[
+fn kernel_wrapper[
     dtype: DType,
     simd_width: Int,
     kernel_fn: def(SIMD[dtype, simd_width]) capturing -> SIMD[
@@ -41,7 +41,7 @@ def kernel_wrapper[
     device_ptr.unsafe_store(thread_idx.x * simd_width, result)
 
 
-def _kernel_launch_helper[
+fn _kernel_launch_helper[
     dtype: DType,
     simd_width: Int,
     kernel_fn: def(SIMD[dtype, simd_width]) capturing -> SIMD[
@@ -64,7 +64,7 @@ def _kernel_launch_helper[
     _ = device_ptr
 
 
-def _shuffle_idx_launch_helper[
+fn _shuffle_idx_launch_helper[
     dtype: DType, simd_width: Int
 ](ctx: DeviceContext) raises:
     comptime block_size = WARP_SIZE
@@ -75,7 +75,7 @@ def _shuffle_idx_launch_helper[
     for i in range(buffer_size):
         host_ptr[i] = Scalar[dtype](i) + constant_add
 
-    def do_shuffle(val: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
+    fn do_shuffle(val: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
         comptime src_lane = 0
         return shuffle_idx(val, src_lane)
 
@@ -90,43 +90,43 @@ def _shuffle_idx_launch_helper[
             )
 
 
-def test_shuffle_idx_fp32(ctx: DeviceContext) raises:
+fn test_shuffle_idx_fp32(ctx: DeviceContext) raises:
     _shuffle_idx_launch_helper[.float32, 1](ctx)
 
 
-def test_shuffle_idx_bf16(ctx: DeviceContext) raises:
+fn test_shuffle_idx_bf16(ctx: DeviceContext) raises:
     _shuffle_idx_launch_helper[.bfloat16, 1](ctx)
 
 
-def test_shuffle_idx_bf16_packed(ctx: DeviceContext) raises:
+fn test_shuffle_idx_bf16_packed(ctx: DeviceContext) raises:
     _shuffle_idx_launch_helper[.bfloat16, 2](ctx)
 
 
-def test_shuffle_idx_fp16(ctx: DeviceContext) raises:
+fn test_shuffle_idx_fp16(ctx: DeviceContext) raises:
     _shuffle_idx_launch_helper[.float16, 1](ctx)
 
 
-def test_shuffle_idx_fp16_packed(ctx: DeviceContext) raises:
+fn test_shuffle_idx_fp16_packed(ctx: DeviceContext) raises:
     _shuffle_idx_launch_helper[.float16, 2](ctx)
 
 
-def test_shuffle_idx_int64(ctx: DeviceContext) raises:
+fn test_shuffle_idx_int64(ctx: DeviceContext) raises:
     _shuffle_idx_launch_helper[.int64, 1](ctx)
 
 
-def test_shuffle_idx_fp64(ctx: DeviceContext) raises:
+fn test_shuffle_idx_fp64(ctx: DeviceContext) raises:
     _shuffle_idx_launch_helper[.float64, 1](ctx)
 
 
-def test_shuffle_idx_int(ctx: DeviceContext) raises:
+fn test_shuffle_idx_int(ctx: DeviceContext) raises:
     _shuffle_idx_launch_helper[.int, 1](ctx)
 
 
-def test_shuffle_idx_uint(ctx: DeviceContext) raises:
+fn test_shuffle_idx_uint(ctx: DeviceContext) raises:
     _shuffle_idx_launch_helper[.uint, 1](ctx)
 
 
-def _shuffle_up_launch_helper[
+fn _shuffle_up_launch_helper[
     dtype: DType, simd_width: Int
 ](ctx: DeviceContext) raises:
     comptime block_size = WARP_SIZE
@@ -139,7 +139,7 @@ def _shuffle_up_launch_helper[
     for i in range(buffer_size):
         host_ptr[i] = Scalar[dtype](i) + constant_add
 
-    def do_shuffle(val: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
+    fn do_shuffle(val: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
         return shuffle_up(val, UInt32(offset))
 
     _kernel_launch_helper[dtype, simd_width, do_shuffle](
@@ -163,43 +163,43 @@ def _shuffle_up_launch_helper[
                 )
 
 
-def test_shuffle_up_fp32(ctx: DeviceContext) raises:
+fn test_shuffle_up_fp32(ctx: DeviceContext) raises:
     _shuffle_up_launch_helper[.float32, 1](ctx)
 
 
-def test_shuffle_up_bf16(ctx: DeviceContext) raises:
+fn test_shuffle_up_bf16(ctx: DeviceContext) raises:
     _shuffle_up_launch_helper[.bfloat16, 1](ctx)
 
 
-def test_shuffle_up_bf16_packed(ctx: DeviceContext) raises:
+fn test_shuffle_up_bf16_packed(ctx: DeviceContext) raises:
     _shuffle_up_launch_helper[.bfloat16, 2](ctx)
 
 
-def test_shuffle_up_fp16(ctx: DeviceContext) raises:
+fn test_shuffle_up_fp16(ctx: DeviceContext) raises:
     _shuffle_up_launch_helper[.float16, 1](ctx)
 
 
-def test_shuffle_up_fp16_packed(ctx: DeviceContext) raises:
+fn test_shuffle_up_fp16_packed(ctx: DeviceContext) raises:
     _shuffle_up_launch_helper[.float16, 2](ctx)
 
 
-def test_shuffle_up_int64(ctx: DeviceContext) raises:
+fn test_shuffle_up_int64(ctx: DeviceContext) raises:
     _shuffle_up_launch_helper[.int64, 1](ctx)
 
 
-def test_shuffle_up_fp64(ctx: DeviceContext) raises:
+fn test_shuffle_up_fp64(ctx: DeviceContext) raises:
     _shuffle_up_launch_helper[.float64, 1](ctx)
 
 
-def test_shuffle_up_int(ctx: DeviceContext) raises:
+fn test_shuffle_up_int(ctx: DeviceContext) raises:
     _shuffle_up_launch_helper[.int, 1](ctx)
 
 
-def test_shuffle_up_uint(ctx: DeviceContext) raises:
+fn test_shuffle_up_uint(ctx: DeviceContext) raises:
     _shuffle_up_launch_helper[.uint, 1](ctx)
 
 
-def _shuffle_down_launch_helper[
+fn _shuffle_down_launch_helper[
     dtype: DType, simd_width: Int
 ](ctx: DeviceContext) raises:
     comptime block_size = WARP_SIZE
@@ -212,7 +212,7 @@ def _shuffle_down_launch_helper[
     for i in range(buffer_size):
         host_ptr[i] = Scalar[dtype](i) + constant_add
 
-    def do_shuffle(val: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
+    fn do_shuffle(val: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
         return shuffle_down(val, UInt32(offset))
 
     _kernel_launch_helper[dtype, simd_width, do_shuffle](
@@ -236,43 +236,43 @@ def _shuffle_down_launch_helper[
                 )
 
 
-def test_shuffle_down_fp32(ctx: DeviceContext) raises:
+fn test_shuffle_down_fp32(ctx: DeviceContext) raises:
     _shuffle_down_launch_helper[.float32, 1](ctx)
 
 
-def test_shuffle_down_bf16(ctx: DeviceContext) raises:
+fn test_shuffle_down_bf16(ctx: DeviceContext) raises:
     _shuffle_down_launch_helper[.bfloat16, 1](ctx)
 
 
-def test_shuffle_down_bf16_packed(ctx: DeviceContext) raises:
+fn test_shuffle_down_bf16_packed(ctx: DeviceContext) raises:
     _shuffle_down_launch_helper[.bfloat16, 2](ctx)
 
 
-def test_shuffle_down_fp16(ctx: DeviceContext) raises:
+fn test_shuffle_down_fp16(ctx: DeviceContext) raises:
     _shuffle_down_launch_helper[.float16, 1](ctx)
 
 
-def test_shuffle_down_fp16_packed(ctx: DeviceContext) raises:
+fn test_shuffle_down_fp16_packed(ctx: DeviceContext) raises:
     _shuffle_down_launch_helper[.float16, 2](ctx)
 
 
-def test_shuffle_down_int64(ctx: DeviceContext) raises:
+fn test_shuffle_down_int64(ctx: DeviceContext) raises:
     _shuffle_down_launch_helper[.int64, 1](ctx)
 
 
-def test_shuffle_down_fp64(ctx: DeviceContext) raises:
+fn test_shuffle_down_fp64(ctx: DeviceContext) raises:
     _shuffle_down_launch_helper[.float64, 1](ctx)
 
 
-def test_shuffle_down_int(ctx: DeviceContext) raises:
+fn test_shuffle_down_int(ctx: DeviceContext) raises:
     _shuffle_down_launch_helper[.int, 1](ctx)
 
 
-def test_shuffle_down_uint(ctx: DeviceContext) raises:
+fn test_shuffle_down_uint(ctx: DeviceContext) raises:
     _shuffle_down_launch_helper[.uint, 1](ctx)
 
 
-def _shuffle_xor_launch_helper[
+fn _shuffle_xor_launch_helper[
     dtype: DType, simd_width: Int
 ](ctx: DeviceContext) raises:
     comptime block_size = WARP_SIZE
@@ -285,7 +285,7 @@ def _shuffle_xor_launch_helper[
     for i in range(buffer_size):
         host_ptr[i] = Scalar[dtype](i) + constant_add
 
-    def do_shuffle(val: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
+    fn do_shuffle(val: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
         return shuffle_xor(val, UInt32(offset))
 
     _kernel_launch_helper[dtype, simd_width, do_shuffle](
@@ -303,43 +303,43 @@ def _shuffle_xor_launch_helper[
             assert_equal(host_ptr[i * simd_width + j], val)
 
 
-def test_shuffle_xor_fp32(ctx: DeviceContext) raises:
+fn test_shuffle_xor_fp32(ctx: DeviceContext) raises:
     _shuffle_xor_launch_helper[.float32, 1](ctx)
 
 
-def test_shuffle_xor_bf16(ctx: DeviceContext) raises:
+fn test_shuffle_xor_bf16(ctx: DeviceContext) raises:
     _shuffle_xor_launch_helper[.bfloat16, 1](ctx)
 
 
-def test_shuffle_xor_bf16_packed(ctx: DeviceContext) raises:
+fn test_shuffle_xor_bf16_packed(ctx: DeviceContext) raises:
     _shuffle_xor_launch_helper[.bfloat16, 2](ctx)
 
 
-def test_shuffle_xor_fp16(ctx: DeviceContext) raises:
+fn test_shuffle_xor_fp16(ctx: DeviceContext) raises:
     _shuffle_xor_launch_helper[.float16, 1](ctx)
 
 
-def test_shuffle_xor_fp16_packed(ctx: DeviceContext) raises:
+fn test_shuffle_xor_fp16_packed(ctx: DeviceContext) raises:
     _shuffle_xor_launch_helper[.float16, 2](ctx)
 
 
-def test_shuffle_xor_int64(ctx: DeviceContext) raises:
+fn test_shuffle_xor_int64(ctx: DeviceContext) raises:
     _shuffle_xor_launch_helper[.int64, 1](ctx)
 
 
-def test_shuffle_xor_fp64(ctx: DeviceContext) raises:
+fn test_shuffle_xor_fp64(ctx: DeviceContext) raises:
     _shuffle_xor_launch_helper[.float64, 1](ctx)
 
 
-def test_shuffle_xor_int(ctx: DeviceContext) raises:
+fn test_shuffle_xor_int(ctx: DeviceContext) raises:
     _shuffle_xor_launch_helper[.int, 1](ctx)
 
 
-def test_shuffle_xor_uint(ctx: DeviceContext) raises:
+fn test_shuffle_xor_uint(ctx: DeviceContext) raises:
     _shuffle_xor_launch_helper[.uint, 1](ctx)
 
 
-def _warp_reduce_launch_helper[
+fn _warp_reduce_launch_helper[
     dtype: DType,
     simd_width: Int,
 ](ctx: DeviceContext) raises:
@@ -351,13 +351,13 @@ def _warp_reduce_launch_helper[
     for i in range(buffer_size):
         host_ptr[i] = 1
 
-    def reduce_add[
+    fn reduce_add[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width], y: SIMD[dtype, width]) -> SIMD[dtype, width]:
         return x + y
 
-    def do_warp_reduce(val: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
+    fn do_warp_reduce(val: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
         return warp.reduce[shuffle_down](val, reduce_add)
 
     _kernel_launch_helper[dtype, simd_width, do_warp_reduce](
@@ -368,27 +368,27 @@ def _warp_reduce_launch_helper[
         assert_equal(host_ptr[i], Scalar[dtype](block_size))
 
 
-def test_warp_reduce_fp32(ctx: DeviceContext) raises:
+fn test_warp_reduce_fp32(ctx: DeviceContext) raises:
     _warp_reduce_launch_helper[.float32, 1](ctx)
 
 
-def test_warp_reduce_bf16(ctx: DeviceContext) raises:
+fn test_warp_reduce_bf16(ctx: DeviceContext) raises:
     _warp_reduce_launch_helper[.bfloat16, 1](ctx)
 
 
-def test_warp_reduce_bf16_packed(ctx: DeviceContext) raises:
+fn test_warp_reduce_bf16_packed(ctx: DeviceContext) raises:
     _warp_reduce_launch_helper[.bfloat16, 2](ctx)
 
 
-def test_warp_reduce_fp16(ctx: DeviceContext) raises:
+fn test_warp_reduce_fp16(ctx: DeviceContext) raises:
     _warp_reduce_launch_helper[.float16, 1](ctx)
 
 
-def test_warp_reduce_fp16_packed(ctx: DeviceContext) raises:
+fn test_warp_reduce_fp16_packed(ctx: DeviceContext) raises:
     _warp_reduce_launch_helper[.float16, 2](ctx)
 
 
-def _warp_sum_launch_helper[
+fn _warp_sum_launch_helper[
     dtype: DType,
 ](ctx: DeviceContext) raises:
     comptime block_size = WARP_SIZE
@@ -396,7 +396,7 @@ def _warp_sum_launch_helper[
     for i in range(block_size):
         host_ptr[i] = Scalar[dtype](i)
 
-    def do_warp_sum(val: SIMD[dtype, 1]) -> SIMD[dtype, 1]:
+    fn do_warp_sum(val: SIMD[dtype, 1]) -> SIMD[dtype, 1]:
         return warp.sum(val)
 
     _kernel_launch_helper[dtype, 1, do_warp_sum](
@@ -411,7 +411,7 @@ def _warp_sum_launch_helper[
         )
 
 
-def test_warp_sum(ctx: DeviceContext) raises:
+fn test_warp_sum(ctx: DeviceContext) raises:
     _warp_sum_launch_helper[.float32](ctx)
     _warp_sum_launch_helper[.bfloat16](ctx)
     _warp_sum_launch_helper[.float16](ctx)
@@ -420,7 +420,7 @@ def test_warp_sum(ctx: DeviceContext) raises:
         _warp_sum_launch_helper[.float64](ctx)
 
 
-def _lane_group_sum_broadcast_stride1_helper[
+fn _lane_group_sum_broadcast_stride1_helper[
     dtype: DType,
     simd_width: Int,
     num_lanes: Int,
@@ -432,7 +432,7 @@ def _lane_group_sum_broadcast_stride1_helper[
     for i in range(buffer_size):
         host_ptr[i] = Scalar[dtype](i // simd_width)
 
-    def do_reduce(
+    fn do_reduce(
         val: SIMD[dtype, simd_width],
     ) -> SIMD[dtype, simd_width]:
         return warp.lane_group_sum[num_lanes=num_lanes, stride=1](val)
@@ -453,7 +453,7 @@ def _lane_group_sum_broadcast_stride1_helper[
             assert_equal(host_ptr[t * simd_width + i], expected)
 
 
-def test_lane_group_sum_stride1(ctx: DeviceContext) raises:
+fn test_lane_group_sum_stride1(ctx: DeviceContext) raises:
     # Full warp
     _lane_group_sum_broadcast_stride1_helper[.float32, 1, WARP_SIZE](ctx)
     # Sub-warp sizes
@@ -465,7 +465,7 @@ def test_lane_group_sum_stride1(ctx: DeviceContext) raises:
         _lane_group_sum_broadcast_stride1_helper[.float64, 1, WARP_SIZE](ctx)
 
 
-def test_lane_group_sum_stride1_half(
+fn test_lane_group_sum_stride1_half(
     ctx: DeviceContext,
 ) raises:
     _lane_group_sum_broadcast_stride1_helper[.bfloat16, 1, 4](ctx)
@@ -474,7 +474,7 @@ def test_lane_group_sum_stride1_half(
     _lane_group_sum_broadcast_stride1_helper[.float16, 2, 4](ctx)
 
 
-def _lane_group_max_broadcast_stride1_helper[
+fn _lane_group_max_broadcast_stride1_helper[
     dtype: DType,
     simd_width: Int,
     num_lanes: Int,
@@ -486,7 +486,7 @@ def _lane_group_max_broadcast_stride1_helper[
     for i in range(buffer_size):
         host_ptr[i] = Scalar[dtype](i // simd_width)
 
-    def do_reduce(
+    fn do_reduce(
         val: SIMD[dtype, simd_width],
     ) -> SIMD[dtype, simd_width]:
         return warp.lane_group_max[num_lanes=num_lanes, stride=1](val)
@@ -503,7 +503,7 @@ def _lane_group_max_broadcast_stride1_helper[
             assert_equal(host_ptr[t * simd_width + i], expected)
 
 
-def test_lane_group_max(ctx: DeviceContext) raises:
+fn test_lane_group_max(ctx: DeviceContext) raises:
     # Full warp
     _lane_group_max_broadcast_stride1_helper[.float32, 1, WARP_SIZE](ctx)
     # Sub-warp sizes
@@ -518,7 +518,7 @@ def test_lane_group_max(ctx: DeviceContext) raises:
         _lane_group_max_broadcast_stride1_helper[.float64, 1, WARP_SIZE](ctx)
 
 
-def _lane_group_reduce_launch_helper[
+fn _lane_group_reduce_launch_helper[
     dtype: DType,
     simd_width: Int,
     num_lanes: Int,
@@ -532,13 +532,13 @@ def _lane_group_reduce_launch_helper[
     for i in range(buffer_size):
         host_ptr[i] = Scalar[dtype](i // simd_width)
 
-    def reduce_add[
+    fn reduce_add[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width], y: SIMD[dtype, width]) -> SIMD[dtype, width]:
         return x + y
 
-    def do_lane_group_reduce(
+    fn do_lane_group_reduce(
         val: SIMD[dtype, simd_width]
     ) -> SIMD[dtype, simd_width]:
         comptime if broadcast:
@@ -563,7 +563,7 @@ def _lane_group_reduce_launch_helper[
             )
 
 
-def test_lane_group_reduce_fp32(ctx: DeviceContext) raises:
+fn test_lane_group_reduce_fp32(ctx: DeviceContext) raises:
     _lane_group_reduce_launch_helper[.float32, 1, 4, 8](ctx)
     _lane_group_reduce_launch_helper[.float32, 1, 4, 8, broadcast=True](ctx)
 
@@ -577,23 +577,23 @@ def test_lane_group_reduce_fp32(ctx: DeviceContext) raises:
                 ](ctx)
 
 
-def test_lane_group_reduce_bf16(ctx: DeviceContext) raises:
+fn test_lane_group_reduce_bf16(ctx: DeviceContext) raises:
     _lane_group_reduce_launch_helper[.bfloat16, 1, 4, 8](ctx)
 
 
-def test_lane_group_reduce_bf16_packed(ctx: DeviceContext) raises:
+fn test_lane_group_reduce_bf16_packed(ctx: DeviceContext) raises:
     _lane_group_reduce_launch_helper[.bfloat16, 2, 4, 8](ctx)
 
 
-def test_lane_group_reduce_fp16(ctx: DeviceContext) raises:
+fn test_lane_group_reduce_fp16(ctx: DeviceContext) raises:
     _lane_group_reduce_launch_helper[.float16, 1, 4, 8](ctx)
 
 
-def test_lane_group_reduce_fp16_packed(ctx: DeviceContext) raises:
+fn test_lane_group_reduce_fp16_packed(ctx: DeviceContext) raises:
     _lane_group_reduce_launch_helper[.float16, 2, 4, 8](ctx)
 
 
-def _lane_group_min_broadcast_helper[
+fn _lane_group_min_broadcast_helper[
     dtype: DType,
     simd_width: Int,
     num_lanes: Int,
@@ -606,7 +606,7 @@ def _lane_group_min_broadcast_helper[
     for i in range(buffer_size):
         host_ptr[i] = Scalar[dtype](i // simd_width)
 
-    def do_reduce(
+    fn do_reduce(
         val: SIMD[dtype, simd_width],
     ) -> SIMD[dtype, simd_width]:
         return warp.lane_group_min[num_lanes=num_lanes, stride=stride](val)
@@ -634,7 +634,7 @@ def _lane_group_min_broadcast_helper[
                 assert_equal(host_ptr[t * simd_width + i], expected)
 
 
-def test_lane_group_min(ctx: DeviceContext) raises:
+fn test_lane_group_min(ctx: DeviceContext) raises:
     # Full warp
     _lane_group_min_broadcast_helper[.float32, 1, WARP_SIZE](ctx)
     # Sub-warp sizes
@@ -660,7 +660,7 @@ def test_lane_group_min(ctx: DeviceContext) raises:
                 ](ctx)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_shuffle_idx_fp32(ctx)
         test_shuffle_idx_bf16(ctx)

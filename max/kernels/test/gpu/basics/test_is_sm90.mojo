@@ -18,12 +18,12 @@ from max.gpu.host.compile import _compile_code
 from std.testing import *
 
 
-def check_sm() -> Bool:
+fn check_sm() -> Bool:
     comptime v = _is_sm_9x()
     return v
 
 
-def test_is_sm_9x() raises:
+fn test_is_sm_9x() raises:
     assert_true(
         "ret i1 true"
         in _compile_code[
@@ -42,5 +42,5 @@ def test_is_sm_9x() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     test_is_sm_9x()

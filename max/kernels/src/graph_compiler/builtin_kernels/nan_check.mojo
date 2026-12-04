@@ -42,7 +42,7 @@ from extensibility import InputTensor, OutputTensor
 
 
 @__name(t"nan_check_gpu_{dtype}")
-def _nan_check_gpu_kernel[
+fn _nan_check_gpu_kernel[
     dtype: DType,
 ](
     src_ptr: UnsafePointer[Scalar[dtype], MutAnyOrigin],
@@ -82,7 +82,7 @@ def _nan_check_gpu_kernel[
             _ = Atomic.fetch_add(out_inf, inf_local[0])
 
 
-def nan_check_count[
+fn nan_check_count[
     dtype: DType,
     rank: Int,
     target: StaticString,
@@ -113,7 +113,7 @@ def nan_check_count[
         inf_acc_ptr[] = Int32(0)
 
         @inline(.always)
-        def scan[width: Int, alignment: Int = 1](idx: Coord) {var}:
+        fn scan[width: Int, alignment: Int = 1](idx: Coord) {var}:
             var flat = idx[0].value()
             var ptr = input.unsafe_ptr()
             var val = ptr.load[width=width](flat)
@@ -137,7 +137,7 @@ def nan_check_count[
         var out_inf_ptr = inf_count_out.unsafe_ptr()
 
         @__name(t"nan_check_zero_counts")
-        def zero_counts(
+        fn zero_counts(
             nan_ptr: UnsafePointer[Int32, MutAnyOrigin],
             inf_ptr: UnsafePointer[Int32, MutAnyOrigin],
         ):
@@ -168,7 +168,7 @@ def nan_check_count[
         )
 
 
-def nan_check_raise[
+fn nan_check_raise[
     label: StaticString,
     type_str: StaticString,
 ](

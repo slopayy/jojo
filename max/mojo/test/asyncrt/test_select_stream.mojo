@@ -32,7 +32,7 @@ from max.gpu.host import DeviceContext
 from std.testing import TestSuite, assert_equal
 
 
-def add_one(
+fn add_one(
     inp: Pointer[Float32, ImmutAnyOrigin],
     output: Pointer[Float32, MutAnyOrigin],
     len_dev: Int32,
@@ -45,20 +45,20 @@ def add_one(
     output[unsafe_offset=tid] = inp[unsafe_offset=tid] + 1.0
 
 
-def ensure_stream_count(ctx: DeviceContext, count: Int) raises:
+fn ensure_stream_count(ctx: DeviceContext, count: Int) raises:
     var current = ctx.num_streams()
     for _ in range(current, count):
         _ = ctx.create_stream()
 
 
-def test_select_stream_zero_is_base() raises:
+fn test_select_stream_zero_is_base() raises:
     """Selecting stream 0 yields a view that runs work on the default stream."""
     var ctx = create_test_device_context()
     ensure_stream_count(ctx, 1)
     _run_select_stream_zero_is_base(ctx)
 
 
-def _run_select_stream_zero_is_base(ctx: DeviceContext) raises:
+fn _run_select_stream_zero_is_base(ctx: DeviceContext) raises:
     comptime length = 64 * 1024
     comptime T = DType.float32
 
@@ -81,7 +81,7 @@ def _run_select_stream_zero_is_base(ctx: DeviceContext) raises:
         assert_equal(host[i], Float32(3.0), String("host[", i, "]"))
 
 
-def test_cross_stream_buffer_reuse() raises:
+fn test_cross_stream_buffer_reuse() raises:
     """A buffer produced on the base stream is consumed on a side-stream view.
 
     The two views share the device memory pool, and `reassign_ownership_to`
@@ -94,7 +94,7 @@ def test_cross_stream_buffer_reuse() raises:
     _run_cross_stream_buffer_reuse(ctx)
 
 
-def _run_cross_stream_buffer_reuse(ctx: DeviceContext) raises:
+fn _run_cross_stream_buffer_reuse(ctx: DeviceContext) raises:
     comptime length = 64 * 1024
     comptime T = DType.float32
 
@@ -128,7 +128,7 @@ def _run_cross_stream_buffer_reuse(ctx: DeviceContext) raises:
         assert_equal(host[i], Float32(4.0), String("host[", i, "]"))
 
 
-def test_select_stream_composes() raises:
+fn test_select_stream_composes() raises:
     """A view of a view keeps the full stream set, so re-selecting composes.
 
     The intermediate view is a temporary that is destroyed before use; the final
@@ -139,7 +139,7 @@ def test_select_stream_composes() raises:
     _run_select_stream_composes(ctx)
 
 
-def _run_select_stream_composes(ctx: DeviceContext) raises:
+fn _run_select_stream_composes(ctx: DeviceContext) raises:
     comptime length = 64 * 1024
     comptime T = DType.float32
 
@@ -164,7 +164,7 @@ def _run_select_stream_composes(ctx: DeviceContext) raises:
         assert_equal(host[i], Float32(6.0), String("host[", i, "]"))
 
 
-def main() raises:
+fn main() raises:
     var suite = TestSuite()
 
     suite.test[test_select_stream_zero_is_base]()

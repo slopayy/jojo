@@ -16,7 +16,7 @@ from std.collections.list import _ListIter
 from std.testing import TestSuite, assert_true
 
 
-def test_iter() raises:
+fn test_iter() raises:
     var l: List = [1, 2, 3]
     var it = iter(l)
     assert_true(type_of(it) == _ListIter[Int, origin_of(l)])
@@ -25,5 +25,5 @@ def test_iter() raises:
     assert_true(type_of(_it2) == _ListIter[Int, origin_of(l)])
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

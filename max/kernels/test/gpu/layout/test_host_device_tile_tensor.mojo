@@ -21,13 +21,13 @@ comptime N = 16
 comptime VecLayout = RowMajorLayout[ComptimeInt[N]]
 
 
-def add_one_kernel(t: TileTensor[.float32, VecLayout, MutAnyOrigin]):
+fn add_one_kernel(t: TileTensor[.float32, VecLayout, MutAnyOrigin]):
     var i = Int(global_idx.x)
     if i < N:
         t[i] += 1
 
 
-def test_static_layout_dims() raises:
+fn test_static_layout_dims() raises:
     var ctx = DeviceContext()
     var t = HostDeviceTileTensor[.float32](row_major[4, 6](), ctx)
     var host = t.host_tensor()
@@ -39,7 +39,7 @@ def test_static_layout_dims() raises:
     assert_equal(device.dim[1](), 6)
 
 
-def test_runtime_layout_dims() raises:
+fn test_runtime_layout_dims() raises:
     var ctx = DeviceContext()
     var m = 5
     var t = HostDeviceTileTensor[.float32](row_major(m, Idx[4]), ctx)
@@ -48,7 +48,7 @@ def test_runtime_layout_dims() raises:
     assert_equal(t.device_tensor().num_elements(), 20)
 
 
-def test_round_trip() raises:
+fn test_round_trip() raises:
     var ctx = DeviceContext()
     var t = HostDeviceTileTensor[.float32](row_major[N](), ctx)
     var host = t.host_tensor()
@@ -63,7 +63,7 @@ def test_round_trip() raises:
         assert_equal(host[i], Float32(i + 1))
 
 
-def test_views_do_not_copy() raises:
+fn test_views_do_not_copy() raises:
     var ctx = DeviceContext()
     var t = HostDeviceTileTensor[.float32](row_major[N](), ctx)
     var host = t.host_tensor()
@@ -79,7 +79,7 @@ def test_views_do_not_copy() raises:
         assert_equal(host[i], Float32(i))
 
 
-def test_host_only() raises:
+fn test_host_only() raises:
     var t = HostDeviceTileTensor[.float32](row_major[N]())
     var host = t.host_tensor()
     for i in range(N):
@@ -92,7 +92,7 @@ def test_host_only() raises:
         _ = t.device_tensor()
 
 
-def main() raises:
+fn main() raises:
     test_static_layout_dims()
     test_runtime_layout_dims()
     test_round_trip()

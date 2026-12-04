@@ -24,12 +24,12 @@ from linalg.mxfp4_dequant import dequant_mxfp4
 from linalg.fp4_utils import E2M1_TO_FLOAT32
 
 
-def _pack_fp4_pair(low: UInt8, high: UInt8) -> UInt8:
+fn _pack_fp4_pair(low: UInt8, high: UInt8) -> UInt8:
     """Packs two 4-bit FP4 values into one uint8 byte."""
     return (high & UInt8(0x0F)) << UInt8(4) | (low & UInt8(0x0F))
 
 
-def _e8m0_to_float32(bits: UInt8) -> Float32:
+fn _e8m0_to_float32(bits: UInt8) -> Float32:
     """Converts float8_e8m0fnu scale byte to float32: 2^(exp-127)."""
     if bits == UInt8(0):
         return Float32(0.0)
@@ -37,7 +37,7 @@ def _e8m0_to_float32(bits: UInt8) -> Float32:
     return bitcast[.float32](f32_bits)
 
 
-def _cpu_dequant_mxfp4[
+fn _cpu_dequant_mxfp4[
     out_dtype: DType = .bfloat16
 ](
     expected: MutPointer[Scalar[out_dtype], _],
@@ -66,7 +66,7 @@ def _cpu_dequant_mxfp4[
             expected[row * num_cols + col] = result
 
 
-def test_mxfp4_dequant[
+fn test_mxfp4_dequant[
     num_rows: Int,
     num_cols: Int,
     out_dtype: DType = .bfloat16,
@@ -197,7 +197,7 @@ def test_mxfp4_dequant[
     print("    PASS max_err=", max_err)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         print("MXFP4 Dequant Smoke Tests (H100 SM90)")
         print("======================================")

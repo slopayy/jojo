@@ -22,7 +22,7 @@ from std.utils.static_tuple import StaticTuple
 from linalg.fp4_utils import NVFP4_SF_DTYPE, NVFP4_SF_VECTOR_SIZE
 
 
-def run_matmul_sm100_block_scaled_fp4_small_bn_suite[
+fn run_matmul_sm100_block_scaled_fp4_small_bn_suite[
     suite_scales_dtype: DType,
     suite_sf_vector_size: Int,
 ]() raises:
@@ -236,7 +236,7 @@ def run_matmul_sm100_block_scaled_fp4_small_bn_suite[
         comptime small_bn_block_tile = Index(128, 8, BK)
         comptime small_bn_umma = Index(128, 8, MMA_K)
 
-        def test_small_bn[N: Int, K: Int]() raises {imm}:
+        fn test_small_bn[N: Int, K: Int]() raises {imm}:
             test_blackwell_block_scaled_matmul_tma_umma_warp_specialized[
                 dtype,
                 dtype,
@@ -347,7 +347,7 @@ def run_matmul_sm100_block_scaled_fp4_small_bn_suite[
         )
 
 
-def main() raises:
+fn main() raises:
     run_matmul_sm100_block_scaled_fp4_small_bn_suite[
         suite_scales_dtype=NVFP4_SF_DTYPE,
         suite_sf_vector_size=NVFP4_SF_VECTOR_SIZE,

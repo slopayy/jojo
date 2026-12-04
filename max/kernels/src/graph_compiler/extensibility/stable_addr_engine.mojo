@@ -55,12 +55,12 @@ struct StableStorage[
     """Scalar elements between the slot's data pointer and this handle."""
 
     @inline(.always)
-    def __init__(out self, addr: StableAddr):
+    fn __init__(out self, addr: StableAddr):
         """Initialize the stable storage from a stable address with 0 offset."""
         self = Self(addr, 0)
 
     @inline(.always)
-    def __init__(out self, ptr: Pointer[NoneType, _]):
+    fn __init__(out self, ptr: Pointer[NoneType, _]):
         """Initializes the stable storage over the slot at address `ptr`, with
         0 offset.
 
@@ -82,7 +82,7 @@ struct StableStorage[
         )
 
     @inline(.always)
-    def _leaf_ptr(
+    fn _leaf_ptr(
         self,
     ) -> Pointer[
         Scalar[Self.dtype], Self.origin, address_space=Self.address_space
@@ -165,7 +165,7 @@ struct StableAddrEngine[*, element_width: Int = 1](TensorEngine):
     """
 
     @staticmethod
-    def write_type_name_to(mut writer: Some[Writer]):
+    fn write_type_name_to(mut writer: Some[Writer]):
         """Writes the engine type name representation to the writer.
 
         Args:
@@ -176,7 +176,7 @@ struct StableAddrEngine[*, element_width: Int = 1](TensorEngine):
     @doc_hidden
     @staticmethod
     @inline(.always)
-    def unsafe_ptr[
+    fn unsafe_ptr[
         mut: Bool,
         dtype: DType,
         origin: Origin[mut=mut],
@@ -209,7 +209,7 @@ struct StableAddrEngine[*, element_width: Int = 1](TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def unsafe_cast[
+    fn unsafe_cast[
         to_mut: Bool,
         //,
         to_dtype: DType,
@@ -242,7 +242,7 @@ struct StableAddrEngine[*, element_width: Int = 1](TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def load[
+    fn load[
         dtype: DType,
         //,
         width: SIMDLength,
@@ -278,7 +278,7 @@ struct StableAddrEngine[*, element_width: Int = 1](TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def load[
+    fn load[
         dtype: DType,
         //,
         width: SIMDLength,
@@ -318,7 +318,7 @@ struct StableAddrEngine[*, element_width: Int = 1](TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def store[
+    fn store[
         dtype: DType,
         alignment: Int,
         *,
@@ -344,7 +344,7 @@ struct StableAddrEngine[*, element_width: Int = 1](TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def store[
+    fn store[
         dtype: DType,
         alignment: Int,
         *,
@@ -386,7 +386,7 @@ struct StableAddrEngine[*, element_width: Int = 1](TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def offset[
+    fn offset[
         offset_mut: Bool,
         offset_types: TypeList[Trait=CoordLike, ...],
         //,
@@ -429,7 +429,7 @@ struct StableAddrEngine[*, element_width: Int = 1](TensorEngine):
         }
 
     @staticmethod
-    def distance[
+    fn distance[
         dtype: DType, address_space: AddressSpace, //
     ](
         storage: Self.StorageType[mut=False, dtype, _, address_space],
@@ -463,7 +463,7 @@ struct StableAddrEngine[*, element_width: Int = 1](TensorEngine):
 
     @staticmethod
     @inline(.always)
-    def copy_from[
+    fn copy_from[
         SelfLayoutType: TensorLayout,
         self_origin: MutOrigin,
         self_address_space: AddressSpace,
@@ -546,7 +546,7 @@ Parameters:
 
 
 @inline(.always)
-def stable_tile_tensor[
+fn stable_tile_tensor[
     LayoutType: TensorLayout, //, dtype: DType
 ](addr: StableAddr, layout: LayoutType) -> StableTileTensor[dtype, LayoutType]:
     """Builds a `StableAddrEngine`-backed `TileTensor` over a stable address

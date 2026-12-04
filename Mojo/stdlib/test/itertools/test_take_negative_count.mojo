@@ -16,7 +16,7 @@ from std.testing import TestSuite
 
 
 # CHECK-LABEL: test_take_negative_count
-def test_take_negative_count() raises:
+fn test_take_negative_count() raises:
     print("== test_take_negative_count")
     var nums = [1, 2, 3]
     # CHECK: The `count` argument must be non-negative
@@ -26,5 +26,5 @@ def test_take_negative_count() raises:
     print("is never reached")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

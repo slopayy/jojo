@@ -34,7 +34,7 @@ comptime depth_v = 512
 comptime num_threads = (BM // WM) * (BN // WN) * 32
 
 
-def _mla_decode_kernel[
+fn _mla_decode_kernel[
     dtype: DType, k_t: MHAOperand, num_keys: Int
 ](
     q: UnsafePointer[Scalar[dtype], MutAnyOrigin],
@@ -57,7 +57,7 @@ def _mla_decode_kernel[
     ](q, k, output, exp_sum, qk_max, Float32(0.125), num_keys, 1, NullMask(), 0)
 
 
-def _check_mla_decode[dtype: DType, keys: Int](ctx: DeviceContext) raises:
+fn _check_mla_decode[dtype: DType, keys: Int](ctx: DeviceContext) raises:
     comptime key_rows = ceildiv(keys, BN) * BN
     comptime q_size = BM * depth
     comptime k_size = key_rows * depth
@@ -150,7 +150,7 @@ def _check_mla_decode[dtype: DType, keys: Int](ctx: DeviceContext) raises:
         assert_equal(out_host[i], Scalar[dtype](42))
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         _check_mla_decode[.bfloat16, 128](ctx)
         _check_mla_decode[.bfloat16, 100](ctx)

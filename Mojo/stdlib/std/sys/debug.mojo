@@ -14,7 +14,7 @@
 
 
 @inline(.nodebug)
-def breakpointhook():
+fn breakpointhook():
     """Cause an execution trap with the intention of requesting the attention
     of a debugger."""
     __mlir_op.`llvm.intr.debugtrap`()

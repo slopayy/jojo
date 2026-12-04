@@ -23,7 +23,7 @@ from layout import TileTensor, row_major, stack_allocation
 from std.testing import assert_true
 
 
-def test_copy_dram_to_sram_async(ctx: DeviceContext) raises:
+fn test_copy_dram_to_sram_async(ctx: DeviceContext) raises:
     print("== test_copy_dram_to_sram_async")
     comptime tensor_layout = row_major[4, 16]()
     var tensor = HostDeviceTileTensor[.float32](tensor_layout, ctx)
@@ -32,7 +32,7 @@ def test_copy_dram_to_sram_async(ctx: DeviceContext) raises:
 
     var check_state = True
 
-    def copy_to_sram_test_kernel(
+    fn copy_to_sram_test_kernel(
         dram_tensor: TileTensor[
             .float32, type_of(tensor_layout), ImmutAnyOrigin
         ],
@@ -71,6 +71,6 @@ def test_copy_dram_to_sram_async(ctx: DeviceContext) raises:
     assert_true(check_state, "Inconsistent values in shared memory")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_copy_dram_to_sram_async(ctx)

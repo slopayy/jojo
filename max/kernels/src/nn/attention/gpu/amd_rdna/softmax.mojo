@@ -107,7 +107,7 @@ struct SoftmaxRDNA[
     var correction: Self.ScoreFragTensorType
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         self.rowmax_tensor = tt_stack_allocation[
             dtype=Self.dtype, address_space=.LOCAL
         ](Self.row_layout)
@@ -125,7 +125,7 @@ struct SoftmaxRDNA[
         ](Self.score_frag_layout).fill(1)
 
     @inline(.always)
-    def _score_row_idx[col_tile: Int, row: Int](self, lane_row: Int) -> UInt32:
+    fn _score_row_idx[col_tile: Int, row: Int](self, lane_row: Int) -> UInt32:
         """Map (col_tile, lane_row, row) to a linear score matrix row index."""
         return (
             UInt32(col_tile)
@@ -136,7 +136,7 @@ struct SoftmaxRDNA[
         )
 
     @inline(.always)
-    def _reduce_rows[
+    fn _reduce_rows[
         is_max: Bool
     ](
         self,
@@ -271,7 +271,7 @@ struct SoftmaxRDNA[
                         )
 
     @inline(.always)
-    def calculate_qk_max(
+    fn calculate_qk_max(
         self,
         score: TileTensor[Self.dtype, ...],
         warp_scratch: TileTensor[mut=True, Self.dtype, ...],
@@ -279,7 +279,7 @@ struct SoftmaxRDNA[
         self._reduce_rows[is_max=True](score, warp_scratch)
 
     @inline(.always)
-    def calculate_qk_sum(
+    fn calculate_qk_sum(
         self,
         score: TileTensor[Self.dtype, ...],
         warp_scratch: TileTensor[mut=True, Self.dtype, ...],
@@ -287,7 +287,7 @@ struct SoftmaxRDNA[
         self._reduce_rows[is_max=False](score, warp_scratch)
 
     @inline(.always)
-    def exp(self, score: TileTensor[mut=True, Self.dtype, ...]):
+    fn exp(self, score: TileTensor[mut=True, Self.dtype, ...]):
         comptime assert score.flat_rank == 2
         comptime assert Self.frag_is_row_vector
         var score_reg_tile = score.vectorize[1, Self.frag_size]()
@@ -305,7 +305,7 @@ struct SoftmaxRDNA[
                 )
 
     @inline(.always)
-    def calculate_correction(self):
+    fn calculate_correction(self):
         comptime for col_tile in range(Self.num_colwise_tiles):
             comptime for row in range(Self.frag_num_rows):
                 self.correction[col_tile, row] = Self.exp_function(
@@ -314,7 +314,7 @@ struct SoftmaxRDNA[
                 )
 
     @inline(.always)
-    def update_output(self, output: TileTensor[mut=True, Self.dtype, ...]):
+    fn update_output(self, output: TileTensor[mut=True, Self.dtype, ...]):
         comptime assert output.flat_rank == 2
         comptime assert Self.frag_is_row_vector
         var output_reg_tile = output.vectorize[1, Self.frag_size]()
@@ -331,7 +331,7 @@ struct SoftmaxRDNA[
             ](self.correction[col_tile, 0][0])
 
     @inline(.always)
-    def update_sum(self):
+    fn update_sum(self):
         comptime for col_tile in range(Self.num_colwise_tiles):
             comptime for row in range(Self.frag_num_rows):
                 self.rowsum_tensor[col_tile, row] = (
@@ -341,13 +341,13 @@ struct SoftmaxRDNA[
                 )
 
     @inline(.always)
-    def update_max(self):
+    fn update_max(self):
         comptime for i in range(Self.num_colwise_tiles):
             comptime for j in range(Self.frag_num_rows):
                 self.rowmax_tensor[i, j] = self.score_frag_rowmax[i, j]
 
     @inline(.always)
-    def full(
+    fn full(
         self,
         output: TileTensor[mut=True, Self.dtype, ...],
         score: TileTensor[mut=True, Self.dtype, ...],

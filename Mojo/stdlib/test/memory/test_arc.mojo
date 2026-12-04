@@ -17,14 +17,14 @@ from test_utils import ObservableDel, check_write_to
 from std.testing import assert_equal, assert_false, assert_true, TestSuite
 
 
-def test_basic() raises:
+fn test_basic() raises:
     var p = ArcPointer(4)
     var p2 = p
     p2[] = 3
     assert_equal(3, p[])
 
 
-def test_is() raises:
+fn test_is() raises:
     var p = ArcPointer(3)
     var p2 = p
     var p3 = ArcPointer(3)
@@ -34,7 +34,7 @@ def test_is() raises:
     assert_true(p is not p3)
 
 
-def test_deleter_not_called_until_no_references() raises:
+fn test_deleter_not_called_until_no_references() raises:
     var deleted = False
     var p = ArcPointer(ObservableDel(Pointer(to=deleted)))
     var p2 = p
@@ -49,7 +49,7 @@ def test_deleter_not_called_until_no_references() raises:
     assert_true(deleted)
 
 
-def test_deleter_not_called_until_no_references_explicit_copy() raises:
+fn test_deleter_not_called_until_no_references_explicit_copy() raises:
     var deleted = False
     var p = ArcPointer(ObservableDel(Pointer(to=deleted)))
     var p2 = p.copy()
@@ -64,7 +64,7 @@ def test_deleter_not_called_until_no_references_explicit_copy() raises:
     assert_true(deleted)
 
 
-def test_count() raises:
+fn test_count() raises:
     var a = ArcPointer(10)
     var b = a.copy()
     var c = a
@@ -75,7 +75,7 @@ def test_count() raises:
     assert_equal(UInt64(1), a.count())
 
 
-def test_ptr() raises:
+fn test_ptr() raises:
     var p = ArcPointer(42)
     assert_equal(42, p.ptr()[])
 
@@ -88,7 +88,7 @@ def test_ptr() raises:
     assert_equal(Int(p.ptr()), Int(p2.ptr()))
 
 
-def test_unsafe_take_allocation_and_construct_from_raw_ptr() raises:
+fn test_unsafe_take_allocation_and_construct_from_raw_ptr() raises:
     var deleted = False
     var leaked = ArcPointer(ObservableDel(Pointer(to=deleted)))
 
@@ -100,7 +100,7 @@ def test_unsafe_take_allocation_and_construct_from_raw_ptr() raises:
     assert_true(deleted)
 
 
-def test_unsafe_take_allocation_does_not_decrement_refcount() raises:
+fn test_unsafe_take_allocation_does_not_decrement_refcount() raises:
     var leaked = ArcPointer(42)
     var copy = leaked.copy()
 
@@ -116,12 +116,12 @@ def test_unsafe_take_allocation_does_not_decrement_refcount() raises:
     assert_equal(UInt64(1), p.count())
 
 
-def test_write_to() raises:
+fn test_write_to() raises:
     check_write_to(ArcPointer(42), expected="42", is_repr=False)
     check_write_to(ArcPointer("hello"), expected="hello", is_repr=False)
 
 
-def test_write_repr_to() raises:
+fn test_write_repr_to() raises:
     check_write_to(
         ArcPointer(42),
         expected="ArcPointer[SIMD[DType.int, 1]](Int(42))",
@@ -134,7 +134,7 @@ def test_write_repr_to() raises:
     )
 
 
-def test_hash() raises:
+fn test_hash() raises:
     var p = ArcPointer(42)
     var q = p  # same allocation
 
@@ -150,7 +150,7 @@ def test_hash() raises:
     assert_true(hash(p) != hash(s))
 
 
-def test_eq() raises:
+fn test_eq() raises:
     var p = ArcPointer(42)
     var q = p  # same allocation
 
@@ -174,7 +174,7 @@ def test_eq() raises:
 # ---------------------------------------------------------------------------
 
 
-def test_weak_basic_upgrade() raises:
+fn test_weak_basic_upgrade() raises:
     var p = ArcPointer(7)
     var w = WeakPointer(downgrade=p)
     assert_equal(UInt64(1), p.count())
@@ -188,7 +188,7 @@ def test_weak_basic_upgrade() raises:
     _ = up^
 
 
-def test_downgrade_does_not_change_strong_count() raises:
+fn test_downgrade_does_not_change_strong_count() raises:
     var p = ArcPointer(1)
     assert_equal(UInt64(1), p.count())
 
@@ -200,7 +200,7 @@ def test_downgrade_does_not_change_strong_count() raises:
     assert_equal(UInt64(0), p.weak_count())
 
 
-def test_weak_count_via_arc() raises:
+fn test_weak_count_via_arc() raises:
     var p = ArcPointer(0)
     assert_equal(UInt64(0), p.weak_count())
 
@@ -221,7 +221,7 @@ def test_weak_count_via_arc() raises:
     assert_equal(UInt64(0), p.weak_count())
 
 
-def test_upgrade_increments_strong() raises:
+fn test_upgrade_increments_strong() raises:
     var p = ArcPointer(99)
     var w = WeakPointer(downgrade=p)
 
@@ -233,7 +233,7 @@ def test_upgrade_increments_strong() raises:
     assert_equal(UInt64(1), p.count())
 
 
-def test_upgrade_fails_after_last_strong_dropped() raises:
+fn test_upgrade_fails_after_last_strong_dropped() raises:
     var p = ArcPointer(123)
     var w = WeakPointer(downgrade=p)
     _ = p^
@@ -243,7 +243,7 @@ def test_upgrade_fails_after_last_strong_dropped() raises:
     assert_equal(UInt64(0), w.strong_count())
 
 
-def test_upgrade_returns_none_after_strong_drop() raises:
+fn test_upgrade_returns_none_after_strong_drop() raises:
     var deleted = False
     var p = ArcPointer(ObservableDel(Pointer(to=deleted)))
     var w = WeakPointer(downgrade=p)
@@ -256,7 +256,7 @@ def test_upgrade_returns_none_after_strong_drop() raises:
     _ = w^
 
 
-def test_payload_destroyed_when_strong_zero_even_with_weak() raises:
+fn test_payload_destroyed_when_strong_zero_even_with_weak() raises:
     var deleted = False
     var p = ArcPointer(ObservableDel(Pointer(to=deleted)))
     var w = WeakPointer(downgrade=p)
@@ -265,7 +265,7 @@ def test_payload_destroyed_when_strong_zero_even_with_weak() raises:
     assert_true(deleted)
 
 
-def test_allocation_kept_alive_by_weak() raises:
+fn test_allocation_kept_alive_by_weak() raises:
     # Strong drops while weak is live: weak.strong_count and weak.try_upgrade
     # must still be safe to call.
     var p = ArcPointer(5)
@@ -279,7 +279,7 @@ def test_allocation_kept_alive_by_weak() raises:
     _ = w^
 
 
-def test_weak_clone_increments_weak_count() raises:
+fn test_weak_clone_increments_weak_count() raises:
     var p = ArcPointer(11)
     var w1 = WeakPointer(downgrade=p)
     assert_equal(UInt64(1), p.weak_count())
@@ -296,7 +296,7 @@ def test_weak_clone_increments_weak_count() raises:
     assert_equal(UInt64(0), p.weak_count())
 
 
-def test_weak_upgraded_arc_keeps_payload_alive() raises:
+fn test_weak_upgraded_arc_keeps_payload_alive() raises:
     var deleted = False
     var p = ArcPointer(ObservableDel(Pointer(to=deleted)))
     var w = WeakPointer(downgrade=p)
@@ -315,7 +315,7 @@ def test_weak_upgraded_arc_keeps_payload_alive() raises:
     _ = w^
 
 
-def test_multiple_upgrades_then_drops() raises:
+fn test_multiple_upgrades_then_drops() raises:
     var p = ArcPointer(42)
     var w = WeakPointer(downgrade=p)
 
@@ -331,7 +331,7 @@ def test_multiple_upgrades_then_drops() raises:
     _ = w^
 
 
-def test_weak_count() raises:
+fn test_weak_count() raises:
     var p = ArcPointer(0)
     var w = WeakPointer(downgrade=p)
     assert_equal(UInt64(1), w.strong_count())
@@ -343,7 +343,7 @@ def test_weak_count() raises:
     _ = w^
 
 
-def test_only_weak_no_strong_then_free() raises:
+fn test_only_weak_no_strong_then_free() raises:
     # Multiple WeakPointers outliving the last strong. Payload is destroyed
     # promptly when the last strong drops; weaks remain valid handles whose
     # try_upgrade() returns None.
@@ -360,7 +360,7 @@ def test_only_weak_no_strong_then_free() raises:
     _ = w3^
 
 
-def test_lifetime_probe_arc_drop_with_weak_in_scope() raises:
+fn test_lifetime_probe_arc_drop_with_weak_in_scope() raises:
     var deleted = False
     var p = ArcPointer(ObservableDel(Pointer(to=deleted)))
     var w = WeakPointer(downgrade=p)
@@ -375,5 +375,5 @@ def test_lifetime_probe_arc_drop_with_weak_in_scope() raises:
     assert_true(observed)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

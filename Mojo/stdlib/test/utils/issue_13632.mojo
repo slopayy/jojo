@@ -14,21 +14,21 @@
 from std.testing import TestSuite, assert_equal
 
 
-def sum_items(data: List[Int8]) -> Int:
+fn sum_items(data: List[Int8]) -> Int:
     var sum: Int = 0
     for item in data:
         sum += Int(item)
     return sum
 
 
-def make_abcd_vector() -> List[Int8]:
+fn make_abcd_vector() -> List[Int8]:
     return [97, 98, 99, 100]
 
 
-def test_issue_13632() raises:
+fn test_issue_13632() raises:
     var vec = make_abcd_vector()
     assert_equal(sum_items(vec), 394)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

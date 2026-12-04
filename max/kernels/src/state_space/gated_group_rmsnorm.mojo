@@ -86,7 +86,7 @@ from nn.activations import silu
 
 
 @__name(t"gated_group_rmsnorm_{dtype}_{gate_dtype}")
-def gated_group_rmsnorm_kernel[
+fn gated_group_rmsnorm_kernel[
     dtype: DType,
     gate_dtype: DType,
     OutLayout: TensorLayout,
@@ -170,7 +170,7 @@ comptime VEC_BLK = 128
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(VEC_BLK))
 )
 @__name(t"gated_group_rmsnorm_vec_{dtype}_{gate_dtype}")
-def gated_group_rmsnorm_vec_kernel[
+fn gated_group_rmsnorm_vec_kernel[
     dtype: DType,
     gate_dtype: DType,
     group_size: Int,
@@ -249,7 +249,7 @@ def gated_group_rmsnorm_vec_kernel[
 
 
 @inline(.always)
-def _is_vec_ok(t: TileTensor) -> Bool:
+fn _is_vec_ok(t: TileTensor) -> Bool:
     """Returns whether `t` can be read as aligned 16-byte vectors along rows."""
     comptime rank = t.flat_rank
     var row_ok = True
@@ -265,7 +265,7 @@ def _is_vec_ok(t: TileTensor) -> Bool:
 
 
 @inline(.always)
-def gated_group_rmsnorm_gpu[
+fn gated_group_rmsnorm_gpu[
     dtype: DType,
     gate_dtype: DType,
     group_size: Int,
@@ -370,7 +370,7 @@ def gated_group_rmsnorm_gpu[
 # ===----------------------------------------------------------------------=== #
 
 
-def gated_group_rmsnorm_cpu[
+fn gated_group_rmsnorm_cpu[
     dtype: DType,
     gate_dtype: DType,
     GateFn: ImplicitlyCopyable

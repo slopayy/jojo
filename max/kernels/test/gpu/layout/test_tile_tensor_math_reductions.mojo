@@ -18,7 +18,7 @@ from max.gpu.host import DeviceContext
 from std.testing import assert_equal
 
 
-def mixed_dtype_reductions(
+fn mixed_dtype_reductions(
     src: TileTensor[.float16, type_of(row_major[12]()), ImmutAnyOrigin],
     dst: TileTensor[.float32, type_of(row_major[16]()), MutAnyOrigin],
 ):
@@ -34,7 +34,7 @@ def mixed_dtype_reductions(
         dst[14 + i] = rows_max[i].cast[.float32]()
 
 
-def vector_reductions(
+fn vector_reductions(
     src: TileTensor[.float32, type_of(row_major[25]()), ImmutAnyOrigin],
     dst: TileTensor[.float32, type_of(row_major[76]()), MutAnyOrigin],
 ):
@@ -68,7 +68,7 @@ def vector_reductions(
             dst[68 + 4 * i + lane] = allocated_rows_max[i][lane]
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         var mixed_src = HostDeviceTileTensor[.float16](row_major[12](), ctx)
         var mixed_dst = HostDeviceTileTensor[.float32](row_major[16](), ctx)

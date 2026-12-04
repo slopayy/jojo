@@ -25,12 +25,12 @@ comptime NUM_TILES = 3
 comptime TOTAL = TILE_SIZE * NUM_TILES
 
 
-def _fill(mut data: Array[Int32, TOTAL]):
+fn _fill(mut data: Array[Int32, TOTAL]):
     for i in range(TOTAL):
         data[i] = Int32(i)
 
 
-def test_contiguous_walk() raises:
+fn test_contiguous_walk() raises:
     var data = Array[Int32, TOTAL](uninitialized=True)
     _fill(data)
 
@@ -48,7 +48,7 @@ def test_contiguous_walk() raises:
     assert_equal(Int(it.offset), TOTAL)
 
 
-def test_circular_wrap() raises:
+fn test_circular_wrap() raises:
     var data = Array[Int32, TOTAL](uninitialized=True)
     _fill(data)
 
@@ -61,7 +61,7 @@ def test_circular_wrap() raises:
         it._incr()
 
 
-def test_next_and_iadd() raises:
+fn test_next_and_iadd() raises:
     var data = Array[Int32, TOTAL](uninitialized=True)
     _fill(data)
 
@@ -85,7 +85,7 @@ def test_next_and_iadd() raises:
     assert_equal(Int(it.offset), 2 * TILE_SIZE)
 
 
-def test_explicit_stride_and_offset() raises:
+fn test_explicit_stride_and_offset() raises:
     # Column tiles of a row-major 2x12 matrix: tile (2, 4) with row stride 12
     # and a step of 4 elements to the right.
     var data = Array[Int32, 24](uninitialized=True)
@@ -114,7 +114,7 @@ def test_explicit_stride_and_offset() raises:
         it._incr()
 
 
-def test_masked_carries_valid_rows() raises:
+fn test_masked_carries_valid_rows() raises:
     var data = Array[Int32, TOTAL](uninitialized=True)
     _fill(data)
 
@@ -130,7 +130,7 @@ def test_masked_carries_valid_rows() raises:
     assert_true(it.next().num_valid_rows == 1)
 
 
-def test_reshape_and_bitcast() raises:
+fn test_reshape_and_bitcast() raises:
     var data = Array[Int32, TOTAL](uninitialized=True)
     _fill(data)
 
@@ -156,5 +156,5 @@ def test_reshape_and_bitcast() raises:
     assert_equal(Int(as_uint[][1, 2]), TILE_SIZE + TILE_COLS + 2)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

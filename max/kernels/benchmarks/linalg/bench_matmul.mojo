@@ -24,11 +24,11 @@ from std.memory import Alignment, dealloc, Layout
 from std.testing import assert_almost_equal
 
 
-def _ri(v: Int) -> Int64:
+fn _ri(v: Int) -> Int64:
     return Int64(v)
 
 
-def gemm_naive(a: TileTensor, b: TileTensor, c: TileTensor[mut=True, ...]):
+fn gemm_naive(a: TileTensor, b: TileTensor, c: TileTensor[mut=True, ...]):
     """Naive reference matmul. Accumulates into an `acc_type` (f32 for f16/bf16
     output) scratch buffer so that verification matches the main matmul's
     internal fp32-scratch behavior."""
@@ -51,7 +51,7 @@ def gemm_naive(a: TileTensor, b: TileTensor, c: TileTensor[mut=True, ...]):
         c.ptr[idx] = accum[idx].cast[c.dtype]()
 
 
-def verify(a: TileTensor, b: TileTensor, c: TileTensor):
+fn verify(a: TileTensor, b: TileTensor, c: TileTensor):
     var m = Int(c.dim[0]())
     var n = Int(c.dim[1]())
 
@@ -69,7 +69,7 @@ def verify(a: TileTensor, b: TileTensor, c: TileTensor):
                 abort(String(e))
 
 
-def bench_matmul_spec(mut m: Bench, spec: MatmulSpec) raises:
+fn bench_matmul_spec(mut m: Bench, spec: MatmulSpec) raises:
     # disatch to bench_matmul with concrete spec type
     m.bench_with_input(
         bench_matmul[spec.static_info],
@@ -80,7 +80,7 @@ def bench_matmul_spec(mut m: Bench, spec: MatmulSpec) raises:
     )
 
 
-def bench_matmul[
+fn bench_matmul[
     static: MatmulSpecStatic
 ](mut bencher: Bencher, spec: MatmulSpec[static]) raises:
     comptime a_type = spec.static_info.a_type
@@ -126,7 +126,7 @@ def bench_matmul[
         pack_b_ndbuffer[a_type, c_type](b, bp)
 
     @inline(.always)
-    def bench_fn() raises {var a, var b, var c, var bp}:
+    fn bench_fn() raises {var a, var b, var c, var bp}:
         comptime bench_matmul = matmul[
             transpose_b=False, b_packed=b_packed, saturated_vnni=False
         ]
@@ -159,7 +159,7 @@ struct MatmulSpec[static_info: MatmulSpecStatic](ImplicitlyCopyable, Writable):
     var n: Int
     var k: Int
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes a string representation of the matmul spec.
 
         Args:
@@ -182,11 +182,11 @@ struct MatmulSpec[static_info: MatmulSpecStatic](ImplicitlyCopyable, Writable):
             Self.static_info.c_type,
         )
 
-    def flops(self) -> Int:
+    fn flops(self) -> Int:
         return 2 * self.m * self.n * self.k
 
 
-def main() raises:
+fn main() raises:
     var m = Bench(BenchConfig(num_repetitions=2))
 
     comptime packed_float32 = MatmulSpecStatic(

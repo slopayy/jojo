@@ -17,7 +17,7 @@ from std.random import randn
 from layout import TileTensor
 
 
-def random_normal[
+fn random_normal[
     dtype: DType,
     mean: Float64,
     variance: Float64,

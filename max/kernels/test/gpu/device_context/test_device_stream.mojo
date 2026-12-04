@@ -18,7 +18,7 @@ from std.testing import assert_equal, assert_true
 
 
 # Simple kernel for testing stream execution
-def simple_kernel(
+fn simple_kernel(
     input: ImmPointer[Float32, ImmutAnyOrigin],
     output: MutPointer[Float32, MutAnyOrigin],
     len_dev: Int32,
@@ -33,7 +33,7 @@ def simple_kernel(
     output[tid] = input[tid] * multiplier
 
 
-def test_stream_priority_range(ctx: DeviceContext) raises:
+fn test_stream_priority_range(ctx: DeviceContext) raises:
     print("Test that stream_priority_range() returns a valid priority range.")
     var priority_range = ctx.stream_priority_range()
 
@@ -45,7 +45,7 @@ def test_stream_priority_range(ctx: DeviceContext) raises:
     )
 
 
-def test_create_stream_default(ctx: DeviceContext) raises:
+fn test_create_stream_default(ctx: DeviceContext) raises:
     print("Test creating a stream with default parameters (blocking=True).")
     var stream = ctx.create_stream()
 
@@ -53,7 +53,7 @@ def test_create_stream_default(ctx: DeviceContext) raises:
     stream.synchronize()
 
 
-def test_create_stream_with_priority(ctx: DeviceContext) raises:
+fn test_create_stream_with_priority(ctx: DeviceContext) raises:
     print("Test creating streams with different priority values.")
     var priority_range = ctx.stream_priority_range()
 
@@ -134,7 +134,7 @@ def test_create_stream_with_priority(ctx: DeviceContext) raises:
         mid_priority_stream.synchronize()
 
 
-def test_multiple_priority_streams(ctx: DeviceContext) raises:
+fn test_multiple_priority_streams(ctx: DeviceContext) raises:
     print(
         "Test creating multiple streams with different priorities and"
         " concurrent kernel execution."
@@ -211,7 +211,7 @@ def test_multiple_priority_streams(ctx: DeviceContext) raises:
             assert_equal(output_host[i], expected)
 
 
-def test_concurrent_priority_streams(ctx: DeviceContext) raises:
+fn test_concurrent_priority_streams(ctx: DeviceContext) raises:
     print("Test concurrent execution on streams with different priorities.")
     var priority_range = ctx.stream_priority_range()
 
@@ -290,7 +290,7 @@ def test_concurrent_priority_streams(ctx: DeviceContext) raises:
         assert_equal(low_output_host[i], expected_low_val)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_stream_priority_range(ctx)
         test_create_stream_default(ctx)

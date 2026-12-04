@@ -17,10 +17,10 @@ from std.testing import assert_equal
 from std.testing import TestSuite
 
 
-def test_compile_debug_options() raises:
+fn test_compile_debug_options() raises:
     assert_equal(Int(OptimizationLevel), 0)
     assert_equal(String(DebugLevel), "none")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -71,7 +71,7 @@ struct ConvertE4M3FNToE4M3FNUZ:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         _trace_name: StaticString,
     ](
@@ -87,7 +87,7 @@ struct ConvertE4M3FNToE4M3FNUZ:
 
 
 @extensibility.register_shape_function("mo.convert_e4m3fn_to_e4m3fnuz")
-def convert_e4m3fn_to_e4m3fnuz_shape(
+fn convert_e4m3fn_to_e4m3fnuz_shape(
     input: Some[Tensor],
 ) -> IndexList[type_of(input).rank]:
     """Computes the output shape for the `mo.convert_e4m3fn_to_e4m3fnuz` graph op.
@@ -106,7 +106,7 @@ struct AvgPool:
     """Registers the `mo.avg_pool` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         count_boundary: Bool,
         dtype: DType,
         int_type: DType,
@@ -133,7 +133,7 @@ struct AvgPool:
 
 
 @extensibility.register_shape_function("mo.avg_pool")
-def avg_pool_shape(
+fn avg_pool_shape(
     input: Some[TileTensorable],
     filter: Some[TileTensorable],
     strides: Some[TileTensorable],
@@ -172,7 +172,7 @@ struct AvgPoolCeilModeTrue:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         count_boundary: Bool,
         dtype: DType,
         int_type: DType,
@@ -199,7 +199,7 @@ struct AvgPoolCeilModeTrue:
 
 
 @extensibility.register_shape_function("mo.avg_pool_ceil_mode_true")
-def avg_pool_ceil_mode_true_shape(
+fn avg_pool_ceil_mode_true_shape(
     input: Some[TileTensorable],
     filter: Some[TileTensorable],
     strides: Some[TileTensorable],
@@ -238,7 +238,7 @@ struct PadConstant:
     """Registers the `mo.pad.constant` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType, rank: Int, target: StaticString
     ](
         output: OutputTensor[dtype=dtype, rank=rank, ...],
@@ -271,7 +271,7 @@ struct PadConstant:
 
 
 @extensibility.register_shape_function("mo.pad.constant")
-def pad_constant_shape[
+fn pad_constant_shape[
     constant_dtype: DType,
 ](
     input: Some[TileTensorable],
@@ -299,7 +299,7 @@ struct PadRepeat:
     """Registers the `mo.pad.repeat` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -331,7 +331,7 @@ struct PadRepeat:
 
 
 @extensibility.register_shape_function("mo.pad.repeat")
-def pad_repeat_shape(
+fn pad_repeat_shape(
     input: Some[TileTensorable], padding: Some[TileTensorable]
 ) raises -> IndexList[type_of(input).rank]:
     """Computes the output shape for the `mo.pad.repeat` graph op."""
@@ -349,7 +349,7 @@ struct PadReflect:
     """Registers the `mo.pad.reflect` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -381,7 +381,7 @@ struct PadReflect:
 
 
 @extensibility.register_shape_function("mo.pad.reflect")
-def pad_reflect_shape(
+fn pad_reflect_shape(
     input: Some[TileTensorable], padding: Some[TileTensorable]
 ) raises -> IndexList[type_of(input).rank]:
     """Computes the output shape for the `mo.pad.reflect` graph op."""
@@ -394,7 +394,7 @@ def pad_reflect_shape(
     )
 
 
-def _index_list[size: Int](values: InputTensor) -> IndexList[size]:
+fn _index_list[size: Int](values: InputTensor) -> IndexList[size]:
     var result = IndexList[size](0)
 
     comptime for i in range(size):
@@ -402,7 +402,7 @@ def _index_list[size: Int](values: InputTensor) -> IndexList[size]:
     return result
 
 
-def _check_conv_attrs[
+fn _check_conv_attrs[
     spatial_rank: Int
 ](strides: InputTensor, dilation: InputTensor, paddings: InputTensor) raises:
     comptime assert (
@@ -424,7 +424,7 @@ struct ConvCPU:
     """Registers the `mo.conv` graph op for CPU devices."""
 
     @staticmethod
-    def execute[
+    fn execute[
         input_layout: StaticString,
         filter_layout: StaticString,
         has_epilogue_fusion: Bool,
@@ -444,7 +444,7 @@ struct ConvCPU:
         ctx: DeviceContext,
     ) capturing raises:
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             _dtype: DType, _width: SIMDLength, _alignment: Int = 1
         ](coords: Coord, val: SIMD[_dtype, _width]) {var output}:
             output._lambda_store[width=_width, element_alignment=_alignment](
@@ -516,7 +516,7 @@ struct ConvGPU:
     """Registers the `mo.conv` graph op for GPU devices."""
 
     @staticmethod
-    def execute[
+    fn execute[
         input_layout: StaticString,
         filter_layout: StaticString,
         has_epilogue_fusion: Bool,
@@ -538,7 +538,7 @@ struct ConvGPU:
         @__parameter
         @inline(.always)
         @__copy_capture(output)
-        def output_fn[
+        fn output_fn[
             _dtype: DType, _width: SIMDLength, _alignment: Int = 1
         ](coords: Coord, val: SIMD[_dtype, _width]):
             output._lambda_store[width=_width, element_alignment=_alignment](
@@ -576,7 +576,7 @@ struct ConvGPU:
 
 
 @extensibility.register_shape_function("mo.conv")
-def mo_conv_shape(
+fn mo_conv_shape(
     input: Some[TileTensorable],
     filter: Some[TileTensorable],
     strides: Some[TileTensorable],
@@ -613,7 +613,7 @@ struct Conv2dResidualAdd:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         stride_h: Int,
         stride_w: Int,
         pad_top: Int,
@@ -633,7 +633,7 @@ struct Conv2dResidualAdd:
         @__parameter
         @inline(.always)
         @__copy_capture(output, bias)
-        def output_fn[
+        fn output_fn[
             _dtype: DType, _width: SIMDLength, _alignment: Int = 1
         ](coords: Coord, val: SIMD[_dtype, _width]):
             var result = val
@@ -681,7 +681,7 @@ struct Conv2dResidualAdd:
 
 
 @extensibility.register_shape_function("conv2d_residual_add")
-def conv2d_residual_add_shape(
+fn conv2d_residual_add_shape(
     input: Some[Tensor],
     filter: Some[Tensor],
     source: Some[Tensor],
@@ -698,7 +698,7 @@ def conv2d_residual_add_shape(
     )
 
 
-def _check_conv_transpose_attrs[
+fn _check_conv_transpose_attrs[
     spatial_rank: Int
 ](
     strides: InputTensor,
@@ -734,7 +734,7 @@ struct ConvTransposeCPU:
     """Registers the `mo.conv_transpose` graph op for CPU devices."""
 
     @staticmethod
-    def execute[
+    fn execute[
         input_layout: StaticString,
         filter_layout: StaticString,
         has_epilogue_fusion: Bool,
@@ -750,7 +750,7 @@ struct ConvTransposeCPU:
         ctx: DeviceContext,
     ) capturing raises:
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             _dtype: DType, _width: SIMDLength, _alignment: Int = 1
         ](coords: Coord, val: SIMD[_dtype, _width]) {var output}:
             output._lambda_store[width=_width, element_alignment=_alignment](
@@ -802,7 +802,7 @@ struct ConvTransposeGPU:
     """Registers the `mo.conv_transpose` graph op for GPU devices."""
 
     @staticmethod
-    def execute[
+    fn execute[
         input_layout: StaticString,
         filter_layout: StaticString,
         has_epilogue_fusion: Bool,
@@ -818,7 +818,7 @@ struct ConvTransposeGPU:
         ctx: DeviceContext,
     ) capturing raises:
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             _dtype: DType, _width: SIMDLength, _alignment: Int = 1
         ](coords: Coord, val: SIMD[_dtype, _width]) {var output}:
             output._lambda_store[width=_width, element_alignment=_alignment](
@@ -864,7 +864,7 @@ struct ConvTransposeGPU:
 
 
 @extensibility.register_shape_function("mo.conv_transpose")
-def mo_conv_transpose_shape(
+fn mo_conv_transpose_shape(
     input: Some[TileTensorable],
     filter: Some[TileTensorable],
     strides: Some[TileTensorable],
@@ -901,7 +901,7 @@ struct LayoutTransformRSFC2FRSCf:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType, filter_rank: Int, packed_filter_rank: Int
     ](
         packed_filter: OutputTensor[dtype=dtype, rank=packed_filter_rank, ...],
@@ -917,7 +917,7 @@ struct LayoutTransformQRSFC2FQRSCf:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType, filter_rank: Int, packed_filter_rank: Int
     ](
         packed_filter: OutputTensor[dtype=dtype, rank=packed_filter_rank, ...],
@@ -933,12 +933,12 @@ struct PackConvFilterShape:
 
     @inline(.always)
     @staticmethod
-    def execute(filter_buf: InputTensor) raises:
+    fn execute(filter_buf: InputTensor) raises:
         raise Error("Only meant to be used for shape function!")
 
 
 @extensibility.register_shape_function("pack_conv_filter_shape")
-def pack_conv_filter_shape_fn[
+fn pack_conv_filter_shape_fn[
     input_shape: IntTuple,
     filter_shape: IntTuple,
     output_shape: IntTuple,
@@ -987,7 +987,7 @@ struct LayoutTransformQRSCF2FQRSCf:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType, filter_rank: Int, packed_rank: Int, num_groups: Int
     ](
         packed_filter: OutputTensor[dtype=dtype, rank=packed_rank, ...],
@@ -1005,7 +1005,7 @@ struct LayoutTransformRSCF2FRSCf:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType, filter_rank: Int, packed_rank: Int, num_groups: Int
     ](
         packed_filter: OutputTensor[dtype=dtype, rank=packed_rank, ...],
@@ -1023,7 +1023,7 @@ struct LayoutTransformFCRS2FRSCf:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType, filter_rank: Int, packed_rank: Int, num_groups: Int
     ](
         packed_filter: OutputTensor[dtype=dtype, rank=packed_rank, ...],
@@ -1041,7 +1041,7 @@ struct LayoutTransformFCQRS2FQRSCf:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType, filter_rank: Int, packed_rank: Int, num_groups: Int
     ](
         packed_filter: OutputTensor[dtype=dtype, rank=packed_rank, ...],

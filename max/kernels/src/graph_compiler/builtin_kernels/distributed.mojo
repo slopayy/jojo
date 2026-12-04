@@ -94,7 +94,7 @@ from .kernels import (
 )
 
 
-def _check_uniform_cols[
+fn _check_uniform_cols[
     dtype: DType, rank: Int, //, op: StaticString
 ](inputs: InputVariadicTensors[dtype=dtype, rank=rank, ...]) raises:
     """Rejects a world whose devices disagree on the column count.
@@ -142,7 +142,7 @@ struct DistributedAllReduceSum:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -212,7 +212,7 @@ struct DistributedAllReduceSum:
         # are defined inside closures.
         @inline(.always)
         @__parameter
-        def output_lambda[
+        fn output_lambda[
             output_index: Int,
             _dtype: DType,
             _width: SIMDLength,
@@ -257,7 +257,7 @@ struct DistributedAllReduceSum:
             logger.info("Executing: Vendor CCL")
 
             @inline(.always)
-            def launch_vendor_allreduce[
+            fn launch_vendor_allreduce[
                 index: Int
             ]() raises {
                 imm in_tensors,
@@ -292,7 +292,7 @@ struct DistributedAllReduceSum:
         # Custom allreduce path: hand the collective the whole world plus the
         # group width, and let it do its own group-local slicing internally.
         @inline(.always)
-        def launch_allreduce[
+        fn launch_allreduce[
             index: Int
         ]() raises {
             imm in_tensors,
@@ -324,7 +324,7 @@ struct DistributedReduceScatterSum:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -414,7 +414,7 @@ struct DistributedReduceScatterSum:
 
         @inline(.always)
         @__parameter
-        def output_lambda[
+        fn output_lambda[
             output_index: Int,
             _dtype: DType,
             _width: SIMDLength,
@@ -430,7 +430,7 @@ struct DistributedReduceScatterSum:
             )
 
         @inline(.always)
-        def launch_reducescatter[
+        fn launch_reducescatter[
             index: Int
         ]() raises {
             imm in_tensors,
@@ -462,7 +462,7 @@ struct DistributedAllGather:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -556,7 +556,7 @@ struct DistributedAllGather:
             )
 
         @inline(.always)
-        def launch_allgather[
+        fn launch_allgather[
             index: Int
         ]() raises {
             imm in_tensors,
@@ -589,7 +589,7 @@ struct DistributedBroadcast:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         root: Int,
@@ -649,7 +649,7 @@ struct DistributedBroadcast:
         )
 
         @inline(.always)
-        def launch_broadcast[
+        fn launch_broadcast[
             index: Int
         ]() raises {
             imm in_buf,
@@ -692,7 +692,7 @@ struct DistributedScatter:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         root: Int,
@@ -743,7 +743,7 @@ struct DistributedScatter:
             )
 
         @inline(.always)
-        def launch_scatter[
+        fn launch_scatter[
             index: Int
         ]() raises {
             imm in_tensors,
@@ -770,7 +770,7 @@ struct DistributedAllReduceAddRMSNormQuantFP8:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         output_type: DType,
         scales_type: DType,
@@ -853,7 +853,7 @@ struct DistributedAllReduceAddRMSNormQuantFP8:
             )
 
         @inline(.always)
-        def launch_fused_allreduce[
+        fn launch_fused_allreduce[
             index: Int
         ]() raises {
             imm in_tensors,
@@ -909,7 +909,7 @@ struct DistributedReduceScatterRMSNorm:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -1041,7 +1041,7 @@ struct DistributedReduceScatterRMSNorm:
             )
 
         @inline(.always)
-        def launch_fused_rs_norm[
+        fn launch_fused_rs_norm[
             index: Int
         ]() raises {
             imm in_tensors,
@@ -1071,7 +1071,7 @@ struct DistributedReduceScatterRMSNorm:
             )
 
             @inline(.always)
-            def two_launch() raises {imm}:
+            fn two_launch() raises {imm}:
                 comptime if has_residual:
                     # Handed to `reducescatter` as a residual rather than as
                     # an epilogue: an epilogue would rule out the relay path,
@@ -1113,7 +1113,7 @@ struct DistributedReduceScatterRMSNorm:
                 @__copy_capture(sum_buf)
                 @__parameter
                 @inline(.always)
-                def norm_input_fn[
+                fn norm_input_fn[
                     width: Int
                 ](coords: Coord) -> SIMD[dtype, width]:
                     return sum_buf.raw_load[width=width](sum_buf.layout(coords))
@@ -1121,7 +1121,7 @@ struct DistributedReduceScatterRMSNorm:
                 @__copy_capture(normed_buf)
                 @__parameter
                 @inline(.always)
-                def norm_output_fn[
+                fn norm_output_fn[
                     width: SIMDLength, alignment: Int
                 ](coords: Coord, val: SIMD[dtype, width]) -> None:
                     normed_buf.raw_store[width=width, alignment=alignment](
@@ -1192,7 +1192,7 @@ struct DistributedAllGatherRMSNorm:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -1322,7 +1322,7 @@ struct DistributedAllGatherRMSNorm:
                 row_off += len_i
 
         @inline(.always)
-        def launch_fused_ag_norm[
+        fn launch_fused_ag_norm[
             index: Int
         ]() raises {
             imm in_tensors,
@@ -1348,7 +1348,7 @@ struct DistributedAllGatherRMSNorm:
             # then `rms_norm_gpu` into `normed_buf`. `sum_buf` is the residual on
             # both branches. mbc=True.
             @inline(.always)
-            def two_launch() raises {imm}:
+            fn two_launch() raises {imm}:
                 # Each shard gathers into its contiguous row-range of
                 # `sum_buf` (natural concat order), so the norm below runs
                 # over the whole tensor.
@@ -1368,7 +1368,7 @@ struct DistributedAllGatherRMSNorm:
                 @__copy_capture(sum_buf)
                 @__parameter
                 @inline(.always)
-                def norm_input_fn[
+                fn norm_input_fn[
                     width: Int
                 ](coords: Coord) -> SIMD[dtype, width]:
                     return sum_buf.raw_load[width=width](sum_buf.layout(coords))
@@ -1376,7 +1376,7 @@ struct DistributedAllGatherRMSNorm:
                 @__copy_capture(normed_buf)
                 @__parameter
                 @inline(.always)
-                def norm_output_fn[
+                fn norm_output_fn[
                     width: SIMDLength, alignment: Int
                 ](coords: Coord, val: SIMD[dtype, width]) -> None:
                     normed_buf.raw_store[width=width, alignment=alignment](
@@ -1421,7 +1421,7 @@ struct DistributedAllGatherRMSNormQuantMXFP8:
     """Registers `mo.composite.distributed.allgather_rms_norm_quant_mxfp8`."""
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         quant_dtype: DType,
         scales_dtype: DType,
@@ -1558,7 +1558,7 @@ struct DistributedAllGatherRMSNormQuantMXFP8:
                 row_off += len_i
 
         @inline(.always)
-        def launch_fused_ag_norm_quant[
+        fn launch_fused_ag_norm_quant[
             index: Int
         ]() raises {
             imm in_tensors,
@@ -1637,7 +1637,7 @@ struct DistributedAllGatherRMSNormQuantMXFP8:
             @__copy_capture(quant_buf, scale_buf, cols_rt)
             @__parameter
             @inline(.always)
-            def mx_epilogue[
+            fn mx_epilogue[
                 width: Int
             ](row: Int, col: Int, val: SIMD[dtype, width]):
                 var quantized: SIMD[quant_dtype, width]
@@ -1664,7 +1664,7 @@ struct DistributedAllGatherRMSNormQuantMXFP8:
             # Above the fuse threshold. Owes the same outputs as the fused
             # path -- skipping the quantize leaves `outputs_quant` stale.
             @inline(.always)
-            def two_launch_with_quant() raises {imm}:
+            fn two_launch_with_quant() raises {imm}:
                 allgather[
                     dtype=dtype, ngpus=num_devices, group_size=group_size
                 ](
@@ -1678,7 +1678,7 @@ struct DistributedAllGatherRMSNormQuantMXFP8:
                 @__copy_capture(sum_buf)
                 @__parameter
                 @inline(.always)
-                def norm_input_fn[
+                fn norm_input_fn[
                     width: Int
                 ](coords: Coord) -> SIMD[dtype, width]:
                     return sum_buf.raw_load[width=width](sum_buf.layout(coords))
@@ -1686,7 +1686,7 @@ struct DistributedAllGatherRMSNormQuantMXFP8:
                 @__copy_capture(normed_buf)
                 @__parameter
                 @inline(.always)
-                def norm_output_fn[
+                fn norm_output_fn[
                     width: SIMDLength, alignment: Int
                 ](coords: Coord, val: SIMD[dtype, width]) -> None:
                     normed_buf.raw_store[width=width, alignment=alignment](
@@ -1738,7 +1738,7 @@ struct DistributedAllGatherRMSNormQuantMXFP6:
     """Registers `mo.composite.distributed.allgather_rms_norm_quant_mxfp6`."""
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         quant_dtype: DType,
         scales_dtype: DType,
@@ -1886,7 +1886,7 @@ struct DistributedAllGatherRMSNormQuantMXFP6:
                 row_off += len_i
 
         @inline(.always)
-        def launch_fused_ag_norm_quant[
+        fn launch_fused_ag_norm_quant[
             index: Int
         ]() raises {
             imm in_tensors,
@@ -1957,7 +1957,7 @@ struct DistributedAllGatherRMSNormQuantMXFP6:
             @__copy_capture(quant_buf, scale_buf, cols_rt)
             @__parameter
             @inline(.always)
-            def mx_epilogue[
+            fn mx_epilogue[
                 width: Int
             ](row: Int, col: Int, val: SIMD[dtype, width]):
                 comptime assert width % 4 == 0, (
@@ -1995,7 +1995,7 @@ struct DistributedAllGatherRMSNormQuantMXFP6:
                         )
 
             @inline(.always)
-            def two_launch_with_quant() raises {imm}:
+            fn two_launch_with_quant() raises {imm}:
                 allgather[
                     dtype=dtype, ngpus=num_devices, group_size=group_size
                 ](
@@ -2009,7 +2009,7 @@ struct DistributedAllGatherRMSNormQuantMXFP6:
                 @__copy_capture(sum_buf)
                 @__parameter
                 @inline(.always)
-                def norm_input_fn[
+                fn norm_input_fn[
                     width: Int
                 ](coords: Coord) -> SIMD[dtype, width]:
                     return sum_buf.raw_load[width=width](sum_buf.layout(coords))
@@ -2017,7 +2017,7 @@ struct DistributedAllGatherRMSNormQuantMXFP6:
                 @__copy_capture(normed_buf)
                 @__parameter
                 @inline(.always)
-                def norm_output_fn[
+                fn norm_output_fn[
                     width: SIMDLength, alignment: Int
                 ](coords: Coord, val: SIMD[dtype, width]) -> None:
                     normed_buf.raw_store[width=width, alignment=alignment](
@@ -2084,7 +2084,7 @@ struct LamportAllreduceRMSNorm:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         my_rank: Int,
         pdl: Bool = True,

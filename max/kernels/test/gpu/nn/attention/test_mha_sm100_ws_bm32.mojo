@@ -113,11 +113,11 @@ from nn.attention.mha_mask import (
 comptime _LUT_TAIL_PAD = 16
 
 
-def padded_lut_cols(cols: Int) -> Int:
+fn padded_lut_cols(cols: Int) -> Int:
     return ((cols + 7) // 8) * 8 + _LUT_TAIL_PAD
 
 
-def execute_ws_bm32_test[
+fn execute_ws_bm32_test[
     mask_t: MHAMask,
     head_size: Int,
     num_q_heads: Int = 64,
@@ -551,7 +551,7 @@ def execute_ws_bm32_test[
         print("test_mha_sm100_ws_bm32: PASSED")
 
 
-def main() raises:
+fn main() raises:
     # `cache_length` drives T = ceil((cache_length + valid_length) / 256). Every
     # shape below routes to WS (max_prompt_len <= 32; the interim T<=3 cache cap
     # was removed after the T>=4 correction-SMEM fix, 2026-07-15). T ranges over

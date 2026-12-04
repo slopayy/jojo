@@ -23,12 +23,12 @@ from std.testing import assert_false, assert_true
 from profiling_range import Range, is_enabled
 
 
-def test_disabled_at_startup() raises:
+fn test_disabled_at_startup() raises:
     """The process-wide profiler starts disabled; `is_enabled()` reflects it."""
     assert_false(is_enabled())
 
 
-def _disabled_scope() raises:
+fn _disabled_scope() raises:
     """Helper: open and close a Range inside a dedicated scope."""
     # The `with` block bounds the Range's lifetime: __enter__ opens the span
     # (a no-op while disabled) and __exit__ closes it at block end.
@@ -36,14 +36,14 @@ def _disabled_scope() raises:
         pass
 
 
-def test_range_construction_when_disabled_is_noop() raises:
+fn test_range_construction_when_disabled_is_noop() raises:
     """A Range entered while disabled records no span and exits cleanly."""
     assert_false(is_enabled())
     _disabled_scope()
     assert_false(is_enabled())
 
 
-def _enabled_scope() raises:
+fn _enabled_scope() raises:
     """Helper: open and close a Range that emits begin/end calls.
 
     Uses a non-zero color to exercise the `color` parameter making it
@@ -58,7 +58,7 @@ def _enabled_scope() raises:
         pass
 
 
-def test_range_when_enabled_does_not_disturb_profiler_state() raises:
+fn test_range_when_enabled_does_not_disturb_profiler_state() raises:
     """Enabling, opening a Range, and disabling all behave together.
 
     True begin/end pairing assertions need a debug-only span-depth probe
@@ -79,27 +79,27 @@ def test_range_when_enabled_does_not_disturb_profiler_state() raises:
     assert_false(is_enabled())
 
 
-def _nested_scope() raises:
+fn _nested_scope() raises:
     """Helper: nested Range scopes for the disabled case."""
     with Range("outer"):
         with Range("inner"):
             pass
 
 
-def test_nested_ranges_disabled() raises:
+fn test_nested_ranges_disabled() raises:
     """Nested disabled Range scopes are safe."""
     assert_false(is_enabled())
     _nested_scope()
     assert_false(is_enabled())
 
 
-def _raise_inside_enabled_range() raises:
+fn _raise_inside_enabled_range() raises:
     """Helper: a Range whose guarded block raises while enabled."""
     with Range("raising-span"):
         raise Error("boom")
 
 
-def test_range_exits_when_body_raises() raises:
+fn test_range_exits_when_body_raises() raises:
     """A raise inside the `with` block still runs `__exit__` (RangeEnd).
 
     Mojo calls the basic `__exit__(self)` form before propagating the error,
@@ -120,7 +120,7 @@ def test_range_exits_when_body_raises() raises:
     assert_false(is_enabled())
 
 
-def main() raises:
+fn main() raises:
     test_disabled_at_startup()
     test_range_construction_when_disabled_is_noop()
     test_range_when_enabled_does_not_disturb_profiler_state()

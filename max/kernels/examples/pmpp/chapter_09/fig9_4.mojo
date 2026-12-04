@@ -11,7 +11,7 @@
 # limitations under the License.
 # ===----------------------------------------------------------------------=== #
 # ========================== KERNEL CODE ==========================
-def histogram_sequential(
+fn histogram_sequential(
     input: UnsafePointer[mut=False, Float32, _],
     output: UnsafePointer[mut=True, Float32, _],
     w: Int,
@@ -31,7 +31,7 @@ def histogram_sequential(
 
 
 # ========================== TEST CODE ==========================
-def main() raises:
+fn main() raises:
     """Example usage of histogram_sequential."""
     # Create simple test data: 16 values in range [0, 5)
     var size = 16

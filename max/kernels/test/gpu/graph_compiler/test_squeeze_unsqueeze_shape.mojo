@@ -35,10 +35,10 @@ comptime TAIL = 5
 struct Rng:
     var state: UInt64
 
-    def __init__(out self, seed: UInt64):
+    fn __init__(out self, seed: UInt64):
         self.state = seed
 
-    def below(mut self, bound: Int) -> Int:
+    fn below(mut self, bound: Int) -> Int:
         """Returns a value in [0, bound) from a xorshift64 step."""
         self.state ^= self.state << 13
         self.state ^= self.state >> 7
@@ -46,7 +46,7 @@ struct Rng:
         return Int((self.state >> 11) % UInt64(bound))
 
 
-def _random_indices(mut rng: Rng, index_rank: Int, count: Int) -> List[Int]:
+fn _random_indices(mut rng: Rng, index_rank: Int, count: Int) -> List[Int]:
     """Returns `count` distinct dims of `index_rank`, unsorted, ~half negative.
     """
     var perm = List[Int]()
@@ -64,7 +64,7 @@ def _random_indices(mut rng: Rng, index_rank: Int, count: Int) -> List[Int]:
     return dims^
 
 
-def _reference(
+fn _reference(
     squeeze: Bool, shape: List[Int], indices: List[Int], index_rank: Int
 ) -> List[Int]:
     var listed = List[Bool](length=index_rank, fill=False)
@@ -86,7 +86,7 @@ def _reference(
     return out^
 
 
-def run_case[
+fn run_case[
     squeeze: Bool, indices_type: DType
 ](ctx: DeviceContext, rank: Int, indices: List[Int], index_rank: Int) raises:
     var num_indices = len(indices)
@@ -149,7 +149,7 @@ def run_case[
         )
 
 
-def run_rank[
+fn run_rank[
     squeeze: Bool, indices_type: DType
 ](ctx: DeviceContext, mut rng: Rng, rank: Int) raises:
     # `index_rank` is the rank the indices address: the input rank for squeeze,
@@ -168,7 +168,7 @@ def run_rank[
         run_case[squeeze, indices_type](ctx, rank, indices, index_rank)
 
 
-def test_squeeze_shape_matches_reference() raises:
+fn test_squeeze_shape_matches_reference() raises:
     var ctx = DeviceContext()
     var rng = Rng(0x9E3779B97F4A7C15)
     for rank in range(1, MAX_RANK + 1):
@@ -176,7 +176,7 @@ def test_squeeze_shape_matches_reference() raises:
         run_rank[True, DType.int32](ctx, rng, rank)
 
 
-def test_unsqueeze_shape_matches_reference() raises:
+fn test_unsqueeze_shape_matches_reference() raises:
     var ctx = DeviceContext()
     var rng = Rng(0xD1B54A32D192ED03)
     for rank in range(0, MAX_RANK):
@@ -184,5 +184,5 @@ def test_unsqueeze_shape_matches_reference() raises:
         run_rank[False, DType.int32](ctx, rng, rank)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -83,7 +83,7 @@ struct TensorMapDataType(TrivialRegisterPassable):
     """
 
     @staticmethod
-    def from_dtype[dtype: DType]() -> Self:
+    fn from_dtype[dtype: DType]() -> Self:
         """Converts a Mojo `DType` to the corresponding TMA data type.
 
         Parameters:
@@ -179,7 +179,7 @@ struct TensorMapSwizzle(
     """128-byte swizzle pattern."""
 
     @inline(.nodebug)
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         """Converts the swizzle mode to an integer value.
 
         Returns:
@@ -188,7 +188,7 @@ struct TensorMapSwizzle(
         return Int(self._value)
 
     @inline(.always)
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         """Checks if two swizzle modes are equal.
 
         Args:
@@ -200,7 +200,7 @@ struct TensorMapSwizzle(
         return self._value == other._value
 
     @inline(.always)
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         """Checks if two swizzle modes are not equal.
 
         Args:
@@ -212,7 +212,7 @@ struct TensorMapSwizzle(
         return self._value != other._value
 
     @inline(.always)
-    def bytes(self) -> Int:
+    fn bytes(self) -> Int:
         """Gets the swizzle size in bytes.
 
         Returns:
@@ -221,7 +221,7 @@ struct TensorMapSwizzle(
         return Int((2**self._value) * 16)
 
     @inline(.always)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes the swizzle mode to a writer.
 
         Args:
@@ -297,13 +297,13 @@ struct TMADescriptor(DevicePassable, ImplicitlyCopyable):
     comptime device_type: AnyType = TMADescriptor
     """The device-side type for this TMA descriptor."""
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode(self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         """Gets the type name for this descriptor.
 
         Returns:
@@ -312,7 +312,7 @@ struct TMADescriptor(DevicePassable, ImplicitlyCopyable):
         return "TMADescriptor"
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Initializes an empty TMA descriptor.
 
         The descriptor data is uninitialized and must be filled using
@@ -321,7 +321,7 @@ struct TMADescriptor(DevicePassable, ImplicitlyCopyable):
         self.data = StaticTuple[UInt8, 128]()
 
 
-def prefetch_tma_descriptor(desc_ptr: OpaquePointer[mut=False, _]):
+fn prefetch_tma_descriptor(desc_ptr: OpaquePointer[mut=False, _]):
     """Prefetches a TMA descriptor into the constant cache.
 
     Issues a hardware prefetch instruction to bring the TMA descriptor into
@@ -337,7 +337,7 @@ def prefetch_tma_descriptor(desc_ptr: OpaquePointer[mut=False, _]):
 
 
 @inline(.always)
-def create_tma_descriptor[
+fn create_tma_descriptor[
     dtype: DType,
     rank: Int,
     swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,

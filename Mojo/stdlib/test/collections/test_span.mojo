@@ -25,7 +25,7 @@ from std.math import iota
 from std.hash import Hasher
 
 
-def test_span_list_int() raises:
+fn test_span_list_int() raises:
     var l: List = [1, 2, 3, 4, 5, 6, 7]
     var s = Span(list=l)
     assert_equal(len(s), len(l))
@@ -49,7 +49,7 @@ def test_span_list_int() raises:
     assert_equal(l[len(l) - 1], 0)
 
 
-def test_span_list_str() raises:
+fn test_span_list_str() raises:
     var l = ["a", "b", "c", "d", "e", "f", "g"]
     var s = Span(l)
     assert_equal(len(s), len(l))
@@ -72,7 +72,7 @@ def test_span_list_str() raises:
     assert_equal(l[len(l) - 1], "i")
 
 
-def test_span_array_int() raises:
+fn test_span_array_int() raises:
     var l: Array[Int, 7] = [1, 2, 3, 4, 5, 6, 7]
     var s = Span(array=l)
     assert_equal(len(s), len(l))
@@ -95,7 +95,7 @@ def test_span_array_int() raises:
     assert_equal(l[len(l) - 1], 0)
 
 
-def test_span_array_str() raises:
+fn test_span_array_str() raises:
     var l: Array[String, 7] = ["a", "b", "c", "d", "e", "f", "g"]
     var s = Span(array=l)
     assert_equal(len(s), len(l))
@@ -118,15 +118,15 @@ def test_span_array_str() raises:
     assert_equal(l[len(l) - 1], "i")
 
 
-def test_indexing() raises:
+fn test_indexing() raises:
     var l: Array[Int, 7] = [1, 2, 3, 4, 5, 6, 7]
     var s = Span(array=l)
     assert_equal(s[Int(0)], 1)
     assert_equal(s[3], 4)
 
 
-def test_span_slice() raises:
-    def compare(s: Span[Int, ...], l: List[Int]) raises -> Bool:
+fn test_span_slice() raises:
+    fn compare(s: Span[Int, ...], l: List[Int]) raises -> Bool:
         if len(s) != len(l):
             return False
         for i in range(len(s)):
@@ -144,7 +144,7 @@ def test_span_slice() raises:
     assert_equal(res[2], 4)
 
 
-def test_copy_from() raises:
+fn test_copy_from() raises:
     var a = [0, 1, 2, 3]
     var b = [4, 5, 6, 7, 8, 9, 10]
     var s = Span(a)
@@ -155,14 +155,14 @@ def test_copy_from() raises:
         assert_equal(s[i], s2[i])
 
 
-def test_bool() raises:
+fn test_bool() raises:
     var l: Array[String, 7] = ["a", "b", "c", "d", "e", "f", "g"]
     var s = Span(l)
     assert_true(s)
     assert_true(not s[0:0])
 
 
-def test_contains() raises:
+fn test_contains() raises:
     var items: List[Byte] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     var span = Span(items)
     assert_true(0 not in span)
@@ -171,7 +171,7 @@ def test_contains() raises:
         assert_true(item in span)
 
 
-def test_contains_non_scalar() raises:
+fn test_contains_non_scalar() raises:
     var items = ["a", "b", "c", "d"]
     var span = Span(items)
     assert_true("a" in span)
@@ -180,7 +180,7 @@ def test_contains_non_scalar() raises:
     assert_true("" not in span)
 
 
-def test_equality() raises:
+fn test_equality() raises:
     var l: Array[String, 7] = ["a", "b", "c", "d", "e", "f", "g"]
     var l2 = [String("a"), "b", "c", "d", "e", "f", "g"]
     var sp = Span(l)
@@ -196,7 +196,7 @@ def test_equality() raises:
     assert_true(sp[0:0] == sp3[0:0])
 
 
-def test_fill() raises:
+fn test_fill() raises:
     var a = [0, 1, 2, 3, 4, 5, 6, 7, 8]
     var s = Span(a)
 
@@ -207,7 +207,7 @@ def test_fill() raises:
         assert_equal(s[i], 2)
 
 
-def test_fill_bytes() raises:
+fn test_fill_bytes() raises:
     # Exercises the single-byte `memset` fast path in `Span.fill`: a non-zero
     # pattern, a length past the SIMD width (tail handling), and zeroing.
     var a = Array[Byte, 37](fill=0)
@@ -222,7 +222,7 @@ def test_fill_bytes() raises:
         assert_equal(s[i], 0)
 
 
-def test_fill_empty() raises:
+fn test_fill_empty() raises:
     var a = Array[Byte, 4](fill=0)
     var s = Span(array=a)
     var empty = s[0:0]
@@ -233,7 +233,7 @@ def test_fill_empty() raises:
         assert_equal(s[i], 0)
 
 
-def test_fill_multibyte() raises:
+fn test_fill_multibyte() raises:
     # Exercises the element-wise (non-`memset`) branch for a wider element type.
     var a = Array[Int32, 5](fill=0)
     var s = Span(array=a)
@@ -243,13 +243,13 @@ def test_fill_multibyte() raises:
         assert_equal(s[i], -1)
 
 
-def test_ref() raises:
+fn test_ref() raises:
     var l: Array[Int, 3] = [1, 2, 3]
     var s = Span(array=l)
     assert_true(s.as_ref() == Pointer(to=l.unsafe_ptr()[]))
 
 
-def test_reversed() raises:
+fn test_reversed() raises:
     var forward: Array[Int, 3] = [1, 2, 3]
     var backward: Array[Int, 3] = [3, 2, 1]
     var s = Span(forward)
@@ -261,18 +261,18 @@ def test_reversed() raises:
 
 # We don't actually need to call this test
 # but we want to make sure it compiles
-def test_span_coerce() raises:
+fn test_span_coerce() raises:
     var l = [1, 2, 3]
     var a: Array[Int, 3] = [1, 2, 3]
 
-    def takes_span(s: Span[Int, ...]):
+    fn takes_span(s: Span[Int, ...]):
         pass
 
     takes_span(l)
     takes_span(a)
 
 
-def test_swap_elements() raises:
+fn test_swap_elements() raises:
     var l = [1, 2, 3, 4, 5]
     var s = Span(l)
     s.swap_elements(1, 4)
@@ -289,11 +289,11 @@ def test_swap_elements() raises:
         s2.swap_elements(0, 4)
 
 
-def test_merge() raises:
+fn test_merge() raises:
     var a: List = [1, 2, 3]
     var b: List = [4, 5, 6]
 
-    def inner(cond: Bool, mut a: List[Int], mut b: List[Int]):
+    fn inner(cond: Bool, mut a: List[Int], mut b: List[Int]):
         var either = Span(a) if cond else Span(b)
         either[0] = 0
         either[len(either) - 1] = 10
@@ -305,8 +305,8 @@ def test_merge() raises:
     assert_equal(b, [0, 5, 10])
 
 
-def test_reverse() raises:
-    def _test_dtype[D: DType]() raises:
+fn test_reverse() raises:
+    fn _test_dtype[D: DType]() raises:
         var forward: Array[Scalar[D], 11] = [
             1,
             2,
@@ -353,12 +353,12 @@ def test_reverse() raises:
     _test_dtype[.float64]()
 
 
-def test_apply() raises:
-    def _test[D: DType]() raises:
-        def _twice[w: SIMDLength](x: SIMD[D, w]) -> SIMD[D, w]:
+fn test_apply() raises:
+    fn _test[D: DType]() raises:
+        fn _twice[w: SIMDLength](x: SIMD[D, w]) -> SIMD[D, w]:
             return x * 2
 
-        def _where[w: SIMDLength](x: SIMD[D, w]) -> SIMD[.bool, w]:
+        fn _where[w: SIMDLength](x: SIMD[D, w]) -> SIMD[.bool, w]:
             return (x % 2).eq(0)
 
         var items: List[Scalar[D]] = [
@@ -411,8 +411,8 @@ def test_apply() raises:
     _test[.float64]()
 
 
-def test_count_func() raises:
-    def is_2[w: SIMDLength](v: SIMD[.uint8, w]) -> SIMD[.bool, w]:
+fn test_count_func() raises:
+    fn is_2[w: SIMDLength](v: SIMD[.uint8, w]) -> SIMD[.bool, w]:
         return v.eq(2)
 
     var data = Span([Byte(0), 1, 2, 1, 2, 1, 2])
@@ -421,7 +421,7 @@ def test_count_func() raises:
     assert_equal(1, Int(data[:3].count(is_2)))
 
 
-def test_unsafe_subspan() raises:
+fn test_unsafe_subspan() raises:
     var data = Span([0, 1, 2, 3, 4])
 
     var subspan1 = data.unsafe_subspan(offset=0, length=4)
@@ -431,8 +431,8 @@ def test_unsafe_subspan() raises:
     assert_equal(List(subspan2), [1, 2, 3])
 
 
-def test_binary_search() raises:
-    def _test[dtype: DType]() raises:
+fn test_binary_search() raises:
+    fn _test[dtype: DType]() raises:
         comptime max_val = Int(Scalar[dtype].MAX)
         var data = List[Scalar[dtype]](unsafe_uninit_length=max_val + 1)
         iota(data)
@@ -465,7 +465,7 @@ def test_binary_search() raises:
     _test[.int16]()
 
 
-def test_binary_search_by() raises:
+fn test_binary_search_by() raises:
     var data: List[Int] = [1, 3, 5, 7, 9, 11, 13]
     var span = Span(data)
 
@@ -482,13 +482,13 @@ def test_binary_search_by() raises:
     assert_equal(Optional(6), result4)
 
 
-def test_binary_search_by_unified() raises:
+fn test_binary_search_by_unified() raises:
     var data: List[Int] = [1, 3, 5, 7, 9, 11, 13]
     var span = Span(data)
 
     var seven = 7
 
-    def cmp_7(x: Int) {var} -> Int:
+    fn cmp_7(x: Int) {var} -> Int:
         return x - seven
 
     var result = span.binary_search_by(cmp_7)
@@ -496,7 +496,7 @@ def test_binary_search_by_unified() raises:
 
     var six = 6
 
-    def cmp_6(x: Int) {var six} -> Int:
+    fn cmp_6(x: Int) {var six} -> Int:
         return x - six
 
     var result2 = span.binary_search_by(cmp_6)
@@ -504,7 +504,7 @@ def test_binary_search_by_unified() raises:
 
     var one = 1
 
-    def cmp_1(x: Int) {var one} -> Int:
+    fn cmp_1(x: Int) {var one} -> Int:
         return x - one
 
     var result3 = span.binary_search_by(cmp_1)
@@ -512,14 +512,14 @@ def test_binary_search_by_unified() raises:
 
     var thirteen = 13
 
-    def cmp_13(x: Int) {var thirteen} -> Int:
+    fn cmp_13(x: Int) {var thirteen} -> Int:
         return x - thirteen
 
     var result4 = span.binary_search_by(cmp_13)
     assert_equal(Optional(6), result4)
 
 
-def test_iter() raises:
+fn test_iter() raises:
     var data = [1, 2, 3, 4, 5]
     var span = Span(data)
     var it = iter(span)
@@ -534,7 +534,7 @@ def test_iter() raises:
         _ = it.__next__()  # raises StopIteration
 
 
-def test_iter_empty() raises:
+fn test_iter_empty() raises:
     var data: List[Int] = []
     var span = Span(data)
     var it = iter(span)
@@ -542,10 +542,10 @@ def test_iter_empty() raises:
         _ = it.__next__()  # raises StopIteration
 
 
-def test_mut_span_alias() raises:
+fn test_mut_span_alias() raises:
     var data = [1, 2, 3, 4, 5]
 
-    def fill_span(span: MutSpan[Int, _]):
+    fn fill_span(span: MutSpan[Int, _]):
         span.fill(42)
 
     fill_span(data)
@@ -553,10 +553,10 @@ def test_mut_span_alias() raises:
         assert_equal(val, 42)
 
 
-def test_immut_span_alias() raises:
+fn test_immut_span_alias() raises:
     var data: List[Int] = [1, 2, 3, 4, 5]
 
-    def sum_span(span: ImmSpan[Int, _]) -> Int:
+    fn sum_span(span: ImmSpan[Int, _]) -> Int:
         var total = 0
         for i in range(len(span)):
             total += span[i]
@@ -566,13 +566,13 @@ def test_immut_span_alias() raises:
     assert_equal(sum_span(data), 15)
 
 
-def test_span_write_to() raises:
+fn test_span_write_to() raises:
     check_write_to(Span([1, 2, 3]), expected="[1, 2, 3]", is_repr=False)
     check_write_to(Span(List[Int]()), expected="[]", is_repr=False)
     check_write_to(Span([42]), expected="[42]", is_repr=False)
 
 
-def test_span_write_repr_to() raises:
+fn test_span_write_repr_to() raises:
     check_write_to(
         Span([1, 2, 3]),
         expected=(
@@ -592,7 +592,7 @@ def test_span_write_repr_to() raises:
     )
 
 
-def test_span_hashable() raises:
+fn test_span_hashable() raises:
     var a = [1, 2, 3]
     var b = [1, 2, 3]
     var c = [3, 2, 1]
@@ -618,11 +618,11 @@ def test_span_hashable() raises:
 struct HashableOnly(Deinitable, Hashable, Movable):
     var value: Int
 
-    def __hash__(self, mut hasher: Some[Hasher]):
+    fn __hash__(self, mut hasher: Some[Hasher]):
         self.value.__hash__(hasher)
 
 
-def test_span_hashable_non_copyable() raises:
+fn test_span_hashable_non_copyable() raises:
     var allocation = alloc[HashableOnly]({count = 2}).into_managed()
     var ptr = allocation.unsafe_ptr()
     ptr.unsafe_write(HashableOnly(1))
@@ -633,7 +633,7 @@ def test_span_hashable_non_copyable() raises:
     ptr.unsafe_deinit_pointee()
 
 
-def test_span_with_move_only_type() raises:
+fn test_span_with_move_only_type() raises:
     var allocation = alloc[MoveOnly[Int]]({count = 1}).into_managed()
     var ptr = allocation.unsafe_ptr()
     ptr.unsafe_write(MoveOnly(42))
@@ -646,13 +646,13 @@ struct NonMovable:
     var x: Int
 
 
-def test_span_with_non_movable_type() raises:
+fn test_span_with_non_movable_type() raises:
     var allocation = alloc[NonMovable]({count = 1}).into_managed()
     var ptr = allocation.unsafe_ptr()
     var _span = Span(unsafe_ptr=ptr, length=0)
 
 
-def test_span_iter_owned() raises:
+fn test_span_iter_owned() raises:
     var list = [10, 20, 30]
     var result = List[Int]()
     for elem in Span(list):
@@ -666,7 +666,7 @@ def test_span_iter_owned() raises:
     assert_equal(len(list), 3)
 
 
-def test_unsafe_deinit_elements() raises:
+fn test_unsafe_deinit_elements() raises:
     var count = 0
     var array = [
         DelCounter(Pointer(to=count)),
@@ -680,7 +680,7 @@ def test_unsafe_deinit_elements() raises:
     assert_equal(count, 2)
 
 
-def test_unsafe_deinit_elements_trivial() raises:
+fn test_unsafe_deinit_elements_trivial() raises:
     var count = 0
     var array = [DelCounter[_, trivial_del=True](Pointer(to=count))]
 
@@ -688,7 +688,7 @@ def test_unsafe_deinit_elements_trivial() raises:
     assert_equal(count, 0)
 
 
-def test_unsafe_assume_init() raises:
+fn test_unsafe_assume_init() raises:
     var array = Array[MaybeUninit[Int], 3]()
     var uninit = Span(array)
     for i in range(len(uninit)):
@@ -697,7 +697,7 @@ def test_unsafe_assume_init() raises:
     assert_equal(uninit.unsafe_assume_init(), Span([1, 2, 3]))
 
 
-def test_unsafe_init_with() raises:
+fn test_unsafe_init_with() raises:
     var array = Array[MaybeUninit[Int], 5]()
     var initialized = Span(array).unsafe_init_with(
         lambda (i: Int) -> Int: i * i
@@ -706,7 +706,7 @@ def test_unsafe_init_with() raises:
     assert_equal(initialized, Span([0, 1, 4, 9, 16]))
 
 
-def test_unsafe_init_with_empty() raises:
+fn test_unsafe_init_with_empty() raises:
     var array = Array[MaybeUninit[Int], 4]()
     var initialized = Span(array)[:0].unsafe_init_with(
         lambda (i: Int) -> Int: i
@@ -715,7 +715,7 @@ def test_unsafe_init_with_empty() raises:
     assert_equal(len(initialized), 0)
 
 
-def test_unsafe_init_copy_from() raises:
+fn test_unsafe_init_copy_from() raises:
     var source: Array[Int, 3] = [1, 2, 3]
     var array = Array[MaybeUninit[Int], 3]()
     var copied = Span(array).unsafe_init_copy_from(source)
@@ -723,7 +723,7 @@ def test_unsafe_init_copy_from() raises:
     assert_equal(copied, Span(source))
 
 
-def test_unsafe_init_copy_from_empty() raises:
+fn test_unsafe_init_copy_from_empty() raises:
     var source: Array[Int, 3] = [1, 2, 3]
     var array = Array[MaybeUninit[Int], 3]()
     var copied = Span(array)[:0].unsafe_init_copy_from(Span(source)[:0])
@@ -731,7 +731,7 @@ def test_unsafe_init_copy_from_empty() raises:
     assert_equal(len(copied), 0)
 
 
-def test_unsafe_init_copy_from_non_trivial() raises:
+fn test_unsafe_init_copy_from_non_trivial() raises:
     var source: Array[CopyCounter[Int], 2] = [CopyCounter(1), CopyCounter(2)]
     var uninit = Array[MaybeUninit[CopyCounter[Int]], 2]()
     var copied = Span(uninit).unsafe_init_copy_from(source)
@@ -748,7 +748,7 @@ def test_unsafe_init_copy_from_non_trivial() raises:
     assert_equal(source[0].copy_count, 0)
 
 
-def test_unsafe_init_move_from() raises:
+fn test_unsafe_init_move_from() raises:
     var source: Array[Int, 3] = [1, 2, 3]
     var uninit = Array[MaybeUninit[Int], 3]()
     var moved = Span(uninit).unsafe_init_move_from(source)
@@ -756,7 +756,7 @@ def test_unsafe_init_move_from() raises:
     assert_equal(moved, Span([1, 2, 3]))
 
 
-def test_unsafe_init_move_from_empty() raises:
+fn test_unsafe_init_move_from_empty() raises:
     var source: Array[Int, 3] = [1, 2, 3]
     var uninit = Array[MaybeUninit[Int], 3]()
     var moved = Span(uninit)[:0].unsafe_init_move_from(Span(source)[:0])
@@ -764,7 +764,7 @@ def test_unsafe_init_move_from_empty() raises:
     assert_equal(len(moved), 0)
 
 
-def test_unsafe_init_move_from_non_trivial() raises:
+fn test_unsafe_init_move_from_non_trivial() raises:
     var source: Array[MoveCounter[Int], 2] = [MoveCounter(1), MoveCounter(2)]
     var uninit = Array[MaybeUninit[MoveCounter[Int]], 2]()
     var moved = Span(uninit).unsafe_init_move_from(source)
@@ -778,5 +778,5 @@ def test_unsafe_init_move_from_non_trivial() raises:
     forget_deinit(source^)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

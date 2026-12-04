@@ -59,7 +59,7 @@ comptime DEPTH = 128
 comptime FILL = Float32(-7.0)
 
 
-def _score[
+fn _score[
     output_layout: TensorLayout,
     q_layout: TensorLayout,
     qs_layout: TensorLayout,
@@ -103,14 +103,14 @@ def _score[
     )
 
 
-def _tile_scale(tile: Int) -> Float32:
+fn _tile_scale(tile: Int) -> Float32:
     var sign = Float32(1) if tile % 2 == 0 else Float32(-1)
     return sign * (
         1.0 + Float32(tile % 16) * 0.25 + Float32(random_float64()) * 0.2
     )
 
 
-def test_kscale_war(
+fn test_kscale_war(
     batch_size: Int,
     seq_len: Int,
     cache_len: Int,
@@ -332,7 +332,7 @@ def test_kscale_war(
     _ = o_d^
 
 
-def main() raises:
+fn main() raises:
     comptime if not _has_blackwell_tcgen05():
         return
     seed(7)

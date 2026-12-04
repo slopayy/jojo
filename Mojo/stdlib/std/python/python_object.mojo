@@ -64,7 +64,7 @@ struct _PyIter(ImplicitlyCopyable, Iterable, Iterator):
     # Life cycle methods
     # ===-------------------------------------------------------------------===#
 
-    def __init__(out self, iter: PythonObject):
+    fn __init__(out self, iter: PythonObject):
         """Initialize an iterator.
 
         Args:
@@ -79,7 +79,7 @@ struct _PyIter(ImplicitlyCopyable, Iterable, Iterator):
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    def __next__(mut self) raises StopIteration -> PythonObject:
+    fn __next__(mut self) raises StopIteration -> PythonObject:
         """Return the next item and update to point to subsequent item.
 
         Returns:
@@ -93,7 +93,7 @@ struct _PyIter(ImplicitlyCopyable, Iterable, Iterator):
         self.next_item = cpy.PyIter_Next(self.iterator._obj_ptr)
         return PythonObject(from_owned=curr_item)
 
-    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self
 
 
@@ -120,11 +120,11 @@ struct PythonObject(
     # Life cycle methods
     # ===-------------------------------------------------------------------===#
 
-    def __init__(out self):
+    fn __init__(out self):
         """Initialize the object with a `None` value."""
         self = Self(None)
 
-    def __init__(out self, *, from_owned: PyObjectPtr):
+    fn __init__(out self, *, from_owned: PyObjectPtr):
         """Initialize this object from an owned reference-counted Python object
         pointer.
 
@@ -140,7 +140,7 @@ struct PythonObject(
         """
         self._obj_ptr = from_owned
 
-    def __init__(out self, *, from_borrowed: PyObjectPtr):
+    fn __init__(out self, *, from_borrowed: PyObjectPtr):
         """Initialize this object from a borrowed reference-counted Python
         object pointer.
 
@@ -163,7 +163,7 @@ struct PythonObject(
         self._obj_ptr = from_borrowed
 
     @implicit
-    def __init__(out self, var source: Some[ConvertibleToPython]) raises:
+    fn __init__(out self, var source: Some[ConvertibleToPython]) raises:
         """Initialize this object from a value of some type that can be
         custom converted to a PythonObject.
 
@@ -176,7 +176,7 @@ struct PythonObject(
         self = source^.to_python_object()
 
     @inline(.always)
-    def __init__[T: Movable & Deinitable](out self, *, var alloc: T) raises:
+    fn __init__[T: Movable & Deinitable](out self, *, var alloc: T) raises:
         """Allocate a new `PythonObject` and store a Mojo value in it.
 
         The newly allocated Python object will contain the provided Mojo `T`
@@ -211,7 +211,7 @@ struct PythonObject(
     #   only the initializer from a `NoneType`.
     @doc_hidden
     @implicit
-    def __init__(out self, none: NoneType._mlir_type):
+    fn __init__(out self, none: NoneType._mlir_type):
         """Initialize a none value object from a `None` literal.
 
         Args:
@@ -219,7 +219,7 @@ struct PythonObject(
         """
         self = Self(none=NoneType())
 
-    def __init__(out self, none: NoneType):
+    fn __init__(out self, none: NoneType):
         """Initialize a none value object from a `None` literal.
 
         Args:
@@ -229,7 +229,7 @@ struct PythonObject(
         self = Self(from_borrowed=cpy.Py_None())
 
     @implicit
-    def __init__(out self, value: Bool):
+    fn __init__(out self, value: Bool):
         """Initialize the object from a bool.
 
         Args:
@@ -239,7 +239,7 @@ struct PythonObject(
         self = Self(from_owned=cpy.PyBool_FromLong(c_long(Int(value))))
 
     @implicit
-    def __init__[dtype: DType](out self, value: Scalar[dtype]):
+    fn __init__[dtype: DType](out self, value: Scalar[dtype]):
         """Initialize the object with a generic scalar value. If the scalar
         value type is bool, it is converted to a boolean. Otherwise, it is
         converted to the appropriate integer or floating point type.
@@ -266,7 +266,7 @@ struct PythonObject(
             self = Self(from_owned=cpy.PyFloat_FromDouble(val))
 
     @implicit
-    def __init__(out self, string: StringSlice) raises:
+    fn __init__(out self, string: StringSlice) raises:
         """Initialize the object from a string.
 
         Args:
@@ -284,7 +284,7 @@ struct PythonObject(
         self = Self(from_owned=unicode)
 
     @implicit
-    def __init__(out self, value: StringLiteral) raises:
+    fn __init__(out self, value: StringLiteral) raises:
         """Initialize the object from a string literal.
 
         Args:
@@ -296,7 +296,7 @@ struct PythonObject(
         self = Self(StringSlice(value))
 
     @implicit
-    def __init__(out self, value: String) raises:
+    fn __init__(out self, value: String) raises:
         """Initialize the object from a string.
 
         Args:
@@ -308,7 +308,7 @@ struct PythonObject(
         self = Self(StringSlice(value))
 
     @implicit
-    def __init__(out self, slice: Slice):
+    fn __init__(out self, slice: Slice):
         """Initialize the object from a Mojo Slice.
 
         Args:
@@ -317,7 +317,7 @@ struct PythonObject(
         self = Self(from_owned=_slice_to_py_object_ptr(slice))
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self, var *values: PythonObject, __list_literal__: NoneType
     ) raises:
         """Construct an Python list of objects.
@@ -335,7 +335,7 @@ struct PythonObject(
         self = Python.list(*values^)
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self, var *values: PythonObject, __set_literal__: NoneType
     ) raises:
         """Construct an Python set of objects.
@@ -362,7 +362,7 @@ struct PythonObject(
                 raise cpy.unsafe_get_error()
         return PythonObject(from_owned=set_ptr)
 
-    def __init__(
+    fn __init__(
         out self,
         var keys: List[PythonObject],
         var values: List[PythonObject],
@@ -386,7 +386,7 @@ struct PythonObject(
                 raise cpy.unsafe_get_error()
         return PythonObject(from_owned=dict_ptr)
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         """Copy the object.
 
         This increments the underlying refcount of the existing object.
@@ -396,7 +396,7 @@ struct PythonObject(
         """
         self = Self(from_borrowed=copy._obj_ptr)
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         """Destroy the object.
 
         Decrements the underlying refcount of the pointed-to object.
@@ -420,7 +420,7 @@ struct PythonObject(
     # Operator dunders
     # ===-------------------------------------------------------------------===#
 
-    def __iter__(self) raises -> _PyIter:
+    fn __iter__(self) raises -> _PyIter:
         """Iterate over the object.
 
         Returns:
@@ -435,7 +435,7 @@ struct PythonObject(
             raise cpy.unsafe_get_error()
         return _PyIter(PythonObject(from_owned=iter_ptr))
 
-    def __getattr__(self, var name: String) raises -> PythonObject:
+    fn __getattr__(self, var name: String) raises -> PythonObject:
         """Return the value of the object attribute with the given name.
 
         Args:
@@ -453,7 +453,7 @@ struct PythonObject(
             raise cpy.unsafe_get_error()
         return PythonObject(from_owned=attr_ptr)
 
-    def __setattr__(self, var name: String, var value: PythonObject) raises:
+    fn __setattr__(self, var name: String, var value: PythonObject) raises:
         """Set the given value for the object attribute with the given name.
 
         Args:
@@ -471,7 +471,7 @@ struct PythonObject(
         if errno == -1:
             raise cpy.unsafe_get_error()
 
-    def __bool__(self) -> Bool:
+    fn __bool__(self) -> Bool:
         """Evaluate the boolean value of the object.
 
         Returns:
@@ -483,7 +483,7 @@ struct PythonObject(
             # TODO: make this function raise when we can raise parametrically.
             abort("object cannot be converted to bool")
 
-    def __is__(self, other: PythonObject) -> Bool:
+    fn __is__(self, other: PythonObject) -> Bool:
         """Test if the PythonObject is the `other` PythonObject, the same as `x is y` in
         Python.
 
@@ -496,7 +496,7 @@ struct PythonObject(
         ref cpy = Python().cpython()
         return cpy.Py_Is(self._obj_ptr, other._obj_ptr) != 0
 
-    def __getitem__(self, *args: PythonObject) raises -> PythonObject:
+    fn __getitem__(self, *args: PythonObject) raises -> PythonObject:
         """Return the value for the given key or keys.
 
         Args:
@@ -525,7 +525,7 @@ struct PythonObject(
             raise cpy.unsafe_get_error()
         return PythonObject(from_owned=res_ptr)
 
-    def __getitem__(self, *args: Slice) raises -> PythonObject:
+    fn __getitem__(self, *args: Slice) raises -> PythonObject:
         """Return the sliced value for the given Slice or Slices.
 
         Args:
@@ -553,7 +553,7 @@ struct PythonObject(
             raise cpy.unsafe_get_error()
         return PythonObject(from_owned=res_ptr)
 
-    def __setitem__(self, *args: PythonObject, var value: PythonObject) raises:
+    fn __setitem__(self, *args: PythonObject, var value: PythonObject) raises:
         """Set the value with the given key or keys.
 
         Args:
@@ -584,7 +584,7 @@ struct PythonObject(
         if errno == -1:
             raise cpy.unsafe_get_error()
 
-    def __mul__(self, rhs: PythonObject) raises -> PythonObject:
+    fn __mul__(self, rhs: PythonObject) raises -> PythonObject:
         """Multiplication.
 
         Calls the underlying object's `__mul__` method, falling back to
@@ -601,7 +601,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_Multiply](self, rhs)
 
-    def __rmul__(self, lhs: PythonObject) raises -> PythonObject:
+    fn __rmul__(self, lhs: PythonObject) raises -> PythonObject:
         """Reverse multiplication.
 
         Evaluates `lhs * self`, which calls `lhs.__mul__` and falls back to
@@ -621,7 +621,7 @@ struct PythonObject(
     # The in-place operators below take `rhs` owned, unlike their non-mutating
     # counterparts, which only borrow it. Their `mut self` would otherwise alias
     # an immutably-borrowed `rhs` and reject `x *= x`; the copy breaks the alias.
-    def __imul__(mut self, var rhs: PythonObject) raises:
+    fn __imul__(mut self, var rhs: PythonObject) raises:
         """In-place multiplication.
 
         Calls the underlying object's `__imul__` method, falling back to
@@ -635,7 +635,7 @@ struct PythonObject(
         """
         self = _binary_op[CPython.PyNumber_InPlaceMultiply](self, rhs)
 
-    def __add__(self, rhs: PythonObject) raises -> PythonObject:
+    fn __add__(self, rhs: PythonObject) raises -> PythonObject:
         """Addition and concatenation.
 
         Calls the underlying object's `__add__` method, falling back to
@@ -652,7 +652,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_Add](self, rhs)
 
-    def __radd__(self, lhs: PythonObject) raises -> PythonObject:
+    fn __radd__(self, lhs: PythonObject) raises -> PythonObject:
         """Reverse addition and concatenation.
 
         Evaluates `lhs + self`, which calls `lhs.__add__` and falls back to
@@ -670,7 +670,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_Add](lhs, self)
 
-    def __iadd__(mut self, var rhs: PythonObject) raises:
+    fn __iadd__(mut self, var rhs: PythonObject) raises:
         """Immediate addition and concatenation.
 
         Args:
@@ -681,7 +681,7 @@ struct PythonObject(
         """
         self = _binary_op[CPython.PyNumber_InPlaceAdd](self, rhs)
 
-    def __sub__(self, rhs: PythonObject) raises -> PythonObject:
+    fn __sub__(self, rhs: PythonObject) raises -> PythonObject:
         """Subtraction.
 
         Calls the underlying object's `__sub__` method, falling back to
@@ -698,7 +698,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_Subtract](self, rhs)
 
-    def __rsub__(self, lhs: PythonObject) raises -> PythonObject:
+    fn __rsub__(self, lhs: PythonObject) raises -> PythonObject:
         """Reverse subtraction.
 
         Evaluates `lhs - self`, which calls `lhs.__sub__` and falls back to
@@ -715,7 +715,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_Subtract](lhs, self)
 
-    def __isub__(mut self, var rhs: PythonObject) raises:
+    fn __isub__(mut self, var rhs: PythonObject) raises:
         """Immediate subtraction.
 
         Args:
@@ -726,7 +726,7 @@ struct PythonObject(
         """
         self = _binary_op[CPython.PyNumber_InPlaceSubtract](self, rhs)
 
-    def __floordiv__(self, rhs: PythonObject) raises -> PythonObject:
+    fn __floordiv__(self, rhs: PythonObject) raises -> PythonObject:
         """Return the division of self and rhs rounded down to the nearest
         integer.
 
@@ -745,7 +745,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_FloorDivide](self, rhs)
 
-    def __rfloordiv__(self, lhs: PythonObject) raises -> PythonObject:
+    fn __rfloordiv__(self, lhs: PythonObject) raises -> PythonObject:
         """Reverse floor division.
 
         Evaluates `lhs // self`, which calls `lhs.__floordiv__` and falls back to
@@ -763,7 +763,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_FloorDivide](lhs, self)
 
-    def __ifloordiv__(mut self, var rhs: PythonObject) raises:
+    fn __ifloordiv__(mut self, var rhs: PythonObject) raises:
         """Immediate floor division.
 
         Args:
@@ -774,7 +774,7 @@ struct PythonObject(
         """
         self = _binary_op[CPython.PyNumber_InPlaceFloorDivide](self, rhs)
 
-    def __truediv__(self, rhs: PythonObject) raises -> PythonObject:
+    fn __truediv__(self, rhs: PythonObject) raises -> PythonObject:
         """Division.
 
         Calls the underlying object's `__truediv__` method, falling back to
@@ -791,7 +791,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_TrueDivide](self, rhs)
 
-    def __rtruediv__(self, lhs: PythonObject) raises -> PythonObject:
+    fn __rtruediv__(self, lhs: PythonObject) raises -> PythonObject:
         """Reverse division.
 
         Evaluates `lhs / self`, which calls `lhs.__truediv__` and falls back to
@@ -808,7 +808,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_TrueDivide](lhs, self)
 
-    def __itruediv__(mut self, var rhs: PythonObject) raises:
+    fn __itruediv__(mut self, var rhs: PythonObject) raises:
         """Immediate division.
 
         Args:
@@ -819,7 +819,7 @@ struct PythonObject(
         """
         self = _binary_op[CPython.PyNumber_InPlaceTrueDivide](self, rhs)
 
-    def __mod__(self, rhs: PythonObject) raises -> PythonObject:
+    fn __mod__(self, rhs: PythonObject) raises -> PythonObject:
         """Return the remainder of self divided by rhs.
 
         Calls the underlying object's `__mod__` method, falling back to
@@ -836,7 +836,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_Remainder](self, rhs)
 
-    def __rmod__(self, lhs: PythonObject) raises -> PythonObject:
+    fn __rmod__(self, lhs: PythonObject) raises -> PythonObject:
         """Reverse modulo.
 
         Evaluates `lhs % self`, which calls `lhs.__mod__` and falls back to
@@ -853,7 +853,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_Remainder](lhs, self)
 
-    def __imod__(mut self, var rhs: PythonObject) raises:
+    fn __imod__(mut self, var rhs: PythonObject) raises:
         """Immediate modulo.
 
         Args:
@@ -864,7 +864,7 @@ struct PythonObject(
         """
         self = _binary_op[CPython.PyNumber_InPlaceRemainder](self, rhs)
 
-    def __xor__(self, rhs: PythonObject) raises -> PythonObject:
+    fn __xor__(self, rhs: PythonObject) raises -> PythonObject:
         """Exclusive OR.
 
         Args:
@@ -879,7 +879,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_Xor](self, rhs)
 
-    def __rxor__(self, lhs: PythonObject) raises -> PythonObject:
+    fn __rxor__(self, lhs: PythonObject) raises -> PythonObject:
         """Reverse exclusive OR.
 
         Args:
@@ -894,7 +894,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_Xor](lhs, self)
 
-    def __ixor__(mut self, var rhs: PythonObject) raises:
+    fn __ixor__(mut self, var rhs: PythonObject) raises:
         """Immediate exclusive OR.
 
         Args:
@@ -906,7 +906,7 @@ struct PythonObject(
         """
         self = _binary_op[CPython.PyNumber_InPlaceXor](self, rhs)
 
-    def __or__(self, rhs: PythonObject) raises -> PythonObject:
+    fn __or__(self, rhs: PythonObject) raises -> PythonObject:
         """Bitwise OR.
 
         Args:
@@ -921,7 +921,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_Or](self, rhs)
 
-    def __ror__(self, lhs: PythonObject) raises -> PythonObject:
+    fn __ror__(self, lhs: PythonObject) raises -> PythonObject:
         """Reverse bitwise OR.
 
         Args:
@@ -936,7 +936,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_Or](lhs, self)
 
-    def __ior__(mut self, var rhs: PythonObject) raises:
+    fn __ior__(mut self, var rhs: PythonObject) raises:
         """Immediate bitwise OR.
 
         Args:
@@ -948,7 +948,7 @@ struct PythonObject(
         """
         self = _binary_op[CPython.PyNumber_InPlaceOr](self, rhs)
 
-    def __and__(self, rhs: PythonObject) raises -> PythonObject:
+    fn __and__(self, rhs: PythonObject) raises -> PythonObject:
         """Bitwise AND.
 
         Args:
@@ -963,7 +963,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_And](self, rhs)
 
-    def __rand__(self, lhs: PythonObject) raises -> PythonObject:
+    fn __rand__(self, lhs: PythonObject) raises -> PythonObject:
         """Reverse bitwise and.
 
         Args:
@@ -978,7 +978,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_And](lhs, self)
 
-    def __iand__(mut self, var rhs: PythonObject) raises:
+    fn __iand__(mut self, var rhs: PythonObject) raises:
         """Immediate bitwise AND.
 
         Args:
@@ -990,7 +990,7 @@ struct PythonObject(
         """
         self = _binary_op[CPython.PyNumber_InPlaceAnd](self, rhs)
 
-    def __rshift__(self, rhs: PythonObject) raises -> PythonObject:
+    fn __rshift__(self, rhs: PythonObject) raises -> PythonObject:
         """Bitwise right shift.
 
         Args:
@@ -1005,7 +1005,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_Rshift](self, rhs)
 
-    def __rrshift__(self, lhs: PythonObject) raises -> PythonObject:
+    fn __rrshift__(self, lhs: PythonObject) raises -> PythonObject:
         """Reverse bitwise right shift.
 
         Args:
@@ -1020,7 +1020,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_Rshift](lhs, self)
 
-    def __irshift__(mut self, var rhs: PythonObject) raises:
+    fn __irshift__(mut self, var rhs: PythonObject) raises:
         """Immediate bitwise right shift.
 
         Args:
@@ -1032,7 +1032,7 @@ struct PythonObject(
         """
         self = _binary_op[CPython.PyNumber_InPlaceRshift](self, rhs)
 
-    def __lshift__(self, rhs: PythonObject) raises -> PythonObject:
+    fn __lshift__(self, rhs: PythonObject) raises -> PythonObject:
         """Bitwise left shift.
 
         Args:
@@ -1047,7 +1047,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_Lshift](self, rhs)
 
-    def __rlshift__(self, lhs: PythonObject) raises -> PythonObject:
+    fn __rlshift__(self, lhs: PythonObject) raises -> PythonObject:
         """Reverse bitwise left shift.
 
         Args:
@@ -1062,7 +1062,7 @@ struct PythonObject(
         """
         return _binary_op[CPython.PyNumber_Lshift](lhs, self)
 
-    def __ilshift__(mut self, var rhs: PythonObject) raises:
+    fn __ilshift__(mut self, var rhs: PythonObject) raises:
         """Immediate bitwise left shift.
 
         Args:
@@ -1074,7 +1074,7 @@ struct PythonObject(
         """
         self = _binary_op[CPython.PyNumber_InPlaceLshift](self, rhs)
 
-    def __pow__(self, exp: PythonObject) raises -> PythonObject:
+    fn __pow__(self, exp: PythonObject) raises -> PythonObject:
         """Raises this object to the power of the given value.
 
         Args:
@@ -1088,7 +1088,7 @@ struct PythonObject(
         """
         return _power_op[CPython.PyNumber_Power](self, exp)
 
-    def __rpow__(self, lhs: PythonObject) raises -> PythonObject:
+    fn __rpow__(self, lhs: PythonObject) raises -> PythonObject:
         """Reverse power of.
 
         Args:
@@ -1102,7 +1102,7 @@ struct PythonObject(
         """
         return _power_op[CPython.PyNumber_Power](lhs, self)
 
-    def __ipow__(mut self, var rhs: PythonObject) raises:
+    fn __ipow__(mut self, var rhs: PythonObject) raises:
         """Immediate power of.
 
         Args:
@@ -1113,7 +1113,7 @@ struct PythonObject(
         """
         self = _power_op[CPython.PyNumber_InPlacePower](self, rhs)
 
-    def __lt__(self, rhs: PythonObject) raises -> PythonObject:
+    fn __lt__(self, rhs: PythonObject) raises -> PythonObject:
         """Less than (rich) comparison operator.
 
         Args:
@@ -1127,7 +1127,7 @@ struct PythonObject(
         """
         return _rich_compare[Py_LT](self, rhs)
 
-    def __le__(self, rhs: PythonObject) raises -> PythonObject:
+    fn __le__(self, rhs: PythonObject) raises -> PythonObject:
         """Less than or equal (rich) comparison operator.
 
         Args:
@@ -1141,7 +1141,7 @@ struct PythonObject(
         """
         return _rich_compare[Py_LE](self, rhs)
 
-    def __gt__(self, rhs: PythonObject) raises -> PythonObject:
+    fn __gt__(self, rhs: PythonObject) raises -> PythonObject:
         """Greater than (rich) comparison operator.
 
         Args:
@@ -1155,7 +1155,7 @@ struct PythonObject(
         """
         return _rich_compare[Py_GT](self, rhs)
 
-    def __ge__(self, rhs: PythonObject) raises -> PythonObject:
+    fn __ge__(self, rhs: PythonObject) raises -> PythonObject:
         """Greater than or equal (rich) comparison operator.
 
         Args:
@@ -1169,7 +1169,7 @@ struct PythonObject(
         """
         return _rich_compare[Py_GE](self, rhs)
 
-    def __eq__(self, rhs: PythonObject) raises -> PythonObject:
+    fn __eq__(self, rhs: PythonObject) raises -> PythonObject:
         """Equality (rich) comparison operator.
 
         Operands that do not implement the comparison fall back to an identity
@@ -1186,7 +1186,7 @@ struct PythonObject(
         """
         return _rich_compare[Py_EQ](self, rhs)
 
-    def __ne__(self, rhs: PythonObject) raises -> PythonObject:
+    fn __ne__(self, rhs: PythonObject) raises -> PythonObject:
         """Inequality (rich) comparison operator.
 
         Operands that do not implement the comparison fall back to an identity
@@ -1203,7 +1203,7 @@ struct PythonObject(
         """
         return _rich_compare[Py_NE](self, rhs)
 
-    def __pos__(self) raises -> PythonObject:
+    fn __pos__(self) raises -> PythonObject:
         """Positive.
 
         Calls the underlying object's `__pos__` method.
@@ -1217,7 +1217,7 @@ struct PythonObject(
         """
         return _unary_op[CPython.PyNumber_Positive](self)
 
-    def __neg__(self) raises -> PythonObject:
+    fn __neg__(self) raises -> PythonObject:
         """Negative.
 
         Calls the underlying object's `__neg__` method.
@@ -1231,7 +1231,7 @@ struct PythonObject(
         """
         return _unary_op[CPython.PyNumber_Negative](self)
 
-    def __invert__(self) raises -> PythonObject:
+    fn __invert__(self) raises -> PythonObject:
         """Inversion.
 
         Calls the underlying object's `__invert__` method.
@@ -1245,7 +1245,7 @@ struct PythonObject(
         """
         return _unary_op[CPython.PyNumber_Invert](self)
 
-    def __contains__(self, rhs: PythonObject) raises -> Bool:
+    fn __contains__(self, rhs: PythonObject) raises -> Bool:
         """Contains dunder.
 
         Calls the underlying object's `__contains__` method, falling back to a
@@ -1268,7 +1268,7 @@ struct PythonObject(
 
     # see https://github.com/python/cpython/blob/main/Objects/call.c
     # for decrement rules
-    def __call__(
+    fn __call__(
         self, *args: PythonObject, var **kwargs: PythonObject
     ) raises -> PythonObject:
         """Call the underlying object as if it were a function.
@@ -1303,7 +1303,7 @@ struct PythonObject(
     # Trait implementations
     # ===-------------------------------------------------------------------===#
 
-    def __len__(self) raises -> Int:
+    fn __len__(self) raises -> Int:
         """Returns the length of the object.
 
         Returns:
@@ -1319,7 +1319,7 @@ struct PythonObject(
             raise cpy.unsafe_get_error()
         return length
 
-    def __hash__(self) raises -> Int:
+    fn __hash__(self) raises -> Int:
         """Returns the hash value of the object.
 
         Returns:
@@ -1335,7 +1335,7 @@ struct PythonObject(
             raise cpy.unsafe_get_error()
         return res
 
-    def __int__(self) raises -> PythonObject:
+    fn __int__(self) raises -> PythonObject:
         """Convert the PythonObject to a Python `int` (i.e. arbitrary precision
         integer).
 
@@ -1347,7 +1347,7 @@ struct PythonObject(
         """
         return Python.int(self)
 
-    def __float__(self) raises -> PythonObject:
+    fn __float__(self) raises -> PythonObject:
         """Convert the PythonObject to a Python `float` object.
 
         Returns:
@@ -1359,7 +1359,7 @@ struct PythonObject(
         return Python.float(self)
 
     @inline(.never)
-    def __str__(self) raises -> PythonObject:
+    fn __str__(self) raises -> PythonObject:
         """Convert the PythonObject to a Python `str`.
 
         Returns:
@@ -1370,7 +1370,7 @@ struct PythonObject(
         """
         return Python.str(self)
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """
         Formats this Python object to the provided Writer.
 
@@ -1386,7 +1386,7 @@ struct PythonObject(
             abort(t"failed to write PythonObject to writer: {e}")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """Writes the repr of this `PythonObject` to a writer.
 
         Uses Python's `repr()` to get the representation of the underlying
@@ -1405,7 +1405,7 @@ struct PythonObject(
     # Methods
     # ===-------------------------------------------------------------------===#
 
-    def steal_data(var self) -> PyObjectPtr:
+    fn steal_data(var self) -> PyObjectPtr:
         """Take ownership of the underlying pointer from the Python object.
 
         Returns:
@@ -1415,7 +1415,7 @@ struct PythonObject(
         self._obj_ptr = {}
         return ptr
 
-    def unsafe_get_as_pointer[
+    fn unsafe_get_as_pointer[
         dtype: DType
     ](self) raises -> Pointer[Scalar[dtype], MutAnyOrigin]:
         """Reinterpret a Python integer as a Mojo pointer.
@@ -1438,7 +1438,7 @@ struct PythonObject(
             unsafe_from_address=Int(py=self)
         )
 
-    def downcast_value_ptr[
+    fn downcast_value_ptr[
         T: Deinitable
     ](self, *, func: Optional[StaticString] = None) raises -> Pointer[
         T, MutAnyOrigin
@@ -1491,7 +1491,7 @@ struct PythonObject(
                 )
             )
 
-    def _try_downcast_value[
+    fn _try_downcast_value[
         T: Deinitable
     ](var self) raises -> Optional[Pointer[T, MutAnyOrigin]]:
         """Try to get a pointer to the expected contained Mojo value of type `T`.
@@ -1518,7 +1518,7 @@ struct PythonObject(
                 return Pointer(to=mojo_obj.mojo_value).as_unsafe_any_origin()
         return None
 
-    def unchecked_downcast_value_ptr[
+    fn unchecked_downcast_value_ptr[
         mut: Bool, origin: Origin[mut=mut], //, T: Deinitable
     ](ref[origin] self) -> Pointer[T, origin]:
         """Get a pointer to the expected Mojo value of type `T`.
@@ -1553,7 +1553,7 @@ struct PythonObject(
 # ===-----------------------------------------------------------------------===#
 
 
-def _unsafe_alloc[
+fn _unsafe_alloc[
     T: AnyType
 ](type_obj_ptr: PyTypeObjectPtr) raises -> PyObjectPtr:
     """Allocate an uninitialized Python object for storing a Mojo value.
@@ -1577,7 +1577,7 @@ def _unsafe_alloc[
     return obj_ptr
 
 
-def _unsafe_init[
+fn _unsafe_init[
     T: Movable & Deinitable,
     //,
 ](obj_ptr: PyObjectPtr, var mojo_value: T) raises:
@@ -1600,7 +1600,7 @@ def _unsafe_init[
     mojo_obj.is_initialized = True
 
 
-def _unsafe_alloc_init[
+fn _unsafe_alloc_init[
     T: Movable & Deinitable,
     //,
 ](type_obj_ptr: PyTypeObjectPtr, var mojo_value: T) raises -> PythonObject:
@@ -1634,7 +1634,7 @@ def _unsafe_alloc_init[
 
 
 @inline(.always)
-def _unary_op[
+fn _unary_op[
     op: def(CPython, PyObjectPtr) thin -> PyObjectPtr
 ](obj: PythonObject) raises -> PythonObject:
     """Apply a CPython unary protocol function, such as `PyNumber_Negative`.
@@ -1659,7 +1659,7 @@ def _unary_op[
 
 
 @inline(.always)
-def _binary_op[
+fn _binary_op[
     op: def(CPython, PyObjectPtr, PyObjectPtr) thin -> PyObjectPtr
 ](lhs: PythonObject, rhs: PythonObject) raises -> PythonObject:
     """Apply a CPython binary protocol function, such as `PyNumber_Add`.
@@ -1685,7 +1685,7 @@ def _binary_op[
 
 
 @inline(.always)
-def _power_op[
+fn _power_op[
     op: def(CPython, PyObjectPtr, PyObjectPtr, PyObjectPtr) thin -> PyObjectPtr
 ](base: PythonObject, exp: PythonObject) raises -> PythonObject:
     """Apply a CPython power protocol function with no modulus.
@@ -1711,7 +1711,7 @@ def _power_op[
 
 
 @inline(.always)
-def _rich_compare[
+fn _rich_compare[
     opid: c_int
 ](lhs: PythonObject, rhs: PythonObject) raises -> PythonObject:
     """Compare two objects with CPython's rich-comparison protocol.
@@ -1736,7 +1736,7 @@ def _rich_compare[
     return PythonObject(from_owned=result)
 
 
-def _slice_to_py_object_ptr(slice: Slice) -> PyObjectPtr:
+fn _slice_to_py_object_ptr(slice: Slice) -> PyObjectPtr:
     """Convert Mojo Slice to Python slice parameters.
 
     Deliberately avoids using `span.indices()` here and instead passes

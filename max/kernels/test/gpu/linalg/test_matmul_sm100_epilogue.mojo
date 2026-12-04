@@ -35,7 +35,7 @@ from std.utils.index import Index, IndexList
 from std.utils.static_tuple import StaticTuple
 
 
-def test_matmul_sm100_epilogue[
+fn test_matmul_sm100_epilogue[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -122,7 +122,7 @@ def test_matmul_sm100_epilogue[
     var c_ref_tensor = TileTensor(c_device_ref, c_shape)
 
     @inline(.always)
-    def test_lambda_add_coords_summ[
+    fn test_lambda_add_coords_summ[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width], c_val: SIMD[_dtype, width]) -> SIMD[
         _dtype, width
@@ -200,7 +200,7 @@ def test_matmul_sm100_epilogue[
     ctx.synchronize()
 
     @inline(.always)
-    def test_lambda_add_coords_summ_local[
+    fn test_lambda_add_coords_summ_local[
         _dtype: DType, width: SIMDLength
     ](idx: Coord, val: SIMD[_dtype, width]) {var c_host_copy} -> SIMD[
         _dtype, width
@@ -241,7 +241,7 @@ comptime QUICK_TEST = get_defined_bool["QUICK_TEST", False]()
 comptime FASTER_TEST = get_defined_bool["FASTER_TEST", False]()
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = DType.bfloat16
     comptime BK = (TensorMapSwizzle.SWIZZLE_128B.bytes() // size_of[dtype]())
     comptime MMA_K = 16
@@ -268,7 +268,7 @@ def main() raises:
 
                 comptime for register_based_epilogue in [True, False]:
                     # Helper to run test with varying cluster/k_group/sizes
-                    def run[
+                    fn run[
                         MType: CoordLike,
                         NType: CoordLike,
                         KType: CoordLike,

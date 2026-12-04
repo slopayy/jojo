@@ -54,11 +54,11 @@ struct AnyAsyncValueRef(ImplicitlyCopyable, Movable):
 
     var _handle: _AsyncValuePtr[mut=True]
 
-    def __init__(out self):
+    fn __init__(out self):
         """Creates an empty (null) AsyncValue reference."""
         self._handle = {}
 
-    def __init__(out self, handle: _AsyncValuePtr[mut=True]):
+    fn __init__(out self, handle: _AsyncValuePtr[mut=True]):
         """Adopts an already-owning handle net-zero (does not retain).
 
         Args:
@@ -67,7 +67,7 @@ struct AnyAsyncValueRef(ImplicitlyCopyable, Movable):
         """
         self._handle = handle
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         """Creates a new owning reference by retaining the shared `AsyncValue`.
 
         Args:
@@ -77,7 +77,7 @@ struct AnyAsyncValueRef(ImplicitlyCopyable, Movable):
         external_call["AsyncRT_AsyncValue_retain", NoneType](copy._handle)
         self._handle = copy._handle
 
-    def __init__(out self, *, retained_storage_of: _AsyncValuePtr[mut=True]):
+    fn __init__(out self, *, retained_storage_of: _AsyncValuePtr[mut=True]):
         """Retains the backing storage of a packed async value into a new ref.
 
         Reads the `AsyncValue*` of the packed buffer/tensor value and adds one
@@ -93,7 +93,7 @@ struct AnyAsyncValueRef(ImplicitlyCopyable, Movable):
             "AsyncRT_AsyncValue_retainBufferStorage", _AsyncValuePtr[mut=True]
         ](retained_storage_of)
 
-    def __init__(out self, *, take_slot: OpaquePointer[MutAnyOrigin]):
+    fn __init__(out self, *, take_slot: OpaquePointer[MutAnyOrigin]):
         """Moves the AsyncValue out of a runtime-owned slot and nulls the slot.
 
         Takes ownership of the single reference stored in the C++
@@ -108,7 +108,7 @@ struct AnyAsyncValueRef(ImplicitlyCopyable, Movable):
             "AsyncRT_AsyncValue_takeHandle", _AsyncValuePtr[mut=True]
         ](take_slot)
 
-    def __init__(out self, *, var storage_buf: DeviceBuffer):
+    fn __init__(out self, *, var storage_buf: DeviceBuffer):
         """Wraps a live owning `DeviceBuffer` in an `AsyncValue[DeviceBufferRef]`.
 
         The buffer's handle is surrendered net-zero (`take_handle`) and adopted
@@ -125,12 +125,12 @@ struct AnyAsyncValueRef(ImplicitlyCopyable, Movable):
         ](storage_buf^.take_handle())
         self._handle = handle
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         """Releases this reference to the underlying `AsyncValue`."""
         # void AsyncRT_AsyncValue_release(AsyncValue *value)
         external_call["AsyncRT_AsyncValue_release", NoneType](self._handle)
 
-    def get_handle(self) -> _AsyncValuePtr[mut=True]:
+    fn get_handle(self) -> _AsyncValuePtr[mut=True]:
         """Returns the underlying `AsyncValue*` without transferring ownership.
 
         The returned pointer remains valid only as long as this
@@ -142,7 +142,7 @@ struct AnyAsyncValueRef(ImplicitlyCopyable, Movable):
         """
         return self._handle
 
-    def take_handle(deinit self) -> _AsyncValuePtr[mut=True]:
+    fn take_handle(deinit self) -> _AsyncValuePtr[mut=True]:
         """Surrenders the owning handle net-zero, suppressing the destructor.
 
         Returns:

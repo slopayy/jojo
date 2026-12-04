@@ -59,7 +59,7 @@ from .lamport import (
 
 
 @__name(t"allreduce_lamport_rmsnorm_{dtype}_{ngpus}")
-def _allreduce_lamport_rmsnorm_kernel[
+fn _allreduce_lamport_rmsnorm_kernel[
     dtype: DType,
     ngpus: Int,
     BLOCK_SIZE: Int,
@@ -244,7 +244,7 @@ def _allreduce_lamport_rmsnorm_kernel[
             (state + Lamport.STATE_ARRIVAL).store[volatile=True](UInt32(0))
 
 
-def lamport_allreduce_rmsnorm[
+fn lamport_allreduce_rmsnorm[
     dtype: DType,
     ngpus: Int,
     *,

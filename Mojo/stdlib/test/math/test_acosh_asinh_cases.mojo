@@ -20,7 +20,7 @@ from std.testing import assert_equal, assert_false, assert_true, TestSuite
 from std.utils.numerics import FPUtils, max_finite
 
 
-def _within_one_ulp[
+fn _within_one_ulp[
     dtype: DType, //
 ](
     got: Scalar[dtype], want: Scalar[dtype]
@@ -36,7 +36,7 @@ def _within_one_ulp[
     return max(got_bits, want_bits) - min(got_bits, want_bits) <= 1
 
 
-def test_acosh_hard_cases() raises:
+fn test_acosh_hard_cases() raises:
     var x32: List[Float32] = [
         1.0070128440856934,
         1.0001211166381836,
@@ -65,13 +65,13 @@ def test_acosh_hard_cases() raises:
     assert_equal(acosh(Float64(1)), 0)
 
 
-def test_asinh_hard_cases() raises:
+fn test_asinh_hard_cases() raises:
     assert_true(
         _within_one_ulp(asinh(Float32(0.2525882124900818)), Float32(0.24997663))
     )
 
 
-def _check_comparator[dtype: DType]() raises where dtype.is_floating_point():
+fn _check_comparator[dtype: DType]() raises where dtype.is_floating_point():
     comptime T = Scalar[dtype]
     var infinity = inf[dtype]()
     var largest = max_finite[dtype]()
@@ -89,14 +89,14 @@ def _check_comparator[dtype: DType]() raises where dtype.is_floating_point():
     assert_false(_within_one_ulp(T(2), T(1)))
 
 
-def test_comparator() raises:
+fn test_comparator() raises:
     _check_comparator[.float32]()
     _check_comparator[.float64]()
     _check_comparator[.float16]()
     _check_comparator[.bfloat16]()
 
 
-def _check_specials[dtype: DType]() raises where dtype.is_floating_point():
+fn _check_specials[dtype: DType]() raises where dtype.is_floating_point():
     comptime T = Scalar[dtype]
     var infinity = inf[dtype]()
     var not_a_number = nan[dtype]()
@@ -117,14 +117,14 @@ def _check_specials[dtype: DType]() raises where dtype.is_floating_point():
         )
 
 
-def test_specials() raises:
+fn test_specials() raises:
     _check_specials[.float32]()
     _check_specials[.float64]()
     _check_specials[.float16]()
     _check_specials[.bfloat16]()
 
 
-def _check_branches[dtype: DType]() raises where dtype.is_floating_point():
+fn _check_branches[dtype: DType]() raises where dtype.is_floating_point():
     comptime T = Scalar[dtype]
     comptime is_f64 = dtype == .float64
     var tiny = T(1.862645149230957e-09 if is_f64 else 1.220703125e-04)
@@ -146,14 +146,14 @@ def _check_branches[dtype: DType]() raises where dtype.is_floating_point():
     assert_true(_within_one_ulp(asinh(-huge), -want_asinh))
 
 
-def test_branches() raises:
+fn test_branches() raises:
     _check_branches[.float32]()
     _check_branches[.float64]()
     _check_branches[.float16]()
     _check_branches[.bfloat16]()
 
 
-def _check_asinh_identity[
+fn _check_asinh_identity[
     dtype: DType
 ]() raises where dtype.is_floating_point():
     comptime T = Scalar[dtype]
@@ -181,14 +181,14 @@ def _check_asinh_identity[
         assert_true(_within_one_ulp(got[3], T(-1.8184464592320668)))
 
 
-def test_asinh_tiny_identity() raises:
+fn test_asinh_tiny_identity() raises:
     _check_asinh_identity[.float32]()
     _check_asinh_identity[.float64]()
     _check_asinh_identity[.float16]()
     _check_asinh_identity[.bfloat16]()
 
 
-def test_log_subnormals() raises:
+fn test_log_subnormals() raises:
     """The shared log reduction reads a subnormal's exponent from its bits, so
     the smallest and largest subnormal inputs survive flush-to-zero targets.
     The GPU suite repeats this on device; it does not run on macOS."""
@@ -227,13 +227,13 @@ def test_log_subnormals() raises:
         assert_true(_within_one_ulp(got64[i], want64[i]))
 
 
-def _bit_distance(got: Float32, want: Float32) -> Int:
+fn _bit_distance(got: Float32, want: Float32) -> Int:
     var got_bits = FPUtils[.float32].bitcast_to_uint(got)
     var want_bits = FPUtils[.float32].bitcast_to_uint(want)
     return Int(max(got_bits, want_bits) - min(got_bits, want_bits))
 
 
-def test_float32_sweep() raises:
+fn test_float32_sweep() raises:
     """Compares float32 results against libm evaluated in float64 and rounded
     once to float32, so the reference does not share the float32 code path."""
     comptime count = 4096
@@ -258,7 +258,7 @@ def test_float32_sweep() raises:
     print("float32 sweep max ulp: acosh", worst_acosh, "asinh", worst_asinh)
 
 
-def test_narrow_f32_to_bf16_bits() raises:
+fn test_narrow_f32_to_bf16_bits() raises:
     """Matches the exact `cast` on CPU, including rounding ties, subnormal
     results, and infinities."""
     var low_bits: List[Int] = [0, 1, 0x7FFF, 0x8000, 0x8001, 0xFFFF]
@@ -275,5 +275,5 @@ def test_narrow_f32_to_bf16_bits() raises:
     assert_true(isnan(_narrow_f32_to_bf16_bits(nan[DType.float32]())))
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -35,7 +35,7 @@ from .static_tuple import StaticTuple
 
 
 @inline(.always)
-def _reduce_and_fn(a: Bool, b: Bool) -> Bool:
+fn _reduce_and_fn(a: Bool, b: Bool) -> Bool:
     """Performs AND operation on two boolean inputs.
 
     Args:
@@ -55,7 +55,7 @@ def _reduce_and_fn(a: Bool, b: Bool) -> Bool:
 
 
 @inline(.always)
-def _int_tuple_binary_apply[
+fn _int_tuple_binary_apply[
     binary_fn: def[dtype: DType](Scalar[dtype], Scalar[dtype]) thin -> Scalar[
         dtype
     ],
@@ -88,7 +88,7 @@ def _int_tuple_binary_apply[
 
 
 @inline(.always)
-def _int_tuple_compare[
+fn _int_tuple_compare[
     comp_fn: def[dtype: DType](Scalar[dtype], Scalar[dtype]) thin -> Bool,
 ](a: IndexList, b: type_of(a)) -> StaticTuple[Bool, a.size]:
     """Applies a given element compare function to each pair of corresponding
@@ -119,7 +119,7 @@ def _int_tuple_compare[
 
 
 @inline(.always)
-def _bool_tuple_reduce[
+fn _bool_tuple_reduce[
     reduce_fn: def(Bool, Bool) thin -> Bool,
 ](a: StaticTuple[Bool, _], init: Bool) -> Bool:
     """Reduces the tuple argument with the given reduce function and initial
@@ -153,7 +153,7 @@ def _bool_tuple_reduce[
 # ===-----------------------------------------------------------------------===#
 
 
-def _type_of_width[bitwidth: Int, unsigned: Bool]() -> DType:
+fn _type_of_width[bitwidth: Int, unsigned: Bool]() -> DType:
     comptime if unsigned:
         return _uint_type_of_width[bitwidth]()
     else:
@@ -187,13 +187,13 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
     """The underlying storage of the tuple value."""
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Constructs a static int tuple of the given size."""
         self.data = StaticTuple[_, Self.size](fill=Self._int_type(0))
 
     @inline(.always)
     @implicit
-    def __init__(out self, data: StaticTuple[Self._int_type, Self.size]):
+    fn __init__(out self, data: StaticTuple[Self._int_type, Self.size]):
         """Constructs a static int tuple of the given size.
 
         Args:
@@ -206,7 +206,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
 
     @inline(.always)
     @implicit
-    def __init__[*Ts: Movable & Intable](out self, elems: Tuple[*Ts]):
+    fn __init__[*Ts: Movable & Intable](out self, elems: Tuple[*Ts]):
         """Constructs a static int tuple given a tuple of integers.
 
         Parameters:
@@ -231,7 +231,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         self = tup
 
     @inline(.always)
-    def __init__(out self, *elems: Int, __list_literal__: NoneType = None):
+    fn __init__(out self, *elems: Int, __list_literal__: NoneType = None):
         """Constructs a static int tuple given a set of arguments.
 
         Args:
@@ -257,7 +257,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
             self[idx] = elems[idx]
 
     @inline(.always)
-    def __init__(out self, fill: Int):
+    fn __init__(out self, fill: Int):
         """Constructs a static int tuple given a set of arguments.
 
         Args:
@@ -269,7 +269,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         self.data = StaticTuple[_, Self.size](fill=Self._int_type(fill))
 
     @inline(.nodebug)
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         """Returns the size of the tuple.
 
         Returns:
@@ -278,7 +278,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         return Self.size
 
     @inline(.always)
-    def get[idx: Int](self) -> Int:
+    fn get[idx: Int](self) -> Int:
         """Gets an element from the tuple by index parameter.
 
         Parameters:
@@ -290,7 +290,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         return Int(self.data.get[idx]())
 
     @inline(.nodebug)
-    def __getitem__[I: Indexer](self, idx: I) -> Int:
+    fn __getitem__[I: Indexer](self, idx: I) -> Int:
         """Gets an element from the tuple by index.
 
         Parameters:
@@ -305,7 +305,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         return Int(self.data[idx])
 
     @inline(.nodebug)
-    def __setitem__(mut self, idx: Int, val: Int):
+    fn __setitem__(mut self, idx: Int, val: Int):
         """Sets an element in the tuple at the given index.
 
         Args:
@@ -315,7 +315,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         self.data[idx] = Scalar[Self.element_type](val)
 
     @inline(.nodebug)
-    def as_tuple(self) -> StaticTuple[Int, Self.size]:
+    fn as_tuple(self) -> StaticTuple[Int, Self.size]:
         """Converts this IndexList to StaticTuple.
 
         Returns:
@@ -327,7 +327,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
             res[i] = self.get[i]()
         return res
 
-    def as_index_tuple(self) -> StaticTuple[SIMDLength, Self.size]:
+    fn as_index_tuple(self) -> StaticTuple[SIMDLength, Self.size]:
         """Converts this IndexList to a static tuple of mlir indexes.
 
         Returns:
@@ -341,7 +341,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         return res
 
     @inline(.nodebug)
-    def canonicalize(
+    fn canonicalize(
         self,
         out result: IndexList[Self.size, element_type=.int64],
     ):
@@ -353,7 +353,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         return self.cast[.int64]()
 
     @inline(.always)
-    def reverse(self) -> Self:
+    fn reverse(self) -> Self:
         """Reverses the IndexList.
 
         Returns:
@@ -366,7 +366,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         return result
 
     @inline(.always)
-    def flattened_length(self) -> Int:
+    fn flattened_length(self) -> Int:
         """Returns the flattened length of the tuple.
 
         Returns:
@@ -380,7 +380,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         return length
 
     @inline(.always)
-    def get_row_major_strides(self) -> Self:
+    fn get_row_major_strides(self) -> Self:
         """Interpret the current index list as a shape, and return the strides
         to traverse such a shape in row-major order.
 
@@ -395,7 +395,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         return strides
 
     @inline(.always)
-    def __add__(self, rhs: Self) -> Self:
+    fn __add__(self, rhs: Self) -> Self:
         """Performs element-wise integer add.
 
         Args:
@@ -406,7 +406,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         """
 
         @inline(.always)
-        def apply_fn[
+        fn apply_fn[
             dtype: DType
         ](a: Scalar[dtype], b: Scalar[dtype]) -> Scalar[dtype]:
             return a + b
@@ -414,7 +414,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         return _int_tuple_binary_apply[apply_fn](self, rhs)
 
     @inline(.always)
-    def __sub__(self, rhs: Self) -> Self:
+    fn __sub__(self, rhs: Self) -> Self:
         """Performs element-wise integer subtract.
 
         Args:
@@ -425,7 +425,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         """
 
         @inline(.always)
-        def apply_fn[
+        fn apply_fn[
             dtype: DType
         ](a: Scalar[dtype], b: Scalar[dtype]) -> Scalar[dtype]:
             return a - b
@@ -433,7 +433,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         return _int_tuple_binary_apply[apply_fn](self, rhs)
 
     @inline(.always)
-    def __mul__(self, rhs: Self) -> Self:
+    fn __mul__(self, rhs: Self) -> Self:
         """Performs element-wise integer multiply.
 
         Args:
@@ -444,7 +444,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         """
 
         @inline(.always)
-        def apply_fn[
+        fn apply_fn[
             dtype: DType
         ](a: Scalar[dtype], b: Scalar[dtype]) -> Scalar[dtype]:
             return a * b
@@ -452,7 +452,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         return _int_tuple_binary_apply[apply_fn](self, rhs)
 
     @inline(.always)
-    def __floordiv__(self, rhs: Self) -> Self:
+    fn __floordiv__(self, rhs: Self) -> Self:
         """Performs element-wise integer floor division.
 
         Args:
@@ -463,7 +463,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         """
 
         @inline(.always)
-        def apply_fn[
+        fn apply_fn[
             dtype: DType
         ](a: Scalar[dtype], b: Scalar[dtype]) -> Scalar[dtype]:
             return a // b
@@ -471,7 +471,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         return _int_tuple_binary_apply[apply_fn](self, rhs)
 
     @inline(.always)
-    def __rfloordiv__(self, rhs: Self) -> Self:
+    fn __rfloordiv__(self, rhs: Self) -> Self:
         """Floor divides rhs by this object.
 
         Args:
@@ -483,7 +483,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         return rhs // self
 
     @inline(.always)
-    def remu(self, rhs: Self) -> Self:
+    fn remu(self, rhs: Self) -> Self:
         """Performs element-wise integer unsigned modulo.
 
         Args:
@@ -494,7 +494,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         """
 
         @inline(.always)
-        def apply_fn[
+        fn apply_fn[
             dtype: DType
         ](a: Scalar[dtype], b: Scalar[dtype]) -> Scalar[dtype]:
             return a % b
@@ -502,7 +502,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         return _int_tuple_binary_apply[apply_fn](self, rhs)
 
     @inline(.always)
-    def __eq__(self, rhs: Self) -> Bool:
+    fn __eq__(self, rhs: Self) -> Bool:
         """Compares this tuple to another tuple for equality.
 
         The tuples are equal if all corresponding elements are equal.
@@ -515,7 +515,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         """
 
         @inline(.always)
-        def apply_fn[dtype: DType](a: Scalar[dtype], b: Scalar[dtype]) -> Bool:
+        fn apply_fn[dtype: DType](a: Scalar[dtype], b: Scalar[dtype]) -> Bool:
             return a == b
 
         return _bool_tuple_reduce[_reduce_and_fn](
@@ -523,7 +523,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         )
 
     @inline(.always)
-    def __lt__(self, rhs: Self) -> Bool:
+    fn __lt__(self, rhs: Self) -> Bool:
         """Compares this tuple to another tuple using LT comparison.
 
         A tuple is less-than another tuple if all corresponding elements of lhs
@@ -539,7 +539,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         """
 
         @inline(.always)
-        def apply_fn[dtype: DType](a: Scalar[dtype], b: Scalar[dtype]) -> Bool:
+        fn apply_fn[dtype: DType](a: Scalar[dtype], b: Scalar[dtype]) -> Bool:
             return a < b
 
         return _bool_tuple_reduce[_reduce_and_fn](
@@ -547,7 +547,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         )
 
     @inline(.always)
-    def __le__(self, rhs: Self) -> Bool:
+    fn __le__(self, rhs: Self) -> Bool:
         """Compares this tuple to another tuple using LE comparison.
 
         A tuple is less-or-equal than another tuple if all corresponding
@@ -563,7 +563,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         """
 
         @inline(.always)
-        def apply_fn[dtype: DType](a: Scalar[dtype], b: Scalar[dtype]) -> Bool:
+        fn apply_fn[dtype: DType](a: Scalar[dtype], b: Scalar[dtype]) -> Bool:
             return a <= b
 
         return _bool_tuple_reduce[_reduce_and_fn](
@@ -571,7 +571,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         )
 
     @inline(.always)
-    def __gt__(self, rhs: Self) -> Bool:
+    fn __gt__(self, rhs: Self) -> Bool:
         """Compares this tuple to another tuple using GT comparison.
 
         A tuple is greater-than than another tuple if all corresponding
@@ -587,7 +587,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         """
 
         @inline(.always)
-        def apply_fn[dtype: DType](a: Scalar[dtype], b: Scalar[dtype]) -> Bool:
+        fn apply_fn[dtype: DType](a: Scalar[dtype], b: Scalar[dtype]) -> Bool:
             return a > b
 
         return _bool_tuple_reduce[_reduce_and_fn](
@@ -595,7 +595,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         )
 
     @inline(.always)
-    def __ge__(self, rhs: Self) -> Bool:
+    fn __ge__(self, rhs: Self) -> Bool:
         """Compares this tuple to another tuple using GE comparison.
 
         A tuple is greater-or-equal than another tuple if all corresponding
@@ -611,7 +611,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         """
 
         @inline(.always)
-        def apply_fn[dtype: DType](a: Scalar[dtype], b: Scalar[dtype]) -> Bool:
+        fn apply_fn[dtype: DType](a: Scalar[dtype], b: Scalar[dtype]) -> Bool:
             return a >= b
 
         return _bool_tuple_reduce[_reduce_and_fn](
@@ -619,7 +619,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         )
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """
         Formats this IndexList value to the provided Writer.
 
@@ -647,7 +647,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         writer.write(")")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """Write the repr of this `IndexList` to a writer.
 
         Args:
@@ -656,7 +656,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
 
         var self_ptr = Pointer(to=self)
 
-        def write_fields(mut w: Some[Writer]) {self_ptr}:
+        fn write_fields(mut w: Some[Writer]) {self_ptr}:
             self_ptr[].write_to(w)
 
         fmt.FormatStruct(writer, "IndexList").params(
@@ -665,7 +665,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         ).fields(write_fields)
 
     @inline(.always)
-    def cast[
+    fn cast[
         dtype: DType
     ](self, out result: IndexList[Self.size, element_type=dtype]):
         """Casts to the target DType.
@@ -682,7 +682,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         comptime for i in range(Self.size):
             result.data[i] = self.data.get[i]().cast[result.element_type]()
 
-    def __hash__[H: Hasher](self, mut hasher: H):
+    fn __hash__[H: Hasher](self, mut hasher: H):
         """Updates hasher with the underlying bytes.
 
         Parameters:
@@ -695,7 +695,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         comptime for i in range(Self.size):
             self.data[i].__hash__(hasher)
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         """
@@ -708,7 +708,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
         encoder.encode(self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         """
         Gets the name of the host type (the one implementing this trait).
         For example, Int would return "Int", DeviceBuffer[.float32] would
@@ -729,7 +729,7 @@ struct IndexList[size: Int, *, element_type: DType = .int64](
 
 
 @inline(.always)
-def Index[
+fn Index[
     *Ts: Intable,
     dtype: DType = .int64,
 ](*args: *Ts, out result: IndexList[args.__len__(), element_type=dtype]):
@@ -756,7 +756,7 @@ def Index[
 
 
 @inline(.always)
-def product[
+fn product[
     size: Int
 ](tuple: IndexList[size, element_type=_], end_idx: Int = size) -> Int:
     """Computes a product of values in the tuple up to the given index.
@@ -775,7 +775,7 @@ def product[
 
 
 @inline(.always)
-def product[
+fn product[
     size: Int
 ](tuple: IndexList[size, element_type=_], start_idx: Int, end_idx: Int) -> Int:
     """Computes a product of values in the tuple in the given index range.

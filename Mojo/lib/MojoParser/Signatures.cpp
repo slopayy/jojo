@@ -474,7 +474,8 @@ PassingKind ParsedArgument::getKWArgHandlingAsPassingKind() const {
 /// arguments.
 static ParseResult
 parseArgOrParamList(ParserBase &p, SmallVectorImpl<ParsedArgument> &parsedArgs,
-                    ParsedArgument *resultArg, ArgListKind kind) {
+                    ParsedArgument *resultArg, ArgListKind kind,
+                    bool isDef = false) {
   // Figure out where to stop scanning.
   SmallVector<Token::Kind, 2> stopTokens;
   switch (kind) {
@@ -649,13 +650,13 @@ parseArgOrParamList(ParserBase &p, SmallVectorImpl<ParsedArgument> &parsedArgs,
             "non-owned variadic keyword arguments are not supported yet");
       }
       if (arg.convention == ParsedArgument::kConventionUnspec) {
-        // With no convention written, the argument starts at its '**' token,
-        // so the cursor captured at argument start points at it.
-        SMLoc starStarLoc = arg.cursor.getToken().getLoc();
-        p.emitError(starStarLoc,
-                    "variadic keyword arguments only support the 'var' "
-                    "convention; add 'var' before '**'")
-            << FixIt::insertBeforeToken(starStarLoc, "var ");
+        if (!isDef) {
+          SMLoc starStarLoc = arg.cursor.getToken().getLoc();
+          p.emitError(starStarLoc,
+                      "variadic keyword arguments only support the 'var' "
+                      "convention; add 'var' before '**'")
+              << FixIt::insertBeforeToken(starStarLoc, "var ");
+        }
         arg.convention = ParsedArgument::kConventionVar;
       }
     }
@@ -1567,7 +1568,7 @@ ParseResult ParsedArgumentList::parseArgumentListAndEffects(ParserBase &p,
     return failure();
 
   if (!p.consumeIf(Token::r_paren)) {
-    if (parseArgOrParamList(p, parsedArgs, &resultArg, kind) ||
+    if (parseArgOrParamList(p, parsedArgs, &resultArg, kind, isDef) ||
         p.parseToken(Token::r_paren, "expected ')' in argument list"))
       return failure();
   }
@@ -1884,8 +1885,10 @@ static ASTType typeCheckVariadicList(ParsedArgument &arg, IREmitter &emitter,
          "this applies to variadic list arguments");
 
   ASTType elementType =
-      emitter.emitExprType(arg.typeExpr, /*allowUnbound=*/true);
-  if (!elementType) // Error emitting the expression is already diagnosed.
+      arg.typeExpr
+          ? emitter.emitExprType(arg.typeExpr, true)
+          : emitter.shared.getPythonObjectType(emitter.declScope, arg.loc);
+  if (!elementType)
     return {};
 
   // Any _'s in the argument type get autoparameterized before we form the
@@ -1915,22 +1918,22 @@ static ASTType typeCheckVariadicList(ParsedArgument &arg, IREmitter &emitter,
     return {};
   }
 
-  ParamBindings bindings(emitter.declScope, arg.typeExpr);
-  // The reference is immutable when borrowing, mutable otherwise.
+  SyntheticNode synTypeExpr(arg.loc);
+  const ExprNode *typeExprNode = arg.typeExpr ? arg.typeExpr : &synTypeExpr;
+  ParamBindings bindings(emitter.declScope, typeExprNode);
   bool isMutable = arg.convention != ParsedArgument::kConventionImm &&
                    arg.convention != ParsedArgument::kConventionUnspec;
-  // See typeCheckVariadicPack above for why we use scalar<bool> instead of i1.
-  bindings.add(arg.typeExpr,
+  bindings.add(typeExprNode,
                SIMDAttr::getScalarBool(emitter.getContext(), isMutable),
                StringAttr::get(emitter.getContext(), "elt_is_mutable"));
 
-  bindings.add(arg.typeExpr, // Origin is left unbound.
+  bindings.add(typeExprNode,
                UnboundAttr::get(UnresolvedType::get(emitter.getContext())),
                StringAttr::get(emitter.getContext(), "origin"));
-  bindings.add(arg.typeExpr, PValue(elementType));
+  bindings.add(typeExprNode, PValue(elementType));
 
   bool isVar = arg.convention == ParsedArgument::kConventionVar;
-  bindings.add(arg.typeExpr,
+  bindings.add(typeExprNode,
                SIMDAttr::getScalarBool(emitter.getContext(), isVar));
 
   return specializeStruct(bindings, structDeclOp, listDecl);
@@ -2006,8 +2009,19 @@ static void typeCheckOneArgument(size_t idx, DefASTDecl *fnDecl,
       arg.isErroneous = true;
     }
 
+  } else if (tcSignature.argList.isDef) {
+    if (arg.variadicKind == VariadicKind::PosVarArg)
+      type = typeCheckVariadicList(arg, typeEmitter, tcSignature);
+    else
+      type = shared.getPythonObjectType(declScope, arg.loc);
+    if (!type) {
+      type = shared.getTypeCheckErrorType();
+      arg.variadicKind = VariadicKind::None;
+      arg.isErroneous = true;
+    }
+    type = addImplicitTypeParams(arg.name, type, tcSignature.paramList, true,
+                                 arg.loc);
   } else {
-    // Otherwise, this is an error.
     shared.emitError(arg.loc, "argument type must be specified")
         << SourceRange(arg.loc, arg.loc);
     type = shared.getTypeCheckErrorType();
@@ -2321,10 +2335,13 @@ static void typeCheckResult(ParsedArgument resultArg, DefASTDecl *fnDecl,
       resultType = shared.getTypeCheckErrorType();
   } else if (tcSignature.fnInfo.isInitializer() &&
              resultArg.convention == ParsedArgument::kConventionOut) {
-    // If this is an initializer with an 'out self' argument, infer Self.
     resultType = tcSignature.selfType;
+  } else if (tcSignature.argList.hasImplicitObjectReturn &&
+             !tcSignature.fnInfo.hasNoneResult()) {
+    resultType = shared.getPythonObjectType(declScope, resultArg.loc);
+    if (fnDecl)
+      fnDecl->hasImplicitObjectReturn = true;
   } else {
-    // If the result type wasn't specified, we default to "None".
     resultType = shared.getNoneType();
   }
 
@@ -2667,8 +2684,12 @@ TypeCheckedFnSignature::TypeCheckedFnSignature(TypeCheckedParamList &paramList,
     fnInfo = SpecialFunctionInfo();
   }
 
-  // Resolve all argument types, generating type check error types for any types
-  // that could not be correctly resolved.
+  if (argList.hasImplicitThrows &&
+      (fnInfo.flags & SpecialFunctionInfo::kCannotRaise)) {
+    argList.effects.setThrows(false);
+    argList.hasImplicitThrows = false;
+  }
+
   for (size_t i = 0, e = argList.parsedArgs.size(); i != e; ++i)
     typeCheckOneArgument(i, fnDecl, *this);
 

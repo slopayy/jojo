@@ -64,7 +64,7 @@ prelude, so most code doesn't need to change. This alias will be removed in
 a future version of Mojo."""
 
 
-def materialize[T: AnyType, //, value: T](out result: T):
+fn materialize[T: AnyType, //, value: T](out result: T):
     """Explicitly materialize a compile-time parameter into a run-time value.
 
     Parameters:
@@ -122,7 +122,7 @@ trait Defaultable:
     """
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Creates a default instance of the value.
 
         The default implementation uses reflection to default-construct all
@@ -149,7 +149,7 @@ trait Defaultable:
 
 
 @inline(.always)
-def _default_init_field[
+fn _default_init_field[
     T: AnyType,
     origin: MutOrigin,
     //,

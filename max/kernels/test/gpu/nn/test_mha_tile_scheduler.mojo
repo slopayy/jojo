@@ -23,7 +23,7 @@ from nn.attention.gpu.nvidia.mha_tile_scheduler import (
 )
 
 
-def test_kernel[schedule: MHASchedule]():
+fn test_kernel[schedule: MHASchedule]():
     comptime scheduler_t = TileScheduler[32, 3, num_ctas=8, schedule=schedule]
     var scheduler = scheduler_t()
     var valid_length = NullPointer[.uint32]()
@@ -41,7 +41,7 @@ def test_kernel[schedule: MHASchedule]():
         work_info = scheduler.fetch_next_work(tile_summary, state)
 
 
-def test[schedule: MHASchedule](ctx: DeviceContext) raises:
+fn test[schedule: MHASchedule](ctx: DeviceContext) raises:
     comptime kernel = test_kernel[schedule]
 
     ctx.enqueue_function[kernel](
@@ -52,7 +52,7 @@ def test[schedule: MHASchedule](ctx: DeviceContext) raises:
     ctx.synchronize()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # CHECK-LABEL: ==== test default schedule
         # CHECK-DAG: 0 (0, 0, 0, True)

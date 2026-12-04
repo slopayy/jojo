@@ -32,7 +32,7 @@ comptime UnaryFn = def[fn_dtype: DType, fn_width: SIMDLength](
 ) thin -> SIMD[fn_dtype, fn_width] where fn_dtype.is_floating_point()
 
 
-def _run[
+fn _run[
     dtype: DType, //, math_fn: UnaryFn
 ](ctx: DeviceContext, xs: List[Scalar[dtype]]) raises -> List[
     Scalar[dtype]
@@ -51,7 +51,7 @@ def _run[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=padded)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -70,7 +70,7 @@ def _run[
 
 
 @inline(.always)
-def _finite_distance[
+fn _finite_distance[
     dtype: DType, //
 ](
     got: Scalar[dtype], want: Scalar[dtype]
@@ -87,7 +87,7 @@ def _finite_distance[
     return gm - wm if gm >= wm else wm - gm
 
 
-def _reference_matches[
+fn _reference_matches[
     dtype: DType, //, max_ulp: Int
 ](
     got: Scalar[dtype], want: Scalar[dtype]
@@ -101,7 +101,7 @@ def _reference_matches[
     return _finite_distance(got, want) <= UInt64(max_ulp)
 
 
-def _check_reference_classes[
+fn _check_reference_classes[
     dtype: DType
 ]() raises where dtype.is_floating_point():
     comptime U = Scalar[FPUtils[dtype].uint_type]
@@ -125,12 +125,12 @@ def _check_reference_classes[
     assert_true(_reference_matches[1](Scalar[dtype](1.0), Scalar[dtype](1.0)))
 
 
-def test_reference_classes() raises:
+fn test_reference_classes() raises:
     _check_reference_classes[.float32]()
     _check_reference_classes[.float64]()
 
 
-def _check[
+fn _check[
     dtype: DType, //, max_ulp: Int
 ](
     xs: List[Scalar[dtype]],
@@ -149,7 +149,7 @@ def _check[
     print(t"{name} {dtype} max ulp: {worst}")
 
 
-def _check_bessel[
+fn _check_bessel[
     dtype: DType, max_ulp: Int
 ](
     ctx: DeviceContext,
@@ -165,7 +165,7 @@ def _check_bessel[
     _check[max_ulp](xs, _run[y1](ctx, xs), y1s, "y1")
 
 
-def test_bessel_phase() raises:
+fn test_bessel_phase() raises:
     with DeviceContext() as ctx:
         comptime if not default_accelerator().is_apple_gpu():
             # The closest a float64 comes to an odd multiple of pi/4.
@@ -250,7 +250,7 @@ def test_bessel_phase() raises:
         )
 
 
-def test_subnormal_inputs_f32() raises:
+fn test_subnormal_inputs_f32() raises:
     comptime f32_min = Float32(from_bits=UInt32(1))  # 2^-149
     comptime f32_max_sub = Float32(from_bits=UInt32(0x007FFFFF))
     with DeviceContext() as ctx:
@@ -281,7 +281,7 @@ def test_subnormal_inputs_f32() raises:
         )
 
 
-def test_subnormal_results() raises:
+fn test_subnormal_results() raises:
     # j1(x) = x/2 to the precision of the type for tiny x, so the result is
     # subnormal for |x| < 2^-125 and must be rounded to nearest even, not
     # flushed. j0 stays 1 and y0 finite, both signs and the range edges.
@@ -341,7 +341,7 @@ def test_subnormal_results() raises:
         )
 
 
-def test_subnormal_inputs_f64() raises:
+fn test_subnormal_inputs_f64() raises:
     comptime f64_min = Float64(from_bits=UInt64(1))  # 2^-1074
     comptime f64_max_sub = Float64(from_bits=UInt64(0x000FFFFFFFFFFFFF))
     comptime if not default_accelerator().is_apple_gpu():
@@ -361,5 +361,5 @@ def test_subnormal_inputs_f64() raises:
             )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

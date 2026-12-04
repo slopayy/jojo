@@ -26,11 +26,11 @@ from std.testing import (
 )
 
 
-def test_cwd() raises:
+fn test_cwd() raises:
     assert_true(String(cwd()).startswith("/"))
 
 
-def test_path() raises:
+fn test_path() raises:
     assert_true(String(Path() / "some" / "dir").endswith("/some/dir"))
 
     assert_equal(String(Path("/foo") / "bar" / "jar"), "/foo/bar/jar")
@@ -44,7 +44,7 @@ def test_path() raises:
     assert_true(len(Path().listdir()) > 0)
 
 
-def test_path_exists() raises:
+fn test_path_exists() raises:
     assert_true(
         Path(source_location().file_name()).exists(), msg="does not exist"
     )
@@ -54,17 +54,17 @@ def test_path_exists() raises:
     )
 
 
-def test_path_isdir() raises:
+fn test_path_isdir() raises:
     assert_true(Path().is_dir())
     assert_false((Path() / "this_path_does_not_exist").is_dir())
 
 
-def test_path_isfile() raises:
+fn test_path_isfile() raises:
     assert_true(Path(source_location().file_name()).is_file())
     assert_false(Path("this/file/does/not/exist").is_file())
 
 
-def test_suffix() raises:
+fn test_suffix() raises:
     # Common filenames.
     assert_equal(Path("/file.txt").suffix(), ".txt")
     assert_equal(Path("file.txt").suffix(), ".txt")
@@ -81,18 +81,18 @@ def test_suffix() raises:
     assert_equal(Path("résumé.doc").suffix(), ".doc")
 
 
-def test_joinpath() raises:
+fn test_joinpath() raises:
     assert_equal(Path(), Path().joinpath())
     assert_equal(Path() / "some" / "dir", Path().joinpath("some", "dir"))
 
 
-def test_read_write() raises:
+fn test_read_write() raises:
     var temp_file = Path(std.os.getenv("TEST_TMPDIR")) / "foo.txt"
     temp_file.write_text("hello")
     assert_equal(temp_file.read_text(), "hello")
 
 
-def test_read_write_bytes() raises:
+fn test_read_write_bytes() raises:
     comptime data = "hello world".as_bytes()
     with NamedTemporaryFile() as tmp:
         var file = Path(tmp.name)
@@ -100,21 +100,21 @@ def test_read_write_bytes() raises:
         assert_equal(List[Byte](data), file.read_bytes())
 
 
-def get_user_path() -> Path:
+fn get_user_path() -> Path:
     return Path("/home/user")
 
 
-def get_current_home() -> String:
+fn get_current_home() -> String:
     return std.os.getenv("HOME")
 
 
-def set_home(path: Path) raises:
+fn set_home(path: Path) raises:
     var path_str = String(path)
     _ = std.os.setenv("HOME", path_str)
 
 
 # More elaborate tests in `os/path/test_expanduser.mojo`
-def test_expand_user() raises:
+fn test_expand_user() raises:
     var user_path = get_user_path()
     var original_home = get_current_home()
     set_home(user_path)
@@ -129,7 +129,7 @@ def test_expand_user() raises:
     set_home(original_home)
 
 
-def test_home() raises:
+fn test_home() raises:
     var user_path = get_user_path()
     var original_home = get_current_home()
     set_home(user_path)
@@ -142,7 +142,7 @@ def test_home() raises:
     set_home(original_home)
 
 
-def test_stat() raises:
+fn test_stat() raises:
     var path = Path(source_location().file_name())
     var stat = path.stat()
     assert_equal(
@@ -173,7 +173,7 @@ def test_stat() raises:
 
 
 # More elaborate tests in `os/path/test_basename.mojo`
-def test_name() raises:
+fn test_name() raises:
     # Root directories
     assert_equal("", Path("/").name())
 
@@ -198,7 +198,7 @@ def test_name() raises:
     assert_equal("file", Path("file").name())
 
 
-def test_parts() raises:
+fn test_parts() raises:
     var path_to_file = Path("/path/to/file")
     assert_equal(path_to_file.parts(), path_to_file.path.split("/"))
 
@@ -217,7 +217,7 @@ def test_parts() raises:
     assert_equal(root_path.parts(), root_path.path.split("/"))
 
 
-def test_path_comparable() raises:
+fn test_path_comparable() raises:
     assert_true(Path("a") < Path("b"))
     assert_true(Path("b") > Path("a"))
     assert_true(Path("a") <= Path("a"))
@@ -250,7 +250,7 @@ def test_path_comparable() raises:
     assert_true(Path("café") > Path("cafe"))
 
 
-def test_write_to() raises:
+fn test_write_to() raises:
     check_write_to(Path("foo/bar"), expected="foo/bar", is_repr=False)
     check_write_to(Path(""), expected="", is_repr=False)
     check_write_to(
@@ -258,7 +258,7 @@ def test_write_to() raises:
     )
 
 
-def test_write_repr_to() raises:
+fn test_write_repr_to() raises:
     check_write_to(Path("foo/bar"), expected="Path('foo/bar')", is_repr=True)
     check_write_to(Path(""), expected="Path('')", is_repr=True)
     check_write_to(
@@ -268,5 +268,5 @@ def test_write_repr_to() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

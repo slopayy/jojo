@@ -24,7 +24,7 @@ from .grouped_matmul_swiglu_mxfp8 import grouped_matmul_swiglu_mxfp8_dispatch
 from ..structured_kernels.row_scales import NullRowScales, RowScales
 
 
-def grouped_matmul_block_scaled_swiglu_sm100_dispatch[
+fn grouped_matmul_block_scaled_swiglu_sm100_dispatch[
     transpose_b: Bool = True,
     target: StaticString = "cpu",
     pdl_level: PDLLevel = PDLLevel.ON,

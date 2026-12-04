@@ -35,11 +35,11 @@ struct Grid[rows: Int, cols: Int](Copyable, Writable):
     # Life cycle methods
     # ===-------------------------------------------------------------------===#
 
-    def __init__(out self):
+    fn __init__(out self):
         self.data = alloc[Int8]({count = self.num_cells}).into_thin()
         unsafe_memset_zero(self.data.unsafe_ptr(), self.num_cells)
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         self.data = alloc[Int8]({count = self.num_cells}).into_thin()
         unsafe_memcpy(
             dest=self.data.unsafe_ptr(),
@@ -48,7 +48,7 @@ struct Grid[rows: Int, cols: Int](Copyable, Writable):
         )
         # The lifetime of `existing` continues unchanged
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         dealloc(self.data^.unsafe_with_layout({count = Self.num_cells}))
 
     # ===-------------------------------------------------------------------===#
@@ -56,7 +56,7 @@ struct Grid[rows: Int, cols: Int](Copyable, Writable):
     # ===-------------------------------------------------------------------===#
 
     @staticmethod
-    def random(seed: Optional[Int] = None) -> Self:
+    fn random(seed: Optional[Int] = None) -> Self:
         if case .Some(seed) = seed:
             random.seed(seed)
         else:
@@ -71,17 +71,17 @@ struct Grid[rows: Int, cols: Int](Copyable, Writable):
     # Indexing
     # ===-------------------------------------------------------------------===#
 
-    def __getitem__(self, row: Int, col: Int) -> Int8:
+    fn __getitem__(self, row: Int, col: Int) -> Int8:
         return self.data.unsafe_ptr().unsafe_offset(row * Self.cols + col)[]
 
-    def __setitem__(mut self, row: Int, col: Int, value: Int8) -> None:
+    fn __setitem__(mut self, row: Int, col: Int, value: Int8) -> None:
         self.data.unsafe_ptr().unsafe_offset(row * Self.cols + col)[] = value
 
     # ===-------------------------------------------------------------------===#
     # Trait implementations
     # ===-------------------------------------------------------------------===#
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         for row in range(Self.rows):
             for col in range(Self.cols):
                 if self[row, col] == 1:
@@ -95,7 +95,7 @@ struct Grid[rows: Int, cols: Int](Copyable, Writable):
     # Methods
     # ===-------------------------------------------------------------------===#
 
-    def evolve(self) -> Self:
+    fn evolve(self) -> Self:
         var next_generation = Self()
 
         for row in range(Self.rows):

@@ -37,7 +37,7 @@ comptime simd_size: Int = simd_width_of[output_type]()
 
 
 # CHECK-LABEL: test_direct_conv
-def test[
+fn test[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -206,7 +206,7 @@ def test[
     _ = input_ptr^
 
 
-def main() raises:
+fn main() raises:
     """It only includes shapes where F is multiple simd_size."""
 
     # likely partition in n_ho_wo or sequential

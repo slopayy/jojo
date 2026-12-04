@@ -77,7 +77,7 @@ from linalg.matmul.gpu.sm100_structured.structured_kernels.config import (
 from std.utils.index import Index
 
 
-def bench_rs_norm_gemm_pdl[
+fn bench_rs_norm_gemm_pdl[
     in_dtype: DType,
     ngpus: Int,
     num_cols: Int,
@@ -417,13 +417,13 @@ def bench_rs_norm_gemm_pdl[
         )
 
         @inline(.always)
-        def bench_pair_iter(
+        fn bench_pair_iter(
             mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
         ) raises {mut in_bufs, imm}:
             var local_rows = config.rank_units(ctx_idx)
 
             @inline(.always)
-            def call_fn(
+            fn call_fn(
                 ctx_inner: DeviceContext, cache_iter: Int
             ) raises {mut in_bufs, imm}:
                 comptime if not consumer_only:
@@ -495,7 +495,7 @@ def bench_rs_norm_gemm_pdl[
     _ = signal_buffers^
 
 
-def main() raises:
+fn main() raises:
     comptime in_dtype = get_defined_dtype["dtype", .bfloat16]()
     comptime num_cols = get_defined_int["num_cols", 6144]()
     comptime gemm_n = get_defined_int["gemm_n", 4096]()

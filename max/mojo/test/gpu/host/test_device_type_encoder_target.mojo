@@ -21,13 +21,13 @@ from std._gpu.host.info import (
 from max.gpu.host.info import _device_type_encoder_target
 
 
-def _same_target[a: _TargetType, b: _TargetType]() -> Bool:
+fn _same_target[a: _TargetType, b: _TargetType]() -> Bool:
     return __mlir_attr[
         `#kgen.param.identical<`, a, `, `, b, `> : !kgen.scalar<bool>`
     ]
 
 
-def test_encoder_target_follows_the_build() raises:
+fn test_encoder_target_follows_the_build() raises:
     comptime target = _device_type_encoder_target()
     comptime if (
         _accelerator_arch() == "" or _encode_device_types_with_host_layout
@@ -37,5 +37,5 @@ def test_encoder_target_follows_the_build() raises:
         assert_true(_same_target[target, get_gpu_target()._mlir_value]())
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

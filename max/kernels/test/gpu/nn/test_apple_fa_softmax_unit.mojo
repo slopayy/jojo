@@ -44,7 +44,7 @@ comptime DEPTH_MMAS = 2  # output (P.V) column fragments; depth = 32 here
 comptime OUT_N = DEPTH_MMAS * 16
 
 
-def _softmax_unit_kernel(
+fn _softmax_unit_kernel(
     # Two score tiles (SQ x SK each), row-major, fp32.
     s0_ptr: MutPointer[Float32, MutAnyOrigin],
     s1_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -71,7 +71,7 @@ def _softmax_unit_kernel(
 
     var output = OutMma.zero_accum()
 
-    def load_scores(
+    fn load_scores(
         src: MutPointer[Float32, MutAnyOrigin],
     ) {imm} -> ScoreMma.AccumType:
         var acc = ScoreMma.zero_accum()
@@ -84,7 +84,7 @@ def _softmax_unit_kernel(
             acc[ni] = frag
         return acc.copy()
 
-    def add_output(
+    fn add_output(
         mut acc: OutMma.AccumType,
         src: MutPointer[Float32, MutAnyOrigin],
     ) {imm}:
@@ -117,7 +117,7 @@ def _softmax_unit_kernel(
             out_ptr[row * OUT_N + col] = frag[el]
 
 
-def test_apple_fa_softmax_unit(ctx: DeviceContext) raises:
+fn test_apple_fa_softmax_unit(ctx: DeviceContext) raises:
     print("== test_apple_fa_softmax_unit (2-tile online softmax + normalize)")
 
     comptime n_s = SQ * SK
@@ -227,7 +227,7 @@ def test_apple_fa_softmax_unit(ctx: DeviceContext) raises:
     print("PASS")
 
 
-def main() raises:
+fn main() raises:
     comptime if "metal" not in _accelerator_arch():
         print("SKIP: Apple GPU required")
         return

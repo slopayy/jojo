@@ -25,7 +25,7 @@ comptime BLOCK_DIM = 256
 
 # ========================== DEVICE FUNCTIONS ==========================
 @inline(.always)
-def cond(val: UInt32) -> Bool:
+fn cond(val: UInt32) -> Bool:
     """Filter: keep only even numbers.
 
     Args:
@@ -38,7 +38,7 @@ def cond(val: UInt32) -> Bool:
 
 
 # ========================== KERNEL CODE ==========================
-def filter_kernel(
+fn filter_kernel(
     input: UnsafePointer[UInt32, MutAnyOrigin],
     output: UnsafePointer[UInt32, MutAnyOrigin],
     output_size: UnsafePointer[UInt32, MutAnyOrigin],
@@ -100,7 +100,7 @@ def filter_kernel(
         output[Int(j_val) + thread_idx.x] = output_s[thread_idx.x]
 
 
-def main() raises:
+fn main() raises:
     """Test the privatization filter kernel."""
     comptime N = 10000
     comptime dtype = DType.uint32

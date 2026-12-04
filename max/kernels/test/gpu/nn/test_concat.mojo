@@ -26,7 +26,7 @@ from std.testing import assert_equal, assert_true
 from std.utils import IndexList, StaticTuple
 
 
-def test_concat_4_inputs_rank5[test_epilogue: Bool](ctx: DeviceContext) raises:
+fn test_concat_4_inputs_rank5[test_epilogue: Bool](ctx: DeviceContext) raises:
     print("== test_concat_4_inputs_rank5")
 
     comptime rank = 5
@@ -125,7 +125,7 @@ def test_concat_4_inputs_rank5[test_epilogue: Bool](ctx: DeviceContext) raises:
     var output_any = output_dyn.as_unsafe_any_origin()
 
     @inline(.always)
-    def epilogue_plus_one[
+    fn epilogue_plus_one[
         c_type: DType, width: SIMDLength, *, alignment: Int
     ](coord: Coord, val: SIMD[c_type, width]) {var output_any}:
         comptime assert output_any.flat_rank >= coord.flat_rank
@@ -149,7 +149,7 @@ def test_concat_4_inputs_rank5[test_epilogue: Bool](ctx: DeviceContext) raises:
     ]
 
     @inline(.always)
-    def run_concat_inner_most_single_dim(
+    fn run_concat_inner_most_single_dim(
         ctx: DeviceContext,
     ) raises {
         var output_dyn,
@@ -195,7 +195,7 @@ def test_concat_4_inputs_rank5[test_epilogue: Bool](ctx: DeviceContext) raises:
     ctx.enqueue_copy(output_host_buffer, output_device_buffer)
     ctx.synchronize()
 
-    def validate_results() raises {imm}:
+    fn validate_results() raises {imm}:
         for i in range(d0):
             for j in range(d1):
                 for k in range(d2):
@@ -225,7 +225,7 @@ def test_concat_4_inputs_rank5[test_epilogue: Bool](ctx: DeviceContext) raises:
     validate_results()
 
     @inline(.always)
-    def run_concat_gpu(
+    fn run_concat_gpu(
         ctx: DeviceContext,
     ) raises {
         var output_dyn,
@@ -275,7 +275,7 @@ def test_concat_4_inputs_rank5[test_epilogue: Bool](ctx: DeviceContext) raises:
     _ = output_device_buffer
 
 
-def test_inner_most_single_dim_static_vs_dynamic(ctx: DeviceContext) raises:
+fn test_inner_most_single_dim_static_vs_dynamic(ctx: DeviceContext) raises:
     """Static-divisor fold numerical-equivalence check.
 
     Runs `_concat_inner_most_single_dim` twice on identical inputs: once with a
@@ -421,7 +421,7 @@ def test_inner_most_single_dim_static_vs_dynamic(ctx: DeviceContext) raises:
     _ = out_dynamic_dev
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_concat_4_inputs_rank5[True](ctx)
         test_concat_4_inputs_rank5[False](ctx)

@@ -88,7 +88,7 @@ struct RuntimeLayout[
     """
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Initialize a `RuntimeLayout` with default values.
 
         Creates a new `RuntimeLayout` instance with default shape and stride
@@ -108,7 +108,7 @@ struct RuntimeLayout[
         self.stride = {}
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         shape: RuntimeTuple[Self.layout.shape, element_type=Self.element_type],
         stride: RuntimeTuple[
@@ -127,7 +127,7 @@ struct RuntimeLayout[
 
     # FIXME: This should probably better done in the RuntimeTuple constructor
     @inline(.always)
-    def __call__(self, idx: Int) -> Scalar[Self.linear_idx_type]:
+    fn __call__(self, idx: Int) -> Scalar[Self.linear_idx_type]:
         """Convert a single index to a flat linear index.
 
         Args:
@@ -139,7 +139,7 @@ struct RuntimeLayout[
         return self.__call__(RuntimeTuple[IntTuple(UNKNOWN_VALUE)](idx))
 
     @inline(.always)
-    def __call__[
+    fn __call__[
         t: IntTuple
     ](self, idx: RuntimeTuple[t, ...]) -> Scalar[Self.linear_idx_type]:
         """Convert a multi-dimensional index to a flat linear index.
@@ -158,7 +158,7 @@ struct RuntimeLayout[
         )
 
     @inline(.nodebug)
-    def idx2crd[
+    fn idx2crd[
         t: IntTuple
     ](self, idx: RuntimeTuple[t, ...]) -> RuntimeTuple[
         idx2crd_int_tuple(t, Self.layout.shape, Self.layout.stride),
@@ -181,7 +181,7 @@ struct RuntimeLayout[
         return idx2crd(idx, self.shape, self.stride)
 
     @inline(.always)
-    def size(self) -> Int:
+    fn size(self) -> Int:
         """Calculate the total number of elements in the layout.
 
         Returns:
@@ -191,7 +191,7 @@ struct RuntimeLayout[
         return product(self.shape)
 
     @inline(.always)
-    def bound_check_required(self) -> Bool:
+    fn bound_check_required(self) -> Bool:
         """Determine if bounds checking is required for this layout.
 
         Returns:
@@ -206,7 +206,7 @@ struct RuntimeLayout[
         return False
 
     @inline(.always)
-    def cast[
+    fn cast[
         _element_type: DType,
         /,
         *,
@@ -231,7 +231,7 @@ struct RuntimeLayout[
         }
 
     @staticmethod
-    def row_major[
+    fn row_major[
         rank: Int, //
     ](
         shape: IndexList[rank, ...],
@@ -261,7 +261,7 @@ struct RuntimeLayout[
         }
 
     @staticmethod
-    def col_major[
+    fn col_major[
         rank: Int, //
     ](
         shape: IndexList[rank, ...],
@@ -297,7 +297,7 @@ struct RuntimeLayout[
         return {shape.cast[Self.element_type](), stride}
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Write a string representation of the layout to a writer.
 
         Args:
@@ -310,7 +310,7 @@ struct RuntimeLayout[
         writer.write(self.stride)
         writer.write(")")
 
-    def sublayout[
+    fn sublayout[
         i: Int
     ](
         self,
@@ -341,7 +341,7 @@ struct RuntimeLayout[
             ](self.stride[i]),
         }
 
-    def dim(self, i: Int) -> Int:
+    fn dim(self, i: Int) -> Int:
         """Get the size of the dimension at the specified index.
 
         Args:
@@ -353,7 +353,7 @@ struct RuntimeLayout[
         return self.shape.value[i]
 
     @staticmethod
-    def __len__() -> Int:
+    fn __len__() -> Int:
         """Get the number of dimensions in the layout.
 
         Returns:
@@ -362,7 +362,7 @@ struct RuntimeLayout[
         return comptime (len(Self.layout))
 
 
-def coalesce[
+fn coalesce[
     l: Layout,
     keep_rank: Bool = False,
 ](
@@ -436,7 +436,7 @@ def coalesce[
     return {res_shape, res_stride}
 
 
-def make_layout[
+fn make_layout[
     l1: Layout, l2: Layout, /, *, linear_idx_type: DType = .uint64
 ](
     a: RuntimeLayout[l1, ...],

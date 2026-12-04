@@ -26,7 +26,7 @@ comptime _DEFAULT_DIGIT_CHARS = "0123456789abcdefghijklmnopqrstuvwxyz"
 # ===-----------------------------------------------------------------------===#
 
 
-def bin(num: Scalar, /, *, prefix: StaticString = "0b") -> String:
+fn bin(num: Scalar, /, *, prefix: StaticString = "0b") -> String:
     """Return the binary string representation an integral value.
 
     ```mojo
@@ -50,7 +50,7 @@ def bin(num: Scalar, /, *, prefix: StaticString = "0b") -> String:
 
 # Need this until we have constraints to stop the compiler from matching this
 # directly to bin[dtype: DType](num: Scalar[dtype]).
-def bin(b: Scalar[.bool], /, *, prefix: StaticString = "0b") -> String:
+fn bin(b: Scalar[.bool], /, *, prefix: StaticString = "0b") -> String:
     """Returns the binary representation of a scalar bool.
 
     Args:
@@ -63,7 +63,7 @@ def bin(b: Scalar[.bool], /, *, prefix: StaticString = "0b") -> String:
     return bin(b.cast[.int8](), prefix=prefix)
 
 
-def bin[T: Intable, //](num: T, /, *, prefix: StaticString = "0b") -> String:
+fn bin[T: Intable, //](num: T, /, *, prefix: StaticString = "0b") -> String:
     """Returns the binary representation of an indexer type.
 
     Parameters:
@@ -84,7 +84,7 @@ def bin[T: Intable, //](num: T, /, *, prefix: StaticString = "0b") -> String:
 # ===-----------------------------------------------------------------------===#
 
 
-def hex(value: Scalar, /, *, prefix: StaticString = "0x") -> String:
+fn hex(value: Scalar, /, *, prefix: StaticString = "0x") -> String:
     """Returns the hex string representation of the given integer.
 
     The hexadecimal representation is a base-16 encoding of the integer value.
@@ -102,7 +102,7 @@ def hex(value: Scalar, /, *, prefix: StaticString = "0x") -> String:
     return _format_int[radix=16](value, prefix=prefix)
 
 
-def hex[T: Intable, //](value: T, /, *, prefix: StaticString = "0x") -> String:
+fn hex[T: Intable, //](value: T, /, *, prefix: StaticString = "0x") -> String:
     """Returns the hex string representation of the given integer.
 
     The hexadecimal representation is a base-16 encoding of the integer value.
@@ -123,7 +123,7 @@ def hex[T: Intable, //](value: T, /, *, prefix: StaticString = "0x") -> String:
     return hex(Int(Int(value)), prefix=prefix)
 
 
-def hex(value: Scalar[.bool], /, *, prefix: StaticString = "0x") -> String:
+fn hex(value: Scalar[.bool], /, *, prefix: StaticString = "0x") -> String:
     """Returns the hex string representation of the given scalar bool.
 
     The hexadecimal representation is a base-16 encoding of the bool.
@@ -146,7 +146,7 @@ def hex(value: Scalar[.bool], /, *, prefix: StaticString = "0x") -> String:
 # ===-----------------------------------------------------------------------===#
 
 
-def oct(value: Scalar, /, *, prefix: StaticString = "0o") -> String:
+fn oct(value: Scalar, /, *, prefix: StaticString = "0o") -> String:
     """Returns the octal string representation of the given integer.
 
     The octal representation is a base-8 encoding of the integer value.
@@ -164,7 +164,7 @@ def oct(value: Scalar, /, *, prefix: StaticString = "0o") -> String:
     return _format_int[radix=8](value, prefix=prefix)
 
 
-def oct[T: Intable, //](value: T, /, *, prefix: StaticString = "0o") -> String:
+fn oct[T: Intable, //](value: T, /, *, prefix: StaticString = "0o") -> String:
     """Returns the octal string representation of the given integer.
 
     The octal representation is a base-8 encoding of the integer value.
@@ -185,7 +185,7 @@ def oct[T: Intable, //](value: T, /, *, prefix: StaticString = "0o") -> String:
     return oct(Int(Int(value)), prefix=prefix)
 
 
-def oct(value: Scalar[.bool], /, *, prefix: StaticString = "0o") -> String:
+fn oct(value: Scalar[.bool], /, *, prefix: StaticString = "0o") -> String:
     """Returns the octal string representation of the given scalar bool.
 
     The octal representation is a base-8 encoding of the bool.
@@ -208,7 +208,7 @@ def oct(value: Scalar[.bool], /, *, prefix: StaticString = "0o") -> String:
 # ===-----------------------------------------------------------------------===#
 
 
-def _format_int[
+fn _format_int[
     dtype: DType,
     *,
     radix: Int = 10,
@@ -221,7 +221,7 @@ def _format_int[
     return output^
 
 
-def _write_int[
+fn _write_int[
     dtype: DType,
     W: Writer,
     //,
@@ -310,7 +310,7 @@ def _write_int[
     # Write the digits of the number
     var remaining_int = value
 
-    def process_digits[
+    fn process_digits[
         get_digit_value: def(Scalar[dtype]) thin -> Scalar[dtype],
         div_fn: def(Scalar[dtype]) thin -> Scalar[dtype],
     ]() {mut}:
@@ -336,19 +336,19 @@ def _write_int[
 
     if remaining_int >= 0:
 
-        def pos_digit_value(value: Scalar[dtype]) -> Scalar[dtype]:
+        fn pos_digit_value(value: Scalar[dtype]) -> Scalar[dtype]:
             return value % Scalar[dtype](radix)
 
-        def floor_div(value: Scalar[dtype]) -> Scalar[dtype]:
+        fn floor_div(value: Scalar[dtype]) -> Scalar[dtype]:
             return value / Scalar[dtype](radix)
 
         process_digits[pos_digit_value, floor_div]()
     else:
 
-        def neg_digit_value(value: Scalar[dtype]) -> Scalar[dtype]:
+        fn neg_digit_value(value: Scalar[dtype]) -> Scalar[dtype]:
             return abs(value % Scalar[dtype](-radix))
 
-        def ceil_div(value: Scalar[dtype]) -> Scalar[dtype]:
+        fn ceil_div(value: Scalar[dtype]) -> Scalar[dtype]:
             return value.__ceildiv__(Scalar[dtype](radix))
 
         process_digits[neg_digit_value, ceil_div]()

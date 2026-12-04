@@ -156,7 +156,7 @@ comptime _PREFILL_IGLP_OPTS: StaticString = (
 )
 
 
-def run_mla_prefill_v2[
+fn run_mla_prefill_v2[
     qkv_type: DType,
     out_type: DType,
     num_heads: Int,
@@ -332,7 +332,7 @@ def run_mla_prefill_v2[
         var num_works = md.num_works
 
         @inline(.always)
-        def bench_func(
+        fn bench_func(
             mut b: Bencher,
         ) raises {
             var cb_q,
@@ -348,7 +348,7 @@ def run_mla_prefill_v2[
             imm,
         }:
             @inline(.always)
-            def _kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+            fn _kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
                 var q_ptr = cb_q.offset_ptr(iteration).bitcast[
                     Scalar[qkv_type]
                 ]()
@@ -450,7 +450,7 @@ def run_mla_prefill_v2[
 
             bencher_iter_custom(b, _kernel_launch, ctx)
 
-        def compute_flops() {imm} -> Int:
+        fn compute_flops() {imm} -> Int:
             # MLA prefill FLOPs (NullMask — full attention, NOT half for
             # causal): one two-segment QK at `d_qk = d_nope + d_rope = 192`
             # plus one PV at `d_pv = d_nope = 128`.
@@ -462,7 +462,7 @@ def run_mla_prefill_v2[
                 * (cache_seq_len * _D_QK + cache_seq_len * _D_NOPE)
             )
 
-        def compute_hbm_bytes() {imm} -> Int:
+        fn compute_hbm_bytes() {imm} -> Int:
             # HBM footprint per launch (NullMask, full attention):
             # - Q: B * H * N * d_qk    elts of `qkv_type`
             # - K read: B * H_kv * NK * d_qk    elts of `qkv_type`
@@ -529,7 +529,7 @@ struct MlaPrefillV2Cfg(ImplicitlyCopyable, Writable):
     var cache_busting: Bool
 
 
-def main() raises:
+fn main() raises:
     # Fixed seed so random Q/K/V fills are reproducible across runs.
     seed(0)
 

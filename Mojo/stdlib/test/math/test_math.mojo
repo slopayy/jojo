@@ -83,7 +83,7 @@ from std.utils.numerics import (
 )
 
 
-def test_sin() raises:
+fn test_sin() raises:
     assert_almost_equal(sin(Float32(1.0)), 0.841470956802)
 
     comptime s_45 = sin(pi / 4)
@@ -102,7 +102,7 @@ def test_sin() raises:
     assert_almost_equal(s_60, sin(pi / 3))
 
 
-def test_cos() raises:
+fn test_cos() raises:
     assert_almost_equal(cos(Float32(1.0)), 0.540302276611)
 
     assert_equal(cos(BFloat16(2.0)), -0.416015625)
@@ -123,14 +123,14 @@ def test_cos() raises:
     assert_almost_equal(c_60, cos(pi / 3))
 
 
-def test_factorial() raises:
+fn test_factorial() raises:
     assert_equal(factorial(0), 1)
     assert_equal(factorial(1), 1)
     assert_equal(factorial(15), 1307674368000)
     assert_equal(factorial(20), 2432902008176640000)
 
 
-def test_comb() raises:
+fn test_comb() raises:
     assert_equal(comb(0, 0), 1)
     assert_equal(comb(5, 0), 1)
     assert_equal(comb(5, 5), 1)
@@ -142,7 +142,7 @@ def test_comb() raises:
     assert_equal(comb(10, 4), comb(10, 6))
 
 
-def test_perm() raises:
+fn test_perm() raises:
     assert_equal(perm(5, 0), 1)
     assert_equal(perm(5, 1), 5)
     assert_equal(perm(5, 2), 20)
@@ -153,7 +153,7 @@ def test_perm() raises:
     assert_equal(perm(10, 3), 720)
 
 
-def test_copysign() raises:
+fn test_copysign() raises:
     var x = Int32(2)
     assert_equal(x, copysign(x, x))
     assert_equal(-x, copysign(x, -x))
@@ -177,7 +177,7 @@ def test_copysign() raises:
     # TODO: Add some test cases for SIMD vector with width > 1
 
 
-def _test_isclose_numerics[*, symm: Bool]() raises:
+fn _test_isclose_numerics[*, symm: Bool]() raises:
     comptime dtype = DType.float64
     comptime T = SIMD[dtype, 2]
 
@@ -188,7 +188,7 @@ def _test_isclose_numerics[*, symm: Bool]() raises:
     comptime nan_ = nan[dtype]()
     comptime v = T(0.1, 0.2)
 
-    def edge_val[symm: Bool](a: T, atol: T, rtol: T) -> T:
+    fn edge_val[symm: Bool](a: T, atol: T, rtol: T) -> T:
         """Creates a value at the tolerance boundary that should be considered close to `a`.
         """
         assert all(a.ge(0))
@@ -244,7 +244,7 @@ def _test_isclose_numerics[*, symm: Bool]() raises:
         assert_false(any(res))
 
 
-def test_isclose() raises:
+fn test_isclose() raises:
     # floating-point
     comptime dtype = DType.float32
     comptime S = Scalar[dtype]
@@ -268,7 +268,7 @@ def test_isclose() raises:
     _test_isclose_numerics[symm=True]()
 
 
-def test_ceil() raises:
+fn test_ceil() raises:
     # We just test that the `ceil` function resolves correctly for a few common
     # types. Types should test their own `__ceil__` implementation explicitly.
     assert_equal(ceil(0), 0)
@@ -278,7 +278,7 @@ def test_ceil() raises:
     assert_equal(ceil(Float64(-3.6)), -3.0)
 
 
-def test_floor() raises:
+fn test_floor() raises:
     # We just test that the `floor` function resolves correctly for a few common
     # types. Types should test their own `__floor__` implementation explicitly.
     assert_equal(floor(0), 0)
@@ -288,7 +288,7 @@ def test_floor() raises:
     assert_equal(floor(Float64(-3.4)), -4.0)
 
 
-def test_trunc() raises:
+fn test_trunc() raises:
     # We just test that the `trunc` function resolves correctly for a few common
     # types. Types should test their own `__trunc__` implementation explicitly.
     assert_equal(trunc(0), 0)
@@ -298,7 +298,7 @@ def test_trunc() raises:
     assert_equal(trunc(Float64(-3.4)), -3.0)
 
 
-def test_exp2() raises:
+fn test_exp2() raises:
     assert_equal(exp2(Float32(1)), 2.0)
     assert_almost_equal(exp2(Float32(0.2)), 1.148696)
     assert_equal(exp2(Float32(0)), 1.0)
@@ -319,7 +319,7 @@ def test_exp2() raises:
     assert_equal(exp2(Float64(-1022)), 2.2250738585072014e-308)
 
 
-def test_iota() raises:
+fn test_iota() raises:
     comptime length = 103
     var offset = 2
 
@@ -345,7 +345,7 @@ comptime F32x4 = SIMD[.float32, 4]
 comptime F64x4 = SIMD[.float64, 4]
 
 
-def test_sqrt() raises:
+fn test_sqrt() raises:
     assert_equal(sqrt(-1), 0)
     assert_equal(sqrt(0), 0)
     assert_equal(sqrt(1), 1)
@@ -388,7 +388,7 @@ def test_sqrt() raises:
     assert_almost_equal(s2_f64[3], 0.86602)
 
 
-def test_rsqrt() raises:
+fn test_rsqrt() raises:
     var f32x4 = 0.5 * F32x4(0.0, 1.0, 2.0, 3.0) + 1
 
     var s1_f32 = rsqrt(f32x4)
@@ -418,7 +418,7 @@ def test_rsqrt() raises:
     assert_almost_equal(s2_f64[3], 0.89442)
 
 
-def _test_frexp_impl[
+fn _test_frexp_impl[
     dtype: DType
 ](*, atol: Float64, rtol: Float64) raises where dtype.is_floating_point():
     var res0 = frexp(Scalar[dtype](123.45))
@@ -456,7 +456,7 @@ def _test_frexp_impl[
     )
 
 
-def _test_log_impl[
+fn _test_log_impl[
     dtype: DType
 ](*, atol: Float64, rtol: Float64) raises where dtype.is_floating_point():
     var res0 = log(Scalar[dtype](123.45))
@@ -480,7 +480,7 @@ def _test_log_impl[
     assert_equal(res4, SIMD[.bool, 4](True, False, True, True))
 
 
-def _test_log2_impl[
+fn _test_log2_impl[
     dtype: DType
 ](*, atol: Float64, rtol: Float64) raises where dtype.is_floating_point():
     var res0 = log2(Scalar[dtype](123.45))
@@ -498,7 +498,7 @@ def _test_log2_impl[
     )
 
 
-def _test_log1p_impl[
+fn _test_log1p_impl[
     dtype: DType
 ](*, atol: Float64, rtol: Float64) raises where dtype.is_floating_point():
     var res0 = log1p(Scalar[dtype](123.45))
@@ -532,7 +532,7 @@ def _test_log1p_impl[
     )
 
 
-def test_frexp() raises:
+fn test_frexp() raises:
     _test_frexp_impl[.float64](atol=1e-4, rtol=1e-5)
     _test_frexp_impl[.float32](atol=1e-4, rtol=1e-5)
     _test_frexp_impl[.float16](atol=1e-2, rtol=1e-5)
@@ -548,7 +548,7 @@ def test_frexp() raises:
     assert_equal(res2[1], -1029)
 
 
-def _test_frexp_bits_impl[
+fn _test_frexp_bits_impl[
     dtype: DType
 ]() raises where dtype.is_floating_point():
     # `_frexp_bits` reads subnormal exponents from the bit pattern instead of
@@ -585,7 +585,7 @@ def _test_frexp_bits_impl[
     assert_equal(got4[1], want4[1])
 
 
-def test_narrow_f32_to_bf16_bits() raises:
+fn test_narrow_f32_to_bf16_bits() raises:
     # Must agree with the (round-to-nearest-even) `cast`, ties included.
     var tops: List[UInt32] = [
         0x0000,
@@ -637,12 +637,12 @@ def test_narrow_f32_to_bf16_bits() raises:
     assert_equal(_narrow_f32_to_bf16_bits(v), v.cast[.bfloat16]())
 
 
-def test_frexp_bits() raises:
+fn test_frexp_bits() raises:
     _test_frexp_bits_impl[.float32]()
     _test_frexp_bits_impl[.float64]()
 
 
-def test_log() raises:
+fn test_log() raises:
     _test_log_impl[.float32](atol=1e-4, rtol=1e-5)
     _test_log_impl[.float16](atol=1e-2, rtol=1e-5)
 
@@ -651,7 +651,7 @@ def test_log() raises:
     assert_almost_equal(log(5e-324), -744.4400719213812)
 
 
-def test_log2() raises:
+fn test_log2() raises:
     _test_log2_impl[.float64](atol=1e-4, rtol=1e-5)
     _test_log2_impl[.float32](atol=1e-4, rtol=1e-5)
     _test_log2_impl[.float16](atol=1e-2, rtol=1e-5)
@@ -661,7 +661,7 @@ def test_log2() raises:
     assert_equal(log2(5e-324), -1074)
 
 
-def test_log1p() raises:
+fn test_log1p() raises:
     _test_log1p_impl[.float64](atol=1e-4, rtol=1e-5)
     _test_log1p_impl[.float32](atol=1e-4, rtol=1e-5)
     _test_log1p_impl[.float16](atol=1e-2, rtol=1e-5)
@@ -669,7 +669,7 @@ def test_log1p() raises:
     _test_log1p_impl[.bfloat16](atol=1e-1, rtol=1e-5)
 
 
-def test_log1p_accuracy() raises:
+fn test_log1p_accuracy() raises:
     # Compare log1p against libm across several regimes.
 
     # Small values near zero (critical regime where log1p matters).
@@ -744,7 +744,7 @@ def test_log1p_accuracy() raises:
     assert_true(isnan(log1p(Float64(-2))))
 
 
-def _scaled[
+fn _scaled[
     dtype: DType
 ](m: Scalar[dtype], k: Int) -> Scalar[dtype] where dtype.is_floating_point():
     """Returns `m * 2**k` for `m` in [1, 2), rounding into the subnormals."""
@@ -758,7 +758,7 @@ def _scaled[
     return m * p * tail
 
 
-def _log_ulp_diff[
+fn _log_ulp_diff[
     dtype: DType
 ](
     got: Scalar[dtype], want: Scalar[dtype]
@@ -787,7 +787,7 @@ def _log_ulp_diff[
     )
 
 
-def _test_log_ulp_comparator[
+fn _test_log_ulp_comparator[
     dtype: DType
 ]() raises where dtype.is_floating_point():
     comptime T = Scalar[dtype]
@@ -806,7 +806,7 @@ def _test_log_ulp_comparator[
     assert_equal(_log_ulp_diff(T(-1), T(-1)), 0)
 
 
-def test_log_ulp_comparator() raises:
+fn test_log_ulp_comparator() raises:
     _test_log_ulp_comparator[.float64]()
     _test_log_ulp_comparator[.float32]()
     _test_log_ulp_comparator[.float16]()
@@ -827,7 +827,7 @@ def test_log_ulp_comparator() raises:
     assert_equal(_log_ulp_diff(-min_subnormal, Float64(0)), 1)
 
 
-def _assert_ulp_vs_libm[
+fn _assert_ulp_vs_libm[
     dtype: DType, //, name: StaticString
 ](
     x: Scalar[dtype], got: Scalar[dtype], max_ulp: Int
@@ -840,7 +840,7 @@ def _assert_ulp_vs_libm[
     )
 
 
-def _test_log_special[dtype: DType]() raises where dtype.is_floating_point():
+fn _test_log_special[dtype: DType]() raises where dtype.is_floating_point():
     comptime T = Scalar[dtype]
     assert_equal(log(inf[dtype]()), inf[dtype]())
     assert_equal(log(T(0)), neg_inf[dtype]())
@@ -853,14 +853,14 @@ def _test_log_special[dtype: DType]() raises where dtype.is_floating_point():
     assert_equal(log1p(inf[dtype]()), inf[dtype]())
 
 
-def test_log_special_values() raises:
+fn test_log_special_values() raises:
     _test_log_special[.float64]()
     _test_log_special[.float32]()
     _test_log_special[.float16]()
     _test_log_special[.bfloat16]()
 
 
-def test_log_float64_ulp() raises:
+fn test_log_float64_ulp() raises:
     # Mantissas near 1, sqrt(2)/2 and sqrt(2) at every 5th binade, which
     # covers subnormals and the reduction boundaries.
     var mantissas: Array[Float64, 6] = [
@@ -883,7 +883,7 @@ def test_log_float64_ulp() raises:
         _assert_ulp_vs_libm["log"](y, log(y), 1)
 
 
-def _check_bit_classification[
+fn _check_bit_classification[
     dtype: DType
 ]() raises where dtype.is_floating_point():
     comptime T = Scalar[dtype]
@@ -906,14 +906,14 @@ def _check_bit_classification[
     assert_false(_is_subnormal_bits(nan[dtype]()))
 
 
-def test_subnormal_bit_classification() raises:
+fn test_subnormal_bit_classification() raises:
     _check_bit_classification[.float16]()
     _check_bit_classification[.bfloat16]()
     _check_bit_classification[.float32]()
     _check_bit_classification[.float64]()
 
 
-def test_log_subnormal() raises:
+fn test_log_subnormal() raises:
     """`_log_reduce` reads a subnormal's exponent from its bits, so the
     smallest and largest subnormals, and the smallest normal, of each dtype
     stay within 1 ulp of libm. The float32 kernel is called directly because
@@ -928,7 +928,7 @@ def test_log_subnormal() raises:
         _assert_ulp_vs_libm["log"](x, log(x), 1)
 
 
-def test_gcd() raises:
+fn test_gcd() raises:
     var l = [2, 4, 6, 8, 16]
     var il: Array[Int, 5] = [4, 16, 2, 8, 6]
     assert_equal(gcd(Span[Int](il)), 2)
@@ -949,7 +949,7 @@ def test_gcd() raises:
     assert_equal(gcd(List[Int]()), 0)
 
 
-def test_lcm() raises:
+fn test_lcm() raises:
     assert_equal(lcm(-2, 4), 4)
     assert_equal(lcm(2345, 23452), 54994940)
     var l = [4, 6, 7, 3]
@@ -967,7 +967,7 @@ def test_lcm() raises:
     assert_equal(lcm(0, 0), 0)
 
 
-def test_ulp() raises:
+fn test_ulp() raises:
     assert_true(isnan(ulp(nan[.float32]())))
     assert_true(isinf(ulp(inf[.float32]())))
     assert_true(isinf(ulp(-inf[.float32]())))
@@ -977,7 +977,7 @@ def test_ulp() raises:
     assert_equal(ulp(Float64(-5)), 8.881784197001252e-16)
 
 
-def test_ulp_at_comptime() raises:
+fn test_ulp_at_comptime() raises:
     # `ulp` reaches `nextafter`, which used to fail in the comptime interpreter.
     comptime u1 = ulp(Float32(1.0))
     assert_equal(u1, ulp(Float32(1.0)))
@@ -987,7 +987,7 @@ def test_ulp_at_comptime() raises:
     assert_equal(u_max, 1.99584030953472e292)
 
 
-def test_ceildiv() raises:
+fn test_ceildiv() raises:
     # NOTE: these tests are here mostly to ensure the ceildiv method exists.
     # Types that opt in to CeilDivable, should test their own dunder methods for
     # correctness.
@@ -1021,7 +1021,7 @@ def test_ceildiv() raises:
     assert_equal(ceildiv(UInt32(5), UInt32(2)), ceildiv(5, 2))
 
 
-def test_ceildiv_unsigned_overflow() raises:
+fn test_ceildiv_unsigned_overflow() raises:
     # Regression test for https://github.com/modular/modular/issues/6836:
     # `self + denominator - 1` overflows near the unsigned type's max, which
     # used to wrap the result to a small value instead of the true ceiling.
@@ -1051,7 +1051,7 @@ def test_ceildiv_unsigned_overflow() raises:
     )
 
 
-def test_align_down() raises:
+fn test_align_down() raises:
     assert_equal(align_down(1, 7), 0)
     assert_equal(align_down(548, -7), 553)
     assert_equal(align_down(-548, -7), -546)
@@ -1085,7 +1085,7 @@ def test_align_down() raises:
     )
 
 
-def test_align_up() raises:
+fn test_align_up() raises:
     assert_equal(align_up(1, 7), 7)
     assert_equal(align_up(548, -7), 546)
     assert_equal(align_up(-548, -7), -553)
@@ -1119,7 +1119,7 @@ def test_align_up() raises:
     )
 
 
-def test_clamp() raises:
+fn test_clamp() raises:
     assert_equal(clamp(Int(1), 0, 1), 1)
     assert_equal(clamp(Int(2), 0, 1), 1)
     assert_equal(clamp(Int(-2), 0, 1), 0)
@@ -1143,7 +1143,7 @@ def test_clamp() raises:
     )
 
 
-def test_fma() raises:
+fn test_fma() raises:
     # Test Int overload
     assert_equal(fma(5, 3, 2), 17)  # 5*3 + 2 = 17
     assert_equal(fma(-2, 3, 4), -2)  # -2*3 + 4 = -2
@@ -1183,7 +1183,7 @@ def test_fma() raises:
     )
 
 
-def _test_atanh_impl[dtype: DType]() raises where dtype.is_floating_point():
+fn _test_atanh_impl[dtype: DType]() raises where dtype.is_floating_point():
     comptime n = 1 << 16
     comptime max_ulp = Scalar[dtype](2 if dtype == .float32 else 3)
     for i in range(-n + 1, n):
@@ -1207,7 +1207,7 @@ def _test_atanh_impl[dtype: DType]() raises where dtype.is_floating_point():
         )
 
 
-def test_atanh() raises:
+fn test_atanh() raises:
     assert_equal(atanh(Float32(1)), inf[.float32]())
     assert_equal(atanh(Float32(-1)), -inf[.float32]())
     assert_true(isnan(atanh(Float32(2))))
@@ -1263,7 +1263,7 @@ def test_atanh() raises:
     _test_atanh_impl[.float64]()
 
 
-def test_atanh_float16() raises:
+fn test_atanh_float16() raises:
     var input_bits = SIMD[.uint16, 8](
         0x3C00, 0xBC00, 0x3BFF, 0xBBFF, 0x0000, 0x8000, 0x0001, 0x83FF
     )
@@ -1300,7 +1300,7 @@ def test_atanh_float16() raises:
     assert_true(isnan(atanh(bitcast[.float16](domain_bits))).reduce_and())
 
 
-def test_sinh() raises:
+fn test_sinh() raises:
     comptime n = 1_000
     for i in range(n):
         var val = Float32(i) / (n * 2) - 1
@@ -1311,7 +1311,7 @@ def test_sinh() raises:
         )
 
 
-def test_cosh() raises:
+fn test_cosh() raises:
     comptime n = 1_000
     for i in range(n):
         var val = Float32(i) / (n * 2) - 1
@@ -1322,7 +1322,7 @@ def test_cosh() raises:
         )
 
 
-def test_expm1() raises:
+fn test_expm1() raises:
     comptime n = 1_000
     for i in range(n):
         var val = Float32(i) / (n * 2) - 1
@@ -1333,7 +1333,7 @@ def test_expm1() raises:
         )
 
 
-def test_asin() raises:
+fn test_asin() raises:
     comptime n = 1_000
     for i in range(n):
         var val = Float32(i) / (n * 2) - 1
@@ -1359,7 +1359,7 @@ def test_asin() raises:
     assert_true(isnan(asin(nan[.float64]())))
 
 
-def test_erfc() raises:
+fn test_erfc() raises:
     comptime n = 10_000
     for i in range(n):
         var val = Float32(i) / (n * Float32(2) / 10) - 10
@@ -1369,7 +1369,7 @@ def test_erfc() raises:
         )
 
 
-def test_cbrt() raises:
+fn test_cbrt() raises:
     comptime n = 1_0000
     for i in range(n):
         var val = Float32(i) / (n * Float32(2) / 10) - 10
@@ -1380,7 +1380,7 @@ def test_cbrt() raises:
         )
 
 
-def test_cbrt_f32_ulp() raises:
+fn test_cbrt_f32_ulp() raises:
     # Every float32 exponent, subnormals included, against the float64 libm
     # root: the float32 path is within 0.505 ulp of the true root.
     comptime n = 1 << 14
@@ -1394,7 +1394,7 @@ def test_cbrt_f32_ulp() raises:
         assert_equal(cbrt(-x), -got)
 
 
-def test_cbrt_f32_mixed_lanes() raises:
+fn test_cbrt_f32_mixed_lanes() raises:
     # 0, -0, inf, -inf, nan, 2^-147, -2^-144, -27 in one vector.
     var x = bitcast[.float32](
         SIMD[.uint32, 8](
@@ -1413,7 +1413,7 @@ def test_cbrt_f32_mixed_lanes() raises:
     assert_equal(bitcast[.float32](got[7]), -3.0)
 
 
-def test_acos() raises:
+fn test_acos() raises:
     comptime n = 1_000
     for i in range(n):
         var val = Float32(i) / (n * 2) - 1
@@ -1439,14 +1439,14 @@ def test_acos() raises:
     assert_true(isnan(acos(nan[.float64]())))
 
 
-def _assert_same[
+fn _assert_same[
     dtype: DType
 ](got: Scalar[dtype], want: Scalar[dtype], msg: String) raises:
     """Asserts bitwise equality, so NaN matches NaN and -0 differs from +0."""
     assert_equal(got.to_bits(), want.to_bits(), msg)
 
 
-def _ulp_diff[
+fn _ulp_diff[
     dtype: DType
 ](
     got: Scalar[dtype], want: Scalar[dtype]
@@ -1468,7 +1468,7 @@ def _ulp_diff[
     return Int(max(ma, mb) - min(ma, mb))
 
 
-def test_erf_float64_special_values() raises:
+fn test_erf_float64_special_values() raises:
     _assert_same(erf(Float64(0)), Float64(0), "erf(0)")
     _assert_same(erf(Float64(-0.0)), Float64(-0.0), "erf(-0)")
     assert_equal(erf(inf[.float64]()), 1.0)
@@ -1476,7 +1476,7 @@ def test_erf_float64_special_values() raises:
     assert_true(isnan(erf(nan[.float64]())))
 
 
-def test_erf_float64_ulp() raises:
+fn test_erf_float64_ulp() raises:
     # Correctly rounded values from mpmath.
     var cases: List[Tuple[Float64, Float64]] = [
         (-0.8358000000000008, -0.7627941782926682),
@@ -1533,7 +1533,7 @@ def test_erf_float64_ulp() raises:
         _assert_ulp_vs_libm["erf"](-x, erf(-x), 4)
 
 
-def test_erf_plus_erfc() raises:
+fn test_erf_plus_erfc() raises:
     # erf and erfc share their polynomials, so they sum to 1 to within a
     # couple of rounding errors.
     comptime n = 10_000
@@ -1548,7 +1548,7 @@ def test_erf_plus_erfc() raises:
         )
 
 
-def test_erfc_subnormal_results() raises:
+fn test_erfc_subnormal_results() raises:
     # Correctly rounded values from mpmath. Hosts keep subnormals, so these
     # must come back within 1 ulp (2^-149 or 2^-1074) rather than flush to 0.
     var x32: List[Float32] = [9.5, 9.6, 10.0]
@@ -1569,7 +1569,7 @@ def test_erfc_subnormal_results() raises:
         )
 
 
-def _test_expm1_tiny_bits[
+fn _test_expm1_tiny_bits[
     dtype: DType
 ]() raises where dtype.is_floating_point():
     comptime uint_type = DType.uint32 if dtype == .float32 else DType.uint64
@@ -1599,7 +1599,7 @@ def _test_expm1_tiny_bits[
             assert_true(isnan(result[3]))
 
 
-def test_expm1_bfloat16_tiny() raises:
+fn test_expm1_bfloat16_tiny() raises:
     # Subnormal bit patterns plus 0x3F80 (1.0), a normal boundary value.
     var bits: List[UInt16] = [1, 2, 0x40, 0x7F, 0x80, 0x3F80]
     for b in bits:
@@ -1614,7 +1614,7 @@ def test_expm1_bfloat16_tiny() raises:
             )
 
 
-def test_expm1_float32_edges() raises:
+fn test_expm1_float32_edges() raises:
     assert_equal(expm1(inf[.float32]()), inf[.float32]())
     assert_equal(expm1(neg_inf[.float32]()), -1.0)
     assert_true(isnan(expm1(nan[.float32]())))
@@ -1641,7 +1641,7 @@ def test_expm1_float32_edges() raises:
     assert_equal(expm1(Float32(88.72283935546875)), inf[.float32]())
 
 
-def test_expm1_float32_ulp() raises:
+fn test_expm1_float32_ulp() raises:
     # The k = +-1 reductions (|x| near ln2) used to reach 3 ulp around 0.36.
     # The reference is the float64 libm result rounded to float32, so this
     # allows up to 1 ulp of error, not a correctly rounded result.
@@ -1660,7 +1660,7 @@ def test_expm1_float32_ulp() raises:
             )
 
 
-def test_expm1_float64_edges() raises:
+fn test_expm1_float64_edges() raises:
     assert_equal(expm1(inf[.float64]()), inf[.float64]())
     assert_equal(expm1(neg_inf[.float64]()), -1.0)
     assert_true(isnan(expm1(nan[.float64]())))
@@ -1677,10 +1677,10 @@ def test_expm1_float64_edges() raises:
     assert_equal(expm1(Float64(1000.0)), inf[.float64]())
 
 
-def test_expm1_tiny_bits() raises:
+fn test_expm1_tiny_bits() raises:
     _test_expm1_tiny_bits[.float32]()
     _test_expm1_tiny_bits[.float64]()
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

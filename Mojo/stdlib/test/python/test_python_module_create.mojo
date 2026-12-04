@@ -15,7 +15,7 @@ from std.python import Python
 from std.testing import TestSuite
 
 
-def test_create_module() raises:
+fn test_create_module() raises:
     var module = Python.create_module("test_module")
 
     # TODO: inspect properties about the module
@@ -25,5 +25,5 @@ def test_create_module() raises:
     # _ = module_name
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -30,7 +30,7 @@ from max.algorithm.functional import _get_start_indices_of_nth_subvolume
 
 
 @inline(.always)
-def _elementwise_impl_cpu[
+fn _elementwise_impl_cpu[
     simd_width: Int,
     FuncType: def[width: Int, alignment: Int = 1](Coord) -> None,
     *,
@@ -55,7 +55,7 @@ def _elementwise_impl_cpu[
 
 
 @inline(.always)
-def _elementwise_impl_cpu_1d[
+fn _elementwise_impl_cpu_1d[
     simd_width: Int,
     FuncType: def[width: Int, alignment: Int = 1](Coord) -> None,
 ](func: FuncType, shape: Coord, ctx: Optional[DeviceContext.CPU] = None,):
@@ -82,13 +82,13 @@ def _elementwise_impl_cpu_1d[
     var chunk_size = ceildiv(problem_size, num_workers)
 
     @inline(.always)
-    def task_func(i: Int) {imm}:
+    fn task_func(i: Int) {imm}:
         var start_offset = i * chunk_size
         var end_offset = min((i + 1) * chunk_size, problem_size)
         var len = end_offset - start_offset
 
         @inline(.always)
-        def func_wrapper[
+        fn func_wrapper[
             simd_width: Int
         ](idx: Int) {imm start_offset, imm func,}:
             var offset = start_offset + idx
@@ -100,7 +100,7 @@ def _elementwise_impl_cpu_1d[
 
 
 @inline(.always)
-def _elementwise_impl_cpu_nd[
+fn _elementwise_impl_cpu_nd[
     simd_width: Int,
     FuncType: def[width: Int, alignment: Int = 1](Coord) -> None,
 ](func: FuncType, shape: Coord, ctx: Optional[DeviceContext.CPU] = None,):
@@ -139,7 +139,7 @@ def _elementwise_impl_cpu_nd[
     var chunk_size = ceildiv(parallelism_size, num_workers)
 
     @inline(.always)
-    def task_func(i: Int) {imm}:
+    fn task_func(i: Int) {imm}:
         var start_parallel_offset = i * chunk_size
         var end_parallel_offset = min((i + 1) * chunk_size, parallelism_size)
 
@@ -150,7 +150,7 @@ def _elementwise_impl_cpu_nd[
         var indices = IndexList[rank]()
 
         @inline(.always)
-        def func_wrapper_nd[
+        fn func_wrapper_nd[
             simd_width: Int
         ](idx: Int) {mut indices, imm func, imm}:
             indices[rank - 1] = idx

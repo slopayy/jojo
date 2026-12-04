@@ -17,7 +17,7 @@ from nn.gather_scatter import apply_packed_bitmask
 from std.utils.numerics import neg_inf
 
 
-def test_apply_packed_bitmask(ctx: DeviceContext) raises:
+fn test_apply_packed_bitmask(ctx: DeviceContext) raises:
     # batch=2, vocab=40 -> packed_vocab = ceil(40 / 32) = 2 words/row.
     comptime batch = 2
     comptime vocab = 40
@@ -90,7 +90,7 @@ def test_apply_packed_bitmask(ctx: DeviceContext) raises:
                 )
 
 
-def test_neg_inf_survives_the_mask(ctx: DeviceContext) raises:
+fn test_neg_inf_survives_the_mask(ctx: DeviceContext) raises:
     """A logit the model set to `-inf` must never take the finite fill.
 
     An architecture whose `lm_head` is wider than its tokenizer masks the
@@ -173,7 +173,7 @@ def test_neg_inf_survives_the_mask(ctx: DeviceContext) raises:
                 )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_apply_packed_bitmask(ctx)
         test_neg_inf_survives_the_mask(ctx)

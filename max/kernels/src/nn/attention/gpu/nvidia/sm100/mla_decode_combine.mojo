@@ -139,20 +139,20 @@ struct CombineParams[
 
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return "CombineParams"
 
     @staticmethod
-    def get_device_type_name() -> String:
+    fn get_device_type_name() -> String:
         return "CombineParams"
 
-    def __init__(
+    fn __init__(
         out self,
         out_accum_split_ptr: UnsafePointer[
             Scalar[Self.output_type], origin=MutAnyOrigin
@@ -198,7 +198,7 @@ struct CombineParams[
 @__name(
     t"sm100_mla_decode_combine_{output_type}_{accum_type}_{num_splits}_{ragged}",
 )
-def mla_combine_kernel[
+fn mla_combine_kernel[
     output_type: DType,
     accum_type: DType,
     head_dim: Int,
@@ -566,20 +566,20 @@ struct SplitParallelCombineParams[
 
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return "SplitParallelCombineParams"
 
     @staticmethod
-    def get_device_type_name() -> String:
+    fn get_device_type_name() -> String:
         return "SplitParallelCombineParams"
 
-    def __init__(
+    fn __init__(
         out self,
         out_accum_split_ptr: UnsafePointer[
             Scalar[Self.output_type], origin=MutAnyOrigin
@@ -622,7 +622,7 @@ struct SplitParallelCombineParams[
 @__name(
     t"sm100_mla_decode_combine_split_parallel_{output_type}_{accum_type}_{num_splits}_{ragged}",
 )
-def mla_combine_kernel_split_parallel[
+fn mla_combine_kernel_split_parallel[
     output_type: DType,
     accum_type: DType,
     head_dim: Int,
@@ -935,7 +935,7 @@ def mla_combine_kernel_split_parallel[
 # ===----------------------------------------------------------------------=== #
 # Kernel Dispatch Function
 # ===----------------------------------------------------------------------=== #
-def launch_mla_combine_kernel_split_parallel[
+fn launch_mla_combine_kernel_split_parallel[
     output_type: DType,
     accum_type: DType,
     head_dim: Int,
@@ -1051,7 +1051,7 @@ def launch_mla_combine_kernel_split_parallel[
 # ===----------------------------------------------------------------------=== #
 # Kernel Dispatch Function (original)
 # ===----------------------------------------------------------------------=== #
-def launch_mla_combine_kernel[
+fn launch_mla_combine_kernel[
     output_type: DType,
     accum_type: DType,
     head_dim: Int,
@@ -1173,7 +1173,7 @@ def launch_mla_combine_kernel[
 # ===----------------------------------------------------------------------=== #
 # High-level dispatcher to be called from mla_decode_sm100_dispatch.mojo
 # ===----------------------------------------------------------------------=== #
-def mla_decode_combine_partial_outputs[
+fn mla_decode_combine_partial_outputs[
     AttnSinkPtrType: OptionalPointer,
     //,
     output_type: DType,

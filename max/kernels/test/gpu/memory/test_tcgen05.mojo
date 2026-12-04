@@ -23,7 +23,7 @@ from std.memory import unsafe_stack_allocation
 from std.testing import assert_almost_equal
 
 
-def tcgen05_st_ld_roundtrip_kernel[
+fn tcgen05_st_ld_roundtrip_kernel[
     M: Int, N: Int
 ](
     data: TileTensor[
@@ -80,7 +80,7 @@ def tcgen05_st_ld_roundtrip_kernel[
             data[Int(thread_idx.x), n] = data_ld[n]
 
 
-def test_tcgen05_st_ld_roundtrip(ctx: DeviceContext) raises:
+fn test_tcgen05_st_ld_roundtrip(ctx: DeviceContext) raises:
     comptime M = 128
     comptime N = 8
     var data = HostDeviceTileTensor[.float32](row_major[M, N](), ctx)
@@ -104,7 +104,7 @@ def test_tcgen05_st_ld_roundtrip(ctx: DeviceContext) raises:
             )
 
 
-def tcgen05_cp_ld_roundtrip_kernel[
+fn tcgen05_cp_ld_roundtrip_kernel[
     M: Int, N: Int
 ](
     data: TileTensor[
@@ -234,7 +234,7 @@ def tcgen05_cp_ld_roundtrip_kernel[
             data[Int(thread_idx.x), n] = data_ld[n]
 
 
-def test_tcgen05_cp_ld_roundtrip(ctx: DeviceContext) raises:
+fn test_tcgen05_cp_ld_roundtrip(ctx: DeviceContext) raises:
     comptime M = 32
     comptime N = 4
     var data = HostDeviceTileTensor[.float32](row_major[M, N](), ctx)
@@ -257,7 +257,7 @@ def test_tcgen05_cp_ld_roundtrip(ctx: DeviceContext) raises:
             )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_tcgen05_st_ld_roundtrip(ctx)
         test_tcgen05_cp_ld_roundtrip(ctx)

@@ -298,7 +298,7 @@ struct SM100MHA2Q[
     @__name(
         t"sm100_mha_{Self.config.num_q}q_depth{Self.config.qk_depth}_{Self.qkv_type}_{Self.output_type}_nqh{Self.config.num_q_heads}_nkvh{Self.config.num_kv_heads}",
     )
-    def kernel(
+    fn kernel(
         q_tma_op: Self.QTMAOpType,
         k_tma_op: Self.KTMAOpType,
         v_tma_op: Self.VTMAOpType,
@@ -333,7 +333,7 @@ struct SM100MHA2Q[
 
     @staticmethod
     @inline(.always)
-    def _entry_body(
+    fn _entry_body(
         q_tma_op: Self.QTMAOpType,
         k_tma_op: Self.KTMAOpType,
         v_tma_op: Self.VTMAOpType,
@@ -425,7 +425,7 @@ struct SM100MHA2Q[
 
     @staticmethod
     @inline(.always)
-    def _kernel_impl(
+    fn _kernel_impl(
         q_tma_op: Self.QTMAOpType,
         k_tma_op: Self.KTMAOpType,
         v_tma_op: Self.VTMAOpType,
@@ -854,7 +854,7 @@ struct SM100MHA2Q[
 
     @staticmethod
     @inline(.always)
-    def mask_status(
+    fn mask_status(
         mask: Self.MaskType,
         seq_id: UInt32,
         score_row: UInt32,
@@ -871,7 +871,7 @@ struct SM100MHA2Q[
 
     @staticmethod
     @inline(.always)
-    def descriptor_q(
+    fn descriptor_q(
         q_smem: SharedMemPointer[Scalar[Self.qkv_type]],
     ) -> MMASmemDescriptorPair:
         return smem_descriptor[

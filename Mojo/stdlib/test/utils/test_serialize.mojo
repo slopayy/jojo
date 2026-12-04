@@ -16,7 +16,7 @@ from std.testing import TestSuite, assert_equal
 from std.utils._serialize import _serialize, _serialize_elements
 
 
-def _iota_ptr(
+fn _iota_ptr(
     data: List[Int32],
 ) -> OptionalPointer[Scalar[DType.int32], ImmutAnyOrigin]:
     return OptionalPointer[Scalar[DType.int32], ImmutAnyOrigin](
@@ -24,29 +24,29 @@ def _iota_ptr(
     )
 
 
-def _iota(n: Int) -> List[Int32]:
+fn _iota(n: Int) -> List[Int32]:
     var data = List[Int32]()
     for i in range(n):
         data.append(Int32(i))
     return data^
 
 
-def _write_tensor(
+fn _write_tensor(
     ptr: OptionalPointer[Scalar[DType.int32], ImmutAnyOrigin],
     shape: List[Int],
     mut writer: Some[Writer],
 ):
-    def serialize[T: Writable](val: T) {mut writer}:
+    fn serialize[T: Writable](val: T) {mut writer}:
         writer.write(val)
 
     _serialize[serialize_end_line=False](ptr, shape, serialize)
 
 
-def test_serialize_elements() raises:
+fn test_serialize_elements() raises:
     var data = _iota(20)
     var out = String()
 
-    def serialize[T: Writable](val: T) {mut out}:
+    fn serialize[T: Writable](val: T) {mut out}:
         out.write(val)
 
     _serialize_elements(_iota_ptr(data), 5, serialize)
@@ -61,23 +61,23 @@ def test_serialize_elements() raises:
     assert_equal(out, "[0, 1, 2, ..., 17, 18, 19]")
 
 
-def test_serialize_2d() raises:
+fn test_serialize_2d() raises:
     var data = _iota(6)
     var out = String()
 
-    def serialize[T: Writable](val: T) {mut out}:
+    fn serialize[T: Writable](val: T) {mut out}:
         out.write(val)
 
     _serialize(_iota_ptr(data), [2, 3], serialize)
     assert_equal(out, "[[0, 1, 2],\n[3, 4, 5]], dtype=int32, shape=2x3\n")
 
 
-def test_serialize_3d_through_writer() raises:
+fn test_serialize_3d_through_writer() raises:
     var data = _iota(4)
     var out = String()
     _write_tensor(_iota_ptr(data), [2, 1, 2], out)
     assert_equal(out, "[[[0, 1]],\n[[2, 3]]], dtype=int32, shape=2x1x2")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

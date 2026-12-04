@@ -203,7 +203,7 @@ comptime TOTAL_SMEM_BYTES = METADATA_OFFSET + 32
 # ---------------------------------------------------------------------------
 @__llvm_arg_metadata(q_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(k_tma_op, `nvvm.grid_constant`)
-def dense_mma_ws_ts_kernel[
+fn dense_mma_ws_ts_kernel[
     q_tile_shape: Coord,
     q_desc_shape: Coord,
     k_tile_shape: Coord,
@@ -415,7 +415,7 @@ def dense_mma_ws_ts_kernel[
 # ---------------------------------------------------------------------------
 @__llvm_arg_metadata(q_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(k_gather4_tma, `nvvm.grid_constant`)
-def sparse_mma_ws_ts_kernel[
+fn sparse_mma_ws_ts_kernel[
     op_type: DType,
     rows: Int,
     cols: Int,
@@ -662,7 +662,7 @@ def sparse_mma_ws_ts_kernel[
 # ---------------------------------------------------------------------------
 # Test
 # ---------------------------------------------------------------------------
-def test_dense_mma_ws_ts(ctx: DeviceContext) raises:
+fn test_dense_mma_ws_ts(ctx: DeviceContext) raises:
     print(
         "test_dense_mma_ws_ts: Q 64x512 BF16 -> TMA -> SMEM -> TMEM (for MMA)"
     )
@@ -838,7 +838,7 @@ def test_dense_mma_ws_ts(ctx: DeviceContext) raises:
 # ---------------------------------------------------------------------------
 # Sparse Test (parameterized)
 # ---------------------------------------------------------------------------
-def test_sparse_mma_ws_ts[
+fn test_sparse_mma_ws_ts[
     op_type: DType,
     rows: Int,
     cols: Int,
@@ -1083,7 +1083,7 @@ def test_sparse_mma_ws_ts[
 # ---------------------------------------------------------------------------
 # Sparse Paged Test (parameterized)
 # ---------------------------------------------------------------------------
-def test_sparse_paged_mma_ws_ts[
+fn test_sparse_paged_mma_ws_ts[
     op_type: DType,
     num_heads: Int,
     head_size: Int,
@@ -1418,7 +1418,7 @@ def test_sparse_paged_mma_ws_ts[
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_dense_mma_ws_ts(ctx)
 

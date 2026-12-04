@@ -65,7 +65,7 @@ from comm.sync import (
 
 
 @inline(.always)
-def _gathered_value[in_dtype: DType](row: Int, col: Int) -> Scalar[in_dtype]:
+fn _gathered_value[in_dtype: DType](row: Int, col: Int) -> Scalar[in_dtype]:
     """The bf16 value at global (row, col) of the gathered stream.
 
     Shared by the shard fill and the host oracle so they see identical bf16
@@ -75,7 +75,7 @@ def _gathered_value[in_dtype: DType](row: Int, col: Int) -> Scalar[in_dtype]:
     return Scalar[in_dtype](1 + (row % 13)) + Scalar[in_dtype](col % 251)
 
 
-def _rms_norm_full[
+fn _rms_norm_full[
     in_dtype: DType,
     num_cols: Int,
     epsilon: Float32,
@@ -118,13 +118,13 @@ def _rms_norm_full[
     @inline(.always)
     @__copy_capture(src_view)
     @__parameter
-    def input_fn[width: Int](coords: Coord) -> SIMD[in_dtype, width]:
+    fn input_fn[width: Int](coords: Coord) -> SIMD[in_dtype, width]:
         return src_view.raw_load[width=width](src_view.layout(coords))
 
     @inline(.always)
     @__copy_capture(dst_view)
     @__parameter
-    def output_fn[
+    fn output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[in_dtype, width]) -> None:
         dst_view.raw_store[width=width, alignment=alignment](
@@ -141,7 +141,7 @@ def _rms_norm_full[
     ](Coord(Index(rows, num_cols)), gamma_view, ctx)
 
 
-def _run_case[
+fn _run_case[
     in_dtype: DType,
     ngpus: Int,
     num_cols: Int,
@@ -284,7 +284,7 @@ def _run_case[
             # `normed`. `sum_out` must be the gathered stream on both branches
             # (op contract).
             @inline(.always)
-            def two_launch() raises {imm}:
+            fn two_launch() raises {imm}:
                 _allgather_full[in_dtype, ngpus, num_cols](
                     in_shards, sum_full, config, rank_sigs, list_of_ctx[i], i
                 )
@@ -494,7 +494,7 @@ def _run_case[
     _ = signal_buffers^
 
 
-def _allgather_full[
+fn _allgather_full[
     in_dtype: DType,
     ngpus: Int,
     num_cols: Int,
@@ -552,7 +552,7 @@ def _allgather_full[
     )
 
 
-def _run_prod_oracle_case[
+fn _run_prod_oracle_case[
     in_dtype: DType,
     ngpus: Int,
     num_cols: Int,
@@ -713,7 +713,7 @@ def _run_prod_oracle_case[
             # Two-launch fallback writes the residual into `sum_full` (the op
             # contract), then norms it into `normed`.
             @inline(.always)
-            def two_launch() raises {imm}:
+            fn two_launch() raises {imm}:
                 _allgather_full[
                     in_dtype, ngpus, num_cols, group_size=group_size
                 ](
@@ -906,7 +906,7 @@ def _run_prod_oracle_case[
     return normed_mismatch
 
 
-def _run_interleaved_barrier_case[
+fn _run_interleaved_barrier_case[
     in_dtype: DType,
     ngpus: Int,
     group_size: Int,
@@ -1161,7 +1161,7 @@ def _run_interleaved_barrier_case[
     _ = signal_buffers^
 
 
-def _run_asymmetric_fuse_gate_case[
+fn _run_asymmetric_fuse_gate_case[
     in_dtype: DType,
     ngpus: Int,
     group_size: Int,
@@ -1189,7 +1189,7 @@ def _run_asymmetric_fuse_gate_case[
     ), "a straddling verdict needs at least two groups"
 
     @inline(.always)
-    def rows_of(dev: Int) {imm} -> Int:
+    fn rows_of(dev: Int) {imm} -> Int:
         return rows_first if dev // group_size == 0 else rows_second
 
     # Both groups on the same side would agree by accident and gate nothing.
@@ -1333,7 +1333,7 @@ def _run_asymmetric_fuse_gate_case[
         # The op's own fallback. Windowed by each device's OWN group height,
         # which is what the symmetric `_allgather_full` cannot express.
         @inline(.always)
-        def two_launch() raises {imm}:
+        fn two_launch() raises {imm}:
             var world_out_views = Array[FullType, ngpus * group_size](
                 uninitialized=True
             )
@@ -1371,7 +1371,7 @@ def _run_asymmetric_fuse_gate_case[
         @__copy_capture(quant_view, scale_view)
         @__parameter
         @inline(.always)
-        def mx_epilogue[
+        fn mx_epilogue[
             width: Int
         ](row: Int, col: Int, val: SIMD[in_dtype, width]):
             var quantized: SIMD[.float8_e4m3fn, width]
@@ -1461,7 +1461,7 @@ def _run_asymmetric_fuse_gate_case[
     _ = signal_buffers^
 
 
-def _run_rank_validation_case[
+fn _run_rank_validation_case[
     in_dtype: DType,
     ngpus: Int,
     group_size: Int,
@@ -1607,7 +1607,7 @@ def _run_rank_validation_case[
     print("rank / output-size validation passed.")
 
 
-def _run_grouped_suite[
+fn _run_grouped_suite[
     in_dtype: DType,
     ngpus: Int,
     group_size: Int,
@@ -1682,7 +1682,7 @@ def _run_grouped_suite[
     _ = list_of_ctx^
 
 
-def _run_suite[
+fn _run_suite[
     in_dtype: DType,
     ngpus: Int,
     num_cols: Int,
@@ -1760,7 +1760,7 @@ def _run_suite[
     _ = list_of_ctx^
 
 
-def main() raises:
+fn main() raises:
     comptime in_dtype = DType.bfloat16
     comptime num_cols = 6144
 

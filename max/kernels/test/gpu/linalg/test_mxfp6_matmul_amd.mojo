@@ -81,7 +81,7 @@ comptime SCALE_EXTREME = 2
 comptime SENTINEL = Float32(-98765.0)
 
 
-def _fill_codes(
+fn _fill_codes(
     codes: MutPointer[UInt8, _],
     count: Int,
     pattern: Int,
@@ -108,7 +108,7 @@ def _fill_codes(
         codes[unsafe_offset=i] = UInt8(code)
 
 
-def _fill_scales(
+fn _fill_scales(
     scales: MutPointer[UInt8, _],
     rows: Int,
     scale_cols: Int,
@@ -130,7 +130,7 @@ def _fill_scales(
             scales[unsafe_offset=row * scale_cols + col] = UInt8(exponent)
 
 
-def _pack_fp6(
+fn _pack_fp6(
     codes: ImmPointer[UInt8, _],
     packed: MutPointer[UInt8, _],
     rows: Int,
@@ -153,7 +153,7 @@ def _pack_fp6(
 
 
 @inline(.always)
-def _e8m0(bits: UInt8) -> Float64:
+fn _e8m0(bits: UInt8) -> Float64:
     """Decodes an E8M0 scale byte to `2^(bits - 127)` in float64."""
     var exponent = Int(bits) - 127
     var value = Float64(1.0)
@@ -166,7 +166,7 @@ def _e8m0(bits: UInt8) -> Float64:
     return value
 
 
-def _fill_packed_random(
+fn _fill_packed_random(
     packed: MutPointer[UInt8, _],
     nbytes: Int,
     salt: Int,
@@ -187,7 +187,7 @@ def _fill_packed_random(
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(256))
 )
-def _mxfp6_matmul_ref[
+fn _mxfp6_matmul_ref[
     fmt: FP6Format
 ](
     a_ptr: ImmPointer[UInt8, ImmutAnyOrigin],
@@ -258,7 +258,7 @@ def _mxfp6_matmul_ref[
     mag_ptr[unsafe_offset=m * N + n] = magnitude
 
 
-def run_case[
+fn run_case[
     fmt: FP6Format,
     N: Int,
     K: Int,
@@ -415,7 +415,7 @@ def run_case[
     return True
 
 
-def run_case_preb[
+fn run_case_preb[
     fmt: FP6Format,
     N: Int,
     K: Int,
@@ -602,7 +602,7 @@ def run_case_preb[
     return True
 
 
-def _report[
+fn _report[
     fmt: FP6Format,
     N: Int,
     K: Int,
@@ -635,7 +635,7 @@ def _report[
     return 0 if ok else 1
 
 
-def _report_preb[
+fn _report_preb[
     fmt: FP6Format,
     N: Int,
     K: Int,
@@ -665,7 +665,7 @@ def _report_preb[
     return 0 if ok else 1
 
 
-def test_preshuffled_b_dispatch(ctx: DeviceContext) raises -> Int:
+fn test_preshuffled_b_dispatch(ctx: DeviceContext) raises -> Int:
     """Bucket R: `preshuffled_b=True` through the production dispatch path.
 
     Covers all 5 of a production model's tp=4 dense shapes at M=128 (the
@@ -693,7 +693,7 @@ def test_preshuffled_b_dispatch(ctx: DeviceContext) raises -> Int:
     return bad
 
 
-def test_baseline_aligned(ctx: DeviceContext) raises -> Int:
+fn test_baseline_aligned(ctx: DeviceContext) raises -> Int:
     """Bucket A: aligned shapes, the sanity floor."""
     comptime fmt = FP6Format.E2M3
     var bad = 0
@@ -707,7 +707,7 @@ def test_baseline_aligned(ctx: DeviceContext) raises -> Int:
     return bad
 
 
-def test_production_shapes(ctx: DeviceContext) raises -> Int:
+fn test_production_shapes(ctx: DeviceContext) raises -> Int:
     """Bucket B: real projection shapes with unaligned M.
 
     Mirrors `test_block_scaled_matmul_amd`'s Kimi K2.5 matrix. Every N there is
@@ -738,7 +738,7 @@ def test_production_shapes(ctx: DeviceContext) raises -> Int:
     return bad
 
 
-def test_split_k(ctx: DeviceContext) raises -> Int:
+fn test_split_k(ctx: DeviceContext) raises -> Int:
     """Bucket S: the inter-block split-K path plus its reduce kernel.
 
     Legality (asserted by `BlockScaledMatmulAMD.run`) is `K_BYTES % num_splits == 0`
@@ -773,7 +773,7 @@ def test_split_k(ctx: DeviceContext) raises -> Int:
     return bad
 
 
-def test_m_sweep(ctx: DeviceContext) raises -> Int:
+fn test_m_sweep(ctx: DeviceContext) raises -> Int:
     """Dense M sweep through one instantiation: BM=96, MFMA tile 16 rows."""
     comptime fmt = FP6Format.E2M3
     var bad = 0
@@ -818,7 +818,7 @@ def test_m_sweep(ctx: DeviceContext) raises -> Int:
     return bad
 
 
-def test_k_paths(ctx: DeviceContext) raises -> Int:
+fn test_k_paths(ctx: DeviceContext) raises -> Int:
     """K = 128 takes the simple-loop fallback; K >= 256 the pipelined path."""
     comptime fmt = FP6Format.E2M3
     var bad = 0
@@ -830,7 +830,7 @@ def test_k_paths(ctx: DeviceContext) raises -> Int:
     return bad
 
 
-def test_scale_and_data_patterns(ctx: DeviceContext) raises -> Int:
+fn test_scale_and_data_patterns(ctx: DeviceContext) raises -> Int:
     """Unit scales cannot detect a wrong scale byte; varying ones can.
 
     Also covers the degenerate data and the bit-exact canary. These reuse
@@ -848,7 +848,7 @@ def test_scale_and_data_patterns(ctx: DeviceContext) raises -> Int:
     return bad
 
 
-def test_e3m2(ctx: DeviceContext) raises -> Int:
+fn test_e3m2(ctx: DeviceContext) raises -> Int:
     """The second FP6 encoding, across both K paths, split-K and shapes."""
     comptime fmt = FP6Format.E3M2
     var bad = 0
@@ -863,7 +863,7 @@ def test_e3m2(ctx: DeviceContext) raises -> Int:
     return bad
 
 
-def test_output_dtypes(ctx: DeviceContext) raises -> Int:
+fn test_output_dtypes(ctx: DeviceContext) raises -> Int:
     """`bfloat16` exercises the cast in the store epilogue."""
     var bad = 0
     for m in [1, 96, 97]:
@@ -876,7 +876,7 @@ def test_output_dtypes(ctx: DeviceContext) raises -> Int:
     return bad
 
 
-def test_quantizer_feeds_matmul[
+fn test_quantizer_feeds_matmul[
     fmt: FP6Format, N: Int, K: Int
 ](ctx: DeviceContext, M: Int) raises -> Int:
     """End-to-end: `quantize_mxfp6_amd` output must be consumable by the MFMA.
@@ -1022,7 +1022,7 @@ def test_quantizer_feeds_matmul[
     return bad
 
 
-def main() raises:
+fn main() raises:
     var ctx = DeviceContext()
     comptime assert (
         ctx.default_device_info == MI355X

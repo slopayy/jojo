@@ -20,7 +20,7 @@ from layout import Coord, Idx, TileTensor, row_major
 from linalg.matmul.gpu.amd import Shuffler
 
 
-def test_preshuffle_b_round_trip[
+fn test_preshuffle_b_round_trip[
     N: Int, K_BYTES: Int
 ](ctx: DeviceContext) raises:
     var src_hb = ctx.enqueue_create_host_buffer[.uint8](N * K_BYTES)
@@ -77,7 +77,7 @@ def test_preshuffle_b_round_trip[
         assert_equal(seen_hb[i], UInt8(1))
 
 
-def test_preshuffle_b_planes_round_trip[
+fn test_preshuffle_b_planes_round_trip[
     N: Int, K_BYTES: Int, lane_bytes: Int
 ](ctx: DeviceContext) raises:
     """Round-trips the plane-split preshuffle for a non-power-of-two fragment.
@@ -132,7 +132,7 @@ def test_preshuffle_b_planes_round_trip[
         assert_equal(seen_hb[i], UInt8(1))
 
 
-def test_preshuffle_scale_round_trip[
+fn test_preshuffle_scale_round_trip[
     MN: Int, K_SCALES: Int
 ](ctx: DeviceContext) raises:
     comptime MN_padded = Shuffler[1].scale_padded_mn(MN)
@@ -164,7 +164,7 @@ def test_preshuffle_scale_round_trip[
             assert_equal(dst_hb[dst_idx], UInt8(0))
 
 
-def _b_offset[N: Int, K_BYTES: Int](n: Int, k_byte: Int) -> Int:
+fn _b_offset[N: Int, K_BYTES: Int](n: Int, k_byte: Int) -> Int:
     return Int(
         Shuffler[1].b_5d_grouped_layout[N=N, K_BYTES=K_BYTES](
             Coord(Idx[0], n, k_byte)
@@ -172,11 +172,11 @@ def _b_offset[N: Int, K_BYTES: Int](n: Int, k_byte: Int) -> Int:
     )
 
 
-def _scale_offset[MN_padded: Int, K_SCALES: Int](mn: Int, k_scale: Int) -> Int:
+fn _scale_offset[MN_padded: Int, K_SCALES: Int](mn: Int, k_scale: Int) -> Int:
     return Shuffler[1].scale_4d_byte_off[K_SCALES=K_SCALES](mn, k_scale)
 
 
-def test_preshuffle_b_offset_modes() raises:
+fn test_preshuffle_b_offset_modes() raises:
     # Spot-check the 5 layout modes (n0, k0, klane, nlane, kpack) decode
     # to the strides documented in the file header.
     # Strides (bytes): n0=K0*1024, k0=1024, klane=256, nlane=16, kpack=1
@@ -204,7 +204,7 @@ def test_preshuffle_b_offset_modes() raises:
     assert_equal(_b_offset[N, K_BYTES](16, 0), 2 * 1024)
 
 
-def test_preshuffle_scale_offset_modes() raises:
+fn test_preshuffle_scale_offset_modes() raises:
     # Strides: n0=256*K0, k0=256, k_lane=64, mn_lane=4, k_pack=2, mn_pack=1
     # for MNXdlPack=KXdlPack=2, XdlMNThread=16, XdlKThread=4.
     comptime MN_padded = 64
@@ -232,7 +232,7 @@ def test_preshuffle_scale_offset_modes() raises:
     assert_equal(_scale_offset[MN_padded, K_SCALES](0, 8), 256)
 
 
-def test_preshuffle_grouped_scale_gpu[
+fn test_preshuffle_grouped_scale_gpu[
     K_SCALES: Int,
 ](
     name: String,
@@ -371,7 +371,7 @@ def test_preshuffle_grouped_scale_gpu[
     print("    PASS")
 
 
-def test_preshuffle_scale_padding() raises:
+fn test_preshuffle_scale_padding() raises:
     # Padded MN rounds up to multiple of 32.
     assert_equal(Shuffler[1].scale_padded_mn(1), 32)
     assert_equal(Shuffler[1].scale_padded_mn(31), 32)
@@ -381,7 +381,7 @@ def test_preshuffle_scale_padding() raises:
     assert_equal(Shuffler[1].scale_padded_mn(128), 128)
 
 
-def main() raises:
+fn main() raises:
     var ctx = DeviceContext()
 
     # Stride/offset spot-checks (cheap, run first).

@@ -62,7 +62,7 @@ from layout.tma_async import SharedMemBarrier
 
 
 @inline(.always)
-def _smem_ptr[
+fn _smem_ptr[
     BYTES_PER_COPY: Int, S: Int
 ](
     base: MutPointer[UInt8, _, address_space=.SHARED],
@@ -73,7 +73,7 @@ def _smem_ptr[
 
 
 @inline(.always)
-def _mbar_ref[
+fn _mbar_ref[
     S: Int
 ](
     base: MutPointer[SharedMemBarrier, _, address_space=.SHARED],
@@ -83,7 +83,7 @@ def _mbar_ref[
     return base + warp * S + slot
 
 
-def bulk_memcpy_kernel[
+fn bulk_memcpy_kernel[
     NUM_THREADS: Int, BYTES_PER_COPY: Int, S: Int, PREFETCH: Bool
 ](
     src: ImmPointer[UInt8, ImmutAnyOrigin],
@@ -197,7 +197,7 @@ def bulk_memcpy_kernel[
     cp_async_bulk_wait_group[0]()
 
 
-def main() raises:
+fn main() raises:
     comptime NUM_THREADS = get_defined_int["NUM_THREADS", 128]()
     comptime BYTES_PER_COPY = get_defined_int["BYTES_PER_COPY", 1024]()
     comptime S = get_defined_int["PIPELINE_NUM_STAGES", 1]()
@@ -225,9 +225,9 @@ def main() raises:
         var dst_dev = ctx.enqueue_create_buffer[.uint8](total_bytes)
 
         @inline(.always)
-        def bench_func(mut b: Bencher) {imm}:
+        fn bench_func(mut b: Bencher) {imm}:
             @inline(.always)
-            def kernel_launch(ctx: DeviceContext) raises {imm}:
+            fn kernel_launch(ctx: DeviceContext) raises {imm}:
                 ctx.enqueue_function[
                     bulk_memcpy_kernel[NUM_THREADS, BYTES_PER_COPY, S, PREFETCH]
                 ](

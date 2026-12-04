@@ -71,7 +71,7 @@ comptime _CUMSUM_MIN_SERIAL_CHUNK = 32
 
 
 @inline(.always)
-def cumsum[
+fn cumsum[
     dtype: DType,
     exclusive: Bool,
     reverse: Bool,
@@ -172,7 +172,7 @@ def cumsum[
                     output_data[index] = accumulator.cast[dtype]()
 
 
-def _gpu_accum_type[dtype: DType]() -> DType:
+fn _gpu_accum_type[dtype: DType]() -> DType:
     # Warp shuffles move 32- and 64-bit lanes only, so narrow integers scan in
     # 32 bits. Truncating back to `dtype` gives the same wrapped result.
     comptime if dtype.is_integral() and bit_width_of[dtype]() < 32:
@@ -181,7 +181,7 @@ def _gpu_accum_type[dtype: DType]() -> DType:
 
 
 @inline(.always)
-def _cumsum_shape[axis: Int](input: ImmTileTensor[...]) -> Tuple[Int, Int, Int]:
+fn _cumsum_shape[axis: Int](input: ImmTileTensor[...]) -> Tuple[Int, Int, Int]:
     """Returns `(num_rows, axis_len, stride)` for a row-major `input`.
 
     `num_rows` is the product of the dims before `axis` and `stride` the
@@ -201,7 +201,7 @@ def _cumsum_shape[axis: Int](input: ImmTileTensor[...]) -> Tuple[Int, Int, Int]:
 
 
 @inline(.always)
-def _scan_pos[reverse: Bool](index: Int, axis_len: Int) -> Int:
+fn _scan_pos[reverse: Bool](index: Int, axis_len: Int) -> Int:
     """Maps the `index`-th element in scan order to its position on the axis."""
     comptime if reverse:
         return axis_len - 1 - index
@@ -213,7 +213,7 @@ def _scan_pos[reverse: Bool](index: Int, axis_len: Int) -> Int:
         Int32(_CUMSUM_BLOCK_SIZE)
     )
 )
-def _cumsum_row_scan_kernel[
+fn _cumsum_row_scan_kernel[
     dtype: DType,
     accum_type: DType,
     exclusive: Bool,
@@ -296,7 +296,7 @@ def _cumsum_row_scan_kernel[
         Int32(_CUMSUM_BLOCK_SIZE)
     )
 )
-def _cumsum_row_total_kernel[
+fn _cumsum_row_total_kernel[
     dtype: DType,
     accum_type: DType,
     reverse: Bool,
@@ -337,7 +337,7 @@ def _cumsum_row_total_kernel[
         Int32(_CUMSUM_SERIAL_BLOCK_SIZE)
     )
 )
-def _cumsum_serial_kernel[
+fn _cumsum_serial_kernel[
     dtype: DType,
     accum_type: DType,
     exclusive: Bool,
@@ -397,7 +397,7 @@ def _cumsum_serial_kernel[
         Int32(_CUMSUM_SERIAL_BLOCK_SIZE)
     )
 )
-def _cumsum_serial_total_kernel[
+fn _cumsum_serial_total_kernel[
     dtype: DType,
     accum_type: DType,
     reverse: Bool,
@@ -431,7 +431,7 @@ def _cumsum_serial_total_kernel[
     totals[row * stride + col, chunk] = total
 
 
-def _enqueue_scan[
+fn _enqueue_scan[
     dtype: DType,
     accum_type: DType,
     exclusive: Bool,
@@ -504,7 +504,7 @@ def _enqueue_scan[
     )
 
 
-def _enqueue_chunk_totals[
+fn _enqueue_chunk_totals[
     dtype: DType, accum_type: DType, reverse: Bool
 ](
     totals: MutTileTensor[accum_type, ...],
@@ -556,7 +556,7 @@ def _enqueue_chunk_totals[
     )
 
 
-def _chunk_len(
+fn _chunk_len(
     row_scan: Bool, num_lines: Int, axis_len: Int, sm_count: Int
 ) -> Int:
     """Returns the axis span one block (or thread) scans; `axis_len` means the
@@ -586,7 +586,7 @@ def _chunk_len(
     return axis_len if 2 * chunk_len >= axis_len else chunk_len
 
 
-def _use_row_scan(
+fn _use_row_scan(
     num_lines: Int, axis_len: Int, stride: Int, sm_count: Int
 ) -> Bool:
     """Returns whether `num_lines` lines of `axis_len` take the row-scan
@@ -605,7 +605,7 @@ def _use_row_scan(
     )
 
 
-def _cumsum_gpu[
+fn _cumsum_gpu[
     dtype: DType,
     exclusive: Bool,
     reverse: Bool,
@@ -687,7 +687,7 @@ def _cumsum_gpu[
     )
 
 
-def cumsum[
+fn cumsum[
     dtype: DType,
     exclusive: Bool,
     reverse: Bool,

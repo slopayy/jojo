@@ -54,7 +54,7 @@ comptime _Native[layout: Layout] = NativeLayout[
 ]
 
 
-def _legacy_metadata[L: TensorLayout]() -> Layout:
+fn _legacy_metadata[L: TensorLayout]() -> Layout:
     comptime assert L.all_dims_known
     return Layout(
         coord_to_int_tuple[*L._shape_types](),
@@ -62,7 +62,7 @@ def _legacy_metadata[L: TensorLayout]() -> Layout:
     )
 
 
-def matmul_naive[
+fn matmul_naive[
     layoutC_type: TensorLayout,
     layoutA_type: TensorLayout,
     layoutB_type: TensorLayout,
@@ -134,7 +134,7 @@ comptime cacheline_size: Int = 64
 # really need this, though.
 # Also: cacheline_size of 64 is currently hard coded.
 @inline(.always)
-def stride[elt: DType](nrw: Int) -> Int:
+fn stride[elt: DType](nrw: Int) -> Int:
     if nrw * size_of[elt]() >= cacheline_size:
         return cacheline_size // size_of[elt]()
     else:
@@ -142,7 +142,7 @@ def stride[elt: DType](nrw: Int) -> Int:
 
 
 @inline(.always)
-def getKr[mode: IntTuple]() -> Int:
+fn getKr[mode: IntTuple]() -> Int:
     if mode.is_value() or len(mode) == 1:
         return 1
     else:
@@ -150,7 +150,7 @@ def getKr[mode: IntTuple]() -> Int:
 
 
 # Assumes that we have packed `A` and `B`, `C` also uses a packed layout.
-def matmul_ukern[
+fn matmul_ukern[
     elt: DType, width: Int, mr: Int, nr: Int, kr: Int, kf: Int
 ](
     C: MutPointer[Scalar[elt], _],
@@ -238,7 +238,7 @@ def matmul_ukern[
 # B's shape is (Kc*size_of(elt)/64, 64/size_of(elt), K/Kc), (nr,Nc/nr,N/Nc)
 # B's strides are ((nr*64/size_of(elt), 1, Nc*Kc), (64/size_of(elt), nr*Kc, Nc*K)
 #
-def matmul[
+fn matmul[
     elt: DType,
     M: Int,
     N: Int,
@@ -382,7 +382,7 @@ def matmul[
         pa = pak
 
 
-def alloc_tensor[
+fn alloc_tensor[
     elt: DType, layout: Layout
 ]() -> TileTensor[elt, _Native[layout], MutUntrackedOrigin]:
     return TileTensor[elt, _Native[layout], MutUntrackedOrigin](
@@ -394,7 +394,7 @@ def alloc_tensor[
     )
 
 
-def alloc_tensor[
+fn alloc_tensor[
     elt: DType, layout: TensorLayout
 ](rtlayout: layout) -> TileTensor[mut=True, elt, layout, MutUntrackedOrigin]:
     return TileTensor[mut=True, elt, layout, MutUntrackedOrigin](
@@ -403,7 +403,7 @@ def alloc_tensor[
     )
 
 
-def max_min_idx_positive(x: List[Int], y: List[Int]) -> Int:
+fn max_min_idx_positive(x: List[Int], y: List[Int]) -> Int:
     # this could be implemented more generically, e.g.
     # mapreduce-style?
     # Use `Buffer` for SIMD?
@@ -419,7 +419,7 @@ def max_min_idx_positive(x: List[Int], y: List[Int]) -> Int:
     return argmax
 
 
-def delete_idx(arg: List[Int], idx: Int) -> List[Int]:
+fn delete_idx(arg: List[Int], idx: Int) -> List[Int]:
     var res = List[Int]()
     res.reserve(len(arg) - 1)
     for i in range(len(arg)):
@@ -429,7 +429,7 @@ def delete_idx(arg: List[Int], idx: Int) -> List[Int]:
 
 
 @inline(.always)
-def strided_load[
+fn strided_load[
     elt: DType, //, W: Int, X: Int
 ](p: ImmPointer[Scalar[elt], _], i: Int) -> SIMD[elt, W]:
     comptime if X == 1:
@@ -439,7 +439,7 @@ def strided_load[
 
 
 @inline(.always)
-def strided_store[
+fn strided_store[
     elt: DType, W: Int, //, X: Int
 ](p: MutPointer[Scalar[elt], _], i: Int, x: SIMD[elt, W]):
     comptime if X == 1:
@@ -449,7 +449,7 @@ def strided_store[
 
 
 @inline(.always)
-def vectorize_flat[
+fn vectorize_flat[
     elt_a: DType,
     elt_b: DType,
     //,
@@ -481,7 +481,7 @@ def vectorize_flat[
         comptime size = shape[0]
 
         @inline(.always)
-        def vf[width: Int](i: Int) {var a, var b, imm f}:
+        fn vf[width: Int](i: Int) {var a, var b, imm f}:
             f[width, int_stride_a, int_stride_b](a, b, i)
 
         vectorize[
@@ -507,7 +507,7 @@ def vectorize_flat[
             ](a + i * a_stride, b + i * b_stride, f)
 
 
-def tolist(x: IntTuple) -> List[Int]:
+fn tolist(x: IntTuple) -> List[Int]:
     var list = List[Int]()
     var flat = flatten(x)
     for y in flat:
@@ -515,7 +515,7 @@ def tolist(x: IntTuple) -> List[Int]:
     return list^
 
 
-def vectorize_tile_tensor[
+fn vectorize_tile_tensor[
     elt_a: DType,
     layout_a_type: TensorLayout,
     elt_b: DType,
@@ -563,7 +563,7 @@ def vectorize_tile_tensor[
     )
 
 
-def copy_to[
+fn copy_to[
     elt_dst: DType,
     layout_dst_type: TensorLayout,
     elt_src: DType,
@@ -593,7 +593,7 @@ def copy_to[
     comptime layout_src = _legacy_metadata[layout_src_type]()
 
     @inline(.always)
-    def copy[
+    fn copy[
         width: Int, stride_a: Int, stride_b: Int
     ](
         dstp: MutPointer[Scalar[elt_dst], _],
@@ -606,7 +606,7 @@ def copy_to[
     vectorize_tile_tensor[simd_width, unroll_factor](dst, src, copy)
 
 
-def check_approx_equal[
+fn check_approx_equal[
     elt_dst: DType,
     layout_dst_type: TensorLayout,
     elt_src: DType,
@@ -642,7 +642,7 @@ def check_approx_equal[
     var fail: Bool = False
 
     @inline(.always)
-    def check[
+    fn check[
         width: Int, stride_a: Int, stride_b: Int
     ](
         pa: MutPointer[Scalar[elt_dst], _],
@@ -659,7 +659,7 @@ def check_approx_equal[
 
 
 # Kc == Nc, so don't need to specify both
-def matmulb2b[
+fn matmulb2b[
     elt: DType,
     M: Int,
     N: Int,
@@ -943,7 +943,7 @@ def matmulb2b[
 
 
 @inline(.always)
-def bench_b2b[
+fn bench_b2b[
     elt: DType,
     M: Int,
     N: Int,
@@ -1070,7 +1070,7 @@ def bench_b2b[
     matmul_naive(Drm64, ABrm64, Crm64)
 
     @inline(.always)
-    def test_tile_fn() {var}:
+    fn test_tile_fn() {var}:
         matmul[elt, M, L, K, W, Mc, Nc, Kc, Mr, Nr, Kr](ABtile, Atile, Btile)
         matmul[elt, M, N, L, W, Mc, Nc, Kc, Mr, Nr, Kr](Dtile, ABtile, Ctile)
 
@@ -1086,7 +1086,7 @@ def bench_b2b[
     check_approx_equal[.float32](Dtile, Drm64)
 
     @inline(.always)
-    def test_tile_b2b_fn() {var}:
+    fn test_tile_b2b_fn() {var}:
         matmulb2b[elt, M, N, K, L, W, Mc, Nc, Mr, Nr, Kr](
             Dtile, Atile, Btile, Ctileb2b
         )
@@ -1114,14 +1114,14 @@ def bench_b2b[
     ABrm64.ptr.free()
 
 
-def getMr() -> Int:
+fn getMr() -> Int:
     if CompilationTarget.is_x86():
         if CompilationTarget.has_avx512f():
             return 9
     return 6
 
 
-def getNr() -> Int:
+fn getNr() -> Int:
     if CompilationTarget.is_x86():
         if CompilationTarget.has_avx512f():
             return 3
@@ -1130,7 +1130,7 @@ def getNr() -> Int:
     return 4
 
 
-def main() raises -> None:
+fn main() raises -> None:
     comptime elt = DType.float32
     comptime W = simd_width_of[elt]()
     comptime Mr = getMr()

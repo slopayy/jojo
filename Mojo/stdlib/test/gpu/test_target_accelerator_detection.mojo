@@ -74,7 +74,7 @@ from std.sys.info import current_accelerator, default_accelerator
 from std._gpu.host.info import GPUInfo, TargetAccelerator, get_gpu_target
 
 
-def main() raises:
+fn main() raises:
     comptime expect = get_defined_string["EXPECT"]()
 
     comptime if expect == "amd" or expect == "amd_default_accelerator":
@@ -118,7 +118,7 @@ def main() raises:
         print(value)  # keep
     elif expect == "current_accelerator_in_offload":
 
-        def _is_nvidia_in_offload() -> Bool:
+        fn _is_nvidia_in_offload() -> Bool:
             return current_accelerator().is_nvidia_gpu()
 
         _ = compile_info[

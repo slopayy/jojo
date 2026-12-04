@@ -33,7 +33,7 @@ from std.utils.coord import dyn_coord
 
 
 @inline(.always)
-def map_output_to_input_coord(output_coord: Int, scale: Float32) -> Float32:
+fn map_output_to_input_coord(output_coord: Int, scale: Float32) -> Float32:
     """Map output pixel coordinate to input coordinate using center alignment.
     This implements the standard coordinate mapping for image resizing:
     input_coord = (output_coord + 0.5) * scale - 0.5
@@ -47,7 +47,7 @@ def map_output_to_input_coord(output_coord: Int, scale: Float32) -> Float32:
     return (Float32(output_coord) + 0.5) * scale - 0.5
 
 
-def cubic_kernel(x: Float32) -> Float32:
+fn cubic_kernel(x: Float32) -> Float32:
     """Cubic interpolation kernel matching PyTorch/torchvision's BICUBIC
     filter.
 
@@ -77,7 +77,7 @@ def cubic_kernel(x: Float32) -> Float32:
 
 
 @inline(.always)
-def cubic_kernel(x: SIMD) -> type_of(x):
+fn cubic_kernel(x: SIMD) -> type_of(x):
     """Cubic interpolation kernel matching PyTorch/torchvision's BICUBIC
     filter.
 
@@ -110,7 +110,7 @@ def cubic_kernel(x: SIMD) -> type_of(x):
     return abs_x.le(1).select(case_1, abs_x.lt(2).select(case_2, case_3))
 
 
-def cpu_bicubic_kernel(
+fn cpu_bicubic_kernel(
     output_host: TileTensor[mut=True, ...],
     input_host: TileTensor,
 ) -> None:
@@ -191,7 +191,7 @@ def cpu_bicubic_kernel(
 
 
 @__name(t"gpu_bicubic_{dtype}")
-def gpu_bicubic_kernel[
+fn gpu_bicubic_kernel[
     dtype: DType,
     OutputLayoutType: TensorLayout,
     output_origin: MutOrigin,
@@ -293,7 +293,7 @@ def gpu_bicubic_kernel[
         )
 
 
-def resize_bicubic[
+fn resize_bicubic[
     dtype: DType,
     //,
     target: StaticString,

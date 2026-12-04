@@ -104,7 +104,7 @@ from std.utils.numerics import get_accum_type
 
 
 @inline(.always)
-def mma_ws_cta1[
+fn mma_ws_cta1[
     kind: UMMAKind,
     //,
     *,
@@ -166,7 +166,7 @@ def mma_ws_cta1[
 
 @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
-def mma_throughput_kernel[
+fn mma_throughput_kernel[
     a_type: DType,
     accum_type: DType,
     a_tile_shape: Coord,
@@ -470,7 +470,7 @@ def mma_throughput_kernel[
 # ===----------------------------------------------------------------------=== #
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = get_defined_dtype["dtype", .bfloat16]()
     comptime BM = get_defined_int["BM", 128]()
     comptime BN = get_defined_int["BN", 128]()
@@ -558,7 +558,7 @@ def main() raises:
         ]
 
         @inline(.always)
-        def kernel_launch(ctx: DeviceContext) raises {mut sink, imm}:
+        fn kernel_launch(ctx: DeviceContext) raises {mut sink, imm}:
             ctx.enqueue_function[kernel](
                 a_tma_op,
                 b_tma_op,
@@ -572,7 +572,7 @@ def main() raises:
             )
 
         @inline(.always)
-        def bench_func(mut bencher: Bencher) raises {imm}:
+        fn bench_func(mut bencher: Bencher) raises {imm}:
             bencher_iter_custom(bencher, kernel_launch, ctx)
 
         var bench = Bench()

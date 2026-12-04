@@ -46,7 +46,7 @@ from .arch.mma_amd import _mma_amd
 from .arch.mma_apple import _mma_apple
 
 
-def get_amd_fp8_dtype() -> Optional[DType]:
+fn get_amd_fp8_dtype() -> Optional[DType]:
     """Gets the appropriate FP8 dtype for the current AMD GPU architecture.
 
     Returns:
@@ -63,7 +63,7 @@ def get_amd_fp8_dtype() -> Optional[DType]:
         return DType.float8_e4m3fnuz
 
 
-def get_amd_bf8_dtype() -> Optional[DType]:
+fn get_amd_bf8_dtype() -> Optional[DType]:
     """Gets the appropriate BF8 dtype for the current AMD GPU architecture.
 
     Returns:
@@ -81,7 +81,7 @@ def get_amd_bf8_dtype() -> Optional[DType]:
 
 
 @inline(.always)
-def _unsupported_mma_op[
+fn _unsupported_mma_op[
     d_dtype: DType,
     d_length: SIMDLength,
     a_dtype: DType,
@@ -99,24 +99,24 @@ def _unsupported_mma_op[
 
 
 @inline(.always)
-def _has_type[type: DType](a: DType, b: DType, c: DType, d: DType) -> Bool:
+fn _has_type[type: DType](a: DType, b: DType, c: DType, d: DType) -> Bool:
     return _has_type[(type, type, type, type)](a, b, c, d)
 
 
 @inline(.always)
-def _has_type[
+fn _has_type[
     abcd: Tuple[DType, DType, DType, DType]
 ](a: DType, b: DType, c: DType, d: DType) -> Bool:
     return (a, b, c, d) == abcd
 
 
 @inline(.always)
-def _has_shape[size: Int](a: Int, b: Int, c: Int, d: Int) -> Bool:
+fn _has_shape[size: Int](a: Int, b: Int, c: Int, d: Int) -> Bool:
     return _has_shape[(size, size, size, size)](a, b, c, d)
 
 
 @inline(.always)
-def _has_shape[
+fn _has_shape[
     abcd: Tuple[Int, Int, Int, Int]
 ](a: Int, b: Int, c: Int, d: Int) -> Bool:
     return (a, b, c, d) == abcd
@@ -127,7 +127,7 @@ def _has_shape[
 # ===----------------------------------------------------------------------===#
 
 
-def _dtype_to_nvvm_type[
+fn _dtype_to_nvvm_type[
     out_type: DType, in_type: DType = out_type
 ]() -> __mlir_type.`!kgen.deferred`:
     comptime if out_type == .float16 or out_type == .uint32:
@@ -139,7 +139,7 @@ def _dtype_to_nvvm_type[
         return out_type.__mlir_type()
 
 
-def _dtype_to_nvvm_wgmma_type[
+fn _dtype_to_nvvm_wgmma_type[
     out_type: DType, in_type: DType = out_type
 ]() -> __mlir_type.`!kgen.deferred`:
     comptime if out_type == .float8_e4m3fn:
@@ -163,7 +163,7 @@ def _dtype_to_nvvm_wgmma_type[
         ]
 
 
-def _get_shape[m: Int, n: Int, k: Int]() -> __mlir_type.`!kgen.deferred`:
+fn _get_shape[m: Int, n: Int, k: Int]() -> __mlir_type.`!kgen.deferred`:
     return __mlir_deferred_attr[
         `#nvvm.shape<m =`,
         +m.__mlir_index__(),
@@ -175,28 +175,28 @@ def _get_shape[m: Int, n: Int, k: Int]() -> __mlir_type.`!kgen.deferred`:
     ]
 
 
-def _to_nvvm_scale_out[s: Int]() -> __mlir_type.`!kgen.deferred`:
+fn _to_nvvm_scale_out[s: Int]() -> __mlir_type.`!kgen.deferred`:
     comptime if s == 0:
         return __mlir_attr.`#nvvm.wgmma_scale_out<zero>`
     else:
         return __mlir_attr.`#nvvm.wgmma_scale_out<one>`
 
 
-def _to_nvvm_scale_in[s: Int]() -> __mlir_type.`!kgen.deferred`:
+fn _to_nvvm_scale_in[s: Int]() -> __mlir_type.`!kgen.deferred`:
     comptime if s == -1:
         return __mlir_attr.`#nvvm.wgmma_scale_in<neg>`
     else:
         return __mlir_attr.`#nvvm.wgmma_scale_in<one>`
 
 
-def _to_nvvm_layout[s: StaticString]() -> __mlir_type.`!kgen.deferred`:
+fn _to_nvvm_layout[s: StaticString]() -> __mlir_type.`!kgen.deferred`:
     return __mlir_deferred_attr[
         `#nvvm.mma_layout<`, +_get_kgen_string[s](), `>`
     ]
 
 
 @inline(.always)
-def mma(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
+fn mma(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
     """Performs warp sync Tensor Core based Matrix-multiply and accumulate (MMA) operation.
 
     This function executes a matrix multiply-accumulate operation using GPU Tensor Cores,
@@ -240,7 +240,7 @@ def mma(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
 
 
 @inline(.always)
-def ld_matrix[
+fn ld_matrix[
     dtype: DType, //, simd_width: Int, *, transpose: Bool = False
 ](ptr: Pointer[mut=False, Scalar[dtype], ...]) -> SIMD[dtype, simd_width]:
     """Loads a matrix from shared memory into registers in a format suitable for tensor core operations.
@@ -300,7 +300,7 @@ def ld_matrix[
     # Full intrinsic is base + suffix
     comptime base = "llvm.nvvm.ldmatrix.sync.aligned.m8n8"
 
-    def get_suffix() -> String:
+    fn get_suffix() -> String:
         comptime sfx = ".b16.p3"
         if transpose:
             return ".trans" + sfx
@@ -362,7 +362,7 @@ def ld_matrix[
 
 
 @inline(.always)
-def st_matrix[
+fn st_matrix[
     dtype: DType, //, simd_width: Int, *, transpose: Bool = False
 ](
     ptr: Pointer[mut=True, Scalar[dtype], _, address_space=.SHARED],
@@ -405,7 +405,7 @@ def st_matrix[
 
     comptime base = "stmatrix.sync.aligned"
 
-    def get_suffix() -> String:
+    fn get_suffix() -> String:
         comptime sfx = ".m8n8"
         if transpose:
             return ".trans" + sfx
@@ -483,7 +483,7 @@ struct WGMMADescriptor[dtype: DType](
     to efficiently access shared memory with the appropriate layout and access patterns.
     """
 
-    def __init__(out self, val: Int64):
+    fn __init__(out self, val: Int64):
         """Initialize descriptor with raw 64-bit value.
 
         This constructor allows creating a descriptor directly from a 64-bit integer
@@ -497,7 +497,7 @@ struct WGMMADescriptor[dtype: DType](
         self.desc = val
 
     @inline(.always)
-    def _insert_bit[start_bit: Int](self, val: Int64) -> Self:
+    fn _insert_bit[start_bit: Int](self, val: Int64) -> Self:
         """Insert bits at specified position in descriptor.
 
         Parameters:
@@ -512,7 +512,7 @@ struct WGMMADescriptor[dtype: DType](
         return Self(self.desc | (val << Int64(start_bit)))
 
     @staticmethod
-    def create[
+    fn create[
         stride_byte_offset: Int,
         leading_byte_offset: Int,
         swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,
@@ -535,7 +535,7 @@ struct WGMMADescriptor[dtype: DType](
 
         # TMA enumerates no swizzle, 32, 64, 128B as 0, 1, 2, 3.
         # WGMMA enumerates these as 0, 3, 2, 1.
-        def _convert_swizzle_enum[mode: Int32]() -> Int64:
+        fn _convert_swizzle_enum[mode: Int32]() -> Int64:
             comptime if mode == 0:
                 return mode.cast[.int64]()
             else:
@@ -570,7 +570,7 @@ struct WGMMADescriptor[dtype: DType](
         return desc
 
     @inline(.always)
-    def __iadd__(mut self, offset: Int):
+    fn __iadd__(mut self, offset: Int):
         """Add offset to descriptor's base address in-place.
 
         Args:
@@ -579,7 +579,7 @@ struct WGMMADescriptor[dtype: DType](
         self.desc += Int64((offset & 0x3FFFF) >> 4)
 
     @inline(.always)
-    def __add__(self, offset: Int) -> Self:
+    fn __add__(self, offset: Int) -> Self:
         """Add offset to descriptor's base address.
 
         Args:
@@ -592,7 +592,7 @@ struct WGMMADescriptor[dtype: DType](
 
 
 @inline(.always)
-def wgmma_fence_aligned():
+fn wgmma_fence_aligned():
     """Inserts a memory fence for warp group matrix multiply operations.
 
     This ensures all prior shared memory accesses are visible before subsequent WGMMA operations.
@@ -602,7 +602,7 @@ def wgmma_fence_aligned():
 
 
 @inline(.always)
-def wgmma_commit_group_sync():
+fn wgmma_commit_group_sync():
     """Commits pending warp group matrix multiply operations.
 
     This synchronizes the warp group and ensures all WGMMA operations have been committed.
@@ -612,7 +612,7 @@ def wgmma_commit_group_sync():
 
 
 @inline(.always)
-def wgmma_wait_group_sync[group: Int = 0]():
+fn wgmma_wait_group_sync[group: Int = 0]():
     """Waits for all pending warp group matrix multiply operations to complete.
 
     This synchronizes the warp group and ensures all WGMMA operations have finished executing.
@@ -627,7 +627,7 @@ def wgmma_wait_group_sync[group: Int = 0]():
 
 
 @inline(.always)
-def wgmma_async[
+fn wgmma_async[
     m: Int,
     n: Int,
     k: Int,
@@ -749,7 +749,7 @@ def wgmma_async[
 
 
 @inline(.always)
-def wgmma_async[
+fn wgmma_async[
     m: Int,
     n: Int,
     k: Int,
@@ -870,7 +870,7 @@ def wgmma_async[
 
 
 @inline(.always)
-def wgmma_async[
+fn wgmma_async[
     m: Int,
     n: Int,
     k: Int,
@@ -1264,14 +1264,14 @@ def wgmma_async[
 
 
 @inline(.nodebug)
-def _str_iota[
+fn _str_iota[
     count: Int, *, prefix: String = String(), sep: String = ", "
 ]() -> String:
     return _str_iota_impl[count, prefix=prefix, sep=sep]()
 
 
 @inline(.nodebug)
-def _str_iota_impl[
+fn _str_iota_impl[
     count: Int, *, prefix: String = String(), sep: String = ", "
 ]() -> String:
     var s = String()

@@ -57,7 +57,7 @@ from .shmem_api import (
 from .shmem_buffer import SHMEMBuffer
 
 
-def shmem_launch[func: def(ctx: SHMEMContext) thin raises]() raises:
+fn shmem_launch[func: def(ctx: SHMEMContext) thin raises]() raises:
     """Takes a function defining a SHMEM program and launches it
     on one thread for each GPU you have attached.
 
@@ -108,7 +108,7 @@ def shmem_launch[func: def(ctx: SHMEMContext) thin raises]() raises:
         ]()
 
 
-def _shmem_launch_mpi[func: def(ctx: SHMEMContext) thin raises]() raises:
+fn _shmem_launch_mpi[func: def(ctx: SHMEMContext) thin raises]() raises:
     var _argv = argv()
     var argc = len(_argv)
     MPI_Init(argc, _argv)
@@ -116,7 +116,7 @@ def _shmem_launch_mpi[func: def(ctx: SHMEMContext) thin raises]() raises:
     # Enable any exceptions inside the closure passed to abort with the original
     # error and device ID in the message, as `parallelize` can't run on raising
     # functions.
-    def shmem_error_wrapper(device_id_node: Int):
+    fn shmem_error_wrapper(device_id_node: Int):
         try:
             var ctx = DeviceContext(device_id=device_id_node)
             with SHMEMContext(ctx) as shmem_ctx:
@@ -140,11 +140,11 @@ def _shmem_launch_mpi[func: def(ctx: SHMEMContext) thin raises]() raises:
     MPI_Finalize()
 
 
-def _shmem_launch_tcp[func: def(ctx: SHMEMContext) thin raises]() raises:
+fn _shmem_launch_tcp[func: def(ctx: SHMEMContext) thin raises]() raises:
     # Enable any exceptions inside the closure passed to abort with the original
     # error and device ID in the message, as `parallelize` can't run on raising
     # functions.
-    def shmem_error_wrapper(device_id_node: Int):
+    fn shmem_error_wrapper(device_id_node: Int):
         try:
             var ctx = DeviceContext(device_id=device_id_node)
             with SHMEMContext[tcp=True](ctx) as shmem_ctx:
@@ -188,7 +188,7 @@ struct SHMEMContext[tcp: Bool = False](ImplicitlyCopyable):
     var _cooperative: Bool
     var _thread_per_gpu: Bool
 
-    def __init__(
+    fn __init__(
         out self, team: shmem_team_t = SHMEM_TEAM_NODE
     ) raises where Self.tcp == False:
         """Initializes a device context with SHMEM support.
@@ -232,7 +232,7 @@ struct SHMEMContext[tcp: Bool = False](ImplicitlyCopyable):
         )
         self._thread_per_gpu = False
 
-    def __init__(out self, ctx: DeviceContext) raises where Self.tcp == False:
+    fn __init__(out self, ctx: DeviceContext) raises where Self.tcp == False:
         """Initializes a device context with SHMEM support, using one thread
         per GPU.
 
@@ -267,7 +267,7 @@ struct SHMEMContext[tcp: Bool = False](ImplicitlyCopyable):
         )
         self._thread_per_gpu = True
 
-    def __init__(
+    fn __init__(
         out self,
         ctx: DeviceContext,
         node_id: Int = -1,
@@ -308,7 +308,7 @@ struct SHMEMContext[tcp: Bool = False](ImplicitlyCopyable):
         self._cooperative = True
         self._thread_per_gpu = True
 
-    def __enter__(var self) -> Self:
+    fn __enter__(var self) -> Self:
         """Context manager entry method.
 
         Returns:
@@ -316,7 +316,7 @@ struct SHMEMContext[tcp: Bool = False](ImplicitlyCopyable):
         """
         return self^
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         """Context manager exit method.
 
         Automatically finalizes SHMEM when exiting the context.
@@ -326,7 +326,7 @@ struct SHMEMContext[tcp: Bool = False](ImplicitlyCopyable):
         except e:
             abort(String(e))
 
-    def finalize(mut self) raises:
+    fn finalize(mut self) raises:
         """Finalizes the SHMEM runtime environment.
 
         Cleans up SHMEM and MPI resources.
@@ -338,7 +338,7 @@ struct SHMEMContext[tcp: Bool = False](ImplicitlyCopyable):
         if not self._thread_per_gpu:
             MPI_Finalize()
 
-    def barrier_all(self) raises:
+    fn barrier_all(self) raises:
         """Performs a barrier synchronization across all PEs.
 
         All PEs must call this function before any PE can proceed past the
@@ -349,7 +349,7 @@ struct SHMEMContext[tcp: Bool = False](ImplicitlyCopyable):
         """
         shmem_barrier_all_on_stream(self._main_stream)
 
-    def enqueue_create_buffer[
+    fn enqueue_create_buffer[
         dtype: DType
     ](self, size: Int) raises -> SHMEMBuffer[dtype]:
         """Creates a SHMEM buffer that can be accessed by all PEs.
@@ -369,7 +369,7 @@ struct SHMEMContext[tcp: Bool = False](ImplicitlyCopyable):
         return SHMEMBuffer[dtype](self._ctx, size)
 
     @inline(.always)
-    def enqueue_function[
+    fn enqueue_function[
         declared_arg_types: TypeList[Trait=AnyType, ...],
         //,
         func: def(* args: * declared_arg_types) thin -> None,
@@ -455,7 +455,7 @@ struct SHMEMContext[tcp: Bool = False](ImplicitlyCopyable):
         shmem_module_finalize(gpu_kernel)
 
     @inline(.always)
-    def enqueue_function_collective_checked[
+    fn enqueue_function_collective_checked[
         declared_arg_types: TypeList[Trait=AnyType, ...],
         //,
         func: def(* args: * declared_arg_types) thin -> None,
@@ -608,7 +608,7 @@ struct SHMEMContext[tcp: Bool = False](ImplicitlyCopyable):
         shmem_module_finalize(gpu_kernel)
 
     @inline(.always)
-    def synchronize(self) raises:
+    fn synchronize(self) raises:
         """Blocks until all asynchronous calls on the stream associated with
         this device context have completed.
 
@@ -619,7 +619,7 @@ struct SHMEMContext[tcp: Bool = False](ImplicitlyCopyable):
         self._ctx.synchronize()
 
     @inline(.always)
-    def get_device_context(self) -> DeviceContext:
+    fn get_device_context(self) -> DeviceContext:
         """Returns the device context associated with this SHMEMContext.
 
         Returns:
@@ -629,7 +629,7 @@ struct SHMEMContext[tcp: Bool = False](ImplicitlyCopyable):
 
     @staticmethod
     @inline(.always)
-    def number_of_devices(
+    fn number_of_devices(
         *, api: String = String(DeviceContext.default_device_info.api)
     ) -> Int:
         """Returns the number of devices available that support the specified API.

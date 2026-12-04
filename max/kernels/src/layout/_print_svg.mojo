@@ -18,7 +18,7 @@ from layout.tile_layout import Layout as TileLayout
 from layout.swizzle import Swizzle
 
 
-def print_svg[
+fn print_svg[
     tensor_list_origin: ImmOrigin,
     dtype: DType,
     layout: TensorLayout,
@@ -52,7 +52,7 @@ def print_svg[
         print(s)
 
 
-def _print_svg_impl[
+fn _print_svg_impl[
     tensor_list_origin: ImmOrigin,
     dtype: DType,
     layout: TensorLayout,
@@ -207,7 +207,7 @@ def _print_svg_impl[
                     "</text>\n",
                 )
 
-    def draw_element(
+    fn draw_element(
         x: Int,
         y: Int,
         color: String,

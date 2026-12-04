@@ -16,7 +16,7 @@ from std.pathlib import cwd
 from std.testing import TestSuite, assert_equal, assert_not_equal
 
 
-def test_chdir() raises:
+fn test_chdir() raises:
     try:
         std.os.rmdir("test_chdir")
     except:
@@ -28,7 +28,7 @@ def test_chdir() raises:
     chdir("..")
 
 
-def test_fchdir() raises:
+fn test_fchdir() raises:
     try:
         std.os.rmdir("test_fchdir")
     except:
@@ -42,5 +42,5 @@ def test_fchdir() raises:
     _ = f
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

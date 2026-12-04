@@ -29,12 +29,12 @@ Tolerance: rel_err = RMSE(gold-ref)/RMSE(gold) < 1e-5 (fixed-length).
 # ===-----------------------------------------------------------=== #
 
 
-def case0_meta() -> Tuple[Int, Int, Int, Int, Int, Int, Int]:
+fn case0_meta() -> Tuple[Int, Int, Int, Int, Int, Int, Int]:
     # Returns (K, V, N, HV, H, T_per_seq, total_T)
     return (16, 16, 1, 1, 1, 3, 3)
 
 
-def case0_q() raises -> List[Scalar[DType.float32]]:
+fn case0_q() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -49,7 +49,7 @@ def case0_q() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case0_k() raises -> List[Scalar[DType.float32]]:
+fn case0_k() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -64,7 +64,7 @@ def case0_k() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case0_v() raises -> List[Scalar[DType.float32]]:
+fn case0_v() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -79,7 +79,7 @@ def case0_v() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case0_raw_gate() raises -> List[Scalar[DType.float32]]:
+fn case0_raw_gate() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -94,7 +94,7 @@ def case0_raw_gate() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case0_beta_logits() raises -> List[Scalar[DType.float32]]:
+fn case0_beta_logits() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -104,7 +104,7 @@ def case0_beta_logits() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case0_a_log() raises -> List[Scalar[DType.float32]]:
+fn case0_a_log() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -114,7 +114,7 @@ def case0_a_log() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case0_dt_bias() raises -> List[Scalar[DType.float32]]:
+fn case0_dt_bias() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -125,7 +125,7 @@ def case0_dt_bias() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case0_h0() raises -> List[Scalar[DType.float32]]:
+fn case0_h0() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -166,7 +166,7 @@ def case0_h0() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case0_cu_seqlens() raises -> List[Scalar[DType.int32]]:
+fn case0_cu_seqlens() raises -> List[Scalar[DType.int32]]:
     return List[Scalar[DType.int32]](
         [
             Int32(0),
@@ -175,7 +175,7 @@ def case0_cu_seqlens() raises -> List[Scalar[DType.int32]]:
     )
 
 
-def case0_gold_o() raises -> List[Scalar[DType.float32]]:
+fn case0_gold_o() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -190,7 +190,7 @@ def case0_gold_o() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case0_gold_ht() raises -> List[Scalar[DType.float32]]:
+fn case0_gold_ht() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -238,12 +238,12 @@ def case0_gold_ht() raises -> List[Scalar[DType.float32]]:
 # ===-----------------------------------------------------------=== #
 
 
-def case1_meta() -> Tuple[Int, Int, Int, Int, Int, Int, Int]:
+fn case1_meta() -> Tuple[Int, Int, Int, Int, Int, Int, Int]:
     # Returns (K, V, N, HV, H, T_per_seq, total_T)
     return (16, 16, 1, 1, 1, 3, 3)
 
 
-def case1_q() raises -> List[Scalar[DType.float32]]:
+fn case1_q() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -258,7 +258,7 @@ def case1_q() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case1_k() raises -> List[Scalar[DType.float32]]:
+fn case1_k() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -273,7 +273,7 @@ def case1_k() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case1_v() raises -> List[Scalar[DType.float32]]:
+fn case1_v() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -288,7 +288,7 @@ def case1_v() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case1_raw_gate() raises -> List[Scalar[DType.float32]]:
+fn case1_raw_gate() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -303,7 +303,7 @@ def case1_raw_gate() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case1_beta_logits() raises -> List[Scalar[DType.float32]]:
+fn case1_beta_logits() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -313,7 +313,7 @@ def case1_beta_logits() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case1_a_log() raises -> List[Scalar[DType.float32]]:
+fn case1_a_log() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -323,7 +323,7 @@ def case1_a_log() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case1_dt_bias() raises -> List[Scalar[DType.float32]]:
+fn case1_dt_bias() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -334,7 +334,7 @@ def case1_dt_bias() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case1_h0() raises -> List[Scalar[DType.float32]]:
+fn case1_h0() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -375,7 +375,7 @@ def case1_h0() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case1_cu_seqlens() raises -> List[Scalar[DType.int32]]:
+fn case1_cu_seqlens() raises -> List[Scalar[DType.int32]]:
     return List[Scalar[DType.int32]](
         [
             Int32(0),
@@ -384,7 +384,7 @@ def case1_cu_seqlens() raises -> List[Scalar[DType.int32]]:
     )
 
 
-def case1_gold_o() raises -> List[Scalar[DType.float32]]:
+fn case1_gold_o() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -399,7 +399,7 @@ def case1_gold_o() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case1_gold_ht() raises -> List[Scalar[DType.float32]]:
+fn case1_gold_ht() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -447,12 +447,12 @@ def case1_gold_ht() raises -> List[Scalar[DType.float32]]:
 # ===-----------------------------------------------------------=== #
 
 
-def case2_meta() -> Tuple[Int, Int, Int, Int, Int, Int, Int]:
+fn case2_meta() -> Tuple[Int, Int, Int, Int, Int, Int, Int]:
     # Returns (K, V, N, HV, H, T_per_seq, total_T)
     return (32, 32, 1, 1, 1, 2, 2)
 
 
-def case2_q() raises -> List[Scalar[DType.float32]]:
+fn case2_q() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -469,7 +469,7 @@ def case2_q() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case2_k() raises -> List[Scalar[DType.float32]]:
+fn case2_k() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -486,7 +486,7 @@ def case2_k() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case2_v() raises -> List[Scalar[DType.float32]]:
+fn case2_v() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -503,7 +503,7 @@ def case2_v() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case2_raw_gate() raises -> List[Scalar[DType.float32]]:
+fn case2_raw_gate() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -520,7 +520,7 @@ def case2_raw_gate() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case2_beta_logits() raises -> List[Scalar[DType.float32]]:
+fn case2_beta_logits() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -530,7 +530,7 @@ def case2_beta_logits() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case2_a_log() raises -> List[Scalar[DType.float32]]:
+fn case2_a_log() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -540,7 +540,7 @@ def case2_a_log() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case2_dt_bias() raises -> List[Scalar[DType.float32]]:
+fn case2_dt_bias() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -553,7 +553,7 @@ def case2_dt_bias() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case2_h0() raises -> List[Scalar[DType.float32]]:
+fn case2_h0() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -690,7 +690,7 @@ def case2_h0() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case2_cu_seqlens() raises -> List[Scalar[DType.int32]]:
+fn case2_cu_seqlens() raises -> List[Scalar[DType.int32]]:
     return List[Scalar[DType.int32]](
         [
             Int32(0),
@@ -699,7 +699,7 @@ def case2_cu_seqlens() raises -> List[Scalar[DType.int32]]:
     )
 
 
-def case2_gold_o() raises -> List[Scalar[DType.float32]]:
+fn case2_gold_o() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off
@@ -716,7 +716,7 @@ def case2_gold_o() raises -> List[Scalar[DType.float32]]:
     )
 
 
-def case2_gold_ht() raises -> List[Scalar[DType.float32]]:
+fn case2_gold_ht() raises -> List[Scalar[DType.float32]]:
     return List[Scalar[DType.float32]](
         [
             # fmt: off

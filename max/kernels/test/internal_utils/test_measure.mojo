@@ -19,11 +19,11 @@ from std.itertools import product
 from std.testing import assert_almost_equal
 
 
-def test_assert_with_custom_measure() raises:
+fn test_assert_with_custom_measure() raises:
     var t0 = List(length=100, fill=Float32(1.0))
     var t1 = List(length=100, fill=Float32(1.0))
 
-    def always_zero[
+    fn always_zero[
         dtype: DType
     ](
         lhs: ImmPointer[Scalar[dtype], _],
@@ -35,7 +35,7 @@ def test_assert_with_custom_measure() raises:
     assert_with_measure[always_zero](t0.unsafe_ptr(), t1.unsafe_ptr(), 100)
 
 
-def test_correlation(ctx: DeviceContext) raises:
+fn test_correlation(ctx: DeviceContext) raises:
     var a = 10
     var b = 10
     var len = a * b
@@ -77,7 +77,7 @@ def test_correlation(ctx: DeviceContext) raises:
     )
 
 
-def test_kl_div() raises:
+fn test_kl_div() raises:
     comptime dtype = DType.float32
     comptime out_dtype = DType.float64
     comptime len = 10
@@ -96,7 +96,7 @@ def test_kl_div() raises:
     assert_almost_equal(0.19430683493087375, ab)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext(api="cpu") as ctx:
         test_assert_with_custom_measure()
         test_correlation(ctx)

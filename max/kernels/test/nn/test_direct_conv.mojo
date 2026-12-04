@@ -36,7 +36,7 @@ comptime dtype = DType.float32
 
 
 # CHECK-LABEL: test_direct_conv
-def test[
+fn test[
     dtype: DType, filter_packed: Bool
 ](
     N: Int,
@@ -182,7 +182,7 @@ def test[
     _ = input_ptr^
 
 
-def main() raises:
+fn main() raises:
     """It only includes shapes where F is multiple simd_size."""
     # No packing or padding.
     test[.float32, False](

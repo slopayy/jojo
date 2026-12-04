@@ -56,7 +56,7 @@ from .polynomial import polynomial_evaluate
 
 
 @inline(.always)
-def floor[T: Floorable, //](value: T) -> T:
+fn floor[T: Floorable, //](value: T) -> T:
     """Get the floor value of the given object.
 
     Parameters:
@@ -77,7 +77,7 @@ def floor[T: Floorable, //](value: T) -> T:
 
 
 @inline(.always)
-def ceil[T: Ceilable, //](value: T) -> T:
+fn ceil[T: Ceilable, //](value: T) -> T:
     """Get the ceiling value of the given object.
 
     Parameters:
@@ -98,7 +98,7 @@ def ceil[T: Ceilable, //](value: T) -> T:
 
 
 @inline(.always)
-def ceildiv[T: CeilDivable, //](numerator: T, denominator: T) -> T:
+fn ceildiv[T: CeilDivable, //](numerator: T, denominator: T) -> T:
     """Return the rounded-up result of dividing numerator by denominator.
 
     Parameters:
@@ -115,7 +115,7 @@ def ceildiv[T: CeilDivable, //](numerator: T, denominator: T) -> T:
 
 
 @inline(.always)
-def ceildiv[
+fn ceildiv[
     T: CeilDivableRaising, //
 ](numerator: T, denominator: T) raises -> T:
     """Return the rounded-up result of dividing numerator by denominator, potentially raising.
@@ -139,7 +139,7 @@ def ceildiv[
 # NOTE: this overload is needed because IntLiteral promotes to a runtime type
 # before overload resolution.
 @always_inline("builtin")
-def ceildiv(
+fn ceildiv(
     numerator: IntLiteral, denominator: IntLiteral
 ) -> type_of(numerator.__ceildiv__(denominator)):
     """Return the rounded-up result of dividing numerator by denominator.
@@ -160,7 +160,7 @@ def ceildiv(
 
 
 @inline(.always)
-def trunc[T: Truncable, //](value: T) -> T:
+fn trunc[T: Truncable, //](value: T) -> T:
     """Get the truncated value of the given object.
 
     Parameters:
@@ -181,7 +181,7 @@ def trunc[T: Truncable, //](value: T) -> T:
 
 
 @inline(.always)
-def _sqrt_int(x: Int) -> Int:
+fn _sqrt_int(x: Int) -> Int:
     if x < 0:
         return 0
 
@@ -198,7 +198,7 @@ def _sqrt_int(x: Int) -> Int:
 
 
 @inline(.always)
-def _sqrt_nvvm(x: SIMD, out res: type_of(x)):
+fn _sqrt_nvvm(x: SIMD, out res: type_of(x)):
     comptime assert x.dtype == .float32, "must be DType.float32"
     res = {}
 
@@ -213,7 +213,7 @@ comptime _UnaryMathPluginHookFnType = def[dtype: DType, width: SIMDLength, //](
 
 
 @inline(.always)
-def sqrt[
+fn sqrt[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Performs elementwise square root on the elements of a SIMD vector.
@@ -265,7 +265,7 @@ def sqrt[
 
 
 @inline(.always)
-def _rsqrt_nvvm(x: SIMD, out res: type_of(x)):
+fn _rsqrt_nvvm(x: SIMD, out res: type_of(x)):
     comptime assert x.dtype in (
         DType.float32,
         DType.float64,
@@ -279,7 +279,7 @@ def _rsqrt_nvvm(x: SIMD, out res: type_of(x)):
 
 
 @inline(.always)
-def rsqrt[
+fn rsqrt[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x):
     """Performs elementwise reciprocal square root on a SIMD vector.
@@ -325,7 +325,7 @@ def rsqrt[
 
 
 @inline(.always)
-def _recip_nvvm(x: SIMD, out res: type_of(x)):
+fn _recip_nvvm(x: SIMD, out res: type_of(x)):
     comptime assert x.dtype in (
         DType.float32,
         DType.float64,
@@ -339,7 +339,7 @@ def _recip_nvvm(x: SIMD, out res: type_of(x)):
 
 
 @inline(.always)
-def recip[
+fn recip[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x):
     """Performs elementwise reciprocal on a SIMD vector.
@@ -380,7 +380,7 @@ def recip[
 
 
 @inline(.always)
-def exp2[
+fn exp2[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     """Computes elementwise 2 raised to the power of n, where n is an element
@@ -442,7 +442,7 @@ def exp2[
 
 
 @inline(.always)
-def _exp2_float32(x: SIMD[.float32, _]) -> type_of(x):
+fn _exp2_float32(x: SIMD[.float32, _]) -> type_of(x):
     comptime u32 = DType.uint32
     var xc = x.clamp(-126, 126)
     var m = xc.cast[.int32]()
@@ -473,7 +473,7 @@ def _exp2_float32(x: SIMD[.float32, _]) -> type_of(x):
 
 
 @inline(.always)
-def _ldexp_impl[
+fn _ldexp_impl[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width], exp: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Computes elementwise ldexp function.
@@ -535,7 +535,7 @@ def _ldexp_impl[
 
 
 @inline(.always)
-def ldexp[
+fn ldexp[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width], exp: SIMD[.int32, width]) -> SIMD[
     dtype, width
@@ -568,7 +568,7 @@ def ldexp[
 trait _Expable:
     """Trait for types that support the exp function."""
 
-    def __exp__(self) -> Self:
+    fn __exp__(self) -> Self:
         """Computes the exponential of the input value.
 
         Returns:
@@ -578,7 +578,7 @@ trait _Expable:
 
 
 @inline(.always)
-def _exp_taylor[
+fn _exp_taylor[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
     comptime coefficients = List(
@@ -604,7 +604,7 @@ def _exp_taylor[
 
 
 @inline(.always)
-def exp[
+fn exp[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     """Calculates elementwise exponential of the input vector.
@@ -659,7 +659,7 @@ def exp[
 
 
 @inline(.always)
-def exp[T: _Expable](x: T) -> T:
+fn exp[T: _Expable](x: T) -> T:
     """Computes the exponential of the input value.
 
     Parameters:
@@ -675,7 +675,7 @@ def exp[T: _Expable](x: T) -> T:
 
 
 @inline(.always)
-def _exp2_approx_f32[W: Int](x: SIMD[.float32, W]) -> SIMD[.float32, W]:
+fn _exp2_approx_f32[W: Int](x: SIMD[.float32, W]) -> SIMD[.float32, W]:
     """Computes a fast approximation of 2^x using a fused analytic (FA-4)
         exponential method, using Polynomial (Horner form):
         p(r) = c0 + r*(c1 + r*(c2 + r*c3))
@@ -770,7 +770,7 @@ def _exp2_approx_f32[W: Int](x: SIMD[.float32, W]) -> SIMD[.float32, W]:
 
 # ---------- e^x helpers ----------
 @inline(.always)
-def exp_approx_f32[W: Int](x: SIMD[.float32, W]) -> SIMD[.float32, W]:
+fn exp_approx_f32[W: Int](x: SIMD[.float32, W]) -> SIMD[.float32, W]:
     """Computes a fast approximate e^x for SIMD vectors of 32-bit floats
     using the base-2 approximation as a backend.
 
@@ -801,7 +801,7 @@ def exp_approx_f32[W: Int](x: SIMD[.float32, W]) -> SIMD[.float32, W]:
 
 
 @inline(.always)
-def _frexp_mask1[
+fn _frexp_mask1[
     dtype: DType, width: Int
 ]() -> SIMD[_integral_type_of[dtype](), width]:
     comptime match dtype:
@@ -817,7 +817,7 @@ def _frexp_mask1[
 
 
 @inline(.always)
-def _frexp_mask2[
+fn _frexp_mask2[
     dtype: DType, width: Int
 ]() -> SIMD[_integral_type_of[dtype](), width]:
     comptime match dtype:
@@ -832,7 +832,7 @@ def _frexp_mask2[
             return 0x3FE0000000000000
 
 
-def frexp[
+fn frexp[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> StaticTuple[
     SIMD[dtype, width], 2
@@ -903,7 +903,7 @@ def frexp[
 
 
 @inline(.always)
-def _log_base[
+fn _log_base[
     dtype: DType, width: SIMDLength, //, base: Int
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     """Performs elementwise log of a SIMD vector with a specific base.
@@ -962,7 +962,7 @@ def _log_base[
 
 
 @inline(.always)
-def log[
+fn log[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Performs elementwise natural log (base E) of a SIMD vector.
@@ -1015,7 +1015,7 @@ def log[
 
 
 @inline(.always)
-def log2[
+fn log2[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Performs elementwise log (base 2) of a SIMD vector.
@@ -1057,7 +1057,7 @@ def log2[
 
 
 @inline(.always)
-def copysign[
+fn copysign[
     dtype: DType, width: SIMDLength, //
 ](magnitude: SIMD[dtype, width], sign: SIMD[dtype, width]) -> SIMD[
     dtype, width
@@ -1097,7 +1097,7 @@ def copysign[
 
 
 @inline(.always)
-def erf[
+fn erf[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     """Performs the elementwise Erf on a SIMD vector.
@@ -1158,7 +1158,7 @@ def erf[
 
 
 @inline(.always)
-def tanh[
+fn tanh[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     """Performs elementwise evaluation of the tanh function.
@@ -1253,7 +1253,7 @@ def tanh[
 
 
 @inline(.always)
-def isclose[
+fn isclose[
     dtype: DType,
     width: SIMDLength,
     *,
@@ -1324,7 +1324,7 @@ def isclose[
 
 
 @inline(.always)
-def iota[
+fn iota[
     dtype: DType, width: Int
 ](offset: Scalar[dtype] = Scalar[dtype](0)) -> SIMD[dtype, width]:
     """Creates a SIMD vector containing an increasing sequence, starting from
@@ -1358,7 +1358,7 @@ def iota[
     return step.cast[dtype]() + offset
 
 
-def iota[
+fn iota[
     dtype: DType, //
 ](
     buff: MutPointer[Scalar[dtype], _, address_space=_],
@@ -1380,13 +1380,13 @@ def iota[
     """
 
     @inline(.always)
-    def fill[width: Int](i: Int) {var offset, var buff}:
+    fn fill[width: Int](i: Int) {var offset, var buff}:
         buff.unsafe_store(i, iota[dtype, width](Scalar[dtype](offset + i)))
 
     vectorize[simd_width_of[dtype]()](len, fill)
 
 
-def iota[dtype: DType, //](span: MutSpan[Scalar[dtype], _], offset: Int = 0):
+fn iota[dtype: DType, //](span: MutSpan[Scalar[dtype], _], offset: Int = 0):
     """Fill a Span with consecutive numbers starting from the specified offset.
 
     Parameters:
@@ -1405,7 +1405,7 @@ def iota[dtype: DType, //](span: MutSpan[Scalar[dtype], _], offset: Int = 0):
 
 
 @inline(.nodebug)
-def fma[
+fn fma[
     dtype: DType, width: SIMDLength, //
 ](
     a: SIMD[dtype, width],
@@ -1440,7 +1440,7 @@ def fma[
 
 
 @inline(.always)
-def align_down[
+fn align_down[
     dtype: DType, width: SIMDLength, //
 ](value: SIMD[dtype, width], alignment: SIMD[dtype, width]) -> SIMD[
     dtype, width
@@ -1470,7 +1470,7 @@ def align_down[
 
 
 @inline(.always)
-def align_up[
+fn align_up[
     dtype: DType, width: SIMDLength, //
 ](value: SIMD[dtype, width], alignment: SIMD[dtype, width]) -> SIMD[
     dtype, width
@@ -1500,7 +1500,7 @@ def align_up[
 
 
 @inline(.always)
-def mulhi(a: UInt32, b: UInt32) -> UInt32:
+fn mulhi(a: UInt32, b: UInt32) -> UInt32:
     """Calculates the most significant 32 bits of the product of two 32-bit
     unsigned integers.
 
@@ -1528,7 +1528,7 @@ def mulhi(a: UInt32, b: UInt32) -> UInt32:
 
 
 @inline(.always)
-def mulhi(a: Int32, b: Int32) -> Int32:
+fn mulhi(a: Int32, b: Int32) -> Int32:
     """Calculates the most significant 32 bits of the product of two 32-bit
     signed integers.
 
@@ -1556,7 +1556,7 @@ def mulhi(a: Int32, b: Int32) -> Int32:
 
 
 @inline(.always)
-def mulhi(a: UInt64, b: UInt64) -> UInt64:
+fn mulhi(a: UInt64, b: UInt64) -> UInt64:
     """Calculates the most significant 64 bits of the product of two 64-bit
     unsigned integers.
 
@@ -1584,7 +1584,7 @@ def mulhi(a: UInt64, b: UInt64) -> UInt64:
 
 
 @inline(.always)
-def mulhi(a: Int64, b: Int64) -> Int64:
+fn mulhi(a: Int64, b: Int64) -> Int64:
     """Calculates the most significant 64 bits of the product of two 64-bit
     signed integers.
 
@@ -1617,7 +1617,7 @@ def mulhi(a: Int64, b: Int64) -> Int64:
 
 
 @inline(.always)
-def mulwide(a: UInt32, b: UInt32) -> UInt64:
+fn mulwide(a: UInt32, b: UInt32) -> UInt64:
     """Performs a wide multiplication of two 32-bit unsigned integers.
 
     Multiplies two 32-bit unsigned integers and returns the full 64-bit result.
@@ -1649,7 +1649,7 @@ def mulwide(a: UInt32, b: UInt32) -> UInt64:
 
 
 @inline(.always)
-def mulwide(a: Int32, b: Int32) -> Int64:
+fn mulwide(a: Int32, b: Int32) -> Int64:
     """Performs a wide multiplication of two 32-bit signed integers.
 
     Multiplies two 32-bit signed integers and returns the full 64-bit result.
@@ -1685,7 +1685,7 @@ def mulwide(a: Int32, b: Int32) -> Int64:
 # ===----------------------------------------------------------------------=== #
 
 
-def acos[
+fn acos[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the `acos` of the inputs.
@@ -1762,7 +1762,7 @@ def acos[
 # ===----------------------------------------------------------------------=== #
 
 
-def asin[
+fn asin[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the `asin` of the inputs.
@@ -1833,7 +1833,7 @@ def asin[
 # ===----------------------------------------------------------------------=== #
 
 
-def atan[
+fn atan[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the `atan` of the inputs.
@@ -1867,7 +1867,7 @@ def atan[
 # ===----------------------------------------------------------------------=== #
 
 
-def atan2[
+fn atan2[
     dtype: DType, width: SIMDLength, //
 ](y: SIMD[dtype, width], x: SIMD[dtype, width]) -> SIMD[
     dtype, width
@@ -1904,7 +1904,7 @@ def atan2[
 # ===----------------------------------------------------------------------=== #
 
 
-def cos[
+fn cos[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     """Computes the `cos` of the inputs.
@@ -1950,7 +1950,7 @@ def cos[
 # ===----------------------------------------------------------------------=== #
 
 
-def sin[
+fn sin[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     """Computes the `sin` of the inputs.
@@ -1996,7 +1996,7 @@ def sin[
 # ===----------------------------------------------------------------------=== #
 
 
-def tan[
+fn tan[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the `tan` of the inputs.
@@ -2028,7 +2028,7 @@ def tan[
 # ===----------------------------------------------------------------------=== #
 
 
-def acosh[
+fn acosh[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the `acosh` of the inputs.
@@ -2059,7 +2059,7 @@ def acosh[
 # ===----------------------------------------------------------------------=== #
 
 
-def asinh[
+fn asinh[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the `asinh` of the inputs.
@@ -2091,7 +2091,7 @@ def asinh[
 
 
 @inline(.always)
-def atanh[
+fn atanh[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the `atanh` of the inputs.
@@ -2125,7 +2125,7 @@ def atanh[
 # ===----------------------------------------------------------------------=== #
 
 
-def cosh[
+fn cosh[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the `cosh` of the inputs.
@@ -2159,7 +2159,7 @@ def cosh[
 # ===----------------------------------------------------------------------=== #
 
 
-def sinh[
+fn sinh[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the `sinh` of the inputs.
@@ -2204,7 +2204,7 @@ def sinh[
 
 
 @inline(.always)
-def expm1[
+fn expm1[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the `expm1` of the inputs.
@@ -2238,7 +2238,7 @@ def expm1[
 # ===----------------------------------------------------------------------=== #
 
 
-def log10[
+fn log10[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the `log10` of the inputs.
@@ -2269,7 +2269,7 @@ def log10[
 # ===----------------------------------------------------------------------=== #
 
 
-def log1p[
+fn log1p[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the `log1p` of the inputs.
@@ -2315,7 +2315,7 @@ def log1p[
 # ===----------------------------------------------------------------------=== #
 
 
-def logb[
+fn logb[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the `logb` of the inputs.
@@ -2351,7 +2351,7 @@ def logb[
 # ===----------------------------------------------------------------------=== #
 
 
-def cbrt[
+fn cbrt[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the `cbrt` of the inputs.
@@ -2385,7 +2385,7 @@ def cbrt[
 
 
 # TODO: implement for variadic inputs as Python.
-def hypot[
+fn hypot[
     dtype: DType, width: SIMDLength, //
 ](arg0: SIMD[dtype, width], arg1: SIMD[dtype, width]) -> SIMD[
     dtype, width
@@ -2422,7 +2422,7 @@ def hypot[
 # ===----------------------------------------------------------------------=== #
 
 
-def erfc[
+fn erfc[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the `erfc` of the inputs.
@@ -2455,7 +2455,7 @@ def erfc[
 # ===----------------------------------------------------------------------=== #
 
 
-def lgamma[
+fn lgamma[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the `lgamma` of the inputs.
@@ -2491,7 +2491,7 @@ def lgamma[
 # ===----------------------------------------------------------------------=== #
 
 
-def gamma[
+fn gamma[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the Gamma of the input.
@@ -2525,7 +2525,7 @@ def gamma[
 # ===----------------------------------------------------------------------=== #
 
 
-def remainder[
+fn remainder[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width], y: SIMD[dtype, width]) -> SIMD[
     dtype, width
@@ -2580,7 +2580,7 @@ def remainder[
 # ===----------------------------------------------------------------------=== #
 
 
-def j0[
+fn j0[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the Bessel function of the first kind of order 0 for each input
@@ -2615,7 +2615,7 @@ def j0[
 # ===----------------------------------------------------------------------=== #
 
 
-def j1[
+fn j1[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the Bessel function of the first kind of order 1 for each input
@@ -2652,7 +2652,7 @@ def j1[
 # ===----------------------------------------------------------------------=== #
 
 
-def y0[
+fn y0[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the Bessel function of the second kind of order 0 for each input
@@ -2687,7 +2687,7 @@ def y0[
 # ===----------------------------------------------------------------------=== #
 
 
-def y1[
+fn y1[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the Bessel function of the second kind of order 1 for each input
@@ -2722,7 +2722,7 @@ def y1[
 # ===----------------------------------------------------------------------=== #
 
 
-def scalb[
+fn scalb[
     dtype: DType, width: SIMDLength, //
 ](arg0: SIMD[dtype, width], arg1: SIMD[dtype, width]) -> SIMD[
     dtype, width
@@ -2772,7 +2772,7 @@ def scalb[
 # ===----------------------------------------------------------------------=== #
 
 
-def gcd(m: Int, n: Int, /) -> Int:
+fn gcd(m: Int, n: Int, /) -> Int:
     """Compute the greatest common divisor of two integers.
 
     Args:
@@ -2803,7 +2803,7 @@ def gcd(m: Int, n: Int, /) -> Int:
     return u << shift
 
 
-def gcd(s: Span[Int, _], /) -> Int:
+fn gcd(s: Span[Int, _], /) -> Int:
     """Computes the greatest common divisor of a span of integers.
 
     Args:
@@ -2822,7 +2822,7 @@ def gcd(s: Span[Int, _], /) -> Int:
     return result
 
 
-def gcd(*values: Int) -> Int:
+fn gcd(*values: Int) -> Int:
     """Computes the greatest common divisor of a variadic number of integers.
 
     Args:
@@ -2847,7 +2847,7 @@ def gcd(*values: Int) -> Int:
 # ===----------------------------------------------------------------------=== #
 
 
-def lcm(m: Int, n: Int, /) -> Int:
+fn lcm(m: Int, n: Int, /) -> Int:
     """Computes the least common multiple of two integers.
 
     Args:
@@ -2863,7 +2863,7 @@ def lcm(m: Int, n: Int, /) -> Int:
     return 0
 
 
-def lcm(s: Span[Int, _], /) -> Int:
+fn lcm(s: Span[Int, _], /) -> Int:
     """Computes the least common multiple of a span of integers.
 
     Args:
@@ -2881,7 +2881,7 @@ def lcm(s: Span[Int, _], /) -> Int:
     return result
 
 
-def lcm(*values: Int) -> Int:
+fn lcm(*values: Int) -> Int:
     """Computes the least common multiple of a variadic list of integers.
 
     Args:
@@ -2905,7 +2905,7 @@ def lcm(*values: Int) -> Int:
 # ===----------------------------------------------------------------------=== #
 
 
-def modf[
+fn modf[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> Tuple[type_of(x), type_of(x)]:
     """Computes the integral and fractional part of the value.
@@ -2929,7 +2929,7 @@ def modf[
 
 
 @inline(.always)
-def ulp[
+fn ulp[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     """Computes the ULP (units of last place) or (units of least precision) of
@@ -2972,7 +2972,7 @@ def ulp[
 
 # TODO: implement for IntLiteral
 @inline(.always)
-def factorial(n: Int) -> Int:
+fn factorial(n: Int) -> Int:
     """Computes the factorial of the integer.
 
     Args:
@@ -3010,7 +3010,7 @@ def factorial(n: Int) -> Int:
     return table[n]
 
 
-def comb(n: Int, k: Int) -> Int:
+fn comb(n: Int, k: Int) -> Int:
     """Computes the number of ways to choose `k` items from `n` items without
     repetition and without order (binomial coefficient).
 
@@ -3054,7 +3054,7 @@ def comb(n: Int, k: Int) -> Int:
     return result
 
 
-def perm(n: Int, k: Int = -1) -> Int:
+fn perm(n: Int, k: Int = -1) -> Int:
     """Computes the number of ways to arrange `k` items from `n` items without
     repetition (permutations).
 
@@ -3093,7 +3093,7 @@ def perm(n: Int, k: Int = -1) -> Int:
 # ===----------------------------------------------------------------------=== #
 
 
-def clamp[
+fn clamp[
     dtype: DType, width: SIMDLength, //
 ](
     val: SIMD[dtype, width],
@@ -3128,7 +3128,7 @@ def clamp[
 
 
 @inline(.nodebug)
-def _llvm_unary_fn[
+fn _llvm_unary_fn[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -3138,7 +3138,7 @@ def _llvm_unary_fn[
 
 
 @inline(.nodebug)
-def _call_libm[
+fn _call_libm[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -3163,7 +3163,7 @@ def _call_libm[
     return res
 
 
-def _call_ptx_intrinsic_scalar[
+fn _call_ptx_intrinsic_scalar[
     dtype: DType,
     //,
     *,
@@ -3178,7 +3178,7 @@ def _call_ptx_intrinsic_scalar[
     ](arg)
 
 
-def _call_ptx_intrinsic_scalar[
+fn _call_ptx_intrinsic_scalar[
     dtype: DType,
     //,
     *,
@@ -3193,7 +3193,7 @@ def _call_ptx_intrinsic_scalar[
     ](arg0, arg1)
 
 
-def _call_ptx_intrinsic[
+fn _call_ptx_intrinsic[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -3215,7 +3215,7 @@ def _call_ptx_intrinsic[
     return res
 
 
-def _call_ptx_intrinsic[
+fn _call_ptx_intrinsic[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -3245,7 +3245,7 @@ def _call_ptx_intrinsic[
     return res
 
 
-def _call_ptx_intrinsic[
+fn _call_ptx_intrinsic[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -3276,7 +3276,7 @@ def _call_ptx_intrinsic[
 
 
 @inline(.always)
-def _call_amdgcn_intrinsic[intrin: StaticString](x: SIMD, out res: type_of(x)):
+fn _call_amdgcn_intrinsic[intrin: StaticString](x: SIMD, out res: type_of(x)):
     res = {}
 
     comptime for i in range(x.length):
@@ -3284,7 +3284,7 @@ def _call_amdgcn_intrinsic[intrin: StaticString](x: SIMD, out res: type_of(x)):
 
 
 @inline(.always)
-def _get_amdgcn_type_suffix[dtype: DType]() -> StaticString:
+fn _get_amdgcn_type_suffix[dtype: DType]() -> StaticString:
     comptime match dtype:
         case .float16:
             return "f16"
@@ -3324,7 +3324,7 @@ trait Ceilable:
 
     # TODO(MOCO-333): Reconsider the signature when we have parametric traits or
     # associated types.
-    def __ceil__(self) -> Self:
+    fn __ceil__(self) -> Self:
         """Return the ceiling of the Int value, which is itself.
 
         Returns:
@@ -3361,7 +3361,7 @@ trait Floorable:
 
     # TODO(MOCO-333): Reconsider the signature when we have parametric traits or
     # associated types.
-    def __floor__(self) -> Self:
+    fn __floor__(self) -> Self:
         """Return the floor of the Int value, which is itself.
 
         Returns:
@@ -3396,7 +3396,7 @@ trait CeilDivable:
     ```
     """
 
-    def __ceildiv__(self, denominator: Self) -> Self:
+    fn __ceildiv__(self, denominator: Self) -> Self:
         """Return the rounded-up result of dividing self by denominator.
 
         Args:
@@ -3429,7 +3429,7 @@ trait CeilDivableRaising:
     ```
     """
 
-    def __ceildiv__(self, denominator: Self) raises -> Self:
+    fn __ceildiv__(self, denominator: Self) raises -> Self:
         """Return the rounded-up result of dividing self by denominator.
 
         Args:
@@ -3473,7 +3473,7 @@ trait Truncable:
 
     # TODO(MOCO-333): Reconsider the signature when we have parametric traits or
     # associated types.
-    def __trunc__(self) -> Self:
+    fn __trunc__(self) -> Self:
         """Return the truncated Int value, which is itself.
 
         Returns:
@@ -3510,7 +3510,7 @@ trait Absable:
 
     # TODO(MOCO-333): Reconsider the signature when we have parametric traits or
     # associated types.
-    def __abs__(self) -> Self:
+    fn __abs__(self) -> Self:
         """Get the absolute value of this instance.
 
         Returns:
@@ -3520,7 +3520,7 @@ trait Absable:
 
 
 @inline(.always)
-def abs[T: Absable](value: T) -> T:
+fn abs[T: Absable](value: T) -> T:
     """Get the absolute value of the given object.
 
     Parameters:
@@ -3563,7 +3563,7 @@ trait DivModable(ImplicitlyCopyable):
     ```
     """
 
-    def __divmod__(self, denominator: Self) -> Tuple[Self, Self]:
+    fn __divmod__(self, denominator: Self) -> Tuple[Self, Self]:
         """Performs division and returns the quotient and the remainder.
 
         Args:
@@ -3575,7 +3575,7 @@ trait DivModable(ImplicitlyCopyable):
         ...
 
 
-def divmod[T: DivModable](numerator: T, denominator: T) -> Tuple[T, T]:
+fn divmod[T: DivModable](numerator: T, denominator: T) -> Tuple[T, T]:
     """Performs division and returns the quotient and the remainder.
 
     Parameters:
@@ -3597,7 +3597,7 @@ def divmod[T: DivModable](numerator: T, denominator: T) -> Tuple[T, T]:
 
 
 @inline(.nodebug)
-def max[dtype: DType, //](x: SIMD[dtype, _], y: type_of(x), /) -> type_of(x):
+fn max[dtype: DType, //](x: SIMD[dtype, _], y: type_of(x), /) -> type_of(x):
     """Performs elementwise maximum of x and y.
 
     An element of the result SIMD vector will be the maximum of the
@@ -3625,7 +3625,7 @@ def max[dtype: DType, //](x: SIMD[dtype, _], y: type_of(x), /) -> type_of(x):
 
 
 @inline(.always)
-def max[T: Copyable & Comparable & Deinitable](x: T, *ys: T) -> T:
+fn max[T: Copyable & Comparable & Deinitable](x: T, *ys: T) -> T:
     """Gets the maximum value from a sequence of values.
 
     Parameters:
@@ -3651,7 +3651,7 @@ def max[T: Copyable & Comparable & Deinitable](x: T, *ys: T) -> T:
 
 
 @inline(.nodebug)
-def min[dtype: DType, //](x: SIMD[dtype, _], y: type_of(x), /) -> type_of(x):
+fn min[dtype: DType, //](x: SIMD[dtype, _], y: type_of(x), /) -> type_of(x):
     """Gets the elementwise minimum of x and y.
 
     An element of the result SIMD vector will be the minimum of the
@@ -3679,7 +3679,7 @@ def min[dtype: DType, //](x: SIMD[dtype, _], y: type_of(x), /) -> type_of(x):
 
 
 @inline(.always)
-def min[T: Copyable & Comparable & Deinitable](x: T, *ys: T) -> T:
+fn min[T: Copyable & Comparable & Deinitable](x: T, *ys: T) -> T:
     """Gets the minimum value from a sequence of values.
 
     Parameters:
@@ -3746,7 +3746,7 @@ trait Powable:
 
     # TODO(MOCO-333): Reconsider the signature when we have parametric traits or
     # associated types.
-    def __pow__(self, exp: Self) -> Self:
+    fn __pow__(self, exp: Self) -> Self:
         """Return the value raised to the power of the given exponent.
 
         Args:
@@ -3758,7 +3758,7 @@ trait Powable:
         ...
 
 
-def pow[T: Powable](base: T, exp: T) -> T:
+fn pow[T: Powable](base: T, exp: T) -> T:
     """Computes the `base` raised to the power of the `exp`.
 
     Parameters:
@@ -3774,7 +3774,7 @@ def pow[T: Powable](base: T, exp: T) -> T:
     return base.__pow__(exp)
 
 
-def pow(base: SIMD, exp: Int) -> type_of(base):
+fn pow(base: SIMD, exp: Int) -> type_of(base):
     """Computes elementwise value of a SIMD vector raised to the power of the
     given integer.
 
@@ -3817,7 +3817,7 @@ trait Roundable:
 
     # TODO(MOCO-333): Reconsider the signature when we have parametric traits or
     # associated types.
-    def __round__(self) -> Self:
+    fn __round__(self) -> Self:
         """Get a rounded value for the type.
 
         Returns:
@@ -3825,7 +3825,7 @@ trait Roundable:
         """
         ...
 
-    def __round__(self, ndigits: Int) -> Self:
+    fn __round__(self, ndigits: Int) -> Self:
         """Get a rounded value for the type.
 
         Args:
@@ -3838,7 +3838,7 @@ trait Roundable:
 
 
 @inline(.always)
-def round[T: Roundable, //](number: T) -> T:
+fn round[T: Roundable, //](number: T) -> T:
     """Get the rounded value of the given object.
 
     Parameters:
@@ -3854,7 +3854,7 @@ def round[T: Roundable, //](number: T) -> T:
 
 
 @inline(.always)
-def round[T: Roundable, //](number: T, ndigits: Int) -> T:
+fn round[T: Roundable, //](number: T, ndigits: Int) -> T:
     """Get the value of this object, rounded to a specified number of
     digits after the decimal point.
 
@@ -3947,14 +3947,14 @@ comptime _BESSEL_ASYMPTOTIC_MIN = 2.0
 
 
 @inline(.always)
-def _assert_float64_supported[dtype: DType, name: StaticString]():
+fn _assert_float64_supported[dtype: DType, name: StaticString]():
     comptime assert dtype != .float64 or not is_apple_gpu(), (
         "`" + name + "` does not support float64 on Apple GPU"
     )
 
 
 # See Licenses/Third-Party-Notices entries 19 and 20 for source notices.
-def _cbrt_f32[width: SIMDLength, //](x: SIMD[.float32, width]) -> type_of(x):
+fn _cbrt_f32[width: SIMDLength, //](x: SIMD[.float32, width]) -> type_of(x):
     """Computes the cube root of float32 values in pure Mojo.
 
     Follows FreeBSD msun `s_cbrtf.c` (bit-level estimate, Halley step) but
@@ -4004,7 +4004,7 @@ def _cbrt_f32[width: SIMDLength, //](x: SIMD[.float32, width]) -> type_of(x):
     return (hx.ge(inf_bits) | hx.eq(0)).select(x + x, y)
 
 
-def _cbrt_f64[width: SIMDLength, //](x: SIMD[.float64, width]) -> type_of(x):
+fn _cbrt_f64[width: SIMDLength, //](x: SIMD[.float64, width]) -> type_of(x):
     """Computes the cube root of float64 values in pure Mojo.
 
     Ported from FreeBSD msun / musl `s_cbrt.c`: a bit-level estimate of the
@@ -4055,7 +4055,7 @@ def _cbrt_f64[width: SIMDLength, //](x: SIMD[.float64, width]) -> type_of(x):
 
 
 @inline(.always)
-def _logb_bits[
+fn _logb_bits[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     # Original algorithm: reads the exponent from the bit pattern alone, with a
@@ -4085,7 +4085,7 @@ def _logb_bits[
     return bits.eq(0).select(-inf[dtype](), result)
 
 
-def _two_sum[
+fn _two_sum[
     dtype: DType, width: SIMDLength, //
 ](a: SIMD[dtype, width], b: type_of(a)) -> Tuple[type_of(a), type_of(a)]:
     """Returns `(s, e)` with `s = fl(a + b)` and `a + b == s + e` exactly."""
@@ -4095,7 +4095,7 @@ def _two_sum[
 
 
 @inline(.always)
-def _exp_kernel[
+fn _exp_kernel[
     dtype: DType, width: SIMDLength, //
 ](hi: SIMD[dtype, width], lo: type_of(hi)) -> type_of(hi):
     """Returns `exp(hi - lo)` for `|hi - lo| <= ln2/2` (fdlibm e_exp.c,
@@ -4123,7 +4123,7 @@ def _exp_kernel[
 
 
 @inline(.always)
-def _scale_pow2[
+fn _scale_pow2[
     dtype: DType, width: SIMDLength, //
 ](m: SIMD[dtype, width], k: type_of(m)) -> type_of(m):
     """Returns `m * 2^k` for integral `|k|` up to about twice the exponent
@@ -4153,7 +4153,7 @@ def _scale_pow2[
 # subnormal range. On targets that flush subnormals, subnormal inputs are
 # handled and normal results are correct; subnormal results flush to zero.
 @inline(.always)
-def _erfc_exp[
+fn _erfc_exp[
     dtype: DType, width: SIMDLength, //
 ](zz: SIMD[dtype, width], a: type_of(zz)) -> Tuple[type_of(zz), type_of(zz)]:
     """Returns `(p, k)` with `exp(-zz - 0.5625 + a) = p * 2**k`."""
@@ -4171,7 +4171,7 @@ def _erfc_exp[
 
 
 @inline(.always)
-def _erf_small_ratio_f64[
+fn _erf_small_ratio_f64[
     width: SIMDLength, //
 ](z: SIMD[.float64, width]) -> type_of(z):
     """Returns `y` with `erf(x) = x + x*y` for `|x| < 0.84375`, `z = x*x`."""
@@ -4198,7 +4198,7 @@ def _erf_small_ratio_f64[
 
 
 @inline(.always)
-def _scale_up_subnormal[
+fn _scale_up_subnormal[
     dtype: DType, width: SIMDLength, //, shift: Int
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Returns `x * 2^shift` for subnormal `x`, built from its integer
@@ -4223,7 +4223,7 @@ def _scale_up_subnormal[
 
 
 @inline(.always)
-def _scale_down_bits[
+fn _scale_down_bits[
     dtype: DType, width: SIMDLength, //, shift: Int
 ](y: SIMD[dtype, width]) -> type_of(y) where dtype.is_floating_point():
     """Returns `y * 2^-shift`, correctly rounded (to nearest even) even when
@@ -4256,7 +4256,7 @@ def _scale_down_bits[
 
 
 @inline(.always)
-def _narrow_f32_to_bf16_bits[
+fn _narrow_f32_to_bf16_bits[
     width: SIMDLength, //
 ](x: SIMD[DType.float32, width]) -> SIMD[DType.bfloat16, width]:
     """Rounds float32 to bfloat16 (nearest even) from the bits, keeping
@@ -4273,7 +4273,7 @@ def _narrow_f32_to_bf16_bits[
 
 
 @inline(.always)
-def _umul128[
+fn _umul128[
     width: SIMDLength, //
 ](a: SIMD[.uint64, width], b: type_of(a)) -> Tuple[type_of(a), type_of(a)]:
     """Returns the low and high words of the 128-bit product `a * b`."""
@@ -4291,7 +4291,7 @@ def _umul128[
 
 
 @inline(.always)
-def _rem_pio2[
+fn _rem_pio2[
     dtype: DType, width: SIMDLength, //, quarter: Bool = False
 ](x: SIMD[dtype, width]) -> Tuple[SIMD[.int32, width], type_of(x), type_of(x)]:
     """Returns `(n mod 4, hi, lo)` with `x = n*pi/2 + hi + lo` and `|hi + lo|`
@@ -4370,7 +4370,7 @@ def _rem_pio2[
 
 
 @inline(.always)
-def _tan_impl[
+fn _tan_impl[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x):
     comptime T = type_of(x)
@@ -4428,7 +4428,7 @@ def _tan_impl[
 
 
 @inline(.always)
-def _fmod_pos_impl[
+fn _fmod_pos_impl[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width], y: SIMD[dtype, width]) -> SIMD[
     dtype, width
@@ -4473,7 +4473,7 @@ def _fmod_pos_impl[
 
 
 @inline(.always)
-def _remainder_lifted_impl[
+fn _remainder_lifted_impl[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width], y: SIMD[dtype, width]) -> SIMD[
     dtype, width
@@ -4536,7 +4536,7 @@ def _remainder_lifted_impl[
 
 
 @inline(.always)
-def _sqrt_ieee[
+fn _sqrt_ieee[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x):
     # `sqrt` is `sqrt.approx.ftz` for float32 on NVIDIA. float64 needs no
@@ -4547,7 +4547,7 @@ def _sqrt_ieee[
 
 
 @inline(.always)
-def _remainder_impl[
+fn _remainder_impl[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width], y: SIMD[dtype, width]) -> SIMD[
     dtype, width
@@ -4610,7 +4610,7 @@ def _remainder_impl[
 
 
 @inline(.always)
-def _hypot_impl[
+fn _hypot_impl[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width], y: SIMD[dtype, width]) -> SIMD[
     dtype, width
@@ -4671,7 +4671,7 @@ def _hypot_impl[
     return (isinf(x) | isinf(y)).select(inf[dtype](), r)
 
 
-def _gamma_max_scalings(n: Int, scale_log2: Int) -> Int:
+fn _gamma_max_scalings(n: Int, scale_log2: Int) -> Int:
     """Returns the largest c with 2^(scale_log2 * c) < 2 * n!.
 
     The running product in `_gamma_impl` is at most 2 * n!: up to n! from the
@@ -4691,7 +4691,7 @@ def _gamma_max_scalings(n: Int, scale_log2: Int) -> Int:
 
 
 @inline(.always)
-def _pow2_impl[
+fn _pow2_impl[
     dtype: DType, width: SIMDLength
 ](k: SIMD[FPUtils[dtype].integral_type, width]) -> SIMD[
     dtype, width
@@ -4704,7 +4704,7 @@ def _pow2_impl[
     )
 
 
-def _has_zero_exponent[
+fn _has_zero_exponent[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> SIMD[
     DType.bool, width
@@ -4722,7 +4722,7 @@ def _has_zero_exponent[
     return (x._to_bits_signed() & exponent).eq(0)
 
 
-def _scalbn_impl[
+fn _scalbn_impl[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width], n: SIMD[.int32, width]) -> SIMD[
     dtype, width
@@ -4777,7 +4777,7 @@ def _scalbn_impl[
     return r
 
 
-def _scalb_impl[
+fn _scalb_impl[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width], y: SIMD[dtype, width]) -> SIMD[
     dtype, width
@@ -4812,7 +4812,7 @@ def _scalb_impl[
     return (isnan(x) | y_nan).select(x * y, r)
 
 
-def _atan2_impl[
+fn _atan2_impl[
     dtype: DType, width: SIMDLength, //
 ](y: SIMD[dtype, width], x: SIMD[dtype, width]) -> type_of(
     x
@@ -4892,7 +4892,7 @@ def _atan2_impl[
     return (isnan(x) | isnan(y)).select(x + y, r)
 
 
-def _atan2_tiny_f32[
+fn _atan2_tiny_f32[
     width: SIMDLength, //
 ](
     y: SIMD[.float32, width],
@@ -4938,7 +4938,7 @@ def _atan2_tiny_f32[
     return tiny.select(T(from_bits=signed_bits), result)
 
 
-def _atan_f32[width: SIMDLength, //](x: SIMD[.float32, width]) -> type_of(x):
+fn _atan_f32[width: SIMDLength, //](x: SIMD[.float32, width]) -> type_of(x):
     comptime T = type_of(x)
     # Reduction breakpoints 7/16, 11/16, 19/16, 39/16.
     comptime break_0 = 0.4375
@@ -5003,7 +5003,7 @@ def _atan_f32[width: SIMDLength, //](x: SIMD[.float32, width]) -> type_of(x):
 # MOREBITS carries the low part of pi/2 so the reduced branches stay accurate.
 
 
-def _atan_f64[width: SIMDLength, //](x: SIMD[.float64, width]) -> type_of(x):
+fn _atan_f64[width: SIMDLength, //](x: SIMD[.float64, width]) -> type_of(x):
     comptime tan_3pi_8 = _SQRT2 + 1
     # Low part of pi/2 (Cephes MOREBITS).
     comptime morebits = 6.123233995736765886130e-17
@@ -5047,7 +5047,7 @@ def _atan_f64[width: SIMDLength, //](x: SIMD[.float64, width]) -> type_of(x):
 # Reduces to atan(min(|y|,|x|) / max(|y|,|x|)) in [0, pi/4] and unfolds the
 # octant with hi/lo splits of pi/2 and pi, following C99 Annex F for zeros,
 # infinities and NaN.
-def _gamma_2_to_3[
+fn _gamma_2_to_3[
     dtype: DType, width: SIMDLength, //
 ](t: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Returns Gamma(2 + t) for t in [0, 1]."""
@@ -5095,7 +5095,7 @@ def _gamma_2_to_3[
         ](t)
 
 
-def _gamma_impl[
+fn _gamma_impl[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     """Computes Gamma(x) in float32 or float64 without libm.
@@ -5225,7 +5225,7 @@ def _gamma_impl[
     return res
 
 
-def _expm1_accurate[
+fn _expm1_accurate[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     # FreeBSD msun / Sun fdlibm `s_expm1.c` and `s_expm1f.c`, made branch-free
@@ -5326,7 +5326,7 @@ def _expm1_accurate[
     return (isnan(x) | abs(x).lt(tiny)).select(x, res)
 
 
-def _atanh_float32(x: SIMD) -> type_of(x) where x.dtype.is_floating_point():
+fn _atanh_float32(x: SIMD) -> type_of(x) where x.dtype.is_floating_point():
     """This computes the `atanh` of the inputs for float32. It uses the same
     approximation used by Eigen library."""
 
@@ -5369,7 +5369,7 @@ def _atanh_float32(x: SIMD) -> type_of(x) where x.dtype.is_floating_point():
 
 
 @inline(.never)
-def _bessel_is_zero_bits[
+fn _bessel_is_zero_bits[
     dtype: DType, width: SIMDLength, //
 ](bits: SIMD[dtype, width]) -> SIMD[.bool, width]:
     # Inlining the signless-bit test can turn it into a flushing FP compare.
@@ -5379,7 +5379,7 @@ def _bessel_is_zero_bits[
 
 
 @inline(.always)
-def _interval_coef[
+fn _interval_coef[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -5400,7 +5400,7 @@ def _interval_coef[
 
 
 @inline(.always)
-def _interval_poly[
+fn _interval_poly[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -5424,7 +5424,7 @@ def _interval_poly[
 
 
 @inline(.always)
-def _j0_small[
+fn _j0_small[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Evaluates `j0(x)` for `0 <= x < 2` (fdlibm e_j0.c)."""
@@ -5453,7 +5453,7 @@ def _j0_small[
 
 
 @inline(.always)
-def _j0y0_asymptotic[
+fn _j0y0_asymptotic[
     dtype: DType, width: SIMDLength, //, is_y0: Bool
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Evaluates `j0(x)` or `y0(x)` for finite `x >= 2` (fdlibm e_j0.c).
@@ -5473,7 +5473,7 @@ def _j0y0_asymptotic[
 
 
 @inline(.always)
-def _j0y0_impl[
+fn _j0y0_impl[
     dtype: DType, width: SIMDLength, //, is_y0: Bool
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes `j0` or `y0` in float32 or float64 arithmetic."""
@@ -5524,7 +5524,7 @@ def _j0y0_impl[
 
 
 @inline(.always)
-def _j0y0_pq[
+fn _j0y0_pq[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> Tuple[
     type_of(x), type_of(x)
@@ -5673,7 +5673,7 @@ def _j0y0_pq[
 
 
 @inline(.always)
-def _j1y1_impl[
+fn _j1y1_impl[
     dtype: DType, width: SIMDLength, //, is_y1: Bool
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     """Computes `j1(x)` or `y1(x)` following FreeBSD msun e_j1.c / e_j1f.c."""
@@ -5809,7 +5809,7 @@ def _j1y1_impl[
 
 
 @inline(.always)
-def _j1y1_pone_qone[
+fn _j1y1_pone_qone[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> Tuple[SIMD[dtype, width], SIMD[dtype, width]]:
     """Returns fdlibm's `(pone(x), qone(x))` for `x >= 2` (FreeBSD msun
@@ -5953,7 +5953,7 @@ def _j1y1_pone_qone[
 
 
 @inline(.always)
-def _log10_impl[
+fn _log10_impl[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     # FreeBSD msun e_log10.c / e_log10f.c with k_log.h / k_logf.h. The
@@ -5999,7 +5999,7 @@ def _log10_impl[
     return ((bits.lt(0) & ~is_zero) | isnan(x)).select(nan[dtype](), result)
 
 
-def _log1p_impl[
+fn _log1p_impl[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     # This uses the approximation from cephes to compute log1p via the approximation
@@ -6044,7 +6044,7 @@ def _log1p_impl[
     return in_domain_mask.select(log1x, x + z)
 
 
-def _narrow_from_f32[
+fn _narrow_from_f32[
     width: SIMDLength, //, dtype: DType
 ](x: SIMD[.float32, width]) -> SIMD[dtype, width]:
     """Narrows a float32 result to a 16-bit `dtype`, keeping bfloat16
@@ -6058,7 +6058,7 @@ def _narrow_from_f32[
 
 
 @inline(.always)
-def _rem_pio2_large[
+fn _rem_pio2_large[
     dtype: DType, width: SIMDLength, //, quarter: Bool = False
 ](ax: SIMD[dtype, width]) -> Tuple[
     SIMD[.int32, width], type_of(ax), type_of(ax)
@@ -6133,7 +6133,7 @@ def _rem_pio2_large[
         c2 = bitcast[.int64, width]((l << U(2 * P - 64)) >> U(64 - P))
 
     @inline(.always)
-    def to_float(c: I) -> T:
+    fn to_float(c: I) -> T:
         # The chunks fit in 24 bits for float32; convert through int32.
         comptime if dtype == .float32:
             return c.cast[.int32]().cast[dtype]()
@@ -6160,7 +6160,7 @@ def _rem_pio2_large[
 
 
 @inline(.always)
-def _sincos_kernel[
+fn _sincos_kernel[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width], y: type_of(x)) -> Tuple[type_of(x), type_of(x)]:
     """Returns `(sin(x + y), cos(x + y))` for `|x + y| <~ pi/4` and tiny `y`.
@@ -6225,7 +6225,7 @@ def _sincos_kernel[
 
 
 @inline(.always)
-def _sincos_minus_pio4[
+fn _sincos_minus_pio4[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> Tuple[type_of(x), type_of(x)]:
     """Returns `(sin(x - pi/4), cos(x - pi/4))` for finite `x >= 2`.
@@ -6252,7 +6252,7 @@ def _sincos_minus_pio4[
 
 
 @inline(.always)
-def _log_kernel[
+fn _log_kernel[
     dtype: DType, width: SIMDLength, //
 ](f: SIMD[dtype, width]) -> type_of(f):
     """Returns `log(1 + f) - f + f*f/2` for `1 + f` in `[sqrt(2)/2, sqrt(2))`.
@@ -6298,7 +6298,7 @@ def _log_kernel[
 
 
 @inline(.always)
-def _is_zero_bits[
+fn _is_zero_bits[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> SIMD[
     DType.bool, width
@@ -6311,7 +6311,7 @@ def _is_zero_bits[
 
 
 @inline(.always)
-def _is_subnormal_bits[
+fn _is_subnormal_bits[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> SIMD[
     DType.bool, width
@@ -6325,7 +6325,7 @@ def _is_subnormal_bits[
 
 
 @inline(.always)
-def _frexp_bits[
+fn _frexp_bits[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> Tuple[
     type_of(x), type_of(x)
@@ -6357,7 +6357,7 @@ def _frexp_bits[
 
 
 @inline(.always)
-def _log_reduce[
+fn _log_reduce[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> Tuple[
     type_of(x), type_of(x)
@@ -6373,7 +6373,7 @@ def _log_reduce[
 
 
 @inline(.always)
-def _log_combine[
+fn _log_combine[
     dtype: DType, width: SIMDLength, //
 ](k: SIMD[dtype, width], f: type_of(k), c: type_of(k)) -> type_of(k):
     """Returns `k*ln2 + log(1 + f) + c` for small `c`; ln2 is split so that
@@ -6386,7 +6386,7 @@ def _log_combine[
 
 
 @inline(.always)
-def _log_accurate[
+fn _log_accurate[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Computes the natural log of positive finite `x` to within about 1 ulp."""
@@ -6394,7 +6394,7 @@ def _log_accurate[
     return _log_combine(exponent, fraction, 0)
 
 
-def _cbrtf(x: Float32) -> Float32:
+fn _cbrtf(x: Float32) -> Float32:
     """Compute the cube root of a 32-bit floating-point number.
 
     This function implements an efficient algorithm for computing the cube root (∛x)
@@ -6485,7 +6485,7 @@ def _cbrtf(x: Float32) -> Float32:
 
 
 @inline(.always)
-def _dd_add[
+fn _dd_add[
     dtype: DType, width: SIMDLength, //
 ](
     ah: SIMD[dtype, width], al: type_of(ah), bh: type_of(ah), bl: type_of(ah)
@@ -6496,7 +6496,7 @@ def _dd_add[
 
 
 @inline(.always)
-def _dd_div[
+fn _dd_div[
     dtype: DType, width: SIMDLength, //
 ](
     nh: SIMD[dtype, width], nl: type_of(nh), dh: type_of(nh), dl: type_of(nh)
@@ -6507,7 +6507,7 @@ def _dd_div[
 
 
 @inline(.always)
-def _dd_log[
+fn _dd_log[
     dtype: DType, width: SIMDLength, //
 ](h: SIMD[dtype, width], l: type_of(h)) -> Tuple[
     type_of(h), type_of(h)
@@ -6587,7 +6587,7 @@ def _dd_log[
 
 
 @inline(.always)
-def _dd_mul[
+fn _dd_mul[
     dtype: DType, width: SIMDLength, //
 ](
     ah: SIMD[dtype, width], al: type_of(ah), bh: type_of(ah), bl: type_of(ah)
@@ -6601,7 +6601,7 @@ def _dd_mul[
     return (hi, fma(ah, bh, -hi) + cross)
 
 
-def _ilogb[width: SIMDLength](x: SIMD[.float32, width]) -> SIMD[.int32, width]:
+fn _ilogb[width: SIMDLength](x: SIMD[.float32, width]) -> SIMD[.int32, width]:
     """Extract binary exponent from floating-point number.
 
     Args:
@@ -6612,7 +6612,7 @@ def _ilogb[width: SIMDLength](x: SIMD[.float32, width]) -> SIMD[.int32, width]:
     """
 
     @inline(.always)
-    def extract(x: SIMD[.float32, width]) -> SIMD[.int32, width]:
+    fn extract(x: SIMD[.float32, width]) -> SIMD[.int32, width]:
         """Internal helper function to extract binary exponent from float.
 
         Args:
@@ -6671,7 +6671,7 @@ def _ilogb[width: SIMDLength](x: SIMD[.float32, width]) -> SIMD[.int32, width]:
 
 
 @inline(.always)
-def _lgamma_impl[
+fn _lgamma_impl[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     # Port of fdlibm e_lgamma_r.c (f64) / e_lgammaf_r.c (f32): every
@@ -6870,7 +6870,7 @@ def _lgamma_impl[
 
 
 @inline(.never)
-def _lgamma_is_zero_bits[
+fn _lgamma_is_zero_bits[
     dtype: DType, width: SIMDLength, //
 ](bits: SIMD[dtype, width]) -> SIMD[.bool, width]:
     comptime assert dtype.is_integral(), "expected integer bit pattern"
@@ -6883,7 +6883,7 @@ def _lgamma_is_zero_bits[
 
 
 @inline(.always)
-def _lgamma_neg[
+fn _lgamma_neg[
     dtype: DType, width: SIMDLength, //
 ](ax: SIMD[dtype, width]) -> SIMD[dtype, width] where dtype.is_floating_point():
     """Returns `lgamma(-ax)` for finite non-integer `ax > 0`.
@@ -7116,7 +7116,7 @@ def _lgamma_neg[
 
 
 @inline(.always)
-def _lgamma_neg_zero[
+fn _lgamma_neg_zero[
     dtype: DType, width: SIMDLength, //
 ](ax: SIMD[dtype, width], r: type_of(ax)) -> type_of(
     ax
@@ -7471,7 +7471,7 @@ def _lgamma_neg_zero[
 
 
 @inline(.always)
-def _lgamma_sinpi[
+fn _lgamma_sinpi[
     dtype: DType, width: SIMDLength, //
 ](ax: SIMD[dtype, width]) -> Tuple[
     type_of(ax), type_of(ax)
@@ -7589,7 +7589,7 @@ def _lgamma_sinpi[
     return (use_cos.select(vc[0], v[0]), use_cos.select(vc[1], v[1]))
 
 
-def _log1p_accurate[
+fn _log1p_accurate[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """`log(1 + x)` for finite `x > -1` to within about 1 ulp (musl log1p).
@@ -7610,7 +7610,7 @@ def _log1p_accurate[
 
 
 @inline(.always)
-def _erf_mid_ratio_f64[
+fn _erf_mid_ratio_f64[
     width: SIMDLength, //
 ](s: SIMD[.float64, width]) -> Tuple[type_of(s), type_of(s)]:
     """Returns `(p, q)` with `erf(1 + s) - erx = p / q` for
@@ -7640,7 +7640,7 @@ def _erf_mid_ratio_f64[
     return (p, q)
 
 
-def _erf_f64[width: SIMDLength, //](x: SIMD[.float64, width]) -> type_of(x):
+fn _erf_f64[width: SIMDLength, //](x: SIMD[.float64, width]) -> type_of(x):
     # FreeBSD msun s_erf.c. For 1.25 <= |x| < 6 it computes 1 - erfc(|x|)
     # from the same exp(-x*x - 0.5625 + R/S) / |x| tail as erfc.
     comptime erx = 8.45062911510467529297e-01
@@ -7651,7 +7651,7 @@ def _erf_f64[width: SIMDLength, //](x: SIMD[.float64, width]) -> type_of(x):
     return ax.lt(0.84375).select(small, copysign(r, x))
 
 
-def _erfc_f64[width: SIMDLength, //](x: SIMD[.float64, width]) -> type_of(x):
+fn _erfc_f64[width: SIMDLength, //](x: SIMD[.float64, width]) -> type_of(x):
     var ax = abs(x)
     var neg = x.lt(0)
 
@@ -7776,7 +7776,7 @@ def _erfc_f64[width: SIMDLength, //](x: SIMD[.float64, width]) -> type_of(x):
     return isnan(x).select(x, result)
 
 
-def _erfc_f32[width: SIMDLength, //](x: SIMD[.float32, width]) -> type_of(x):
+fn _erfc_f32[width: SIMDLength, //](x: SIMD[.float32, width]) -> type_of(x):
     var ax = abs(x)
     var neg = x.lt(0)
 
@@ -7851,7 +7851,7 @@ def _erfc_f32[width: SIMDLength, //](x: SIMD[.float32, width]) -> type_of(x):
 
 
 @inline(.always)
-def _atanh_impl[
+fn _atanh_impl[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     """Returns the inverse hyperbolic tangent of `x`.
@@ -7876,7 +7876,7 @@ def _atanh_impl[
 
 
 @inline(.always)
-def _log1p_dw[
+fn _log1p_dw[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width], xl: type_of(x)) -> type_of(
     x
@@ -7904,7 +7904,7 @@ comptime _ACOSH_ASINH_HUGE_F32 = 4096.0  # 2^12
 
 
 @inline(.always)
-def _acosh_impl[
+fn _acosh_impl[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     # fdlibm e_acosh.c / musl acoshf.c, with the near-one argument
@@ -7933,7 +7933,7 @@ def _acosh_impl[
 
 
 @inline(.always)
-def _asinh_impl[
+fn _asinh_impl[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     # fdlibm s_asinh.c / musl asinhf.c.

@@ -35,7 +35,7 @@ from layout import TileTensor, coord_to_index_list
 
 
 @inline(.always)
-def global_cache_insert(key: String, value: OpaquePointer):
+fn global_cache_insert(key: String, value: OpaquePointer):
     """Inserts a key-value pair into the global compiler runtime cache.
 
     Args:
@@ -48,7 +48,7 @@ def global_cache_insert(key: String, value: OpaquePointer):
     )
 
 
-def _get_fft_workarea(
+fn _get_fft_workarea(
     buffer_size: Int, ctx: DeviceContext
 ) raises -> OpaquePointer[MutUntrackedOrigin]:
     # Include device ID in cache key to ensure per-device workspace buffers.
@@ -76,7 +76,7 @@ def _get_fft_workarea(
     ]()
 
 
-def _get_fft_plan[
+fn _get_fft_plan[
     create_if_not_found: Bool = True
 ](
     output_size: Int,
@@ -137,7 +137,7 @@ def _get_fft_plan[
     return plan
 
 
-def _irfft[
+fn _irfft[
     input_type: DType,
     output_type: DType,
 ](
@@ -301,7 +301,7 @@ def _irfft[
             )
 
 
-def irfft[
+fn irfft[
     input_type: DType,
     output_type: DType,
 ](

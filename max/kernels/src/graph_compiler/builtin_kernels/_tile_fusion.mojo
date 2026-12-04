@@ -46,7 +46,7 @@ struct _OutputFusionTileConsumer[
     var fusion: Self.FusionType
 
     @inline(.always)
-    def __call__[
+    fn __call__[
         dtype: DType,
         LayoutType: TensorLayout,
     ](
@@ -97,7 +97,7 @@ struct _TileStoreConsumer[
     var output: TileTensor[Self.out_dtype, Self.OutLayout, MutUntrackedOrigin]
 
     @inline(.always)
-    def __call__[
+    fn __call__[
         dtype: DType,
         LayoutType: TensorLayout,
     ](
@@ -126,7 +126,7 @@ struct _TileStoreConsumer[
 
 
 @inline(.always)
-def _tile_store_consumer(
+fn _tile_store_consumer(
     output: ManagedTensorSlice[mut=True, ...],
     out result: (
         _OutputFusionTileConsumer[type_of(output).OutFusionTile] if type_of(

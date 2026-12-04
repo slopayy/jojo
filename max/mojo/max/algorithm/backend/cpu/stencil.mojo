@@ -26,7 +26,7 @@ from max.algorithm.functional import _get_start_indices_of_nth_subvolume
 # ===-----------------------------------------------------------------------===#
 
 
-def _stencil_impl_cpu[
+fn _stencil_impl_cpu[
     shape_element_type: DType,
     input_shape_element_type: DType,
     //,
@@ -113,7 +113,7 @@ def _stencil_impl_cpu[
     comptime unroll_factor = 8  # TODO: Comeup with a cost heuristic.
 
     @inline(.always)
-    def task_func(i: Int) {imm}:
+    fn task_func(i: Int) {imm}:
         var start_parallel_offset = i * chunk_size
         var end_parallel_offset = min((i + 1) * chunk_size, parallelism_size)
 
@@ -129,7 +129,7 @@ def _stencil_impl_cpu[
             )
 
             @inline(.always)
-            def func_wrapper[
+            fn func_wrapper[
                 simd_width: Int
             ](idx: Int) {
                 mut indices,

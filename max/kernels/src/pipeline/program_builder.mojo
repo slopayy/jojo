@@ -39,7 +39,7 @@ from .schedulers import (
 from .types import DepEdge, OpDesc, OpRole, _Ops, _is_prefetch
 
 
-def _derive_main_wait_vm(
+fn _derive_main_wait_vm(
     body: LoopBody, order: List[Int], config: PipelineConfig
 ) -> Int:
     """Drain target for the top-of-half / first-cross-stage `entry_wait`.
@@ -68,7 +68,7 @@ def _derive_main_wait_vm(
     return total_vm - (total_vm // halves)
 
 
-def _construct_mma_blocks(
+fn _construct_mma_blocks(
     body: LoopBody,
     order: List[Int],
     config: PipelineConfig,
@@ -328,7 +328,7 @@ def _construct_mma_blocks(
     return p^
 
 
-def _redistribute_globals(
+fn _redistribute_globals(
     mut program: PipelineProgram,
     config: PipelineConfig,
     sched: ScheduleConfig,
@@ -392,7 +392,7 @@ def _redistribute_globals(
         program.blocks[i] = b
 
 
-def build_double_buffer_program(
+fn build_double_buffer_program(
     body: LoopBody,
     order: List[Int],
     config: PipelineConfig,
@@ -409,7 +409,7 @@ def build_double_buffer_program(
     return program^
 
 
-def derive_waits_from_blocks(
+fn derive_waits_from_blocks(
     program: PipelineProgram,
     config: PipelineConfig,
     lgkm_per_a: Int = 0,
@@ -507,7 +507,7 @@ def derive_waits_from_blocks(
     return (best_lgkm, best_vm)
 
 
-def derive_safe_max_globals(num_k_mmas: Int) -> Int:
+fn derive_safe_max_globals(num_k_mmas: Int) -> Int:
     """Derive safe max_globals for uniform global load distribution.
 
     Returns 1 if uniform distribution is safe under warp stagger, 0 otherwise.
@@ -528,7 +528,7 @@ def derive_safe_max_globals(num_k_mmas: Int) -> Int:
     return 0  # Unsafe: bunch all globals at block boundaries.
 
 
-def derive_drain_mask(
+fn derive_drain_mask(
     program: PipelineProgram,
     config: PipelineConfig,
 ) -> Int:
@@ -575,7 +575,7 @@ def derive_drain_mask(
     return mask
 
 
-def dump_program_blocks(program: PipelineProgram, config: PipelineConfig):
+fn dump_program_blocks(program: PipelineProgram, config: PipelineConfig):
     """Print the MMA block layout for diagnostic analysis.
 
     Shows each block's fragment loads, global loads, and MMA with stage/subtile
@@ -648,7 +648,7 @@ def dump_program_blocks(program: PipelineProgram, config: PipelineConfig):
                 print("    [drain_lgkm_before_loads]")
 
 
-def _verify_block_completeness(program: PipelineProgram, num_blocks: Int):
+fn _verify_block_completeness(program: PipelineProgram, num_blocks: Int):
     """Every block must have exactly one MMA op with COMPUTE role."""
     for i in range(num_blocks):
         debug_assert(
@@ -661,7 +661,7 @@ def _verify_block_completeness(program: PipelineProgram, num_blocks: Int):
         )
 
 
-def _verify_wait_count_bounds(
+fn _verify_wait_count_bounds(
     program: PipelineProgram,
     config: PipelineConfig,
     lgkm_per_a: Int,
@@ -711,7 +711,7 @@ def _verify_wait_count_bounds(
     )
 
 
-def _verify_distribution_invariant(
+fn _verify_distribution_invariant(
     program: PipelineProgram, num_blocks: Int, max_globals: Int
 ):
     """When max_globals > 0, every block should have uniform global loads."""
@@ -744,7 +744,7 @@ def _verify_distribution_invariant(
             )
 
 
-def _verify_stage_consistency(program: PipelineProgram, config: PipelineConfig):
+fn _verify_stage_consistency(program: PipelineProgram, config: PipelineConfig):
     """Fragment loads in half h should use stage h (depth=2 double buffer).
 
     Skipped when `config.cross_stage_rotation` is set: schedules that
@@ -787,7 +787,7 @@ def _verify_stage_consistency(program: PipelineProgram, config: PipelineConfig):
                 )
 
 
-def _verify_prefetch_coverage(program: PipelineProgram, num_blocks: Int):
+fn _verify_prefetch_coverage(program: PipelineProgram, num_blocks: Int):
     """At least one global load must be marked as prefetch."""
     var has_prefetch = False
     for i in range(num_blocks):
@@ -803,7 +803,7 @@ def _verify_prefetch_coverage(program: PipelineProgram, num_blocks: Int):
     )
 
 
-def _verify_completion_coverage(
+fn _verify_completion_coverage(
     program: PipelineProgram, config: PipelineConfig
 ):
     """Each half must have at least one completion load (stage != half).
@@ -846,7 +846,7 @@ def _verify_completion_coverage(
         )
 
 
-def _verify_warp_stagger_lds_safety(
+fn _verify_warp_stagger_lds_safety(
     program: PipelineProgram, config: PipelineConfig
 ):
     """Verify no cross-block LDS write/read race under warp stagger.
@@ -921,7 +921,7 @@ def _verify_warp_stagger_lds_safety(
                     )
 
 
-def verify_schedule(
+fn verify_schedule(
     program: PipelineProgram,
     config: PipelineConfig,
     lgkm_per_a: Int,
@@ -991,7 +991,7 @@ def verify_schedule(
     _verify_warp_stagger_lds_safety(program, config)
 
 
-def build_kernel_program(
+fn build_kernel_program(
     body: List[OpDesc],
     config: PipelineConfig,
     sched: ScheduleConfig = ScheduleConfig(),
@@ -1125,7 +1125,7 @@ def build_kernel_program(
     return program^
 
 
-def default_kernel_deps_double_buffer(
+fn default_kernel_deps_double_buffer(
     kernel: List[ScheduleEntry],
     config: PipelineConfig,
 ) -> List[DepEdge]:
@@ -1191,7 +1191,7 @@ def default_kernel_deps_double_buffer(
 # =============================================================================
 
 
-def single_buffer_reorder(
+fn single_buffer_reorder(
     logical: List[OpDesc],
     config: PipelineConfig,
 ) -> List[OpDesc]:
@@ -1261,7 +1261,7 @@ def single_buffer_reorder(
     return result^
 
 
-def optimize_within_barriers(
+fn optimize_within_barriers(
     body: List[OpDesc],
     config: PipelineConfig,
 ) -> List[OpDesc]:
@@ -1351,7 +1351,7 @@ def optimize_within_barriers(
     return result^
 
 
-def mma_block_interleave[
+fn mma_block_interleave[
     N: Int
 ](logical: Pipe[N], config: PipelineConfig) -> Pipe[N]:
     """Interleave ops across MMA blocks for latency hiding.
@@ -1469,7 +1469,7 @@ def mma_block_interleave[
     return result^
 
 
-def mma_block_interleave_list(
+fn mma_block_interleave_list(
     logical: List[OpDesc],
     config: PipelineConfig,
 ) -> List[OpDesc]:
@@ -1573,7 +1573,7 @@ def mma_block_interleave_list(
     return result^
 
 
-def double_buffer_reorder(
+fn double_buffer_reorder(
     logical: List[OpDesc],
     config: PipelineConfig,
 ) -> List[OpDesc]:

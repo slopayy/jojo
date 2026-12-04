@@ -37,7 +37,7 @@ struct BoxCoords[dtype: DType](TrivialRegisterPassable):
     var y2: Scalar[Self.dtype]
     var x2: Scalar[Self.dtype]
 
-    def __init__(
+    fn __init__(
         out self,
         y1: Scalar[Self.dtype],
         x1: Scalar[Self.dtype],
@@ -51,7 +51,7 @@ struct BoxCoords[dtype: DType](TrivialRegisterPassable):
 
 
 @inline(.always)
-def _iou[
+fn _iou[
     dtype: DType
 ](a: BoxCoords[dtype], b: BoxCoords[dtype]) -> Scalar[dtype]:
     """Reference IoU: the CPU kernel's corner normalization, no union guard."""
@@ -79,7 +79,7 @@ def _iou[
     return abs(inter) / abs(union_)
 
 
-def _reference[
+fn _reference[
     dtype: DType
 ](
     boxes_list: List[BoxCoords[dtype]],
@@ -158,7 +158,7 @@ def _reference[
     return rows^
 
 
-def _run_case[
+fn _run_case[
     dtype: DType
 ](
     ctx: DeviceContext,
@@ -303,7 +303,7 @@ def _run_case[
 
 
 @inline(.always)
-def _box[dtype: DType](y: Int, x: Int, size: Int = 4) -> BoxCoords[dtype]:
+fn _box[dtype: DType](y: Int, x: Int, size: Int = 4) -> BoxCoords[dtype]:
     """Box at integer grid (y, x) spanning `size` units a side.
 
     Same-row neighbors at offset 1 have IoU 4*3/(2*16-12) = 0.6 (they
@@ -318,7 +318,7 @@ def _box[dtype: DType](y: Int, x: Int, size: Int = 4) -> BoxCoords[dtype]:
     )
 
 
-def _grid_boxes[
+fn _grid_boxes[
     dtype: DType
 ](batch: Int, n: Int, cols: Int = 8) -> List[BoxCoords[dtype]]:
     """Boxes on a grid: box j at (j // cols, j % cols), 4 units a side.
@@ -334,7 +334,7 @@ def _grid_boxes[
     return out^
 
 
-def _distinct_scores[
+fn _distinct_scores[
     dtype: DType
 ](batch: Int, num_classes: Int, n: Int, salt: Int) -> List[Scalar[dtype]]:
     """Distinct scores per (b, c) pair; pairs differ so packing is observable.
@@ -352,7 +352,7 @@ def _distinct_scores[
     return out^
 
 
-def test_basic_sizes(ctx: DeviceContext) raises:
+fn test_basic_sizes(ctx: DeviceContext) raises:
     comptime f32 = DType.float32
     # Sweep n across bitonic stage boundaries and pair shapes.
     for n in [1, 2, 3, 7, 8, 31, 32, 33, 64, 255, 256, 257]:
@@ -370,7 +370,7 @@ def test_basic_sizes(ctx: DeviceContext) raises:
         )
 
 
-def test_batch_and_classes(ctx: DeviceContext) raises:
+fn test_batch_and_classes(ctx: DeviceContext) raises:
     comptime f32 = DType.float32
     # Rows must pack sequentially in pair order across (b, c).
     _run_case[f32](
@@ -387,7 +387,7 @@ def test_batch_and_classes(ctx: DeviceContext) raises:
     )
 
 
-def test_thresholds(ctx: DeviceContext) raises:
+fn test_thresholds(ctx: DeviceContext) raises:
     comptime f32 = DType.float32
     # Strict >: score == threshold is filtered; IoU == threshold survives.
     var boxes = List[BoxCoords[f32]](capacity=2)
@@ -411,7 +411,7 @@ def test_thresholds(ctx: DeviceContext) raises:
     )
 
 
-def test_max_output_zero(ctx: DeviceContext) raises:
+fn test_max_output_zero(ctx: DeviceContext) raises:
     comptime f32 = DType.float32
     _run_case[f32](
         ctx,
@@ -427,7 +427,7 @@ def test_max_output_zero(ctx: DeviceContext) raises:
     )
 
 
-def test_all_filtered(ctx: DeviceContext) raises:
+fn test_all_filtered(ctx: DeviceContext) raises:
     comptime f32 = DType.float32
     _run_case[f32](
         ctx,
@@ -443,7 +443,7 @@ def test_all_filtered(ctx: DeviceContext) raises:
     )
 
 
-def test_ties_pinned_order(ctx: DeviceContext) raises:
+fn test_ties_pinned_order(ctx: DeviceContext) raises:
     """Ties follow the pinned order (score desc, index asc) on both paths.
 
     The A-B-C case: A and C don't overlap, B overlaps both. A (index 0)
@@ -474,7 +474,7 @@ def test_ties_pinned_order(ctx: DeviceContext) raises:
     )
 
 
-def test_zero_area(ctx: DeviceContext) raises:
+fn test_zero_area(ctx: DeviceContext) raises:
     """Zero-area boxes: union 0, IoU NaN; NaN > t is false, both survive."""
     comptime f32 = DType.float32
     var boxes = List[BoxCoords[f32]](capacity=2)
@@ -486,7 +486,7 @@ def test_zero_area(ctx: DeviceContext) raises:
     _run_case[f32](ctx, 1, 1, 2, boxes, scores, 5, 0.5, 0.0, "zero area")
 
 
-def test_f64_dispatch_falls_back(ctx: DeviceContext) raises:
+fn test_f64_dispatch_falls_back(ctx: DeviceContext) raises:
     """Float64 dispatches to the host fallback with device tensors.
 
     The fallback copies device -> host -> device around the CPU kernel;
@@ -507,7 +507,7 @@ def test_f64_dispatch_falls_back(ctx: DeviceContext) raises:
     )
 
 
-def test_nan_scores(ctx: DeviceContext) raises:
+fn test_nan_scores(ctx: DeviceContext) raises:
     """NaN scores are ineligible and must not stall the comparator.
 
     A NaN fails the strict > threshold filter, so its box is dead; if the
@@ -527,7 +527,7 @@ def test_nan_scores(ctx: DeviceContext) raises:
     _run_case[f32](ctx, 1, 1, 6, boxes, scores, 5, 0.5, 0.0, "nan score")
 
 
-def test_large_n(ctx: DeviceContext) raises:
+fn test_large_n(ctx: DeviceContext) raises:
     comptime f32 = DType.float32
     _run_case[f32](
         ctx,
@@ -556,7 +556,7 @@ def test_large_n(ctx: DeviceContext) raises:
     )
 
 
-def test_over_budget_fallback(ctx: DeviceContext) raises:
+fn test_over_budget_fallback(ctx: DeviceContext) raises:
     """A box count one past the budget dispatches to the host fallback."""
     comptime f32 = DType.float32
     _run_case[f32](
@@ -573,7 +573,7 @@ def test_over_budget_fallback(ctx: DeviceContext) raises:
     )
 
 
-def main() raises:
+fn main() raises:
     var ctx = DeviceContext()
     test_basic_sizes(ctx)
     test_batch_and_classes(ctx)

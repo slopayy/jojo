@@ -38,7 +38,7 @@ from nn.attention.gpu.mha import flash_attention
 from nn.attention.mha_mask import CausalMask, SlidingWindowCausalMask
 
 
-def flops(
+fn flops(
     batch: Int, nheads: Int, seqlen_q: Int, seqlen_k: Int, headdim: Int
 ) raises -> Int:
     var avg_seqlen = Float64(max(seqlen_k - seqlen_q, 0) + seqlen_k) / 2
@@ -49,12 +49,12 @@ def flops(
     )
 
 
-def _p_opt(p: Int) -> Optional[Int]:
+fn _p_opt(p: Int) -> Optional[Int]:
     # 0 == auto (the `mha.mojo` decode heuristic), >= 1 pins the count.
     return p if p > 0 else Optional[Int]()
 
 
-def _get_run_name[
+fn _get_run_name[
     dtype: DType,
     num_q_heads: Int,
     num_kv_heads: Int,
@@ -101,7 +101,7 @@ def _get_run_name[
     )
 
 
-def execute_kv_cache_ragged_flash_attention[
+fn execute_kv_cache_ragged_flash_attention[
     dtype: DType,
     *,
     head_dim: Int,
@@ -248,7 +248,7 @@ def execute_kv_cache_ragged_flash_attention[
     ) * 8 + 16
     var paged_lut_size = batch_size * paged_lut_cols
 
-    def _ri(v: Int) -> Int64:
+    fn _ri(v: Int) -> Int64:
         return Int64(v)
 
     var paged_lut_host_ptr = List(length=paged_lut_size, fill=UInt32(0))
@@ -378,7 +378,7 @@ def execute_kv_cache_ragged_flash_attention[
     if run_benchmark:
 
         @inline(.always)
-        def bench_func(
+        fn bench_func(
             mut b: Bencher,
         ) raises {
             var q_device_tensor,
@@ -391,7 +391,7 @@ def execute_kv_cache_ragged_flash_attention[
             imm,
         }:
             @inline(.always)
-            def kernel_launch(ctx: DeviceContext) raises {imm}:
+            fn kernel_launch(ctx: DeviceContext) raises {imm}:
                 comptime if local_window_size > 0:
                     comptime assert (
                         not sink
@@ -617,7 +617,7 @@ def execute_kv_cache_ragged_flash_attention[
     _ = input_row_offsets_host_ptr^
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = get_defined_dtype["dtype", .bfloat16]()
 
     comptime head_dim = get_defined_int["head_dim", 128]()

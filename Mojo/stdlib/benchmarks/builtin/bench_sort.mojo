@@ -22,7 +22,7 @@ from std.builtin.sort import _heap_sort, _insertion_sort, _small_sort, sort
 
 
 @inline(.always)
-def randomize_list[
+fn randomize_list[
     dt: DType
 ](mut list: List[Scalar[dt]], size: Int, max: Scalar[dt] = Scalar[dt].MAX):
     comptime if dt.is_integral():
@@ -35,7 +35,7 @@ def randomize_list[
 
 
 @inline(.always)
-def insertion_sort[dtype: DType](mut list: List[Scalar[dtype]]):
+fn insertion_sort[dtype: DType](mut list: List[Scalar[dtype]]):
     _insertion_sort(
         list,
         lambda (lhs: Scalar[dtype], rhs: Scalar[dtype]) -> Bool: lhs < rhs,
@@ -43,7 +43,7 @@ def insertion_sort[dtype: DType](mut list: List[Scalar[dtype]]):
 
 
 @inline(.always)
-def small_sort[size: Int, dtype: DType](mut list: List[Scalar[dtype]]):
+fn small_sort[size: Int, dtype: DType](mut list: List[Scalar[dtype]]):
     _small_sort[size](
         list,
         lambda (lhs: Scalar[dtype], rhs: Scalar[dtype]) -> Bool: lhs < rhs,
@@ -51,7 +51,7 @@ def small_sort[size: Int, dtype: DType](mut list: List[Scalar[dtype]]):
 
 
 @inline(.always)
-def heap_sort[dtype: DType](mut list: List[Scalar[dtype]]):
+fn heap_sort[dtype: DType](mut list: List[Scalar[dtype]]):
     _heap_sort(
         list,
         lambda (lhs: Scalar[dtype], rhs: Scalar[dtype]) -> Bool: lhs < rhs,
@@ -63,49 +63,49 @@ def heap_sort[dtype: DType](mut list: List[Scalar[dtype]]):
 # ===-----------------------------------------------------------------------===#
 
 
-def bench_tiny_list_sort[dtype: DType](mut m: Bench) raises:
+fn bench_tiny_list_sort[dtype: DType](mut m: Bench) raises:
     comptime small_list_size = 5
 
     comptime for count in range(2, small_list_size + 1):
 
-        def bench_sort_list(mut b: Bencher) raises {}:
+        fn bench_sort_list(mut b: Bencher) raises {}:
             seed(1)
             var list = List(length=count, fill=Scalar[dtype]())
 
             @inline(.always)
-            def preproc(mut list: List[Scalar[dtype]]):
+            fn preproc(mut list: List[Scalar[dtype]]):
                 randomize_list(list, count)
 
             @inline(.always)
-            def call_fn(mut list: List[Scalar[dtype]]):
+            fn call_fn(mut list: List[Scalar[dtype]]):
                 sort(list)
 
             b.iter_preproc(list, call_fn, preproc)
 
-        def bench_small_sort(mut b: Bencher) raises {}:
+        fn bench_small_sort(mut b: Bencher) raises {}:
             seed(1)
             var list = List(length=count, fill=Scalar[dtype]())
 
             @inline(.always)
-            def preproc(mut list: List[Scalar[dtype]]):
+            fn preproc(mut list: List[Scalar[dtype]]):
                 randomize_list(list, count)
 
             @inline(.always)
-            def call_fn(mut list: List[Scalar[dtype]]):
+            fn call_fn(mut list: List[Scalar[dtype]]):
                 small_sort[count](list)
 
             b.iter_preproc(list, call_fn, preproc)
 
-        def bench_insertion_sort(mut b: Bencher) raises {}:
+        fn bench_insertion_sort(mut b: Bencher) raises {}:
             seed(1)
             var list = List(length=count, fill=Scalar[dtype]())
 
             @inline(.always)
-            def preproc(mut list: List[Scalar[dtype]]):
+            fn preproc(mut list: List[Scalar[dtype]]):
                 randomize_list(list, count)
 
             @inline(.always)
-            def call_fn(mut list: List[Scalar[dtype]]):
+            fn call_fn(mut list: List[Scalar[dtype]]):
                 insertion_sort(list)
 
             b.iter_preproc(list, call_fn, preproc)
@@ -129,31 +129,31 @@ def bench_tiny_list_sort[dtype: DType](mut m: Bench) raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def bench_small_list_sort[dtype: DType](mut m: Bench, count: Int) raises:
-    def bench_sort_list(mut b: Bencher) raises {var count}:
+fn bench_small_list_sort[dtype: DType](mut m: Bench, count: Int) raises:
+    fn bench_sort_list(mut b: Bencher) raises {var count}:
         seed(1)
         var list = List(length=count, fill=Scalar[dtype]())
 
         @inline(.always)
-        def preproc(mut list: List[Scalar[dtype]]) {var count}:
+        fn preproc(mut list: List[Scalar[dtype]]) {var count}:
             randomize_list(list, count)
 
         @inline(.always)
-        def call_fn(mut list: List[Scalar[dtype]]):
+        fn call_fn(mut list: List[Scalar[dtype]]):
             sort(list)
 
         b.iter_preproc(list, call_fn, preproc)
 
-    def bench_insertion_sort(mut b: Bencher) raises {var count}:
+    fn bench_insertion_sort(mut b: Bencher) raises {var count}:
         seed(1)
         var list = List(length=count, fill=Scalar[dtype]())
 
         @inline(.always)
-        def preproc(mut list: List[Scalar[dtype]]) {var count}:
+        fn preproc(mut list: List[Scalar[dtype]]) {var count}:
             randomize_list(list, count)
 
         @inline(.always)
-        def call_fn(mut list: List[Scalar[dtype]]):
+        fn call_fn(mut list: List[Scalar[dtype]]):
             insertion_sort(list)
 
         b.iter_preproc(list, call_fn, preproc)
@@ -173,31 +173,31 @@ def bench_small_list_sort[dtype: DType](mut m: Bench, count: Int) raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def bench_large_list_sort[dtype: DType](mut m: Bench, count: Int) raises:
-    def bench_sort_list(mut b: Bencher) raises {var count}:
+fn bench_large_list_sort[dtype: DType](mut m: Bench, count: Int) raises:
+    fn bench_sort_list(mut b: Bencher) raises {var count}:
         seed(1)
         var list = List(length=count, fill=Scalar[dtype]())
 
         @inline(.always)
-        def preproc(mut list: List[Scalar[dtype]]) {var count}:
+        fn preproc(mut list: List[Scalar[dtype]]) {var count}:
             randomize_list(list, count)
 
         @inline(.always)
-        def call_fn(mut list: List[Scalar[dtype]]):
+        fn call_fn(mut list: List[Scalar[dtype]]):
             sort(list)
 
         b.iter_preproc(list, call_fn, preproc)
 
-    def bench_heap_sort(mut b: Bencher) raises {var count}:
+    fn bench_heap_sort(mut b: Bencher) raises {var count}:
         seed(1)
         var list = List(length=count, fill=Scalar[dtype]())
 
         @inline(.always)
-        def preproc(mut list: List[Scalar[dtype]]) {var count}:
+        fn preproc(mut list: List[Scalar[dtype]]) {var count}:
             randomize_list(list, count)
 
         @inline(.always)
-        def call_fn(mut list: List[Scalar[dtype]]):
+        fn call_fn(mut list: List[Scalar[dtype]]):
             heap_sort(list)
 
         b.iter_preproc(list, call_fn, preproc)
@@ -218,33 +218,33 @@ def bench_large_list_sort[dtype: DType](mut m: Bench, count: Int) raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def bench_low_cardinality_list_sort(
+fn bench_low_cardinality_list_sort(
     mut m: Bench, count: Int, delta: Int
 ) raises:
-    def bench_sort_list(mut b: Bencher) raises {var count, var delta}:
+    fn bench_sort_list(mut b: Bencher) raises {var count, var delta}:
         seed(1)
         var list = List(length=count, fill=UInt8())
 
         @inline(.always)
-        def preproc(mut list: List[UInt8]) {var count, var delta}:
+        fn preproc(mut list: List[UInt8]) {var count, var delta}:
             randomize_list(list, count, UInt8(delta))
 
         @inline(.always)
-        def call_fn(mut list: List[UInt8]):
+        fn call_fn(mut list: List[UInt8]):
             sort(list)
 
         b.iter_preproc(list, call_fn, preproc)
 
-    def bench_heap_sort(mut b: Bencher) raises {var count, var delta}:
+    fn bench_heap_sort(mut b: Bencher) raises {var count, var delta}:
         seed(1)
         var list = List(length=count, fill=UInt8())
 
         @inline(.always)
-        def preproc(mut list: List[UInt8]) {var count, var delta}:
+        fn preproc(mut list: List[UInt8]) {var count, var delta}:
             randomize_list(list, count, UInt8(delta))
 
         @inline(.always)
-        def call_fn(mut list: List[UInt8]):
+        fn call_fn(mut list: List[UInt8]):
             heap_sort(list)
 
         b.iter_preproc(list, call_fn, preproc)
@@ -264,7 +264,7 @@ def bench_low_cardinality_list_sort(
 # ===-----------------------------------------------------------------------===#
 
 
-def main() raises:
+fn main() raises:
     var m = Bench(BenchConfig(max_runtime_secs=0.1))
 
     comptime dtypes = [

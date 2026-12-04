@@ -38,10 +38,10 @@ trait Hasher:
     data, and finalize the hash computation.
     """
 
-    def _update_with_simd(mut self, value: SIMD[_, _]):
+    fn _update_with_simd(mut self, value: SIMD[_, _]):
         ...
 
-    def update(mut self, value: ImmSpan[Byte, _]):
+    fn update(mut self, value: ImmSpan[Byte, _]):
         """Update the hash with a value.
 
         Args:
@@ -49,7 +49,7 @@ trait Hasher:
         """
         ...
 
-    def finish(self) -> UInt64:
+    fn finish(self) -> UInt64:
         """Finalize the hash computation and return the hash value.
 
         Returns:

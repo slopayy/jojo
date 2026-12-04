@@ -25,7 +25,7 @@ struct RegisterPassablePointer(RegisterPassable):
     var pointer: OptionalPointer[NoneType, UntrackedOrigin[mut=True]]
 
 
-def test_external_call_handles_rp_return_types() raises:
+fn test_external_call_handles_rp_return_types() raises:
     var path = "/does/not/exist/here/file.file"
     var mode = "r"
     var result = external_call["fopen", RegisterPassablePointer](
@@ -34,7 +34,7 @@ def test_external_call_handles_rp_return_types() raises:
     assert_false(result.pointer)
 
 
-def test_snprintf_mixed_variadic_args() raises:
+fn test_snprintf_mixed_variadic_args() raises:
     """Formats through a real C variadic callee.
 
     Every argument after the format string travels the variadic path, which
@@ -67,7 +67,7 @@ def test_snprintf_mixed_variadic_args() raises:
     assert_equal(Int(written), 18)
 
 
-def test_open_honors_mode_argument() raises:
+fn test_open_honors_mode_argument() raises:
     """Checks that `open()`'s variadic mode argument reaches the callee.
 
     `_open_file` passes mode `0o666` as a variadic argument to `open(2)`. When
@@ -93,7 +93,7 @@ def test_open_honors_mode_argument() raises:
     assert_equal(mode & 0o111, 0)
 
 
-def test_fcntl_forwards_variadic_argument() raises:
+fn test_fcntl_forwards_variadic_argument() raises:
     """Round-trips a flag through `fcntl()`'s variadic third argument.
 
     The wrapper takes the flag through an argument pack, which reaches the
@@ -117,5 +117,5 @@ def test_fcntl_forwards_variadic_argument() raises:
     remove(path)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

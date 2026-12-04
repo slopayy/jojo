@@ -113,39 +113,39 @@ struct WarpRole(TrivialRegisterPassable):
     comptime Epilogue = Self(3)
 
     @inline(.always)
-    def __eq__(self, other: Int) -> Bool:
+    fn __eq__(self, other: Int) -> Bool:
         return self._role == Int32(other)
 
     @inline(.always)
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._role == other._role
 
     @inline(.always)
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return self._role != other._role
 
     @inline(.always)
-    def __ge__(self, other: Int) -> Bool:
+    fn __ge__(self, other: Int) -> Bool:
         return self._role >= Int32(other)
 
     @staticmethod
     @inline(.always)
-    def is_main_load() -> Bool:
+    fn is_main_load() -> Bool:
         return Self.MainLoad == get_warp_id()
 
     @staticmethod
     @inline(.always)
-    def is_mma() -> Bool:
+    fn is_mma() -> Bool:
         return Self.Mma == get_warp_id()
 
     @staticmethod
     @inline(.always)
-    def is_epilogue() -> Bool:
+    fn is_epilogue() -> Bool:
         return Self.Epilogue >= get_warp_id()
 
 
 @inline(.always)
-def load_AB[
+fn load_AB[
     a_type: DType,
     b_type: DType,
     a_tile_shape: Coord,
@@ -340,7 +340,7 @@ def load_AB[
 
 
 @inline(.always)
-def load_AB_cuda_core[
+fn load_AB_cuda_core[
     a_type: DType,
     b_type: DType,
     a_dim0: Int,
@@ -564,7 +564,7 @@ def load_AB_cuda_core[
 
 
 @inline(.always)
-def consumer_main_loop[
+fn consumer_main_loop[
     accum_type: DType,
     c_type: DType,
     a_type: DType,
@@ -698,7 +698,7 @@ def consumer_main_loop[
 
 
 @inline(.always)
-def stsm_helper[
+fn stsm_helper[
     swizzle: Swizzle,
     vec_dtype: DType,
     vec_size: Int,
@@ -780,7 +780,7 @@ def stsm_helper[
 
 
 @inline(.always)
-def _cast_frag[
+fn _cast_frag[
     dst_type: DType, src_type: DType, size: Int
 ](frag: Array[Scalar[src_type], size]) -> Array[Scalar[dst_type], size]:
     """Casts a register fragment to `dst_type`.
@@ -801,7 +801,7 @@ def _cast_frag[
 
 
 @inline(.always)
-def multi_stage_store_C[
+fn multi_stage_store_C[
     c_type: DType,
     c_tile_shape: Coord,
     c_desc_shape: Coord,
@@ -1219,7 +1219,7 @@ def multi_stage_store_C[
             named_barrier[Int32(num_output_warps * WARP_SIZE)]()
 
 
-def zero_output[
+fn zero_output[
     c_type: DType,
     *,
     output_tile_shape: Coord,
@@ -1298,7 +1298,7 @@ def zero_output[
 
 
 @inline(.always)
-def zero_output_epilogue[
+fn zero_output_epilogue[
     c_type: DType,
     /,
     *,
@@ -1397,7 +1397,7 @@ def zero_output_epilogue[
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(c_tma_op, `nvvm.grid_constant`)
 @__name(t"grouped_matmul_sm100_{a_type}_{b_type}_{c_type}_em{expert_m}")
-def blackwell_tma_umma_warp_specialized_kernel[
+fn blackwell_tma_umma_warp_specialized_kernel[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -1988,7 +1988,7 @@ def blackwell_tma_umma_warp_specialized_kernel[
         _ = tmem_dealloc_mbar[].arrive()
 
 
-def grouped_matmul_sm100_persistent[
+fn grouped_matmul_sm100_persistent[
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
     ComputeFnType: ElementwiseComputeFn = type_of(no_compute_fn),
     //,
@@ -2112,7 +2112,7 @@ def grouped_matmul_sm100_persistent[
     )
 
 
-def _grouped_matmul_sm100_persistent[
+fn _grouped_matmul_sm100_persistent[
     c_type: DType,
     a_type: DType,
     b_type: DType,

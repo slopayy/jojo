@@ -25,7 +25,7 @@ from std.utils import IndexList, StaticTuple
 # ===-----------------------------------------------------------------------===#
 
 
-def test_dual_concat_inner_most_single_dim(ctx: DeviceContext) raises:
+fn test_dual_concat_inner_most_single_dim(ctx: DeviceContext) raises:
     """Two independent concats along the last axis, each input has size 1 in
     that dim. This exercises _fused_dual_concat_inner_most_single_dim."""
     print("== test_dual_concat_inner_most_single_dim")
@@ -91,7 +91,7 @@ def test_dual_concat_inner_most_single_dim(ctx: DeviceContext) raises:
     var input_shapes_1 = StaticTuple[IndexList[rank], 2](in_shape_0, in_shape_0)
 
     @inline(.always)
-    def input_fn_0[
+    fn input_fn_0[
         input_index: Int, width: Int, alignment: Int = 1
     ](coords: Coord) {var a0, var a1, var a2} -> SIMD[dtype, width]:
         comptime if input_index == 0:
@@ -102,13 +102,13 @@ def test_dual_concat_inner_most_single_dim(ctx: DeviceContext) raises:
             return rebind[SIMD[dtype, width]](a2.load[width=width](coords))
 
     @inline(.always)
-    def output_0_fn[
+    fn output_0_fn[
         c_type: DType, width: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[c_type, width]) {var out0}:
         out0.store[width=width](coords, rebind[SIMD[dtype, width]](val))
 
     @inline(.always)
-    def input_fn_1[
+    fn input_fn_1[
         input_index: Int, width: Int, alignment: Int = 1
     ](coords: Coord) {var b0, var b1} -> SIMD[dtype, width]:
         comptime if input_index == 0:
@@ -117,7 +117,7 @@ def test_dual_concat_inner_most_single_dim(ctx: DeviceContext) raises:
             return rebind[SIMD[dtype, width]](b1.load[width=width](coords))
 
     @inline(.always)
-    def output_1_fn[
+    fn output_1_fn[
         c_type: DType, width: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[c_type, width]) {var out1}:
         out1.store[width=width](coords, rebind[SIMD[dtype, width]](val))
@@ -178,7 +178,7 @@ def test_dual_concat_inner_most_single_dim(ctx: DeviceContext) raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def test_dual_concat_general_axis(ctx: DeviceContext) raises:
+fn test_dual_concat_general_axis(ctx: DeviceContext) raises:
     """Two independent concats along axis=1 (not the last axis).
     This exercises _fused_dual_concat_gpu_elementwise → dual_elementwise."""
     print("== test_dual_concat_general_axis")
@@ -247,7 +247,7 @@ def test_dual_concat_general_axis(ctx: DeviceContext) raises:
     )
 
     @inline(.always)
-    def input_fn_0[
+    fn input_fn_0[
         input_index: Int, width: Int, alignment: Int = 1
     ](coords: Coord) {var c0, var c1} -> SIMD[dtype, width]:
         comptime if input_index == 0:
@@ -256,13 +256,13 @@ def test_dual_concat_general_axis(ctx: DeviceContext) raises:
             return rebind[SIMD[dtype, width]](c1.load[width=width](coords))
 
     @inline(.always)
-    def output_0_fn[
+    fn output_0_fn[
         c_type: DType, width: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[c_type, width]) {var out0}:
         out0.store[width=width](coords, rebind[SIMD[dtype, width]](val))
 
     @inline(.always)
-    def input_fn_1[
+    fn input_fn_1[
         input_index: Int, width: Int, alignment: Int = 1
     ](coords: Coord) {var d0, var d1} -> SIMD[dtype, width]:
         comptime if input_index == 0:
@@ -271,7 +271,7 @@ def test_dual_concat_general_axis(ctx: DeviceContext) raises:
             return rebind[SIMD[dtype, width]](d1.load[width=width](coords))
 
     @inline(.always)
-    def output_1_fn[
+    fn output_1_fn[
         c_type: DType, width: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[c_type, width]) {var out1}:
         out1.store[width=width](coords, rebind[SIMD[dtype, width]](val))
@@ -345,7 +345,7 @@ def test_dual_concat_general_axis(ctx: DeviceContext) raises:
     _ = out1_buf
 
 
-def test_dual_concat_inner_most_static_vs_dynamic(ctx: DeviceContext) raises:
+fn test_dual_concat_inner_most_static_vs_dynamic(ctx: DeviceContext) raises:
     """Static-divisor fold (KERN-2872) equivalence check for the dual kernel.
 
     `_fused_dual_concat_inner_most_single_dim` decomposes the flattened row
@@ -417,7 +417,7 @@ def test_dual_concat_inner_most_static_vs_dynamic(ctx: DeviceContext) raises:
     var b1 = TileTensor(b1_buf, in_layout)
 
     @inline(.always)
-    def input_fn_0[
+    fn input_fn_0[
         input_index: Int, width: Int, alignment: Int = 1
     ](coords: Coord) {var a0, var a1, var a2} -> SIMD[dtype, width]:
         comptime if input_index == 0:
@@ -428,7 +428,7 @@ def test_dual_concat_inner_most_static_vs_dynamic(ctx: DeviceContext) raises:
             return rebind[SIMD[dtype, width]](a2.load[width=width](coords))
 
     @inline(.always)
-    def input_fn_1[
+    fn input_fn_1[
         input_index: Int, width: Int, alignment: Int = 1
     ](coords: Coord) {var b0, var b1} -> SIMD[dtype, width]:
         comptime if input_index == 0:
@@ -441,13 +441,13 @@ def test_dual_concat_inner_most_static_vs_dynamic(ctx: DeviceContext) raises:
     var out1_static = TileTensor(out1_static_buf, static_out_layout_1)
 
     @inline(.always)
-    def output_0_static_fn[
+    fn output_0_static_fn[
         c_type: DType, width: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[c_type, width]) {var out0_static}:
         out0_static.store[width=width](coords, rebind[SIMD[dtype, width]](val))
 
     @inline(.always)
-    def output_1_static_fn[
+    fn output_1_static_fn[
         c_type: DType, width: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[c_type, width]) {var out1_static}:
         out1_static.store[width=width](coords, rebind[SIMD[dtype, width]](val))
@@ -473,13 +473,13 @@ def test_dual_concat_inner_most_static_vs_dynamic(ctx: DeviceContext) raises:
     )
 
     @inline(.always)
-    def output_0_dyn_fn[
+    fn output_0_dyn_fn[
         c_type: DType, width: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[c_type, width]) {var out0_dyn}:
         out0_dyn.store[width=width](coords, rebind[SIMD[dtype, width]](val))
 
     @inline(.always)
-    def output_1_dyn_fn[
+    fn output_1_dyn_fn[
         c_type: DType, width: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[c_type, width]) {var out1_dyn}:
         out1_dyn.store[width=width](coords, rebind[SIMD[dtype, width]](val))
@@ -535,7 +535,7 @@ def test_dual_concat_inner_most_static_vs_dynamic(ctx: DeviceContext) raises:
     _ = out1_dyn_buf
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_dual_concat_inner_most_single_dim(ctx)
         test_dual_concat_general_axis(ctx)

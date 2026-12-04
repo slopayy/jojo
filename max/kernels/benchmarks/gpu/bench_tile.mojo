@@ -39,7 +39,7 @@ comptime NSYS_LAUNCHES = 200
 comptime REPEATS_TYPE = DType.int64
 
 
-def _case_name[dtype: DType, rank: Int, *sr: Int]() -> String:
+fn _case_name[dtype: DType, rank: Int, *sr: Int]() -> String:
     """Case id like `tile/f32/r2_[2048,1024]x[1,4]` (shape then repeats)."""
     var name = String(t"tile/{dtype}_r{rank}_[")
     comptime for i in range(rank):
@@ -55,7 +55,7 @@ def _case_name[dtype: DType, rank: Int, *sr: Int]() -> String:
     return name
 
 
-def _numel[rank: Int, *sr: Int, tiled: Bool]() -> Int:
+fn _numel[rank: Int, *sr: Int, tiled: Bool]() -> Int:
     """Element count of the input (`tiled=False`) or output (`True`)."""
     var n = 1
     comptime for i in range(rank):
@@ -66,7 +66,7 @@ def _numel[rank: Int, *sr: Int, tiled: Bool]() -> Int:
     return n
 
 
-def run_case[
+fn run_case[
     dtype: DType, rank: Int, *sr: Int
 ](mut m: Bench, ctx: DeviceContext, nsys: Bool) raises:
     comptime in_numel = _numel[rank, *sr, tiled=False]()
@@ -100,7 +100,7 @@ def run_case[
         out_dims[i] = sr[i] * sr[rank + i]
 
     @inline(.always)
-    def launch(ctx: DeviceContext) raises {mut}:
+    fn launch(ctx: DeviceContext) raises {mut}:
         # Per-rank layout literals: `comptime if` elaborates only the
         # taken branch, so each branch can bind differently-shaped
         # TileTensors.
@@ -191,12 +191,12 @@ def run_case[
         return
 
     @inline(.always)
-    def bench_gpu(mut b: Bencher) raises {imm}:
+    fn bench_gpu(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, launch, ctx)
 
     @inline(.always)
-    def bench_e2e(mut b: Bencher) raises {imm}:
-        def launch_and_sync() raises {imm}:
+    fn bench_e2e(mut b: Bencher) raises {imm}:
+        fn launch_and_sync() raises {imm}:
             launch(ctx)
             ctx.synchronize()
 
@@ -206,7 +206,7 @@ def run_case[
     m.bench_function(bench_e2e, BenchId(name, "e2e"))
 
 
-def run_fp32(mut m: Bench, ctx: DeviceContext, nsys: Bool) raises:
+fn run_fp32(mut m: Bench, ctx: DeviceContext, nsys: Bool) raises:
     comptime dt = DType.float32
     # Large rank-2, all axes repeated: the classic expand-embeddings copy.
     run_case[dt, 2, 1024, 1024, 2, 2](m, ctx, nsys)
@@ -222,24 +222,24 @@ def run_fp32(mut m: Bench, ctx: DeviceContext, nsys: Bool) raises:
     run_case[dt, 2, 2, 3, 2, 2](m, ctx, nsys)
 
 
-def run_bf16(mut m: Bench, ctx: DeviceContext, nsys: Bool) raises:
+fn run_bf16(mut m: Bench, ctx: DeviceContext, nsys: Bool) raises:
     comptime dt = DType.bfloat16
     run_case[dt, 2, 1024, 1024, 2, 2](m, ctx, nsys)
     run_case[dt, 2, 4096, 1024, 1, 4](m, ctx, nsys)
 
 
-def run_int8(mut m: Bench, ctx: DeviceContext, nsys: Bool) raises:
+fn run_int8(mut m: Bench, ctx: DeviceContext, nsys: Bool) raises:
     comptime dt = DType.int8
     run_case[dt, 2, 8192, 2048, 1, 2](m, ctx, nsys)
     run_case[dt, 3, 128, 128, 256, 1, 1, 8](m, ctx, nsys)
 
 
-def run_int64(mut m: Bench, ctx: DeviceContext, nsys: Bool) raises:
+fn run_int64(mut m: Bench, ctx: DeviceContext, nsys: Bool) raises:
     comptime dt = DType.int64
     run_case[dt, 2, 1024, 1024, 2, 2](m, ctx, nsys)
 
 
-def main() raises:
+fn main() raises:
     var nsys = False
     for arg in argv():
         if arg == "--nsys":

@@ -101,39 +101,39 @@ struct GroupedBlockScaledSmem[
 
     # ========== Tile Accessors (forwarding) ==========
     @inline(.always)
-    def a_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.ATileArray:
+    fn a_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.ATileArray:
         """Get A tile array accessor."""
         return self.core.a_tiles()
 
     @inline(.always)
-    def b_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.BTileArray:
+    fn b_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.BTileArray:
         """Get B tile array accessor."""
         return self.core.b_tiles()
 
     @inline(.always)
-    def c_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.CTileArray:
+    fn c_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.CTileArray:
         """Get C tile array accessor."""
         return self.core.c_tiles()
 
     @inline(.always)
-    def sfa_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.SFATileArray:
+    fn sfa_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.SFATileArray:
         """Get SFA tile array accessor."""
         return self.core.sfa_tiles()
 
     @inline(.always)
-    def sfb_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.SFBTileArray:
+    fn sfb_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.SFBTileArray:
         """Get SFB tile array accessor."""
         return self.core.sfb_tiles()
 
     # ========== Size Utilities ==========
     @staticmethod
     @inline(.always)
-    def tensormap_storage_size() -> Int:
+    fn tensormap_storage_size() -> Int:
         """Size of tensormap storage in bytes (5 x 128 = 640 bytes)."""
         return NUM_GROUPED_TENSORMAPS * TMA_DESCRIPTOR_BYTES
 
     @staticmethod
     @inline(.always)
-    def total_tile_size() -> Int:
+    fn total_tile_size() -> Int:
         """Total tile storage size (A+B+SFA+SFB+C) in elements."""
         return Self.Core.total_tile_size()

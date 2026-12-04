@@ -38,12 +38,12 @@ from max.gpu.host import DeviceContext
 from nn.topk_per_row import topk_per_row_gpu
 
 
-def _next(mut state: UInt64) -> UInt64:
+fn _next(mut state: UInt64) -> UInt64:
     state = state * 6364136223846793005 + 1442695040888963407
     return state >> 33
 
 
-def check[
+fn check[
     dtype: DType
 ](
     ctx: DeviceContext,
@@ -155,7 +155,7 @@ def check[
                         )
 
 
-def main() raises:
+fn main() raises:
     var state: UInt64 = 0x9E3779B97F4A7C15
     with DeviceContext() as ctx:
         check[.float32](ctx, state, 32, 1024, 512, "masked", "live")

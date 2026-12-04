@@ -24,7 +24,7 @@ from std.testing import assert_almost_equal
 from std.utils.index import Index, IndexList
 
 
-def compute_rms[
+fn compute_rms[
     dtype: DType
 ](data: TileTensor[dtype, ...], size: Int, eps: Float32) -> Scalar[dtype]:
     comptime assert data.flat_rank == 1, "data.rank must be 1"
@@ -42,7 +42,7 @@ def compute_rms[
     return result.cast[dtype]()
 
 
-def run_rms_norm_gpu[
+fn run_rms_norm_gpu[
     rank: Int,
     //,
     dtype: DType,
@@ -79,14 +79,14 @@ def run_rms_norm_gpu[
     @inline(.always)
     @__copy_capture(data_buf)
     @__parameter
-    def input_fn[width: Int](coords: Coord) -> SIMD[dtype, width]:
+    fn input_fn[width: Int](coords: Coord) -> SIMD[dtype, width]:
         var idx = data_buf.layout(coords)
         return data_buf.raw_load[width=width](idx)
 
     @inline(.always)
     @__copy_capture(data_buf)
     @__parameter
-    def identity_output_fn[
+    fn identity_output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) -> None:
         var idx = data_buf.layout(coords)
@@ -122,7 +122,7 @@ def run_rms_norm_gpu[
     _ = gamma_d
 
 
-def run_rms_norm_gpu_static_dims[
+fn run_rms_norm_gpu_static_dims[
     dtype: DType, *, multiply_before_cast: Bool = True
 ](ctx: DeviceContext, var shape: Coord, rtol: Float64 = 0.01) raises:
     """Drives `rms_norm_gpu` with a shape whose inner dims are `ComptimeInt`.
@@ -165,14 +165,14 @@ def run_rms_norm_gpu_static_dims[
     @inline(.always)
     @__copy_capture(data_buf)
     @__parameter
-    def input_fn[width: Int](coords: Coord) -> SIMD[dtype, width]:
+    fn input_fn[width: Int](coords: Coord) -> SIMD[dtype, width]:
         var idx = data_buf.layout(coords)
         return data_buf.raw_load[width=width](idx)
 
     @inline(.always)
     @__copy_capture(data_buf)
     @__parameter
-    def identity_output_fn[
+    fn identity_output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) -> None:
         var idx = data_buf.layout(coords)
@@ -206,7 +206,7 @@ def run_rms_norm_gpu_static_dims[
     _ = gamma_d
 
 
-def run_rms_norm_gpu_zero_rows[dtype: DType](ctx: DeviceContext) raises:
+fn run_rms_norm_gpu_zero_rows[dtype: DType](ctx: DeviceContext) raises:
     """A zero-row shape must be a no-op, not a rejected zero-sized launch.
 
     A rank owns an empty shard when rows < TP group size (bs=1 decode at TP4).
@@ -233,13 +233,13 @@ def run_rms_norm_gpu_zero_rows[dtype: DType](ctx: DeviceContext) raises:
     @inline(.always)
     @__copy_capture(data_buf)
     @__parameter
-    def input_fn[width: Int](coords: Coord) -> SIMD[dtype, width]:
+    fn input_fn[width: Int](coords: Coord) -> SIMD[dtype, width]:
         return data_buf.raw_load[width=width](data_buf.layout(coords))
 
     @inline(.always)
     @__copy_capture(data_buf)
     @__parameter
-    def identity_output_fn[
+    fn identity_output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) -> None:
         data_buf.raw_store[width=width, alignment=alignment](
@@ -265,7 +265,7 @@ def run_rms_norm_gpu_zero_rows[dtype: DType](ctx: DeviceContext) raises:
     _ = gamma_d
 
 
-def run_rms_norm_row_based[
+fn run_rms_norm_row_based[
     dtype: DType, rank: Int, *, multiply_before_cast: Bool = True
 ](ctx: DeviceContext, shape: IndexList[rank], rtol: Float64 = 0.01) raises:
     """Drives the row-based `rms_norm` entry point, not `rms_norm_gpu`.
@@ -308,7 +308,7 @@ def run_rms_norm_row_based[
     ctx.enqueue_copy(gamma_d, gamma_h)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var data_buf} -> SIMD[dtype, width]:
         var idx = data_buf.layout(coords)
@@ -319,7 +319,7 @@ def run_rms_norm_row_based[
         ](idx)
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) {var out_buf}:
         var idx = out_buf.layout(coords)
@@ -363,7 +363,7 @@ def run_rms_norm_row_based[
     _ = gamma_d
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         run_rms_norm_gpu_zero_rows[.bfloat16](ctx)
         run_rms_norm_gpu_zero_rows[.float32](ctx)

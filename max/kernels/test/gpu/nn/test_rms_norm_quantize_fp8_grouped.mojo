@@ -50,7 +50,7 @@ struct Diff(ImplicitlyCopyable, Movable):
     var cos_fused: Float64
     var cos_sep: Float64
 
-    def __init__(out self):
+    fn __init__(out self):
         self.mismatches = 0
         self.max_ulp = 0
         self.scale_rel_max = 0.0
@@ -62,7 +62,7 @@ struct Diff(ImplicitlyCopyable, Movable):
 # scope; dtypes stay parameters so a symbolic `SIMD[dtype, w]` closure fits.
 
 
-def launch_rms_norm[
+fn launch_rms_norm[
     in_dtype: DType,
     cols: Int,
     epsilon: Float32,
@@ -76,14 +76,14 @@ def launch_rms_norm[
     shape: Coord,
 ) raises:
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var x_tt} -> SIMD[in_dtype, width]:
         var idx = x_tt.layout(coords)
         return x_tt.raw_load[width=width, alignment=alignment](idx)
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[in_dtype, width]) {var normed_tt}:
         var idx = normed_tt.layout(coords)
@@ -108,7 +108,7 @@ def launch_rms_norm[
     )
 
 
-def launch_quantize[
+fn launch_quantize[
     in_dtype: DType, out_dtype: DType, scale_dtype: DType, cols: Int
 ](
     ctx: DeviceContext,
@@ -118,7 +118,7 @@ def launch_quantize[
     rows: Int,
 ) raises:
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](row: Int, col: Int) {var normed_tt} -> SIMD[in_dtype, width]:
         var idx = normed_tt.layout(Coord(row, col))
@@ -129,7 +129,7 @@ def launch_quantize[
     ](input_fn, q_tt, s_tt, SCALE_UB, ctx, rows)
 
 
-def launch_fused[
+fn launch_fused[
     in_dtype: DType,
     out_dtype: DType,
     scale_dtype: DType,
@@ -146,7 +146,7 @@ def launch_fused[
     weight_offset: Scalar[in_dtype],
 ) raises:
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](row: Int, col: Int) {var x_tt} -> SIMD[in_dtype, width]:
         var idx = x_tt.layout(Coord(row, col))
@@ -169,7 +169,7 @@ def launch_fused[
     )
 
 
-def run_case[
+fn run_case[
     in_dtype: DType,
     out_dtype: DType,
     scale_dtype: DType,
@@ -334,7 +334,7 @@ def run_case[
     return d
 
 
-def check_case[
+fn check_case[
     cols: Int, multiply_before_cast: Bool
 ](ctx: DeviceContext, rows: Int) raises:
     var d = run_case[
@@ -375,7 +375,7 @@ def check_case[
         raise Error("fused group scales diverge from the unfused pair")
 
 
-def check_canary(ctx: DeviceContext) raises:
+fn check_canary(ctx: DeviceContext) raises:
     # Different weight offsets must show up as FP8 mismatches, or the byte
     # comparison above proves nothing (only the pairwise compare is expected).
     var d = run_case[IN_DTYPE, OUT_DTYPE, SCALE_DTYPE, 2048, 0.0, False](
@@ -392,7 +392,7 @@ def check_canary(ctx: DeviceContext) raises:
         raise Error("canary did not trip: the comparison is insensitive")
 
 
-def main() raises:
+fn main() raises:
     seed(42)
     var ctx = DeviceContext()
     comptime for mbc in [False, True]:

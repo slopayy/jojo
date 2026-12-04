@@ -14,7 +14,7 @@
 from my_math import dec, inc
 
 
-def main() raises:
+fn main() raises:
     var i = 0
     print("Incrementing")
     while i < 5:

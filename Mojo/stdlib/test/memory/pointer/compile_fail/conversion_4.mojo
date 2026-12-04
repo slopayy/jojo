@@ -14,13 +14,13 @@
 # RUN: not %mojo %s 2>&1 | FileCheck %s
 
 
-def test_cannot_cast_between_different_named_origins[
+fn test_cannot_cast_between_different_named_origins[
     T: AnyType, mut: Bool, //, origin: Origin[mut=mut]
 ](p: Pointer[T, origin]):
     pass
 
 
-def main() raises:
+fn main() raises:
     var x = 42
     var y = 55
 

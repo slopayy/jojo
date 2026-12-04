@@ -40,11 +40,11 @@ comptime TOTAL = RING_SIZE + 2 * GUARD + 2 * 64
 
 
 @inline(.always)
-def _register_value(n_mma: Int, m_mma: Int, lane: Int, frag: Int) -> Float32:
+fn _register_value(n_mma: Int, m_mma: Int, lane: Int, frag: Int) -> Float32:
     return Float32(n_mma * 10000 + m_mma * 1000 + lane * 16 + frag + 1) / 32
 
 
-def _scatter[dtype: DType](output: UnsafePointer[Scalar[dtype], MutAnyOrigin]):
+fn _scatter[dtype: DType](output: UnsafePointer[Scalar[dtype], MutAnyOrigin]):
     comptime mma = get_mma_shape[dtype, .float32]()
     comptime assert mma[0] == MMA_M and mma[1] == MMA_N
     comptime assert get_fragment_size[mma]()[2] == FRAGMENT
@@ -101,7 +101,7 @@ def _scatter[dtype: DType](output: UnsafePointer[Scalar[dtype], MutAnyOrigin]):
     ].cast[dtype]()
 
 
-def _check_scatter[dtype: DType](ctx: DeviceContext) raises:
+fn _check_scatter[dtype: DType](ctx: DeviceContext) raises:
     var expected = ctx.enqueue_create_host_buffer[dtype](TOTAL)
     var actual = ctx.enqueue_create_host_buffer[dtype](TOTAL)
     for i in range(TOTAL):
@@ -131,7 +131,7 @@ def _check_scatter[dtype: DType](ctx: DeviceContext) raises:
         assert_equal(actual[i], expected[i])
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         _check_scatter[.bfloat16](ctx)
         _check_scatter[.float16](ctx)

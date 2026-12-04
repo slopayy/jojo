@@ -643,6 +643,7 @@ public:
 
   /// If this is a method of a struct, trait, or extension, return its parent.
   TypeScopeASTDecl *tryGetMethodParentDecl() const;
+  bool hasImplicitObjectReturn = false;
 
 private:
   friend class M::BumpAllocator;

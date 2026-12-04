@@ -111,7 +111,7 @@ struct MLASparseConfig[
     comptime output_swizzle_mode = TensorMapSwizzle.SWIZZLE_128B
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         *,
         num_q_heads: Int,
@@ -256,7 +256,7 @@ struct QKMMAOp[dtype: DType, accum_dtype: DType, config: MLASparseConfig]:
 
     @staticmethod
     @inline(.always)
-    def smem_descriptor_q(
+    fn smem_descriptor_q(
         q_smem: UnsafePointer[Scalar[Self.dtype], address_space=.SHARED, ...],
     ) -> MMASmemDescriptorPair:
         return smem_descriptor[
@@ -268,7 +268,7 @@ struct QKMMAOp[dtype: DType, accum_dtype: DType, config: MLASparseConfig]:
 
     @staticmethod
     @inline(.always)
-    def tmem_descriptor_q(
+    fn tmem_descriptor_q(
         q_smem: UnsafePointer[Scalar[Self.dtype], address_space=.SHARED, ...],
     ) -> MMASmemDescriptorPair:
         return smem_descriptor[
@@ -280,7 +280,7 @@ struct QKMMAOp[dtype: DType, accum_dtype: DType, config: MLASparseConfig]:
 
     @staticmethod
     @inline(.always)
-    def descriptor_k_p0(
+    fn descriptor_k_p0(
         k_smem: UnsafePointer[Scalar[Self.dtype], address_space=.SHARED, ...],
     ) -> MMASmemDescriptorPair:
         return smem_descriptor[
@@ -292,7 +292,7 @@ struct QKMMAOp[dtype: DType, accum_dtype: DType, config: MLASparseConfig]:
 
     @staticmethod
     @inline(.always)
-    def descriptor_k_p1(
+    fn descriptor_k_p1(
         k_smem: UnsafePointer[Scalar[Self.dtype], address_space=.SHARED, ...],
     ) -> MMASmemDescriptorPair:
         return smem_descriptor[
@@ -352,7 +352,7 @@ struct SVMMAType[dtype: DType, accum_dtype: DType, config: MLASparseConfig]:
     # wrong O values.
     @staticmethod
     @inline(.always)
-    def descriptor_s(
+    fn descriptor_s(
         s_smem: UnsafePointer[Scalar[Self.dtype], address_space=.SHARED, ...],
     ) -> MMASmemDescriptorPair:
         return smem_descriptor[
@@ -370,7 +370,7 @@ struct SVMMAType[dtype: DType, accum_dtype: DType, config: MLASparseConfig]:
     # reads cols 128..255 with a shifted base pointer).
     @staticmethod
     @inline(.always)
-    def descriptor_v(
+    fn descriptor_v(
         v_smem: UnsafePointer[Scalar[Self.dtype], address_space=.SHARED, ...],
     ) -> MMASmemDescriptorPair:
         return smem_descriptor[
@@ -519,7 +519,7 @@ struct MLAPrefillSparseCommon[
 
     @inline(.always)
     @staticmethod
-    def _load_q_prologue(
+    fn _load_q_prologue(
         full_q_ptr: UnsafePointer[
             mut=True, Scalar[Self.config.qkv_dtype], address_space=.SHARED, ...
         ],
@@ -633,7 +633,7 @@ struct MLAPrefillSparseCommon[
 
     @inline(.always)
     @staticmethod
-    def mma[
+    fn mma[
         # Under FP8 the K/V producer warpgroups credit k_p*_ready /
         # v_p*_ready via a manual arrive() after the FP8->BF16 convert,
         # not via TMA complete_transaction. Skip the expect_bytes calls
@@ -886,7 +886,7 @@ struct MLAPrefillSparseCommon[
 
     @inline(.always)
     @staticmethod
-    def cp_q_from_smem_to_tmem(
+    fn cp_q_from_smem_to_tmem(
         smem_desc: MMASmemDescriptorPair,
         tmem_addr: UInt32,
     ):
@@ -926,7 +926,7 @@ struct MLAPrefillSparseCommon[
 
     @inline(.always)
     @staticmethod
-    def _raw_indices_to_tma_rows(
+    fn _raw_indices_to_tma_rows(
         kv_lut: Self.KVLUTType, raw: SIMD[.int32, 4]
     ) -> SIMD[.int32, 4]:
         """Map raw sparse `indices` entries to physical gather4 TMA rows.
@@ -953,7 +953,7 @@ struct MLAPrefillSparseCommon[
 
     @inline(.always)
     @staticmethod
-    def kv_valid_producer(
+    fn kv_valid_producer(
         indices: TileTensor[.uint32, address_space=.GENERIC, ...],
         is_k_valid_ptr: UnsafePointer[
             mut=True, UInt8, address_space=.SHARED, ...

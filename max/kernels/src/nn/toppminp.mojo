@@ -28,7 +28,7 @@ from nn.softmax import softmax_inline
 
 
 @inline(.always)
-def top_p_sampling[
+fn top_p_sampling[
     dtype: DType,
     out_idx_type: DType,
     //,
@@ -68,7 +68,7 @@ def top_p_sampling[
 
 
 @inline(.always)
-def min_p_sampling[
+fn min_p_sampling[
     dtype: DType,
     out_idx_type: DType,
     //,
@@ -106,7 +106,7 @@ def min_p_sampling[
 
 
 @inline(.always)
-def _topp_minp_sampling[
+fn _topp_minp_sampling[
     dtype: DType,
     out_idx_type: DType,
     //,
@@ -185,7 +185,7 @@ def _topp_minp_sampling[
 
     @__parameter
     @__copy_capture(input_logits)
-    def apply_temperature[
+    fn apply_temperature[
         _simd_width: Int
     ](coords: Coord) -> SIMD[dtype, _simd_width]:
         var val = input_logits.load[width=_simd_width](coords)
@@ -249,7 +249,7 @@ def _topp_minp_sampling[
 
 
 @inline(.always)
-def sort_buf_descending[
+fn sort_buf_descending[
     dtype: DType, out_idx_type: DType
 ](
     mut buf_keys: TileTensor[mut=True, dtype, ...],
@@ -278,7 +278,7 @@ def sort_buf_descending[
         merge_sort_recursive(buf_keys, buf_ids, start, end)
 
 
-def merge_sort_recursive[
+fn merge_sort_recursive[
     dtype: DType,
     out_idx_type: DType,
 ](
@@ -311,7 +311,7 @@ def merge_sort_recursive[
 
 
 @inline(.always)
-def merge[
+fn merge[
     dtype: DType, out_idx_type: DType
 ](
     mut buf_keys: TileTensor[mut=True, dtype, ...],

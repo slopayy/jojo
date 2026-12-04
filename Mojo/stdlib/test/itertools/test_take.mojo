@@ -19,7 +19,7 @@ from std.testing import (
 )
 
 
-def test_take_basic() raises:
+fn test_take_basic() raises:
     """Tests basic take behavior."""
     var nums = [1, 2, 3, 4, 5]
     var it = take(nums, 3)
@@ -31,7 +31,7 @@ def test_take_basic() raises:
         _ = next(it)
 
 
-def test_take_more_than_available() raises:
+fn test_take_more_than_available() raises:
     """Tests take when count exceeds iterable length."""
     var nums = [1, 2, 3]
     var it = take(nums, 10)
@@ -43,7 +43,7 @@ def test_take_more_than_available() raises:
         _ = next(it)
 
 
-def test_take_zero() raises:
+fn test_take_zero() raises:
     """Tests take with count=0 yields nothing."""
     var nums = [1, 2, 3]
     var it = take(nums, 0)
@@ -52,7 +52,7 @@ def test_take_zero() raises:
         _ = next(it)
 
 
-def test_take_empty() raises:
+fn test_take_empty() raises:
     """Tests take on an empty iterable."""
     var empty = List[Int]()
     var it = take(empty, 5)
@@ -61,7 +61,7 @@ def test_take_empty() raises:
         _ = next(it)
 
 
-def test_take_all() raises:
+fn test_take_all() raises:
     """Tests take with count equal to iterable length."""
     var nums = [10, 20, 30]
     var it = take(nums, 3)
@@ -73,7 +73,7 @@ def test_take_all() raises:
         _ = next(it)
 
 
-def test_take_single() raises:
+fn test_take_single() raises:
     """Tests take with count=1."""
     var nums = [42, 99]
     var it = take(nums, 1)
@@ -83,7 +83,7 @@ def test_take_single() raises:
         _ = next(it)
 
 
-def test_take_in_for_loop() raises:
+fn test_take_in_for_loop() raises:
     """Tests take iterator in a for loop."""
     var nums = [1, 2, 3, 4, 5]
     var results = List[Int]()
@@ -97,7 +97,7 @@ def test_take_in_for_loop() raises:
     assert_equal(results[2], 3)
 
 
-def test_take_from_range() raises:
+fn test_take_from_range() raises:
     """Tests take on a range."""
     var it = take(range(100), 4)
 
@@ -109,7 +109,7 @@ def test_take_from_range() raises:
         _ = next(it)
 
 
-def test_take_exhausted_stays_exhausted() raises:
+fn test_take_exhausted_stays_exhausted() raises:
     """Tests that once exhausted, take stays exhausted."""
     var nums = [1, 2, 3]
     var it = take(nums, 2)
@@ -122,7 +122,7 @@ def test_take_exhausted_stays_exhausted() raises:
         _ = next(it)
 
 
-def test_take_bounds() raises:
+fn test_take_bounds() raises:
     """Tests bounds() on a take iterator."""
     var nums = [1, 2, 3, 4, 5]
 
@@ -152,7 +152,7 @@ def test_take_bounds() raises:
     assert_equal(upper4, Optional(0))
 
 
-def test_take_owned() raises:
+fn test_take_owned() raises:
     """Tests the consuming (`var`) overload of `take`."""
     var nums: List[Int] = [1, 2, 3, 4, 5]
     var it = take(nums^, 3)
@@ -164,7 +164,7 @@ def test_take_owned() raises:
         _ = next(it)
 
 
-def test_take_copy_independent_advance() raises:
+fn test_take_copy_independent_advance() raises:
     """Tests that `.copy()` on a take iterator produces an independent cursor.
     """
     var nums = [1, 2, 3, 4, 5]
@@ -189,7 +189,7 @@ def test_take_copy_independent_advance() raises:
         _ = next(it2)
 
 
-def test_take_nested() raises:
+fn test_take_nested() raises:
     """Tests composing `take` on top of another `take`."""
     var nums = [1, 2, 3, 4, 5]
     var results = List[Int]()
@@ -202,5 +202,5 @@ def test_take_nested() raises:
     assert_equal(results[1], 2)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

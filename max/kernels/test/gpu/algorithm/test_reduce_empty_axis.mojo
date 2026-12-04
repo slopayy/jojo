@@ -74,7 +74,7 @@ from std.utils.index import Index
 from std.utils.numerics import min_finite
 
 
-def _test_reduce_sum_stale_buffer_gpu[dtype: DType = DType.float32]() raises:
+fn _test_reduce_sum_stale_buffer_gpu[dtype: DType = DType.float32]() raises:
     """The originally reported pattern for `sum`: real axis, then empty
     axis, same output buffer."""
     with DeviceContext() as ctx:
@@ -99,7 +99,7 @@ def _test_reduce_sum_stale_buffer_gpu[dtype: DType = DType.float32]() raises:
         var out_ptr = out_d.unsafe_ptr()
 
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var in_buf} -> SIMD[dtype, width]:
             var idx = in_buf.layout(coords)
@@ -108,7 +108,7 @@ def _test_reduce_sum_stale_buffer_gpu[dtype: DType = DType.float32]() raises:
             ](idx)
 
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[dtype, width]) {var out_ptr}:
             # `out_ptr` is 1-D (`num_rows` elements) while `coords` carries
@@ -150,7 +150,7 @@ def _test_reduce_sum_stale_buffer_gpu[dtype: DType = DType.float32]() raises:
         _ = out_d^
 
 
-def _test_reduce_max_stale_buffer_gpu[dtype: DType = DType.float32]() raises:
+fn _test_reduce_max_stale_buffer_gpu[dtype: DType = DType.float32]() raises:
     """Same pattern for `max` — the ambiguous monoid. Identity is
     `ReduceMax`'s `min_finite`, not a raise; see the module docstring."""
     with DeviceContext() as ctx:
@@ -176,7 +176,7 @@ def _test_reduce_max_stale_buffer_gpu[dtype: DType = DType.float32]() raises:
         var out_ptr = out_d.unsafe_ptr()
 
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var in_buf} -> SIMD[dtype, width]:
             var idx = in_buf.layout(coords)
@@ -185,7 +185,7 @@ def _test_reduce_max_stale_buffer_gpu[dtype: DType = DType.float32]() raises:
             ](idx)
 
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[dtype, width]) {var out_ptr}:
             # See `test_reduce_sum_stale_buffer_gpu`'s `output_fn` for why
@@ -218,7 +218,7 @@ def _test_reduce_max_stale_buffer_gpu[dtype: DType = DType.float32]() raises:
         _ = out_d^
 
 
-def _test_reduce_argmax_stale_buffer_gpu[dtype: DType = DType.float32]() raises:
+fn _test_reduce_argmax_stale_buffer_gpu[dtype: DType = DType.float32]() raises:
     """Same pattern for `argmax`. A real run picks a real winning index
     (not `0`), so a stale-buffer bug can't hide behind the identity index
     also being `0`."""
@@ -250,7 +250,7 @@ def _test_reduce_argmax_stale_buffer_gpu[dtype: DType = DType.float32]() raises:
         var out_ptr = out_d.unsafe_ptr()
 
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var in_buf} -> SIMD[dtype, width]:
             var idx = in_buf.layout(coords)
@@ -259,7 +259,7 @@ def _test_reduce_argmax_stale_buffer_gpu[dtype: DType = DType.float32]() raises:
             ](idx)
 
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[out_dtype, width]) {var out_ptr}:
             # See `test_reduce_sum_stale_buffer_gpu`'s `output_fn` for why
@@ -291,7 +291,7 @@ def _test_reduce_argmax_stale_buffer_gpu[dtype: DType = DType.float32]() raises:
         _ = out_d^
 
 
-def _max_non_inner_real_then_empty[
+fn _max_non_inner_real_then_empty[
     dtype: DType = DType.float32
 ](num_cols: Int) raises:
     """`reduce_max` over `[axis, num_cols]` on axis 0 — real axis first,
@@ -313,13 +313,13 @@ def _max_non_inner_real_then_empty[
         var out_ptr = out_d.unsafe_ptr()
 
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {} -> SIMD[dtype, width]:
             return SIMD[dtype, width](real_value)
 
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[dtype, width]) {var out_ptr}:
             # Non-inner axis, so the output column is the *inner* coord.
@@ -345,18 +345,18 @@ def _max_non_inner_real_then_empty[
         _ = out_d^
 
 
-def test_reduce_max_non_inner_stale_buffer_gpu() raises:
+fn test_reduce_max_non_inner_stale_buffer_gpu() raises:
     """Non-inner axis, few columns: the cooperative `_BlockKernel` tier."""
     _max_non_inner_real_then_empty(num_cols=3)
 
 
-def test_reduce_max_non_inner_tiled_stale_buffer_gpu() raises:
+fn test_reduce_max_non_inner_tiled_stale_buffer_gpu() raises:
     """Non-inner axis, enough columns to clear the tiled tier's occupancy
     gate, so the row count is the one `_TiledKernel` computes."""
     _max_non_inner_real_then_empty(num_cols=4096)
 
 
-def _test_reduce_sum_rank1_stale_buffer_gpu[
+fn _test_reduce_sum_rank1_stale_buffer_gpu[
     dtype: DType = DType.float32
 ]() raises:
     """Rank 1, `(0,)`: excluding `axis` leaves no dims to multiply, so the
@@ -374,13 +374,13 @@ def _test_reduce_sum_rank1_stale_buffer_gpu[
         var out_ptr = out_d.unsafe_ptr()
 
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {} -> SIMD[dtype, width]:
             return SIMD[dtype, width](real_value)
 
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[dtype, width]) {var out_ptr}:
             out_ptr.unsafe_store[width=width](0, val)
@@ -402,7 +402,7 @@ def _test_reduce_sum_rank1_stale_buffer_gpu[
         _ = out_d^
 
 
-def _test_reduce_mean_int_empty_axis_gpu[dtype: DType = DType.int32]() raises:
+fn _test_reduce_mean_int_empty_axis_gpu[dtype: DType = DType.int32]() raises:
     """Integer `mean` on device — the case `reduce_mean`'s divisor
     substitution exists for. `SIMD.__truediv__` lowers to a raw `pop.div`
     with no zero-guard, so an unsubstituted empty axis is a hardware fault
@@ -421,13 +421,13 @@ def _test_reduce_mean_int_empty_axis_gpu[dtype: DType = DType.int32]() raises:
         var out_ptr = out_d.unsafe_ptr()
 
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {} -> SIMD[dtype, width]:
             return SIMD[dtype, width](real_value)
 
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[dtype, width]) {var out_ptr}:
             out_ptr.unsafe_store[width=width](Int(coords[0].value()), val)
@@ -453,7 +453,7 @@ def _test_reduce_mean_int_empty_axis_gpu[dtype: DType = DType.int32]() raises:
         _ = out_d^
 
 
-def _test_reduce_mean_float_empty_axis_gpu[
+fn _test_reduce_mean_float_empty_axis_gpu[
     dtype: DType = DType.float32
 ]() raises:
     """Float `mean` on device relies on IEEE-754 `0 * inf = NaN` surviving
@@ -472,13 +472,13 @@ def _test_reduce_mean_float_empty_axis_gpu[
         var out_ptr = out_d.unsafe_ptr()
 
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {} -> SIMD[dtype, width]:
             return SIMD[dtype, width](real_value)
 
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[dtype, width]) {var out_ptr}:
             out_ptr.unsafe_store[width=width](Int(coords[0].value()), val)
@@ -502,29 +502,29 @@ def _test_reduce_mean_float_empty_axis_gpu[
         _ = out_d^
 
 
-def test_reduce_sum_stale_buffer_gpu() raises:
+fn test_reduce_sum_stale_buffer_gpu() raises:
     _test_reduce_sum_stale_buffer_gpu()
 
 
-def test_reduce_max_stale_buffer_gpu() raises:
+fn test_reduce_max_stale_buffer_gpu() raises:
     _test_reduce_max_stale_buffer_gpu()
 
 
-def test_reduce_argmax_stale_buffer_gpu() raises:
+fn test_reduce_argmax_stale_buffer_gpu() raises:
     _test_reduce_argmax_stale_buffer_gpu()
 
 
-def test_reduce_sum_rank1_stale_buffer_gpu() raises:
+fn test_reduce_sum_rank1_stale_buffer_gpu() raises:
     _test_reduce_sum_rank1_stale_buffer_gpu()
 
 
-def test_reduce_mean_int_empty_axis_gpu() raises:
+fn test_reduce_mean_int_empty_axis_gpu() raises:
     _test_reduce_mean_int_empty_axis_gpu()
 
 
-def test_reduce_mean_float_empty_axis_gpu() raises:
+fn test_reduce_mean_float_empty_axis_gpu() raises:
     _test_reduce_mean_float_empty_axis_gpu()
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -116,7 +116,7 @@ struct DeviceGraphNode[arena_origin: ImmOrigin](
     """Opaque integer identifier of the node within its graph builder."""
 
     @inline(.always)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes a human-readable representation of this node handle.
 
         Args:
@@ -142,7 +142,7 @@ struct _GraphDepArgs[origin: ImmOrigin](TrivialRegisterPassable):
 
 @doc_hidden
 @inline(.always)
-def _pack_dep_args[
+fn _pack_dep_args[
     o: ImmOrigin
 ](deps: Span[DeviceGraphNode[o], _]) -> _GraphDepArgs[deps.origin]:
     """Packs an explicit dependency list into the (ids, count) pair used by
@@ -184,7 +184,7 @@ struct DeviceGraphMemoryPool(Equatable, ImplicitlyCopyable, Writable):
     var _handle: _DeviceGraphMemoryPoolPtr[mut=True]
     var _ctx: DeviceContext
 
-    def __init__(out self, ctx: DeviceContext):
+    fn __init__(out self, ctx: DeviceContext):
         """Creates a fresh pool bound to the context's device.
 
         Args:
@@ -199,7 +199,7 @@ struct DeviceGraphMemoryPool(Equatable, ImplicitlyCopyable, Writable):
         ](ctx._handle)
         self._ctx = ctx
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         """Creates a copy of an existing pool handle by incrementing its
         reference count.
 
@@ -215,7 +215,7 @@ struct DeviceGraphMemoryPool(Equatable, ImplicitlyCopyable, Writable):
         self._handle = copy._handle
         self._ctx = copy._ctx
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         """Releases this reference to the pool."""
         # void AsyncRT_DeviceGraphMemoryPool_release(DeviceGraphMemoryPool *pool)
         external_call[
@@ -224,10 +224,10 @@ struct DeviceGraphMemoryPool(Equatable, ImplicitlyCopyable, Writable):
             _DeviceGraphMemoryPoolPtr[mut=True],
         ](self._handle)
 
-    def __eq__(self, other: DeviceGraphMemoryPool) -> Bool:
+    fn __eq__(self, other: DeviceGraphMemoryPool) -> Bool:
         return self._handle == other._handle
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(
             "DeviceGraphCache(", self._handle, ", ", self._ctx.api(), ")"
         )
@@ -285,7 +285,7 @@ struct DeviceGraphCache(Movable):
     context. The general assumption this type makes is that locks are held for
     a very short duration."""
 
-    def __init__(out self):
+    fn __init__(out self):
         """Creates an empty cache."""
         self._cache = {}
         self._pools = {}
@@ -293,7 +293,7 @@ struct DeviceGraphCache(Movable):
         self._lock = BlockingSpinLock()
 
     @staticmethod
-    def make_key[
+    fn make_key[
         *Ts: DeviceGraphInput
     ](
         build: Some[def[o: ImmOrigin](mut DeviceGraphBuilder[o]) raises],
@@ -319,7 +319,7 @@ struct DeviceGraphCache(Movable):
         return Self._make_key(build, inputs)
 
     @staticmethod
-    def make_key[
+    fn make_key[
         *Ts: DeviceGraphInput
     ](*inputs: *Ts,) -> String:
         """Derives the input-only cache key for a graph.
@@ -348,14 +348,14 @@ struct DeviceGraphCache(Movable):
         return key^
 
     @staticmethod
-    def _closure_key(func: Some[AnyType]) -> String:
+    fn _closure_key(func: Some[AnyType]) -> String:
         comptime name = reflect[type_of(func)].name()
         return String(name)
 
     # Takes the pack itself so a variadic caller can forward its own inputs,
     # which the variadic spelling above cannot express.
     @staticmethod
-    def _make_key[
+    fn _make_key[
         origin: ImmOrigin, //, *Ts: DeviceGraphInput
     ](
         build: Some[def[o: ImmOrigin](mut DeviceGraphBuilder[o]) raises],
@@ -383,7 +383,7 @@ struct DeviceGraphCache(Movable):
 
         return key^
 
-    def lookup(mut self, key: String) -> Optional[DeviceGraph]:
+    fn lookup(mut self, key: String) -> Optional[DeviceGraph]:
         """Returns the graph stored under a key, if there is one.
 
         Args:
@@ -397,7 +397,7 @@ struct DeviceGraphCache(Movable):
             # entry.
             return self._cache.find(key)
 
-    def cache(mut self, var key: String, var graph: DeviceGraph) -> DeviceGraph:
+    fn cache(mut self, var key: String, var graph: DeviceGraph) -> DeviceGraph:
         """Interns the device graph identified by the given key.
 
         If there is already a graph identified by the given key, that graph is
@@ -420,7 +420,7 @@ struct DeviceGraphCache(Movable):
             return graph^
 
     @doc_hidden
-    def get_or_create_pool(
+    fn get_or_create_pool(
         mut self, ctx: DeviceContext
     ) -> DeviceGraphMemoryPool:
         """Returns the shared memory pool for a device context, creating it on
@@ -450,7 +450,7 @@ struct DeviceGraphCache(Movable):
             return pool^
 
     @doc_hidden
-    def get_or_create_stable_slots[
+    fn get_or_create_stable_slots[
         N: Int
     ](
         mut self,
@@ -509,7 +509,7 @@ struct DeviceGraphCache(Movable):
             return slots^
 
     @staticmethod
-    def _slots_of(
+    fn _slots_of(
         buffers: List[DeviceBuffer[DType.uint64]],
     ) -> List[StableAddr]:
         var slots = List[StableAddr](capacity=len(buffers))
@@ -528,7 +528,7 @@ struct DeviceGraphCache(Movable):
 trait DeviceGraphInput(ImplicitlyCopyable):
     """A device graph input that contributes to the graph's cache key."""
 
-    def write_graph_key(self, mut writer: Some[Writer]):
+    fn write_graph_key(self, mut writer: Some[Writer]):
         """Writes this input's contribution to a graph's cache key.
 
         Write whatever distinguishes graphs that must not be shared: two inputs
@@ -542,7 +542,7 @@ trait DeviceGraphInput(ImplicitlyCopyable):
         """
         ...
 
-    def allocate_stable(self, mut builder: DeviceGraphBuilder) raises -> Self:
+    fn allocate_stable(self, mut builder: DeviceGraphBuilder) raises -> Self:
         """Returns a graph-owned value of this type for the graph to record.
 
         Allocate through
@@ -596,10 +596,10 @@ struct DeviceGraph(ImplicitlyCopyable, Writable):
     var _handle: _DeviceGraphPtr[mut=True]
 
     @doc_hidden
-    def __init__(out self, handle: _DeviceGraphPtr[mut=True]):
+    fn __init__(out self, handle: _DeviceGraphPtr[mut=True]):
         self._handle = handle
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         """Creates a copy of an existing device graph by incrementing its
         reference count.
 
@@ -614,7 +614,7 @@ struct DeviceGraph(ImplicitlyCopyable, Writable):
         ](copy._handle)
         self._handle = copy._handle
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         """Releases resources associated with this device graph."""
         # void AsyncRT_DeviceGraph_release(DeviceGraph *graph)
         external_call[
@@ -624,7 +624,7 @@ struct DeviceGraph(ImplicitlyCopyable, Writable):
         ](self._handle)
 
     @doc_hidden
-    def take_handle(deinit self) -> _DeviceGraphPtr[mut=True]:
+    fn take_handle(deinit self) -> _DeviceGraphPtr[mut=True]:
         """Surrenders the owning handle net-zero, suppressing the destructor.
 
         Returns:
@@ -633,7 +633,7 @@ struct DeviceGraph(ImplicitlyCopyable, Writable):
         """
         return self._handle
 
-    def replay(self) raises:
+    fn replay(self) raises:
         """Replays the captured sequence of GPU operations.
 
         Submits the pre-captured sequence of operations for execution on the
@@ -676,7 +676,7 @@ struct DeviceGraph(ImplicitlyCopyable, Writable):
         )
 
     @staticmethod
-    def replay_collective[
+    fn replay_collective[
         N: Int
     ](graphs: Array[DeviceGraph, N], ctxs: Array[DeviceContext, N],) raises:
         """Replays the graphs of a collective, publishing their stable
@@ -722,7 +722,7 @@ struct DeviceGraph(ImplicitlyCopyable, Writable):
         for ctx in ctxs:
             ctx.synchronize()
 
-    def _patch_stable_addresses(self) raises:
+    fn _patch_stable_addresses(self) raises:
         """Enqueues the writes that publish this graph's
         [`DeviceGraphBuilder.place_stable()`](/api/mojo/max/gpu/host/device_graph/DeviceGraphBuilder/#place_stable)
         values into their stable address slots.
@@ -747,7 +747,7 @@ struct DeviceGraph(ImplicitlyCopyable, Writable):
         )
 
     @staticmethod
-    def create_collective[
+    fn create_collective[
         N: Int,
         //,
     ](
@@ -857,7 +857,7 @@ struct DeviceGraph(ImplicitlyCopyable, Writable):
             key.write(t"|Device({ctx.id()})|")
             key.write(key_for[i]())
 
-            def build(mut b: DeviceGraphBuilder[_]) raises {imm}:
+            fn build(mut b: DeviceGraphBuilder[_]) raises {imm}:
                 b._set_stable_slots(slots.copy())
                 build_for[i](b)
 
@@ -891,7 +891,7 @@ struct DeviceGraph(ImplicitlyCopyable, Writable):
         )
 
     @staticmethod
-    def create[
+    fn create[
         *Ts: DeviceGraphInput,
     ](
         ctx: DeviceContext,
@@ -951,11 +951,11 @@ struct DeviceGraph(ImplicitlyCopyable, Writable):
         """
         var ctxs: Array[DeviceContext, 1] = [ctx]
 
-        def collective_key[n: Int]() {imm} -> String:
+        fn collective_key[n: Int]() {imm} -> String:
             comptime assert n == 0
             return DeviceGraphCache._make_key(build, inputs)
 
-        def collective_build[
+        fn collective_build[
             n: Int
         ](mut builder: DeviceGraphBuilder[_]) raises {imm}:
             comptime assert n == 0
@@ -971,7 +971,7 @@ struct DeviceGraph(ImplicitlyCopyable, Writable):
         return graphs[0]
 
     @staticmethod
-    def create(
+    fn create(
         ctx: DeviceContext,
         build: Some[def[o: ImmOrigin](mut DeviceGraphBuilder[o]) raises],
     ) raises -> DeviceGraph:
@@ -1048,7 +1048,7 @@ struct DeviceGraph(ImplicitlyCopyable, Writable):
         return builder^.instantiate()
 
     @staticmethod
-    def _create(
+    fn _create(
         ctx: DeviceContext,
         build: Some[def[o: ImmOrigin](mut DeviceGraphBuilder[o]) raises],
         pool: DeviceGraphMemoryPool,
@@ -1179,7 +1179,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
     root instead of constructing a fresh one each call."""
 
     @doc_hidden
-    def __init__(
+    fn __init__(
         out self,
         handle: _DeviceGraphBuilderPtr[mut=True],
         ctx: DeviceContext,
@@ -1215,11 +1215,11 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         self._recording_ctx._owning = True
 
     @doc_hidden
-    def _set_stable_slots(mut self, var slots: List[StableAddr]):
+    fn _set_stable_slots(mut self, var slots: List[StableAddr]):
         self._stable = slots^
 
     @inline(.always)
-    def context(self) -> DeviceContext:
+    fn context(self) -> DeviceContext:
         """Returns the device context this builder records against.
 
         Unlike the `context()` accessors on buffer types, this is a non-raising
@@ -1232,7 +1232,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         return self._ctx
 
     @inline(.never)
-    def recording_context(self) raises -> DeviceContext:
+    fn recording_context(self) raises -> DeviceContext:
         """Returns a `DeviceContext` view that records into this builder.
 
         Operations enqueued through the returned context (kernel launches,
@@ -1296,7 +1296,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
 
     @doc_hidden
     @inline(.always)
-    def _merge_implicit(
+    fn _merge_implicit(
         self, var dependencies: List[Self.Node]
     ) -> List[Self.Node]:
         """Unions the active scope's implicit predecessor into `dependencies`.
@@ -1332,7 +1332,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
             dependencies.extend(Span(self._implicit_deps))
         return dependencies^
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         """Releases resources associated with this graph builder."""
         # void AsyncRT_DeviceGraphBuilder_release(DeviceGraphBuilder *builder)
         external_call[
@@ -1342,7 +1342,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         ](self._handle)
 
     @doc_hidden
-    def _last_node_id(self) -> Optional[Int32]:
+    fn _last_node_id(self) -> Optional[Int32]:
         """Returns the id of the most recently added node, or None if no
         nodes have been added yet.
 
@@ -1362,7 +1362,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         return id
 
     @doc_hidden
-    def _last_node(self) -> Optional[Self.Node]:
+    fn _last_node(self) -> Optional[Self.Node]:
         """Returns a handle to the most recently added node, or `None`
         if no nodes have been added yet.
 
@@ -1378,7 +1378,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         return None
 
     @inline(.always)
-    def add_function[
+    fn add_function[
         *Ts: DevicePassable
     ](
         self,
@@ -1447,7 +1447,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         return self._last_node().value()
 
     @inline(.always)
-    def add_function[
+    fn add_function[
         *Ts: AnyType
     ](
         self,
@@ -1520,7 +1520,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         return self._last_node().value()
 
     @inline(.always)
-    def add_function[
+    fn add_function[
         declared_arg_types: TypeList[Trait=AnyType, ...],
         //,
         func: def(* args: * declared_arg_types) thin -> None,
@@ -1644,7 +1644,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         )
 
     @inline(.never)
-    def add_function[
+    fn add_function[
         FuncType: DevicePassable & def() -> None,
         //,
         dump_asm: _DumpPath = False,
@@ -1773,7 +1773,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         return self._last_node().value()
 
     @inline(.never)
-    def add_function[
+    fn add_function[
         FuncType: RegisterPassable & def() -> None,
         //,
         dump_asm: _DumpPath = False,
@@ -1888,7 +1888,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         return self._last_node().value()
 
     @inline(.never)
-    def add_copy[
+    fn add_copy[
         dtype: DType
     ](
         self,
@@ -1939,7 +1939,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         return self._last_node().value()
 
     @inline(.never)
-    def add_copy[
+    fn add_copy[
         dtype: DType
     ](
         self,
@@ -1990,7 +1990,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         return self._last_node().value()
 
     @inline(.never)
-    def add_copy[
+    fn add_copy[
         dtype: DType
     ](
         self,
@@ -2043,7 +2043,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         return self._last_node().value()
 
     @inline(.never)
-    def add_memset[
+    fn add_memset[
         dtype: DType
     ](
         self,
@@ -2117,7 +2117,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         return self._last_node().value()
 
     @inline(.never)
-    def add_empty(
+    fn add_empty(
         self,
         *,
         var dependencies: List[Self.Node] = [],
@@ -2160,7 +2160,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         return self._last_node().value()
 
     @inline(.never)
-    def region(
+    fn region(
         mut self,
         work: Some[def[o: ImmOrigin](mut DeviceGraphBuilder[o]) raises],
         *,
@@ -2261,7 +2261,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         return result
 
     @inline(.never)
-    def add_output(self, var output: AnyAsyncValueRef):
+    fn add_output(self, var output: AnyAsyncValueRef):
         """Add a value as an output for the resulting device graph.
 
         The graph records the output so its backing memory outlives the graph
@@ -2279,7 +2279,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         ](self._handle, output^.take_handle())
 
     @inline(.never)
-    def num_outputs(self) -> Int:
+    fn num_outputs(self) -> Int:
         """Returns the number of outputs registered on the device graph.
 
         Returns:
@@ -2296,7 +2296,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         )
 
     @inline(.never)
-    def add_input[T: DeviceGraphInput](mut self, input: T) raises -> T:
+    fn add_input[T: DeviceGraphInput](mut self, input: T) raises -> T:
         """Gives an input a stable location the graph can record against.
 
         A recorded graph bakes in the addresses it was built with, so it cannot
@@ -2324,7 +2324,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         return input.allocate_stable(self)
 
     @inline(.never)
-    def num_inputs(self) -> Int:
+    fn num_inputs(self) -> Int:
         """Returns the number of stable inputs registered on the device graph.
 
         Returns:
@@ -2342,7 +2342,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         )
 
     @inline(.never)
-    def register_in_place_input(mut self):
+    fn register_in_place_input(mut self):
         """Registers an in-place input marker at the current input position.
 
         Used by `DeviceGraphInput.allocate_stable` implementations for mutable
@@ -2363,7 +2363,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
 
     @doc_hidden
     @inline(.never)
-    def instantiate(var self) raises -> DeviceGraph:
+    fn instantiate(var self) raises -> DeviceGraph:
         """Instantiates the constructed graph into an executable device graph.
 
         Finalizes the graph construction and produces a `DeviceGraph` that
@@ -2395,7 +2395,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         return DeviceGraph(result)
 
     @inline(.never)
-    def create_buffer[
+    fn create_buffer[
         dtype: DType
     ](self, size: Int, is_host: Bool, out result: DeviceBuffer[dtype]) raises:
         """Allocates a buffer for use in the current device graph.
@@ -2442,7 +2442,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         result = {cpp_handle, device_ptr.value()}
 
     @inline(.never)
-    def create_input_buffer[
+    fn create_input_buffer[
         dtype: DType
     ](self, size: Int, is_host: Bool, out result: DeviceBuffer[dtype]) raises:
         """Allocates a buffer and registers it as a stable graph input.
@@ -2477,7 +2477,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
             NoneType,
         ](self._handle, result._handle)
 
-    def get_stable(mut self, index: Int) raises -> StableAddr:
+    fn get_stable(mut self, index: Int) raises -> StableAddr:
         """Returns stable address slot `index` of this graph's collective.
 
         Args:
@@ -2492,7 +2492,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         self._check_stable_index(index)
         return self._stable[index]
 
-    def place_stable(
+    fn place_stable(
         mut self,
         index: Int,
         source: Pointer[mut=True, NoneType, _],
@@ -2527,7 +2527,7 @@ struct DeviceGraphBuilder[arena_origin: ImmOrigin](Movable):
         ](self._handle, slot.ptr, source)
         return slot
 
-    def _check_stable_index(self, index: Int) raises:
+    fn _check_stable_index(self, index: Int) raises:
         if index < 0 or index >= len(self._stable):
             raise Error(
                 String(
@@ -2575,7 +2575,7 @@ struct _DeviceGraphBuilderEnqueuer[
     edges."""
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         ref[Self.builder_origin] builder: DeviceGraphBuilder[Self.arena_origin],
         var dependencies: List[Self.Node],
@@ -2595,7 +2595,7 @@ struct _DeviceGraphBuilderEnqueuer[
         self._dependencies = dependencies^
 
     @inline(.always)
-    def enqueue[
+    fn enqueue[
         args_origin: MutOrigin, //
     ](
         self,

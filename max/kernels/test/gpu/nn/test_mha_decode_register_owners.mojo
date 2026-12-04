@@ -27,7 +27,7 @@ from nn.attention.mha_mask import NullMask
 from nn.attention.mha_operand import TileTensorMHAOperand, MHAOperand
 
 
-def _decode_kernel[
+fn _decode_kernel[
     dtype: DType, k_t: MHAOperand, v_t: MHAOperand
 ](
     q: UnsafePointer[Scalar[dtype], ImmutAnyOrigin],
@@ -66,7 +66,7 @@ def _decode_kernel[
     )
 
 
-def _check_decode[dtype: DType](ctx: DeviceContext) raises:
+fn _check_decode[dtype: DType](ctx: DeviceContext) raises:
     comptime heads = 4
     comptime depth = 64
     comptime query_rows = 16
@@ -179,7 +179,7 @@ def _check_decode[dtype: DType](ctx: DeviceContext) raises:
         assert_equal(out_host[i], Scalar[dtype](42))
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         _check_decode[.bfloat16](ctx)
         _check_decode[.float16](ctx)

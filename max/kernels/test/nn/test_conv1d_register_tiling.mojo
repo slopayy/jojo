@@ -55,7 +55,7 @@ comptime input_shape = row_major[N, W, C]()
 comptime filter_shape = row_major[num_micro_tile, S, C, micro_kernel_f_size]()
 
 
-def conv1d_register_tiling(
+fn conv1d_register_tiling(
     output: MutPointer[Scalar[type], _],
     input: ImmPointer[Scalar[type], _],
     filter: ImmPointer[Scalar[type], _],
@@ -102,7 +102,7 @@ def conv1d_register_tiling(
     )
 
 
-def test_conv1d_register_tiling() raises:
+fn test_conv1d_register_tiling() raises:
     var output_stack = Array[Scalar[type], Int(output_shape.product())](
         fill=0.0
     )
@@ -154,5 +154,5 @@ def test_conv1d_register_tiling() raises:
     assert_equal(SIMD[type, simd_size](0), actual)
 
 
-def main() raises:
+fn main() raises:
     test_conv1d_register_tiling()

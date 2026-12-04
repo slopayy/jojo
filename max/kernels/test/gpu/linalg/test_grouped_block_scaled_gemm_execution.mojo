@@ -53,7 +53,7 @@ from linalg.matmul.gpu.sm100_structured.grouped_block_scaled.grouped_block_scale
 )
 
 
-def launch_grouped_gemm_with_templates[
+fn launch_grouped_gemm_with_templates[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -162,7 +162,7 @@ def launch_grouped_gemm_with_templates[
         )
 
 
-def test_existing_kernel_single_group[
+fn test_existing_kernel_single_group[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -376,7 +376,7 @@ def test_existing_kernel_single_group[
         raise Error("Test failed - kernel output does not match cuBLAS")
 
 
-def test_grouped_kernel_single_group[
+fn test_grouped_kernel_single_group[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -691,7 +691,7 @@ def test_grouped_kernel_single_group[
     _ = Pointer(to=a_ptrs_host).as_unsafe_any_origin()[]
 
 
-def test_grouped_kernel_multi_group_same_ptr[
+fn test_grouped_kernel_multi_group_same_ptr[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -998,7 +998,7 @@ def test_grouped_kernel_multi_group_same_ptr[
     _ = Pointer(to=avg_diff).as_unsafe_any_origin()[]
 
 
-def test_grouped_kernel_two_groups_different_ptrs[
+fn test_grouped_kernel_two_groups_different_ptrs[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -1386,7 +1386,7 @@ def test_grouped_kernel_two_groups_different_ptrs[
     _ = Pointer(to=passed).as_unsafe_any_origin()[]
 
 
-def main() raises:
+fn main() raises:
     print("\n" + "=" * 60)
     print("Test: Incremental Grouped Block-Scaled GEMM Execution")
     print("=" * 60)

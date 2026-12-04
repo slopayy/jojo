@@ -22,7 +22,7 @@ from std.testing import assert_almost_equal, TestSuite
 from std.utils.coord import Coord
 
 
-def run_elementwise[
+fn run_elementwise[
     dtype: DType,
     log_fn: def[fn_dtype: DType, fn_width: SIMDLength](
         SIMD[fn_dtype, fn_width]
@@ -44,7 +44,7 @@ def run_elementwise[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=length)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -69,7 +69,7 @@ def run_elementwise[
             )
 
 
-def test_log() raises:
+fn test_log() raises:
     with DeviceContext() as ctx:
         run_elementwise[.float32, log](ctx)
         run_elementwise[.float32, log10](ctx)
@@ -82,5 +82,5 @@ def test_log() raises:
         run_elementwise[.bfloat16, log2](ctx)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

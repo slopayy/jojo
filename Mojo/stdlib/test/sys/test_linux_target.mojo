@@ -21,7 +21,7 @@ from std.testing import assert_equal, assert_false, assert_true
 from std.testing import TestSuite
 
 
-def test_os_query() raises:
+fn test_os_query() raises:
     assert_false(CompilationTarget.is_macos())
     assert_true(CompilationTarget.is_linux())
 
@@ -29,5 +29,5 @@ def test_os_query() raises:
     assert_equal(Endian.native(), Endian.little)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

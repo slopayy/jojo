@@ -25,7 +25,7 @@ from std.utils.index import IndexList
 
 
 @inline(.always)
-def matrix_band_part[
+fn matrix_band_part[
     dtype: DType,
     int_type: DType,
     cond_type: DType,
@@ -73,7 +73,7 @@ def matrix_band_part[
     var lower_diagonal_index = Int(num_lower.load_linear[1](IndexList[1](0)))
     var upper_diagonal_index = Int(num_upper.load_linear[1](IndexList[1](0)))
 
-    def dispatch[
+    fn dispatch[
         exclude: Bool
     ]() raises {
         var input_shape,
@@ -104,7 +104,7 @@ def matrix_band_part[
 
 
 @inline(.always)
-def _matrix_band_part_impl[
+fn _matrix_band_part_impl[
     dtype: DType,
     int_type: DType,
     cond_type: DType,
@@ -140,7 +140,7 @@ def _matrix_band_part_impl[
     comptime assert rank >= 2, "Matrix band only supports rank >=2"
 
     @inline(.always)
-    def func[simd_width: Int, alignment: Int = 1](index: Coord) {var}:
+    fn func[simd_width: Int, alignment: Int = 1](index: Coord) {var}:
         var row = Int(index[rank - 2].value())
         var col = Int(index[rank - 1].value())
 

@@ -52,7 +52,7 @@ from extensibility import (
 
 
 @inline(.always)
-def _remap_one(
+fn _remap_one(
     log_t: Int32,
     batch_u32: UInt32,
     lut: UnsafePointer[mut=False, UInt32, _],
@@ -89,7 +89,7 @@ trait SparseIndexRemap(DevicePassable, TrivialRegisterPassable):
     """Whether `store` writes anything; `False` lets callers skip the batch
     lookup it would need."""
 
-    def offset(self, slots: Int) -> Self:
+    fn offset(self, slots: Int) -> Self:
         """Returns this remap with its output advanced by `slots` slots.
 
         Args:
@@ -100,7 +100,7 @@ trait SparseIndexRemap(DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    def store(self, idx: Int, batch: Int, logical: Int32):
+    fn store(self, idx: Int, batch: Int, logical: Int32):
         """Writes the remapped value of output slot `idx`.
 
         Args:
@@ -121,12 +121,12 @@ struct NoRemap(SparseIndexRemap):
     """Nothing is written."""
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Creates the empty remap."""
         pass
 
     @inline(.always)
-    def offset(self, slots: Int) -> Self:
+    fn offset(self, slots: Int) -> Self:
         """Returns `self`; there is no output to advance.
 
         Args:
@@ -138,7 +138,7 @@ struct NoRemap(SparseIndexRemap):
         return self
 
     @inline(.always)
-    def store(self, idx: Int, batch: Int, logical: Int32):
+    fn store(self, idx: Int, batch: Int, logical: Int32):
         """Does nothing.
 
         Args:
@@ -148,13 +148,13 @@ struct NoRemap(SparseIndexRemap):
         """
         pass
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         """Returns the type name for runtime diagnostics.
 
         Returns:
@@ -192,7 +192,7 @@ struct PagedKVRemap[page_size: Int](SparseIndexRemap):
     """Block ids at or above this (the page count) are invalid."""
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         physical_out: UnsafePointer[mut=True, Int32, _],
         lut: UnsafePointer[UInt32, _],
@@ -220,7 +220,7 @@ struct PagedKVRemap[page_size: Int](SparseIndexRemap):
         self.invalid_block_id = invalid_block_id
 
     @inline(.always)
-    def offset(self, slots: Int) -> Self:
+    fn offset(self, slots: Int) -> Self:
         """Returns this remap with `physical_out` advanced by `slots`.
 
         Args:
@@ -234,7 +234,7 @@ struct PagedKVRemap[page_size: Int](SparseIndexRemap):
         return r
 
     @inline(.always)
-    def store(self, idx: Int, batch: Int, logical: Int32):
+    fn store(self, idx: Int, batch: Int, logical: Int32):
         """Writes `physical_out[idx]` for logical position `logical`.
 
         Args:
@@ -252,13 +252,13 @@ struct PagedKVRemap[page_size: Int](SparseIndexRemap):
             self.invalid_block_id,
         )
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         """Returns the type name for runtime diagnostics.
 
         Returns:
@@ -268,7 +268,7 @@ struct PagedKVRemap[page_size: Int](SparseIndexRemap):
 
 
 @inline(.always)
-def _find_batch_for_row(
+fn _find_batch_for_row(
     r: Int,
     row_offsets: UnsafePointer[mut=False, UInt32, _],
     num_batches: Int,
@@ -283,7 +283,7 @@ def _find_batch_for_row(
 
 
 @__name(t"paged_sparse_kv_index_remap_row_offs_kernel")
-def _paged_sparse_kv_index_remap_row_offs_kernel(
+fn _paged_sparse_kv_index_remap_row_offs_kernel(
     logical: UnsafePointer[Int32, ImmutAnyOrigin],
     row_offsets: UnsafePointer[UInt32, ImmutAnyOrigin],
     lut: UnsafePointer[UInt32, ImmutAnyOrigin],
@@ -324,7 +324,7 @@ def _paged_sparse_kv_index_remap_row_offs_kernel(
     )
 
 
-def paged_sparse_kv_logical_to_physical_indices_from_row_offsets_dispatch[
+fn paged_sparse_kv_logical_to_physical_indices_from_row_offsets_dispatch[
     target: StaticString,
     page_size: Int,
 ](
@@ -413,7 +413,7 @@ def paged_sparse_kv_logical_to_physical_indices_from_row_offsets_dispatch[
 
 
 @inline(.always)
-def paged_sparse_kv_index_remap[
+fn paged_sparse_kv_index_remap[
     target: StaticString,
     page_size: Int,
     indices_stride: Int,

@@ -35,7 +35,7 @@ from kv_cache.paged_sparse_kv_index_remap import (
 
 
 @inline(.always)
-def _find_batch_for_row_ref(
+fn _find_batch_for_row_ref(
     r: Int,
     row_offsets: ImmPointer[UInt32, _],
     num_batches: Int,
@@ -49,7 +49,7 @@ def _find_batch_for_row_ref(
 
 
 @inline(.always)
-def _remap_one_ref(
+fn _remap_one_ref(
     log_t: Int32,
     batch_u32: UInt32,
     lut: ImmPointer[UInt32, _],
@@ -75,7 +75,7 @@ def _remap_one_ref(
     return Int32(Int(block_id) * page_size + tok_in_page)
 
 
-def _reference_row_offsets_remap(
+fn _reference_row_offsets_remap(
     logical: ImmPointer[Int32, _],
     row_offsets: ImmPointer[UInt32, _],
     lut: ImmPointer[UInt32, _],
@@ -108,7 +108,7 @@ def _reference_row_offsets_remap(
         )
 
 
-def main() raises:
+fn main() raises:
     comptime PAGE_SIZE = 128
     comptime INVALID_BLOCK = 512
     comptime LUT_ROWS = 2

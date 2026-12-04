@@ -17,7 +17,7 @@ from std.math import inf, isnan, j1, y1
 from std.testing import assert_equal, assert_true, TestSuite
 
 
-def _check_j1_y1_infinities[
+fn _check_j1_y1_infinities[
     dtype: DType
 ]() raises where dtype.is_floating_point():
     var pos_zero = Scalar[dtype](0).to_bits()
@@ -27,10 +27,10 @@ def _check_j1_y1_infinities[
     assert_true(isnan(y1(-inf[dtype]())))
 
 
-def test_j1_y1_infinities() raises:
+fn test_j1_y1_infinities() raises:
     _check_j1_y1_infinities[.float32]()
     _check_j1_y1_infinities[.float64]()
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

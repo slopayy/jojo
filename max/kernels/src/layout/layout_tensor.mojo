@@ -70,7 +70,7 @@ from .swizzle import Swizzle, make_ldmatrix_swizzle
 from std.builtin.debug_assert import ASSERT_MODE
 
 
-def _compute_distribute_layout[
+fn _compute_distribute_layout[
     data_layout: Layout,
     threads_layout: Layout,
     axis: Optional[Int] = None,
@@ -103,7 +103,7 @@ def _compute_distribute_layout[
         return zipped_divide(materialize[data_layout](), thread_tile)
 
 
-def _project_on_axis[
+fn _project_on_axis[
     axis: Int, submode_axis: Optional[Int] = None
 ](t: IntTuple) -> IntTuple:
     """Projects an IntTuple onto a specific axis.
@@ -141,7 +141,7 @@ comptime _swizzle_signature = def[dtype: DType](Scalar[dtype]) thin -> Scalar[
 ]
 
 
-def _get_slice_size(layout: Layout, slc: Slice, dim: Int) -> Int:
+fn _get_slice_size(layout: Layout, slc: Slice, dim: Int) -> Int:
     """Calculates the size of a slice in a specific layout dimension.
 
     Computes the number of elements in a slice for a given dimension of the
@@ -160,7 +160,7 @@ def _get_slice_size(layout: Layout, slc: Slice, dim: Int) -> Int:
     return end - start
 
 
-def _not_in_tuple[n: Int, size: Int, tuple: IndexList[size]]() -> Bool:
+fn _not_in_tuple[n: Int, size: Int, tuple: IndexList[size]]() -> Bool:
     """Checks if a value is *not* present in an `IndexList`.
 
     This utility function searches through an `IndexList` to determine if a
@@ -183,7 +183,7 @@ def _not_in_tuple[n: Int, size: Int, tuple: IndexList[size]]() -> Bool:
     return True
 
 
-def _tile_is_masked[layout: Layout, *tile_sizes: Int]() -> Bool:
+fn _tile_is_masked[layout: Layout, *tile_sizes: Int]() -> Bool:
     """Determines if a tiled layout requires masked access.
 
     When tiling a tensor, this function checks if any dimension of the layout is
@@ -211,7 +211,7 @@ def _tile_is_masked[layout: Layout, *tile_sizes: Int]() -> Bool:
     return False
 
 
-def _distribute_is_masked[
+fn _distribute_is_masked[
     layout: Layout, threads_layout: Layout, axis: Optional[Int] = None
 ]() -> Bool:
     """Determines if a distributed layout requires masked access.
@@ -314,7 +314,7 @@ struct LayoutTensor[
     """The device-side type representation."""
 
     @staticmethod
-    def _is_convertible_to_device_type[T: AnyType]() -> Bool:
+    fn _is_convertible_to_device_type[T: AnyType]() -> Bool:
         comptime if Self.mut:
             return TypeList.of[
                 Self,
@@ -330,13 +330,13 @@ struct LayoutTensor[
                 Self.OriginCastType[ImmUntrackedOrigin],
             ]().contains[T]()
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         """
         Gets the name of the host type (the one implementing this trait).
 
@@ -442,7 +442,7 @@ struct LayoutTensor[
     # ===------------------------------------------------------------------=== #
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self: Self.GenericAddressSpaceLayoutTensor,
         span: Span[Scalar[Self.dtype], Self.origin],
     ):
@@ -457,7 +457,7 @@ struct LayoutTensor[
         self = Self.GenericAddressSpaceLayoutTensor(span.unsafe_ptr())
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self: Self.GenericAddressSpaceLayoutTensor,
         span: Span[Scalar[Self.dtype], Self.origin],
         runtime_layout: RuntimeLayout[Self.layout, ...],
@@ -478,7 +478,7 @@ struct LayoutTensor[
         )
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self: Self.GenericAddressSpaceLayoutTensor,
         span: Span[Scalar[Self.dtype], Self.origin],
         runtime_layout: RuntimeLayout[Self.layout, ...],
@@ -503,7 +503,7 @@ struct LayoutTensor[
 
     @inline(.always)
     @doc_hidden
-    def __init__(
+    fn __init__(
         out self,
         unsafe_ptr: OptionalPointer[
             Scalar[Self.dtype],
@@ -514,7 +514,7 @@ struct LayoutTensor[
         self = Self(unsafe_ptr._unsafe_nullable())
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         unsafe_ptr: Pointer[
             Scalar[Self.dtype], Self.origin, address_space=Self.address_space
@@ -544,7 +544,7 @@ struct LayoutTensor[
 
     @inline(.always)
     @doc_hidden
-    def __init__(
+    fn __init__(
         out self,
         unsafe_ptr: OptionalPointer[
             Scalar[Self.dtype],
@@ -556,7 +556,7 @@ struct LayoutTensor[
         self = Self(unsafe_ptr._unsafe_nullable(), runtime_layout)
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         unsafe_ptr: Pointer[
             Scalar[Self.dtype], Self.origin, address_space=Self.address_space
@@ -587,7 +587,7 @@ struct LayoutTensor[
 
     @inline(.always)
     @doc_hidden
-    def __init__(
+    fn __init__(
         out self,
         unsafe_ptr: OptionalPointer[
             Scalar[Self.dtype],
@@ -604,7 +604,7 @@ struct LayoutTensor[
         )
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         unsafe_ptr: Pointer[
             Scalar[Self.dtype],
@@ -646,7 +646,7 @@ struct LayoutTensor[
     """LayoutTensor type with generic address space."""
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self: Self.GenericLayoutTensorType,
         ref[Self.origin] device_buffer: DeviceBuffer[Self.dtype],
     ):
@@ -700,7 +700,7 @@ struct LayoutTensor[
         )
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self: Self.GenericLayoutTensorType,
         ref[Self.origin] host_buffer: HostBuffer[Self.dtype],
     ):
@@ -735,7 +735,7 @@ struct LayoutTensor[
         )
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self: Self.GenericLayoutTensorType,
         ref[Self.origin] device_buffer: DeviceBuffer[Self.dtype],
         runtime_layout: RuntimeLayout[Self.layout, ...],
@@ -761,7 +761,7 @@ struct LayoutTensor[
         )
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self: Self.GenericLayoutTensorType,
         ref[Self.origin] host_buffer: HostBuffer[Self.dtype],
         runtime_layout: RuntimeLayout[Self.layout, ...],
@@ -787,7 +787,7 @@ struct LayoutTensor[
         )
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self: Self.GenericLayoutTensorType,
         ref[Self.origin] device_buffer: DeviceBuffer[Self.dtype],
         runtime_layout: RuntimeLayout[Self.layout, ...],
@@ -813,7 +813,7 @@ struct LayoutTensor[
         )
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self: Self.GenericLayoutTensorType,
         ref[Self.origin] host_buffer: HostBuffer[Self.dtype],
         runtime_layout: RuntimeLayout[Self.layout, ...],
@@ -840,7 +840,7 @@ struct LayoutTensor[
 
     @always_inline("builtin")
     @implicit
-    def __init__(
+    fn __init__(
         other: LayoutTensor,
         out self: type_of(other).Immut,
     ):
@@ -856,7 +856,7 @@ struct LayoutTensor[
     @always_inline("builtin")
     @implicit
     @doc_hidden
-    def __init__[
+    fn __init__[
         __disambig: Int = 0
     ](
         other: LayoutTensor[mut=True, ...],
@@ -869,7 +869,7 @@ struct LayoutTensor[
     @always_inline("builtin")
     @implicit
     @doc_hidden
-    def __init__[
+    fn __init__[
         __disambig: Int = 0
     ](
         other: LayoutTensor,
@@ -880,7 +880,7 @@ struct LayoutTensor[
         self.runtime_element_layout = other.runtime_element_layout
 
     @inline(.nodebug)
-    def __merge_with__[
+    fn __merge_with__[
         other_type: type_of(
             LayoutTensor[
                 Self.dtype,
@@ -948,7 +948,7 @@ struct LayoutTensor[
     """
 
     @inline(.always)
-    def bitcast[
+    fn bitcast[
         new_dtype: DType,
         /,
         target_address_space: AddressSpace = Self.address_space,
@@ -1006,7 +1006,7 @@ struct LayoutTensor[
     comptime _AsMut = Self.OriginCastType[mut=True, _]
 
     @inline(.nodebug)
-    def as_unsafe_any_origin(
+    fn as_unsafe_any_origin(
         self,
     ) -> type_of(self).OriginCastType[UnsafeAnyOrigin[mut=Self.mut]]:
         """Casts the origin of the `LayoutTensor` to `UnsafeAnyOrigin`.
@@ -1030,7 +1030,7 @@ struct LayoutTensor[
     @doc_hidden
     @inline(.nodebug)
     @deprecated(use=as_unsafe_any_origin)
-    def as_any_origin(
+    fn as_any_origin(
         self,
     ) -> type_of(self).OriginCastType[AnyOrigin[mut=Self.mut]]:
         return self.as_unsafe_any_origin()
@@ -1055,7 +1055,7 @@ struct LayoutTensor[
     """
 
     @inline(.nodebug)
-    def address_space_cast[
+    fn address_space_cast[
         target_address_space: AddressSpace = Self.address_space,
     ](self) -> Self.AddressSpaceCastType[target_address_space]:
         """Changes the address space of the `LayoutTensor`.
@@ -1074,7 +1074,7 @@ struct LayoutTensor[
         )
 
     @inline(.always)
-    def as_imm(
+    fn as_imm(
         self,
     ) -> Self.OriginCastType[ImmOrigin(Self.origin)]:
         """
@@ -1091,7 +1091,7 @@ struct LayoutTensor[
 
     @inline(.always)
     @deprecated(use=as_imm)
-    def get_immutable(
+    fn get_immutable(
         self,
     ) -> Self.OriginCastType[ImmOrigin(Self.origin)]:
         """
@@ -1103,7 +1103,7 @@ struct LayoutTensor[
         return self.as_imm()
 
     @inline(.always)
-    def _offset(self, m: Int, n: Int) -> Int:
+    fn _offset(self, m: Int, n: Int) -> Int:
         """Calculate the memory offset for a 2D tensor element.
 
         Delegates to the IndexList overload for consistent behavior.
@@ -1118,7 +1118,7 @@ struct LayoutTensor[
         return self._offset(Index(m, n))
 
     @inline(.always)
-    def _offset(self, coords: IndexList) -> Int:
+    fn _offset(self, coords: IndexList) -> Int:
         """Calculate the memory offset for a tensor element.
 
         Computes the linear memory offset for the given coordinates based on
@@ -1159,7 +1159,7 @@ struct LayoutTensor[
         return offset
 
     @inline(.nodebug)
-    def ptr_at_offset(
+    fn ptr_at_offset(
         self, coords: IndexList
     ) -> Pointer[
         Scalar[Self.dtype], address_space=Self.address_space, origin=self.origin
@@ -1176,7 +1176,7 @@ struct LayoutTensor[
         return self.ptr + self._offset(coords)
 
     @inline(.always)
-    def _elementwise_unary[
+    fn _elementwise_unary[
         FuncType: def(Self.element_type) -> Self.element_type,
     ](self, func: FuncType) -> Self:
         """Apply an elementwise unary operation to all elements in the tensor.
@@ -1214,7 +1214,7 @@ struct LayoutTensor[
         return self
 
     @inline(.always)
-    def _elementwise_binary_with_broadcast[
+    fn _elementwise_binary_with_broadcast[
         other_mut: Bool,
         //,
         func: def(Self.element_type, Self.element_type) capturing -> (
@@ -1330,7 +1330,7 @@ struct LayoutTensor[
         return self
 
     @inline(.always)
-    def __add__(
+    fn __add__(
         self, other: Scalar[Self.dtype]
     ) -> Self.OriginCastType[MutAnyOrigin]:
         """Add a scalar value to each element of the tensor.
@@ -1353,13 +1353,13 @@ struct LayoutTensor[
             operator).
         """
 
-        def add_val(val: Self.element_type) {imm} -> Self.element_type:
+        fn add_val(val: Self.element_type) {imm} -> Self.element_type:
             return Self.element_type(other) + val
 
         return self._stack_copy()._elementwise_unary(add_val)
 
     @inline(.always)
-    def __iadd__(self, other: Scalar[Self.dtype]):
+    fn __iadd__(self, other: Scalar[Self.dtype]):
         """Add a scalar value to each element of the tensor in-place.
 
         Performs an elementwise addition operation, adding the scalar value to
@@ -1373,13 +1373,13 @@ struct LayoutTensor[
         - This operation modifies the tensor directly without creating a copy.
         """
 
-        def add_val(val: Self.element_type) {imm} -> Self.element_type:
+        fn add_val(val: Self.element_type) {imm} -> Self.element_type:
             return Self.element_type(other) + val
 
         _ = self._elementwise_unary(add_val)
 
     @inline(.always)
-    def __add__[
+    fn __add__[
         other_layout: Layout
     ](
         self,
@@ -1418,7 +1418,7 @@ struct LayoutTensor[
             operator).
         """
 
-        def add_val(
+        fn add_val(
             lhs: Self.element_type, rhs: Self.element_type
         ) capturing -> Self.element_type:
             return lhs + rhs
@@ -1428,7 +1428,7 @@ struct LayoutTensor[
         )
 
     @inline(.always)
-    def __iadd__[
+    fn __iadd__[
         other_layout: Layout
     ](
         self,
@@ -1462,7 +1462,7 @@ struct LayoutTensor[
             copy.
         """
 
-        def add_val(
+        fn add_val(
             lhs: Self.element_type, rhs: Self.element_type
         ) capturing -> Self.element_type:
             return lhs + rhs
@@ -1470,7 +1470,7 @@ struct LayoutTensor[
         _ = self._elementwise_binary_with_broadcast[add_val](other)
 
     @inline(.always)
-    def __mul__(
+    fn __mul__(
         self, other: Scalar[Self.dtype]
     ) -> Self.OriginCastType[MutAnyOrigin]:
         """Multiply each element of the tensor by a scalar value.
@@ -1493,13 +1493,13 @@ struct LayoutTensor[
             (`*=` operator).
         """
 
-        def mul_val(val: Self.element_type) {imm} -> Self.element_type:
+        fn mul_val(val: Self.element_type) {imm} -> Self.element_type:
             return Self.element_type(other) * val
 
         return self._stack_copy()._elementwise_unary(mul_val)
 
     @inline(.always)
-    def __mul__[
+    fn __mul__[
         other_layout: Layout
     ](
         self,
@@ -1542,7 +1542,7 @@ struct LayoutTensor[
             (`*=` operator).
         """
 
-        def mul_val(
+        fn mul_val(
             lhs: Self.element_type, rhs: Self.element_type
         ) capturing -> Self.element_type:
             return lhs * rhs
@@ -1552,7 +1552,7 @@ struct LayoutTensor[
         )
 
     @inline(.always)
-    def __imul__(self, other: Scalar[Self.dtype]):
+    fn __imul__(self, other: Scalar[Self.dtype]):
         """Multiply each element of the tensor by a scalar value in-place.
 
         Performs an elementwise multiplication operation, multiplying each
@@ -1567,13 +1567,13 @@ struct LayoutTensor[
         - This operation modifies the tensor directly without creating a copy.
         """
 
-        def mul_val(val: Self.element_type) {imm} -> Self.element_type:
+        fn mul_val(val: Self.element_type) {imm} -> Self.element_type:
             return Self.element_type(other) * val
 
         _ = self._elementwise_unary(mul_val)
 
     @inline(.always)
-    def __imul__[
+    fn __imul__[
         other_layout: Layout
     ](
         self,
@@ -1609,7 +1609,7 @@ struct LayoutTensor[
         - This operation modifies the tensor directly without creating a copy.
         """
 
-        def mul_val(
+        fn mul_val(
             lhs: Self.element_type, rhs: Self.element_type
         ) capturing -> Self.element_type:
             return lhs * rhs
@@ -1617,7 +1617,7 @@ struct LayoutTensor[
         _ = self._elementwise_binary_with_broadcast[mul_val](other)
 
     @inline(.always)
-    def __sub__(
+    fn __sub__(
         self, other: Scalar[Self.dtype]
     ) -> Self.OriginCastType[MutAnyOrigin]:
         """Subtract a scalar value from each element of the tensor.
@@ -1640,13 +1640,13 @@ struct LayoutTensor[
             operator).
         """
 
-        def sub_val(val: Self.element_type) {imm} -> Self.element_type:
+        fn sub_val(val: Self.element_type) {imm} -> Self.element_type:
             return val - Self.element_type(other)
 
         return self._stack_copy()._elementwise_unary(sub_val)
 
     @inline(.always)
-    def __sub__[
+    fn __sub__[
         other_layout: Layout,
     ](
         self,
@@ -1685,7 +1685,7 @@ struct LayoutTensor[
             operator).
         """
 
-        def sub_val(
+        fn sub_val(
             lhs: Self.element_type, rhs: Self.element_type
         ) capturing -> Self.element_type:
             return lhs - rhs
@@ -1695,7 +1695,7 @@ struct LayoutTensor[
         )
 
     @inline(.always)
-    def __isub__(self, other: Scalar[Self.dtype]):
+    fn __isub__(self, other: Scalar[Self.dtype]):
         """Subtract a scalar value from each element of the tensor in-place.
 
         Performs an elementwise subtraction operation, subtracting the scalar
@@ -1710,13 +1710,13 @@ struct LayoutTensor[
         - This operation modifies the tensor directly without creating a copy.
         """
 
-        def sub_val(val: Self.element_type) {imm} -> Self.element_type:
+        fn sub_val(val: Self.element_type) {imm} -> Self.element_type:
             return val - Self.element_type(other)
 
         _ = self._elementwise_unary(sub_val)
 
     @inline(.always)
-    def __isub__[
+    fn __isub__[
         other_layout: Layout
     ](
         self,
@@ -1749,7 +1749,7 @@ struct LayoutTensor[
         - This operation modifies the tensor directly without creating a copy.
         """
 
-        def sub_val(
+        fn sub_val(
             lhs: Self.element_type, rhs: Self.element_type
         ) capturing -> Self.element_type:
             return lhs - rhs
@@ -1757,7 +1757,7 @@ struct LayoutTensor[
         _ = self._elementwise_binary_with_broadcast[sub_val](other)
 
     @inline(.always)
-    def __truediv__(
+    fn __truediv__(
         self, other: Scalar[Self.dtype]
     ) -> Self.OriginCastType[MutAnyOrigin]:
         """Divide each element of the tensor by a scalar value.
@@ -1786,13 +1786,13 @@ struct LayoutTensor[
         - For integer dtypes, this performs integer division.
         """
 
-        def div_val(val: Self.element_type) {imm} -> Self.element_type:
+        fn div_val(val: Self.element_type) {imm} -> Self.element_type:
             return val / Self.element_type(other)
 
         return self._stack_copy()._elementwise_unary(div_val)
 
     @inline(.always)
-    def __truediv__[
+    fn __truediv__[
         other_layout: Layout
     ](
         self,
@@ -1836,7 +1836,7 @@ struct LayoutTensor[
         - For integer dtypes, this performs integer division.
         """
 
-        def div_val(
+        fn div_val(
             lhs: Self.element_type, rhs: Self.element_type
         ) capturing -> Self.element_type:
             return lhs / rhs
@@ -1845,7 +1845,7 @@ struct LayoutTensor[
             other
         )
 
-    def __itruediv__(self, other: Scalar[Self.dtype]):
+    fn __itruediv__(self, other: Scalar[Self.dtype]):
         """Divide each element of the tensor by a scalar value in-place.
 
         Performs an elementwise division operation, dividing each element in the
@@ -1864,13 +1864,13 @@ struct LayoutTensor[
         - For integer dtypes, this performs integer division.
         """
 
-        def div_val(val: Self.element_type) {imm} -> Self.element_type:
+        fn div_val(val: Self.element_type) {imm} -> Self.element_type:
             return val / Self.element_type(other)
 
         _ = self._elementwise_unary(div_val)
 
     @inline(.always)
-    def __itruediv__[
+    fn __itruediv__[
         other_layout: Layout
     ](
         self,
@@ -1908,7 +1908,7 @@ struct LayoutTensor[
         - For integer dtypes, this performs integer division.
         """
 
-        def div_val(
+        fn div_val(
             lhs: Self.element_type, rhs: Self.element_type
         ) capturing -> Self.element_type:
             return lhs / rhs
@@ -1916,7 +1916,7 @@ struct LayoutTensor[
         _ = self._elementwise_binary_with_broadcast[div_val](other)
 
     @inline(.always)
-    def __exp__(self) -> Self:
+    fn __exp__(self) -> Self:
         """Computes element-wise exponential function.
 
         Returns a new tensor containing the
@@ -1929,7 +1929,7 @@ struct LayoutTensor[
             Self.dtype.is_floating_point()
         ), "dtype must be floating point"
 
-        def exp_func(val: Self.element_type) -> Self.element_type:
+        fn exp_func(val: Self.element_type) -> Self.element_type:
             return exp(val)
 
         return {
@@ -1942,7 +1942,7 @@ struct LayoutTensor[
         }
 
     @inline(.nodebug)
-    def _load_offset(
+    fn _load_offset(
         self, offset: Scalar[Self.linear_idx_type]
     ) -> Self.element_type:
         """Retrieves a single element from the tensor at the specified offset.
@@ -1963,7 +1963,7 @@ struct LayoutTensor[
         )
 
     @inline(.nodebug)
-    def _load_scalar_offset(
+    fn _load_scalar_offset(
         self, offset: Scalar[Self.linear_idx_type]
     ) -> Scalar[Self.dtype]:
         """Retrieves a single scalar from the tensor at the specified offset.
@@ -1981,7 +1981,7 @@ struct LayoutTensor[
         return self._load_offset(offset)[0]
 
     @inline(.nodebug)
-    def __getitem__[*Tys: Indexer](self, *args: *Tys) -> Self.element_type:
+    fn __getitem__[*Tys: Indexer](self, *args: *Tys) -> Self.element_type:
         """Retrieves a single element from the tensor at the specified indices.
 
         This method provides array-like indexing for the tensor. The number of
@@ -2035,7 +2035,7 @@ struct LayoutTensor[
         return self._load_offset(Scalar[Self.linear_idx_type](offset))
 
     @inline(.nodebug)
-    def __getitem__(self, crd: RuntimeTuple) -> Self.element_type:
+    fn __getitem__(self, crd: RuntimeTuple) -> Self.element_type:
         """Retrieves a single element from the tensor at the specified indices.
 
         This method provides array-like indexing for the tensor. The number of
@@ -2053,7 +2053,7 @@ struct LayoutTensor[
         return self._load_offset(offset)
 
     @inline(.nodebug)
-    def load_scalar[*Tys: Indexer](self, *args: *Tys) -> Scalar[Self.dtype]:
+    fn load_scalar[*Tys: Indexer](self, *args: *Tys) -> Scalar[Self.dtype]:
         """Retrieves a single scalar from the tensor at the specified indices.
 
         This method provides scalar element access for the tensor, which is
@@ -2097,7 +2097,7 @@ struct LayoutTensor[
         return self._load_scalar_offset(Scalar[Self.linear_idx_type](offset))
 
     @inline(.nodebug)
-    def load_scalar(self, crd: RuntimeTuple) -> Scalar[Self.dtype]:
+    fn load_scalar(self, crd: RuntimeTuple) -> Scalar[Self.dtype]:
         """Retrieves a single scalar from the tensor at the specified coordinates.
 
         This method provides scalar element access for the tensor, which is
@@ -2116,7 +2116,7 @@ struct LayoutTensor[
         return self._load_scalar_offset(offset)
 
     @inline(.nodebug)
-    def __setitem__[
+    fn __setitem__[
         *Tys: Indexer
     ](self, *args: *Tys, val: Self.element_type) where Self.mut:
         """Sets a single element in a tensor at the specified indices.
@@ -2165,7 +2165,7 @@ struct LayoutTensor[
         ).store(self.ptr.unsafe_mut_cast[True]() + offset)
 
     @inline(.nodebug)
-    def load[
+    fn load[
         width: Int,
         load_alignment: Int = Self.alignment,
         non_temporal: Bool = False,
@@ -2228,7 +2228,7 @@ struct LayoutTensor[
         ](self._offset(m, n))
 
     @inline(.nodebug)
-    def load[
+    fn load[
         width: Int,
         load_alignment: Int = Self.alignment,
         non_temporal: Bool = False,
@@ -2276,7 +2276,7 @@ struct LayoutTensor[
         ](self._offset(coords))
 
     @inline(.always)
-    def prefetch(self, m: Int, n: Int):
+    fn prefetch(self, m: Int, n: Int):
         """Prefetch tensor data at the specified 2D coordinates into cache.
 
         Issues a software prefetch hint to the processor to load the data at
@@ -2309,7 +2309,7 @@ struct LayoutTensor[
         )
 
     @inline(.always)
-    def prefetch(self, coords: IndexList):
+    fn prefetch(self, coords: IndexList):
         """Prefetch tensor data at the specified coordinates into cache.
 
         Issues a software prefetch hint to the processor to load the data at
@@ -2341,7 +2341,7 @@ struct LayoutTensor[
         )
 
     @inline(.nodebug)
-    def aligned_load[
+    fn aligned_load[
         width: Int
     ](self, m: Int, n: Int) -> SIMD[Self.dtype, width]:
         """Load a SIMD vector with alignment guarantees from the tensor.
@@ -2385,7 +2385,7 @@ struct LayoutTensor[
         )
 
     @inline(.nodebug)
-    def aligned_load[
+    fn aligned_load[
         width: Int
     ](self, coords: IndexList[...]) -> SIMD[Self.dtype, width]:
         """Load a SIMD vector with alignment guarantees from the tensor.
@@ -2434,7 +2434,7 @@ struct LayoutTensor[
 
     @__allow_legacy_custom_self_type
     @inline(.nodebug)
-    def store[
+    fn store[
         width: SIMDLength, store_alignment: Int = Self.alignment
     ](
         self: LayoutTensor[mut=True, Self.dtype, ...],
@@ -2512,7 +2512,7 @@ struct LayoutTensor[
 
     @__allow_legacy_custom_self_type
     @inline(.nodebug)
-    def store[
+    fn store[
         width: SIMDLength, store_alignment: Int = Self.alignment
     ](
         self: LayoutTensor[mut=True, Self.dtype, ...],
@@ -2558,7 +2558,7 @@ struct LayoutTensor[
 
     @__allow_legacy_custom_self_type
     @inline(.nodebug)
-    def aligned_store[
+    fn aligned_store[
         width: SIMDLength
     ](self: Self._AsMut, m: Int, n: Int, val: SIMD[Self.dtype, width]):
         """Store a SIMD vector with alignment guarantees to the tensor.
@@ -2601,7 +2601,7 @@ struct LayoutTensor[
         return self.ptr.store[alignment=_alignment](self._offset(m, n), val)
 
     @inline(.nodebug)
-    def size(self) -> Int:
+    fn size(self) -> Int:
         """
         Get the total number of elements that the tensor can contain.
 
@@ -2617,7 +2617,7 @@ struct LayoutTensor[
 
     @staticmethod
     @inline(.nodebug)
-    def stack_allocation[
+    fn stack_allocation[
         *, stack_alignment: Int = Self.alignment
     ]() -> Self.StackTensorType:
         """Allocates stack memory for a `LayoutTensor` with a fully static
@@ -2680,7 +2680,7 @@ struct LayoutTensor[
 
     @staticmethod
     @inline(.nodebug)
-    def null() -> Self.StackTensorType:
+    fn null() -> Self.StackTensorType:
         """
         Returns a null `LayoutTensor` object.
 
@@ -2703,7 +2703,7 @@ struct LayoutTensor[
     """LayoutTensor type for stack-allocated tensors."""
 
     @inline(.always)
-    def to_device_buffer(self, ctx: DeviceContext) -> DeviceBuffer[Self.dtype]:
+    fn to_device_buffer(self, ctx: DeviceContext) -> DeviceBuffer[Self.dtype]:
         """Convert the tensor to a `DeviceBuffer`.
 
         Args:
@@ -2723,7 +2723,7 @@ struct LayoutTensor[
         )
 
     @inline(.nodebug)
-    def _stack_copy(
+    fn _stack_copy(
         self,
     ) -> Self.StackTensorType:
         var copy: Self.StackTensorType
@@ -2735,7 +2735,7 @@ struct LayoutTensor[
                 self.runtime_layout,
             )
 
-        def self_value(
+        fn self_value(
             lhs: Self.element_type, rhs: Self.element_type
         ) capturing -> Self.element_type:
             return rhs
@@ -2744,7 +2744,7 @@ struct LayoutTensor[
 
     @staticmethod
     @inline(.nodebug)
-    def _to_static[
+    fn _to_static[
         t: IntTuple, element_type: DType
     ]() -> IndexList[len(t), element_type=element_type]:
         var st = IndexList[len(t), element_type=element_type]()
@@ -2756,7 +2756,7 @@ struct LayoutTensor[
 
     @staticmethod
     @inline(.nodebug)
-    def _get_rank_stride_offset(rank_idx: Int) -> Int:
+    fn _get_rank_stride_offset(rank_idx: Int) -> Int:
         var offset = 0
         for i in range(rank_idx):
             offset += len(flatten(Self.layout.shape[i]))
@@ -2764,7 +2764,7 @@ struct LayoutTensor[
 
     @staticmethod
     @inline(.nodebug)
-    def _get_rank_offset[
+    fn _get_rank_offset[
         num_strides: Int, rank: Int, //, rank_idx: Int
     ](stride: IndexList[num_strides, ...], vals: IndexList[rank, ...]) -> Int:
         comptime sub_layout = Self.layout[rank_idx]
@@ -2776,7 +2776,7 @@ struct LayoutTensor[
 
     @staticmethod
     @inline(.nodebug)
-    def _expand_indices(
+    fn _expand_indices(
         ridx: Self.idx_list_t[Self.rank],
     ) -> Self.idx_list_t[Self.num_strides]:
         var eidx = IndexList[
@@ -2814,7 +2814,7 @@ struct LayoutTensor[
 
     @staticmethod
     @inline(.nodebug)
-    def _get_offset[
+    fn _get_offset[
         rank: Int,
     ](
         stride: Self.idx_list_t[Self.num_strides],
@@ -2846,7 +2846,7 @@ struct LayoutTensor[
 
     @inline(.always)
     @staticmethod
-    def is_static_shape[idx: Int]() -> Bool where idx != UNKNOWN_VALUE:
+    fn is_static_shape[idx: Int]() -> Bool where idx != UNKNOWN_VALUE:
         """Returns the whether the specified dimension is statically known.
 
         Parameters:
@@ -2877,7 +2877,7 @@ struct LayoutTensor[
 
     @inline(.always)
     @staticmethod
-    def shape[idx: Int]() -> Int where idx != UNKNOWN_VALUE:
+    fn shape[idx: Int]() -> Int where idx != UNKNOWN_VALUE:
         """Returns the size of the tensor along the specified dimension.
 
         Provides static access to the tensor's shape information. This method
@@ -2912,7 +2912,7 @@ struct LayoutTensor[
         return shape[idx]
 
     @inline(.nodebug)
-    def get_shape(self) -> IndexList[Self.rank]:
+    fn get_shape(self) -> IndexList[Self.rank]:
         """Get the flattened shape of a LayoutTensor.
 
         Returns:
@@ -2923,7 +2923,7 @@ struct LayoutTensor[
         )
 
     @inline(.nodebug)
-    def get_stride(self) -> IndexList[Self.rank]:
+    fn get_stride(self) -> IndexList[Self.rank]:
         """Get the flattened stride of a LayoutTensor.
 
         Returns:
@@ -2935,7 +2935,7 @@ struct LayoutTensor[
 
     @inline(.always)
     @staticmethod
-    def stride[idx: Int]() -> Int where idx != UNKNOWN_VALUE:
+    fn stride[idx: Int]() -> Int where idx != UNKNOWN_VALUE:
         """Returns the memory stride of the tensor along the specified
         dimension.
 
@@ -2979,7 +2979,7 @@ struct LayoutTensor[
         return stride[idx]
 
     @inline(.always)
-    def dim(self, idx: Int) -> Int:
+    fn dim(self, idx: Int) -> Int:
         """Returns the runtime dimension size of the tensor along the specified
         axis.
 
@@ -3008,7 +3008,7 @@ struct LayoutTensor[
         return self.runtime_layout.shape.value[idx]
 
     @inline(.always)
-    def stride(self, idx: Int) -> Int:
+    fn stride(self, idx: Int) -> Int:
         """Returns the runtime stride of the tensor along the specified
         axis.
 
@@ -3037,7 +3037,7 @@ struct LayoutTensor[
         return self.runtime_layout.stride.value[idx]
 
     @inline(.always)
-    def dim[idx: Int](self) -> Int:
+    fn dim[idx: Int](self) -> Int:
         """Returns the dimension size of the tensor along the specified
         axis.
 
@@ -3101,7 +3101,7 @@ struct LayoutTensor[
     """
 
     @inline(.always)
-    def coalesce(self) -> Self.CoalesceType[Self.element_layout]:
+    fn coalesce(self) -> Self.CoalesceType[Self.element_layout]:
         """Creates a tensor with a coalesced memory layout from this tensor.
 
         Coalescing a tensor's layout means reorganizing its memory
@@ -3134,16 +3134,16 @@ struct LayoutTensor[
         return Self.CoalesceType[Self.element_layout](self.ptr)
 
     @staticmethod
-    def _compute_tile_layout[*tile_sizes: Int]() -> Layout:
+    fn _compute_tile_layout[*tile_sizes: Int]() -> Layout:
         return Self._divide_tiles[*tile_sizes]()
 
     @staticmethod
-    def _divide_tiles[*tile_sizes: Int]() -> Layout:
+    fn _divide_tiles[*tile_sizes: Int]() -> Layout:
         comptime tiler = MakeTileLayoutList[*tile_sizes]()
         return zipped_divide(materialize[Self.layout](), materialize[tiler]())
 
     @staticmethod
-    def _fast_varying_dim_tiler(shape: Int) -> Layout:
+    fn _fast_varying_dim_tiler(shape: Int) -> Layout:
         var flat_stride = flatten(Self.layout.stride)
         var min_stride = Int.MAX
         var min_idx = -1
@@ -3172,7 +3172,7 @@ struct LayoutTensor[
         return Layout(tiler_shape, unit_stride)
 
     @staticmethod
-    def _tuple_divide_tiler(
+    fn _tuple_divide_tiler(
         shape: IntTuple, linear_vectorize: Bool = False
     ) -> Layout:
         if is_int(shape):
@@ -3192,7 +3192,7 @@ struct LayoutTensor[
             return Layout(shape, tiler_stride)
 
     @staticmethod
-    def _tuple_divide_tiles(
+    fn _tuple_divide_tiles(
         shape: IntTuple, linear_vectorize: Bool = False
     ) -> Layout:
         var tiler = Self._tuple_divide_tiler(shape, linear_vectorize)
@@ -3203,7 +3203,7 @@ struct LayoutTensor[
 
     @staticmethod
     @inline(.always)
-    def _prop_unknown_shape[idx: Int, src: Layout, target: Layout]() -> Layout:
+    fn _prop_unknown_shape[idx: Int, src: Layout, target: Layout]() -> Layout:
         """Propagate all unknown dim from target to a new layout."""
         var new_shape = src.shape
         # new_shape[idx] = propagate_unknown(src.shape[idx], target.shape)
@@ -3213,7 +3213,7 @@ struct LayoutTensor[
         return Layout(new_shape, src.stride)
 
     @staticmethod
-    def _compute_tile_layout[*, tile_size: Int, axis: Int]() -> Layout:
+    fn _compute_tile_layout[*, tile_size: Int, axis: Int]() -> Layout:
         var tiler = LayoutList()
         var i = 0
         for dim in Self.layout.shape:
@@ -3244,7 +3244,7 @@ struct LayoutTensor[
     """
 
     @inline(.always)
-    def tile[
+    fn tile[
         *tile_sizes: Int
     ](self, *tile_coords: Int) -> self.TileType[*tile_sizes]:
         """Extract a tile (sub-tensor) from this tensor with specified
@@ -3370,7 +3370,7 @@ struct LayoutTensor[
     """
 
     @inline(.always)
-    def simd_tile[
+    fn simd_tile[
         tile_size: Int
     ](self, tile_idx: Int) -> Self.SIMDTileType[tile_size]:
         """Return a SIMD[dtype] sized tile of size `tile_size` at `tile_idx`.
@@ -3394,7 +3394,7 @@ struct LayoutTensor[
     """Index list type for corner coordinates."""
 
     @inline(.always)
-    def tile_with_offset[
+    fn tile_with_offset[
         *tile_sizes: Int,
     ](
         self,
@@ -3513,7 +3513,7 @@ struct LayoutTensor[
     """
 
     @inline(.always)
-    def tiled_iterator[
+    fn tiled_iterator[
         *tile_sizes: Int,
         axis: Int = 0,
     ](self, *tile_coords: Int) -> Self.TiledIteratorType[
@@ -3720,7 +3720,7 @@ struct LayoutTensor[
     """
 
     @inline(.always)
-    def split[
+    fn split[
         count: Int,
         axis: Int = 0,
     ](self) -> Self.StaticSplitType[count, axis]:
@@ -3791,7 +3791,7 @@ struct LayoutTensor[
     """
 
     @inline(.always)
-    def split[
+    fn split[
         axis: Int = 0,
         split_alignment: Int = 1,
     ](self, count: Int, idx: Int) -> Self.DynamicSplitType[axis]:
@@ -3884,7 +3884,7 @@ struct LayoutTensor[
         )
 
     @inline(.always)
-    def _clamp_distribute_shape[
+    fn _clamp_distribute_shape[
         thread_layout: Layout,
     ](self, thread_id: Int) -> IndexList[
         Self.rank, element_type=Self.layout_int_type
@@ -3948,7 +3948,7 @@ struct LayoutTensor[
     """
 
     @inline(.always)
-    def distribute[
+    fn distribute[
         threads_layout: Layout,
         axis: Optional[Int] = None,
         swizzle: Optional[Swizzle] = None,
@@ -4163,7 +4163,7 @@ struct LayoutTensor[
                 )
 
     @inline(.always)
-    def distribute_with_offset[
+    fn distribute_with_offset[
         threads_layout: Layout,
         axis: Optional[Int] = None,
         swizzle: Optional[Swizzle] = None,
@@ -4378,7 +4378,7 @@ struct LayoutTensor[
     """
 
     @inline(.always)
-    def _vectorize_2[
+    fn _vectorize_2[
         vector_len: Int,
         linear_vectorize: Bool = True,
     ](self) -> Self.ShapeVectorizedType[
@@ -4404,7 +4404,7 @@ struct LayoutTensor[
         ]()
 
     @inline(.always)
-    def _vectorize_2[
+    fn _vectorize_2[
         _origin: ImmOrigin,  # FIXME: MOCO-1912
         vector_shape: IntTuple,
         check_rank: Bool = True,
@@ -4520,7 +4520,7 @@ struct LayoutTensor[
     """
 
     @inline(.always)
-    def vectorize[
+    fn vectorize[
         *vector_shape: Int
     ](self) -> Self.VectorizedType[*vector_shape]:
         """Reshape a tensor into a vectorized form for efficient SIMD
@@ -4591,7 +4591,7 @@ struct LayoutTensor[
     """Result type for SIMD-width vectorization."""
 
     @inline(.always)
-    def vectorize(self) -> Self.SIMDVectorizedType:
+    fn vectorize(self) -> Self.SIMDVectorizedType:
         """Return a SIMD[dtype] vectorized view of this tensor.
 
         Returns:
@@ -4601,7 +4601,7 @@ struct LayoutTensor[
         return self.vectorize[1, simd_width_of[Self.dtype]()]()
 
     @staticmethod
-    def _compute_slice_layout(d0_slice: Slice, d1_slice: Slice) -> Layout:
+    fn _compute_slice_layout(d0_slice: Slice, d1_slice: Slice) -> Layout:
         comptime assert (
             Self.layout.shape.__len__() == 2
         ), "Only rank-2 tensors slices are supported for now!"
@@ -4614,7 +4614,7 @@ struct LayoutTensor[
         )
 
     @staticmethod
-    def _compute_slice_layout(
+    fn _compute_slice_layout(
         slice_0: Slice, slice_1: Slice, slice_0_axis: Int, slice_1_axis: Int
     ) -> Layout:
         comptime assert Self.layout.rank() >= 2, "Rank should be >= 2"
@@ -4631,7 +4631,7 @@ struct LayoutTensor[
         )
 
     @staticmethod
-    def _compute_slice_layout(slice_0: Slice, slice_0_axis: Int) -> Layout:
+    fn _compute_slice_layout(slice_0: Slice, slice_0_axis: Int) -> Layout:
         comptime assert Self.layout.shape.__len__() > 1, "Rank should be >= 1"
         var sliced_layout = sublayout(materialize[Self.layout](), slice_0_axis)
         return Layout(
@@ -4662,7 +4662,7 @@ struct LayoutTensor[
     """
 
     @inline(.always)
-    def slice[
+    fn slice[
         d0_slice: Slice, d1_slice: Slice
     ](self) -> Self.SliceType[d0_slice, d1_slice]:
         """Extract a slice from a rank-2 tensor using slice objects.
@@ -4766,7 +4766,7 @@ struct LayoutTensor[
     """
 
     @inline(.always)
-    def slice[
+    fn slice[
         d0_slice: Slice,
         d1_slice: Slice,
         slice_indices: IndexList[2],
@@ -4888,7 +4888,7 @@ struct LayoutTensor[
     # FIXME: Can't overload slice, hitting compiler issue.
     # https://linear.app/modularml/issue/MOCO-174
     @inline(.always)
-    def slice_1d[
+    fn slice_1d[
         d0_slice: Slice,
         slice_indices: IndexList[1],
         __offset_dims: Int = Self.rank - 1,
@@ -4989,7 +4989,7 @@ struct LayoutTensor[
     """Result type for transpose operations."""
 
     @inline(.always)
-    def transpose(self) -> Self.TransposeType:
+    fn transpose(self) -> Self.TransposeType:
         """Create a transposed view of a tensor.
 
         This method creates a view of the tensor with its dimensions swapped, effectively
@@ -5058,7 +5058,7 @@ struct LayoutTensor[
     """
 
     @inline(.always)
-    def reshape[
+    fn reshape[
         dst_layout: Layout,
     ](self) -> Self.ReshapeType[dst_layout]:
         """Create a view of the tensor with a different shape.
@@ -5106,7 +5106,7 @@ struct LayoutTensor[
         return Self.ReshapeType[dst_layout](self.ptr)
 
     @inline(.always)
-    def reshape[
+    fn reshape[
         dst_layout: Layout,
     ](self, runtime_layout: RuntimeLayout[dst_layout]) -> Self.ReshapeType[
         dst_layout
@@ -5173,7 +5173,7 @@ struct LayoutTensor[
     """
 
     @inline(.nodebug)
-    def flatten(self) -> Self.FlattenedType:
+    fn flatten(self) -> Self.FlattenedType:
         """Convert a LayoutTensor to a flattened dynamic layout.
 
         Returns:
@@ -5206,7 +5206,7 @@ struct LayoutTensor[
     """
 
     @inline(.always)
-    def composition[
+    fn composition[
         rhs_layout: Layout,
         dst_layout: Layout = composition(Self.layout, rhs_layout),
     ](self, out result: self.CompositionType[rhs_layout, dst_layout]):
@@ -5256,7 +5256,7 @@ struct LayoutTensor[
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def distance(
+    fn distance(
         self: Self.Immut,
         addr: ImmPointer[
             Scalar[Self.dtype], address_space=Self.address_space, ...
@@ -5304,7 +5304,7 @@ struct LayoutTensor[
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def distance[
+    fn distance[
         _layout: Layout,
         _uint_dtype: DType = _get_unsigned_type(_layout, Self.address_space),
     ](
@@ -5368,7 +5368,7 @@ struct LayoutTensor[
     # Returns the linear index of an elem_i 0 ... size(layout).
     #
     @inline(.always)
-    def _get_element_idx[elem_i: Int](self) -> Scalar[Self.linear_idx_type]:
+    fn _get_element_idx[elem_i: Int](self) -> Scalar[Self.linear_idx_type]:
         comptime element_size = self.element_size
 
         comptime if Self.layout.all_dims_known():
@@ -5388,7 +5388,7 @@ struct LayoutTensor[
 
     @__allow_legacy_custom_self_type
     @inline(.nodebug)
-    def copy_from(self: Self._AsMut, other: LayoutTensor):
+    fn copy_from(self: Self._AsMut, other: LayoutTensor):
         """Copy data from another tensor to this tensor.
 
         This method performs an element-by-element copy from the source tensor
@@ -5482,7 +5482,7 @@ struct LayoutTensor[
             dst_element.transfer(src_element)
 
     @inline(.nodebug)
-    def copy_from_async[
+    fn copy_from_async[
         is_masked: Bool = False,
         swizzle: Optional[Swizzle] = None,
         fill: Fill = Fill.NONE,
@@ -5733,7 +5733,7 @@ struct LayoutTensor[
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def fill[
+    fn fill[
         *,
         use_runtime_layout: Bool = (
             not Self.layout.all_dims_known() or Self.layout.size() > BATCH_SIZE
@@ -5824,7 +5824,7 @@ struct LayoutTensor[
                         self.ptr[idx + element_offset] = val
         return self
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Format and write the tensor's contents to a writer.
 
         This method formats the tensor's contents and writes them to the
@@ -5874,7 +5874,7 @@ struct LayoutTensor[
             return
 
         @inline(.always)
-        def is_2d_print(layout: Layout) -> Bool:
+        fn is_2d_print(layout: Layout) -> Bool:
             return (
                 len(layout) == 2
                 and layout.shape[0].is_value()
@@ -5909,7 +5909,7 @@ struct LayoutTensor[
 
 
 @inline(.always)
-def _pretty_print_2d_tensor[W: Writer](tensor: LayoutTensor, mut writer: W):
+fn _pretty_print_2d_tensor[W: Writer](tensor: LayoutTensor, mut writer: W):
     comptime assert tensor.layout.rank() == 2
 
     var m_dim = tensor.runtime_layout.shape[0].value[0]
@@ -5921,7 +5921,7 @@ def _pretty_print_2d_tensor[W: Writer](tensor: LayoutTensor, mut writer: W):
             writer.write("\n")
 
 
-def stack_allocation_like[
+fn stack_allocation_like[
     layout: Layout,
     dtype: DType,
     *,
@@ -6062,18 +6062,18 @@ struct ThreadScope(EnumLike, TrivialRegisterPassable, Writable):
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
     ]:
         comptime assert False, "ThreadScope has no payload"
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         """Initialize a `ThreadScope` with the given integer value.
 
         Args:
@@ -6082,7 +6082,7 @@ struct ThreadScope(EnumLike, TrivialRegisterPassable, Writable):
         """
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         """Compare two `ThreadScope` objects for equality.
 
         Args:
@@ -6093,7 +6093,7 @@ struct ThreadScope(EnumLike, TrivialRegisterPassable, Writable):
         """
         return self._value == other._value
 
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         """Compare two `ThreadScope` objects for inequality.
 
         Args:
@@ -6104,7 +6104,7 @@ struct ThreadScope(EnumLike, TrivialRegisterPassable, Writable):
         """
         return not (self == other)
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Write the `ThreadScope` as a human-readable string representation.
 
         Args:
@@ -6119,7 +6119,7 @@ struct ThreadScope(EnumLike, TrivialRegisterPassable, Writable):
             return writer.write("WARP")
         abort("invalid ThreadScope entry")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         """Convert the `ThreadScope` to an integer value.
 
         Returns:
@@ -6129,7 +6129,7 @@ struct ThreadScope(EnumLike, TrivialRegisterPassable, Writable):
 
 
 @inline(.nodebug)
-def _get_worker_idx[
+fn _get_worker_idx[
     thread_scope: ThreadScope, block_dim_count: Int = 1
 ]() -> Int:
     """
@@ -6172,7 +6172,7 @@ def _get_worker_idx[
 
 
 @inline(.nodebug)
-def _copy_dram_to_sram_validate_args(
+fn _copy_dram_to_sram_validate_args(
     dst: LayoutTensor[mut=True, ...], src: LayoutTensor
 ):
     """Validate arguments for DRAM to SRAM copy operations.
@@ -6217,7 +6217,7 @@ def _copy_dram_to_sram_validate_args(
 
 
 @inline(.nodebug)
-def copy_dram_to_sram[
+fn copy_dram_to_sram[
     src_thread_layout: Layout,
     dst_thread_layout: Layout = src_thread_layout,
     swizzle: Optional[Swizzle] = None,
@@ -6366,7 +6366,7 @@ def copy_dram_to_sram[
 
 
 @inline(.nodebug)
-def copy_dram_to_sram[
+fn copy_dram_to_sram[
     thread_layout: Layout,
     swizzle: Optional[Swizzle] = None,
     num_threads: Int = thread_layout.size(),
@@ -6429,7 +6429,7 @@ def copy_dram_to_sram[
 
 
 @inline(.nodebug)
-def copy_dram_to_sram_async[
+fn copy_dram_to_sram_async[
     src_thread_layout: Layout,
     dst_thread_layout: Layout,
     swizzle: Bool = False,
@@ -6601,7 +6601,7 @@ def copy_dram_to_sram_async[
 
 
 @inline(.nodebug)
-def copy_dram_to_sram_async[
+fn copy_dram_to_sram_async[
     thread_layout: Layout,
     swizzle: Bool = False,
     masked: Bool = False,
@@ -6669,7 +6669,7 @@ Returns:
 
 
 @inline(.nodebug)
-def copy_sram_to_dram[
+fn copy_sram_to_dram[
     thread_layout: Layout,
     swizzle: Optional[Swizzle] = None,
     num_threads: Int = thread_layout.size(),
@@ -6871,7 +6871,7 @@ def copy_sram_to_dram[
 
 
 @inline(.nodebug)
-def _copy_local_to_dram_validate_args(dst: LayoutTensor, src: LayoutTensor):
+fn _copy_local_to_dram_validate_args(dst: LayoutTensor, src: LayoutTensor):
     comptime assert (
         src.address_space == .LOCAL
     ), "src address space must be LOCAL."
@@ -6883,7 +6883,7 @@ def _copy_local_to_dram_validate_args(dst: LayoutTensor, src: LayoutTensor):
 
 
 @inline(.nodebug)
-def copy_local_to_dram[
+fn copy_local_to_dram[
     dst_thread_layout: Layout,
     num_threads: Int = dst_thread_layout.size(),
     thread_scope: ThreadScope = ThreadScope.BLOCK,
@@ -6976,7 +6976,7 @@ def copy_local_to_dram[
 
 
 @inline(.nodebug)
-def _copy_local_to_dram_static_row_major[
+fn _copy_local_to_dram_static_row_major[
     dst_type: DType
 ](
     src: LayoutTensor,
@@ -7005,7 +7005,7 @@ def _copy_local_to_dram_static_row_major[
 
 
 @inline(.nodebug)
-def _copy_local_to_dram[
+fn _copy_local_to_dram[
     dst_thread_layout: Layout,
     num_threads: Int = dst_thread_layout.size(),
     thread_scope: ThreadScope = ThreadScope.BLOCK,
@@ -7080,7 +7080,7 @@ def _copy_local_to_dram[
 
 
 @inline(.nodebug)
-def copy_local_to_dram[
+fn copy_local_to_dram[
     dst_thread_layout: Layout,
     num_threads: Int = dst_thread_layout.size(),
     thread_scope: ThreadScope = ThreadScope.BLOCK,
@@ -7138,7 +7138,7 @@ def copy_local_to_dram[
 
 
 @inline(.nodebug)
-def _copy_dram_to_local[
+fn _copy_dram_to_local[
     src_thread_layout: Layout,
     num_threads: Int = src_thread_layout.size(),
     thread_scope: ThreadScope = ThreadScope.BLOCK,
@@ -7175,7 +7175,7 @@ def _copy_dram_to_local[
     ), "src_fragments must have known layout."
 
     @inline(.always)
-    def offset_helper(offset_val: Int) {imm}:
+    fn offset_helper(offset_val: Int) {imm}:
         var src_frag_offset = Int32(
             src_fragments.distance(src.ptr)
             + Scalar[src.linear_idx_type](offset_val)
@@ -7203,7 +7203,7 @@ def _copy_dram_to_local[
 
 
 @inline(.nodebug)
-def copy_dram_to_local[
+fn copy_dram_to_local[
     src_thread_layout: Layout,
     num_threads: Int = src_thread_layout.size(),
     thread_scope: ThreadScope = ThreadScope.BLOCK,
@@ -7271,7 +7271,7 @@ def copy_dram_to_local[
 
 
 @inline(.nodebug)
-def copy_local_to_shared[
+fn copy_local_to_shared[
     thread_layout: Layout,
     swizzle: Optional[Swizzle] = None,
     num_threads: Int = thread_layout.size(),
@@ -7419,7 +7419,7 @@ def copy_local_to_shared[
 
 
 @inline(.always)
-def copy_local_to_local(dst: LayoutTensor[mut=True, ...], src: LayoutTensor):
+fn copy_local_to_local(dst: LayoutTensor[mut=True, ...], src: LayoutTensor):
     """Synchronously copy data between local memory (register) tensors with type
     conversion.
 
@@ -7639,7 +7639,7 @@ struct LayoutTensorIter[
     """Current logical index position within the iteration sequence."""
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Initialize an empty iterator.
 
         Creates a default iterator with zero values, typically used as a
@@ -7669,7 +7669,7 @@ struct LayoutTensorIter[
         self.idx = 0
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         ptr: Pointer[
             Scalar[Self.dtype],
@@ -7715,7 +7715,7 @@ struct LayoutTensorIter[
         self.idx = 0
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         ptr: Pointer[
             Scalar[Self.dtype],
@@ -7736,7 +7736,7 @@ struct LayoutTensorIter[
         return Self(ptr, Self.linear_uint_type(bound))
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         ptr: Pointer[
             Scalar[Self.dtype],
@@ -7819,7 +7819,7 @@ struct LayoutTensorIter[
 
     @always_inline("builtin")
     @implicit
-    def __init__(
+    fn __init__(
         other: LayoutTensorIter,
         out self: type_of(other)._OriginCastType[ImmOrigin(other.origin)],
     ):
@@ -7839,7 +7839,7 @@ struct LayoutTensorIter[
     @always_inline("builtin")
     @implicit
     @doc_hidden
-    def __init__[
+    fn __init__[
         __disambig: Int = 0,
     ](
         other: LayoutTensorIter[mut=True, ...],
@@ -7856,7 +7856,7 @@ struct LayoutTensorIter[
     @always_inline("builtin")
     @implicit
     @doc_hidden
-    def __init__[
+    fn __init__[
         __disambig: Int = 0,
     ](
         other: LayoutTensorIter[...],
@@ -7883,7 +7883,7 @@ struct LayoutTensorIter[
     """The LayoutTensor type returned by this iterator."""
 
     @inline(.always)
-    def get(self) -> Self.LayoutTensorType:
+    fn get(self) -> Self.LayoutTensorType:
         """Get the layout tensor at the current iterator position.
 
         Returns a layout tensor representing the data at the current position
@@ -7902,7 +7902,7 @@ struct LayoutTensorIter[
         )
 
     @inline(.always)
-    def __getitem__(
+    fn __getitem__(
         self,
     ) -> Self.LayoutTensorType:
         """Get the layout tensor at the current iterator position.
@@ -7916,7 +7916,7 @@ struct LayoutTensorIter[
         return self.get()
 
     @inline(.always)
-    def _clip_shape(self) -> Self.RuntimeLayoutType:
+    fn _clip_shape(self) -> Self.RuntimeLayoutType:
         """Clip the shape based on dimension bounds.
 
         Internal method that adjusts the shape of the layout tensor based on
@@ -7933,7 +7933,7 @@ struct LayoutTensorIter[
         return Self.RuntimeLayoutType(new_shape, self.runtime_layout.stride)
 
     @inline(.always)
-    def __iadd__[T: Intable](mut self, rhs: T):
+    fn __iadd__[T: Intable](mut self, rhs: T):
         """Increment the iterator by an integer value.
 
         Advances the iterator by the specified number of positions.
@@ -7952,7 +7952,7 @@ struct LayoutTensorIter[
         self += Self.linear_uint_type(Int(rhs))
 
     @inline(.always)
-    def __iadd__(mut self, rhs: Self.linear_uint_type):
+    fn __iadd__(mut self, rhs: Self.linear_uint_type):
         """Increment the iterator by a uint value.
 
         Advances the iterator by the specified number of positions.
@@ -7977,7 +7977,7 @@ struct LayoutTensorIter[
             self.offset = self.offset % self.bound
 
     @inline(.always)
-    def _incr(mut self):
+    fn _incr(mut self):
         """Increment the iterator by 1.
 
         Advances the iterator by a single position. This is equivalent to
@@ -7993,7 +7993,7 @@ struct LayoutTensorIter[
             )
 
     @inline(.always)
-    def next[T: Intable](self, rhs: T) -> Self:
+    fn next[T: Intable](self, rhs: T) -> Self:
         """Return an iterator pointing to a position ahead by rhs steps.
 
         Creates a new iterator that points rhs positions ahead of the current
@@ -8036,7 +8036,7 @@ struct LayoutTensorIter[
         )
 
     @inline(.always)
-    def next(self, rhs: Self.linear_uint_type = 1) -> Self:
+    fn next(self, rhs: Self.linear_uint_type = 1) -> Self:
         """Return an iterator pointing to a position ahead by rhs steps.
 
         Creates a new iterator that points rhs positions ahead of the current
@@ -8051,7 +8051,7 @@ struct LayoutTensorIter[
         return self.next(Int(rhs))
 
     @inline(.always)
-    def next_unsafe(self, rhs: Self.linear_uint_type = 1) -> Self:
+    fn next_unsafe(self, rhs: Self.linear_uint_type = 1) -> Self:
         """Return an iterator pointing to a position ahead by rhs steps (unsafe
         version).
 
@@ -8106,7 +8106,7 @@ struct LayoutTensorIter[
     """
 
     @inline(.always)
-    def reshape[dst_layout: Layout](self) -> Self.ReshapeType[dst_layout]:
+    fn reshape[dst_layout: Layout](self) -> Self.ReshapeType[dst_layout]:
         """Reshape the iterator to a new layout.
 
         This method creates a new iterator with a different layout while
@@ -8172,7 +8172,7 @@ struct LayoutTensorIter[
     """
 
     @inline(.always)
-    def bitcast[
+    fn bitcast[
         new_type: DType,
         *,
         target_address_space: AddressSpace = Self.address_space,

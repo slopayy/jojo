@@ -26,7 +26,7 @@ from nn.attention.mha_operand import TileTensorMHAOperand, MHAOperand
 from nn.attention.mha_utils import FlashAttentionAlgorithm, MHAConfig
 
 
-def _fa2_kernel[
+fn _fa2_kernel[
     dtype: DType,
     k_t: MHAOperand,
     v_t: MHAOperand,
@@ -58,7 +58,7 @@ def _fa2_kernel[
     )
 
 
-def _check_fa2[
+fn _check_fa2[
     dtype: DType, queries: Int, keys: Int
 ](ctx: DeviceContext,) raises:
     comptime heads = 2
@@ -183,7 +183,7 @@ def _check_fa2[
         assert_equal(out_host[i], Scalar[dtype](42))
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         _check_fa2[.bfloat16, 32, 128](ctx)
         _check_fa2[.float16, 33, 129](ctx)

@@ -29,7 +29,7 @@ from std.utils.static_tuple import StaticTuple
 
 
 @__llvm_metadata(`nvvm.cluster_dim`=cluster_shape)
-def test_kernel[
+fn test_kernel[
     num_stages: Int, cluster_shape: StaticTuple[Int32, 3]
 ](cluster_dim: StaticTuple[Int32, 3]):
     var clc_response = unsafe_stack_allocation[
@@ -204,7 +204,7 @@ def test_kernel[
                 break
 
 
-def test_tile_scheduler(ctx: DeviceContext) raises:
+fn test_tile_scheduler(ctx: DeviceContext) raises:
     comptime cluster_shape = StaticTuple[Int32, 3](2, 1, 1)
     comptime grid_dim = (88, 16, 1)
 
@@ -238,6 +238,6 @@ def test_tile_scheduler(ctx: DeviceContext) raises:
     ctx.synchronize()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_tile_scheduler(ctx)

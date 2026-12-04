@@ -46,7 +46,7 @@ from nn.conv.conv import conv_miopen
 from nn.conv.gpu.amd.dispatch_3d import dispatch_amd_4wave_conv3d
 
 
-def _permute_qrscf_to_fcqrs_host[
+fn _permute_qrscf_to_fcqrs_host[
     dtype: DType
 ](
     src_ptr: ImmPointer[Scalar[dtype], _],
@@ -71,7 +71,7 @@ def _permute_qrscf_to_fcqrs_host[
                         dst_ptr[dst_idx] = src_ptr[src_idx]
 
 
-def test_4wave_conv3d_vs_miopen[
+fn test_4wave_conv3d_vs_miopen[
     N: Int,
     D: Int,
     H: Int,
@@ -374,7 +374,7 @@ def test_4wave_conv3d_vs_miopen[
     print("  PASS")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # All test shapes require M_total = N*D_out*H_out*W_out to be
         # a multiple of 64 (the dispatcher's static-launch block-tiling

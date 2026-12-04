@@ -573,7 +573,7 @@ you, утра, боль, хорошие, пришёл, открой, брось,
 """Most common Russian words."""
 
 
-def gen_word_pairs[words: String = words_en]() -> List[String]:
+fn gen_word_pairs[words: String = words_en]() -> List[String]:
     """Generates all pairwise combinations of words from a word list.
 
     Parameters:

@@ -18,7 +18,7 @@ from max.gpu.host import DeviceContext
 from std.math import ceildiv
 
 
-def spmv_ell_kernel(
+fn spmv_ell_kernel(
     ellMatrix: ELLMatrix,
     x: UnsafePointer[Float32, ImmutAnyOrigin],
     y: UnsafePointer[Float32, MutAnyOrigin],
@@ -34,7 +34,7 @@ def spmv_ell_kernel(
         y[row] = sum
 
 
-def main() raises:
+fn main() raises:
     var rows = 1024
     var cols = 1024
     var sparsity: Float32 = 0.9

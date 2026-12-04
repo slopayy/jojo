@@ -22,7 +22,7 @@ from linalg.matmul.gpu import _amdgpu_get_mma_shape, multistage_gemm
 from linalg.utils_gpu import MatmulConfig
 
 
-def run_split_k[
+fn run_split_k[
     N: Int,
     K: Int,
     P: Int,
@@ -67,7 +67,7 @@ def run_split_k[
     )
     var c = TileTensor(c_device, row_major(m, Idx[N]))
 
-    def add_one[
+    fn add_one[
         value_type: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, value: SIMD[value_type, width]) -> SIMD[value_type, width]:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -101,7 +101,7 @@ def run_split_k[
             assert_true(isnan(c_host[idx]), "split-K wrote past the output")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime if ctx.target.is_amd_gpu():
             run_split_k[32, 512, 4, True](ctx, 1)

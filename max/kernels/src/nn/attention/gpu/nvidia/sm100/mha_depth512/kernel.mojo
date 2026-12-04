@@ -177,7 +177,7 @@ struct SM100MHADepth512[
     @__name(
         t"sm100_mha_depth{Self.config.qk_depth}_{Self.qkv_type}_{Self.output_type}_nqh{Self.config.num_q_heads}_nkvh{Self.config.num_kv_heads}",
     )
-    def kernel(
+    fn kernel(
         # Q-tile shape is threaded in as inferred `Coord` params so the
         # struct supports both the rank-3 prefill shape (`fuse_gqa=False`)
         # and the rank-4 fused-GQA decoding shape (`fuse_gqa=True`)
@@ -508,7 +508,7 @@ struct SM100MHADepth512[
 
     @staticmethod
     @inline(.always)
-    def mask_status(
+    fn mask_status(
         mask: Self.MaskType,
         seq_id: UInt32,
         score_row: UInt32,

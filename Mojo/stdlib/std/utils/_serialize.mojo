@@ -18,7 +18,7 @@ comptime _kCompactMaxElemsToPrint = 7
 comptime _kCompactElemPerSide = _kCompactMaxElemsToPrint // 2
 
 
-def _serialize_elements_compact[
+fn _serialize_elements_compact[
     dtype: DType,
     SerializeFnType: def[T: Writable](elem: T) -> None,
     //,
@@ -43,7 +43,7 @@ def _serialize_elements_compact[
     serialize_fn(_kEndTensorMarker)
 
 
-def _serialize_elements_complete[
+fn _serialize_elements_complete[
     dtype: DType,
     SerializeFnType: def[T: Writable](elem: T) -> None,
     //,
@@ -61,7 +61,7 @@ def _serialize_elements_complete[
         serialize_fn(p.unsafe_load(i))
 
 
-def _serialize_elements[
+fn _serialize_elements[
     dtype: DType,
     SerializeFnType: def[T: Writable](elem: T) -> None,
     //,
@@ -77,7 +77,7 @@ def _serialize_elements[
         _serialize_elements_complete(ptr, len, serialize_fn)
 
 
-def _serialize[
+fn _serialize[
     dtype: DType,
     SerializeFnType: def[T: Writable](elem: T) -> None,
     //,

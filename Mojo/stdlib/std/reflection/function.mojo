@@ -81,7 +81,7 @@ struct ReflectedFn[func_type: AnyType, //, func: func_type]:
     """
 
     @staticmethod
-    def display_name() -> StaticString:
+    fn display_name() -> StaticString:
         """Returns the function's name as declared in source.
 
         The returned name does not include any information about the function's
@@ -104,7 +104,7 @@ struct ReflectedFn[func_type: AnyType, //, func: func_type]:
         return StaticString(res)
 
     @staticmethod
-    def linkage_name[
+    fn linkage_name[
         *, target: CompilationTarget = CompilationTarget.current()
     ]() -> StaticString:
         """Returns the function's mangled linkage / symbol name.

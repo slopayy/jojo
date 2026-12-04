@@ -128,7 +128,7 @@ from std.utils.coord import Coord, CoordLike
 
 
 @inline(.always)
-def reduce[
+fn reduce[
     params: ContextParams,
     rank: Int,
     //,
@@ -161,7 +161,7 @@ def reduce[
 
 
 @inline(.always)
-def reduce[
+fn reduce[
     State: ReduceOp,
     params: ContextParams,
     rank: Int,
@@ -205,7 +205,7 @@ def reduce[
 
 
 @inline(.always)
-def pjoin[
+fn pjoin[
     State: ReduceOp,
     params: ContextParams,
     //,
@@ -236,7 +236,7 @@ def pjoin[
 
 
 @inline(.always)
-def once[
+fn once[
     Emit: ImplicitlyCopyable & RegisterPassable & (def() -> None),
     params: ContextParams,
     //,
@@ -273,7 +273,7 @@ def once[
 
 
 @inline(.always)
-def pick_simd_width[
+fn pick_simd_width[
     M: ReduceOp,
     target: StaticString = "cpu",
     PER_THREAD_BUDGET: Int = 64,
@@ -351,7 +351,7 @@ def pick_simd_width[
 
 
 @inline(.nodebug)
-def strided_load[
+fn strided_load[
     dtype: DType,
     //,
     simd_width: SIMDLength,
@@ -628,7 +628,7 @@ def strided_load[
 # ===-----------------------------------------------------------------------===#
 
 
-def launch[
+fn launch[
     Body: RowBody,
     //,
     axis: Int,
@@ -829,7 +829,7 @@ struct RowCache[
     """The row's coords (reduced axis pinned to its base)."""
 
     @inline(.always)
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         """Explicit copy constructor: `Array` lost `ImplicitlyCopyable`
         conformance, so `_owned` can't be auto-derived and needs `.copy()`.
 
@@ -841,7 +841,7 @@ struct RowCache[
         self.row_coord = copy.row_coord
 
     @inline(.always)
-    def __init__(out self, row_coord: RowCoord[Self.rank]):
+    fn __init__(out self, row_coord: RowCoord[Self.rank]):
         """Builds an empty handle; `cache` fills the backing.
 
         Args:
@@ -860,7 +860,7 @@ struct RowCache[
         self._shmem_addr = Int(row_coord.coord[0].value())
 
     @inline(.always)
-    def recompute[
+    fn recompute[
         w: Int,
         InputFn: ImplicitlyCopyable
         & RegisterPassable
@@ -905,7 +905,7 @@ struct RowCache[
         return compute[w](input_fn[w, al](coord), coord)
 
     @inline(.always)
-    def load[
+    fn load[
         w: Int,
         InputFn: ImplicitlyCopyable
         & RegisterPassable
@@ -1080,7 +1080,7 @@ struct Row[
     var _reduce_index: Int
 
     @inline(.always)
-    def __init__[
+    fn __init__[
         InputFn: ImplicitlyCopyable
         & RegisterPassable
         & (
@@ -1132,7 +1132,7 @@ struct Row[
 
     @staticmethod
     @inline(.always)
-    def _participant() -> Int:
+    fn _participant() -> Int:
         # Row-local participant index (comptime-resolved): lane within the
         # warp (warp tier) or thread within the block (block tier).
         comptime if Self.params._tier == ReduceTier.Warp:
@@ -1142,7 +1142,7 @@ struct Row[
 
     @staticmethod
     @inline(.always)
-    def _index_vector[w: Int](pos: Int) -> SIMD[.int64, w]:
+    fn _index_vector[w: Int](pos: Int) -> SIMD[.int64, w]:
         # Per-lane axis positions for a tile starting at `pos`. Lane stride
         # is the tier discriminator (comptime): `1` when lanes are
         # consecutive axis positions (cooperative tiers), `0` when they are
@@ -1153,7 +1153,7 @@ struct Row[
         return SIMD[.int64, w](pos) + iota[.int64, w]() * Int64(lane_stride)
 
     @inline(.always)
-    def reduce[
+    fn reduce[
         M: ReduceOp,
         Contribute: ImplicitlyCopyable
         & RegisterPassable
@@ -1220,7 +1220,7 @@ struct Row[
             var ctx = self.ctx
 
             @inline(.always)
-            def splitk_reduce_tile[
+            fn splitk_reduce_tile[
                 ws: Int
             ](mut state: M, coords: RowCoord[Self.rank]) {
                 var input_fn, var contribute, var ctx
@@ -1270,7 +1270,7 @@ struct Row[
             var ctx = self.ctx
 
             @inline(.always)
-            def reduce_tile[
+            fn reduce_tile[
                 ws: Int
             ](mut state: M, coords: RowCoord[Self.rank]) {
                 var input_fn, var contribute, var ctx
@@ -1306,7 +1306,7 @@ struct Row[
         return state
 
     @inline(.always)
-    def elementwise[
+    fn elementwise[
         G: ImplicitlyCopyable
         & RegisterPassable
         & (def[w: Int](SIMD[Self.dtype, w], RowCoord[Self.rank]) -> None),
@@ -1352,7 +1352,7 @@ struct Row[
                 var ctx = self.ctx
 
                 @inline(.always)
-                def splitk_emit_tile[
+                fn splitk_emit_tile[
                     ws: Int
                 ](coords: RowCoord[Self.rank]) {var input_fn, var g, var ctx}:
                     comptime al = ctx.element_alignment[Self.dtype, ws]()
@@ -1390,7 +1390,7 @@ struct Row[
             var ctx = self.ctx
 
             @inline(.always)
-            def emit_tile[
+            fn emit_tile[
                 ws: Int
             ](coords: RowCoord[Self.rank]) {var input_fn, var g, var ctx}:
                 comptime al = ctx.element_alignment[Self.dtype, ws]()
@@ -1415,7 +1415,7 @@ struct Row[
                 )
 
     @inline(.always)
-    def emit[
+    fn emit[
         Write: ImplicitlyCopyable
         & RegisterPassable
         & (def(RowCoord[Self.rank]) -> None),
@@ -1447,7 +1447,7 @@ struct Row[
         var row_coord = self.row_coord
 
         @inline(.always)
-        def emit_once() {var write, var row_coord}:
+        fn emit_once() {var write, var row_coord}:
             var oc = row_coord.at_axis[Self.axis](0)
             write(oc)
 
@@ -1455,7 +1455,7 @@ struct Row[
 
     @staticmethod
     @inline(.always)
-    def _row_sync():
+    fn _row_sync():
         # Row-local barrier for shmem staging: warp-level on the warp tier
         # (one warp per row — a block `barrier()` would deadlock when the
         # last block's warps cover fewer rows than `WARPS_PER_BLOCK`),
@@ -1466,7 +1466,7 @@ struct Row[
             barrier()
 
     @inline(.always)
-    def cache[
+    fn cache[
         T: DType,
         Compute: ImplicitlyCopyable
         & RegisterPassable
@@ -1573,7 +1573,7 @@ struct Row[
         return out
 
     @inline(.always)
-    def reduce[
+    fn reduce[
         T: DType,
         shared: Bool,
         //,
@@ -1669,7 +1669,7 @@ struct Row[
             var axis_size = Int(self.axis_size.value())
 
             @inline(.always)
-            def reduce_tile[
+            fn reduce_tile[
                 ws: Int
             ](mut state: M, coords: RowCoord[Self.rank]) {
                 var over_,
@@ -1710,7 +1710,7 @@ struct Row[
         return state
 
     @inline(.always)
-    def elementwise[
+    fn elementwise[
         T: DType,
         shared: Bool,
         //,
@@ -1806,7 +1806,7 @@ struct Row[
             var axis_size = Int(self.axis_size.value())
 
             @inline(.always)
-            def emit_tile[
+            fn emit_tile[
                 ws: Int
             ](coords: RowCoord[Self.rank]) {
                 var over_,

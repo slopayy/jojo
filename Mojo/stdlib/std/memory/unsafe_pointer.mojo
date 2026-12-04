@@ -29,7 +29,7 @@ from std.memory.pointer import OptionalPointer, Pointer
 
 @inline(.always)
 @doc_hidden
-def unsafe_cast[
+fn unsafe_cast[
     from_mut: Bool,
     from_type: AnyType,
     from_origin: Origin[mut=from_mut],
@@ -51,7 +51,7 @@ def unsafe_cast[
 
 @inline(.always)
 @doc_hidden
-def unsafe_cast[
+fn unsafe_cast[
     from_mut: Bool,
     from_type: AnyType,
     from_origin: Origin[mut=from_mut],
@@ -73,7 +73,7 @@ def unsafe_cast[
 
 @inline(.nodebug)
 @doc_hidden
-def pointer_to_int(pointer: OptionalPointer[...]) -> Int:
+fn pointer_to_int(pointer: OptionalPointer[...]) -> Int:
     return Pointer(to=pointer).unsafe_bitcast[Int]()[]
 
 

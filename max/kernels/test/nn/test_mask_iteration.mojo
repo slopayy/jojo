@@ -24,7 +24,7 @@ from std.utils.index import Index
 from std.testing import assert_equal, assert_true
 
 
-def compute_total_iters0[
+fn compute_total_iters0[
     MaskType: MHAMask, //, BM: Int, BN: Int
 ](mask: MaskType, q_row: UInt32, end: UInt32) -> UInt32:
     comptime seq_id: UInt32 = 0
@@ -56,7 +56,7 @@ def compute_total_iters0[
     return iter_count + 1
 
 
-def compute_total_iters1[
+fn compute_total_iters1[
     MaskType: MHAMask, //, BM: Int, BN: Int
 ](mask: MaskType, q_row: UInt32, end: UInt32) -> UInt32:
     comptime seq_id: UInt32 = 0
@@ -77,7 +77,7 @@ def compute_total_iters1[
     return iter_count
 
 
-def status[
+fn status[
     MaskType: MHAMask, //, BM: Int, BN: Int
 ](mask: MaskType, q_row: UInt32, kv_row: UInt32) -> TileMaskStatus:
     return mask.status(
@@ -87,7 +87,7 @@ def status[
     )
 
 
-def test_mask[
+fn test_mask[
     MaskType: MHAMask, //, BM: Int, BN: Int, page_size: Int = 1
 ](mask: MaskType, q_row: UInt32, end: UInt32) raises:
     comptime seq_id: UInt32 = 0
@@ -159,7 +159,7 @@ def test_mask[
     )
 
 
-def test_noncausal_strategies_bitmask[
+fn test_noncausal_strategies_bitmask[
     MaskType: MHAMask, //, BM: Int, BN: Int
 ](mask: MaskType) raises:
     # SlidingWindowNonCausalMask must mask every nonfull tile with BITMASK.
@@ -174,7 +174,7 @@ def test_noncausal_strategies_bitmask[
         )
 
 
-def test_no_mask_strategy_in_bounds[
+fn test_no_mask_strategy_in_bounds[
     MaskType: MHAMask, //, BM: Int, BN: Int, page_size: Int = 1
 ](mask: MaskType, q_row: UInt32, num_keys: UInt32) raises:
     # A set whose STRATEGY is NO_MASK skips the `col < num_keys` clip, so every
@@ -194,7 +194,7 @@ def test_no_mask_strategy_in_bounds[
                 assert_true(start + ends[i] * UInt32(BN) <= num_keys)
 
 
-def main() raises:
+fn main() raises:
     test_noncausal_strategies_bitmask[BM=128, BN=128](
         SlidingWindowNonCausalMask[16]()
     )

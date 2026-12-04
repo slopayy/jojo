@@ -23,14 +23,14 @@ struct Rng(Movable):
     """
 
     @doc_hidden
-    def __init__(out self, *, seed: Int):
+    fn __init__(out self, *, seed: Int):
         # TODO: Figure out how to ensure this 'global' seed value is not
         # accidentally overwritten by the user in their test code.
         seed_fn(seed)
 
     # TODO: Add playback support.
     @doc_hidden
-    def _next(mut self, max: UInt64 = UInt64.MAX) raises -> UInt64:
+    fn _next(mut self, max: UInt64 = UInt64.MAX) raises -> UInt64:
         """If in playback mode, returns the next value in the history, otherwise
         generates a random value and records it.
 
@@ -51,7 +51,7 @@ struct Rng(Movable):
         """
         return random_ui64(0, max)
 
-    def _xoshiro_float(mut self) raises -> Float64:
+    fn _xoshiro_float(mut self) raises -> Float64:
         """Returns a random `Float64` between `[0.0, 1.0]` using the Xoshiro
         algorithm.
 
@@ -63,7 +63,7 @@ struct Rng(Movable):
         var float64 = Float64(uint64 >> 11) * (2.0**-53)
         return float64
 
-    def rand_bool(
+    fn rand_bool(
         mut self,
         *,
         true_probability: Float64 = 0.5,
@@ -88,7 +88,7 @@ struct Rng(Movable):
         return true_probability > percentage
 
     # TODO: Revisit when we have a better random module.
-    def rand_scalar[
+    fn rand_scalar[
         dtype: DType
     ](
         mut self,
@@ -137,7 +137,7 @@ struct Rng(Movable):
             ), "rand_scalar expected bool, integral, or floating point"
 
     # TODO (MSTDL-1185): Can remove when UInt and SIMD are unified.
-    def rand_uint(
+    fn rand_uint(
         mut self,
         *,
         min: UInt = UInt.MIN,
@@ -158,7 +158,7 @@ struct Rng(Movable):
         return self.rand_scalar(min=min, max=max)
 
     # TODO (MSTDL-1185): Can remove when Int and SIMD are unified.
-    def rand_int(
+    fn rand_int(
         mut self,
         *,
         min: Int = Int.MIN,

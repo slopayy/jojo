@@ -32,13 +32,13 @@ struct GridDim(TrivialRegisterPassable):
     var y: Int
     var z: Int
 
-    def __init__(out self, x: Int, y: Int, z: Int):
+    fn __init__(out self, x: Int, y: Int, z: Int):
         self.x = x
         self.y = y
         self.z = z
 
 
-def init_atoms(
+fn init_atoms(
     atoms: UnsafePointer[mut=True, Float32, _],
     num_atoms: Int,
     grid_spacing: Float32,
@@ -73,7 +73,7 @@ def init_atoms(
         atoms[i * 4 + 3] = Float32(1.0 + random_float64() * 9.0)
 
 
-def verify_grid(
+fn verify_grid(
     grid_ref: UnsafePointer[mut=False, Float32, _],
     grid_test: UnsafePointer[mut=False, Float32, _],
     size: Int,
@@ -115,7 +115,7 @@ def verify_grid(
     return True
 
 
-def compute_total_energy(
+fn compute_total_energy(
     energygrid: UnsafePointer[mut=False, Float32, _], size: Int
 ) -> Float64:
     """Compute total energy by summing all grid points.

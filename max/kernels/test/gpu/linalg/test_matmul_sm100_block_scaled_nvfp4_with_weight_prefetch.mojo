@@ -49,7 +49,7 @@ from linalg.fp4_utils import (
 from max.gpu.compute.arch.mma_nvidia_sm100 import UMMAKind
 
 
-def test_block_scaled_prefetch[
+fn test_block_scaled_prefetch[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -240,7 +240,7 @@ def test_block_scaled_prefetch[
     _ = b_scales_device^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime dtype = DType.uint8  # two FP4 values per uint8
         comptime out_dtype = DType.bfloat16

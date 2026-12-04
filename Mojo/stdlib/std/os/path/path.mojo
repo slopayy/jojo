@@ -45,7 +45,7 @@ from ..os import sep
 
 
 @inline(.always)
-def _get_stat_st_mode(var path: String) raises -> Int:
+fn _get_stat_st_mode(var path: String) raises -> Int:
     comptime if CompilationTarget.is_macos():
         return Int(_stat_macos(path^).st_mode)
     elif CompilationTarget.has_neon():
@@ -55,7 +55,7 @@ def _get_stat_st_mode(var path: String) raises -> Int:
 
 
 @inline(.always)
-def _get_lstat_st_mode(var path: String) raises -> Int:
+fn _get_lstat_st_mode(var path: String) raises -> Int:
     comptime if CompilationTarget.is_macos():
         return Int(_lstat_macos(path^).st_mode)
     elif CompilationTarget.has_neon():
@@ -69,7 +69,7 @@ def _get_lstat_st_mode(var path: String) raises -> Int:
 # ===----------------------------------------------------------------------=== #
 
 
-def _user_home_path(path: String) -> String:
+fn _user_home_path(path: String) -> String:
     var user_end = path.find(sep, 1)
     if user_end < 0:
         user_end = path.byte_length()
@@ -90,7 +90,7 @@ def _user_home_path(path: String) -> String:
         return user_home
 
 
-def expanduser[PathLike: stdPathLike, //](path: PathLike) raises -> String:
+fn expanduser[PathLike: stdPathLike, //](path: PathLike) raises -> String:
     """Expands a tilde "~" prefix in `path` to the user's home directory.
 
     For example, `~/folder` becomes `/home/current_user/folder`. On macOS and
@@ -129,7 +129,7 @@ def expanduser[PathLike: stdPathLike, //](path: PathLike) raises -> String:
 # ===----------------------------------------------------------------------=== #
 # isdir
 # ===----------------------------------------------------------------------=== #
-def isdir[PathLike: stdPathLike, //](path: PathLike) -> Bool:
+fn isdir[PathLike: stdPathLike, //](path: PathLike) -> Bool:
     """Return True if path is an existing directory. This follows
     symbolic links, so both islink() and isdir() can be true for the same path.
 
@@ -166,7 +166,7 @@ def isdir[PathLike: stdPathLike, //](path: PathLike) -> Bool:
 # ===----------------------------------------------------------------------=== #
 
 
-def isfile[PathLike: stdPathLike, //](path: PathLike) -> Bool:
+fn isfile[PathLike: stdPathLike, //](path: PathLike) -> Bool:
     """Test whether a path is a regular file.
 
     Parameters:
@@ -199,7 +199,7 @@ def isfile[PathLike: stdPathLike, //](path: PathLike) -> Bool:
 # ===----------------------------------------------------------------------=== #
 # islink
 # ===----------------------------------------------------------------------=== #
-def islink[PathLike: stdPathLike, //](path: PathLike) -> Bool:
+fn islink[PathLike: stdPathLike, //](path: PathLike) -> Bool:
     """Return True if path refers to an existing directory entry that is a
     symbolic link.
 
@@ -230,7 +230,7 @@ def islink[PathLike: stdPathLike, //](path: PathLike) -> Bool:
 # ===----------------------------------------------------------------------=== #
 
 
-def dirname[PathLike: stdPathLike, //](path: PathLike) -> String:
+fn dirname[PathLike: stdPathLike, //](path: PathLike) -> String:
     """Returns the directory component of a pathname.
 
     Parameters:
@@ -263,7 +263,7 @@ def dirname[PathLike: stdPathLike, //](path: PathLike) -> String:
 # ===----------------------------------------------------------------------=== #
 
 
-def realpath[
+fn realpath[
     PathLike: stdPathLike & Deinitable, //
 ](path: PathLike) raises -> String:
     """Expands all symbolic links and resolves references to /./, /../ and extra
@@ -324,7 +324,7 @@ def realpath[
 # ===----------------------------------------------------------------------=== #
 
 
-def exists[PathLike: stdPathLike, //](path: PathLike) -> Bool:
+fn exists[PathLike: stdPathLike, //](path: PathLike) -> Bool:
     """Return True if path exists.
 
     Parameters:
@@ -356,7 +356,7 @@ def exists[PathLike: stdPathLike, //](path: PathLike) -> Bool:
 # ===----------------------------------------------------------------------=== #
 
 
-def lexists[PathLike: stdPathLike, //](path: PathLike) -> Bool:
+fn lexists[PathLike: stdPathLike, //](path: PathLike) -> Bool:
     """Return True if path exists or is a broken symlink.
 
     Parameters:
@@ -380,7 +380,7 @@ def lexists[PathLike: stdPathLike, //](path: PathLike) -> Bool:
 # ===----------------------------------------------------------------------=== #
 
 
-def getsize[PathLike: stdPathLike, //](path: PathLike) raises -> Int:
+fn getsize[PathLike: stdPathLike, //](path: PathLike) raises -> Int:
     """Return the size, in bytes, of the specified path.
 
     Parameters:
@@ -403,7 +403,7 @@ def getsize[PathLike: stdPathLike, //](path: PathLike) raises -> Int:
 # ===----------------------------------------------------------------------=== #
 
 
-def is_absolute[PathLike: stdPathLike, //](path: PathLike) -> Bool:
+fn is_absolute[PathLike: stdPathLike, //](path: PathLike) -> Bool:
     """Return True if `path` is an absolute path name.
     On Unix, that means it begins with a slash.
 
@@ -435,7 +435,7 @@ def is_absolute[PathLike: stdPathLike, //](path: PathLike) -> Bool:
 # TODO(MOCO-1532):
 #   Use StringSlice here once param inference bug for empty variadic
 #   list of parameterized types is fixed.
-def join(var path: String, *paths: String) -> String:
+fn join(var path: String, *paths: String) -> String:
     """Join two or more pathname components, inserting '/' as needed.
     If any component is an absolute path, all previous path components
     will be discarded.  An empty last part will result in a path that
@@ -474,7 +474,7 @@ def join(var path: String, *paths: String) -> String:
 # ===----------------------------------------------------------------------=== #
 
 
-def split[PathLike: stdPathLike, //](path: PathLike) -> Tuple[String, String]:
+fn split[PathLike: stdPathLike, //](path: PathLike) -> Tuple[String, String]:
     """
     Split a given pathname into two components: head and tail. This is useful
     for separating the directory path from the filename. If the input path ends
@@ -508,7 +508,7 @@ def split[PathLike: stdPathLike, //](path: PathLike) -> Tuple[String, String]:
     return String(head), String(tail)
 
 
-def basename[PathLike: stdPathLike, //](path: PathLike) -> String:
+fn basename[PathLike: stdPathLike, //](path: PathLike) -> String:
     """Returns the tail section of a path.
 
     ```mojo
@@ -565,7 +565,7 @@ def basename[PathLike: stdPathLike, //](path: PathLike) -> String:
 
 # TODO: Move this to a generic path module when Windows is supported.
 # As it can be used for both Windows and Unix-like systems.
-def _split_extension(
+fn _split_extension(
     path: StringSlice,
     sep: StringSlice,
     alt_sep: StringSlice,
@@ -601,7 +601,7 @@ def _split_extension(
     return String(path), ""
 
 
-def split_extension[
+fn split_extension[
     PathLike: stdPathLike, //
 ](path: PathLike) raises -> Tuple[String, String]:
     """Splits `path` into the root and extension.
@@ -634,7 +634,7 @@ def split_extension[
 # ===----------------------------------------------------------------------=== #
 
 
-def splitroot[
+fn splitroot[
     PathLike: stdPathLike, //
 ](path: PathLike) -> Tuple[String, String, String]:
     """Splits `path` into drive, root and tail. The tail contains anything after the root.
@@ -675,7 +675,7 @@ def splitroot[
 # ===----------------------------------------------------------------------=== #
 
 
-def _is_shell_special_variable(byte: Byte) -> Bool:
+fn _is_shell_special_variable(byte: Byte) -> Bool:
     """Checks if `$` + `byte` identifies a special shell variable, such as `$@`.
 
     Args:
@@ -706,7 +706,7 @@ def _is_shell_special_variable(byte: Byte) -> Bool:
     return Int(byte) in materialize[shell_variables]()
 
 
-def _is_alphanumeric(byte: Byte) -> Bool:
+fn _is_alphanumeric(byte: Byte) -> Bool:
     """Checks if `byte` is an ASCII letter, number, or underscore.
 
     Args:
@@ -727,7 +727,7 @@ def _is_alphanumeric(byte: Byte) -> Bool:
     )
 
 
-def _parse_variable_name[
+fn _parse_variable_name[
     immutable: ImmOrigin
 ](bytes: Span[Byte, immutable]) -> Tuple[StringSlice[immutable], Int]:
     """Returns the environment variable name and the byte count required to extract it.
@@ -769,7 +769,7 @@ def _parse_variable_name[
     return StringSlice(unsafe_from_utf8=bytes[:i]), i
 
 
-def expandvars[PathLike: stdPathLike, //](path: PathLike) -> String:
+fn expandvars[PathLike: stdPathLike, //](path: PathLike) -> String:
     """Replaces `${var}` or `$var` in the path with values from the current environment variables.
     Malformed variable names and references to non-existing variables are left unchanged.
 

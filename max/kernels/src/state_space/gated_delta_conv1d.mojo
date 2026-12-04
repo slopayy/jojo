@@ -83,7 +83,7 @@ comptime CONV1D_TOKENS_PER_BLOCK: Int = 8
 # ===----------------------------------------------------------------------=== #
 
 
-def gated_delta_conv1d_fwd_gpu[
+fn gated_delta_conv1d_fwd_gpu[
     work_dtype: DType,  # for qkv_input_ragged / conv_weight / conv_output_ragged
     state_dtype: DType,  # for the conv_state pool (typically bf16)
     KERNEL_SIZE: Int,

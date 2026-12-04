@@ -96,7 +96,7 @@ comptime f32x2 = SIMD[.float32, 2]
 
 
 @inline(.always)
-def fa4_scale_write_output[
+fn fa4_scale_write_output[
     output_type: DType,
     //,
     config: FA4Config,
@@ -171,7 +171,7 @@ def fa4_scale_write_output[
             ragged_tma_store.prefetch_descriptor()
 
     @inline(.always)
-    def write_chunk[j: Int]() {imm}:
+    fn write_chunk[j: Int]() {imm}:
         var packed: SIMD[DType.uint32, chunk // 2]
         comptime if zero_fill:
             # Empty (all-masked) row: emit zeros without reading the
@@ -198,14 +198,14 @@ def fa4_scale_write_output[
         ).bitcast[UInt32]().store(packed)
 
     @inline(.always)
-    def write_blocks[lo: Int, hi: Int]() {imm}:
+    fn write_blocks[lo: Int, hi: Int]() {imm}:
         comptime for j in range(
             lo * chunks_per_blk, min(hi * chunks_per_blk, n_chunks)
         ):
             write_chunk[j]()
 
     @inline(.always)
-    def store_blocks[lo: Int, hi: Int]() {imm}:
+    fn store_blocks[lo: Int, hi: Int]() {imm}:
         comptime for blk in range(lo, hi):
             ragged_tma_store.async_copy_from_col[blk](
                 o_smem_arg,
@@ -261,7 +261,7 @@ def fa4_scale_write_output[
 
 
 @inline(.always)
-def fa4_lse_combine_write[
+fn fa4_lse_combine_write[
     output_type: DType,
     //,
     config: FA4Config,
@@ -443,7 +443,7 @@ def fa4_lse_combine_write[
 
 
 @inline(.always)
-def fa4_ws_exchange4[
+fn fa4_ws_exchange4[
     op: StaticString,
     *,
     m_pack: Int,
@@ -564,7 +564,7 @@ def fa4_ws_exchange4[
 
 
 @inline(.always)
-def fa4_ws_level0_band[
+fn fa4_ws_level0_band[
     band_cols: Int,
 ](o_tmem: UInt32, mut o_band: Array[Scalar[DType.float32], band_cols],):
     """Level 0 of the shared-key combine: this warp's own O depth band, as-is.
@@ -642,7 +642,7 @@ def fa4_ws_level0_band[
 
 
 @inline(.always)
-def fa4_ws_intracta_combine[
+fn fa4_ws_intracta_combine[
     output_type: DType,
     //,
     m_pack: Int,
@@ -814,14 +814,14 @@ def fa4_ws_intracta_combine[
         )
         m = max_ftz(m, maxsum_smem[(3 * rows + r) * 2])
 
-    def scale_at[p: Int]() {imm} -> Scalar[accum_dtype]:
+    fn scale_at[p: Int]() {imm} -> Scalar[accum_dtype]:
         var mp = maxsum_smem[(p * rows + r) * 2]
         var d = mp - m
         comptime if use_fma:
             d = mul_ftz(d, scale_log2e)
         return exp2(d)
 
-    def lps_at[p: Int]() {imm} -> Scalar[accum_dtype]:
+    fn lps_at[p: Int]() {imm} -> Scalar[accum_dtype]:
         return maxsum_smem[(p * rows + r) * 2 + 1]
 
     var scale = Array[Scalar[accum_dtype], m_pack](fill_with_unrolled=scale_at)
@@ -896,7 +896,7 @@ def fa4_ws_intracta_combine[
 
 
 @inline(.always)
-def fa4_ws_level1_combine[
+fn fa4_ws_level1_combine[
     m_pack: Int,
     rows: Int,
     ov_depth: Int,
@@ -1012,14 +1012,14 @@ def fa4_ws_level1_combine[
         )
         m = max_ftz(m, maxsum_smem[(3 * rows + r) * 2])
 
-    def scale_at[p: Int]() {imm} -> Scalar[accum_dtype]:
+    fn scale_at[p: Int]() {imm} -> Scalar[accum_dtype]:
         var mp = maxsum_smem[(p * rows + r) * 2]
         var d = mp - m
         comptime if use_fma:
             d = mul_ftz(d, scale_log2e)
         return exp2(d)
 
-    def lps_at[p: Int]() {imm} -> Scalar[accum_dtype]:
+    fn lps_at[p: Int]() {imm} -> Scalar[accum_dtype]:
         return maxsum_smem[(p * rows + r) * 2 + 1]
 
     var scale = Array[Scalar[accum_dtype], m_pack](fill_with_unrolled=scale_at)
@@ -1072,7 +1072,7 @@ def fa4_ws_level1_combine[
 
 
 @inline(.always)
-def fa4_ws_level2_reduce_scatter_write[
+fn fa4_ws_level2_reduce_scatter_write[
     output_type: DType,
     //,
     m_pack: Int,
@@ -1309,7 +1309,7 @@ def fa4_ws_level2_reduce_scatter_write[
 
 
 @inline(.always)
-def fa4_ws_intracta_combine_partial[
+fn fa4_ws_intracta_combine_partial[
     m_pack: Int,
     rows: Int,
     ov_depth: Int,
@@ -1359,7 +1359,7 @@ def fa4_ws_intracta_combine_partial[
 
 
 @inline(.always)
-def fa4_ws_level2_combine_partial[
+fn fa4_ws_level2_combine_partial[
     m_pack: Int,
     rows: Int,
     ov_depth: Int,
@@ -1452,7 +1452,7 @@ def fa4_ws_level2_combine_partial[
 
 
 @inline(.always)
-def fa4_ws_splitk_reduce_scatter_write[
+fn fa4_ws_splitk_reduce_scatter_write[
     output_type: DType,
     //,
     config: FA4Config,
@@ -1582,7 +1582,7 @@ def fa4_ws_splitk_reduce_scatter_write[
     named_barrier[Int32(WARPGROUP_SIZE)](Int32(0))
 
     @inline(.always)
-    def reduce_scatter_p[P_static: Int]() {imm}:
+    fn reduce_scatter_p[P_static: Int]() {imm}:
         comptime bpp = ceildiv(m_pack, P_static)
         var e = elect()
         # ---- (3) publish: WG0 warp 0 ONLY, exactly rows*P_static arrivals ----
@@ -1723,7 +1723,7 @@ def fa4_ws_splitk_reduce_scatter_write[
 
 
 @inline(.always)
-def fa4_tma_store_o_smem[
+fn fa4_tma_store_o_smem[
     output_type: DType,
     //,
     ov_depth: Int,
@@ -1785,7 +1785,7 @@ def fa4_tma_store_o_smem[
 
 
 @inline(.always)
-def fa4_splitk_stage_partial[
+fn fa4_splitk_stage_partial[
     band_cols: Int,
     //,
     output_type: DType,
@@ -1971,7 +1971,7 @@ def fa4_splitk_stage_partial[
 
 
 @inline(.always)
-def fa4_splitk_combine_write[
+fn fa4_splitk_combine_write[
     output_type: DType,
     band_cols: Int,
     //,
@@ -2232,7 +2232,7 @@ def fa4_splitk_combine_write[
 
 
 @inline(.always)
-def fa4_splitk_reduce_scatter_write[
+fn fa4_splitk_reduce_scatter_write[
     output_type: DType,
     //,
     config: FA4Config,
@@ -2313,7 +2313,7 @@ def fa4_splitk_reduce_scatter_write[
     # trailing bands, both of which are already handled below.
 
     @inline(.always)
-    def reduce_scatter_p[P_static: Int]() {imm}:
+    fn reduce_scatter_p[P_static: Int]() {imm}:
         comptime bpp = ceildiv(iters_total, P_static)
         comptime for p_static in range(P_static):
             comptime ob = p_static * bpp
@@ -2431,7 +2431,7 @@ def fa4_splitk_reduce_scatter_write[
 
 
 @inline(.always)
-def fa4_softmax[
+fn fa4_softmax[
     QScaleType: OptionalPointer,
     KScaleType: OptionalPointer,
     WSLSEType: OptionalPointer,
@@ -2732,7 +2732,7 @@ def fa4_softmax[
     ) * Float32(0.001)
 
     @inline(.always)
-    def mask_row[
+    fn mask_row[
         BN: Int, //, mask_strategy: MaskStrategy
     ](mut s: Array[Scalar[accum_dtype], BN], kv_row: UInt32) {imm}:
         apply_mask[
@@ -2800,7 +2800,7 @@ def fa4_softmax[
         ws_o_row_off = ws_part_idx * ws_num_rows_q
 
     @inline(.always)
-    def _ws_write_lse(mx: Scalar[accum_dtype], sm: Scalar[accum_dtype]) {imm}:
+    fn _ws_write_lse(mx: Scalar[accum_dtype], sm: Scalar[accum_dtype]) {imm}:
         # Store this thread's fused per-row LSE (log2 domain) into
         # `ws_lse_ptr[p, token_row, q_head]` (layout [P, num_rows_q,
         # num_q_heads]) for the separate combine kernel. WG0 only (LSE is
@@ -2876,7 +2876,7 @@ def fa4_softmax[
     comptime max_unroll = 8
 
     @inline(.always)
-    def apply_k_scale[
+    fn apply_k_scale[
         N: Int, //, offset: Int
     ](mut s0: Array[Float32, N], k_scale_off: UInt32) {imm}:
         comptime if not KScaleType.is_null:
@@ -2891,7 +2891,7 @@ def fa4_softmax[
                 s0[n + 1] = sn[1]
 
     @inline(.always)
-    def load_mask_max_impl[
+    fn load_mask_max_impl[
         *, mask_strategy: MaskStrategy
     ](kv_row: UInt32) {
         mut inplace_prod, mut k_scale_off, mut s, imm
@@ -2983,13 +2983,13 @@ def fa4_softmax[
         return vrow_max
 
     @inline(.always)
-    def init_load_mask_max[
+    fn init_load_mask_max[
         mask_strategy: MaskStrategy
     ](kv_row: UInt32) {imm} -> Float32:
         return maximum(load_mask_max_impl[mask_strategy=mask_strategy](kv_row))
 
     @inline(.always)
-    def load_mask_max[
+    fn load_mask_max[
         mask_strategy: MaskStrategy
     ](kv_row: UInt32, old_max: Float32) {imm} -> Float32:
         pipeline_s.wait()
@@ -3002,7 +3002,7 @@ def fa4_softmax[
     # max (no `old_max` fusion) so one reduction feeds both the running max
     # and the BLASST vote.
     @inline(.always)
-    def load_mask_tile_max[
+    fn load_mask_tile_max[
         mask_strategy: MaskStrategy
     ](kv_row: UInt32) {imm} -> StaticTuple[Float32, max_unroll]:
         pipeline_s.wait()
@@ -3010,7 +3010,7 @@ def fa4_softmax[
         return load_mask_max_impl[mask_strategy=mask_strategy](kv_row)
 
     @inline(.always)
-    def store_exp(
+    fn store_exp(
         max_term: Float32,
     ) {mut s, mut inplace_cons, mut pipeline_s, mut order_phase, imm} -> f32x2:
         comptime exp_simd = 2
@@ -3031,11 +3031,11 @@ def fa4_softmax[
         comptime assert (score_cols % exp_simd) == 0
 
         @inline(.always)
-        def s_load[i: Int]() {imm s} -> f32x2:
+        fn s_load[i: Int]() {imm s} -> f32x2:
             return f32x2(s[2 * i], s[2 * i + 1])
 
         @inline(.always)
-        def s_store[i: Int](v: f32x2) {mut s}:
+        fn s_store[i: Int](v: f32x2) {mut s}:
             s[2 * i] = v[0]
             s[2 * i + 1] = v[1]
 
@@ -3063,7 +3063,7 @@ def fa4_softmax[
             vneg_max_scaled = f32x2(0)  # unused
 
         @inline(.always)
-        def score_to_logit(score: f32x2) {imm} -> f32x2:
+        fn score_to_logit(score: f32x2) {imm} -> f32x2:
             comptime if use_fma:
                 return fma_ftz(score, vscale, vneg_max_scaled)
             else:
@@ -3124,7 +3124,7 @@ def fa4_softmax[
         )
 
         @inline(.always)
-        def exp_iter[idx: Int]() {imm}:
+        fn exp_iter[idx: Int]() {imm}:
             comptime if idx < vs_len // score_to_logit_ratio:
                 comptime for i in range(score_to_logit_ratio):
                     comptime j = score_to_logit_ratio * idx + i
@@ -3396,7 +3396,7 @@ def fa4_softmax[
     # row-sum, but reproduces every barrier arrival so the MMA and correction
     # warps stay in lockstep.
     @inline(.always)
-    def store_exp_skip() {
+    fn store_exp_skip() {
         mut pipeline_s, mut inplace_cons, mut order_phase, imm
     }:
         # Match store_exp's tail ordering (no P store to fence, but keep the
@@ -3803,7 +3803,7 @@ def fa4_softmax[
     var ws_exchange_seq: UInt32 = 0
 
     @inline(.always)
-    def sk_shared_max(m: Float32) {mut ws_exchange_seq, imm} -> Float32:
+    fn sk_shared_max(m: Float32) {mut ws_exchange_seq, imm} -> Float32:
         """Shared-key: agree the running row max across the warpgroup's warps.
 
         Off-mode this is the identity and elaborates to nothing.
@@ -3896,7 +3896,7 @@ def fa4_softmax[
         neg_scale_log2e = -scale_log2e
 
     @inline(.always)
-    def neg_scaled_max(m: Float32) {imm} -> Float32:
+    fn neg_scaled_max(m: Float32) {imm} -> Float32:
         # `-m*scale_log2e`, with the fp8 `p_fp8_bias` folded in via one fused
         # fma -- so store_exp needs no separate bias add and, since the bias is
         # common to every max, it cancels in the correction diff
@@ -3922,7 +3922,7 @@ def fa4_softmax[
     var blasst_lane0: Bool = (tid % UInt32(32)) == UInt32(0)
 
     @inline(.always)
-    def blasst_observe(tile_max: Float32) {mut m_true, imm} -> Bool:
+    fn blasst_observe(tile_max: Float32) {mut m_true, imm} -> Bool:
         m_true = max_ftz(m_true, tile_max)
         var diff_true = sub_ftz(tile_max, m_true)
         comptime if use_fma:
@@ -3986,7 +3986,7 @@ def fa4_softmax[
         # `comptime if p_fp8_bias != 0` keeps the bf16 sink expression
         # byte-identical.
         @inline(.always)
-        def sink_mass() {imm} -> Float32:
+        fn sink_mass() {imm} -> Float32:
             comptime if use_fma:
                 comptime if p_fp8_bias != 0:
                     return exp2(
@@ -4250,7 +4250,7 @@ def fa4_softmax[
 
         # wait on the o_pipeline producer
         @inline(.always)
-        def wait_and_write_output() {imm}:
+        fn wait_and_write_output() {imm}:
             o_prod_mbar[warp_group_idx].wait(o_phase)  # consumer wait
             tcgen05_fence_after()  # example 1
             # TODO: pass in a dedicated barrier that a q-writer can wait on in a persistent kernel?
@@ -4483,7 +4483,7 @@ def fa4_softmax[
                 )
 
                 @inline(.always)
-                def sk_epilogue[single_wg: Bool]() {imm}:
+                fn sk_epilogue[single_wg: Bool]() {imm}:
                     # (M, L) are depth-independent, so every tile computes the
                     # same pair; keep tile 0's. They are carried OUT of the loop
                     # rather than used inside it because the egress below must

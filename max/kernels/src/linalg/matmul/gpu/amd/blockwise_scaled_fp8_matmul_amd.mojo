@@ -79,7 +79,7 @@ from .amd_4wave_split_k_matmul import (
 from structured_kernels.amd_tile_io import RegTileLoader, RegTileWriterLDS
 
 
-def blockwise_fp8_mma_k[K_SCALE: Int]() -> Int:
+fn blockwise_fp8_mma_k[K_SCALE: Int]() -> Int:
     """Returns the FP8 MFMA K depth for a K scale granularity on gfx950.
 
     An MFMA cannot straddle two K scale blocks, so a 128-wide block takes the
@@ -97,7 +97,7 @@ def blockwise_fp8_mma_k[K_SCALE: Int]() -> Int:
 
 
 @always_inline
-def blockwise_scaled_fp8_matmul_amd_tile[
+fn blockwise_scaled_fp8_matmul_amd_tile[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -461,7 +461,7 @@ def blockwise_scaled_fp8_matmul_amd_tile[
 @__name(
     t"blockwise_scaled_fp8_matmul_amd_BM{BM}_BN{BN}_BK{BK}_WM{WM}_WN{WN}_SK{num_splits}"
 )
-def blockwise_scaled_fp8_matmul_amd_kernel[
+fn blockwise_scaled_fp8_matmul_amd_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -592,7 +592,7 @@ def blockwise_scaled_fp8_matmul_amd_kernel[
     )
 
 
-def _pick_split_k_num_splits[
+fn _pick_split_k_num_splits[
     K: Int, BK: Int, base_ctas: Int, cta_cap: Int
 ]() -> Int:
     """Comptime split-K factor for the small-M decode regime.
@@ -632,7 +632,7 @@ def _pick_split_k_num_splits[
     return best
 
 
-def _launch_blockwise_split_k[
+fn _launch_blockwise_split_k[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -740,7 +740,7 @@ def _launch_blockwise_split_k[
     _ = workspace^
 
 
-def blockwise_scaled_fp8_matmul_amd[
+fn blockwise_scaled_fp8_matmul_amd[
     c_type: DType,
     a_type: DType,
     b_type: DType,

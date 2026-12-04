@@ -42,14 +42,14 @@ from std.random import random_ui64
 from max.gpu.compute.arch.mma_nvidia_sm100 import UMMAKind
 
 
-def simple_init() -> Bool:
+fn simple_init() -> Bool:
     for arg in argv():
         if arg == "--simple-init":
             return True
     return False
 
 
-def test_blackwell_block_scaled_matmul_tma_umma_warp_specialized[
+fn test_blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -278,7 +278,7 @@ def test_blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     _ = b_scales_device^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime dtype = DType.float8_e4m3fn
         comptime out_dtype = DType.bfloat16

@@ -24,7 +24,7 @@ from std.tempfile import (
 from std.testing import assert_equal, assert_false, assert_true, TestSuite
 
 
-def test_mkdtemp() raises:
+fn test_mkdtemp() raises:
     var dir_name: String
 
     dir_name = mkdtemp()
@@ -59,7 +59,7 @@ struct TempEnvWithCleanup:
     var clean_up_function: def() thin raises -> None
     """Function called after the context manager exits if an error occurs."""
 
-    def __init__(
+    fn __init__(
         out self,
         vars_to_set: Dict[String, String],
         clean_up_function: def() thin raises -> None,
@@ -68,26 +68,26 @@ struct TempEnvWithCleanup:
         self._vars_back = Dict[String, String]()
         self.clean_up_function = clean_up_function
 
-    def __enter__(mut self) raises:
+    fn __enter__(mut self) raises:
         for key_value in self.vars_to_set.items():
             var key = key_value.key
             var value = key_value.value
             self._vars_back[key] = std.os.getenv(key)
             _ = std.os.setenv(key, value, overwrite=True)
 
-    def __exit__(mut self):
+    fn __exit__(mut self):
         for key_value in self.vars_to_set.items():
             var key = key_value.key
             var value = key_value.value
             _ = std.os.setenv(key, value, overwrite=True)
 
-    def __exit__(mut self, error: Error) raises -> Bool:
+    fn __exit__(mut self, error: Error) raises -> Bool:
         self.__exit__()
         self.clean_up_function()
         return False
 
 
-def _clean_up_gettempdir_test() raises:
+fn _clean_up_gettempdir_test() raises:
     var dir_without_writing_access = Path() / "dir_without_writing_access"
     if exists(dir_without_writing_access):
         std.os.rmdir(dir_without_writing_access)
@@ -96,7 +96,7 @@ def _clean_up_gettempdir_test() raises:
         std.os.rmdir(dir_with_writing_access)
 
 
-def _set_up_gettempdir_test(
+fn _set_up_gettempdir_test(
     dir_with_writing_access: Path, dir_without_writing_access: Path
 ) raises:
     std.os.mkdir(dir_with_writing_access, mode=0o700)
@@ -109,7 +109,7 @@ def _set_up_gettempdir_test(
         )
 
 
-def test_gettempdir() raises:
+fn test_gettempdir() raises:
     var non_existing_dir = Path() / "non_existing_dir"
     assert_false(
         exists(non_existing_dir), String("Unexpected dir", non_existing_dir)
@@ -169,7 +169,7 @@ def test_gettempdir() raises:
     _clean_up_gettempdir_test()
 
 
-def test_temporary_directory() raises -> None:
+fn test_temporary_directory() raises -> None:
     var tmp_dir2 = String()
     with TemporaryDirectory(suffix="my_suffix", prefix="my_prefix") as tmp_dir:
         assert_true(exists(tmp_dir), "Failed to create temp dir " + tmp_dir)
@@ -188,7 +188,7 @@ def test_temporary_directory() raises -> None:
     assert_false(exists(tmp_dir2), "Failed to delete temp dir " + tmp_dir2)
 
 
-def test_named_temporary_file_deletion() raises:
+fn test_named_temporary_file_deletion() raises:
     var tmp_file: NamedTemporaryFile
     var file_path: String
 
@@ -224,7 +224,7 @@ def test_named_temporary_file_deletion() raises:
     std.os.remove(file_path)
 
 
-def test_named_temporary_file_write() raises:
+fn test_named_temporary_file_write() raises:
     var file_name: String
     var contents: String
 
@@ -238,5 +238,5 @@ def test_named_temporary_file_write() raises:
     std.os.remove(file_name)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -31,7 +31,7 @@ from std.utils.coord import DynamicCoord
 from std.utils.index import IndexList
 
 
-def _graph_input[
+fn _graph_input[
     dtype: DType, rank: Int, *dims: Int
 ](
     mut data: List[Scalar[dtype]],
@@ -46,7 +46,7 @@ def _graph_input[
     return {data.unsafe_ptr(), shape}
 
 
-def _view[
+fn _view[
     dtype: DType, rank: Int
 ](
     ptr: UnsafePointer[Scalar[dtype], MutAnyOrigin], shape: IndexList[rank]
@@ -61,7 +61,7 @@ def _view[
     return TileTensor(ptr, row_major(coord))
 
 
-def _check[
+fn _check[
     is_mla: Bool, padded: Bool, scaled: Bool, separate_lut: Bool
 ](
     collection: PagedKVCacheCollection[DType.float32, ...],
@@ -112,7 +112,7 @@ def _check[
         assert_equal(values[i], expected[i])
 
 
-def _run[
+fn _run[
     is_mla: Bool,
     padded: Bool,
     scaled: Bool,
@@ -245,7 +245,7 @@ def _run[
     _ = scales_page_stride
 
 
-def main() raises:
+fn main() raises:
     comptime for mla in range(2):
         comptime for padded in range(2):
             _run[Bool(mla), Bool(padded), False, False]()

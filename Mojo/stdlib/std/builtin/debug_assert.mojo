@@ -48,7 +48,7 @@ and relies on the trailing nul in static memory."""
 
 
 @inline(.nodebug)
-def _string_free_comptime_assert[
+fn _string_free_comptime_assert[
     cond: Bool, msg: StaticString, *extra: StaticString
 ]():
     """Compile-time assertion that avoids `String` to prevent circular deps.
@@ -65,7 +65,7 @@ def _string_free_comptime_assert[
 
 
 @inline(.never)
-def _assert_enabled[assert_mode: StaticString, cpu_only: Bool]() -> Bool:
+fn _assert_enabled[assert_mode: StaticString, cpu_only: Bool]() -> Bool:
     _string_free_comptime_assert[
         ASSERT_MODE == "none"
         or ASSERT_MODE == "warn"
@@ -94,7 +94,7 @@ def _assert_enabled[assert_mode: StaticString, cpu_only: Bool]() -> Bool:
 
 
 @inline(.never)
-def _debug_assert_fail_format[
+fn _debug_assert_fail_format[
     *Ts: Writable
 ](location: SourceLocation, *messages: *Ts):
     var message = _FixedWriteBuffer()
@@ -110,7 +110,7 @@ def _debug_assert_fail_format[
 
 
 @inline(.always)
-def _debug_assert_fail[*Ts: Writable](*messages: *Ts, location: SourceLocation):
+fn _debug_assert_fail[*Ts: Writable](*messages: *Ts, location: SourceLocation):
     """Reports a failed assertion, formatting the message if there is one."""
 
     comptime if messages.__len__() == 0:
@@ -122,7 +122,7 @@ def _debug_assert_fail[*Ts: Writable](*messages: *Ts, location: SourceLocation):
 
 
 @inline(.always)
-def debug_assert[
+fn debug_assert[
     Cond: def() -> Bool,
     assert_mode: StaticString = "none",
     *Ts: Writable,
@@ -239,7 +239,7 @@ def debug_assert[
 
 
 @inline(.always)
-def debug_assert[
+fn debug_assert[
     assert_mode: StaticString = "none",
     *Ts: Writable,
     cpu_only: Bool = False,
@@ -361,7 +361,7 @@ def debug_assert[
 # `Optional[SourceLocation]` and an `or_else` call generate extra IR and thus
 # slow compilation down.
 @inline(.always)
-def debug_assert[
+fn debug_assert[
     Cond: def() -> Bool,
     assert_mode: StaticString = "none",
     cpu_only: Bool = False,
@@ -398,7 +398,7 @@ def debug_assert[
 
 
 @inline(.always)
-def debug_assert[
+fn debug_assert[
     assert_mode: StaticString = "none",
     cpu_only: Bool = False,
     _use_compiler_assume: Bool = False,
@@ -433,7 +433,7 @@ def debug_assert[
 
 
 @inline(.always)
-def debug_assert[
+fn debug_assert[
     assert_mode: StaticString = "none",
     cpu_only: Bool = False,
     _use_compiler_assume: Bool = False,
@@ -546,7 +546,7 @@ def debug_assert[
 
 
 @inline(.never)
-def _debug_assert_msg(
+fn _debug_assert_msg(
     message: ImmPointer[Byte, _], length: Int, loc: SourceLocation
 ):
     """Aborts with (or prints) the given message and location.

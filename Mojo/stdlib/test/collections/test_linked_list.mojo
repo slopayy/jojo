@@ -32,7 +32,7 @@ from std.testing import (
 )
 
 
-def test_construction() raises:
+fn test_construction() raises:
     var l1 = LinkedList[Int]()
     assert_equal(len(l1), 0)
 
@@ -43,7 +43,7 @@ def test_construction() raises:
     assert_equal(l2.get_nth(2), 3)
 
 
-def test_linkedlist_literal() raises:
+fn test_linkedlist_literal() raises:
     var l: LinkedList[Int] = [1, 2, 3]
     assert_equal(3, len(l))
     assert_equal(1, l.get_nth(0))
@@ -59,7 +59,7 @@ def test_linkedlist_literal() raises:
     assert_equal(0, len(l3))
 
 
-def test_append() raises:
+fn test_append() raises:
     var l1 = LinkedList[Int]()
     l1.append(1)
     l1.append(2)
@@ -70,7 +70,7 @@ def test_append() raises:
     assert_equal(l1.get_nth(2), 3)
 
 
-def test_prepend() raises:
+fn test_prepend() raises:
     var l1 = LinkedList[Int]()
     l1.prepend(1)
     l1.prepend(2)
@@ -81,7 +81,7 @@ def test_prepend() raises:
     assert_equal(l1.get_nth(2), 1)
 
 
-def test_copy() raises:
+fn test_copy() raises:
     var l1 = LinkedList[Int](1, 2, 3)
     var l2 = l1.copy()
     assert_equal(len(l2), 3)
@@ -90,7 +90,7 @@ def test_copy() raises:
     assert_equal(l2.get_nth(2), 3)
 
 
-def test_reverse() raises:
+fn test_reverse() raises:
     var l1 = LinkedList[Int](1, 2, 3)
     l1.reverse()
     assert_equal(len(l1), 3)
@@ -99,7 +99,7 @@ def test_reverse() raises:
     assert_equal(l1.get_nth(2), 1)
 
 
-def test_reverse_prev_pointers() raises:
+fn test_reverse_prev_pointers() raises:
     var l1 = LinkedList[Int](1, 2, 3)
     l1.reverse()
 
@@ -111,7 +111,7 @@ def test_reverse_prev_pointers() raises:
     assert_equal(riter.__next__(), 3)
 
 
-def test_pop() raises:
+fn test_pop() raises:
     var l1 = LinkedList[Int](1, 2, 3)
     assert_equal(l1.pop(), 3)
     assert_equal(len(l1), 2)
@@ -119,7 +119,7 @@ def test_pop() raises:
     assert_equal(l1.get_nth(1), 2)
 
 
-def test_pop_copies() raises:
+fn test_pop_copies() raises:
     var l1 = LinkedList[CopyCounter[]](
         CopyCounter(),
         CopyCounter(),
@@ -139,7 +139,7 @@ def test_pop_copies() raises:
     assert_equal(len(l1), 0)
 
 
-def test_getitem() raises:
+fn test_getitem() raises:
     var l1 = LinkedList[Int](1, 2, 3)
     assert_equal(l1.get_nth(0), 1)
     assert_equal(l1.get_nth(1), 2)
@@ -150,7 +150,7 @@ def test_getitem() raises:
     assert_equal(l1.get_nth(len(l1) - 3), 1)
 
 
-def test_setitem() raises:
+fn test_setitem() raises:
     var l1 = LinkedList[Int](1, 2, 3)
     l1.get_nth(0) = 4
     assert_equal(l1.get_nth(0), 4)
@@ -163,19 +163,19 @@ def test_setitem() raises:
     assert_equal(l1.get_nth(2), 5)
 
 
-def test_pop_on_empty_list() raises:
+fn test_pop_on_empty_list() raises:
     with assert_raises():
         var ll = LinkedList[Int]()
         _ = ll.pop()
 
 
-def test_optional_pop_on_empty_linked_list() raises:
+fn test_optional_pop_on_empty_linked_list() raises:
     var ll = LinkedList[Int]()
     var result = ll.maybe_pop()
     assert_false(Bool(result))
 
 
-def test_list() raises:
+fn test_list() raises:
     var list = LinkedList[Int]()
 
     for i in range(5):
@@ -203,7 +203,7 @@ def test_list() raises:
     assert_equal(7, list.get_nth(len(list) - 1))
 
 
-def test_list_clear() raises:
+fn test_list_clear() raises:
     var list = LinkedList[Int](1, 2, 3)
     assert_equal(len(list), 3)
     list.clear()
@@ -211,14 +211,14 @@ def test_list_clear() raises:
     assert_equal(len(list), 0)
 
 
-def test_list_to_bool_conversion() raises:
+fn test_list_to_bool_conversion() raises:
     assert_false(LinkedList[String]())
     assert_true(LinkedList[String]("a"))
     assert_true(LinkedList[String]("", "a"))
     assert_true(LinkedList[String](""))
 
 
-def test_list_pop() raises:
+fn test_list_pop() raises:
     var list = LinkedList[Int]()
     # Test pop with index
     for i in range(6):
@@ -250,7 +250,7 @@ def test_list_pop() raises:
     assert_equal(0, len(list))
 
 
-def test_list_variadic_constructor() raises:
+fn test_list_variadic_constructor() raises:
     var l = LinkedList[Int](2, 4, 6)
     assert_equal(3, len(l))
     assert_equal(2, l.get_nth(0))
@@ -275,7 +275,7 @@ def test_list_variadic_constructor() raises:
     assert_equal(l2.get_nth(2).copy_count, 0)
 
 
-def test_list_reverse() raises:
+fn test_list_reverse() raises:
     #
     # Test reversing the list []
     #
@@ -341,7 +341,7 @@ def test_list_reverse() raises:
     assert_equal(vec.get_nth(1), 5)
 
 
-def test_list_insert() raises:
+fn test_list_insert() raises:
     #
     # Test the list [1, 2, 3] created with insert
     #
@@ -403,7 +403,7 @@ def test_list_insert() raises:
         assert_equal(value, i + 1)
 
 
-def test_list_extend_non_trivial() raises:
+fn test_list_extend_non_trivial() raises:
     # Tests three things:
     #   - extend() for non-plain-old-data types
     #   - extend() with mixed-length self and other lists
@@ -433,7 +433,7 @@ def test_list_extend_non_trivial() raises:
     assert_equal(v1.get_nth(4).move_count, 1)
 
 
-def test_2d_dynamic_list() raises:
+fn test_2d_dynamic_list() raises:
     var list = LinkedList[LinkedList[Int]]()
 
     for i in range(2):
@@ -461,7 +461,7 @@ def test_2d_dynamic_list() raises:
     assert_equal(0, len(list))
 
 
-def test_list_explicit_copy() raises:
+fn test_list_explicit_copy() raises:
     var list = LinkedList[CopyCounter[]]()
     list.append(CopyCounter())
     var list_copy = list.copy()
@@ -478,7 +478,7 @@ def test_list_explicit_copy() raises:
         assert_equal(value, l2_copy.get_nth(i))
 
 
-def test_no_extra_copies_with_sugared_set_by_field() raises:
+fn test_no_extra_copies_with_sugared_set_by_field() raises:
     var list = LinkedList[LinkedList[CopyCountedStruct]]()
     var child_list = LinkedList[CopyCountedStruct]()
     child_list.append(CopyCountedStruct("Hello"))
@@ -504,12 +504,12 @@ def test_no_extra_copies_with_sugared_set_by_field() raises:
     assert_equal(0, list.get_nth(0).get_nth(1).counter.copy_count)
 
 
-def test_list_boolable() raises:
+fn test_list_boolable() raises:
     assert_true(LinkedList[Int](1))
     assert_false(LinkedList[Int]())
 
 
-def test_list_count() raises:
+fn test_list_count() raises:
     var list = LinkedList[Int](1, 2, 3, 2, 5, 6, 7, 8, 9, 10)
     assert_equal(1, Int(list.count(1)))
     assert_equal(2, Int(list.count(2)))
@@ -519,7 +519,7 @@ def test_list_count() raises:
     assert_equal(0, Int(list2.count(1)))
 
 
-def test_index() raises:
+fn test_index() raises:
     var l = LinkedList[Int](1, 2, 3, 2, 5)
     assert_equal(l.index(1), 0)
     assert_equal(l.index(2), 1)
@@ -538,7 +538,7 @@ def test_index() raises:
         _ = empty.index(1)
 
 
-def test_list_contains() raises:
+fn test_list_contains() raises:
     var x = LinkedList[Int](1, 2, 3)
     assert_false(0 in x)
     assert_true(1 in x)
@@ -551,7 +551,7 @@ def test_list_contains() raises:
     # assert_equal(LinkedList(0,1) in y,False)
 
 
-def test_list_eq_ne() raises:
+fn test_list_eq_ne() raises:
     var l1 = LinkedList[Int](1, 2, 3)
     var l2 = LinkedList[Int](1, 2, 3)
     assert_true(l1 == l2)
@@ -574,7 +574,7 @@ def test_list_eq_ne() raises:
     assert_false(l6 == l8)
 
 
-def test_indexing() raises:
+fn test_indexing() raises:
     var l = LinkedList[Int](1, 2, 3)
     assert_equal(l.get_nth(Int(1)), 2)
     assert_equal(l.get_nth(2), 3)
@@ -585,7 +585,7 @@ def test_indexing() raises:
 # ===-------------------------------------------------------------------===#
 
 
-def test_list_dtor() raises:
+fn test_list_dtor() raises:
     var dtor_count = 0
 
     var ptr = Pointer(to=dtor_count).as_imm().as_unsafe_any_origin()
@@ -599,7 +599,7 @@ def test_list_dtor() raises:
     assert_equal(dtor_count, 1)
 
 
-def test_iter() raises:
+fn test_iter() raises:
     var l = LinkedList[Int](1, 2, 3)
     var it = l.__iter__()
     assert_equal(it.__next__(), 1)
@@ -631,14 +631,14 @@ def test_iter() raises:
         _ = it.__next__()  # raises StopIteration
 
 
-def test_repr_wrap() raises:
+fn test_repr_wrap() raises:
     var l1 = LinkedList[Int](1, 2, 3)
     assert_equal(
         repr(l1), "LinkedList[SIMD[DType.int, 1]]([Int(1), Int(2), Int(3)])"
     )
 
 
-def test_write_to() raises:
+fn test_write_to() raises:
     """Test Writable trait implementation."""
     check_write_to(
         LinkedList[Int](10, 20, 30), expected="[10, 20, 30]", is_repr=False
@@ -647,7 +647,7 @@ def test_write_to() raises:
     check_write_to(LinkedList[Int](42), expected="[42]", is_repr=False)
 
 
-def test_write_repr_to() raises:
+fn test_write_repr_to() raises:
     """Test write_repr_to implementation."""
     check_write_to(
         LinkedList[Int](1, 2, 3),
@@ -666,7 +666,7 @@ def test_write_repr_to() raises:
     )
 
 
-def test_hash() raises:
+fn test_hash() raises:
     var l1 = LinkedList[Int](1, 2, 3)
     var l2 = LinkedList[Int](1, 2, 3)
     var l3 = LinkedList[Int](3, 2, 1)
@@ -679,7 +679,7 @@ struct NonEquatable(Copyable):
     pass
 
 
-def test_linked_list_conditional_conformances() raises:
+fn test_linked_list_conditional_conformances() raises:
     assert_true(conforms_to(LinkedList[Int], Equatable))
     assert_false(conforms_to(LinkedList[NonEquatable], Equatable))
 
@@ -690,7 +690,7 @@ def test_linked_list_conditional_conformances() raises:
     assert_true(conforms_to(LinkedList[Int], Hashable))
 
 
-def test_linked_list_iter_owned() raises:
+fn test_linked_list_iter_owned() raises:
     # Test that owned iteration works, for non-Copyable types
     var ll = LinkedList[MoveOnly[Int]](MoveOnly(1), MoveOnly(2), MoveOnly(3))
     var result = List[MoveOnly[Int]]()
@@ -703,7 +703,7 @@ def test_linked_list_iter_owned() raises:
     assert_equal(result[2], MoveOnly(3))
 
 
-def test_linked_list_iter_owned_destroys_elements_if_not_consumed() raises:
+fn test_linked_list_iter_owned_destroys_elements_if_not_consumed() raises:
     var dtor_count = 0
     var ptr = Pointer(to=dtor_count).as_imm().as_unsafe_any_origin()
     var ll = LinkedList[DelCounter[ptr.origin]]()
@@ -718,7 +718,7 @@ def test_linked_list_iter_owned_destroys_elements_if_not_consumed() raises:
     assert_equal(dtor_count, 3)
 
 
-def test_linked_list_iter_owned_destroys_elements_if_partially_consumed() raises:
+fn test_linked_list_iter_owned_destroys_elements_if_partially_consumed() raises:
     var dtor_count = 0
     var ptr = Pointer(to=dtor_count).as_imm().as_unsafe_any_origin()
     var ll = LinkedList[DelCounter[ptr.origin]]()
@@ -737,7 +737,7 @@ def test_linked_list_iter_owned_destroys_elements_if_partially_consumed() raises
     assert_equal(dtor_count, 3)
 
 
-def test_linked_list_iter_owned_bounds() raises:
+fn test_linked_list_iter_owned_bounds() raises:
     var ll = LinkedList[Int](1, 2, 3)
     var it = ll^.__iter__()
     for i in range(3, 0, -1):
@@ -747,7 +747,7 @@ def test_linked_list_iter_owned_bounds() raises:
     assert_equal((0, Optional(0)), it.bounds())
 
 
-def test_linked_list_move_only() raises:
+fn test_linked_list_move_only() raises:
     # `MoveOnly[Int]` is not `Copyable`; this exercises the conditional
     # conformance path of `LinkedList[T: Movable & Deinitable]`.
     assert_false(conforms_to(LinkedList[MoveOnly[Int]], Copyable))
@@ -778,7 +778,7 @@ def test_linked_list_move_only() raises:
 # ===-------------------------------------------------------------------===#
 
 
-def test_linked_list_conditional_implicitly_deletable() raises:
+fn test_linked_list_conditional_implicitly_deletable() raises:
     assert_true(conforms_to(LinkedList[Int], Deinitable))
     assert_false(conforms_to(LinkedList[ExplicitDestroy], Deinitable))
     assert_true(conforms_to(LinkedList[Int], IterableOwned))
@@ -786,7 +786,7 @@ def test_linked_list_conditional_implicitly_deletable() raises:
     assert_false(conforms_to(LinkedList[ExplicitDestroy], IterableOwned))
 
 
-def test_linked_list_deinit_with() raises:
+fn test_linked_list_deinit_with() raises:
     var ll = LinkedList[ExplicitDestroy]()
     ll.append(ExplicitDestroy(1))
     ll.append(ExplicitDestroy(2))
@@ -795,7 +795,7 @@ def test_linked_list_deinit_with() raises:
     ll.append(ExplicitDestroy(5))
     var destroy_order = List[Int]()
 
-    def dispose(var data: ExplicitDestroy) {mut}:
+    fn dispose(var data: ExplicitDestroy) {mut}:
         destroy_order.append(data.value)
         data^.destroy()
 
@@ -805,13 +805,13 @@ def test_linked_list_deinit_with() raises:
         assert_true(destroy_order[i] == i + 1)
 
 
-def test_empty_linked_list_deinit_with() raises:
+fn test_empty_linked_list_deinit_with() raises:
     # `deinit_with` on an empty (linear-valued) linked list must run and free the
     # backing without invoking the closure — there are no entries.
     var ll = LinkedList[ExplicitDestroy]()
     var calls = 0
 
-    def dispose(var data: ExplicitDestroy) {mut}:
+    fn dispose(var data: ExplicitDestroy) {mut}:
         calls += 1
         data^.destroy()
 
@@ -819,7 +819,7 @@ def test_empty_linked_list_deinit_with() raises:
     assert_equal(calls, 0)
 
 
-def test_linked_list_extend_explicit_destroy() raises:
+fn test_linked_list_extend_explicit_destroy() raises:
     var a = LinkedList[ExplicitDestroy]()
     a.append(ExplicitDestroy(1))
     a.append(ExplicitDestroy(2))
@@ -835,7 +835,7 @@ def test_linked_list_extend_explicit_destroy() raises:
 
     var order = List[Int]()
 
-    def dispose(var data: ExplicitDestroy) {mut}:
+    fn dispose(var data: ExplicitDestroy) {mut}:
         order.append(data.value)
         data^.destroy()
 
@@ -845,7 +845,7 @@ def test_linked_list_extend_explicit_destroy() raises:
         assert_true(order[i] == i + 1)
 
 
-def test_linked_list_extend_into_empty_explicit_destroy() raises:
+fn test_linked_list_extend_into_empty_explicit_destroy() raises:
     # Covers the empty-`self` branch of `extend` for a linear element type.
     var a = LinkedList[ExplicitDestroy]()
     var b = LinkedList[ExplicitDestroy]()
@@ -856,7 +856,7 @@ def test_linked_list_extend_into_empty_explicit_destroy() raises:
 
     var order = List[Int]()
 
-    def dispose(var data: ExplicitDestroy) {mut}:
+    fn dispose(var data: ExplicitDestroy) {mut}:
         order.append(data.value)
         data^.destroy()
 
@@ -866,7 +866,7 @@ def test_linked_list_extend_into_empty_explicit_destroy() raises:
     assert_true(order[1] == 2)
 
 
-def test_linked_list_insert_explicit_destroy() raises:
+fn test_linked_list_insert_explicit_destroy() raises:
     # This only compiles because `insert` dropped its
     # `Deinitable` requirement; re-adding it breaks this. Covers the
     # head, tail, and middle branches.
@@ -878,7 +878,7 @@ def test_linked_list_insert_explicit_destroy() raises:
 
     var order = List[Int]()
 
-    def dispose(var data: ExplicitDestroy) {mut}:
+    fn dispose(var data: ExplicitDestroy) {mut}:
         order.append(data.value)
         data^.destroy()
 
@@ -888,7 +888,7 @@ def test_linked_list_insert_explicit_destroy() raises:
         assert_true(order[i] == i + 1)
 
 
-def test_linked_list_maybe_pop_explicit_destroy() raises:
+fn test_linked_list_maybe_pop_explicit_destroy() raises:
     # `maybe_pop` returns `Optional[ExplicitDestroy]`, which is itself a linear
     # type: it can't be implicitly dropped and must be drained through
     # `Optional.deinit_with`.
@@ -917,7 +917,7 @@ def test_linked_list_maybe_pop_explicit_destroy() raises:
     assert_true(was_empty)
 
 
-def test_linked_list_prepend_explicit_destroy() raises:
+fn test_linked_list_prepend_explicit_destroy() raises:
     var ll = LinkedList[ExplicitDestroy]()
     var empty_before = Bool(ll)
 
@@ -927,7 +927,7 @@ def test_linked_list_prepend_explicit_destroy() raises:
 
     var order = List[Int]()
 
-    def dispose(var data: ExplicitDestroy) {mut}:
+    fn dispose(var data: ExplicitDestroy) {mut}:
         order.append(data.value)
         data^.destroy()
 
@@ -940,5 +940,5 @@ def test_linked_list_prepend_explicit_destroy() raises:
     assert_equal(order[1], 2)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -23,7 +23,7 @@ from std.testing import assert_equal
 from std.utils.index import Index
 
 
-def test_causal_padding_mask_status() raises:
+fn test_causal_padding_mask_status() raises:
     """Test tile status classification for CausalPaddingMask.
 
     With the set split (commit 2), `status` is now precise about both the
@@ -90,7 +90,7 @@ def test_causal_padding_mask_status() raises:
     )
 
 
-def test_causal_padding_mask_set_split() raises:
+fn test_causal_padding_mask_set_split() raises:
     """Test the {NO_MASK, PARTIAL_MASK} partition exposed by
     `masked_set_ends` / `nonfull_sets` / `mask_strategies`.
     """
@@ -146,7 +146,7 @@ def test_causal_padding_mask_set_split() raises:
     assert_equal(ends_c[1], UInt32(2))
 
 
-def test_causal_padding_mask_apply() raises:
+fn test_causal_padding_mask_apply() raises:
     """Test per-element masking for CausalPaddingMask."""
     var storage: Array[UInt32, _] = [3]  # valid_length for seq 0
     var valid_lengths = TileTensor(storage, row_major[1]())
@@ -193,7 +193,7 @@ def test_causal_padding_mask_apply() raises:
     )
 
 
-def test_causal_padding_mask_bits() raises:
+fn test_causal_padding_mask_bits() raises:
     """Test the 32-bit bitmask `mask_bits` returns when migrated to BITMASK.
 
     Each bit `i` (0..31) corresponds to column `col_start + i`. Bit is 1
@@ -239,7 +239,7 @@ def test_causal_padding_mask_bits() raises:
     )
 
 
-def test_causal_padding_mask_multi_seq() raises:
+fn test_causal_padding_mask_multi_seq() raises:
     """Test masking with multiple sequences having different valid lengths."""
     var storage: Array[UInt32, _] = [2, 5]  # valid_length per sequence
     var valid_lengths = TileTensor(storage, row_major[2]())
@@ -265,7 +265,7 @@ def test_causal_padding_mask_multi_seq() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     test_causal_padding_mask_status()
     test_causal_padding_mask_set_split()
     test_causal_padding_mask_bits()

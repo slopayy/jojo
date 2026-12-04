@@ -40,7 +40,7 @@ from nn.attention.mha_mask import CausalMask
 from std.testing import assert_almost_equal
 
 
-def compute_hash[
+fn compute_hash[
     type: DType
 ](ptr: Pointer[Scalar[type], _], size: Int) -> UInt64:
     var h: UInt64 = 14695981039346656037
@@ -52,7 +52,7 @@ def compute_hash[
     return h
 
 
-def test_decode_kv_cache[
+fn test_decode_kv_cache[
     num_q_heads: Int,
     kv_params: KVCacheStaticParams,
     dtype: DType,
@@ -250,7 +250,7 @@ def test_decode_kv_cache[
             print("HASH OK")
 
 
-def main() raises:
+fn main() raises:
     seed(42)
     with DeviceContext() as ctx:
         # Hash values are AMD MI355-specific (different GPUs produce

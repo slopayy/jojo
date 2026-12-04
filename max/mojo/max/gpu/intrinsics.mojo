@@ -128,7 +128,7 @@ struct CacheOperation(Equatable, TrivialRegisterPassable):
     Caches data in the L1 cache and streams it to the wave.
     """
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         """Tests if two `CacheOperation` instances are equal.
 
         Args:
@@ -139,7 +139,7 @@ struct CacheOperation(Equatable, TrivialRegisterPassable):
         """
         return self._value == other._value
 
-    def __or__(self, other: Self) -> Self:
+    fn __or__(self, other: Self) -> Self:
         """Returns the bitwise OR of two `CacheOperation` instances.
 
         Args:
@@ -151,7 +151,7 @@ struct CacheOperation(Equatable, TrivialRegisterPassable):
         return Self(self._value | other._value)
 
     @inline(.always)
-    def mnemonic(self) -> StaticString:
+    fn mnemonic(self) -> StaticString:
         """Returns the PTX mnemonic string for this cache operation.
 
         Converts the cache operation into its corresponding PTX assembly
@@ -185,7 +185,7 @@ struct CacheOperation(Equatable, TrivialRegisterPassable):
 # ===-----------------------------------------------------------------------===#
 
 
-def warpgroup_reg_alloc[count: Int]():
+fn warpgroup_reg_alloc[count: Int]():
     """Allocates additional registers for the executing warp group.
 
     Hints to the system to increase per-thread registers owned by the
@@ -221,7 +221,7 @@ def warpgroup_reg_alloc[count: Int]():
         ](Int32(count))
 
 
-def warpgroup_reg_dealloc[count: Int]():
+fn warpgroup_reg_dealloc[count: Int]():
     """Deallocates additional registers for the executing warp group.
 
     Hints to the system to decrease per-thread registers owned by the
@@ -261,7 +261,7 @@ def warpgroup_reg_dealloc[count: Int]():
 
 
 @inline(.always)
-def lop[lut: Int32](a: Int32, b: Int32, c: Int32) -> Int32:
+fn lop[lut: Int32](a: Int32, b: Int32, c: Int32) -> Int32:
     """Performs an arbitrary logical operation on 3 inputs using a lookup table.
 
     Implements a 3-input lookup table (LUT) operation. The result is
@@ -304,7 +304,7 @@ def lop[lut: Int32](a: Int32, b: Int32, c: Int32) -> Int32:
 
 
 @inline(.always)
-def byte_permute(a: UInt32, b: UInt32, c: UInt32) -> UInt32:
+fn byte_permute(a: UInt32, b: UInt32, c: UInt32) -> UInt32:
     """Permutes bytes from two 32-bit integers based on a control mask.
 
     Selects and rearranges bytes from two source integers based on a control
@@ -330,7 +330,7 @@ def byte_permute(a: UInt32, b: UInt32, c: UInt32) -> UInt32:
     return llvm_intrinsic[asm, UInt32, has_side_effect=False](a, b, c)
 
 
-def _byte_permute_inst() -> StaticString:
+fn _byte_permute_inst() -> StaticString:
     comptime if is_nvidia_gpu():
         return "llvm.nvvm.prmt"
     elif is_amd_gpu():
@@ -347,7 +347,7 @@ def _byte_permute_inst() -> StaticString:
 
 
 @inline(.always)
-def get_ib_sts() -> Int32:
+fn get_ib_sts() -> Int32:
     """Returns the IB status of the current thread.
 
     Returns:
@@ -419,18 +419,18 @@ struct Scope(EnumLike, Equatable, ImplicitlyCopyable, Writable):
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
     ]:
         comptime assert False, "Scope has no payload"
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         """Checks if two `Scope` instances are equal.
 
         Uses pointer comparison for efficiency.
@@ -444,7 +444,7 @@ struct Scope(EnumLike, Equatable, ImplicitlyCopyable, Writable):
         return self._value == other._value
 
     @inline(.never)
-    def write_to(self, mut w: Some[Writer]):
+    fn write_to(self, mut w: Some[Writer]):
         """Writes the string representation of the scope to a writer.
 
         Args:
@@ -467,7 +467,7 @@ struct Scope(EnumLike, Equatable, ImplicitlyCopyable, Writable):
 
         return w.write("<<unknown scope>>")
 
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """Writes the string representation of the scope to a writer.
 
         Args:
@@ -476,7 +476,7 @@ struct Scope(EnumLike, Equatable, ImplicitlyCopyable, Writable):
         t"Scope({self})".write_to(writer)
 
     @inline(.nodebug)
-    def mnemonic(self) -> StaticString:
+    fn mnemonic(self) -> StaticString:
         """Returns the mnemonic string representation of the memory scope.
 
         Converts the memory scope level into a string mnemonic used by LLVM/NVVM
@@ -499,7 +499,7 @@ struct Scope(EnumLike, Equatable, ImplicitlyCopyable, Writable):
 
 
 @inline(.always)
-def threadfence[scope: Scope = Scope.GPU]():
+fn threadfence[scope: Scope = Scope.GPU]():
     """Enforces ordering of memory operations across threads.
 
     Acts as a memory fence/barrier that ensures all memory operations (both
@@ -536,7 +536,7 @@ def threadfence[scope: Scope = Scope.GPU]():
 # ===-----------------------------------------------------------------------===#
 
 
-def _get_nvtx_register_constraint[dtype: DType]() -> StaticString:
+fn _get_nvtx_register_constraint[dtype: DType]() -> StaticString:
     comptime assert is_nvidia_gpu(), (
         "the _get_nvtx_register_constraint function is currently restricted"
         " to only be defined on NVIDIA GPUs"
@@ -571,7 +571,7 @@ struct AMDBufferResource(TrivialRegisterPassable):
     """The 128-bit buffer descriptor encoded as four 32-bit values."""
 
     @inline(.nodebug)
-    def __init__[
+    fn __init__[
         dtype: DType
     ](
         out self,
@@ -617,7 +617,7 @@ struct AMDBufferResource(TrivialRegisterPassable):
             self.desc[3] = 0x00020000
 
     @inline(.nodebug)
-    def __init__(out self):
+    fn __init__(out self):
         """Constructs a zeroed AMD buffer resource descriptor."""
         comptime assert (
             is_amd_gpu()
@@ -625,7 +625,7 @@ struct AMDBufferResource(TrivialRegisterPassable):
         self.desc = 0
 
     @inline(.nodebug)
-    def get_base_ptr(self) -> Int:
+    fn get_base_ptr(self) -> Int:
         """Gets the base pointer address from the buffer resource descriptor.
 
         Returns:
@@ -636,7 +636,7 @@ struct AMDBufferResource(TrivialRegisterPassable):
         )
 
     @inline(.nodebug)
-    def load[
+    fn load[
         dtype: DType,
         width: Int,
         *,
@@ -685,7 +685,7 @@ struct AMDBufferResource(TrivialRegisterPassable):
         return bitcast[dtype, width](load_val)
 
     @inline(.nodebug)
-    def load_to_lds[
+    fn load_to_lds[
         dtype: DType,
         *,
         width: Int = 1,
@@ -795,7 +795,7 @@ struct AMDBufferResource(TrivialRegisterPassable):
             )
 
     @inline(.nodebug)
-    def store[
+    fn store[
         dtype: DType,
         width: SIMDLength,
         *,
@@ -855,7 +855,7 @@ struct AMDBufferResource(TrivialRegisterPassable):
         )
 
 
-def _cache_operation_to_amd_aux[cache_policy: CacheOperation]() -> Int32:
+fn _cache_operation_to_amd_aux[cache_policy: CacheOperation]() -> Int32:
     """Converts CacheOperation to AMD auxiliary parameter at compile time.
 
     Parameters:
@@ -889,7 +889,7 @@ def _cache_operation_to_amd_aux[cache_policy: CacheOperation]() -> Int32:
 
 
 @inline(.nodebug)
-def _raw_ptr_buffer_load_lds[
+fn _raw_ptr_buffer_load_lds[
     scopes: __mlir_type.`!kgen.deferred`, aux: Int
 ](
     desc_ptr_llvm: __mlir_type.`!llvm.ptr<8>`,
@@ -923,7 +923,7 @@ def _raw_ptr_buffer_load_lds[
     ](desc_ptr_llvm, shared_ptr3, size, voffset, soffset, offset)
 
 
-def _get_buffer_intrinsic_simd_dtype[bytes: Int]() -> DType:
+fn _get_buffer_intrinsic_simd_dtype[bytes: Int]() -> DType:
     comptime match bytes:
         case 1:
             return DType.uint8
@@ -934,7 +934,7 @@ def _get_buffer_intrinsic_simd_dtype[bytes: Int]() -> DType:
             return DType.uint32
 
 
-def _get_buffer_intrinsic_simd_width[bytes: Int]() -> Int:
+fn _get_buffer_intrinsic_simd_width[bytes: Int]() -> Int:
     return bytes // size_of[DType.uint32]() if bytes >= 4 else 1
 
 
@@ -944,7 +944,7 @@ def _get_buffer_intrinsic_simd_width[bytes: Int]() -> Int:
 
 
 @inline(.always)
-def ds_read_tr16_b64[
+fn ds_read_tr16_b64[
     dtype: DType,
     //,
 ](shared_ptr: Pointer[Scalar[dtype], address_space=.SHARED, ...]) -> SIMD[
@@ -985,7 +985,7 @@ def ds_read_tr16_b64[
 
 
 @inline(.always)
-def ds_read_tr8_b64[
+fn ds_read_tr8_b64[
     dtype: DType,
     //,
 ](shared_ptr: Pointer[Scalar[dtype], address_space=.SHARED, ...]) -> SIMD[
@@ -1038,7 +1038,7 @@ def ds_read_tr8_b64[
 
 
 @inline(.always)
-def cvt_pk_fp8_f32_raw[
+fn cvt_pk_fp8_f32_raw[
     dtype: DType,
 ](src: SIMD[.float32, 4]) -> SIMD[dtype, 4]:
     """Packs 4 f32 into 4 fp8 via 2 chained `v_cvt_pk_fp8_f32` ops.
@@ -1095,7 +1095,7 @@ def cvt_pk_fp8_f32_raw[
 
 
 @inline(.always)
-def permlane_swap[
+fn permlane_swap[
     dtype: DType, //, stride: Int
 ](val1: Scalar[dtype], val2: Scalar[dtype]) -> SIMD[dtype, 2]:
     """Swaps values between lanes using AMD permlane swap instruction.
@@ -1136,7 +1136,7 @@ def permlane_swap[
     )
 
 
-def permlane_shuffle[
+fn permlane_shuffle[
     dtype: DType, simd_width: SIMDLength, //, stride: Int
 ](val: SIMD[dtype, simd_width], out res: type_of(val)):
     """Shuffles SIMD values across lanes using AMD permlane operations.

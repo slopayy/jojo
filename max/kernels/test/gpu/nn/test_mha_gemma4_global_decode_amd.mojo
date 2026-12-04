@@ -35,7 +35,7 @@ from std.testing import assert_almost_equal
 from std.utils.numerics import min_or_neg_inf
 
 
-def test_gemma4_global_decode(
+fn test_gemma4_global_decode(
     ctx: DeviceContext, num_keys: Int, hot_start: Int, hot_end: Int
 ) raises:
     # [hot_start, hot_end) is the key range that dominates the softmax.
@@ -173,7 +173,7 @@ def test_gemma4_global_decode(
     _ = expect_device_ptr
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # KERN-2826: short context.
         test_gemma4_global_decode(ctx, num_keys=512, hot_start=0, hot_end=128)

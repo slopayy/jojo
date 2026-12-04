@@ -26,7 +26,7 @@ from .sync import MAX_GPUS
 
 
 @inline(.always)
-def _relay_pairs[ngpus: Int, group_size: Int](sm_version: StaticString) -> Bool:
+fn _relay_pairs[ngpus: Int, group_size: Int](sm_version: StaticString) -> Bool:
     """Whether adjacent groups pair up to relay for each other at this shape.
 
     Relaying needs an even number of groups to pair off, both groups of a pair
@@ -57,7 +57,7 @@ def _relay_pairs[ngpus: Int, group_size: Int](sm_version: StaticString) -> Bool:
 
 
 @inline(.always)
-def _relay_slice_vectors[
+fn _relay_slice_vectors[
     ngpus: Int
 ](num_simd_vectors: Int, relay_percent: Int) -> Int:
     """Vectors of one shard that each of the `ngpus` relays forwards.
@@ -115,23 +115,23 @@ struct RelayTuningConfig(CommTuningConfig, TrivialRegisterPassable):
     through the other group. Zero declines the relay path, leaving the plain
     grouped copy."""
 
-    def get_num_blocks(self) -> Int:
+    fn get_num_blocks(self) -> Int:
         # The launched grid is both roles, and this is what
         # `dispatch_select_comm_config` bound-checks against the barrier's
         # per-block counter arrays -- reporting one role would let a row whose
         # sum exceeds the bound through.
         return self.num_blocks + self.num_relay_blocks
 
-    def get_num_bytes(self) -> Int:
+    fn get_num_bytes(self) -> Int:
         return self.num_bytes
 
-    def get_sm_version(self) -> StaticString:
+    fn get_sm_version(self) -> StaticString:
         return RELAY_ARCH
 
-    def get_ngpus(self) -> Int:
+    fn get_ngpus(self) -> Int:
         return self.group_size
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes the tuning config as a string.
 
         Args:

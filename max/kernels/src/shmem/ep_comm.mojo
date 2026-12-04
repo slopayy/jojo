@@ -154,7 +154,7 @@ zeroes them with the rest of the buffer."""
 
 
 @inline(.always)
-def _BLOCK_SCOPE() -> StaticString:
+fn _BLOCK_SCOPE() -> StaticString:
     comptime if is_nvidia_gpu():
         return "block"
     elif is_amd_gpu():
@@ -166,7 +166,7 @@ def _BLOCK_SCOPE() -> StaticString:
 
 
 @inline(.always)
-def _DEVICE_SCOPE() -> StaticString:
+fn _DEVICE_SCOPE() -> StaticString:
     comptime if is_nvidia_gpu():
         return "device"
     elif is_amd_gpu():
@@ -185,7 +185,7 @@ comptime _signal_atomic = Atomic[UInt64]
 
 
 @inline(.always)
-def _acquire_wait[
+fn _acquire_wait[
     dtype: DType,
     //,
     *,
@@ -230,7 +230,7 @@ def _acquire_wait[
 
 
 @inline(.always)
-def _publish_peer_stores[scope: StaticString = ""]() -> None:
+fn _publish_peer_stores[scope: StaticString = ""]() -> None:
     """Completes this wave's stores into peer memory ahead of a counter bump
     the caller then does RELAXED.
 
@@ -256,7 +256,7 @@ def _publish_peer_stores[scope: StaticString = ""]() -> None:
 
 
 @inline(.always)
-def block_memcpy[
+fn block_memcpy[
     dst_addr_space: AddressSpace,
     src_addr_space: AddressSpace,
     //,
@@ -343,7 +343,7 @@ def block_memcpy[
 
 
 @inline(.always)
-def _scoped_barrier[n_threads: Int, barrier_id: Int]() -> None:
+fn _scoped_barrier[n_threads: Int, barrier_id: Int]() -> None:
     """Block barrier scoped to a thread-class. A negative `barrier_id` selects
     the full-block `barrier()` (the standalone default, byte-identical); a
     non-negative id selects a `named_barrier` over exactly `n_threads` threads,
@@ -356,7 +356,7 @@ def _scoped_barrier[n_threads: Int, barrier_id: Int]() -> None:
 
 
 @inline(.always)
-def block_prefix_sum[
+fn block_prefix_sum[
     dtype: DType,
     //,
     num_elements: Int,
@@ -485,19 +485,19 @@ struct EPRoleSplit[block_size: Int, n_items: Int, flag: Bool = False]:
 
     @inline(.always)
     @staticmethod
-    def copy_role_index() -> Int:
+    fn copy_role_index() -> Int:
         """Returns this thread's linear index within the copy role."""
         return thread_idx.x
 
     @inline(.always)
     @staticmethod
-    def is_ep_copy_role() -> Bool:
+    fn is_ep_copy_role() -> Bool:
         """Returns True if this thread carries copy/quantize work."""
         return Self.copy_role_index() < Self.n_copy_threads
 
     @inline(.always)
     @staticmethod
-    def publisher_role_index() -> Int:
+    fn publisher_role_index() -> Int:
         """Returns this warp's index within the publisher role.
 
         Negative on a copy-role warp, so it is only meaningful behind
@@ -507,13 +507,13 @@ struct EPRoleSplit[block_size: Int, n_items: Int, flag: Bool = False]:
 
     @inline(.always)
     @staticmethod
-    def is_ep_publisher_role() -> Bool:
+    fn is_ep_publisher_role() -> Bool:
         """Returns True if this thread's warp carries publication work."""
         return Self.publisher_role_index() >= 0
 
 
 @inline(.always)
-def ep_signal_completion[
+fn ep_signal_completion[
     p2p_world_size: Int,
     //,
     use_shmem: Bool,
@@ -726,7 +726,7 @@ def ep_signal_completion[
 
 
 @inline(.always)
-def get_device_alignment() -> Int:
+fn get_device_alignment() -> Int:
     """Returns the natural SIMD alignment in bytes for the current GPU target.
 
     Computes the alignment of a full `SIMD[.uint8, gpu_simd_width]` vector,
@@ -773,42 +773,42 @@ trait TokenFormat(Deinitable, DevicePassable):
 
     @inline(.always)
     @staticmethod
-    def token_size() -> Int:
+    fn token_size() -> Int:
         "Returns the size of the (quantized) token in bytes."
         ...
 
     @inline(.always)
     @staticmethod
-    def src_info_size() -> Int:
+    fn src_info_size() -> Int:
         "Returns the size of the source info in bytes. Currently, source info is a single int32 that stores a token's index in the original rank."
         return align_up(size_of[Int32](), Self.alignment)
 
     @inline(.always)
     @staticmethod
-    def topk_info_size() -> Int:
+    fn topk_info_size() -> Int:
         "Returns the size of the top-k info in bytes. Currently, top-k info is an array of uint16 that stores a token's top-k expert IDs."
         return align_up(size_of[UInt16]() * Self.top_k, Self.alignment)
 
     @inline(.always)
     @staticmethod
-    def msg_size() -> Int:
+    fn msg_size() -> Int:
         "Returns the size of the message in bytes."
         return Self.token_size() + Self.src_info_size() + Self.topk_info_size()
 
     @inline(.always)
     @staticmethod
-    def src_info_offset() -> Int:
+    fn src_info_offset() -> Int:
         "Returns the offset of the source info in the message."
         return Self.token_size()
 
     @inline(.always)
     @staticmethod
-    def topk_info_offset() -> Int:
+    fn topk_info_offset() -> Int:
         "Returns the offset of the top-k info in the message."
         return Self.token_size() + Self.src_info_size()
 
     @inline(.always)
-    def pad_expert_offsets[
+    fn pad_expert_offsets[
         n_groups: Int
     ](self, row_offsets: UnsafePointer[mut=True, UInt32, ...]) -> None:
         """
@@ -818,7 +818,7 @@ trait TokenFormat(Deinitable, DevicePassable):
 
     @inline(.always)
     @staticmethod
-    def copy_token_to_send_buf[
+    fn copy_token_to_send_buf[
         src_type: DType,
         block_size: Int,
         buf_addr_space: AddressSpace = .GENERIC,
@@ -839,7 +839,7 @@ trait TokenFormat(Deinitable, DevicePassable):
 
     @always_inline
     @staticmethod
-    def scatter_row_scales(
+    fn scatter_row_scales(
         recv_base: UnsafePointer[UInt8, MutUntrackedOrigin],
         send_buf_p: UnsafePointer[UInt8, MutUntrackedOrigin],
         dst_expert_local_idx: Int32,
@@ -866,7 +866,7 @@ trait TokenFormat(Deinitable, DevicePassable):
         pass
 
     @inline(.always)
-    def copy_msg_to_output_tensor[
+    fn copy_msg_to_output_tensor[
         buf_addr_space: AddressSpace = .GENERIC,
     ](
         self,
@@ -885,7 +885,7 @@ trait TokenFormat(Deinitable, DevicePassable):
         ...
 
     @inline(.always)
-    def init_smem_resources[
+    fn init_smem_resources[
         smem_base_offset: Int = 0, warp_base: Int = 0
     ](self) -> None:
         """Initialize the shared memory resources for the token format.
@@ -897,7 +897,7 @@ trait TokenFormat(Deinitable, DevicePassable):
         pass
 
     @inline(.always)
-    def copy_msg_tile_to_output_tensor[
+    fn copy_msg_tile_to_output_tensor[
         extract_topk_info_func: def(
             UnsafePointer[UInt8, MutUntrackedOrigin], Int
         ) -> None,
@@ -976,7 +976,7 @@ struct BF16TokenFormat[
 
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         """Convert the host type object to a device_type and store it at the
@@ -989,7 +989,7 @@ struct BF16TokenFormat[
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return String(
             "BF16TokenFormat[hid_dim = ",
             String(Self.hid_dim),
@@ -1001,7 +1001,7 @@ struct BF16TokenFormat[
         )
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         output_tokens: TileTensor[
             .bfloat16, Self.output_layout, Engine=DefaultEngine[], ...
@@ -1016,14 +1016,14 @@ struct BF16TokenFormat[
 
     @inline(.always)
     @staticmethod
-    def token_size() -> Int:
+    fn token_size() -> Int:
         return align_up(
             Self.hid_dim * size_of[DType.bfloat16](), Self.alignment
         )
 
     @inline(.always)
     @staticmethod
-    def copy_token_to_send_buf[
+    fn copy_token_to_send_buf[
         src_type: DType,
         block_size: Int,
         buf_addr_space: AddressSpace = .GENERIC,
@@ -1040,7 +1040,7 @@ struct BF16TokenFormat[
         )
 
     @inline(.always)
-    def copy_msg_to_output_tensor[
+    fn copy_msg_to_output_tensor[
         buf_addr_space: AddressSpace = .GENERIC,
     ](
         self,
@@ -1118,7 +1118,7 @@ struct BlockwiseFP8TokenFormat[
 
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         """Convert the host type object to a device_type and store it at the
@@ -1131,7 +1131,7 @@ struct BlockwiseFP8TokenFormat[
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return String(
             "BlockwiseFP8TokenFormat[fp8_dtype = ",
             String(Self.fp8_dtype),
@@ -1147,7 +1147,7 @@ struct BlockwiseFP8TokenFormat[
         )
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         output_tokens: TileTensor[
             Self.fp8_dtype, Self.output_layout, Engine=DefaultEngine[], ...
@@ -1171,14 +1171,14 @@ struct BlockwiseFP8TokenFormat[
 
     @inline(.always)
     @staticmethod
-    def fp8_quant_size() -> Int:
+    fn fp8_quant_size() -> Int:
         return align_up(
             Self.hid_dim * size_of[Self.fp8_dtype](), Self.alignment
         )
 
     @inline(.always)
     @staticmethod
-    def scales_size() -> Int:
+    fn scales_size() -> Int:
         comptime assert (
             Self.hid_dim % Self.group_size == 0
         ), "hid_dim must be divisible by 128"
@@ -1189,16 +1189,16 @@ struct BlockwiseFP8TokenFormat[
 
     @inline(.always)
     @staticmethod
-    def token_size() -> Int:
+    fn token_size() -> Int:
         return Self.fp8_quant_size() + Self.scales_size()
 
     @inline(.always)
     @staticmethod
-    def scales_offset() -> Int:
+    fn scales_offset() -> Int:
         return Self.fp8_quant_size()
 
     @inline(.always)
-    def pad_expert_offsets[
+    fn pad_expert_offsets[
         n_groups: Int
     ](self, row_offsets: UnsafePointer[mut=True, UInt32, ...]) -> None:
         """
@@ -1225,7 +1225,7 @@ struct BlockwiseFP8TokenFormat[
 
     @inline(.always)
     @staticmethod
-    def copy_token_to_send_buf[
+    fn copy_token_to_send_buf[
         src_type: DType,
         block_size: Int,
         buf_addr_space: AddressSpace = .GENERIC,
@@ -1277,7 +1277,7 @@ struct BlockwiseFP8TokenFormat[
                 )
 
     @inline(.always)
-    def copy_msg_to_output_tensor[
+    fn copy_msg_to_output_tensor[
         buf_addr_space: AddressSpace = .GENERIC,
     ](
         self,
@@ -1441,7 +1441,7 @@ struct NVBlockScaledTokenFormat[
     ]
 
     @staticmethod
-    def get_group_size() -> Int:
+    fn get_group_size() -> Int:
         comptime if Self.is_nvfp4:
             return NVFP4_SF_VECTOR_SIZE
         elif Self.is_mxfp4:
@@ -1491,7 +1491,7 @@ struct NVBlockScaledTokenFormat[
 
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         """Convert the host type object to a device_type and store it at the
@@ -1504,7 +1504,7 @@ struct NVBlockScaledTokenFormat[
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return String(
             "NVBlockScaledTokenFormat[quant_dtype = ",
             String(Self.quant_dtype),
@@ -1522,7 +1522,7 @@ struct NVBlockScaledTokenFormat[
         )
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         output_tokens: TileTensor[
             Self.quant_dtype, Self.output_layout, Engine=DefaultEngine[], ...
@@ -1602,7 +1602,7 @@ struct NVBlockScaledTokenFormat[
 
     @inline(.always)
     @staticmethod
-    def quant_size() -> Int:
+    fn quant_size() -> Int:
         comptime payload_size = (
             Self.hid_dim
             // 2 if Self.is_nvfp4 else Self.hid_dim
@@ -1612,7 +1612,7 @@ struct NVBlockScaledTokenFormat[
 
     @inline(.always)
     @staticmethod
-    def scales_size() -> Int:
+    fn scales_size() -> Int:
         comptime assert (
             Self.hid_dim % Self.group_size == 0
         ), "hid_dim must be divisible by group_size"
@@ -1625,17 +1625,17 @@ struct NVBlockScaledTokenFormat[
 
     @inline(.always)
     @staticmethod
-    def token_size() -> Int:
+    fn token_size() -> Int:
         return Self.quant_size() + Self.scales_size()
 
     @inline(.always)
     @staticmethod
-    def scales_offset() -> Int:
+    fn scales_offset() -> Int:
         return Self.quant_size()
 
     @inline(.always)
     @staticmethod
-    def global_scale_offset() -> Int:
+    fn global_scale_offset() -> Int:
         """Returns the message offset of the token's BF16 inverse global
         scale, which sits directly behind the per-block scales."""
         return (
@@ -1644,7 +1644,7 @@ struct NVBlockScaledTokenFormat[
         )
 
     @inline(.always)
-    def pad_expert_offsets[
+    fn pad_expert_offsets[
         n_groups: Int
     ](self, row_offsets: UnsafePointer[mut=True, UInt32, ...]) -> None:
         """
@@ -1702,7 +1702,7 @@ struct NVBlockScaledTokenFormat[
 
     @inline(.always)
     @staticmethod
-    def copy_token_to_send_buf[
+    fn copy_token_to_send_buf[
         src_type: DType,
         block_size: Int,
         buf_addr_space: AddressSpace = .GENERIC,
@@ -1813,7 +1813,7 @@ struct NVBlockScaledTokenFormat[
 
     @inline(.always)
     @staticmethod
-    def scatter_row_scales(
+    fn scatter_row_scales(
         recv_base: UnsafePointer[UInt8, MutUntrackedOrigin],
         send_buf_p: UnsafePointer[UInt8, MutUntrackedOrigin],
         dst_expert_local_idx: Int32,
@@ -1873,7 +1873,7 @@ struct NVBlockScaledTokenFormat[
 
     @always_inline
     @staticmethod
-    def _copy_one_item[
+    fn _copy_one_item[
         src_type: DType,
         buf_addr_space: AddressSpace = AddressSpace.GENERIC,
     ](
@@ -2028,7 +2028,7 @@ struct NVBlockScaledTokenFormat[
             )
 
     @inline(.always)
-    def copy_msg_to_output_tensor[
+    fn copy_msg_to_output_tensor[
         buf_addr_space: AddressSpace = .GENERIC,
     ](
         self,
@@ -2041,7 +2041,7 @@ struct NVBlockScaledTokenFormat[
         pass
 
     @inline(.always)
-    def init_smem_resources[
+    fn init_smem_resources[
         smem_base_offset: Int = 0, warp_base: Int = 0
     ](self) -> None:
         if thread_idx.x == 0:
@@ -2069,7 +2069,7 @@ struct NVBlockScaledTokenFormat[
             mbar_base[warp_id() - warp_base].init()
 
     @inline(.always)
-    def copy_msg_tile_to_output_tensor[
+    fn copy_msg_tile_to_output_tensor[
         extract_topk_info_func: def(
             UnsafePointer[UInt8, MutUntrackedOrigin], Int
         ) -> None,
@@ -2315,7 +2315,7 @@ struct MXTokenFormat[
 
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         """Convert the host type object to a device_type and store it at the
@@ -2328,7 +2328,7 @@ struct MXTokenFormat[
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return String(
             "MXTokenFormat[quant_dtype = ",
             String(Self.quant_dtype),
@@ -2344,7 +2344,7 @@ struct MXTokenFormat[
         )
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         output_tokens: TileTensor[
             Self.quant_dtype, Self.output_layout, Engine=DefaultEngine[], ...
@@ -2370,14 +2370,14 @@ struct MXTokenFormat[
 
     @inline(.always)
     @staticmethod
-    def quant_size() -> Int:
+    fn quant_size() -> Int:
         return align_up(
             (Self.hid_dim * Self.bits_per_element) // 8, Self.alignment
         )
 
     @inline(.always)
     @staticmethod
-    def scales_size() -> Int:
+    fn scales_size() -> Int:
         comptime assert (
             Self.hid_dim % Self.group_size == 0
         ), "hid_dim must be divisible by group_size"
@@ -2388,12 +2388,12 @@ struct MXTokenFormat[
 
     @inline(.always)
     @staticmethod
-    def token_size() -> Int:
+    fn token_size() -> Int:
         return Self.quant_size() + Self.scales_size()
 
     @inline(.always)
     @staticmethod
-    def scales_offset() -> Int:
+    fn scales_offset() -> Int:
         return Self.quant_size()
 
     comptime fp6_fmt = (
@@ -2402,7 +2402,7 @@ struct MXTokenFormat[
 
     @inline(.always)
     @staticmethod
-    def _copy_token_to_send_buf_fp6[
+    fn _copy_token_to_send_buf_fp6[
         src_type: DType,
         block_size: Int,
         buf_addr_space: AddressSpace = .GENERIC,
@@ -2466,7 +2466,7 @@ struct MXTokenFormat[
 
     @inline(.always)
     @staticmethod
-    def copy_token_to_send_buf[
+    fn copy_token_to_send_buf[
         src_type: DType,
         block_size: Int,
         buf_addr_space: AddressSpace = .GENERIC,
@@ -2550,7 +2550,7 @@ struct MXTokenFormat[
                     )
 
     @inline(.always)
-    def copy_msg_to_output_tensor[
+    fn copy_msg_to_output_tensor[
         buf_addr_space: AddressSpace = .GENERIC,
     ](
         self,
@@ -2651,16 +2651,16 @@ struct EPLocalSyncCounters[n_experts: Int](
     comptime device_type: AnyType = Self
 
     @inline(.always)
-    def __init__(out self, ptr: UnsafePointer[mut=True, Int32, ...]):
+    fn __init__(out self, ptr: UnsafePointer[mut=True, Int32, ...]):
         self.ptr = ptr.unsafe_origin_cast[
             MutUntrackedOrigin
         ]().address_space_cast[.GENERIC]()
 
     @inline(.always)
-    def __init__(out self, mut buffer: DeviceBuffer[.int32]):
+    fn __init__(out self, mut buffer: DeviceBuffer[.int32]):
         self.ptr = buffer.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin]()
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         """Convert the host type object to a device_type and store it at the
@@ -2673,19 +2673,19 @@ struct EPLocalSyncCounters[n_experts: Int](
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return String(t"EPLocalSyncCounters[n_experts={Self.n_experts}]")
 
     @inline(.always)
     @staticmethod
-    def dispatch_async_size() -> Int:
+    fn dispatch_async_size() -> Int:
         """Returns the size in Int32 elements needed by dispatch_async kernel.
         """
         return 2 * Self.n_experts + MAX_GPUS_PER_NODE
 
     @inline(.always)
     @staticmethod
-    def dispatch_wait_size() -> Int:
+    fn dispatch_wait_size() -> Int:
         """Returns the size in Int32 elements needed by dispatch_wait kernel.
 
         Layout (see EPDispatchKernel and EPCombineKernel for exact offset
@@ -2719,7 +2719,7 @@ struct EPLocalSyncCounters[n_experts: Int](
 
     @inline(.always)
     @staticmethod
-    def combine_async_size() -> Int:
+    fn combine_async_size() -> Int:
         """Returns the size in Int32 elements needed by combine_async kernel.
 
         Must match dispatch_wait_size() since combine_async reuses the same
@@ -2729,13 +2729,13 @@ struct EPLocalSyncCounters[n_experts: Int](
 
     @inline(.always)
     @staticmethod
-    def combine_wait_size() -> Int:
+    fn combine_wait_size() -> Int:
         """Returns the size in Int32 elements needed by combine_wait kernel."""
         return MAX_SMS_PER_DEVICE
 
     @inline(.always)
     @staticmethod
-    def total_size() -> Int:
+    fn total_size() -> Int:
         """Returns the total size in Int32 elements needed for all counters."""
 
         comptime assert (
@@ -2752,19 +2752,19 @@ struct EPLocalSyncCounters[n_experts: Int](
 
     @inline(.always)
     @staticmethod
-    def allocation_size() -> Int:
+    fn allocation_size() -> Int:
         """Returns the Int32 elements of a counter buffer that also holds the
         reserved words: `total_size()` plus `EP_LOCAL_SYNC_RESERVED_WORDS`."""
         return Self.total_size() + EP_LOCAL_SYNC_RESERVED_WORDS
 
     @inline(.always)
-    def get_reserved_ptr(self) -> UnsafePointer[Int32, MutUntrackedOrigin]:
+    fn get_reserved_ptr(self) -> UnsafePointer[Int32, MutUntrackedOrigin]:
         """Returns the first reserved word, past every counter region. Only a
         buffer of `allocation_size()` elements has the reserved words."""
         return self.ptr + Self.total_size()
 
     @inline(.always)
-    def get_dispatch_async_ptr(
+    fn get_dispatch_async_ptr(
         self,
     ) -> UnsafePointer[Int32, MutUntrackedOrigin]:
         """Returns pointer to dispatch_async kernel atomic counters.
@@ -2776,12 +2776,12 @@ struct EPLocalSyncCounters[n_experts: Int](
         return self.ptr
 
     @inline(.always)
-    def get_dispatch_wait_ptr(self) -> UnsafePointer[Int32, MutUntrackedOrigin]:
+    fn get_dispatch_wait_ptr(self) -> UnsafePointer[Int32, MutUntrackedOrigin]:
         """Returns pointer to dispatch_wait kernel atomic counters."""
         return self.ptr + Self.dispatch_async_size()
 
     @inline(.always)
-    def get_combine_async_ptr(self) -> UnsafePointer[Int32, MutUntrackedOrigin]:
+    fn get_combine_async_ptr(self) -> UnsafePointer[Int32, MutUntrackedOrigin]:
         """Returns pointer to combine_async kernel atomic counters.
 
         Note: Returns the same pointer as get_dispatch_wait_ptr() because
@@ -2790,7 +2790,7 @@ struct EPLocalSyncCounters[n_experts: Int](
         return self.ptr + Self.dispatch_async_size()
 
     @inline(.always)
-    def get_combine_wait_ptr(self) -> UnsafePointer[Int32, MutUntrackedOrigin]:
+    fn get_combine_wait_ptr(self) -> UnsafePointer[Int32, MutUntrackedOrigin]:
         """Returns pointer to combine_wait kernel atomic counters."""
         return self.ptr + Self.dispatch_async_size() + Self.dispatch_wait_size()
 
@@ -2844,7 +2844,7 @@ trait DispatchTraceSink(TrivialRegisterPassable):
     comptime enabled: Bool
     """Whether events are reported at all; `False` compiles every site out."""
 
-    def stamp[event: Int](self, index: Int, value: UInt64):
+    fn stamp[event: Int](self, index: Int, value: UInt64):
         """Records one event.
 
         Parameters:
@@ -2864,12 +2864,12 @@ struct NullDispatchTrace(DispatchTraceSink):
     comptime enabled = False
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Constructs the no-op sink."""
         pass
 
     @inline(.always)
-    def stamp[event: Int](self, index: Int, value: UInt64):
+    fn stamp[event: Int](self, index: Int, value: UInt64):
         """Ignores the event.
 
         Parameters:
@@ -3047,7 +3047,7 @@ struct EPDispatchKernel[
 
     @inline(.always)
     @staticmethod
-    def assert_l1_vslot_ticket_layout():
+    fn assert_l1_vslot_ticket_layout():
         """Static layout guarantees for the ticket and pool-cursor words."""
         comptime assert (
             Self.l1_vslot_ticket_offset
@@ -3091,7 +3091,7 @@ struct EPDispatchKernel[
 
     @staticmethod
     @inline(.always)
-    def rank_flag_offset(src_rank: Int) -> Int32:
+    fn rank_flag_offset(src_rank: Int) -> Int32:
         """Offset of `src_rank`'s dedicated rank-completion flag.
 
         Args:
@@ -3108,7 +3108,7 @@ struct EPDispatchKernel[
 
     @staticmethod
     @inline(.always)
-    def recv_count_size() -> Int:
+    fn recv_count_size() -> Int:
         """Receive-count buffer element count, including both tails.
 
         The per-(destination, local expert) reservation cursors sit
@@ -3136,7 +3136,7 @@ struct EPDispatchKernel[
 
     @staticmethod
     @inline(.always)
-    def recv_buf_layout[
+    fn recv_buf_layout[
         out_dtype: DType = _get_index_type[type_of(Self._recv_layout)](
             AddressSpace.GENERIC
         ),
@@ -3149,7 +3149,7 @@ struct EPDispatchKernel[
 
     @staticmethod
     @inline(.always)
-    def recv_count_layout(coord: Coord, out offset: Int32):
+    fn recv_count_layout(coord: Coord, out offset: Int32):
         comptime if Self.skip_a2a:
             var _coord = Coord((coord[0], Idx[0]))
             offset = Self._recv_count_layout[linear_idx_type=.int32](_coord)
@@ -3158,7 +3158,7 @@ struct EPDispatchKernel[
 
     @staticmethod
     @inline(.always)
-    def send_buf_layout(coord: Coord, out offset: Int32):
+    fn send_buf_layout(coord: Coord, out offset: Int32):
         offset = Self._send_layout[linear_idx_type=.int32](coord)
 
     # ===-------------------------------------------------------------------===#
@@ -3167,7 +3167,7 @@ struct EPDispatchKernel[
 
     @staticmethod
     @inline(.always)
-    def _comm_barrier[n_comm_threads: Int, comm_barrier_id: Int]() -> None:
+    fn _comm_barrier[n_comm_threads: Int, comm_barrier_id: Int]() -> None:
         """Synchronizes the comm thread-class.
 
         A negative `comm_barrier_id` (the phase-caller default) selects the
@@ -3184,7 +3184,7 @@ struct EPDispatchKernel[
 
     @staticmethod
     @inline(.always)
-    def monitor_and_signal_completion[
+    fn monitor_and_signal_completion[
         comm_warp_base: Int = 0,
     ](
         topk_ids: TileTensor[mut=False, .int32, Engine=DefaultEngine[], ...],
@@ -3281,7 +3281,7 @@ struct EPDispatchKernel[
 
     @staticmethod
     @inline(.always)
-    def copy_and_send_tokens[
+    fn copy_and_send_tokens[
         input_type: DType,
         //,
         input_scales_wrapper: Optional[input_scales_wrapper_type] = None,
@@ -3706,7 +3706,7 @@ struct EPDispatchKernel[
 
     @staticmethod
     @inline(.always)
-    def _publish_sm_schedule[
+    fn _publish_sm_schedule[
         comm_thread_base: Int = 0,
         n_comm_threads: Int = Self.num_threads,
         comm_barrier_id: Int = -1,
@@ -3771,7 +3771,7 @@ struct EPDispatchKernel[
 
     @staticmethod
     @inline(.always)
-    def wait_for_arrivals_and_compute_offsets[
+    fn wait_for_arrivals_and_compute_offsets[
         comm_thread_base: Int = 0,
         n_comm_threads: Int = Self.num_threads,
         comm_barrier_id: Int = -1,
@@ -3980,7 +3980,7 @@ struct EPDispatchKernel[
 
     @staticmethod
     @inline(.always)
-    def copy_received_tokens_to_output[
+    fn copy_received_tokens_to_output[
         comm_thread_base: Int = 0,
         n_comm_threads: Int = Self.num_threads,
         comm_barrier_id: Int = -1,
@@ -4104,7 +4104,7 @@ struct EPDispatchKernel[
         ]()
 
         @inline(.always)
-        def fetch_tile_id(expert: Int) {imm} -> Int32:
+        fn fetch_tile_id(expert: Int) {imm} -> Int32:
             """Fetch the start of the next tile for `expert`. Should be called
             by a single thread.
             """
@@ -4113,7 +4113,7 @@ struct EPDispatchKernel[
             ](atomic_counter + Self.work_counter_offset + expert, 1)
 
         @inline(.always)
-        def fill_tok_rank_map(tile_id: Int, _total: Int) {mut} -> None:
+        fn fill_tok_rank_map(tile_id: Int, _total: Int) {mut} -> None:
             """Fill tok_rank_map for a tile. Must be called by warp 0 only,
             after rank_prefix is loaded."""
             var _tile_start = ufloordiv(tile_id, sms_per_tile) * tile_size
@@ -4200,7 +4200,7 @@ struct EPDispatchKernel[
             )
 
             @inline(.always)
-            def _recv_buf_ptr_for(
+            fn _recv_buf_ptr_for(
                 tok_local: Int,
             ) {imm} -> UnsafePointer[UInt8, MutUntrackedOrigin]:
                 """Return the pointer to the token in the receive buffer."""
@@ -4219,7 +4219,7 @@ struct EPDispatchKernel[
                 )
 
             @inline(.always)
-            def extract_topk_info(
+            fn extract_topk_info(
                 token_ptr: UnsafePointer[UInt8, MutUntrackedOrigin],
                 output_pos: Int,
             ) {imm} -> None:
@@ -4343,7 +4343,7 @@ struct EPDispatchKernel[
 
     @staticmethod
     @inline(.always)
-    def pack_shared_expert_inputs(
+    fn pack_shared_expert_inputs(
         format_handler: Self.token_fmt_type,
         send_buf_p: UnsafePointer[UInt8, MutUntrackedOrigin],
         fused_se_counter: UnsafePointer[Int32, MutUntrackedOrigin],
@@ -4406,7 +4406,7 @@ struct EPDispatchKernel[
             )
 
             @inline(.always)
-            def _send_buf_ptr_for(
+            fn _send_buf_ptr_for(
                 tok_local: Int,
             ) {imm} -> UnsafePointer[UInt8, MutUntrackedOrigin]:
                 return send_buf_p + Self.send_buf_layout(
@@ -4414,7 +4414,7 @@ struct EPDispatchKernel[
                 )
 
             @inline(.always)
-            def extract_topk_info(
+            fn extract_topk_info(
                 token_ptr: UnsafePointer[UInt8, MutUntrackedOrigin],
                 output_pos: Int,
             ) {imm} -> None:
@@ -4438,7 +4438,7 @@ struct EPDispatchKernel[
 @__name(
     t"ep_dispatch_async_{input_type}_{num_threads}_{n_sms}_{n_experts}_{n_ranks}_{max_tokens_per_rank}_{p2p_world_size}_{use_shmem}",
 )
-def dispatch_async_kernel[
+fn dispatch_async_kernel[
     input_type: DType,
     num_threads: Int,
     input_tokens_layout: TensorLayout,
@@ -4560,7 +4560,7 @@ def dispatch_async_kernel[
 @__name(
     t"ep_wait_{num_threads}_{n_sms}_{n_experts}_{n_ranks}_{max_tokens_per_rank}_{token_fmt_type.get_type_name()}"
 )
-def dispatch_wait_kernel[
+fn dispatch_wait_kernel[
     num_threads: Int,
     row_offsets_layout: TensorLayout,
     expert_ids_layout: TensorLayout,
@@ -4747,7 +4747,7 @@ struct EPCombineKernel[
 
     @staticmethod
     @inline(.always)
-    def send_buf_layout[
+    fn send_buf_layout[
         out_dtype: DType = _get_index_type[type_of(Self._send_layout)](
             AddressSpace.GENERIC
         ),
@@ -4756,12 +4756,12 @@ struct EPCombineKernel[
 
     @staticmethod
     @inline(.always)
-    def recv_buf_layout(coord: Coord) -> Int32:
+    fn recv_buf_layout(coord: Coord) -> Int32:
         return Self._recv_layout[linear_idx_type=.int32](coord)
 
     @staticmethod
     @inline(.always)
-    def _recv_offset_in_bounds(src_idx: Int32, src_topk_idx: Int32) -> Bool:
+    fn _recv_offset_in_bounds(src_idx: Int32, src_topk_idx: Int32) -> Bool:
         """Whether a src_info row is a valid receive-buffer write offset.
 
         `src_idx`/`src_topk_idx` come straight from `src_info`, which
@@ -4782,7 +4782,7 @@ struct EPCombineKernel[
 
     @staticmethod
     @inline(.always)
-    def recv_count_layout(coord: Coord) -> Int32:
+    fn recv_count_layout(coord: Coord) -> Int32:
         comptime if Self.skip_a2a:
             var _coord = Coord((coord[0], Idx[0]))
             return Self._recv_count_layout[linear_idx_type=.int32](_coord)
@@ -4795,7 +4795,7 @@ struct EPCombineKernel[
 
     @staticmethod
     @inline(.always)
-    def send_tokens_back[
+    fn send_tokens_back[
         input_type: DType,
         //,
         # Combine-seam gate: when True, each per-(expert, rank) block
@@ -5011,7 +5011,7 @@ struct EPCombineKernel[
                 var n_pend = 0
 
                 @inline(.always)
-                def flush_pending() capturing -> None:
+                fn flush_pending() capturing -> None:
                     if n_pend == 0:
                         return
                     # Publish this warp's copies before anyone counts them.
@@ -5353,7 +5353,7 @@ struct EPCombineKernel[
 
     @staticmethod
     @inline(.always)
-    def wait_for_all_arrivals(
+    fn wait_for_all_arrivals(
         recv_count_p: UnsafePointer[UInt64, MutUntrackedOrigin],
         atomic_counter: UnsafePointer[Int32, MutUntrackedOrigin],
         n_active_reduce_sms: Int,
@@ -5398,7 +5398,7 @@ struct EPCombineKernel[
 
     @staticmethod
     @inline(.always)
-    def reduce_and_copy_to_output[
+    fn reduce_and_copy_to_output[
         output_type: DType,
         store_fn: ep_combine_store_type,
         router_weights_wrapper: Optional[router_weights_wrapper_type] = None,
@@ -5549,7 +5549,7 @@ struct EPCombineKernel[
 @__name(
     t"ep_combine_async_{input_type}_{num_threads}_{n_sms}_{top_k}_{n_experts}_{n_ranks}_{msg_bytes}_{max_tokens_per_rank}_{p2p_world_size}_{use_shmem}",
 )
-def combine_async_kernel[
+fn combine_async_kernel[
     input_type: DType,
     num_threads: Int,
     input_tokens_layout: TensorLayout,
@@ -5654,7 +5654,7 @@ def combine_async_kernel[
 @__name(
     t"ep_combine_wait_{output_type}_{num_threads}_{n_sms}_{top_k}_{n_experts}_{n_ranks}_{msg_bytes}_{max_tokens_per_rank}",
 )
-def combine_wait_kernel[
+fn combine_wait_kernel[
     output_type: DType,
     num_threads: Int,
     n_sms: Int,
@@ -5757,7 +5757,7 @@ def combine_wait_kernel[
 @__name(
     t"ep_fused_dispatch_{input_type}_{num_threads}_{n_sms}_{n_experts}_{n_ranks}_{max_tokens_per_rank}_{p2p_world_size}_{fused_shared_expert}_{use_shmem}",
 )
-def dispatch_kernel[
+fn dispatch_kernel[
     input_type: DType,
     num_threads: Int,
     input_tokens_layout: TensorLayout,
@@ -5981,7 +5981,7 @@ def dispatch_kernel[
 @__name(
     t"ep_combine_{input_type}_{num_threads}_{n_sms}_{top_k}_{n_experts}_{n_ranks}_{msg_bytes}_{max_tokens_per_rank}_{p2p_world_size}_{fused_shared_expert}_{use_shmem}",
 )
-def combine_kernel[
+fn combine_kernel[
     input_type: DType,
     num_threads: Int,
     input_tokens_layout: TensorLayout,
@@ -6132,7 +6132,7 @@ def combine_kernel[
 
                 @inline(.always)
                 @__parameter
-                def add_shared_expert_output[
+                fn add_shared_expert_output[
                     dtype: DType,
                     rank: Int,
                     width: SIMDLength,
@@ -6215,7 +6215,7 @@ def combine_kernel[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(num_threads))
 )
 @__name(t"ep_fused_silu_{input_dtype}_{output_dtype}")
-def fused_silu_kernel[
+fn fused_silu_kernel[
     output_dtype: DType,
     input_dtype: DType,
     output_layout: TensorLayout,
@@ -6327,7 +6327,7 @@ def fused_silu_kernel[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(num_threads))
 )
 @__name(t"ep_fused_silu_nvfp4_{input_dtype}_{fp4_dtype}")
-def fused_silu_nvfp4_kernel[
+fn fused_silu_nvfp4_kernel[
     fp4_dtype: DType,
     scales_dtype: DType,
     input_dtype: DType,
@@ -6511,7 +6511,7 @@ def fused_silu_nvfp4_kernel[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(num_threads))
 )
 @__name(t"ep_fused_silu_nvfp4_interleaved_{input_dtype}_{fp4_dtype}")
-def fused_silu_nvfp4_interleaved_kernel[
+fn fused_silu_nvfp4_interleaved_kernel[
     fp4_dtype: DType,
     scales_dtype: DType,
     input_dtype: DType,
@@ -6708,7 +6708,7 @@ def fused_silu_nvfp4_interleaved_kernel[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(num_threads))
 )
 @__name(t"fused_silu_mx_{input_dtype}_{quant_dtype}")
-def fused_silu_mx_kernel[
+fn fused_silu_mx_kernel[
     quant_dtype: DType,
     scales_dtype: DType,
     input_dtype: DType,
@@ -6880,7 +6880,7 @@ def fused_silu_mx_kernel[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(num_threads))
 )
 @__name(t"ep_fused_silu_mxfp8_interleaved_{input_dtype}_{fp8_dtype}")
-def fused_silu_mxfp8_interleaved_kernel[
+fn fused_silu_mxfp8_interleaved_kernel[
     fp8_dtype: DType,
     scales_dtype: DType,
     input_dtype: DType,
@@ -7082,7 +7082,7 @@ def fused_silu_mxfp8_interleaved_kernel[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(num_threads))
 )
 @__name(t"ep_fused_silu_mxfp6_{input_dtype}")
-def fused_silu_mxfp6_kernel[
+fn fused_silu_mxfp6_kernel[
     scales_dtype: DType,
     input_dtype: DType,
     output_layout: TensorLayout,

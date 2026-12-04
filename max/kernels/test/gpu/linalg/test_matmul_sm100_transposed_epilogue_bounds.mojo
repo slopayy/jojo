@@ -43,7 +43,7 @@ from std.utils.index import Index, IndexList
 from std.utils.static_tuple import StaticTuple
 
 
-def test_transposed_epilogue_row_straddle[
+fn test_transposed_epilogue_row_straddle[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -105,7 +105,7 @@ def test_transposed_epilogue_row_straddle[
     var c_tensor = TileTensor(c_device, c_shape)
     var c_ref_tensor = TileTensor(c_device_ref, c_shape)
 
-    def store_epilogue[
+    fn store_epilogue[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var c_tensor}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -180,7 +180,7 @@ def test_transposed_epilogue_row_straddle[
     _ = c_device_ref^
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = DType.bfloat16
     comptime BK = (TensorMapSwizzle.SWIZZLE_128B.bytes() // size_of[dtype]())
     comptime MMA_K = 16

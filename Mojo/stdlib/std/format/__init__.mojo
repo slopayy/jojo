@@ -114,7 +114,7 @@ trait Writer:
     ```
     """
 
-    def write_string(mut self, string: StringSlice):
+    fn write_string(mut self, string: StringSlice):
         """
         Write a `StringSlice` to this `Writer`.
 
@@ -123,7 +123,7 @@ trait Writer:
         """
         ...
 
-    def write[*Ts: Writable](mut self, *args: *Ts):
+    fn write[*Ts: Writable](mut self, *args: *Ts):
         """Write a sequence of Writable arguments to the provided Writer.
 
         Parameters:
@@ -191,7 +191,7 @@ trait Writable:
     for at least one type in the cycle.
     """
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Write this value's text representation to a writer.
 
         This method is called by `print()`, `String()`, and format strings to
@@ -222,14 +222,14 @@ trait Writable:
         comptime WriterType = type_of(writer)
 
         @inline(.always)
-        def call_write_to[
+        fn call_write_to[
             FieldType: Writable
         ](field: FieldType, mut writer: WriterType):
             field.write_to(writer)
 
         _reflection_write_to[f=call_write_to](self, writer)
 
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """Write this value's debug representation to a writer.
 
         This method is called by `repr(value)` or the `"{!r}"` format specifier
@@ -266,7 +266,7 @@ trait Writable:
         comptime WriterType = type_of(writer)
 
         @inline(.always)
-        def call_write_repr_to[
+        fn call_write_repr_to[
             FieldType: Writable
         ](field: FieldType, mut writer: WriterType):
             field.write_repr_to(writer)
@@ -275,7 +275,7 @@ trait Writable:
 
 
 @inline(.always)
-def _reflection_write_to[
+fn _reflection_write_to[
     T: Writable,
     W: Writer,
     //,
@@ -314,7 +314,7 @@ def _reflection_write_to[
 
 
 @inline(.always)
-def _enum_reflection_write_to[
+fn _enum_reflection_write_to[
     T: EnumLike & Writable,
     W: Writer,
     //,

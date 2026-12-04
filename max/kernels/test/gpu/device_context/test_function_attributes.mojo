@@ -18,8 +18,8 @@ from max.gpu.host import DeviceContext
 from max.gpu.host.func_attribute import Attribute
 
 
-def test_function_attributes() raises:
-    def kernel(x: MutPointer[Int, MutAnyOrigin]):
+fn test_function_attributes() raises:
+    fn kernel(x: MutPointer[Int, MutAnyOrigin]):
         x[0] = thread_idx.x
 
     with DeviceContext() as ctx:
@@ -27,5 +27,5 @@ def test_function_attributes() raises:
         assert_equal(func.get_attribute(Attribute.LOCAL_SIZE_BYTES), 0)
 
 
-def main() raises:
+fn main() raises:
     test_function_attributes()

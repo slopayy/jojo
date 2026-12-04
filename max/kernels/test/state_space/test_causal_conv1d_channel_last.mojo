@@ -19,11 +19,11 @@ from state_space.causal_conv1d import (
 from std.testing import TestSuite, assert_almost_equal
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()
 
 
-def run_channel_last_padded[
+fn run_channel_last_padded[
     with_seq_idx: Bool
 ](batch: Int, dim: Int, seqlen: Int, width: Int) raises:
     """Channel-last kernels on padded (strided) x, weight and output tensors.
@@ -124,13 +124,13 @@ def run_channel_last_padded[
                 )
 
 
-def test_channel_last_padded() raises:
+fn test_channel_last_padded() raises:
     """Test channel-last CPU kernel on padded tensors."""
     run_channel_last_padded[False](2, 5, 9, 3)
     run_channel_last_padded[False](1, 4, 8, 4)
 
 
-def test_channel_last_with_seq_idx_padded() raises:
+fn test_channel_last_with_seq_idx_padded() raises:
     """Test channel-last CPU kernel with seq_idx on padded tensors."""
     run_channel_last_padded[True](2, 5, 9, 3)
     run_channel_last_padded[True](1, 4, 8, 4)

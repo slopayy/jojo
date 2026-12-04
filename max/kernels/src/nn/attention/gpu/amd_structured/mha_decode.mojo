@@ -54,7 +54,7 @@ from .kv_buffer import KVBuffer, _get_k_swizzle
 
 __extension Attention:
     @inline(.always)
-    def mha_decode(
+    fn mha_decode(
         mut self,
         exp_sum_ptr: UnsafePointer[
             Scalar[get_accum_type[Self.q_type]()], MutAnyOrigin
@@ -231,7 +231,7 @@ __extension Attention:
         ]
 
         @inline(.always)
-        def mma_qk() {imm}:
+        fn mma_qk() {imm}:
             self.zero_p_buffer[0]()
             comptime for i in range(Self.depth // Self.BK):
                 comptime for k_mma in range(Self.num_k_mmas2):
@@ -242,7 +242,7 @@ __extension Attention:
                     )
 
         @inline(.always)
-        def mma_pv() {imm}:
+        fn mma_pv() {imm}:
             # Each warp's v_buffer holds only depth_per_warp tiles
             # (loaded from the warp's LDS depth offset), so mma_subtile
             # directly gives the warp's depth range.
@@ -268,7 +268,7 @@ __extension Attention:
         )
 
         @inline(.always)
-        def prefetch_next[slot: Int]() {mut k_buffer, mut v_dma_buffer}:
+        fn prefetch_next[slot: Int]() {mut k_buffer, mut v_dma_buffer}:
             """Prefetch next K (and V if not shared_kv) after current LDS
             reads have drained."""
             s_waitcnt[lgkmcnt=0]()
@@ -283,7 +283,7 @@ __extension Attention:
                 _ = v_dma_buffer.load_from_dram[0]()
 
         @inline(.always)
-        def process_tile[
+        fn process_tile[
             slot: Int, has_next: Bool
         ]() {mut self, mut v_dma_buffer, imm}:
             """Process one KV tile.

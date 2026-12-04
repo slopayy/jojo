@@ -28,7 +28,7 @@ from test_utils.math import libm_call
 
 
 # CHECK-LABEL: test_elu
-def test_elu():
+fn test_elu():
     print("== test_elu")
 
     var simd_val = iota[.float32, 4]()
@@ -44,7 +44,7 @@ def test_elu():
 
 
 # CHECK-LABEL: test_relu
-def test_relu():
+fn test_relu():
     print("== test_relu")
 
     var simd_val = iota[.float32, 4]()
@@ -60,7 +60,7 @@ def test_relu():
 
 
 # CHECK-LABEL: test_relu_n1
-def test_relu_n1():
+fn test_relu_n1():
     print("== test_relu_n1")
 
     var simd_val = iota[.float32, 4]()
@@ -76,7 +76,7 @@ def test_relu_n1():
 
 
 # CHECK-LABEL: test_leaky_relu
-def test_leaky_relu():
+fn test_leaky_relu():
     print("== test_leaky_relu")
 
     var simd_val = iota[.float32, 4]()
@@ -102,7 +102,7 @@ def test_leaky_relu():
 
 
 # CHECK-LABEL: test_sigmoid
-def test_sigmoid():
+fn test_sigmoid():
     print("== test_sigmoid")
 
     var simd_val = iota[.float32, 4]()
@@ -113,7 +113,7 @@ def test_sigmoid():
 
 
 # CHECK-LABEL: test_silu
-def test_silu():
+fn test_silu():
     print("== test_silu")
 
     var simd_val = iota[.float32, 4]()
@@ -124,7 +124,7 @@ def test_silu():
 
 
 # CHECK-LABEL: test_gelu
-def test_gelu():
+fn test_gelu():
     print("== test_gelu")
 
     var simd_val = iota[.float32, 4]()
@@ -135,7 +135,7 @@ def test_gelu():
 
 
 # CHECK-LABEL: test_gelu_tanh
-def test_gelu_tanh():
+fn test_gelu_tanh():
     print("== test_gelu_tanh")
 
     var simd_val = iota[.float32, 4]()
@@ -146,7 +146,7 @@ def test_gelu_tanh():
 
 
 # CHECK-LABEL: test_gelu_quick
-def test_gelu_quick():
+fn test_gelu_quick():
     print("== test_gelu_quick")
 
     var simd_val = iota[.float32, 4]()
@@ -157,13 +157,13 @@ def test_gelu_quick():
 
 
 @inline(.always)
-def erf_libm[
+fn erf_libm[
     dtype: DType, simd_width: SIMDLength
 ](arg: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     return libm_call["erff", "err"](arg)
 
 
-def main() raises:
+fn main() raises:
     test_elu()
     test_relu()
     test_relu_n1()

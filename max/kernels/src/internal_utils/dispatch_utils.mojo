@@ -27,7 +27,7 @@ struct Table[type: TuningConfig](Writable):
     var name: String
     var num_configs: Int
 
-    def __init__(out self, configs: List[Self.type], name: String):
+    fn __init__(out self, configs: List[Self.type], name: String):
         self.configs = configs.copy()
         self.name = name
         self.num_configs = len(configs)
@@ -36,7 +36,7 @@ struct Table[type: TuningConfig](Writable):
             abort(t"Failed to Compile Table: [{self.name}]")
 
     # Method to check there are no redundancies in table (based on __str__).
-    def check(self) -> Bool:
+    fn check(self) -> Bool:
         var keys = List[String]()
         var is_valid = True
 
@@ -58,7 +58,7 @@ struct Table[type: TuningConfig](Writable):
             keys.append(res)
         return is_valid
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes the table as a string.
 
         Args:
@@ -75,7 +75,7 @@ struct Table[type: TuningConfig](Writable):
     #   - `domain` is a list of indices to narrow down the search.
     #     These indices are marked valid in the flag and may not represent the entire domain.
     #   - Returns a list of matching indices, not the entire domain.
-    def query_index[
+    fn query_index[
         rule_fn: ImplicitlyCopyable & def(Self.type) -> Bool,
         domain: List[Int] = List[Int](),
     ](self, *, rule: rule_fn) -> List[Int]:
@@ -98,7 +98,7 @@ struct Table[type: TuningConfig](Writable):
         return result_idx_list^
 
     # Apply rule on all configs in the table and return list of all the unique results.
-    def query_values[
+    fn query_values[
         ret_type: Comparable & ImplicitlyCopyable & Deinitable,
         rule_fn: ImplicitlyCopyable & def(Self.type) -> ret_type,
         domain: List[Int] = List[Int](),
@@ -106,7 +106,7 @@ struct Table[type: TuningConfig](Writable):
         var result = List[ret_type]()
 
         @inline(.always)
-        def _get_search_domain() {imm} -> List[Int]:
+        fn _get_search_domain() {imm} -> List[Int]:
             if len(materialize[domain]()):
                 return materialize[domain]()
             else:
@@ -119,13 +119,13 @@ struct Table[type: TuningConfig](Writable):
             if value not in result:
                 result.append(value)
 
-        def _cmp(lsh: ret_type, rhs: ret_type) -> Bool:
+        fn _cmp(lsh: ret_type, rhs: ret_type) -> Bool:
             return lsh < rhs
 
         _quicksort(result, _cmp)
         return result^
 
-    def find[
+    fn find[
         rule_fn: ImplicitlyCopyable & def(Self.type) -> Bool,
     ](self, *, rule: rule_fn) -> List[Self.type]:
         var result = List[Self.type]()

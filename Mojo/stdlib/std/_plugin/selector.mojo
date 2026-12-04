@@ -62,7 +62,7 @@ struct PluginSelector[
     comptime _length = Self.PluginTypes._raw_length
 
     @staticmethod
-    def _matches[target: _TargetType, idx: __mlir_type.index]() -> Bool:
+    fn _matches[target: _TargetType, idx: __mlir_type.index]() -> Bool:
         """Returns whether plugin `idx` matches `target`."""
         return __mlir_attr[
             `#kgen.param.identical<`,
@@ -78,7 +78,7 @@ struct PluginSelector[
         ]
 
     @staticmethod
-    def _find[
+    fn _find[
         target: _TargetType, idx: __mlir_type.index
     ]() -> __mlir_type.index:
         """Finds the plugin matching `target` through parameter recursion."""
@@ -142,7 +142,7 @@ struct TargetPluginSelector[
     comptime _index = Self._find[__mlir_attr.`0 : index`]()
 
     @staticmethod
-    def _find[idx: __mlir_type.index]() -> __mlir_type.index:
+    fn _find[idx: __mlir_type.index]() -> __mlir_type.index:
         comptime if not _index_lt[idx, Self.Plugins._raw_length]():
             __mlir_op.`llvm.intr.trap`()
             return idx
@@ -158,7 +158,7 @@ struct TargetPluginSelector[
             ]()
 
 
-def _index_lt[lhs: __mlir_type.index, rhs: __mlir_type.index]() -> Bool:
+fn _index_lt[lhs: __mlir_type.index, rhs: __mlir_type.index]() -> Bool:
     """Returns whether raw parameter index `lhs` is less than `rhs`."""
     return __mlir_op.`index.cmp`[pred=__mlir_attr.`#index.cmp_predicate<ult>`](
         lhs, rhs

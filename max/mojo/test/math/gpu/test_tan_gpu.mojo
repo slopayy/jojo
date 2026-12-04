@@ -40,7 +40,7 @@ comptime f32_max_exp = 127.99
 comptime f64_max_exp = 1023.99
 
 
-def _step[
+fn _step[
     dtype: DType, //
 ](x: Scalar[dtype], n: Int) -> Scalar[dtype] where dtype.is_floating_point():
     """Moves a non-negative finite x by n representable values."""
@@ -48,7 +48,7 @@ def _step[
     return bitcast[dtype](bitcast[int_dtype](x) + Scalar[int_dtype](n))
 
 
-def _ulp_error[
+fn _ulp_error[
     dtype: DType, //
 ](
     got: Scalar[dtype], expected: Scalar[dtype]
@@ -75,7 +75,7 @@ def _ulp_error[
     return diff / spacing
 
 
-def _check_ulp_error[dtype: DType]() raises where dtype.is_floating_point():
+fn _check_ulp_error[dtype: DType]() raises where dtype.is_floating_point():
     var ni = -inf[dtype]()
     assert_equal(_ulp_error(Scalar[dtype](0), ni), inf[.float64]())
     assert_equal(_ulp_error(inf[dtype](), ni), inf[.float64]())
@@ -96,14 +96,14 @@ def _check_ulp_error[dtype: DType]() raises where dtype.is_floating_point():
     )
 
 
-def test_ulp_error() raises:
+fn test_ulp_error() raises:
     _check_ulp_error[.float16]()
     _check_ulp_error[.bfloat16]()
     _check_ulp_error[.float32]()
     _check_ulp_error[.float64]()
 
 
-def _check[
+fn _check[
     dtype: DType, //
 ](
     ctx: DeviceContext,
@@ -125,7 +125,7 @@ def _check[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=padded)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -164,13 +164,13 @@ def _check[
     )
 
 
-def _lcg(mut state: UInt64) -> Float64:
+fn _lcg(mut state: UInt64) -> Float64:
     """Returns a uniform value in [0, 1) from a Knuth MMIX LCG step."""
     state = state * 6364136223846793005 + 1442695040888963407
     return Float64(state >> 11) * inv_2_pow_53
 
 
-def _specials[
+fn _specials[
     dtype: DType
 ]() -> List[Scalar[dtype]] where dtype.is_floating_point():
     var tiny = _step(Scalar[dtype](0), 1)
@@ -194,7 +194,7 @@ def _specials[
     ]
 
 
-def _dense[
+fn _dense[
     dtype: DType
 ](lo: Float64, hi: Float64, count: Int) -> List[
     Scalar[dtype]
@@ -207,7 +207,7 @@ def _dense[
     return v^
 
 
-def _near_pio2_multiples[
+fn _near_pio2_multiples[
     dtype: DType
 ](count: Int, scale: Float64) -> List[
     Scalar[dtype]
@@ -224,7 +224,7 @@ def _near_pio2_multiples[
     return v^
 
 
-def _huge[
+fn _huge[
     dtype: DType
 ](min_exp: Float64, max_exp: Float64, count: Int) -> List[
     Scalar[dtype]
@@ -239,7 +239,7 @@ def _huge[
     return v^
 
 
-def _test_wide[
+fn _test_wide[
     dtype: DType
 ](
     ctx: DeviceContext, max_ulp: Float64, threshold: Float64, max_exp: Float64
@@ -263,14 +263,14 @@ def _test_wide[
     _check(ctx, "huge", _huge[dtype](3.0, max_exp, 20000), max_ulp)
 
 
-def test_tan_float32() raises:
+fn test_tan_float32() raises:
     with DeviceContext() as ctx:
         _test_wide[.float32](
             ctx, max_ulp_wide, f32_reduction_threshold, f32_max_exp
         )
 
 
-def test_tan_float64() raises:
+fn test_tan_float64() raises:
     comptime if not default_accelerator().is_apple_gpu():
         with DeviceContext() as ctx:
             _test_wide[.float64](
@@ -278,7 +278,7 @@ def test_tan_float64() raises:
             )
 
 
-def _check_hard_cases[
+fn _check_hard_cases[
     dtype: DType
 ](
     ctx: DeviceContext,
@@ -300,7 +300,7 @@ def _check_hard_cases[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=padded)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -322,7 +322,7 @@ def _check_hard_cases[
             )
 
 
-def test_tan_hard_cases() raises:
+fn test_tan_hard_cases() raises:
     with DeviceContext() as ctx:
         _check_hard_cases[.float32](
             ctx,
@@ -337,7 +337,7 @@ def test_tan_hard_cases() raises:
             )
 
 
-def _test_half[
+fn _test_half[
     dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     _check(ctx, "specials", _specials[dtype](), max_ulp_half)
@@ -347,7 +347,7 @@ def _test_half[
     )
 
 
-def _subnormals[
+fn _subnormals[
     dtype: DType
 ]() -> List[Scalar[dtype]] where dtype.is_floating_point():
     var top = (1 << FPUtils[dtype].mantissa_width()) - 1
@@ -358,7 +358,7 @@ def _subnormals[
     return v^
 
 
-def test_tan_subnormals() raises:
+fn test_tan_subnormals() raises:
     # tan(x) == x for subnormal x, so the result must keep the input's bits
     # even on targets whose float ops flush subnormals.
     with DeviceContext() as ctx:
@@ -367,7 +367,7 @@ def test_tan_subnormals() raises:
         _check(ctx, "subnormals", _subnormals[.float32](), 0.0)
 
 
-def test_tan_float16() raises:
+fn test_tan_float16() raises:
     with DeviceContext() as ctx:
         _test_half[.float16](ctx)
         _check(
@@ -375,12 +375,12 @@ def test_tan_float16() raises:
         )
 
 
-def test_tan_bfloat16() raises:
+fn test_tan_bfloat16() raises:
     with DeviceContext() as ctx:
         _test_half[.bfloat16](ctx)
 
 
-def main() raises:
+fn main() raises:
     var suite = TestSuite.discover_tests[__functions_in_module()]()
     # Apple GPUs have no float64 support; the body is empty there, so report
     # the test as skipped rather than passed.

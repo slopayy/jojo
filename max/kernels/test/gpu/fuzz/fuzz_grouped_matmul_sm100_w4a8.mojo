@@ -128,7 +128,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var num_active_experts: Int
     var tok_seed: Int
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(
             "num_active_experts=",
             self.num_active_experts,
@@ -143,7 +143,7 @@ struct CaseSpec(Copyable, Movable, Writable):
         )
 
 
-def gen_specs(n: Int) -> List[CaseSpec]:
+fn gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         var nae = boundary_int(1, num_experts, num_experts)
@@ -152,7 +152,7 @@ def gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-def _expand_distribution(
+fn _expand_distribution(
     num_active_experts: Int, tok_seed: Int
 ) -> Tuple[List[Int], List[Int]]:
     """Deterministically expand (num_active_experts, tok_seed) into the ragged
@@ -170,12 +170,12 @@ def _expand_distribution(
     return (counts^, ids^)
 
 
-def _e8m0_pow2(bits: Int) -> Scalar[scales_dtype]:
+fn _e8m0_pow2(bits: Int) -> Scalar[scales_dtype]:
     """An E8M0 scale of 2**bits, exact for the small exponents used here."""
     return _convert_f32_to_float8_ue8m0[scales_dtype](Float32(1 << bits))
 
 
-def run_one_case(
+fn run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False, rerun: Int = 0
 ) raises:
     comptime transpose_b = True
@@ -544,7 +544,7 @@ def run_one_case(
     _ = expert_scales_dev^
 
 
-def main() raises:
+fn main() raises:
     comptime assert K <= K_EXACT_REFERENCE_MAX, String(
         "K=",
         K,

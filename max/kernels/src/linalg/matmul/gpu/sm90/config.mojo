@@ -58,7 +58,7 @@ struct MatmulConfig[
     var _pdl_level: PDLLevel
     var k_group_size: Int
 
-    def __init__(
+    fn __init__(
         out self,
         block_tile_shape: IndexList[3],
         mma_shape: IndexList[3],
@@ -98,7 +98,7 @@ struct MatmulConfig[
         self._pdl_level = pdl_level
         self.k_group_size = k_group_size
 
-    def __init__(
+    fn __init__(
         out self,
         m: Int,
         n: Int,
@@ -205,7 +205,7 @@ struct MatmulConfig[
         )
 
     @staticmethod
-    def adjust_kgroup_size(
+    fn adjust_kgroup_size(
         mma_m: Int, mma_n: Int, K: Int, BK: Int, num_pipeline_stages: Int
     ) -> Int:
         var output_block_size = mma_m * mma_n
@@ -221,7 +221,7 @@ struct MatmulConfig[
 
         return ualign_down(num_pipeline_stages, k_group_size)
 
-    def _maximize_pipeline_stages_by_default(mut self):
+    fn _maximize_pipeline_stages_by_default(mut self):
         var BM: Int = self.block_tile_shape[0]
         var BN: Int = self.block_tile_shape[1]
         var BK: Int = self.block_tile_shape[2]
@@ -249,10 +249,10 @@ struct MatmulConfig[
             smem_leftover // producer_consumer_smem_per_stage
         )
 
-    def pdl_level(self) -> PDLLevel:
+    fn pdl_level(self) -> PDLLevel:
         return self._pdl_level
 
-    def to_base_config(
+    fn to_base_config(
         self,
     ) -> BaseMatmulConfig[
         Self.a_type, Self.b_type, Self.c_type, Self.transpose_b
@@ -272,7 +272,7 @@ struct MatmulConfig[
             k_group_size=self.k_group_size,
         )
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return (
             self.block_tile_shape == other.block_tile_shape
             and self.mma_shape == other.mma_shape
@@ -284,7 +284,7 @@ struct MatmulConfig[
             and self.k_group_size == other.k_group_size
         )
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("MatmulConfig(\n")
         writer.write("  a_type: ", Self.a_type, "\n")
         writer.write("  c_type: ", Self.c_type, "\n")
@@ -326,10 +326,10 @@ struct MatmulConfig[
         writer.write("  transpose_b: ", "K" if Self.transpose_b else "MN", "\n")
         writer.write(")")
 
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         self.write_to(writer)
 
-    def __hash__[H: Hasher](self, mut hasher: H):
+    fn __hash__[H: Hasher](self, mut hasher: H):
         """Updates hasher with the underlying bytes.
 
         Parameters:
@@ -351,7 +351,7 @@ struct MatmulConfig[
         self.partitioned_multicast.__hash__(hasher)
 
 
-def build_configs[
+fn build_configs[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -431,7 +431,7 @@ def build_configs[
     return set^
 
 
-def swapAB_smallM[
+fn swapAB_smallM[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -559,7 +559,7 @@ def swapAB_smallM[
     return config
 
 
-def swapAB_smallM_ceildiv[
+fn swapAB_smallM_ceildiv[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -599,7 +599,7 @@ def swapAB_smallM_ceildiv[
     )
 
 
-def swapAB_midM_linear[
+fn swapAB_midM_linear[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -640,7 +640,7 @@ def swapAB_midM_linear[
     )
 
 
-def swapAB_largeM_clustered[
+fn swapAB_largeM_clustered[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -692,7 +692,7 @@ def swapAB_largeM_clustered[
     )
 
 
-def build_configs_generic[
+fn build_configs_generic[
     a_type: DType,
     b_type: DType,
     c_type: DType,

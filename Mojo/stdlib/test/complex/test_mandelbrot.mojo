@@ -24,7 +24,7 @@ from std.testing import assert_equal
 # from std.testing import TestSuite
 
 
-def mandelbrot_iter(row: Int, col: Int) -> Int:
+fn mandelbrot_iter(row: Int, col: Int) -> Int:
     comptime height = 375
     comptime width = 500
 
@@ -49,7 +49,7 @@ def mandelbrot_iter(row: Int, col: Int) -> Int:
     return iter
 
 
-def test_mandelbrot_iter() raises:
+fn test_mandelbrot_iter() raises:
     assert_equal(mandelbrot_iter(0, 0), 1)
     assert_equal(mandelbrot_iter(0, 1), 1)
     assert_equal(mandelbrot_iter(50, 50), 2)
@@ -59,7 +59,7 @@ def test_mandelbrot_iter() raises:
     assert_equal(z.squared_norm(), 25)
 
 
-def main() raises:
+fn main() raises:
     test_mandelbrot_iter()
 
     # NOTE: We need to print this for the SDK self test.

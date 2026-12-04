@@ -109,7 +109,7 @@ trait UnsafeFusedView(Fused, TrivialRegisterPassable):
 
 
 @inline(.always)
-def unsafe_fused_view[
+fn unsafe_fused_view[
     T: UnsafeFusedView,
     *,
 ](t: T) -> T.FusedViewType:
@@ -166,7 +166,7 @@ trait Tensor:
     comptime ShapeType: CoordLike
     comptime rank: Int
 
-    def shape(self) -> Self.ShapeType:
+    fn shape(self) -> Self.ShapeType:
         """Returns the tensor's runtime shape.
 
         Returns:
@@ -195,7 +195,7 @@ trait DenseTensor(Tensor):
     argument differ here while sharing one contract.
     """
 
-    def layout(self) -> Self.LayoutType:
+    fn layout(self) -> Self.LayoutType:
         """Returns the tensor's layout (shape and strides).
 
         Returns:
@@ -224,7 +224,7 @@ trait LoadAccess(Tensor):
 trait Loadable(LoadAccess):
     """`LoadAccess` refined with the callable `load` method."""
 
-    def load[
+    fn load[
         width: Int,
         element_alignment: Int = 1,
     ](self, idx: Coord) -> SIMD[Self.dtype, width]:
@@ -258,7 +258,7 @@ trait StoreAccess(Tensor):
 trait Storable(StoreAccess):
     """`StoreAccess` refined with the callable `store` method."""
 
-    def store[
+    fn store[
         width: Int,
         element_alignment: Int = 1,
     ](self, idx: Coord, value: SIMD[Self.dtype, width]):
@@ -290,7 +290,7 @@ trait TransformAccess(Tensor):
 trait Transformable(TransformAccess):
     """`TransformAccess` refined with the callable `transform` method."""
 
-    def transform[
+    fn transform[
         width: Int,
         element_alignment: Int = 1,
     ](self, idx: Coord, value: SIMD[Self.dtype, width]) -> SIMD[
@@ -332,7 +332,7 @@ trait TileTensorable(DenseTensor):
 
     comptime mut: Bool
 
-    def to_tile_tensor(
+    fn to_tile_tensor(
         self,
     ) -> TileTensor[
         Self.dtype,

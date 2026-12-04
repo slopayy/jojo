@@ -50,7 +50,7 @@ from linalg.bmm import (
 )
 
 
-def run_case[
+fn run_case[
     c_type: DType,
     B: Int,
     N: Int,
@@ -290,7 +290,7 @@ def run_case[
         print("  ok (", c_size, "positions )")
 
 
-def sweep_m[
+fn sweep_m[
     c_type: DType,
     B: Int,
     N: Int,
@@ -301,7 +301,7 @@ def sweep_m[
         run_case[c_type, B, N, K, gran](ctx, m, failures)
 
 
-def main() raises:
+fn main() raises:
     var failures = List[String]()
     # One M-tile (BM=64) at several fill levels, then two and three M-tiles,
     # including M-tiles that MMA rows and the a_scales pad both straddle.

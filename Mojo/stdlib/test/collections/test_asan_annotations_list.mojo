@@ -28,7 +28,7 @@ from std.sys.arg import argv
 from std.testing import assert_equal
 
 
-def main() raises:
+fn main() raises:
     if len(argv()) <= 1:
         return
     var test = argv()[1]

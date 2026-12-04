@@ -21,7 +21,7 @@ from std.utils import IndexList, StaticTuple
 
 
 @inline(.always)
-def _to_StaticTuple[
+fn _to_StaticTuple[
     dtype: DType, size: SIMDLength
 ](data: SIMD[dtype, size]) -> StaticTuple[Scalar[dtype], size]:
     """Convert SIMD to StaticTuple."""
@@ -34,7 +34,7 @@ def _to_StaticTuple[
 
 
 @inline(.always)
-def _to_SIMD[
+fn _to_SIMD[
     dtype: DType, size: Int
 ](data: StaticTuple[Scalar[dtype], size]) -> SIMD[dtype, size]:
     """Convert StaticTuple to SIMD."""
@@ -46,7 +46,7 @@ def _to_SIMD[
 
 
 @inline(.always)
-def calculate_symmetric_vector[
+fn calculate_symmetric_vector[
     input_dtype: DType, simd_width: SIMDLength, output_bits: Int
 ](data: SIMD[input_dtype, simd_width]) -> Tuple[
     SIMD[.uint8, simd_width],
@@ -137,7 +137,7 @@ struct Q4sym[
 
     @staticmethod
     @inline(.always)
-    def _check_constraints():
+    fn _check_constraints():
         # TODO
         comptime assert (
             Self.group_size.is_power_of_two()
@@ -152,14 +152,14 @@ struct Q4sym[
         ), "Must be floating point type"
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Construct a default initialized Q4sym."""
         self.scale = StaticTuple[UInt8, 2]()
         self.bits = StaticTuple[UInt8, SIMDLength(Self.group_size) // 2]()
         self._check_constraints()
 
     @inline(.always)
-    def __init__(out self, data: SIMD[Self.float_dtype, Self.group_size]):
+    fn __init__(out self, data: SIMD[Self.float_dtype, Self.group_size]):
         """
         Construct an encoded Q4sym from data.
 
@@ -188,14 +188,14 @@ struct Q4sym[
 
     @staticmethod
     @inline(.always)
-    def _encode_bits(
+    fn _encode_bits(
         qdata: SIMD[.uint8, Self.group_size]
     ) -> SIMD[.uint8, SIMDLength(Self.group_size) // 2]:
         var lo_hi = qdata.split()
         return lo_hi[0] | (lo_hi[1] << 4)
 
     @inline(.always)
-    def _decode_bits(mut self) -> SIMD[.uint8, Self.group_size]:
+    fn _decode_bits(mut self) -> SIMD[.uint8, Self.group_size]:
         # Extract the lower 4 bits of all bits in the `l_bits` format
         var bits_simd = _to_SIMD[.uint8, SIMDLength(Self.group_size) // 2](
             self.bits
@@ -207,7 +207,7 @@ struct Q4sym[
         )
 
     @inline(.always)
-    def decode_scale(mut self) -> Float16:
+    fn decode_scale(mut self) -> Float16:
         """
         Obtain the scale factor.
 
@@ -226,7 +226,7 @@ struct Q4sym[
         return scale_decoded
 
     @inline(.always)
-    def decode_unsigned(mut self) -> SIMD[.uint8, Self.group_size]:
+    fn decode_unsigned(mut self) -> SIMD[.uint8, Self.group_size]:
         """
         Decode the stored uint4 numbers to uint8.
 
@@ -238,7 +238,7 @@ struct Q4sym[
         return self._decode_bits()
 
     @inline(.always)
-    def decode_signed(mut self) -> SIMD[.int8, Self.group_size]:
+    fn decode_signed(mut self) -> SIMD[.int8, Self.group_size]:
         """
         Decode the stored uint4 numbers to requantized int4 numbers.
 
@@ -253,7 +253,7 @@ struct Q4sym[
         return decoded_result.cast[.int8]() - 8
 
     @inline(.always)
-    def decode_fully(mut self) -> SIMD[Self.float_dtype, Self.group_size]:
+    fn decode_fully(mut self) -> SIMD[Self.float_dtype, Self.group_size]:
         """
         Decode the stored numbers into floating point representation.
 
@@ -272,7 +272,7 @@ struct Q4sym[
     # TODO: support other axis of quantization, right now assume inner-most dim.
     # TODO: support axis which not divisible by group_size
     @staticmethod
-    def quantize_and_write_to_tensor[
+    fn quantize_and_write_to_tensor[
         input_rank: Int
     ](
         input_tt: TileTensor[
@@ -351,7 +351,7 @@ struct Q4sym[
                 _ = encoded_data^
 
     @staticmethod
-    def dequantize_and_write_to_tensor[
+    fn dequantize_and_write_to_tensor[
         output_rank: Int
     ](
         input_tt: TileTensor[mut=False, .uint8, address_space=.GENERIC, ...],
@@ -449,7 +449,7 @@ struct block_Q4_K:
     """The 4-bit quantized values, two per byte."""
 
 
-def scale_min_k4(
+fn scale_min_k4(
     src_ptr: UnsafePointer[block_Q4_K, address_space=.GENERIC, ...],
     g: Int,
 ) -> Tuple[Float32, Float32]:
@@ -478,7 +478,7 @@ def scale_min_k4(
         return q_scale.cast[.float32](), q_min.cast[.float32]()
 
 
-def q4_k_dequantize_impl(
+fn q4_k_dequantize_impl(
     input_tt: TileTensor[mut=False, .uint8, address_space=.GENERIC, ...],
     output_tt: TileTensor[mut=True, .float32, address_space=.GENERIC, ...],
 ):
@@ -572,7 +572,7 @@ struct block_Q6_K:
     """The super-block scale factor."""
 
 
-def q6_k_dequantize_impl[
+fn q6_k_dequantize_impl[
     output_rank: Int
 ](
     input_tt: TileTensor[mut=False, .uint8, address_space=.GENERIC, ...],

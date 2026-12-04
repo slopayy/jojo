@@ -56,7 +56,7 @@ from std.testing import assert_equal
 
 
 @inline(.always)
-def not_finite[dtype: DType](x: Scalar[dtype]) -> Bool:
+fn not_finite[dtype: DType](x: Scalar[dtype]) -> Bool:
     # NaN via isnan; Inf via magnitude (any real Inf exceeds 1e30, while bf16/f32
     # finite values of interest here are far smaller). Avoids depending on an
     # `isinf` export that the stdlib numerics module may not provide.
@@ -69,15 +69,15 @@ struct MLAMaskType(TrivialRegisterPassable):
     comptime NO_MASK = Self(0)
     comptime CAUSAL = Self(1)
 
-    def __eq__(self, rhs: Self) -> Bool:
+    fn __eq__(self, rhs: Self) -> Bool:
         return self.value == rhs.value
 
-    def __ne__(self, rhs: Self) -> Bool:
+    fn __ne__(self, rhs: Self) -> Bool:
         return self.value != rhs.value
 
 
 @inline(.always)
-def host_cast_k_fp8_to_bf16[
+fn host_cast_k_fp8_to_bf16[
     kv_fp8_t: DType,
     k_bf16_t: DType,
 ](
@@ -102,14 +102,14 @@ def host_cast_k_fp8_to_bf16[
 # randn (|x| up to ~4-5 sigma) a stress of ~120 pushes the tail past 448 and
 # the bulk into the high-magnitude e4m3 range where precision collapses.
 @inline(.always)
-def magnitude_stress_inplace[
+fn magnitude_stress_inplace[
     dtype: DType
 ](buf: MutPointer[Scalar[dtype], _], n: Int, stress: Float32):
     for i in range(n):
         buf[i] = (buf[i].cast[.float32]() * stress).cast[dtype]()
 
 
-def test[
+fn test[
     mla_mask_type: MLAMaskType,
     q_type: DType,
     kv_type: DType,
@@ -186,7 +186,7 @@ def test[
     var scalar_args_buf_tt = mla_args.gpu_tile_tensor()
 
     @inline(.always)
-    def kernel_launch(
+    fn kernel_launch(
         ctx: DeviceContext,
     ) raises {var q_tt, var k_tt, var out_tt, var scalar_args_buf_tt, imm}:
         # CAUSAL only (production MLA mask). See main() — every cell is CAUSAL.
@@ -314,7 +314,7 @@ def test[
 # Sweep one (num_heads, num_keys, mask) cell across q ∈ {1,2,3,4,8} at a fixed
 # kv_stress, printing the finiteness verdict per q. Returns total kernel
 # non-finite count across the q sweep.
-def sweep_q[
+fn sweep_q[
     num_heads: Int,
     group: Int,
     mla_mask_type: MLAMaskType,
@@ -373,7 +373,7 @@ def sweep_q[
     return total
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime if ctx.target.is_nvidia_gpu() and _is_sm10x_gpu(
             ctx.default_device_info

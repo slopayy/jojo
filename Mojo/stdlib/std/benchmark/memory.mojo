@@ -26,7 +26,7 @@ from std.atomic import Ordering, fence
 
 
 @inline(.always)
-def clobber_memory():
+fn clobber_memory():
     """Forces all pending memory writes to be flushed to memory.
 
     This ensures that the compiler does not optimize away memory writes if it

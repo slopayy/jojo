@@ -52,7 +52,7 @@ from std.time import global_perf_counter_ns
 trait TraceBuf(DevicePassable, TrivialRegisterPassable):
     """Trace-buffer interface. Implementations: `NullTrace`, `GmemTrace`."""
 
-    def store(self, offset: Int, val: UInt64):
+    fn store(self, offset: Int, val: UInt64):
         """Stores a timestamp at a slot in the trace buffer.
 
         Args:
@@ -62,7 +62,7 @@ trait TraceBuf(DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    def base_ptr(self) -> UnsafePointer[UInt64, MutUntrackedOrigin]:
+    fn base_ptr(self) -> UnsafePointer[UInt64, MutUntrackedOrigin]:
         """Base pointer of the underlying slot buffer.
 
         For handing the buffer to code that cannot accept a `TraceBuf` --
@@ -73,7 +73,7 @@ trait TraceBuf(DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    def load(self, offset: Int) -> UInt64:
+    fn load(self, offset: Int) -> UInt64:
         """Reads a `u64` slot (the Section B ring `WRITE_COUNT` cursor).
 
         Args:
@@ -98,17 +98,17 @@ struct NullTrace(TraceBuf):
     """Device-side type alias. `NullTrace` is trivially device-passable."""
 
     @inline(.always)
-    def base_ptr(self) -> UnsafePointer[UInt64, MutUntrackedOrigin]:
+    fn base_ptr(self) -> UnsafePointer[UInt64, MutUntrackedOrigin]:
         """Returns a dangling pointer; there is no buffer."""
         return UnsafePointer[UInt64, MutUntrackedOrigin].unsafe_dangling()
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Constructs a zero-sized no-op trace buffer."""
         pass
 
     @inline(.always)
-    def store(self, offset: Int, val: UInt64):
+    fn store(self, offset: Int, val: UInt64):
         """No-op store. The body compiles away entirely.
 
         Args:
@@ -118,7 +118,7 @@ struct NullTrace(TraceBuf):
         pass
 
     @inline(.always)
-    def load(self, offset: Int) -> UInt64:
+    fn load(self, offset: Int) -> UInt64:
         """No-op load. Always returns 0.
 
         Args:
@@ -129,13 +129,13 @@ struct NullTrace(TraceBuf):
         """
         return 0
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         pass
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         """Returns the type name for runtime diagnostics.
 
         Returns:
@@ -160,12 +160,12 @@ struct GmemTrace(TraceBuf):
     first use."""
 
     @inline(.always)
-    def base_ptr(self) -> UnsafePointer[UInt64, MutUntrackedOrigin]:
+    fn base_ptr(self) -> UnsafePointer[UInt64, MutUntrackedOrigin]:
         """Returns the device buffer's base pointer."""
         return self.ptr
 
     @inline(.always)
-    def __init__(out self, ptr: UnsafePointer[UInt64, MutUntrackedOrigin]):
+    fn __init__(out self, ptr: UnsafePointer[UInt64, MutUntrackedOrigin]):
         """Wraps a device pointer as a trace buffer.
 
         Args:
@@ -176,7 +176,7 @@ struct GmemTrace(TraceBuf):
         self.ptr = ptr
 
     @inline(.always)
-    def store(self, offset: Int, val: UInt64):
+    fn store(self, offset: Int, val: UInt64):
         """Writes a timestamp into the device-side trace buffer.
 
         Args:
@@ -186,7 +186,7 @@ struct GmemTrace(TraceBuf):
         self.ptr.store(offset, val)
 
     @inline(.always)
-    def load(self, offset: Int) -> UInt64:
+    fn load(self, offset: Int) -> UInt64:
         """Reads a `u64` slot from the device-side trace buffer.
 
         Args:
@@ -197,13 +197,13 @@ struct GmemTrace(TraceBuf):
         """
         return self.ptr.load(offset)
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         """Returns the type name for runtime diagnostics.
 
         Returns:
@@ -238,7 +238,7 @@ struct GmemTrace(TraceBuf):
 
 
 @inline(.always)
-def _trace_smid() -> UInt32:
+fn _trace_smid() -> UInt32:
     """Physical SM id via the raw PTX `%smid` register.
 
     Unlike `std.gpu.sm_id`, this does NOT `warp.broadcast` — safe to call from a
@@ -262,7 +262,7 @@ def _trace_smid() -> UInt32:
 
 
 @inline(.always)
-def pack_payload2(hi: Int, lo: Int) -> Int:
+fn pack_payload2(hi: Int, lo: Int) -> Int:
     """Packs a two-field ring payload as `(hi:u12 << 12) | lo:u12`.
 
     Mirrors the existing `pack_phase_pool` little-fields-low style. Used for the
@@ -279,7 +279,7 @@ def pack_payload2(hi: Int, lo: Int) -> Int:
 
 
 @inline(.always)
-def ring_emit[
+fn ring_emit[
     TraceBufT: TraceBuf,
     //,
     rings_per_cta: Int,

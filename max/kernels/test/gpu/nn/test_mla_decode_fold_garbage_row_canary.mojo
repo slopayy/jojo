@@ -71,7 +71,7 @@ from nn.attention.mha_utils import MHAConfig
 from std.utils.numerics import nan
 
 
-def _fill_randn_fp8[
+fn _fill_randn_fp8[
     dtype: DType
 ](buf: HostBuffer[dtype], n: Int, ctx: DeviceContext) raises:
     """Fills `buf` with standard normals, going through bf16 for fp8."""
@@ -83,7 +83,7 @@ def _fill_randn_fp8[
     _ = tmp
 
 
-def _run_mla_decode_fold[
+fn _run_mla_decode_fold[
     *,
     q_type: DType,
     kv_type: DType,
@@ -158,7 +158,7 @@ def _run_mla_decode_fold[
     return out^
 
 
-def test_fold_garbage_row_canary[
+fn test_fold_garbage_row_canary[
     *,
     q_type: DType,
     kv_type: DType,
@@ -267,7 +267,7 @@ def test_fold_garbage_row_canary[
     _ = k_rand
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         var failures = List[String]()
 

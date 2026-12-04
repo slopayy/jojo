@@ -31,7 +31,7 @@ from std.utils.coord import ComptimeInt
 from std.utils.index import IndexList
 
 
-def bench_softmax_gpu[
+fn bench_softmax_gpu[
     rank: Int, //, dtype: DType, shape: IndexList[rank]
 ](ctx: DeviceContext, mut b: Bench, fn_name: String) raises:
     comptime cols = shape[rank - 1]
@@ -53,11 +53,11 @@ def bench_softmax_gpu[
     # The no-lambda `softmax_inline` overload defaults to target="cpu".
     @__parameter
     @__copy_capture(data_buf)
-    def input_fn[_simd_width: Int](coords: Coord) -> SIMD[dtype, _simd_width]:
+    fn input_fn[_simd_width: Int](coords: Coord) -> SIMD[dtype, _simd_width]:
         return data_buf.load[width=_simd_width, alignment=1](coords)
 
     @inline(.always)
-    def kernel_launch(ctx: DeviceContext) raises {mut out_buf, mut data_d, imm}:
+    fn kernel_launch(ctx: DeviceContext) raises {mut out_buf, mut data_d, imm}:
         softmax_inline[
             dtype,
             simd_width_of[dtype, target=ctx.target](),
@@ -72,7 +72,7 @@ def bench_softmax_gpu[
         )
 
     @inline(.always)
-    def bench_fn(mut b: Bencher) raises {imm}:
+    fn bench_fn(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, kernel_launch, ctx)
 
     b.bench_function(
@@ -83,9 +83,9 @@ def bench_softmax_gpu[
     # The `algorithm.rowwise` overload — what `mo.reduce.softmax` launches.
     # Benched in the same process so both arms see identical clocks.
     @inline(.always)
-    def kernel_launch_rowwise(ctx: DeviceContext) raises {mut out_buf, imm}:
+    fn kernel_launch_rowwise(ctx: DeviceContext) raises {mut out_buf, imm}:
         @inline(.always)
-        def rowwise_input_fn[
+        fn rowwise_input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var data_buf} -> SIMD[dtype, width]:
             return data_buf.load[width=width](coords)
@@ -100,7 +100,7 @@ def bench_softmax_gpu[
         )
 
     @inline(.always)
-    def bench_fn_rowwise(mut b: Bencher) raises {imm}:
+    fn bench_fn_rowwise(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, kernel_launch_rowwise, ctx)
 
     b.bench_function(
@@ -117,7 +117,7 @@ def bench_softmax_gpu[
     _ = data_h^
 
 
-def bench_softmax_with_temperature_gpu[
+fn bench_softmax_with_temperature_gpu[
     dtype: DType, shape: IndexList
 ](
     ctx: DeviceContext,
@@ -143,11 +143,11 @@ def bench_softmax_with_temperature_gpu[
     var temp = temperature
 
     @inline(.always)
-    def kernel_launch(ctx: DeviceContext) raises {mut out_buf, imm}:
+    fn kernel_launch(ctx: DeviceContext) raises {mut out_buf, imm}:
         softmax_with_temperature(ctx, data_buf, out_buf, temp)
 
     @inline(.always)
-    def bench_fn(mut b: Bencher) raises {imm}:
+    fn bench_fn(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, kernel_launch, ctx)
 
     b.bench_function(
@@ -165,7 +165,7 @@ def bench_softmax_with_temperature_gpu[
     _ = data_h^
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = get_defined_dtype["dtype", .bfloat16]()
     comptime shape = int_list_to_tuple[
         get_defined_shape["shape", "256x256"]()

@@ -26,11 +26,11 @@ from std.benchmark import (
 # ===-----------------------------------------------------------------------===#
 # Benchmarks
 # ===-----------------------------------------------------------------------===#
-def bench_parsing_all_floats_in_file[
+fn bench_parsing_all_floats_in_file[
     origin: ImmOrigin
 ](mut b: Bencher, items_to_parse: List[StringSlice[origin]]) raises:
     @inline(.always)
-    def call_fn() raises {imm items_to_parse}:
+    fn call_fn() raises {imm items_to_parse}:
         for item in items_to_parse:
             var res = atof(item)
             keep(res)
@@ -38,7 +38,7 @@ def bench_parsing_all_floats_in_file[
     b.iter(call_fn)
 
 
-def add_atof_benchmark[
+fn add_atof_benchmark[
     origin: ImmOrigin
 ](
     mut bench: Bench,
@@ -46,7 +46,7 @@ def add_atof_benchmark[
     name: String,
     nb_of_bytes: Int,
 ) raises:
-    def bench_items(mut b: Bencher) raises {imm items_to_parse}:
+    fn bench_items(mut b: Bencher) raises {imm items_to_parse}:
         bench_parsing_all_floats_in_file(b, items_to_parse)
 
     bench.bench_function(
@@ -64,7 +64,7 @@ def add_atof_benchmark[
 # ===-----------------------------------------------------------------------===#
 
 
-def main() raises:
+fn main() raises:
     var bench = Bench()
     comptime files = ["canada", "mesh"]
 

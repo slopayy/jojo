@@ -47,7 +47,7 @@ struct FixedHeightMinHeap[k_dtype: DType, v_dtype: DType, levels: Int]:
     var v_array: Array[Scalar[Self.v_dtype], Self.num_elements]
     """Inline array of heap values, storing logits."""
 
-    def __init__(
+    fn __init__(
         out self, *, fill_k: Scalar[Self.k_dtype], fill_v: Scalar[Self.v_dtype]
     ):
         """Initializes the heap with fill values for all slots.
@@ -60,7 +60,7 @@ struct FixedHeightMinHeap[k_dtype: DType, v_dtype: DType, levels: Int]:
         self.v_array = Array[length=Self.num_elements](fill=fill_v)
 
     @inline(.always)
-    def swap(mut self, a: Int, b: Int) -> None:
+    fn swap(mut self, a: Int, b: Int) -> None:
         """Swaps the key/value pairs at two heap positions.
 
         Args:
@@ -70,7 +70,7 @@ struct FixedHeightMinHeap[k_dtype: DType, v_dtype: DType, levels: Int]:
         self.k_array[a], self.k_array[b] = self.k_array[b], self.k_array[a]
         self.v_array[a], self.v_array[b] = self.v_array[b], self.v_array[a]
 
-    def heap_down(mut self) -> None:
+    fn heap_down(mut self) -> None:
         """Restores the min-heap property by sifting the root down."""
         var current_index = 0
 
@@ -100,7 +100,7 @@ comptime offset_dtype = DType.uint32
 """Element type of row offset tensors used by log-probability ops."""
 
 
-def compute_log_probabilities_1tok[
+fn compute_log_probabilities_1tok[
     target: StaticString, levels: Int
 ](
     output_token_index: Int,
@@ -194,7 +194,7 @@ struct LogProbabilitiesRagged:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString, levels: Int
     ](
         lp_logits: OutputTensor[dtype=logit_dtype, rank=2, ...],
@@ -247,7 +247,7 @@ struct LogProbabilitiesRagged:
 
         comptime if is_cpu[target]():
 
-            def lp_idx_kernel(output_token_index: Int) {imm} -> None:
+            fn lp_idx_kernel(output_token_index: Int) {imm} -> None:
                 compute_log_probabilities_1tok[target, levels](
                     output_token_index=output_token_index,
                     lp_logits=lp_logits,
@@ -271,7 +271,7 @@ struct LogProbabilitiesRagged:
             var num_output_tokens_dev = Int32(num_output_tokens)
 
             @__name(t"log_probabilities_l{levels}")
-            def raw_lp_kernel() {
+            fn raw_lp_kernel() {
                 var num_output_tokens_dev,
                 var lp_logits,
                 var lp_tokens,
@@ -307,7 +307,7 @@ struct LogProbabilitiesRagged:
 
 
 @register_shape_function("compute_log_probabilities_ragged")
-def compute_log_probabilities_ragged_shape[
+fn compute_log_probabilities_ragged_shape[
     levels: Int,
 ](
     logits: Some[Tensor],

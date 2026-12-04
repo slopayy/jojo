@@ -44,7 +44,7 @@ from std.random import rand
 from std.utils.index import IndexList
 
 
-def compute_conv_flops(
+fn compute_conv_flops(
     batch: Int,
     out_height: Int,
     out_width: Int,
@@ -67,7 +67,7 @@ def compute_conv_flops(
     )
 
 
-def bench_conv2d[
+fn bench_conv2d[
     dtype: DType,
     batch: Int,
     in_height: Int,
@@ -231,7 +231,7 @@ def bench_conv2d[
     ctx.synchronize()
 
     # ==================== Benchmark SM100 implicit im2col ====================
-    def sm100_implicit_kernel() raises {
+    fn sm100_implicit_kernel() raises {
         var input_tt, var filter_tt, var output_sm100_tt, imm
     }:
         conv2d_fprop(output_sm100_tt, input_tt, filter_tt, problem, ctx)
@@ -241,7 +241,7 @@ def bench_conv2d[
     var sm100_tflops = Float64(flops) / (sm100_time_ms / 1000) / 1e12
 
     # ==================== Benchmark cuDNN ====================
-    def cudnn_kernel() raises {
+    fn cudnn_kernel() raises {
         var input_dev_tensor,
         var filter_nchw_dev_tensor,
         var output_cudnn_dev_tensor,
@@ -318,7 +318,7 @@ def bench_conv2d[
     _ = output_sm100_host_ptr^
 
 
-def bench_all_configs[
+fn bench_all_configs[
     dtype: DType,
     batch: Int,
     in_height: Int,
@@ -474,7 +474,7 @@ def bench_all_configs[
     ctx.synchronize()
 
     # Benchmark 1-SM
-    def kernel_1sm() raises {
+    fn kernel_1sm() raises {
         var input_tt, var filter_tt, var output_1sm_tt, imm
     }:
         conv2d_fprop[config=config_1sm](
@@ -486,7 +486,7 @@ def bench_all_configs[
     var tflops_1sm = Float64(flops) / (time_1sm_ms / 1000) / 1e12
 
     # Benchmark 2-SM
-    def kernel_2sm() raises {
+    fn kernel_2sm() raises {
         var input_tt, var filter_tt, var output_2sm_tt, imm
     }:
         conv2d_fprop[config=config_2sm](
@@ -498,7 +498,7 @@ def bench_all_configs[
     var tflops_2sm = Float64(flops) / (time_2sm_ms / 1000) / 1e12
 
     # Benchmark cuDNN
-    def cudnn_kernel() raises {
+    fn cudnn_kernel() raises {
         var input_dev_tensor,
         var filter_nchw_dev_tensor,
         var output_cudnn_dev_tensor,
@@ -561,7 +561,7 @@ def bench_all_configs[
     _ = input_host_ptr^
 
 
-def bench_residual[
+fn bench_residual[
     dtype: DType,
     batch: Int,
     in_height: Int,
@@ -681,7 +681,7 @@ def bench_residual[
     ctx.synchronize()
 
     # Benchmark conv2d only
-    def kernel_conv() raises {var input_tt, var filter_tt, var output_tt, imm}:
+    fn kernel_conv() raises {var input_tt, var filter_tt, var output_tt, imm}:
         conv2d_fprop[config=config_1sm](
             output_tt, input_tt, filter_tt, problem, ctx
         )
@@ -691,7 +691,7 @@ def bench_residual[
     var tflops_conv = Float64(flops) / (time_conv_ms / 1000) / 1e12
 
     # Benchmark conv2d + fused residual
-    def kernel_residual() raises {
+    fn kernel_residual() raises {
         var input_tt, var filter_tt, var output_res_tt, var source_tt, imm
     }:
         conv2d_fprop_with_residual[config=config_1sm, has_residual=True](
@@ -745,7 +745,7 @@ def bench_residual[
     _ = input_host_ptr^
 
 
-def main() raises:
+fn main() raises:
     print("=" * 70)
     print("SM100 CONV2D BENCHMARK: 1-SM vs 2-SM vs cuDNN")
     print("=" * 70)

@@ -27,7 +27,7 @@ from max.gpu.intrinsics import _get_nvtx_register_constraint
 
 
 @inline(.nodebug)
-def check_blackwell_constraint():
+fn check_blackwell_constraint():
     """Compile-time constraint ensuring Blackwell hardware is targeted."""
     comptime assert _has_blackwell_tcgen05(), (
         "The tcgen05 instructions are only applicable on nVidia Blackwell"
@@ -45,7 +45,7 @@ struct TensorMemory(TrivialRegisterPassable):
     """The number of columns in the tensor memory."""
 
     @inline(.always)
-    def __init__(out self, num_cols: UInt32):
+    fn __init__(out self, num_cols: UInt32):
         """Initialize the TensorMemory struct.
 
         Args:
@@ -61,7 +61,7 @@ struct TensorMemory(TrivialRegisterPassable):
 
 
 @inline(.nodebug)
-def tcgen05_alloc[
+fn tcgen05_alloc[
     cta_group: Int32
 ](
     ptr_tmem_addr: Pointer[mut=False, UInt32, _, address_space=.SHARED],
@@ -95,7 +95,7 @@ def tcgen05_alloc[
 
 
 @inline(.always)
-def tcgen05_dealloc[cta_group: Int32](tmem_addr: UInt32, num_cols: UInt32):
+fn tcgen05_dealloc[cta_group: Int32](tmem_addr: UInt32, num_cols: UInt32):
     """Deallocates tensor memory allocated by tcgen05_alloc().
 
     This function deallocates tensor memory that was previously allocated using
@@ -124,7 +124,7 @@ def tcgen05_dealloc[cta_group: Int32](tmem_addr: UInt32, num_cols: UInt32):
 
 
 @inline(.always)
-def tcgen05_ld[
+fn tcgen05_ld[
     *,
     datapaths: Int,
     bits: Int,
@@ -217,7 +217,7 @@ def tcgen05_ld[
     comptime addr_str = "[$" + String(width) + "]"
 
     @inline(.nodebug)
-    def call_ld_intrinsic[
+    fn call_ld_intrinsic[
         pack_type: TrivialRegisterPassable
     ]() {imm} -> Array[Scalar[dtype], width]:
         var r = inlined_assembly[
@@ -311,7 +311,7 @@ def tcgen05_ld[
     # fmt: on
 
 
-def tcgen05_st[
+fn tcgen05_st[
     dtype: DType,
     width: Int,
     //,
@@ -462,7 +462,7 @@ def tcgen05_st[
 
 
 @inline(.always)
-def tcgen05_release_allocation_lock[cta_group: Int32]():
+fn tcgen05_release_allocation_lock[cta_group: Int32]():
     """Releases the allocation lock for the current CTA group.
 
     Parameters:
@@ -485,7 +485,7 @@ def tcgen05_release_allocation_lock[cta_group: Int32]():
 
 
 @inline(.always)
-def tcgen05_load_wait():
+fn tcgen05_load_wait():
     """Waits for tensor memory loads to complete.
 
 
@@ -503,7 +503,7 @@ def tcgen05_load_wait():
 
 
 @inline(.always)
-def tcgen05_store_wait():
+fn tcgen05_store_wait():
     """Waits for tensor memory stores to complete.
 
     Note:
@@ -520,7 +520,7 @@ def tcgen05_store_wait():
 
 
 @inline(.always)
-def tcgen05_fence_before():
+fn tcgen05_fence_before():
     """Orders all the prior asynchronous `tcgen05` operations.
 
     Note:
@@ -537,7 +537,7 @@ def tcgen05_fence_before():
 
 
 @inline(.always)
-def tcgen05_fence_after():
+fn tcgen05_fence_after():
     """Orders all the subsequent asynchronous `tcgen05` operations.
 
     Note:
@@ -554,7 +554,7 @@ def tcgen05_fence_after():
 
 
 @inline(.always)
-def tcgen05_cp[
+fn tcgen05_cp[
     *,
     cta_group: Int32,
     datapaths: Int,

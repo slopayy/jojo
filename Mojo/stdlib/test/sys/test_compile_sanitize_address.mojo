@@ -18,7 +18,7 @@
 from std.sys.compile import SanitizeAddress
 
 
-def main() raises:
+fn main() raises:
     print(SanitizeAddress)
     # CHECK-ON: True
     # CHECK-OFF: False

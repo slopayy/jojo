@@ -277,6 +277,9 @@ public:
   /// Distinguishes `abi("Mojo")` (no-op on the type, but explicit) from the
   /// absence of any abi annotation.
   bool hasExplicitABI = false;
+  bool isDef = false;
+  bool hasImplicitThrows = false;
+  bool hasImplicitObjectReturn = false;
   ExprNode *thrownTypeExpr = nullptr;
 
   /// Parse an argument list, including the parentheses around them. This also

@@ -19,7 +19,7 @@ async_funcdef: ASYNC funcdef
 where_clause: WHERE top_test ['else' test]
 # Mojo terms: metaparams [..] = parameter list; parameters (..) = argument list;
 # captures {..} = capture list (production names kept from black's Python grammar).
-funcdef: ('def' | MLIR_REGION) NAME [metaparams] parameters [named_effect*] [global_effects] [captures] ['->' result_type] (where_clause)* ':' suite
+funcdef: ('def' | 'fn' | MLIR_REGION) NAME [metaparams] parameters [named_effect*] [global_effects] [captures] ['->' result_type] (where_clause)* ':' suite
 global_effects: global_effect_keyword*
 global_effect_keyword: 'raises' [raises_type] | 'escaping' | 'capturing'
 # `raises_type` lists allowed shapes after `raises` in global_effects. It
@@ -255,7 +255,7 @@ typeconv: (['*'|VAR|IMM|MUT|OUT|DEINIT] ['*'|'**'] typeconvexpr [':' ['*'|'**'] 
 # whose result type is a function type must parenthesize it to keep a trailing
 # `where` of its own; the grammar accepts them on any function type and leaves
 # the `thin` restriction to the compiler.
-functype: [ASYNC] 'def' [metaparams] '(' [typeconv (',' typeconv)*] [','] ')' named_effect* [global_effects] [captures] ['[' test ']'] ['->' test] (where_clause)*
+functype: [ASYNC] ('def' | 'fn') [metaparams] '(' [typeconv (',' typeconv)*] [','] ')' named_effect* [global_effects] [captures] ['[' test ']'] ['->' test] (where_clause)*
 # `__generator_type[Idx: Int] ToT` — Mojo generator type literal (`!lit.generator`).
 generatortype: GENERATOR_TYPE [metaparams] type_test
 

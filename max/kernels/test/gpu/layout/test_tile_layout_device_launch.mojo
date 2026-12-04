@@ -26,7 +26,7 @@ from std.testing import assert_equal, TestSuite
 comptime _TAG = 0x5A5A_1234
 
 
-def _read_back_kernel[
+fn _read_back_kernel[
     L: TensorLayout
 ](layout: L, tag: Int64, dst: Pointer[Int64, MutAnyOrigin]):
     comptime for i in range(L.rank):
@@ -35,7 +35,7 @@ def _read_back_kernel[
     dst[unsafe_offset=2 * L.rank] = tag
 
 
-def _check_launch(layout: Some[TensorLayout], expected: List[Int]) raises:
+fn _check_launch(layout: Some[TensorLayout], expected: List[Int]) raises:
     comptime L = type_of(layout)
     comptime count = 2 * L.rank + 1
     assert_equal(len(expected), count - 1)
@@ -58,17 +58,17 @@ def _check_launch(layout: Some[TensorLayout], expected: List[Int]) raises:
         _ = out_dev^
 
 
-def test_static_layout() raises:
+fn test_static_layout() raises:
     _check_launch(row_major[3, 5](), [3, 5, 5, 1])
 
 
-def test_dynamic_shape_and_stride() raises:
+fn test_dynamic_shape_and_stride() raises:
     var rows = 3
     var cols = 5
     _check_launch(row_major(rows, cols), [3, 5, 5, 1])
 
 
-def test_dynamic_shape_static_stride() raises:
+fn test_dynamic_shape_static_stride() raises:
     # Only the shape occupies bytes, so the layout's one non-empty field holds
     # two dynamic leaves.
     var rows = 3
@@ -78,12 +78,12 @@ def test_dynamic_shape_static_stride() raises:
     )
 
 
-def test_three_dynamic_dims() raises:
+fn test_three_dynamic_dims() raises:
     var d0 = 2
     var d1 = 3
     var d2 = 5
     _check_launch(row_major(d0, d1, d2), [2, 3, 5, 15, 5, 1])
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

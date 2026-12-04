@@ -62,7 +62,7 @@ comptime DISPATCH_MISS = 0
 comptime DISPATCH_HIT = 1
 
 
-def heuristic_and_outliers_dispatch[
+fn heuristic_and_outliers_dispatch[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -132,7 +132,7 @@ def heuristic_and_outliers_dispatch[
     )
 
 
-def heuristic_and_outliers_dispatch[
+fn heuristic_and_outliers_dispatch[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -188,7 +188,7 @@ def heuristic_and_outliers_dispatch[
     ](c, a, b, a_scales, b_scales, tensor_sf, epilogue_fn, no_compute_fn, ctx)
 
 
-def heuristic_and_outliers_dispatch[
+fn heuristic_and_outliers_dispatch[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -243,7 +243,7 @@ def heuristic_and_outliers_dispatch[
     ](c, a, b, a_scales, b_scales, tensor_sf, no_epilogue_fn, compute_fn, ctx)
 
 
-def _heuristic_and_outliers_dispatch_impl[
+fn _heuristic_and_outliers_dispatch_impl[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -471,7 +471,7 @@ def _heuristic_and_outliers_dispatch_impl[
 ########################################################
 
 
-def _block_scaled_matmul_with_epilogue[
+fn _block_scaled_matmul_with_epilogue[
     c_type: DType,
     a_type: DType,
     b_type: DType,

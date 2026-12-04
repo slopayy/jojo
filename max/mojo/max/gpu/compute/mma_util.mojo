@@ -37,7 +37,7 @@ from std.math.uutils import umod
 
 
 @inline(.always)
-def load_matrix_a[
+fn load_matrix_a[
     m: Int, n: Int, k: Int
 ](
     a_ptr: Pointer[mut=False, Float32, _],
@@ -83,7 +83,7 @@ def load_matrix_a[
 
 
 @inline(.always)
-def load_matrix_a[
+fn load_matrix_a[
     m: Int, n: Int, k: Int
 ](
     a_ptr: Pointer[mut=False, Float16, _],
@@ -131,7 +131,7 @@ def load_matrix_a[
 
 
 @inline(.always)
-def load_matrix_a[
+fn load_matrix_a[
     m: Int, n: Int, k: Int
 ](
     a_ptr: Pointer[mut=False, BFloat16, _],
@@ -231,7 +231,7 @@ def load_matrix_a[
 
 
 @inline(.always)
-def load_matrix_b[
+fn load_matrix_b[
     m: Int, n: Int, k: Int
 ](
     b_ptr: Pointer[mut=False, Float32, _],
@@ -274,7 +274,7 @@ def load_matrix_b[
 
 
 @inline(.always)
-def load_matrix_b[
+fn load_matrix_b[
     m: Int, n: Int, k: Int
 ](
     b_ptr: Pointer[mut=False, Float16, _],
@@ -317,7 +317,7 @@ def load_matrix_b[
 
 
 @inline(.always)
-def load_matrix_b[
+fn load_matrix_b[
     m: Int, n: Int, k: Int
 ](
     b_ptr: Pointer[mut=False, BFloat16, _],
@@ -389,7 +389,7 @@ def load_matrix_b[
 
 
 @inline(.always)
-def _store_matrix_d_nvidia[
+fn _store_matrix_d_nvidia[
     dtype: DType, //, m: Int, n: Int, k: Int
 ](
     d_ptr: Pointer[mut=True, Scalar[dtype], _],
@@ -440,7 +440,7 @@ def _store_matrix_d_nvidia[
 
 
 @inline(.always)
-def store_matrix_d[
+fn store_matrix_d[
     dtype: DType, //, m: Int, n: Int, k: Int
 ](
     d_ptr: Pointer[mut=True, Scalar[dtype], _],

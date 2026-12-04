@@ -26,7 +26,7 @@ from std.testing import assert_almost_equal
 from std.utils.index import Index
 
 
-def _check[
+fn _check[
     dtype: DType, logsoftmax: Bool = False
 ](ctx: DeviceContext, rows: Int, cols: Int) raises:
     var n = rows * cols
@@ -40,7 +40,7 @@ def _check[
     ctx.enqueue_copy(data_d, data_h)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var data_buf} -> SIMD[dtype, width]:
         var idx = data_buf.layout(coords)
@@ -86,7 +86,7 @@ def _check[
     _ = out_d
 
 
-def main() raises:
+fn main() raises:
     seed(0)
     with DeviceContext() as ctx:
         # Per-element split-K tier: at most 16 rows of at least 224 KB each.

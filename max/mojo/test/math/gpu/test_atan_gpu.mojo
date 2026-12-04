@@ -39,7 +39,7 @@ from std.utils.coord import Coord
 comptime LOG2_10 = 3.321928094887362
 
 
-def _int_dtype[dtype: DType]() -> DType:
+fn _int_dtype[dtype: DType]() -> DType:
     comptime if dtype == .float64:
         return .int64
     elif dtype == .float32:
@@ -48,7 +48,7 @@ def _int_dtype[dtype: DType]() -> DType:
         return .int16
 
 
-def _ulp_diff[
+fn _ulp_diff[
     dtype: DType
 ](a: Scalar[dtype], b: Scalar[dtype]) -> Int where dtype.is_floating_point():
     """Returns the ULP distance between `a` and `b`, or -1 when exactly one is
@@ -66,7 +66,7 @@ def _ulp_diff[
     return abs(ia - ib)
 
 
-def _max_ulp[dtype: DType](name: StaticString) -> Int:
+fn _max_ulp[dtype: DType](name: StaticString) -> Int:
     # Compare approximations with libm, which has its own rounding error.
     # f16/bf16 compute in f32 and allow one ULP of double rounding.
     comptime if dtype in (DType.float32, DType.float64):
@@ -74,12 +74,12 @@ def _max_ulp[dtype: DType](name: StaticString) -> Int:
     return 1
 
 
-def _padded(n: Int) -> Int:
+fn _padded(n: Int) -> Int:
     comptime pad_multiple = 1024
     return ceildiv(n, pad_multiple) * pad_multiple
 
 
-def _libm_atan2[
+fn _libm_atan2[
     dtype: DType
 ](y: Scalar[dtype], x: Scalar[dtype]) -> Scalar[
     dtype
@@ -91,7 +91,7 @@ def _libm_atan2[
     ).cast[dtype]()
 
 
-def _check[
+fn _check[
     dtype: DType
 ](
     name: StaticString,
@@ -110,7 +110,7 @@ def _check[
     worst = max(worst, d)
 
 
-def _specials() -> List[Float64]:
+fn _specials() -> List[Float64]:
     var v: List[Float64] = [
         0.0,
         1.0,
@@ -168,7 +168,7 @@ def _specials() -> List[Float64]:
     return out^
 
 
-def _atan_inputs() -> List[Float64]:
+fn _atan_inputs() -> List[Float64]:
     comptime num_sweep = 8192
     var out = _specials()
     # Linear sweep across the reduction splits.
@@ -183,7 +183,7 @@ def _atan_inputs() -> List[Float64]:
     return out^
 
 
-def _test_atan[
+fn _test_atan[
     dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     var vals = _atan_inputs()
@@ -199,7 +199,7 @@ def _test_atan[
     var out_span = Span(unsafe_ptr=out_dev.unsafe_ptr(), length=length)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_span, var in_span}:
         var idx = Int(idx0[0].value())
@@ -220,7 +220,7 @@ def _test_atan[
     print("atan", dtype, "max ulp vs libm:", worst, "over", n, "inputs")
 
 
-def _atan2_inputs() -> Tuple[List[Float64], List[Float64]]:
+fn _atan2_inputs() -> Tuple[List[Float64], List[Float64]]:
     var ys = List[Float64]()
     var xs = List[Float64]()
     var sp = _specials()
@@ -262,7 +262,7 @@ def _atan2_inputs() -> Tuple[List[Float64], List[Float64]]:
     return (ys^, xs^)
 
 
-def _test_atan2[
+fn _test_atan2[
     dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     var inputs = _atan2_inputs()
@@ -283,7 +283,7 @@ def _test_atan2[
     var out_span = Span(unsafe_ptr=out_dev.unsafe_ptr(), length=length)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_span, var y_span, var x_span}:
         var idx = Int(idx0[0].value())
@@ -307,7 +307,7 @@ def _test_atan2[
     print("atan2", dtype, "max ulp vs libm:", worst, "over", n, "inputs")
 
 
-def _parse_hex(digits: StringSlice) -> UInt64:
+fn _parse_hex(digits: StringSlice) -> UInt64:
     var v: UInt64 = 0
     for c in digits.codepoint_slices():
         var d = ord(c)
@@ -315,7 +315,7 @@ def _parse_hex(digits: StringSlice) -> UInt64:
     return v
 
 
-def _test_atan2_reference[
+fn _test_atan2_reference[
     dtype: DType
 ](
     ctx: DeviceContext, table: StaticString
@@ -347,7 +347,7 @@ def _test_atan2_reference[
     var out_span = Span(unsafe_ptr=out_dev.unsafe_ptr(), length=length)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_span, var y_span, var x_span}:
         var idx = Int(idx0[0].value())
@@ -371,7 +371,7 @@ def _test_atan2_reference[
     print("atan2", dtype, "max ulp vs MPFR:", worst, "over", n, "points")
 
 
-def test_atan() raises:
+fn test_atan() raises:
     with DeviceContext() as ctx:
         _test_atan[.float32](ctx)
         _test_atan[.float16](ctx)
@@ -380,7 +380,7 @@ def test_atan() raises:
             _test_atan[.float64](ctx)
 
 
-def test_atan2() raises:
+fn test_atan2() raises:
     with DeviceContext() as ctx:
         _test_atan2[.float32](ctx)
         _test_atan2[.float16](ctx)
@@ -389,7 +389,7 @@ def test_atan2() raises:
             _test_atan2[.float64](ctx)
 
 
-def test_atan2_reference() raises:
+fn test_atan2_reference() raises:
     # Correctly rounded atan2 values, computed with MPFR, for the points where the
     # implementation's measured error is largest (about 1.15 ulp) plus a random
     # sample. libm is itself off by up to an ulp, so the comparison above cannot
@@ -598,7 +598,7 @@ def test_atan2_reference() raises:
             _test_atan2_reference[.float64](ctx, reference_f64)
 
 
-def test_tiny_result_bits() raises:
+fn test_tiny_result_bits() raises:
     var y_bits: List[UInt32] = [
         0x00800000,
         0x80800000,
@@ -657,7 +657,7 @@ def test_tiny_result_bits() raises:
         var b = Span(unsafe_ptr=bd.unsafe_ptr(), length=n)
 
         @inline(.always)
-        def func[
+        fn func[
             width: Int, alignment: Int = 1
         ](idx0: Coord) {var ys, var xs, var a, var b}:
             var i = Int(idx0[0].value())
@@ -673,5 +673,5 @@ def test_tiny_result_bits() raises:
                 assert_equal(bitcast[.uint32, 1](bh[i]), expected[i])
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

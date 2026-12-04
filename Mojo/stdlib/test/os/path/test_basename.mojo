@@ -18,7 +18,7 @@ from std.reflection import source_location
 from std.testing import TestSuite, assert_equal
 
 
-def test_basename() raises:
+fn test_basename() raises:
     # Root directories
     assert_equal("", basename("/"))
 
@@ -84,5 +84,5 @@ def test_basename() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

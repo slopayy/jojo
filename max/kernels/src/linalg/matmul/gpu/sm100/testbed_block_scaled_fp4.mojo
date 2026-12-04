@@ -59,12 +59,12 @@ from linalg.block_scaled_quantization import naive_block_scaled_matmul
 from max.gpu.compute.arch.mma_nvidia_sm100 import UMMAKind
 
 
-def _rand_mxfp4_value() -> Scalar[MXFP4_SF_DTYPE]:
+fn _rand_mxfp4_value() -> Scalar[MXFP4_SF_DTYPE]:
     # E8M0 is all-exponent: valid non-zero, non-NaN values are 0x01..0xFE.
     return bitcast[MXFP4_SF_DTYPE](random_ui64(1, 254).cast[.uint8]())
 
 
-def _rand_mxfp4[
+fn _rand_mxfp4[
     scales_dtype: DType
 ](ptr: UnsafePointer[mut=True, Scalar[scales_dtype], ...], size: Int):
     comptime assert (
@@ -74,7 +74,7 @@ def _rand_mxfp4[
         ptr[i] = _rand_mxfp4_value().cast[scales_dtype]()
 
 
-def simple_init() -> Bool:
+fn simple_init() -> Bool:
     """Returns whether the `--simple-init` flag was passed on the command line.
 
     When enabled, matmul operands are filled with deterministic values derived
@@ -86,7 +86,7 @@ def simple_init() -> Bool:
     return False
 
 
-def test_blackwell_block_scaled_matmul_tma_umma_warp_specialized[
+fn test_blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -345,14 +345,14 @@ def test_blackwell_block_scaled_matmul_tma_umma_warp_specialized[
         is_small_bn=is_small_bn,
     )
 
-    def store_doubled[
+    fn store_doubled[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var c_tensor}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
         var scaled = rebind[SIMD[c_type, width]](val) * Scalar[c_type](2)
         c_tensor.store[alignment=alignment * size_of[c_type]()](idx, scaled)
 
-    def double[
+    fn double[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) -> SIMD[_dtype, width]:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"

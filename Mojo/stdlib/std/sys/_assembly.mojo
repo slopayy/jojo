@@ -23,7 +23,7 @@ from std.collections.string.string_span import _get_kgen_string
 
 
 @inline(.nodebug)
-def inlined_assembly[
+fn inlined_assembly[
     asm: StaticString,
     result_type: TrivialRegisterPassable,
     *types: AnyType,

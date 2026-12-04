@@ -27,7 +27,7 @@ from layout import Coord, TileTensor, row_major
 from nn.argmaxmin_gpu import argmax_gpu, argmin_gpu
 
 
-def _reference_index[
+fn _reference_index[
     dtype: DType, largest: Bool
 ](row: MutPointer[Scalar[dtype], MutUntrackedOrigin], num_elements: Int) -> Int:
     """Scalar first-index scan: strict comparison, so ties keep the lowest index.
@@ -51,7 +51,7 @@ def _reference_index[
     return best_idx
 
 
-def _check[
+fn _check[
     dtype: DType,
     out_idx_type: DType,
     largest: Bool,
@@ -98,34 +98,34 @@ def _check[
     _ = out_dev^
 
 
-def _run_dtype[dtype: DType, out_idx_type: DType](ctx: DeviceContext) raises:
-    def fill_random[
+fn _run_dtype[dtype: DType, out_idx_type: DType](ctx: DeviceContext) raises:
+    fn fill_random[
         dtype: DType
     ](row: MutPointer[Scalar[dtype], MutUntrackedOrigin], n: Int, b: Int):
         for i in range(n):
             row[i] = random_float64(-1e4, 1e4).cast[dtype]()
 
-    def fill_all_equal[
+    fn fill_all_equal[
         dtype: DType
     ](row: MutPointer[Scalar[dtype], MutUntrackedOrigin], n: Int, b: Int):
         for i in range(n):
             row[i] = Scalar[dtype](1.5)
 
-    def fill_peak_first[
+    fn fill_peak_first[
         dtype: DType
     ](row: MutPointer[Scalar[dtype], MutUntrackedOrigin], n: Int, b: Int):
         for i in range(n):
             row[i] = Scalar[dtype](-1.0)
         row[0] = Scalar[dtype](7.0)
 
-    def fill_peak_last[
+    fn fill_peak_last[
         dtype: DType
     ](row: MutPointer[Scalar[dtype], MutUntrackedOrigin], n: Int, b: Int):
         for i in range(n):
             row[i] = Scalar[dtype](-1.0)
         row[n - 1] = Scalar[dtype](7.0)
 
-    def fill_infs[
+    fn fill_infs[
         dtype: DType
     ](row: MutPointer[Scalar[dtype], MutUntrackedOrigin], n: Int, b: Int):
         for i in range(n):
@@ -136,13 +136,13 @@ def _run_dtype[dtype: DType, out_idx_type: DType](ctx: DeviceContext) raises:
             row[n // 2] = inf[dtype]()
             row[n - 2] = inf[dtype]()
 
-    def fill_all_neg_inf[
+    fn fill_all_neg_inf[
         dtype: DType
     ](row: MutPointer[Scalar[dtype], MutUntrackedOrigin], n: Int, b: Int):
         for i in range(n):
             row[i] = neg_inf[dtype]()
 
-    def fill_nans[
+    fn fill_nans[
         dtype: DType
     ](row: MutPointer[Scalar[dtype], MutUntrackedOrigin], n: Int, b: Int):
         for i in range(n):
@@ -150,7 +150,7 @@ def _run_dtype[dtype: DType, out_idx_type: DType](ctx: DeviceContext) raises:
                 Float64(i % 11) - 5.0
             )
 
-    def fill_all_nan[
+    fn fill_all_nan[
         dtype: DType
     ](row: MutPointer[Scalar[dtype], MutUntrackedOrigin], n: Int, b: Int):
         for i in range(n):
@@ -210,7 +210,7 @@ def _run_dtype[dtype: DType, out_idx_type: DType](ctx: DeviceContext) raises:
     )
 
 
-def main() raises:
+fn main() raises:
     seed(24301)
     with DeviceContext() as ctx:
         _run_dtype[.float32, DType.int64](ctx)

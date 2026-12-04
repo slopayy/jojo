@@ -60,7 +60,7 @@ trait TileLoader(TrivialRegisterPassable):
     comptime _dtype: DType
 
     @inline(.always)
-    def load_tile(
+    fn load_tile(
         self,
         dst: TileTensor[
             mut=True,
@@ -94,7 +94,7 @@ trait BarrierHandler(TrivialRegisterPassable):
     """
 
     @inline(.always)
-    def prepare_stage(self, mem_barrier: SMemBarrier):
+    fn prepare_stage(self, mem_barrier: SMemBarrier):
         """Prepare barrier for incoming transfers.
 
         For TMA: sets expected transaction bytes.
@@ -106,7 +106,7 @@ trait BarrierHandler(TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    def complete_stage(self, mem_barrier: SMemBarrier):
+    fn complete_stage(self, mem_barrier: SMemBarrier):
         """Signal that all transfers for this stage are done.
 
         For TMA: noop (hardware auto-signals).
@@ -127,7 +127,7 @@ struct TMABarrierHandler[expected_bytes: Int](BarrierHandler):
         expected_bytes: Total bytes expected per stage across all loaders.
     """
 
-    def __init__[
+    fn __init__[
         num_stages: Int
     ](
         out self,
@@ -143,11 +143,11 @@ struct TMABarrierHandler[expected_bytes: Int](BarrierHandler):
             )
 
     @inline(.always)
-    def prepare_stage(self, mem_barrier: SMemBarrier):
+    fn prepare_stage(self, mem_barrier: SMemBarrier):
         mem_barrier[].expect_bytes(Int32(Self.expected_bytes))
 
     @inline(.always)
-    def complete_stage(self, mem_barrier: SMemBarrier):
+    fn complete_stage(self, mem_barrier: SMemBarrier):
         pass
 
 
@@ -157,7 +157,7 @@ struct CPAsyncBarrierHandler(BarrierHandler):
     Initializes the pipeline on construction (phase=0, barrier counts).
     """
 
-    def __init__[
+    fn __init__[
         num_stages: Int
     ](
         out self,
@@ -173,11 +173,11 @@ struct CPAsyncBarrierHandler(BarrierHandler):
             )
 
     @inline(.always)
-    def prepare_stage(self, mem_barrier: SMemBarrier):
+    fn prepare_stage(self, mem_barrier: SMemBarrier):
         pass
 
     @inline(.always)
-    def complete_stage(self, mem_barrier: SMemBarrier):
+    fn complete_stage(self, mem_barrier: SMemBarrier):
         async_copy_arrive(mem_barrier)
         _ = mem_barrier[].arrive()
 
@@ -220,7 +220,7 @@ struct TileLoaderTMA[
     var multicast_mask: UInt16
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         tma_op: Self.TMATensorTilePtr,
         rank: Int,
@@ -238,7 +238,7 @@ struct TileLoaderTMA[
         self.multicast_mask = multicast_mask
 
     @inline(.always)
-    def load_tile(
+    fn load_tile(
         self,
         dst: TileTensor[
             mut=True,
@@ -361,7 +361,7 @@ struct TileLoaderCPAsync[
     ]
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         src: TileTensor[
             mut=False,
@@ -379,7 +379,7 @@ struct TileLoaderCPAsync[
         """
         self.src = src
 
-    def load_tile(
+    fn load_tile(
         self,
         dst: TileTensor[
             mut=True,
@@ -442,7 +442,7 @@ struct TileLoaderCPAsync[
 
 
 @inline(.always)
-def async_copy_with_bound_check[
+fn async_copy_with_bound_check[
     dtype: DType,
     src_layout: TensorLayout,
     dst_layout: TensorLayout,

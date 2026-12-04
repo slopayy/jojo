@@ -24,11 +24,11 @@ from nn.gather_scatter import gather
 
 
 # CHECK-LABEL: test_gather
-def test_gather() raises:
+fn test_gather() raises:
     print("== test_gather")
 
     @inline(.always)
-    def _test_gather[indices_type: DType]() raises:
+    fn _test_gather[indices_type: DType]() raises:
         comptime num_rows = 16
         comptime row_size = 4
 
@@ -85,11 +85,11 @@ def test_gather() raises:
     _test_gather[.int64]()
 
 
-def test_gather_3d() raises:
+fn test_gather_3d() raises:
     print("== test_gather_3d\n")
 
     @inline(.always)
-    def _test_gather[indices_type: DType]() raises:
+    fn _test_gather[indices_type: DType]() raises:
         comptime num_rows = 16
         comptime row_size = 4
 
@@ -144,11 +144,11 @@ def test_gather_3d() raises:
 
 
 # CHECK-LABEL: test_gather_empty_indices
-def test_gather_empty_indices() raises:
+fn test_gather_empty_indices() raises:
     print("== test_gather_empty_indices")
 
     @inline(.always)
-    def _test_gather[indices_type: DType]() raises:
+    fn _test_gather[indices_type: DType]() raises:
         comptime num_rows = 16
         comptime row_size = 4
         comptime num_indices = 0
@@ -188,7 +188,7 @@ def test_gather_empty_indices() raises:
     _test_gather[.int64]()
 
 
-def main() raises:
+fn main() raises:
     test_gather()
     test_gather_3d()
     test_gather_empty_indices()

@@ -77,7 +77,7 @@ trait Hashable:
     in the cycle.
     """
 
-    def __hash__(self, mut hasher: Some[Hasher]):
+    fn __hash__(self, mut hasher: Some[Hasher]):
         """Accepts a hasher and contributes to the hash value
         by calling the update function of the hasher.
 
@@ -106,7 +106,7 @@ trait Hashable:
             r.field_ref[i](self).__hash__(hasher)
 
 
-def hash[
+fn hash[
     T: Hashable,
     //,
     HasherType: Hasher & Defaultable & Deinitable = default_hasher,
@@ -129,7 +129,7 @@ def hash[
     return value
 
 
-def hash_bytes[
+fn hash_bytes[
     HasherType: Hasher & Defaultable & Deinitable = default_hasher
 ](bytes: ImmSpan[Byte, _]) -> UInt64:
     """Hash a sequence of bytes using the specified hasher.
@@ -155,7 +155,7 @@ def hash_bytes[
 
 
 @deprecated("Use `hash_bytes()` instead")
-def hash[
+fn hash[
     HasherType: Hasher & Defaultable & Deinitable = default_hasher
 ](bytes: ImmPointer[UInt8, _], n: Int) -> UInt64:
     """Hash a sequence of bytes using the specified hasher.

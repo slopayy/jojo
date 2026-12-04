@@ -53,7 +53,7 @@ comptime ROW_ALL_NAN = 3
 comptime ROW_ALL_ZERO = 4
 
 
-def poison_lds_kernel[nbytes: Int]():
+fn poison_lds_kernel[nbytes: Int]():
     var p = unsafe_stack_allocation[nbytes // 8, Int64, address_space=.SHARED]()
     for i in range(thread_idx.x, nbytes // 8, BLOCK):
         p[i] = Int64(0x0BADF00DDEADBEEF)
@@ -63,7 +63,7 @@ def poison_lds_kernel[nbytes: Int]():
         print(p[0])
 
 
-def check_degenerate_row(
+fn check_degenerate_row(
     ctx: DeviceContext,
     name: String,
     n: Int,
@@ -151,7 +151,7 @@ def check_degenerate_row(
     _ = temp_buf^
 
 
-def check_degenerate_row_probs(
+fn check_degenerate_row_probs(
     ctx: DeviceContext,
     name: String,
     n: Int,
@@ -216,7 +216,7 @@ def check_degenerate_row_probs(
     _ = d_out^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         var n = 8192
         check_degenerate_row(

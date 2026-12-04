@@ -106,7 +106,7 @@ comptime PAGE_SIZE = get_defined_int["page_size", 128]()
 comptime OUT_DIM = 128  # one up-projection column block; see module docstring
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime if ctx.target.is_amd_gpu():
             test_plan_gather_decompress(ctx, cache_length=500)
@@ -114,7 +114,7 @@ def main() raises:
             test_plan_gather_decompress(ctx, cache_length=900)
 
 
-def test_plan_gather_decompress(ctx: DeviceContext, cache_length: Int) raises:
+fn test_plan_gather_decompress(ctx: DeviceContext, cache_length: Int) raises:
     comptime batch_size = 1
     comptime MAX_CHUNKS = 1
     var seq_len = 9

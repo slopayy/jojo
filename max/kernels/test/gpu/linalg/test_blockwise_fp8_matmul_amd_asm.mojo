@@ -29,7 +29,7 @@ from linalg.matmul.gpu.amd.blockwise_scaled_fp8_matmul_amd import (
 )
 
 
-def parse_directive_value(asm: String, directive: String) -> Int:
+fn parse_directive_value(asm: String, directive: String) -> Int:
     if directive not in asm:
         return 0
     var directive_idx = asm.find(directive)
@@ -46,7 +46,7 @@ def parse_directive_value(asm: String, directive: String) -> Int:
         return 0
 
 
-def main() raises:
+fn main() raises:
     comptime M = 2048
     comptime N = 2048
     comptime K = 2048

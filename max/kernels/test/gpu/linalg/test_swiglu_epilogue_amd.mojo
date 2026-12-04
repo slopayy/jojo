@@ -46,7 +46,7 @@ comptime MX_BLOCK = 32
 comptime E8M0_BIAS = 127
 
 
-def _fill_random_fp8(buf: HostBuffer[.uint8], n: Int):
+fn _fill_random_fp8(buf: HostBuffer[.uint8], n: Int):
     """Fills with E4M3 bytes in a modest magnitude band.
 
     Avoids 0x7F / 0xFF (E4M3 NaN) and keeps the exponent small enough that the
@@ -59,7 +59,7 @@ def _fill_random_fp8(buf: HostBuffer[.uint8], n: Int):
         buf[i] = mag | sign
 
 
-def _swiglu(gate_f32: Float32, up_f32: Float32) -> Float32:
+fn _swiglu(gate_f32: Float32, up_f32: Float32) -> Float32:
     """The OAI clamped SwiGLU the epilogue implements, bf16 round-trip and
     all -- see the epilogue's note on why that round-trip is load-bearing.
     """
@@ -70,7 +70,7 @@ def _swiglu(gate_f32: Float32, up_f32: Float32) -> Float32:
     return g_c / (1.0 + exp(-(g_c * SWIGLU_ALPHA))) * (u_c + 1.0)
 
 
-def _check_fused[
+fn _check_fused[
     N: Int
 ](
     c_ref_h: HostBuffer[.float32],
@@ -157,7 +157,7 @@ def _check_fused[
     print("     PASS")
 
 
-def _run_case[
+fn _run_case[
     num_experts: Int,
     N: Int,
     K: Int,
@@ -376,7 +376,7 @@ def _run_case[
     _ = c_sc_d^
 
 
-def _run_dispatch_case[
+fn _run_dispatch_case[
     num_experts: Int, N: Int, K: Int
 ](
     name: String,
@@ -622,7 +622,7 @@ def _run_dispatch_case[
     _ = c_sc_slot_d^
 
 
-def main() raises:
+fn main() raises:
     seed(0)
     with DeviceContext() as ctx:
         comptime assert (

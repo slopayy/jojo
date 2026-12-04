@@ -58,13 +58,13 @@ from structured_kernels.pipeline_backend import (
 
 
 @always_inline
-def _produced_value(i: Int) -> Int32:
+fn _produced_value(i: Int) -> Int32:
     # Strictly monotonic and distinct per iteration (see module docstring): any
     # mis-ordered, stale, dropped, or duplicated hand-off fails the exact check.
     return Int32(i + 1)
 
 
-def pingpong_kernel[
+fn pingpong_kernel[
     num_stages: Int,
     Backend: PipelineBackend,
 ](result: UnsafePointer[Scalar[DType.int32], MutAnyOrigin], n_items: Int32):
@@ -120,7 +120,7 @@ def pingpong_kernel[
             pipeline.consumer_step()
 
 
-def _run_config[num_stages: Int](ctx: DeviceContext, n_items: Int) raises:
+fn _run_config[num_stages: Int](ctx: DeviceContext, n_items: Int) raises:
     print("  num_stages=", num_stages, ", n_items=", n_items, sep="")
 
     var result = ctx.enqueue_create_buffer[DType.int32](n_items)
@@ -149,7 +149,7 @@ def _run_config[num_stages: Int](ctx: DeviceContext, n_items: Int) raises:
     print("    PASSED")
 
 
-def main() raises:
+fn main() raises:
     print("ProducerConsumerPipeline portable stress test")
 
     with DeviceContext() as ctx:

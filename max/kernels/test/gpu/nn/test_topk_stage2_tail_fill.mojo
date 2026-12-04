@@ -49,7 +49,7 @@ comptime POISON_VAL = 1234.5
 comptime POISON_IDX = 4242
 
 
-def check_short_row_tail_is_padded(ctx: DeviceContext, batch_size: Int) raises:
+fn check_short_row_tail_is_padded(ctx: DeviceContext, batch_size: Int) raises:
     """Three live candidates against `max_k == 8`, so slots 3.. are padding."""
     comptime NUM_LIVE = 3
     var dead = min_or_neg_inf[DTYPE]()
@@ -120,7 +120,7 @@ def check_short_row_tail_is_padded(ctx: DeviceContext, batch_size: Int) raises:
     _ = out_idxs^
 
 
-def check_full_row_keeps_every_slot(ctx: DeviceContext) raises:
+fn check_full_row_keeps_every_slot(ctx: DeviceContext) raises:
     """Exactly `max_k` live candidates, so the padding must never run."""
     var dead = min_or_neg_inf[DTYPE]()
 
@@ -173,7 +173,7 @@ def check_full_row_keeps_every_slot(ctx: DeviceContext) raises:
     _ = out_idxs^
 
 
-def check_single_block_fills_past_block_size(ctx: DeviceContext) raises:
+fn check_single_block_fills_past_block_size(ctx: DeviceContext) raises:
     """One block of `WARP_SIZE` threads against `max_k == 2 * WARP_SIZE`.
 
     The row is shorter than `max_k`, so the slots past the block hold both real
@@ -228,7 +228,7 @@ def check_single_block_fills_past_block_size(ctx: DeviceContext) raises:
     _ = out_idxs^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         check_short_row_tail_is_padded(ctx, 1)
         check_short_row_tail_is_padded(ctx, 4)

@@ -56,7 +56,7 @@ comptime kv_params_one_q_per_kv = KVCacheStaticParams(
 )
 
 
-def execute_ragged_flash_attention[
+fn execute_ragged_flash_attention[
     num_q_heads: Int,
     dtype: DType,
     kv_params: KVCacheStaticParams,
@@ -300,7 +300,7 @@ def execute_ragged_flash_attention[
                         raise e^
 
 
-def execute_flash_attention_suite(ctx: DeviceContext) raises:
+fn execute_flash_attention_suite(ctx: DeviceContext) raises:
     comptime dtypes = (DType.float32, DType.bfloat16)
 
     for bs in [1, 16]:
@@ -334,7 +334,7 @@ def execute_flash_attention_suite(ctx: DeviceContext) raises:
     ](short_ce_seq_len, 1024, short_ce_cache_size, 2, 1, ctx)
 
 
-def test_flash_attention_with_sink_weights(ctx: DeviceContext) raises:
+fn test_flash_attention_with_sink_weights(ctx: DeviceContext) raises:
     var valid_lengths: List[Int] = [100, 200, 300]
     var max_seq_len_cache = 1024
     var cache_lengths: List[Int] = [100, 200, 300]
@@ -388,7 +388,7 @@ def test_flash_attention_with_sink_weights(ctx: DeviceContext) raises:
     )
 
 
-def test_speculative_decode_query_lengths(ctx: DeviceContext) raises:
+fn test_speculative_decode_query_lengths(ctx: DeviceContext) raises:
     """Verify-step query lengths (S > 1) against the padded naive reference.
 
     On AMD these route to the decode kernel's query-token fold, which writes rows
@@ -475,7 +475,7 @@ def test_speculative_decode_query_lengths(ctx: DeviceContext) raises:
     )
 
 
-def test_decode_fold_padded_tile_fp8(ctx: DeviceContext) raises:
+fn test_decode_fold_padded_tile_fp8(ctx: DeviceContext) raises:
     """The AMD decode fold's padded wide-MFMA tile, which is fp8-only.
 
     Every fold case above is bf16 and the wide arm is gated on
@@ -567,7 +567,7 @@ def test_decode_fold_padded_tile_fp8(ctx: DeviceContext) raises:
     ](wide_seq, 1024, one_cache, 2, 0, ctx)
 
 
-def main() raises:
+fn main() raises:
     seed(42)
     with DeviceContext() as ctx:
         comptime if FOLD_FP8:

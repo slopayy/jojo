@@ -17,7 +17,7 @@ from std.memory import unsafe_memcmp, unsafe_memcpy
 from .constants import CONTAINER_SIZE, MAXIMUM_UINT64_AS_STRING
 
 
-def standardize_string_slice(
+fn standardize_string_slice(
     x: StringSlice,
 ) -> Array[Byte, CONTAINER_SIZE]:
     """Put the input string in an inline array, aligned to the right and padded
@@ -42,7 +42,7 @@ def standardize_string_slice(
 # to the simd width and the base, but Mojo's compile-time
 # computation is not yet powerful enough yet.
 # For now we focus on base 10.
-def to_integer(x: StringSlice[_]) raises -> UInt64:
+fn to_integer(x: StringSlice[_]) raises -> UInt64:
     """The input does not need to be padded with "0" on the left.
     The function returns the integer value represented by the input string.
     """
@@ -51,7 +51,7 @@ def to_integer(x: StringSlice[_]) raises -> UInt64:
     return to_integer(standardize_string_slice(x))
 
 
-def to_integer(standardized_x: Array[Byte, CONTAINER_SIZE]) raises -> UInt64:
+fn to_integer(standardized_x: Array[Byte, CONTAINER_SIZE]) raises -> UInt64:
     """Takes a inline array containing the ASCII representation of a number.
 
     Notes:
@@ -131,7 +131,7 @@ def to_integer(standardized_x: Array[Byte, CONTAINER_SIZE]) raises -> UInt64:
     return UInt64(Int(accumulator.reduce_add()))
 
 
-def get_vector_with_exponents() -> Array[UInt64, CONTAINER_SIZE]:
+fn get_vector_with_exponents() -> Array[UInt64, CONTAINER_SIZE]:
     """Returns (0, 0, 0, 0, 10**19, 10**18, 10**17, ..., 10, 1)."""
     return Array[_, CONTAINER_SIZE](
         fill_with=lambda (i: Int) -> UInt64: (

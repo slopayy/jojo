@@ -18,7 +18,7 @@ from std.tempfile import gettempdir
 from std.testing import TestSuite, assert_equal
 
 
-def test_create_symlink() raises:
+fn test_create_symlink() raises:
     var tempdir = Path(gettempdir().value())
     var src = tempdir / "test_create_symlink"
     var link = tempdir / "test_create_symlink_symlink"
@@ -40,5 +40,5 @@ def test_create_symlink() raises:
         assert_equal(f.read(), "test_create_symlink")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

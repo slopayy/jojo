@@ -15,7 +15,7 @@ from std.iter import peekable
 from std.testing import *
 
 
-def test_empty_peek() raises:
+fn test_empty_peek() raises:
     var list = List[Int]()
     var iter = peekable(list)
     with assert_raises():
@@ -23,7 +23,7 @@ def test_empty_peek() raises:
     assert_false(iter.peek())
 
 
-def test_peekable_with_peeking() raises:
+fn test_peekable_with_peeking() raises:
     var list = [1, 2, 3]
     var iter = peekable(list)
     assert_equal(iter.peek()[][], 1)
@@ -40,7 +40,7 @@ def test_peekable_with_peeking() raises:
     assert_false(iter.peek())
 
 
-def test_peekable_without_peeking() raises:
+fn test_peekable_without_peeking() raises:
     var list = [1, 2, 3]
     var iter = peekable(list)
     assert_equal(next(iter), 1)
@@ -51,7 +51,7 @@ def test_peekable_without_peeking() raises:
     assert_false(iter.peek())
 
 
-def test_peekable_peek_does_not_advance_iterator() raises:
+fn test_peekable_peek_does_not_advance_iterator() raises:
     var list = [1]
     var iter = peekable(list)
     assert_equal(iter.peek()[][], 1)
@@ -59,7 +59,7 @@ def test_peekable_peek_does_not_advance_iterator() raises:
     assert_equal(next(iter), 1)
 
 
-def test_peekable_bounds() raises:
+fn test_peekable_bounds() raises:
     var list = [1, 2, 3]
     var iter = peekable(list)
 
@@ -78,7 +78,7 @@ def test_peekable_bounds() raises:
     assert_equal(upper, Optional(2))
 
 
-def test_peekable_owned() raises:
+fn test_peekable_owned() raises:
     var l: List[Int] = [1, 2, 3]
     var iter = peekable(l^)
     assert_equal(iter.peek()[][], 1)
@@ -89,5 +89,5 @@ def test_peekable_owned() raises:
         _ = next(iter)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -60,7 +60,7 @@ from nn.conv.gpu.amd.amd_4wave_conv import amd_4wave_conv
 
 
 @__name(t"amd_4wave_transpose_rscf_to_frsc_kpad_{dtype}")
-def _transpose_rscf_to_frsc_kpad[
+fn _transpose_rscf_to_frsc_kpad[
     dtype: DType,
 ](
     src_ptr: UnsafePointer[Scalar[dtype], ImmutAnyOrigin],
@@ -100,7 +100,7 @@ def _transpose_rscf_to_frsc_kpad[
 
 
 @__name(t"amd_4wave_transpose_fcrs_to_frsc_kpad_{dtype}")
-def _transpose_fcrs_to_frsc_kpad[
+fn _transpose_fcrs_to_frsc_kpad[
     dtype: DType,
 ](
     src_ptr: UnsafePointer[Scalar[dtype], ImmutAnyOrigin],
@@ -146,7 +146,7 @@ def _transpose_fcrs_to_frsc_kpad[
 
 
 @inline(.always)
-def _launch_amd_4wave_conv2d_runtime[
+fn _launch_amd_4wave_conv2d_runtime[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -184,7 +184,7 @@ def _launch_amd_4wave_conv2d_runtime[
     """
 
     @inline(.always)
-    def _launch[stride_v: Int, pad_v: Int]() raises {imm}:
+    fn _launch[stride_v: Int, pad_v: Int]() raises {imm}:
         var _rt_N = Int(input.dim[0]())
         var _rt_H = Int(input.dim[1]())
         var _rt_W = Int(input.dim[2]())
@@ -241,7 +241,7 @@ def _launch_amd_4wave_conv2d_runtime[
 # ---------------------------------------------------------------------------
 
 
-def dispatch_amd_4wave_conv2d[
+fn dispatch_amd_4wave_conv2d[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -446,7 +446,7 @@ def dispatch_amd_4wave_conv2d[
         ].unsafe_dangling()
 
         @inline(.always)
-        def _src_immut() {
+        fn _src_immut() {
             imm
         } -> UnsafePointer[Scalar[output_type], ImmutAnyOrigin]:
             comptime if has_residual:
@@ -465,7 +465,7 @@ def dispatch_amd_4wave_conv2d[
         comptime if _all_hw_static:
 
             @inline(.always)
-            def _launch_static[
+            fn _launch_static[
                 stride_v: Int, pad_v: Int
             ]() raises {imm} -> Bool:
                 comptime _eff_R = _R

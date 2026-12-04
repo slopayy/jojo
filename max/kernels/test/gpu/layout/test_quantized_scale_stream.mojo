@@ -35,11 +35,11 @@ from quantization.qmatmul_gpu import (
 
 
 @inline(.always)
-def scale_value(group: Int, column: Int) -> BFloat16:
+fn scale_value(group: Int, column: Int) -> BFloat16:
     return (Float32(group * 193 + column + 1) * 0.007).cast[.bfloat16]()
 
 
-def scale_stream_kernel[
+fn scale_stream_kernel[
     CADENCE: Int,
     STAGES: Int,
     input_layout: TensorLayout,
@@ -153,7 +153,7 @@ def scale_stream_kernel[
             previous._incr()
 
 
-def test_scale_stream[CADENCE: Int, STAGES: Int](ctx: DeviceContext) raises:
+fn test_scale_stream[CADENCE: Int, STAGES: Int](ctx: DeviceContext) raises:
     comptime N = 384
     comptime GROUPS = 16
     comptime input_layout = row_major[1, 8 + 2 * GROUPS * N]()
@@ -198,7 +198,7 @@ def test_scale_stream[CADENCE: Int, STAGES: Int](ctx: DeviceContext) raises:
                     )
 
 
-def main() raises:
+fn main() raises:
     var ctx = DeviceContext()
     test_scale_stream[1, 3](ctx)
     test_scale_stream[2, 4](ctx)

@@ -25,7 +25,7 @@ comptime num_huge = 8000
 comptime two_pow_neg53 = 1.0 / 9007199254740992.0
 
 
-def _ulp_error[
+fn _ulp_error[
     dtype: DType, //
 ](
     got: Scalar[dtype], expected: Scalar[dtype]
@@ -45,7 +45,7 @@ def _ulp_error[
     return diff / ulp(expected).cast[.float64]()
 
 
-def _check_inputs[
+fn _check_inputs[
     dtype: DType, //
 ](
     name: String, inputs: List[Scalar[dtype]]
@@ -69,7 +69,7 @@ def _check_inputs[
     assert_true(worst <= max_ulp, String(t"tan {dtype} {name} > {max_ulp} ulp"))
 
 
-def _sweep[dtype: DType]() raises where dtype.is_floating_point():
+fn _sweep[dtype: DType]() raises where dtype.is_floating_point():
     var dense = List[Scalar[dtype]]()
     for i in range(num_dense):
         dense.append(
@@ -101,15 +101,15 @@ def _sweep[dtype: DType]() raises where dtype.is_floating_point():
     _check_inputs("huge", huge)
 
 
-def test_tan_float32() raises:
+fn test_tan_float32() raises:
     _sweep[.float32]()
 
 
-def test_tan_float64() raises:
+fn test_tan_float64() raises:
     _sweep[.float64]()
 
 
-def test_tan_hard_cases() raises:
+fn test_tan_hard_cases() raises:
     # Inputs that once had more than 1.5 ulp of error, with correctly rounded
     # results from mpmath.
     var x32: List[Float32] = [
@@ -130,7 +130,7 @@ def test_tan_hard_cases() raises:
         )
 
 
-def test_tan_near_quarter_pi() raises:
+fn test_tan_near_quarter_pi() raises:
     # Source emulation found a 1.494-ULP case outside the pole sweeps.
     # The reference is rounded once from mpmath at 450 decimal digits.
     var x = Float64(-960366.8100446416)
@@ -144,7 +144,7 @@ def test_tan_near_quarter_pi() raises:
         )
 
 
-def _check_reference[
+fn _check_reference[
     dtype: DType, //
 ](
     x: List[Scalar[dtype]], want: List[Scalar[dtype]]
@@ -160,7 +160,7 @@ def _check_reference[
     print(t"tan {dtype} vs mpmath max ulp = {worst}")
 
 
-def test_tan_correctly_rounded_reference() raises:
+fn test_tan_correctly_rounded_reference() raises:
     # Inputs spread over the dense range, multiples of pi/2 and the full
     # exponent range, with results correctly rounded from mpmath. Unlike the
     # libm comparison above, these have no reference error.
@@ -316,12 +316,12 @@ def test_tan_correctly_rounded_reference() raises:
     _check_reference(x64, w64)
 
 
-def test_tan_half_overflow() raises:
+fn test_tan_half_overflow() raises:
     assert_equal(tan(Float16(177.5)), -inf[.float16]())
     assert_equal(tan(Float16(-177.5)), inf[.float16]())
 
 
-def test_ulp_error() raises:
+fn test_ulp_error() raises:
     assert_equal(_ulp_error(Float64(0), -inf[.float64]()), inf[.float64]())
     assert_equal(_ulp_error(inf[.float64](), -inf[.float64]()), inf[.float64]())
     assert_equal(_ulp_error(Float32(0), -inf[.float32]()), inf[.float64]())
@@ -330,7 +330,7 @@ def test_ulp_error() raises:
     assert_equal(_ulp_error(Float64(0), Float64(-0.0)), inf[.float64]())
 
 
-def _check_special_values[
+fn _check_special_values[
     dtype: DType
 ]() raises where dtype.is_floating_point():
     assert_true(isnan(tan(inf[dtype]())))
@@ -342,14 +342,14 @@ def _check_special_values[
     assert_equal(String(nz), String(-Scalar[dtype](0)), "tan(-0) must be -0")
 
 
-def test_tan_special_values() raises:
+fn test_tan_special_values() raises:
     _check_special_values[.float16]()
     _check_special_values[.bfloat16]()
     _check_special_values[.float32]()
     _check_special_values[.float64]()
 
 
-def test_narrow_f32_to_bf16_bits() raises:
+fn test_narrow_f32_to_bf16_bits() raises:
     # Keys cover ties, subnormal results, overflow to inf, and signs.
     var state: UInt32 = 12345
     var inputs = List[Float32]()
@@ -384,5 +384,5 @@ def test_narrow_f32_to_bf16_bits() raises:
             )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

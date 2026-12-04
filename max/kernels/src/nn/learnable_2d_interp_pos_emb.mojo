@@ -43,7 +43,7 @@ from layout import TensorLayout, TensorEngine, TileTensor
 
 
 @inline(.always)
-def _cubic_weight(x: Float32) -> Float32:
+fn _cubic_weight(x: Float32) -> Float32:
     """Catmull-Rom cubic weight (a = -0.75), matching PyTorch F.interpolate."""
     var a: Float32 = -0.75
     var ax = abs(x)
@@ -63,7 +63,7 @@ def _cubic_weight(x: Float32) -> Float32:
 
 
 @__name(t"learnable_2d_interp_pos_emb_{dtype}")
-def _gpu_kernel[
+fn _gpu_kernel[
     dtype: DType,
     OutputLayoutType: TensorLayout,
     output_origin: MutOrigin,
@@ -200,7 +200,7 @@ def _gpu_kernel[
 # ---------------------------------------------------------------------------
 
 
-def learnable_2d_interp_pos_emb[
+fn learnable_2d_interp_pos_emb[
     dtype: DType,
 ](
     output: TileTensor[mut=True, dtype, ...],

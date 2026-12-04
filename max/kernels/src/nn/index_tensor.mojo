@@ -27,7 +27,7 @@ from std.utils import IndexList
 
 
 @inline(.always)
-def index_tensor_shape[
+fn index_tensor_shape[
     output_rank: Int,
     input_type: DType,
     indices_type: DType,
@@ -139,7 +139,7 @@ def index_tensor_shape[
 # We intend to merge `index_tensor` with the `gather_nd` operations in the future.
 
 
-def index_tensor[
+fn index_tensor[
     dtype: DType,
     indices_type: DType,
     batch_dims: Int,
@@ -185,7 +185,7 @@ def index_tensor[
 # Note: this is an extremely specialized version of the kernel that only handles
 # the [:, :, x, y] case where x and y are 1D tensors.
 # Batch dims refer to the number of sliced dimensions at the beginning
-def _index_tensor_1d[
+fn _index_tensor_1d[
     dtype: DType,
     indices_type: DType,
     //,
@@ -243,7 +243,7 @@ def _index_tensor_1d[
     )
     var work_per_thread = ceildiv(batch_volume, num_tasks)
 
-    def calc_batch_dim(
+    fn calc_batch_dim(
         task_id: Int,
     ) {var work_per_thread, var batch_volume, var last_index_dim, imm}:
         # each thread gets a chunk of output embedding vectors to avoid inter-thread reduction
@@ -266,7 +266,7 @@ def _index_tensor_1d[
     sync_parallelize(calc_batch_dim, num_tasks, ctx)
 
 
-def _index_tensor_impl[
+fn _index_tensor_impl[
     dtype: DType,
     indices_type: DType,
     //,
@@ -284,7 +284,7 @@ def _index_tensor_impl[
 
     # This is modeled as an elementwise function mapping an index in the
     # output to an index in the input
-    def index_tensor_elementwise_fn[
+    fn index_tensor_elementwise_fn[
         simd_width: Int, alignment: Int = 1
     ](output_idx_arg: Coord) {var}:
         var output_idx = IndexList[output.rank]()
@@ -383,7 +383,7 @@ def _index_tensor_impl[
 # Advanced Indexing
 # ===-----------------------------------------------------------------------===#
 @inline(.always)
-def _advanced_indexing_use_simd[
+fn _advanced_indexing_use_simd[
     start_axis: Int, num_index_tensors: Int, input_rank: Int
 ](read_strides: IndexList, write_strides: IndexList) -> Bool:
     """Return whether we can use vectorized loads/stores for advanced indexing
@@ -413,7 +413,7 @@ def _advanced_indexing_use_simd[
 
 
 @inline(.always)
-def advanced_indexing_getitem[
+fn advanced_indexing_getitem[
     input_rank: Int,
     input_type: DType,
     //,
@@ -492,7 +492,7 @@ def advanced_indexing_getitem[
     )
 
     @inline(.always)
-    def elementwise_fn_wrapper[
+    fn elementwise_fn_wrapper[
         width: Int,
         alignment: Int = 1,
     ](output_index: Coord) {var}:
@@ -555,7 +555,7 @@ def advanced_indexing_getitem[
 
 
 @inline(.always)
-def advanced_indexing_getitem_shape[
+fn advanced_indexing_getitem_shape[
     input_rank: Int,
     index_rank: Int,
     //,
@@ -594,7 +594,7 @@ def advanced_indexing_getitem_shape[
 
 
 @inline(.always)
-def advanced_indexing_setitem_inplace[
+fn advanced_indexing_setitem_inplace[
     index_rank: Int,
     updates_rank: Int,
     input_type: DType,
@@ -710,7 +710,7 @@ def advanced_indexing_setitem_inplace[
             iteration_shape[i] = index_tensor_shape[i - start_axis]
 
     @inline(.always)
-    def elementwise_fn_wrapper[
+    fn elementwise_fn_wrapper[
         width: Int, alignment: Int = 1
     ](iteration_indices: Coord) {var}:
         comptime assert iteration_indices.rank == iteration_rank

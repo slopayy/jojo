@@ -35,7 +35,7 @@ from ..tile_scheduler import MatmulSchedule
 from .matmul import warp_specialize_gemm_with_multicasting
 
 
-def test_matmul_sm90[
+fn test_matmul_sm90[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -224,7 +224,7 @@ def test_matmul_sm90[
     )
 
     @inline(.always)
-    def epilogue_fn[
+    fn epilogue_fn[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var c_tensor}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"

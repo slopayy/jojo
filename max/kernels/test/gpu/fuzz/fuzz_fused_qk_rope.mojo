@@ -154,7 +154,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var seed: Int
     var dist: Int  # value distribution (VD_*); ref-oracle only
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(
             "batch_size=",
             self.batch_size,
@@ -180,7 +180,7 @@ struct CaseSpec(Copyable, Movable, Writable):
 # ===----------------------------------------------------------------------=== #
 
 
-def derive_cache_lengths(spec: CaseSpec) -> List[Int]:
+fn derive_cache_lengths(spec: CaseSpec) -> List[Int]:
     """Per-batch existing-cache lengths (== RoPE start positions)."""
     var out = List[Int]()
     var bs = spec.batch_size
@@ -201,7 +201,7 @@ def derive_cache_lengths(spec: CaseSpec) -> List[Int]:
     return out^
 
 
-def derive_seq_lens(spec: CaseSpec) -> List[Int]:
+fn derive_seq_lens(spec: CaseSpec) -> List[Int]:
     """Per-batch new-token counts. ragged_q varies them in [1, seq_len]."""
     var out = List[Int]()
     var sl = max(1, spec.seq_len)
@@ -213,7 +213,7 @@ def derive_seq_lens(spec: CaseSpec) -> List[Int]:
     return out^
 
 
-def gen_specs(n: Int) -> List[CaseSpec]:
+fn gen_specs(n: Int) -> List[CaseSpec]:
     """Generate `n` boundary-aware ragged QK-RoPE cases.
 
     The dominant axes are `max_cache_len` (the start position, boundary-biased
@@ -265,7 +265,7 @@ def gen_specs(n: Int) -> List[CaseSpec]:
 # ===----------------------------------------------------------------------=== #
 
 
-def fill_stable[
+fn fill_stable[
     dtype: DType
 ](span: Span[mut=True, Scalar[dtype], _], dist: Int):
     """Fill with a finite, small-magnitude distribution (|x| ~ 0.5).
@@ -283,7 +283,7 @@ def fill_stable[
         randn(span, mean=0.0, standard_deviation=0.5)
 
 
-def fill_freqs(freqs: Span[mut=True, Scalar[freq_dtype], _], num_rows: Int):
+fn fill_freqs(freqs: Span[mut=True, Scalar[freq_dtype], _], num_rows: Int):
     """Fill `freqs_cis` as interleaved magnitude-1 (cos, sin) pairs.
 
     The tensor has `ROPE_DIM` columns (== HEAD_DIM for full rope). Column `2j` =
@@ -307,7 +307,7 @@ def fill_freqs(freqs: Span[mut=True, Scalar[freq_dtype], _], num_rows: Int):
 # ===----------------------------------------------------------------------=== #
 
 
-def run_one_case(
+fn run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False
 ) raises:
     seed(spec.seed)
@@ -546,7 +546,7 @@ def run_one_case(
 # ===----------------------------------------------------------------------=== #
 
 
-def _rope_ref(
+fn _rope_ref(
     x: Span[Scalar[dtype], _],
     base: Int,
     freqs: HostBuffer[freq_dtype],
@@ -579,7 +579,7 @@ def _rope_ref(
         ).cast[dtype]()
 
 
-def _verify_ref(
+fn _verify_ref(
     ctx: DeviceContext,
     cache_lengths: List[Int],
     seq_lens: List[Int],
@@ -678,7 +678,7 @@ def _verify_ref(
 # ===----------------------------------------------------------------------=== #
 
 
-def main() raises:
+fn main() raises:
     # Partial rope must keep both bands SIMD-aligned: the kernel ropes per
     # `kernel_simd_width = gcd(simd_width, rope_dim)` elements and the rope /
     # pass-through split must fall on that boundary. ROPE_DIM even and a

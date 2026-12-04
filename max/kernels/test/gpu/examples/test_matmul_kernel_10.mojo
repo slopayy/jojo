@@ -61,7 +61,7 @@ comptime BLOCK_DIM = 8
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(NUM_THREADS))
 )
-def sgemm_warp_tiling_kernel[
+fn sgemm_warp_tiling_kernel[
     c_type: DType,
     CLayoutType: TensorLayout,
     a_type: DType,
@@ -272,7 +272,7 @@ def sgemm_warp_tiling_kernel[
                         C_interim.store[alignment=16](c_idx, vec)
 
 
-def matmul_naive(
+fn matmul_naive(
     a_ptr: MutPointer[Float32, MutAnyOrigin],
     b_ptr: MutPointer[Float32, MutAnyOrigin],
     c_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -296,7 +296,7 @@ def matmul_naive(
     c_ptr[x * n + y] = accum
 
 
-def bench_matmuls(mut m: Bench, ctx: DeviceContext) raises:
+fn bench_matmuls(mut m: Bench, ctx: DeviceContext) raises:
     print("== run_matmul_kernel_10")
 
     comptime M = 4096
@@ -425,9 +425,9 @@ def bench_matmuls(mut m: Bench, ctx: DeviceContext) raises:
     ]
 
     @inline(.always)
-    def bench_matmul_10(mut b: Bencher) {imm}:
+    fn bench_matmul_10(mut b: Bencher) {imm}:
         @inline(.always)
-        def run_func(ctx: DeviceContext) raises {imm}:
+        fn run_func(ctx: DeviceContext) raises {imm}:
             ctx.enqueue_function[sgemm_type](
                 c_buffer,
                 a_buffer,
@@ -455,9 +455,9 @@ def bench_matmuls(mut m: Bench, ctx: DeviceContext) raises:
     ctx.enqueue_copy(c_device, c_host_naive)
 
     @inline(.always)
-    def bench_naive(mut b: Bencher) {imm}:
+    fn bench_naive(mut b: Bencher) {imm}:
         @inline(.always)
-        def run_func_naive(ctx: DeviceContext) raises {imm}:
+        fn run_func_naive(ctx: DeviceContext) raises {imm}:
             ctx.enqueue_function[matmul_naive](
                 a_device,
                 b_device,
@@ -492,7 +492,7 @@ def bench_matmuls(mut m: Bench, ctx: DeviceContext) raises:
             raise "Failed ❌: results mismatch"
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         var m = Bench()
         bench_matmuls(m, ctx)

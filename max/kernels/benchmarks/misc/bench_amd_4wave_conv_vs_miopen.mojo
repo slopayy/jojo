@@ -38,7 +38,7 @@ from nn.conv.gpu.amd.amd_4wave_conv import amd_4wave_conv
 from std.math import align_up
 
 
-def _permute_filter_frsc_to_rscf_host[
+fn _permute_filter_frsc_to_rscf_host[
     dtype: DType
 ](
     src_ptr: ImmPointer[Scalar[dtype], ImmutAnyOrigin],
@@ -61,7 +61,7 @@ def _permute_filter_frsc_to_rscf_host[
                     dst_ptr[dst_idx] = src_ptr[src_idx]
 
 
-def _bench_one[
+fn _bench_one[
     N_batch: Int,
     H: Int,
     W: Int,
@@ -268,7 +268,7 @@ def _bench_one[
     keep(output_miopen_dev.unsafe_ptr())
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         print("== amd_4wave_conv (BF16) vs MIOpen (BF16) on MI355X ==")
         print(

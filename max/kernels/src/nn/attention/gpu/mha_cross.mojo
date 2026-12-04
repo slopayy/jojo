@@ -40,7 +40,7 @@ from std.utils.numerics import get_accum_type
 
 @inline(.always)
 @__name(t"mha_cross_bmm0_{q_type}_{p_type}")
-def _bmm0_bs[
+fn _bmm0_bs[
     QLayoutType: TensorLayout,
     KVLayoutType: TensorLayout,
     //,
@@ -123,7 +123,7 @@ def _bmm0_bs[
         var accum_vec = SIMD[p_type, simd_width_of[p_type]()](0)
         var k_ptr = k_cache.block_paged_ptr[tile_size=1](batch, x, kv_head, 0)
 
-        def accum_fn[
+        fn accum_fn[
             width: Int
         ](offset: Int) {q, y, _num_heads, _depth, k_ptr, mut}:
             comptime alignment = align_of[SIMD[p_type, width]]()
@@ -156,7 +156,7 @@ def _bmm0_bs[
 
 @inline(.always)
 @__name(t"mha_cross_bmm1_{output_type}_{p_type}")
-def _bmm1_bs[
+fn _bmm1_bs[
     QLayoutType: TensorLayout,
     KVLayoutType: TensorLayout,
     //,
@@ -240,7 +240,7 @@ def _bmm1_bs[
 # ===-----------------------------------------------------------------------===#
 
 
-def mha_cross_gpu_naive[
+fn mha_cross_gpu_naive[
     cache_t: KVCacheT,
     mask_t: MHAMask,
     dtype: DType,
@@ -383,7 +383,7 @@ def mha_cross_gpu_naive[
 
     @__parameter
     @__copy_capture(p_buffer)
-    def input_fn_device[
+    fn input_fn_device[
         _simd_width: Int
     ](coords: Coord) -> SIMD[p_type, _simd_width]:
         comptime assert p_buffer.flat_rank >= coords.flat_rank

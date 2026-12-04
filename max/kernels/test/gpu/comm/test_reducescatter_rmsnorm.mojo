@@ -55,7 +55,7 @@ from comm.sync import (
 )
 
 
-def _run_case[
+fn _run_case[
     in_dtype: DType,
     ngpus: Int,
     num_cols: Int,
@@ -231,7 +231,7 @@ def _run_case[
             # reduce-scatter into `sum_view`, then `rms_norm_gpu` into
             # `normed_view`. Writing both outputs lets it hit the same oracles.
             @inline(.always)
-            def two_launch() raises {imm}:
+            fn two_launch() raises {imm}:
                 reducescatter[dtype=in_dtype, ngpus=ngpus, axis=0](
                     in_bufs, world_sum, rank_sigs, list_of_ctx[i], my_rank=i
                 )
@@ -472,7 +472,7 @@ def _run_case[
     _ = accum^
 
 
-def _rms_norm_shard[
+fn _rms_norm_shard[
     in_dtype: DType,
     num_cols: Int,
     epsilon: Float32,
@@ -514,13 +514,13 @@ def _rms_norm_shard[
     @inline(.always)
     @__copy_capture(src_view)
     @__parameter
-    def input_fn[width: Int](coords: Coord) -> SIMD[in_dtype, width]:
+    fn input_fn[width: Int](coords: Coord) -> SIMD[in_dtype, width]:
         return src_view.raw_load[width=width](src_view.layout(coords))
 
     @inline(.always)
     @__copy_capture(dst_view)
     @__parameter
-    def output_fn[
+    fn output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[in_dtype, width]) -> None:
         dst_view.raw_store[width=width, alignment=alignment](
@@ -537,7 +537,7 @@ def _rms_norm_shard[
     ](Coord(Index(rows, num_cols)), gamma_view, ctx)
 
 
-def _run_prod_oracle_case[
+fn _run_prod_oracle_case[
     in_dtype: DType,
     ngpus: Int,
     num_cols: Int,
@@ -703,7 +703,7 @@ def _run_prod_oracle_case[
             # reduce-scatter into `sum_view`, then `rms_norm_gpu` into
             # `normed_view`.
             @inline(.always)
-            def two_launch() raises {imm}:
+            fn two_launch() raises {imm}:
                 reducescatter[
                     dtype=in_dtype,
                     ngpus=ngpus,
@@ -914,7 +914,7 @@ def _run_prod_oracle_case[
 
 
 @inline(.always)
-def _bf16_ulp_key(bits: Int) -> Int:
+fn _bf16_ulp_key(bits: Int) -> Int:
     """Map bf16's sign-magnitude bits to a monotonic key.
 
     `|key(a) - key(b)|` is then the ULP distance for SIGNED data, which the raw
@@ -924,7 +924,7 @@ def _bf16_ulp_key(bits: Int) -> Int:
     return (0x8000 - (bits & 0x7FFF)) if bits >= 0x8000 else (bits + 0x8000)
 
 
-def _run_residual_case[
+fn _run_residual_case[
     in_dtype: DType,
     ngpus: Int,
     num_cols: Int,
@@ -1389,7 +1389,7 @@ def _run_residual_case[
     _ = signal_buffers^
 
 
-def _run_interleaved_barrier_case[
+fn _run_interleaved_barrier_case[
     in_dtype: DType,
     ngpus: Int,
     group_size: Int,
@@ -1645,7 +1645,7 @@ def _run_interleaved_barrier_case[
     _ = signal_buffers^
 
 
-def _run_rank_validation_case[
+fn _run_rank_validation_case[
     in_dtype: DType,
     group_size: Int,
     num_cols: Int,
@@ -1801,7 +1801,7 @@ def _run_rank_validation_case[
         row_major(Coord(Index(rank0_rows, num_cols))),
     )
 
-    def two_launch_marker() raises:
+    fn two_launch_marker() raises:
         raise Error("two_launch ran with an unvalidated residual")
 
     # threshold=0 forces the two-launch arm; the default fuses at this M.
@@ -1825,7 +1825,7 @@ def _run_rank_validation_case[
     print("rank / shard-shape validation passed.")
 
 
-def _run_grouped_suite[
+fn _run_grouped_suite[
     in_dtype: DType,
     ngpus: Int,
     group_size: Int,
@@ -1900,7 +1900,7 @@ def _run_grouped_suite[
     _ = list_of_ctx^
 
 
-def _run_suite[
+fn _run_suite[
     in_dtype: DType,
     ngpus: Int,
     num_cols: Int,
@@ -2029,7 +2029,7 @@ def _run_suite[
     _ = list_of_ctx^
 
 
-def main() raises:
+fn main() raises:
     comptime in_dtype = DType.bfloat16
     comptime num_cols = 6144
 

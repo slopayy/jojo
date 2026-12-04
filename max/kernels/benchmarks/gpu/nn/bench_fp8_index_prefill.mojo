@@ -81,7 +81,7 @@ from std.utils.index import IndexList
 # Constructing the operands INSIDE this helper, from a collection whose type is
 # a TYPE parameter, makes their origins provably disjoint -- the test's
 # `_score_paged_sm100` does the same -- so the scorer call lives here.
-def _launch_scorer[
+fn _launch_scorer[
     out_dtype: DType,
     o_layout: TensorLayout,
     q_layout: TensorLayout,
@@ -137,12 +137,12 @@ def _launch_scorer[
     )
 
 
-def _exp_quantile(mean: Int, i: Int, n: Int) -> Int:
+fn _exp_quantile(mean: Int, i: Int, n: Int) -> Int:
     """Returns the `(i + 0.5) / n` quantile of an exponential with `mean`."""
     return Int(-Float64(mean) * log(1.0 - (Float64(i) + 0.5) / Float64(n)))
 
 
-def _run_name[
+fn _run_name[
     num_heads: Int,
     depth: Int,
     page_size: Int,
@@ -180,7 +180,7 @@ def _run_name[
     # fmt: on
 
 
-def execute_fp8_index_prefill[
+fn execute_fp8_index_prefill[
     num_heads: Int,
     depth: Int,
     page_size: Int,
@@ -433,7 +433,7 @@ def execute_fp8_index_prefill[
     ctx.enqueue_memset(o_device, -Scalar[out_dtype].MAX)
 
     @inline(.always)
-    def kernel_launch(launch_ctx: DeviceContext) raises {mut o_tile, imm}:
+    fn kernel_launch(launch_ctx: DeviceContext) raises {mut o_tile, imm}:
         _launch_scorer[num_heads, depth, type_of(k_collection)](
             o_tile,
             q_tile,
@@ -447,7 +447,7 @@ def execute_fp8_index_prefill[
         )
 
     @inline(.always)
-    def bench_func(mut b: Bencher) raises {imm}:
+    fn bench_func(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, kernel_launch, ctx)
 
     var name = _run_name[num_heads, depth, page_size, out_dtype](
@@ -509,7 +509,7 @@ def execute_fp8_index_prefill[
     _ = o_device
 
 
-def main() raises:
+fn main() raises:
     # GLM-5.2 replicated indexer: 32 heads on every tensor-parallel rank.
     comptime num_heads = get_defined_int["num_heads", 32]()
     comptime depth = get_defined_int["depth", 128]()

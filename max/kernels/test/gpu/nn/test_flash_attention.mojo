@@ -33,18 +33,18 @@ from nn.attention.gpu.nvidia.common import immut_tile_tensor_1d
 from std.testing import assert_almost_equal
 
 
-def is_benchmark() -> Bool:
+fn is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark" or arg == "-benchmark":
             return True
     return False
 
 
-def is_sm8(info: GPUInfo) -> Bool:
+fn is_sm8(info: GPUInfo) -> Bool:
     return info.api == "cuda" and info.compute >= 8 and info.compute < 9
 
 
-def test[
+fn test[
     qkv_type: DType,
     depth: Int,
     num_heads: Int,
@@ -153,7 +153,7 @@ def test[
     )
 
     @inline(.always)
-    def kernel_launch(
+    fn kernel_launch(
         ctx: DeviceContext,
     ) raises {var q_device, var k_device, var v_device, var output_device, imm}:
         flash_attention[decoding_warp_split_k=decoding_warp_split_k](
@@ -213,7 +213,7 @@ def test[
     ctx.enqueue_copy(output_ptr, output_ref_device_ptr)
     ctx.synchronize()
 
-    def get_rtol() -> Float64:
+    fn get_rtol() -> Float64:
         return 2e-2 if num_partitions.or_else(0) >= 4 else 1e-2
 
     var rtol = get_rtol()
@@ -241,7 +241,7 @@ def test[
     _ = output_device_ptr
 
 
-def test_depth_supported_by_gpu(info: GPUInfo) -> List[Int]:
+fn test_depth_supported_by_gpu(info: GPUInfo) -> List[Int]:
     var depths: List = [64, 128, 512]
 
     if info == materialize[H100.gpu_info]() or _is_sm10x_gpu(info):
@@ -251,7 +251,7 @@ def test_depth_supported_by_gpu(info: GPUInfo) -> List[Int]:
     return depths^
 
 
-def test_context_encoding(ctx: DeviceContext) raises:
+fn test_context_encoding(ctx: DeviceContext) raises:
     test[.bfloat16, depth=127, num_heads=2](111, 121, ctx)
 
     comptime depths = test_depth_supported_by_gpu(ctx.default_device_info)
@@ -384,7 +384,7 @@ def test_context_encoding(ctx: DeviceContext) raises:
         ](0, 0, ctx)
 
 
-def test_decoding[
+fn test_decoding[
     batch_size: Int,
     num_partitions: Optional[Int],
     split_k: Bool,
@@ -447,7 +447,7 @@ def test_decoding[
     # ](1, 208, ctx)
 
 
-def test_decoding_large_group[
+fn test_decoding_large_group[
     batch_size: Int,
     num_partitions: Optional[Int] = None,
     split_k: Bool = False,
@@ -468,7 +468,7 @@ def test_decoding_large_group[
         ](1, 2000, ctx, use_index_input=use_index_input)
 
 
-def test_flash_attention_sink_kernel(ctx: DeviceContext, seq_len: Int) raises:
+fn test_flash_attention_sink_kernel(ctx: DeviceContext, seq_len: Int) raises:
     print("test_flash_attention_sink_kernel")
     comptime batch_size = 1
     comptime num_heads = 2
@@ -552,7 +552,7 @@ def test_flash_attention_sink_kernel(ctx: DeviceContext, seq_len: Int) raises:
     var sinks_device = immut_tile_tensor_1d(sinks_dev.unsafe_ptr(), num_heads)
 
     @inline(.always)
-    def launch(ctx: DeviceContext) raises {imm}:
+    fn launch(ctx: DeviceContext) raises {imm}:
         flash_attention[sink=True](
             out_device,
             q_device,
@@ -570,7 +570,7 @@ def test_flash_attention_sink_kernel(ctx: DeviceContext, seq_len: Int) raises:
     ctx.enqueue_copy(out_ptr, out_dev)
     ctx.synchronize()
 
-    def expected_mass(sink: Float32) -> Float32:
+    fn expected_mass(sink: Float32) -> Float32:
         return Float32(num_keys) / (Float32(num_keys) + exp(sink))
 
     var want0 = expected_mass(sink_h0)
@@ -599,7 +599,7 @@ def test_flash_attention_sink_kernel(ctx: DeviceContext, seq_len: Int) raises:
     _ = sinks_dev^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_context_encoding(ctx)
         # Test flash attention with sink kernel during encoding

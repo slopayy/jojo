@@ -18,7 +18,7 @@ from max.gpu.host.info import GPUInfo, _is_sm10x_gpu
 from std.testing import assert_true
 
 
-def test_operation[
+fn test_operation[
     dtype: DType,
     target_arch: StaticString,
     op_fn: def[width: SIMDLength](
@@ -59,8 +59,8 @@ def test_operation[
     assert_true(pairwise in _compile_code[op_fn[width=8], target=target]())
 
 
-def test_add[dtype: DType, target_arch: StaticString]() raises:
-    def add[
+fn test_add[dtype: DType, target_arch: StaticString]() raises:
+    fn add[
         width: SIMDLength
     ](x: SIMD[dtype, width], y: type_of(x)) -> type_of(x):
         return x + y
@@ -68,8 +68,8 @@ def test_add[dtype: DType, target_arch: StaticString]() raises:
     test_operation[dtype, target_arch, add, "add"]()
 
 
-def test_sub[dtype: DType, target_arch: StaticString]() raises:
-    def sub[
+fn test_sub[dtype: DType, target_arch: StaticString]() raises:
+    fn sub[
         width: SIMDLength
     ](x: SIMD[dtype, width], y: type_of(x)) -> type_of(x):
         return x - y
@@ -77,8 +77,8 @@ def test_sub[dtype: DType, target_arch: StaticString]() raises:
     test_operation[dtype, target_arch, sub, "sub"]()
 
 
-def test_mul[dtype: DType, target_arch: StaticString]() raises:
-    def mul[
+fn test_mul[dtype: DType, target_arch: StaticString]() raises:
+    fn mul[
         width: SIMDLength
     ](x: SIMD[dtype, width], y: type_of(x)) -> type_of(x):
         return x * y
@@ -86,13 +86,13 @@ def test_mul[dtype: DType, target_arch: StaticString]() raises:
     test_operation[dtype, target_arch, mul, "mul"]()
 
 
-def test_half_float_instruction_selection() raises:
-    def test_operations[dtype: DType, target_arch: StaticString]() raises:
+fn test_half_float_instruction_selection() raises:
+    fn test_operations[dtype: DType, target_arch: StaticString]() raises:
         test_add[dtype, target_arch]()
         test_sub[dtype, target_arch]()
         test_mul[dtype, target_arch]()
 
-    def test_types[dtype: DType]() raises:
+    fn test_types[dtype: DType]() raises:
         test_operations[dtype, "sm_80"]()
         test_operations[dtype, "sm_90"]()
 
@@ -100,13 +100,13 @@ def test_half_float_instruction_selection() raises:
     test_types[.float16]()
 
 
-def test_fma[dtype: DType]() raises:
-    def fma[
+fn test_fma[dtype: DType]() raises:
+    fn fma[
         width: SIMDLength
     ](x: SIMD[dtype, width], y: type_of(x), z: type_of(x)) -> type_of(x):
         return x * y + z
 
-    def fma_manual[
+    fn fma_manual[
         width: SIMDLength
     ](x: SIMD[dtype, width], y: type_of(x), z: type_of(x)) -> type_of(x):
         return x.fma(y, z)
@@ -125,8 +125,8 @@ def test_fma[dtype: DType]() raises:
         assert_true("fma.rn.f16x2 " in _compile_code[fma[width=8]]())
 
 
-def test_cast() raises:
-    def cast[
+fn test_cast() raises:
+    fn cast[
         src_type: DType, dst_type: DType, width: SIMDLength
     ](src: SIMD[src_type, width]) -> SIMD[dst_type, width]:
         return src.cast[dst_type]()
@@ -157,7 +157,7 @@ def test_cast() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     test_half_float_instruction_selection()
 
     test_fma[.bfloat16]()

@@ -44,7 +44,7 @@ comptime WARMUP: Int = 5
 comptime ITERS: Int = 30
 
 
-def _median(times: List[Float64]) -> Float64:
+fn _median(times: List[Float64]) -> Float64:
     var s = List[Float64]()
     for t in times:
         var inserted = False
@@ -58,7 +58,7 @@ def _median(times: List[Float64]) -> Float64:
     return s[len(s) // 2]
 
 
-def gated_delta_conv1d_sequential_reference[
+fn gated_delta_conv1d_sequential_reference[
     work_dtype: DType,  # for qkv_input_ragged / conv_weight / conv_output_ragged
     state_dtype: DType,  # for the conv_state pool (typically bf16)
     KERNEL_SIZE: Int,
@@ -202,7 +202,7 @@ def gated_delta_conv1d_sequential_reference[
         )
 
 
-def _bench(
+fn _bench(
     ctx: DeviceContext,
     num_seqs: Int,
     seq_len: Int,
@@ -296,7 +296,7 @@ def _bench(
         ]
     ]()
 
-    def launch_new(
+    fn launch_new(
         lctx: DeviceContext,
     ) raises {
         imm compiled_new,
@@ -330,7 +330,7 @@ def _bench(
             block_dim=(CONV1D_BLOCK_DIM,),
         )
 
-    def launch_old(
+    fn launch_old(
         lctx: DeviceContext,
     ) raises {
         imm compiled_old,
@@ -411,7 +411,7 @@ def _bench(
     _ = out_old_d^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         print("gated_delta_conv1d, median us per call (fp32 work, bf16 pool)")
         # Production Qwen3.8-27B TP2 prefill shard.

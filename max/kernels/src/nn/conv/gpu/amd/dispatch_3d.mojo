@@ -68,7 +68,7 @@ from nn.conv.gpu.amd.amd_4wave_conv import amd_4wave_conv
 
 
 @__name(t"amd_4wave_3d_transpose_qrscf_to_fk_kpad_{dtype}")
-def _transpose_qrscf_to_fk_kpad[
+fn _transpose_qrscf_to_fk_kpad[
     dtype: DType,
 ](
     src_ptr: UnsafePointer[Scalar[dtype], ImmutAnyOrigin],
@@ -112,7 +112,7 @@ def _transpose_qrscf_to_fk_kpad[
 
 
 @__name(t"amd_4wave_3d_transpose_fcqrs_to_fk_kpad_{dtype}")
-def _transpose_fcqrs_to_fk_kpad[
+fn _transpose_fcqrs_to_fk_kpad[
     dtype: DType,
 ](
     src_ptr: UnsafePointer[Scalar[dtype], ImmutAnyOrigin],
@@ -162,7 +162,7 @@ def _transpose_fcqrs_to_fk_kpad[
 # ---------------------------------------------------------------------------
 
 
-def dispatch_amd_4wave_conv3d[
+fn dispatch_amd_4wave_conv3d[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -384,7 +384,7 @@ def dispatch_amd_4wave_conv3d[
         comptime if _all_dhw_static:
 
             @inline(.always)
-            def _launch_static[
+            fn _launch_static[
                 stride_v: Int, pad_d_c: Int, pad_hw_c: Int
             ]() raises {imm} -> Bool:
                 comptime _eff_Q = _Q
@@ -570,7 +570,7 @@ def dispatch_amd_4wave_conv3d[
             # output dims, then call the kernel via use_runtime_hw=True.
 
             @inline(.always)
-            def _launch_runtime[
+            fn _launch_runtime[
                 stride_v: Int, pad_d_c: Int, pad_hw_c: Int
             ]() raises {imm}:
                 var _rt_N = Int(input.dim[0]())

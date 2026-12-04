@@ -22,7 +22,7 @@ comptime data4x4: List[List[Int]] = [
 ]
 
 
-def test_gridv1_init() raises:
+fn test_gridv1_init() raises:
     var grid = Grid(4, 4, materialize[data4x4]())
     assert_equal(4, grid.rows)
     assert_equal(4, grid.cols)
@@ -30,7 +30,7 @@ def test_gridv1_init() raises:
         assert_equal(materialize[data4x4]()[row], grid.data[row])
 
 
-def test_gridv1_index() raises:
+fn test_gridv1_index() raises:
     var grid = Grid(4, 4, materialize[data4x4]())
     for row in range(4):
         for col in range(4):
@@ -41,14 +41,14 @@ def test_gridv1_index() raises:
             assert_equal(0, grid[row, col])
 
 
-def test_gridv1_str() raises:
+fn test_gridv1_str() raises:
     var grid = Grid(4, 4, materialize[data4x4]())
     var grid_str = String(grid)
     var str4x4 = " ** \n**  \n  **\n*  *"
     assert_equal(str4x4, grid_str)
 
 
-def test_gridv1_evolve() raises:
+fn test_gridv1_evolve() raises:
     var data_gen2 = [
         [0, 0, 1, 0],
         [1, 0, 0, 0],
@@ -75,5 +75,5 @@ def test_gridv1_evolve() raises:
             assert_equal(data_gen3[row][col], grid_gen3[row, col])
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

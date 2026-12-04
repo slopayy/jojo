@@ -39,12 +39,12 @@ from std.testing import (
 )
 
 
-def test_dict_construction() raises:
+fn test_dict_construction() raises:
     _ = Dict[Int, Int]()
     _ = Dict[String, Int]()
 
 
-def test_dict_lazy_allocation() raises:
+fn test_dict_lazy_allocation() raises:
     var d = Dict[Int, Int]()
     assert_equal(d._reserved(), 0)
     assert_equal(len(d), 0)
@@ -123,7 +123,7 @@ def test_dict_lazy_allocation() raises:
     assert_equal(d._reserved(), 16)
 
 
-def test_dict_literals() raises:
+fn test_dict_literals() raises:
     var a = {"foo": 1, "bar": 2}
     assert_equal(a["foo"], 1)
 
@@ -134,7 +134,7 @@ def test_dict_literals() raises:
     assert_false(4 in b)
 
 
-def test_dict_fromkeys() raises:
+fn test_dict_fromkeys() raises:
     comptime keys = [String("a"), "b"]
     var expected_dict = Dict[String, Int]()
     expected_dict["a"] = 1
@@ -150,7 +150,7 @@ def test_dict_fromkeys() raises:
         assert_equal(dict[k], v)
 
 
-def test_dict_fromkeys_optional() raises:
+fn test_dict_fromkeys_optional() raises:
     comptime keys = [String("a"), "b", "c"]
     var expected_dict: Dict[String, Optional[Int]] = {
         "a": None,
@@ -168,7 +168,7 @@ def test_dict_fromkeys_optional() raises:
         assert_false(v)
 
 
-def test_dict_fromkeys_duplicate_keys() raises:
+fn test_dict_fromkeys_duplicate_keys() raises:
     # Duplicate keys in the input list collapse to a single entry (matching
     # Python's `dict.fromkeys`), all sharing the given value.
     comptime keys = [String("a"), "b", "a", "c", "b"]
@@ -180,7 +180,7 @@ def test_dict_fromkeys_duplicate_keys() raises:
     assert_equal(dict["c"], 7)
 
 
-def test_dict_fromkeys_iterable() raises:
+fn test_dict_fromkeys_iterable() raises:
     # `fromkeys` accepts any borrowed `Iterable`, not just `List`. Duplicate
     # keys collapse to a single entry.
     var keys: Array[String, 4] = ["a", "b", "a", "c"]
@@ -192,7 +192,7 @@ def test_dict_fromkeys_iterable() raises:
     assert_equal(dict["c"], 7)
 
 
-def test_dict_fromkeys_moving() raises:
+fn test_dict_fromkeys_moving() raises:
     # Transferring the iterable with `^` selects the move overload of
     # `fromkeys`, consuming it and moving keys into the new dictionary.
     # Duplicate keys collapse to a single entry.
@@ -205,7 +205,7 @@ def test_dict_fromkeys_moving() raises:
     assert_equal(dict["c"], 7)
 
 
-def test_basic() raises:
+fn test_basic() raises:
     var dict: Dict[String, Int] = {}
     dict["a"] = 1
     dict["b"] = 2
@@ -219,7 +219,7 @@ def test_basic() raises:
     assert_equal(17, dict["a"])
 
 
-def test_basic_no_copies() raises:
+fn test_basic_no_copies() raises:
     var dict = Dict[String, Int]()
     dict["a"] = 1
     dict["b"] = 2
@@ -228,7 +228,7 @@ def test_basic_no_copies() raises:
     assert_equal(2, dict["b"])
 
 
-def test_multiple_resizes() raises:
+fn test_multiple_resizes() raises:
     var dict: Dict[String, Int] = {}
     for i in range(20):
         dict[String("key", i)] = i + 1
@@ -236,7 +236,7 @@ def test_multiple_resizes() raises:
     assert_equal(20, dict["key19"])
 
 
-def test_bool_conversion() raises:
+fn test_bool_conversion() raises:
     var dict: Dict[String, Int] = {}
     assert_false(dict)
     dict["a"] = 1
@@ -249,14 +249,14 @@ def test_bool_conversion() raises:
     assert_false(dict)
 
 
-def test_big_dict() raises:
+fn test_big_dict() raises:
     var dict: Dict[String, Int] = {}
     for i in range(2000):
         dict[String("key", i)] = i + 1
     assert_equal(2000, len(dict))
 
 
-def test_dict_string_representation_string_int() raises:
+fn test_dict_string_representation_string_int() raises:
     var d: Dict[String, Int] = {"a": 1, "b": 2}
     check_write_to(d, expected="{a: 1, b: 2}", is_repr=False)
     check_write_to(
@@ -266,7 +266,7 @@ def test_dict_string_representation_string_int() raises:
     )
 
 
-def test_dict_string_representation_int_int() raises:
+fn test_dict_string_representation_int_int() raises:
     var d: Dict[Int, Int] = {1: 2, 3: 4}
     check_write_to(d, expected="{1: 2, 3: 4}", is_repr=False)
     check_write_to(
@@ -279,7 +279,7 @@ def test_dict_string_representation_int_int() raises:
     )
 
 
-def test_compact() raises:
+fn test_compact() raises:
     var dict: Dict[String, Int] = {}
     for i in range(20):
         var key = String("key", i)
@@ -288,7 +288,7 @@ def test_compact() raises:
     assert_equal(0, len(dict))
 
 
-def test_compact_with_elements() raises:
+fn test_compact_with_elements() raises:
     var dict: Dict[String, Int] = {}
     for i in range(5):
         var key = String("key", i)
@@ -300,7 +300,7 @@ def test_compact_with_elements() raises:
     assert_equal(5, len(dict))
 
 
-def test_pop_default() raises:
+fn test_pop_default() raises:
     var dict: Dict[String, Int] = {}
     dict["a"] = 1
     dict["b"] = 2
@@ -310,7 +310,7 @@ def test_pop_default() raises:
     assert_equal(-1, dict.pop("c", -1))
 
 
-def test_key_error() raises:
+fn test_key_error() raises:
     var dict: Dict[String, Int] = {}
 
     with assert_raises(contains="KeyError"):
@@ -319,7 +319,7 @@ def test_key_error() raises:
         _ = dict.pop("a")
 
 
-def _test_iter_bounds[
+fn _test_iter_bounds[
     I: Iterator, //
 ](
     var dict_iter: I,
@@ -339,7 +339,7 @@ def _test_iter_bounds[
     assert_equal(Optional(0), upper)
 
 
-def test_iter() raises:
+fn test_iter() raises:
     var dict: Dict[String, Int] = {}
     dict["a"] = 1
     dict["b"] = 2
@@ -357,7 +357,7 @@ def test_iter() raises:
         _ = it.__next__()  # raises StopIteration
 
 
-def test_iter_keys() raises:
+fn test_iter_keys() raises:
     var dict: Dict[String, Int] = {}
     dict["a"] = 1
     dict["b"] = 2
@@ -370,7 +370,7 @@ def test_iter_keys() raises:
     _test_iter_bounds(dict.keys(), len(dict))
 
 
-def test_iter_values() raises:
+fn test_iter_values() raises:
     var dict: Dict[String, Int] = {}
     dict["a"] = 1
     dict["b"] = 2
@@ -383,7 +383,7 @@ def test_iter_values() raises:
     _test_iter_bounds(dict.values(), len(dict))
 
 
-def test_iter_values_mut() raises:
+fn test_iter_values_mut() raises:
     var dict: Dict[String, Int] = {}
     dict["a"] = 1
     dict["b"] = 2
@@ -397,7 +397,7 @@ def test_iter_values_mut() raises:
     _test_iter_bounds(dict.values(), len(dict))
 
 
-def test_iter_items() raises:
+fn test_iter_items() raises:
     var dict: Dict[String, Int] = {}
     dict["a"] = 1
     dict["b"] = 2
@@ -415,7 +415,7 @@ def test_iter_items() raises:
     # _test_iter_bounds(dict.values(), len(dict))
 
 
-def test_iter_take_items() raises:
+fn test_iter_take_items() raises:
     var dict: Dict[Int, String] = {0: "a", 1: "b", 2: "c"}
 
     var values = String()
@@ -437,7 +437,7 @@ def test_iter_take_items() raises:
             _ = dict[i]
 
 
-def test_iter_take_items_owned() raises:
+fn test_iter_take_items_owned() raises:
     # Test that dict `take_items()` works with non-Copyable values
     var dict = Dict[MoveOnly[Int], String]()
     dict[MoveOnly(0)] = "a"
@@ -463,7 +463,7 @@ def test_iter_take_items_owned() raises:
             _ = dict[MoveOnly(i)]
 
 
-def test_iter_take_items_empty() raises:
+fn test_iter_take_items_empty() raises:
     var dict: Dict[Int, String] = {}
 
     var count = 0
@@ -473,7 +473,7 @@ def test_iter_take_items_empty() raises:
     assert_equal(count, 0)
 
 
-def test_dict_contains() raises:
+fn test_dict_contains() raises:
     var dict: Dict[String, Int] = {}
     dict["abc"] = 1
     dict["def"] = 2
@@ -482,7 +482,7 @@ def test_dict_contains() raises:
     assert_false("c" in dict)
 
 
-def test_dict_copy() raises:
+fn test_dict_copy() raises:
     var orig: Dict[String, Int] = {}
     orig["a"] = 1
 
@@ -497,7 +497,7 @@ def test_dict_copy() raises:
     assert_equal(1, orig["a"])
 
 
-def test_dict_copy_delete_original() raises:
+fn test_dict_copy_delete_original() raises:
     var orig: Dict[String, Int] = {}
     orig["a"] = 1
 
@@ -508,7 +508,7 @@ def test_dict_copy_delete_original() raises:
     assert_equal(1, copy["a"])
 
 
-def test_dict_copy_add_new_item() raises:
+fn test_dict_copy_add_new_item() raises:
     var orig: Dict[String, Int] = {}
     orig["a"] = 1
 
@@ -522,7 +522,7 @@ def test_dict_copy_add_new_item() raises:
     assert_false(String(2) in orig)
 
 
-def test_dict_copy_calls_copy_constructor() raises:
+fn test_dict_copy_calls_copy_constructor() raises:
     var orig: Dict[String, CopyCounter[]] = {}
     orig["a"] = CopyCounter()
 
@@ -534,7 +534,7 @@ def test_dict_copy_calls_copy_constructor() raises:
     assert_equal(1, copy._find_ref("a").copy_count)
 
 
-def test_dict_update_nominal() raises:
+fn test_dict_update_nominal() raises:
     var orig: Dict[String, Int] = {}
     orig["a"] = 1
     orig["b"] = 2
@@ -550,7 +550,7 @@ def test_dict_update_nominal() raises:
     assert_equal(orig["c"], 4)
 
 
-def test_dict_update_empty_origin() raises:
+fn test_dict_update_empty_origin() raises:
     var orig: Dict[String, Int] = {}
     var new: Dict[String, Int] = {}
     new["b"] = 3
@@ -562,7 +562,7 @@ def test_dict_update_empty_origin() raises:
     assert_equal(orig["c"], 4)
 
 
-def test_dict_or() raises:
+fn test_dict_or() raises:
     var orig: Dict[String, Int] = {}
     var new: Dict[String, Int] = {}
 
@@ -622,7 +622,7 @@ def test_dict_or() raises:
     assert_equal(len(orig | new), 0)
 
 
-def test_dict_update_empty_new() raises:
+fn test_dict_update_empty_new() raises:
     var orig: Dict[String, Int] = {}
     orig["a"] = 1
     orig["b"] = 2
@@ -640,17 +640,17 @@ def test_dict_update_empty_new() raises:
 struct DummyKey(KeyElement):
     var value: Int
 
-    def __hash__[H: Hasher](self, mut hasher: H):
+    fn __hash__[H: Hasher](self, mut hasher: H):
         return self.value.__hash__(hasher)
 
-    def __eq__(self, other: DummyKey) -> Bool:
+    fn __eq__(self, other: DummyKey) -> Bool:
         return self.value == other.value
 
-    def __ne__(self, other: DummyKey) -> Bool:
+    fn __ne__(self, other: DummyKey) -> Bool:
         return self.value != other.value
 
 
-def test_mojo_issue_1729() raises:
+fn test_mojo_issue_1729() raises:
     var keys = [
         7005684093727295727,
         2833576045803927472,
@@ -669,7 +669,7 @@ def test_mojo_issue_1729() raises:
         assert_equal(i, d[DummyKey(key)])
 
 
-def _test_taking_owned_kwargs_dict(var **kwargs: Int) raises:
+fn _test_taking_owned_kwargs_dict(var **kwargs: Int) raises:
     assert_equal(len(kwargs), 2)
 
     assert_true("fruit" in kwargs)
@@ -711,14 +711,14 @@ def _test_taking_owned_kwargs_dict(var **kwargs: Int) raises:
     assert_equal(sum, 19)
 
 
-def test_owned_kwargs_dict() raises:
+fn test_owned_kwargs_dict() raises:
     var owned_kwargs = StringDict[Int]()
     owned_kwargs._insert("fruit", 8)
     owned_kwargs._insert("dessert", 9)
     _test_taking_owned_kwargs_dict(**owned_kwargs^)
 
 
-def test_string_dict_string_span_getitem() raises:
+fn test_string_dict_string_span_getitem() raises:
     var kwargs = StringDict[Int]()
     kwargs._insert("fruit", 8)
     kwargs._insert("dessert", 9)
@@ -736,7 +736,7 @@ def test_string_dict_string_span_getitem() raises:
         _ = kwargs[StringSpan("salad")]
 
 
-def test_string_dict_write_to() raises:
+fn test_string_dict_write_to() raises:
     var kwargs = StringDict[Int]()
     kwargs._insert("a", 1)
     kwargs._insert("b", 2)
@@ -748,7 +748,7 @@ def test_string_dict_write_to() raises:
     )
 
 
-def test_string_dict_write_to_empty() raises:
+fn test_string_dict_write_to_empty() raises:
     var kwargs = StringDict[Int]()
     check_write_to(kwargs, expected="{}", is_repr=False)
     check_write_to(
@@ -758,7 +758,7 @@ def test_string_dict_write_to_empty() raises:
     )
 
 
-def test_find_get() raises:
+fn test_find_get() raises:
     var some_dict: Dict[String, Int] = {}
     some_dict["key"] = 1
     assert_equal(some_dict.find("key"), Optional(1))
@@ -767,7 +767,7 @@ def test_find_get() raises:
     assert_equal(some_dict.get("not_key", 0), 0)
 
 
-def test_dict_popitem() raises:
+fn test_dict_popitem() raises:
     var dict: Dict[String, Int] = {}
     dict["a"] = 1
     dict["b"] = 2
@@ -785,7 +785,7 @@ def test_dict_popitem() raises:
         _ = dict.popitem()
 
 
-def test_dict_popitem_full_drain() raises:
+fn test_dict_popitem_full_drain() raises:
     # `popitem` truncates the insertion-order array as it goes, so drain a dict
     # big enough to have resized and confirm LIFO order still holds throughout,
     # both with and without interleaved removals leaving tombstones behind.
@@ -822,7 +822,7 @@ def test_dict_popitem_full_drain() raises:
         _ = dict.popitem()
 
 
-def test_pop_string_values() raises:
+fn test_pop_string_values() raises:
     var dict: Dict[String, String] = {}
     dict["mojo"] = "lang"
     dict["max"] = "engine"
@@ -837,7 +837,7 @@ def test_pop_string_values() raises:
         _ = dict.pop("absent")
 
 
-def test_clear() raises:
+fn test_clear() raises:
     var some_dict: Dict[String, Int] = {}
     some_dict["key"] = 1
     some_dict.clear()
@@ -849,7 +849,7 @@ def test_clear() raises:
     assert_equal(len(some_dict), 0)
 
 
-def test_init_initial_capacity() raises:
+fn test_init_initial_capacity() raises:
     var initial_capacity = 14
     var x = Dict[Int, Int](capacity=initial_capacity)
     assert_equal(x._reserved(), 16)
@@ -870,7 +870,7 @@ def test_init_initial_capacity() raises:
     assert_equal(w._reserved(), 16)
 
 
-def test_dict_setdefault() raises:
+fn test_dict_setdefault() raises:
     var some_dict: Dict[String, Int] = {}
     some_dict["key1"] = 1
     some_dict["key2"] = 2
@@ -892,10 +892,10 @@ def test_dict_setdefault() raises:
     assert_equal(0, other_dict["b"].copy_count)
 
 
-def test_compile_time_dict() raises:
+fn test_compile_time_dict() raises:
     comptime N = 10
 
-    def _get_dict() -> Dict[String, Int32, default_comp_time_hasher]:
+    fn _get_dict() -> Dict[String, Int32, default_comp_time_hasher]:
         var res = Dict[String, Int32, default_comp_time_hasher]()
         for i in range(N):
             res[String(i)] = Int32(i)
@@ -908,7 +908,7 @@ def test_compile_time_dict() raises:
         assert_equal(val, Optional(Int32(i)))
 
 
-def test_dict_comprehension() raises:
+fn test_dict_comprehension() raises:
     var d1 = {x: x * x for x in range(10) if x & 1}
     assert_equal(d1, {1: 1, 3: 9, 5: 25, 7: 49, 9: 81})
 
@@ -922,7 +922,7 @@ def test_dict_comprehension() raises:
     assert_equal(s2, d1reference)
 
 
-def test_dict_repr_wrap() raises:
+fn test_dict_repr_wrap() raises:
     var tmp_dict = {"one": 1.0, "two": 2.0}
     assert_equal(
         repr(tmp_dict),
@@ -934,7 +934,7 @@ def test_dict_repr_wrap() raises:
     )
 
 
-def test_popitem_no_copies() raises:
+fn test_popitem_no_copies() raises:
     var dict: Dict[String, CopyCounter[]] = {}
     dict["a"] = CopyCounter()
     dict["b"] = CopyCounter()
@@ -952,7 +952,7 @@ def test_popitem_no_copies() raises:
         _ = dict.popitem()
 
 
-def test_dict_key_error_repr() raises:
+fn test_dict_key_error_repr() raises:
     var e = DictKeyError[Int]()
     check_write_to(
         e, expected="DictKeyError[SIMD[DType.int, 1]]()", is_repr=False
@@ -962,13 +962,13 @@ def test_dict_key_error_repr() raises:
     )
 
 
-def test_empty_dict_error_repr() raises:
+fn test_empty_dict_error_repr() raises:
     var e = EmptyDictError()
     check_write_to(e, expected="EmptyDictError()", is_repr=False)
     check_write_to(e, expected="EmptyDictError()", is_repr=True)
 
 
-def test_high_fill() raises:
+fn test_high_fill() raises:
     """Fill a dict near its 7/8 load factor to exercise resize triggers."""
     var d = Dict[Int, Int]()
     # Insert enough to trigger multiple resizes (initial capacity is 16,
@@ -981,7 +981,7 @@ def test_high_fill() raises:
         assert_equal(d[i], i * 2)
 
 
-def test_tombstone_accumulation() raises:
+fn test_tombstone_accumulation() raises:
     """Repeatedly insert and delete to accumulate tombstones without resize."""
     var d = Dict[Int, Int]()
     # Pre-fill with 10 entries
@@ -997,7 +997,7 @@ def test_tombstone_accumulation() raises:
         assert_equal(d[i], i)
 
 
-def test_ctrl_mirroring_boundary() raises:
+fn test_ctrl_mirroring_boundary() raises:
     """Keys landing near the end of the ctrl array exercise mirror bytes."""
     var d = Dict[Int, Int](capacity=16)
     # Insert keys that, when hashed, are likely to probe at positions
@@ -1017,7 +1017,7 @@ def test_ctrl_mirroring_boundary() raises:
         assert_equal(d[i], i)
 
 
-def test_delete_and_relookup() raises:
+fn test_delete_and_relookup() raises:
     """Delete entries then look them up to ensure correct miss detection."""
     var d = Dict[Int, Int]()
     for i in range(50):
@@ -1034,7 +1034,7 @@ def test_delete_and_relookup() raises:
         assert_equal(d[i], i)
 
 
-def test_order_preserved_after_heavy_deletion() raises:
+fn test_order_preserved_after_heavy_deletion() raises:
     """Insertion order is preserved even after many deletions."""
     var d = Dict[Int, Int]()
     for i in range(20):
@@ -1050,7 +1050,7 @@ def test_order_preserved_after_heavy_deletion() raises:
     assert_equal(idx, 20)
 
 
-def test_order_compaction() raises:
+fn test_order_compaction() raises:
     """The _order array is compacted when it has too many stale entries."""
     # Use a large initial capacity so inserts+deletes don't trigger resize,
     # allowing stale entries to accumulate in _order until compaction fires.
@@ -1081,7 +1081,7 @@ def test_order_compaction() raises:
     assert_equal(keys[10], 1000)
 
 
-def test_reversed_items() raises:
+fn test_reversed_items() raises:
     """Reversed item iteration must use _order, not _capacity."""
     # Fresh dict: reversed items should be reverse insertion order
     var d = Dict[String, Int]()
@@ -1133,7 +1133,7 @@ def test_reversed_items() raises:
     assert_equal(count, 0)
 
 
-def test_minimum_capacity() raises:
+fn test_minimum_capacity() raises:
     """Once allocated, the minimum capacity is GROUP_WIDTH (16) for SIMD correctness.
     """
     var d = Dict[Int, Int](capacity=16)
@@ -1144,7 +1144,7 @@ def test_minimum_capacity() raises:
     assert_true(d2._reserved() >= GROUP_WIDTH)
 
 
-def test_inplace_rehash() raises:
+fn test_inplace_rehash() raises:
     """In-place rehash reclaims tombstones without growing capacity."""
     var capacity = 16
     var max_load = capacity * 7 // 8  # 14
@@ -1174,7 +1174,7 @@ def test_inplace_rehash() raises:
     assert_equal(d[100], 100)
 
 
-def test_inplace_rehash_preserves_order() raises:
+fn test_inplace_rehash_preserves_order() raises:
     """In-place rehash preserves iteration (insertion) order."""
     var capacity = 16
     var max_load = capacity * 7 // 8  # 14
@@ -1199,7 +1199,7 @@ def test_inplace_rehash_preserves_order() raises:
     assert_equal(keys[7], 99)
 
 
-def test_tombstone_heavy_no_capacity_growth() raises:
+fn test_tombstone_heavy_no_capacity_growth() raises:
     """Repeated insert/delete cycles should not grow capacity unboundedly."""
     var capacity = 16
     var d = Dict[Int, Int](capacity=capacity)
@@ -1217,7 +1217,7 @@ def test_tombstone_heavy_no_capacity_growth() raises:
     assert_equal(d._reserved(), initial_cap)
 
 
-def test_high_load_still_doubles() raises:
+fn test_high_load_still_doubles() raises:
     """When most slots are genuinely occupied, resize should still double."""
     var max_load = 14
     var d = Dict[Int, Int](capacity=max_load)
@@ -1232,7 +1232,7 @@ def test_high_load_still_doubles() raises:
     assert_equal(d._reserved(), 32)
 
 
-def test_inplace_rehash_string_keys() raises:
+fn test_inplace_rehash_string_keys() raises:
     """In-place rehash works with non-trivial key types."""
     var capacity = 16
     var max_load = capacity * 7 // 8  # 14
@@ -1261,7 +1261,7 @@ def test_inplace_rehash_string_keys() raises:
     assert_equal(d["new_key"], "new_val")
 
 
-def test_inplace_rehash_via_setdefault() raises:
+fn test_inplace_rehash_via_setdefault() raises:
     """`setdefault` triggers in-place rehash correctly."""
     var capacity = 16
     var max_load = capacity * 7 // 8  # 14
@@ -1288,7 +1288,7 @@ def test_inplace_rehash_via_setdefault() raises:
     assert_equal(d[200], 200)
 
 
-def test_inplace_rehash_all_deleted() raises:
+fn test_inplace_rehash_all_deleted() raises:
     """In-place rehash when _len == 0 (all entries deleted)."""
     var capacity = 16
     var max_load = capacity * 7 // 8  # 14
@@ -1310,10 +1310,10 @@ def test_inplace_rehash_all_deleted() raises:
     assert_equal(d[999], 999)
 
 
-def test_compile_time_dict_with_rehash() raises:
+fn test_compile_time_dict_with_rehash() raises:
     """Compile-time dict that triggers in-place rehash."""
 
-    def _build_dict() -> Dict[String, Int32, default_comp_time_hasher]:
+    fn _build_dict() -> Dict[String, Int32, default_comp_time_hasher]:
         var capacity = 16
         var max_load = capacity * 7 // 8  # 14
         var keep = 4
@@ -1339,7 +1339,7 @@ def test_compile_time_dict_with_rehash() raises:
     assert_equal(ct_val, Optional[Int32](42))
 
 
-def test_inplace_rehash_via_update() raises:
+fn test_inplace_rehash_via_update() raises:
     """`update()` on a tombstone-heavy dict triggers in-place rehash."""
     var capacity = 16
     var max_load = capacity * 7 // 8  # 14
@@ -1370,7 +1370,7 @@ def test_inplace_rehash_via_update() raises:
         assert_equal(d[200 + i], 200 + i)
 
 
-def test_dict_eq() raises:
+fn test_dict_eq() raises:
     # Equal dicts
     assert_equal(Dict[String, Int](), Dict[String, Int]())
     assert_equal({"a": 1, "b": 2}, {"a": 1, "b": 2})
@@ -1395,7 +1395,7 @@ def test_dict_eq() raises:
     assert_true({"a": 1} != {"b": 1})
 
 
-def test_dict_hash() raises:
+fn test_dict_hash() raises:
     # Same content, same hash
     assert_equal(hash({"a": 1, "b": 2}), hash({"a": 1, "b": 2}))
 
@@ -1417,7 +1417,7 @@ def test_dict_hash() raises:
     assert_equal(hash(Dict[String, Int]()), hash(Dict[String, Int]()))
 
 
-def test_dict_float_signed_zero_key() raises:
+fn test_dict_float_signed_zero_key() raises:
     var d = Dict[Float64, String]()
     d[Float64(0.0)] = "zero"
     d[Float64(-0.0)] = "negzero"
@@ -1432,7 +1432,7 @@ struct NonWritable(Copyable, Deinitable):
     pass
 
 
-def test_dict_conditional_conformances() raises:
+fn test_dict_conditional_conformances() raises:
     assert_true(conforms_to(Dict[Int, Int], Writable))
     assert_true(conforms_to(Dict[Int, Int], Equatable))
     assert_true(conforms_to(Dict[Int, Int], Hashable))
@@ -1465,7 +1465,7 @@ def test_dict_conditional_conformances() raises:
     assert_false(conforms_to(Dict[MoveOnly[Int], MoveOnly[Int]], Writable))
 
 
-def test_dict_iter_owned() raises:
+fn test_dict_iter_owned() raises:
     # Test that owned iteration works, for non-Copyable types
     var d = Dict[MoveOnly[String], Int]()
     d[MoveOnly("a")] = 1
@@ -1482,7 +1482,7 @@ def test_dict_iter_owned() raises:
     assert_equal(keys[2], "c")
 
 
-def test_dict_iter_owned_destroys_elements_if_not_consumed() raises:
+fn test_dict_iter_owned_destroys_elements_if_not_consumed() raises:
     var del_count = 0
     var ptr = Pointer(to=del_count).as_imm().as_unsafe_any_origin()
     var d = Dict[Int, DelCounter[ptr.origin]]()
@@ -1497,7 +1497,7 @@ def test_dict_iter_owned_destroys_elements_if_not_consumed() raises:
     assert_equal(del_count, 3)
 
 
-def test_dict_iter_owned_destroys_elements_if_partially_consumed() raises:
+fn test_dict_iter_owned_destroys_elements_if_partially_consumed() raises:
     var del_count = 0
     var ptr = Pointer(to=del_count).as_imm().as_unsafe_any_origin()
     var d = Dict[Int, DelCounter[ptr.origin]]()
@@ -1515,7 +1515,7 @@ def test_dict_iter_owned_destroys_elements_if_partially_consumed() raises:
     assert_equal(del_count, 3)
 
 
-def test_dict_iter_owned_bounds() raises:
+fn test_dict_iter_owned_bounds() raises:
     var d = Dict[String, Int]()
     d["a"] = 1
     d["b"] = 2
@@ -1531,7 +1531,7 @@ def test_dict_iter_owned_bounds() raises:
     assert_equal(it.bounds()[0], 0)
 
 
-def test_dict_move_only_value() raises:
+fn test_dict_move_only_value() raises:
     # `MoveOnly[Int]` is not `Copyable`; this exercises the conditional
     # conformance path of `Dict[K, V: Movable & Deinitable, H]`.
     assert_false(conforms_to(Dict[String, MoveOnly[Int]], Copyable))
@@ -1563,7 +1563,7 @@ def test_dict_move_only_value() raises:
     assert_equal(len(d), 0)
 
 
-def test_dict_move_only_key() raises:
+fn test_dict_move_only_key() raises:
     # `MoveOnly[Int]` is not `Copyable`; this exercises the conditional
     # conformance path of `Dict[K: Movable & Hashable & Equatable, V, H]`
     # where the key type is move-only.
@@ -1623,7 +1623,7 @@ def test_dict_move_only_key() raises:
     assert_equal(len(d), 0)
 
 
-def test_dict_move_only_key_and_value() raises:
+fn test_dict_move_only_key_and_value() raises:
     # Both K and V are move-only: confirms the orthogonal conditional
     # conformance clauses on `Dict[K, V, H]` compose correctly.
     assert_false(conforms_to(Dict[MoveOnly[Int], MoveOnly[Int]], Copyable))
@@ -1652,13 +1652,13 @@ def test_dict_move_only_key_and_value() raises:
     assert_equal(len(d), 1)
 
 
-def test_dict_conditional_implicitly_deletable() raises:
+fn test_dict_conditional_implicitly_deletable() raises:
     assert_true(conforms_to(Dict[Int, Int], Deinitable))
 
     assert_false(conforms_to(Dict[Int, ExplicitDestroy], Deinitable))
 
 
-def test_dict_deinit_with() raises:
+fn test_dict_deinit_with() raises:
     # `deinit_with` must hand every entry's key/value to the closure exactly
     # once. Uses a deletable value type because populating a linear-valued dict
     # isn't supported yet (tracked in the linear-usability follow-up).
@@ -1669,7 +1669,7 @@ def test_dict_deinit_with() raises:
 
     var destroyed = List[Int]()
 
-    def dispose(var key: Int, var value: Int) {mut}:
+    fn dispose(var key: Int, var value: Int) {mut}:
         destroyed.append(value)
 
     d^.deinit_with(dispose)
@@ -1681,13 +1681,13 @@ def test_dict_deinit_with() raises:
     assert_true(30 in destroyed)
 
 
-def test_dict_deinit_with_empty() raises:
+fn test_dict_deinit_with_empty() raises:
     # `deinit_with` on an empty (linear-valued) dict must run and free the
     # backing without invoking the closure — there are no entries.
     var d = Dict[Int, ExplicitDestroy]()
     var calls = 0
 
-    def dispose(var key: Int, var value: ExplicitDestroy) {mut}:
+    fn dispose(var key: Int, var value: ExplicitDestroy) {mut}:
         calls += 1
         value^.destroy()
 
@@ -1695,7 +1695,7 @@ def test_dict_deinit_with_empty() raises:
     assert_equal(calls, 0)
 
 
-def test_dict_clear_with() raises:
+fn test_dict_clear_with() raises:
     # `clear_with` must hand every entry's key/value to the closure exactly
     # once, empty the dict, and leave it reusable (capacity retained). Uses a
     # deletable value type since the disposal path is what's under test.
@@ -1706,7 +1706,7 @@ def test_dict_clear_with() raises:
 
     var cleared = List[Int]()
 
-    def dispose(var key: Int, var value: Int) {mut}:
+    fn dispose(var key: Int, var value: Int) {mut}:
         cleared.append(value)
 
     d.clear_with(dispose)
@@ -1724,11 +1724,11 @@ def test_dict_clear_with() raises:
     assert_equal(d[4], 40)
 
 
-def test_dict_clear_with_empty() raises:
+fn test_dict_clear_with_empty() raises:
     var d = Dict[Int, ExplicitDestroy]()
     var calls = 0
 
-    def dispose(var key: Int, var value: ExplicitDestroy) {mut}:
+    fn dispose(var key: Int, var value: ExplicitDestroy) {mut}:
         calls += 1
         value^.destroy()
 
@@ -1737,7 +1737,7 @@ def test_dict_clear_with_empty() raises:
     assert_equal(calls, 0)
 
 
-def test_dict_clear_with_linear() raises:
+fn test_dict_clear_with_linear() raises:
     # `clear_with` on a populated linear `Dict` (neither key nor value is
     # `Deinitable`). Populate via `insert`, then verify every entry
     # reaches the closure once, the dict empties, and its capacity is reused.
@@ -1745,7 +1745,7 @@ def test_dict_clear_with_linear() raises:
     var disposed = List[Int]()
     var disposed_keys = List[Int]()
 
-    def dispose_kv(
+    fn dispose_kv(
         var key: ExplicitDestroyKey, var value: ExplicitDestroy
     ) {mut}:
         disposed.append(value.value)
@@ -1753,7 +1753,7 @@ def test_dict_clear_with_linear() raises:
         key^.destroy()
         value^.destroy()
 
-    def dispose_entry(
+    fn dispose_entry(
         var entry: DictEntry[
             ExplicitDestroyKey, ExplicitDestroy, default_hasher
         ]
@@ -1803,7 +1803,7 @@ def test_dict_clear_with_linear() raises:
     assert_true(40 in disposed)
 
 
-def test_dict_insert_linear_key_and_value() raises:
+fn test_dict_insert_linear_key_and_value() raises:
     # A linear `Dict` (and a linear `Optional[DictEntry]`) has no implicit
     # destructor, so every linear value is consumed via `deinit_with` before
     # any (raising) assert runs, per the linear-in-`raises` idiom.
@@ -1811,7 +1811,7 @@ def test_dict_insert_linear_key_and_value() raises:
     var disposed = List[Int]()
     var disposed_keys = List[Int]()
 
-    def dispose_kv(
+    fn dispose_kv(
         var key: ExplicitDestroyKey, var value: ExplicitDestroy
     ) {mut}:
         disposed.append(value.value)
@@ -1819,7 +1819,7 @@ def test_dict_insert_linear_key_and_value() raises:
         key^.destroy()
         value^.destroy()
 
-    def dispose_entry(
+    fn dispose_entry(
         var entry: DictEntry[
             ExplicitDestroyKey, ExplicitDestroy, default_hasher
         ]
@@ -1879,13 +1879,13 @@ def test_dict_insert_linear_key_and_value() raises:
     assert_equal(len(disposed_keys), 3)
 
 
-def _test_taking_owned_kwargs_dict_linear_popitem(
+fn _test_taking_owned_kwargs_dict_linear_popitem(
     var **kwargs: ExplicitDestroy,
 ) raises:
     var disposed_keys = List[String]()
     var disposed_vals = List[Int]()
 
-    def dispose_kwarg(var key: String, var value: ExplicitDestroy) {mut}:
+    fn dispose_kwarg(var key: String, var value: ExplicitDestroy) {mut}:
         disposed_keys.append(key)
         disposed_vals.append(value.value)
         value^.destroy()
@@ -1906,16 +1906,16 @@ def _test_taking_owned_kwargs_dict_linear_popitem(
     assert_true(9 in disposed_vals)
 
 
-def _test_taking_owned_kwargs_dict_linear_insert_pop(
+fn _test_taking_owned_kwargs_dict_linear_insert_pop(
     var **kwargs: ExplicitDestroy,
 ) raises:
     var disposed = List[Int]()
 
-    def dispose_kwarg(var key: String, var value: ExplicitDestroy) {mut}:
+    fn dispose_kwarg(var key: String, var value: ExplicitDestroy) {mut}:
         disposed.append(value.value)
         value^.destroy()
 
-    def dispose_entry(
+    fn dispose_entry(
         var entry: DictEntry[String, ExplicitDestroy, default_comp_time_hasher]
     ) {mut}:
         entry^.deinit_with(dispose_kwarg)
@@ -1941,11 +1941,11 @@ def _test_taking_owned_kwargs_dict_linear_insert_pop(
     assert_equal(len_after_pop, 1)  # started 2 (fruit, dessert), popped dessert
 
 
-def test_owned_kwargs_dict_linear() raises:
-    def dispose_kwarg(var key: String, var value: ExplicitDestroy) {mut}:
+fn test_owned_kwargs_dict_linear() raises:
+    fn dispose_kwarg(var key: String, var value: ExplicitDestroy) {mut}:
         value^.destroy()
 
-    def dispose_val(
+    fn dispose_val(
         var entry: DictEntry[String, ExplicitDestroy, default_comp_time_hasher]
     ) {mut}:
         entry^.deinit_with(dispose_kwarg)
@@ -1965,5 +1965,5 @@ def test_owned_kwargs_dict_linear() raises:
     _test_taking_owned_kwargs_dict_linear_insert_pop(**kw2^)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -17,7 +17,7 @@ from std.collections import TypeDict
 from std.reflection import reflect
 
 
-def main():
+fn main():
     comptime td = TypeDict[
         T=Int,
         Trait=AnyType,

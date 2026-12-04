@@ -36,7 +36,7 @@ from nn.topk import TopK_2, _block_reduce_topk, _topk_dead_val
 
 
 @inline(.always)
-def block_select_topk[
+fn block_select_topk[
     T: DType,
     out_idx_type: DType,
     largest: Bool = True,

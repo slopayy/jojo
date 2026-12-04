@@ -28,7 +28,7 @@ from test_utils.math import (
 )
 
 
-def test_ulp_diff() raises:
+fn test_ulp_diff() raises:
     assert_equal(ulp_diff(Float32(1), Float32(1)), 0)
     assert_equal(ulp_diff(Float32(1), nextafter(Float32(1), Float32(2))), 1)
     assert_equal(ulp_diff(Float32(-1), nextafter(Float32(-1), Float32(-2))), 1)
@@ -47,13 +47,13 @@ def test_ulp_diff() raises:
     assert_equal(ulp_diff(Float32(0), -Float32(from_bits=Int32(1))), Int.MAX)
 
 
-def _same[
+fn _same[
     dtype: DType, //
 ](a: Scalar[dtype], b: Scalar[dtype]) -> Bool where dtype.is_floating_point():
     return (isnan(a) and isnan(b)) or a.to_bits() == b.to_bits()
 
 
-def test_log10_float64() raises:
+fn test_log10_float64() raises:
     # glibc's log10 is not correctly rounded and is up to 2 ULP from the true
     # value near 1 (e.g. log10(0.9999999999999691)), so allow 2 ULP vs libm.
     comptime max_ulp_log10 = 2
@@ -78,7 +78,7 @@ def test_log10_float64() raises:
         assert_true(_same(r[i], log10(v[i])))
 
 
-def test_log10_float32() raises:
+fn test_log10_float32() raises:
     # Against float64 libm rounded to float32; that reference is itself
     # within 1 ULP of the true value.
     for x in log10_f32_inputs():
@@ -101,7 +101,7 @@ def test_log10_float32() raises:
         assert_true(_same(r[i], log10(v[i])))
 
 
-def test_log10_float16_exhaustive() raises:
+fn test_log10_float16_exhaustive() raises:
     # Every float16 bit pattern against float64 libm rounded to float16.
     var max_d = 0
     for bits in range(1 << 16):
@@ -120,7 +120,7 @@ def test_log10_float16_exhaustive() raises:
     print("log10 float16 max ulp vs libm:", max_d)
 
 
-def test_log10_subnormal() raises:
+fn test_log10_subnormal() raises:
     """The log reduction reads a subnormal's exponent from its bits, so the
     smallest and largest subnormal inputs survive flush-to-zero targets. The
     GPU suite repeats this on device; it does not run on macOS."""
@@ -151,5 +151,5 @@ def test_log10_subnormal() raises:
     assert_true(isnan(log10(-bitcast[.float64](f64_min_subnormal_bits))))
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

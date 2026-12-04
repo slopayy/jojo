@@ -60,7 +60,7 @@ from shmem.ep_comm import (
 # ===-----------------------------------------------------------------------===#
 # Test
 # ===-----------------------------------------------------------------------===#
-def _test_swiglu_interleave[
+fn _test_swiglu_interleave[
     num_experts: Int,
     N: Int,
     K: Int,
@@ -678,7 +678,7 @@ def _test_swiglu_interleave[
     _ = S_perm_device^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Kimi K2.5 gate-up-proj: N=4096, K=7168 → H=2048.
         # H % (NVFP4_SF_VECTOR_SIZE * SF_ATOM_K) = 2048 % 64 = 0  ✓

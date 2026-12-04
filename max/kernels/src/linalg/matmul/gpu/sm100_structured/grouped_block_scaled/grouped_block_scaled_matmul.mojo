@@ -74,7 +74,7 @@ from .grouped_block_scaled_smem import GroupedBlockScaledSmem
 # =============================================================================
 
 
-def validate_grouped_gemm_constraints[
+fn validate_grouped_gemm_constraints[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -137,7 +137,7 @@ def validate_grouped_gemm_constraints[
 # =============================================================================
 
 
-def grouped_block_scaled_matmul[
+fn grouped_block_scaled_matmul[
     transpose_b: Bool,
     max_groups: Int,
     *,
@@ -216,7 +216,7 @@ def grouped_block_scaled_matmul[
     )
 
 
-def grouped_block_scaled_matmul[
+fn grouped_block_scaled_matmul[
     ComputeFnType: ElementwiseComputeFn,
     //,
     transpose_b: Bool,
@@ -298,7 +298,7 @@ def grouped_block_scaled_matmul[
     )
 
 
-def _grouped_block_scaled_matmul_impl[
+fn _grouped_block_scaled_matmul_impl[
     ComputeFnType: ElementwiseComputeFn,
     //,
     transpose_b: Bool,
@@ -615,7 +615,7 @@ def _grouped_block_scaled_matmul_impl[
 # =============================================================================
 
 
-def grouped_smem_size[
+fn grouped_smem_size[
     a_type: DType,
     b_type: DType,
     c_type: DType,

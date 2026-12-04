@@ -70,7 +70,7 @@ struct Tuple[*Ts: Movable](
     """The underlying storage for the tuple."""
 
     @inline(.nodebug)
-    def __init__(
+    fn __init__(
         out self,
     ) where Self.Ts.all_conforms_to[Defaultable]():
         """Construct a tuple with default-initialized elements.
@@ -92,7 +92,7 @@ struct Tuple[*Ts: Movable](
             Pointer(to=self[i]).unsafe_write({})
 
     @inline(.nodebug)
-    def __init__(out self, var *args: *Self.Ts):
+    fn __init__(out self, var *args: *Self.Ts):
         """Construct the tuple.
 
         Args:
@@ -104,12 +104,12 @@ struct Tuple[*Ts: Movable](
         )
 
         # Move each element into the tuple storage.
-        def init_elt[idx: Int](var elt: Self.Ts[idx]) {mut self}:
+        fn init_elt[idx: Int](var elt: Self.Ts[idx]) {mut self}:
             Pointer(to=self[idx]).unsafe_write(elt^)
 
         args^.consume_elements(init_elt)
 
-    def __deinit__(
+    fn __deinit__(
         deinit self,
     ) where Self.Ts.all_conforms_to[Deinitable]():
         """Destructor that destroys all of the elements.
@@ -124,7 +124,7 @@ struct Tuple[*Ts: Movable](
         comptime for i in range(Self.__len__()):
             Pointer(to=self[i]).unsafe_deinit_pointee()
 
-    def deinit_with[
+    fn deinit_with[
         F: def[idx: Int](var elt: Self.Ts[idx])
     ](deinit self, deinit_func: F, /):
         """Consume the tuple, deinitializing each element with a closure.
@@ -142,7 +142,7 @@ struct Tuple[*Ts: Movable](
         self^.consume_elements(deinit_func)
 
     @inline(.nodebug)
-    def __init__(
+    fn __init__(
         out self, *, copy: Self
     ) where Self.Ts.all_conforms_to[Copyable]():
         """Copy construct the tuple.
@@ -161,7 +161,7 @@ struct Tuple[*Ts: Movable](
             Pointer(to=self[i]).unsafe_write(copy=copy[i])
 
     @inline(.nodebug)
-    def __init__(out self, *, deinit move: Self):
+    fn __init__(out self, *, deinit move: Self):
         """Move construct the tuple.
 
         Args:
@@ -180,7 +180,7 @@ struct Tuple[*Ts: Movable](
 
     @always_inline("builtin")
     @staticmethod
-    def __len__() -> Int:
+    fn __len__() -> Int:
         """Return the number of elements in the tuple.
 
         Returns:
@@ -189,7 +189,7 @@ struct Tuple[*Ts: Movable](
         return Self.Ts.length
 
     @inline(.nodebug)
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         """Get the number of elements in the tuple.
 
         Returns:
@@ -198,7 +198,7 @@ struct Tuple[*Ts: Movable](
         return Self.__len__()
 
     @inline(.nodebug)
-    def __getitem_param__[idx: Int](ref self) -> ref[self] Self.Ts[idx]:
+    fn __getitem_param__[idx: Int](ref self) -> ref[self] Self.Ts[idx]:
         """Get a reference to an element in the tuple.
 
         Parameters:
@@ -219,7 +219,7 @@ struct Tuple[*Ts: Movable](
         return Pointer[_, origin_of(self)](_mlir_value=elt_kgen_ptr)[]
 
     @inline(.nodebug)
-    def __contains__[
+    fn __contains__[
         T: Equatable
     ](self, value: T) -> Bool where Self.Ts.contains[T]():
         """Return whether the tuple contains the specified value.
@@ -255,14 +255,14 @@ struct Tuple[*Ts: Movable](
         return False
 
     @staticmethod
-    def _first_index_of[T: Movable]() -> Int:
+    fn _first_index_of[T: Movable]() -> Int:
         comptime for i in range(Self.Ts.length):
             comptime if Self.Ts[i] == T:
                 return i
         return -1
 
     @inline(.nodebug)
-    def first_of[T: Movable](ref self) -> ref[self] T:
+    fn first_of[T: Movable](ref self) -> ref[self] T:
         """Get a reference to the first element whose type is `T`.
 
         The lookup is resolved at compile time, and it is a compile-time error
@@ -288,7 +288,7 @@ struct Tuple[*Ts: Movable](
         return rebind[T](self[idx])
 
     @inline(.always)
-    def __eq__(
+    fn __eq__(
         self, other: Self
     ) -> Bool where Self.Ts.all_conforms_to[Equatable]():
         """Compare this tuple to another tuple using equality comparison.
@@ -304,7 +304,7 @@ struct Tuple[*Ts: Movable](
                 return False
         return True
 
-    def __hash__[
+    fn __hash__[
         H: Hasher
     ](self, mut hasher: H) where Self.Ts.all_conforms_to[Hashable]():
         """Hashes the tuple using the given hasher.
@@ -319,7 +319,7 @@ struct Tuple[*Ts: Movable](
             self[i].__hash__(hasher)
 
     @inline(.never)
-    def _write_tuple_to[
+    fn _write_tuple_to[
         *, is_repr: Bool
     ](self, mut writer: Some[Writer]) where Self.Ts.all_conforms_to[Writable]():
         """Write this tuple's elements to a writer.
@@ -333,7 +333,7 @@ struct Tuple[*Ts: Movable](
 
         var self_ptr = Pointer(to=self)
 
-        def elements[i: Int](mut writer: Some[Writer]) {self_ptr}:
+        fn elements[i: Int](mut writer: Some[Writer]) {self_ptr}:
             comptime if is_repr:
                 self_ptr[][i].write_repr_to(writer)
             else:
@@ -347,7 +347,7 @@ struct Tuple[*Ts: Movable](
             writer.write_string(",")
 
     @inline(.never)
-    def write_to(
+    fn write_to(
         self, mut writer: Some[Writer]
     ) where Self.Ts.all_conforms_to[Writable]():
         """Write this tuple's text representation to a writer.
@@ -363,7 +363,7 @@ struct Tuple[*Ts: Movable](
         writer.write_string(")")
 
     @inline(.never)
-    def write_repr_to(
+    fn write_repr_to(
         self, mut writer: Some[Writer]
     ) where Self.Ts.all_conforms_to[Writable]():
         """Write this tuple's debug representation to a writer.
@@ -378,7 +378,7 @@ struct Tuple[*Ts: Movable](
 
         var self_ptr = Pointer(to=self)
 
-        def fields(mut w: Some[Writer]) {self_ptr}:
+        fn fields(mut w: Some[Writer]) {self_ptr}:
             self_ptr[]._write_tuple_to[is_repr=True](w)
 
         FormatStruct(writer, "Tuple").params(TypeNames[*Self.Ts]()).fields(
@@ -386,7 +386,7 @@ struct Tuple[*Ts: Movable](
         )
 
     @inline(.always)
-    def _compare(
+    fn _compare(
         self, other: Self
     ) -> Int where Self.Ts.all_conforms_to[Comparable]():
         comptime for i in range(Self.__len__()):
@@ -397,7 +397,7 @@ struct Tuple[*Ts: Movable](
         return 0
 
     @inline(.always)
-    def __lt__(
+    fn __lt__(
         self, other: Self, /
     ) -> Bool where Self.Ts.all_conforms_to[Comparable]():
         """Compare this tuple to another tuple using less than comparison.
@@ -411,7 +411,7 @@ struct Tuple[*Ts: Movable](
         return self._compare(other) < 0
 
     @inline(.always)
-    def __le__(
+    fn __le__(
         self, other: Self, /
     ) -> Bool where Self.Ts.all_conforms_to[Comparable]():
         """Compare this tuple to another tuple using less than or equal to comparison.
@@ -425,7 +425,7 @@ struct Tuple[*Ts: Movable](
         return self._compare(other) <= 0
 
     @inline(.always)
-    def __gt__(
+    fn __gt__(
         self, other: Self, /
     ) -> Bool where Self.Ts.all_conforms_to[Comparable]():
         """Compare this tuple to another tuple using greater than comparison.
@@ -440,7 +440,7 @@ struct Tuple[*Ts: Movable](
         return self._compare(other) > 0
 
     @inline(.always)
-    def __ge__(
+    fn __ge__(
         self, other: Self, /
     ) -> Bool where Self.Ts.all_conforms_to[Comparable]():
         """Compare this tuple to another tuple using greater than or equal to comparison.
@@ -455,7 +455,7 @@ struct Tuple[*Ts: Movable](
         return self._compare(other) >= 0
 
     @inline(.nodebug)
-    def reverse(deinit self, out result: Tuple[*Self.Ts.reverse()]):
+    fn reverse(deinit self, out result: Tuple[*Self.Ts.reverse()]):
         """Return a new tuple with the elements in reverse order.
 
         Returns:
@@ -482,7 +482,7 @@ struct Tuple[*Ts: Movable](
             )
 
     @inline(.nodebug)
-    def concat[
+    fn concat[
         *OtherTs: Movable
     ](
         deinit self,
@@ -530,7 +530,7 @@ struct Tuple[*Ts: Movable](
             )
 
     @inline(.nodebug)
-    def consume_elements[
+    fn consume_elements[
         F: def[idx: Int](var elt: Self.Ts[idx])
     ](deinit self, elt_handler: F, /):
         """Consume the tuple by transferring ownership of each element into the

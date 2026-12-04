@@ -34,7 +34,7 @@ from std.testing import TestSuite, assert_equal, assert_true
 comptime _Engine = StableAddrEngine[element_width=1]
 
 
-def _fake_slot(mut target: Int) -> StableAddr:
+fn _fake_slot(mut target: Int) -> StableAddr:
     """Builds a slot over host memory. It is never read, so the contents are
     irrelevant; only the slot's own address matters to these tests."""
     var contents = (
@@ -46,7 +46,7 @@ def _fake_slot(mut target: Int) -> StableAddr:
     return StableAddr(slot)
 
 
-def test_constructor_starts_at_offset_zero() raises:
+fn test_constructor_starts_at_offset_zero() raises:
     var payload = 0
     var addr = _fake_slot(payload)
     var tile = stable_tile_tensor[.float32](addr, row_major[4, 8]())
@@ -57,7 +57,7 @@ def test_constructor_starts_at_offset_zero() raises:
     assert_equal(tile.dim[1](), 8)
 
 
-def test_tile_keeps_slot_and_accumulates_offset() raises:
+fn test_tile_keeps_slot_and_accumulates_offset() raises:
     var payload = 0
     var addr = _fake_slot(payload)
     var tile = stable_tile_tensor[.float32](addr, row_major[4, 8]())
@@ -73,7 +73,7 @@ def test_tile_keeps_slot_and_accumulates_offset() raises:
     assert_equal(inner._storage.offset, 30)
 
 
-def test_distance_is_offset_difference() raises:
+fn test_distance_is_offset_difference() raises:
     var payload = 0
     var addr = _fake_slot(payload)
     var tile = stable_tile_tensor[.float32](addr, row_major[4, 8]())
@@ -85,7 +85,7 @@ def test_distance_is_offset_difference() raises:
     assert_equal(_Engine.distance(base, ahead), -20)
 
 
-def test_immutable_view_keeps_handle() raises:
+fn test_immutable_view_keeps_handle() raises:
     var payload = 0
     var addr = _fake_slot(payload)
     var tile = stable_tile_tensor[.float32](addr, row_major[4, 8]())
@@ -96,7 +96,7 @@ def test_immutable_view_keeps_handle() raises:
     assert_equal(view._storage.offset, 20)
 
 
-def test_type_name_names_engine() raises:
+fn test_type_name_names_engine() raises:
     var payload = 0
     var addr = _fake_slot(payload)
     var tile = stable_tile_tensor[.float32](addr, row_major[4, 8]())
@@ -106,5 +106,5 @@ def test_type_name_names_engine() raises:
     assert_true(tile._storage.addr.ptr == addr.ptr)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

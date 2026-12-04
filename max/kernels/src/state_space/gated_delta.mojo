@@ -119,7 +119,7 @@ comptime _SharedF32 = Pointer[
 
 
 @always_inline
-def _gated_delta_token_step[
+fn _gated_delta_token_step[
     KEY_HEAD_DIM: Int
 ](
     mut state_col: SIMD[.float32, KEY_HEAD_DIM],
@@ -221,7 +221,7 @@ def _gated_delta_token_step[
 # ===----------------------------------------------------------------------=== #
 
 
-def gated_delta_recurrence_fwd_gpu[
+fn gated_delta_recurrence_fwd_gpu[
     work_dtype: DType,  # for qkv/decay/beta/recurrence_output (fp32)
     state_dtype: DType,  # for the recurrent_state pool (bf16)
     KEY_HEAD_DIM: Int,  # key_head_dim, compile-time (e.g. 128 for Qwen3.5)
@@ -435,7 +435,7 @@ def gated_delta_recurrence_fwd_gpu[
 
 
 @always_inline
-def gated_delta_ring_record_elements[
+fn gated_delta_ring_record_elements[
     KEY_HEAD_DIM: Int, VALUE_HEAD_DIM: Int
 ](group_size: Int) -> Int:
     """Returns the elements one ring record holds, before any padding.
@@ -459,20 +459,20 @@ def gated_delta_ring_record_elements[
 
 
 @always_inline
-def _ring_delta_offset[
+fn _ring_delta_offset[
     KEY_HEAD_DIM: Int, VALUE_HEAD_DIM: Int
 ](group_head: Int) -> Int:
     return KEY_HEAD_DIM + group_head * VALUE_HEAD_DIM
 
 
 @always_inline
-def _ring_decay_offset[
+fn _ring_decay_offset[
     KEY_HEAD_DIM: Int, VALUE_HEAD_DIM: Int
 ](group_size: Int, group_head: Int) -> Int:
     return KEY_HEAD_DIM + group_size * VALUE_HEAD_DIM + group_head
 
 
-def gated_delta_recurrence_verify_ring_gpu[
+fn gated_delta_recurrence_verify_ring_gpu[
     work_dtype: DType,
     state_dtype: DType,
     ring_dtype: DType,
@@ -699,7 +699,7 @@ def gated_delta_recurrence_verify_ring_gpu[
             )
 
 
-def gated_delta_state_fold_gpu[
+fn gated_delta_state_fold_gpu[
     state_dtype: DType,
     ring_dtype: DType,
     KEY_HEAD_DIM: Int,

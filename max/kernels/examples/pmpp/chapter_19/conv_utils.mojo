@@ -25,7 +25,7 @@ from std.random import rand
 
 
 @inline(.always)
-def idx_x(
+fn idx_x(
     n: Int, c: Int, h: Int, w: Int, N: Int, C: Int, H: Int, W: Int
 ) -> Int:
     """Index into X tensor: (N, C, H, W) layout."""
@@ -33,20 +33,20 @@ def idx_x(
 
 
 @inline(.always)
-def idx_f(m: Int, c: Int, p: Int, q: Int, M: Int, C: Int, K: Int) -> Int:
+fn idx_f(m: Int, c: Int, p: Int, q: Int, M: Int, C: Int, K: Int) -> Int:
     """Index into F (filter) tensor: (M, C, K, K) layout."""
     return m * (C * K * K) + c * (K * K) + p * K + q
 
 
 @inline(.always)
-def idx_y(
+fn idx_y(
     n: Int, m: Int, h: Int, w: Int, N: Int, M: Int, H_out: Int, W_out: Int
 ) -> Int:
     """Index into Y (output) tensor: (N, M, H_out, W_out) layout."""
     return n * (M * H_out * W_out) + m * (H_out * W_out) + h * W_out + w
 
 
-def conv_cpu(
+fn conv_cpu(
     N: Int,
     M: Int,
     C: Int,
@@ -86,7 +86,7 @@ def conv_cpu(
         Y[y_idx] = acc
 
 
-def init_data(data: UnsafePointer[mut=True, Float32, _], size: Int):
+fn init_data(data: UnsafePointer[mut=True, Float32, _], size: Int):
     """Initialize data with random values in [-0.5, 0.5].
 
     Args:
@@ -98,7 +98,7 @@ def init_data(data: UnsafePointer[mut=True, Float32, _], size: Int):
         data[i] -= 0.5
 
 
-def verify_results(
+fn verify_results(
     h_Y_cpu: UnsafePointer[mut=False, Float32, _],
     h_Y_gpu: UnsafePointer[mut=False, Float32, _],
     N: Int,

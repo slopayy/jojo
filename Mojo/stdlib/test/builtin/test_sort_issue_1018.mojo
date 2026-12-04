@@ -16,7 +16,7 @@ from std.random import rand
 from std.testing import TestSuite
 
 
-def _sort_test[dtype: DType, name: StaticString](size: Int, max: Int) raises:
+fn _sort_test[dtype: DType, name: StaticString](size: Int, max: Int) raises:
     var p = List(length=size, fill=Scalar[dtype](0))
     rand(p)
     sort(p)
@@ -33,11 +33,11 @@ def _sort_test[dtype: DType, name: StaticString](size: Int, max: Int) raises:
             raise Error("Failed")
 
 
-def test_sort_issue_1018() raises:
+fn test_sort_issue_1018() raises:
     _sort_test[.int8, "int8"](300, 3_000)
     _sort_test[.float32, "float32"](3_000, 3_000)
     _sort_test[.float64, "float64"](300_000, 3_000_000_000)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

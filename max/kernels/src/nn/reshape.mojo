@@ -22,7 +22,7 @@ from std.utils.index import IndexList
 # Reshape assumes inputs are contiguous. It should always be fused last and
 # a non-contiguous tensor cannot be fused *into* this as input.
 @inline(.always)
-def reshape[
+fn reshape[
     dtype: DType,
     //,
     output_rank: Int,
@@ -78,7 +78,7 @@ def reshape[
 
 
 @inline(.always)
-def reshape_shape[
+fn reshape_shape[
     output_rank: Int,
     input_type: DType,
     target_shape_type: DType,

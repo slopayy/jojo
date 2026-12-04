@@ -75,7 +75,7 @@ from .matmul_kernels import (
 )
 
 
-def _blackwell_matmul_tma_umma_warp_specialized[
+fn _blackwell_matmul_tma_umma_warp_specialized[
     transpose_b: Bool,
     *,
     config: MatmulConfig[_, _, _, transpose_b],
@@ -104,7 +104,7 @@ def _blackwell_matmul_tma_umma_warp_specialized[
     Callers must reshape rank-2 inputs to rank-3 before calling this function.
     """
 
-    def no_compute_fn[
+    fn no_compute_fn[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](
         idx: Coord,
@@ -137,7 +137,7 @@ def _blackwell_matmul_tma_umma_warp_specialized[
     )
 
 
-def _blackwell_matmul_tma_umma_warp_specialized_impl[
+fn _blackwell_matmul_tma_umma_warp_specialized_impl[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseOutputComputeFn,
     //,
@@ -479,7 +479,7 @@ def _blackwell_matmul_tma_umma_warp_specialized_impl[
     elif has_compute_fn:
         # Passing `c_device` to the same call as this closure would alias
         # the capture.
-        def compute_with_c[
+        fn compute_with_c[
             dtype: DType, width: SIMDLength, *, alignment: Int
         ](idx: Coord, val: SIMD[dtype, width]) {
             var compute_fn, var c_device
@@ -550,7 +550,7 @@ def _blackwell_matmul_tma_umma_warp_specialized_impl[
         ].dump_workspace_as_csv(ctx, workspace, "profile")
 
 
-def blackwell_matmul_tma_umma_warp_specialized[
+fn blackwell_matmul_tma_umma_warp_specialized[
     transpose_b: Bool,
     *,
     config: MatmulConfig[_, _, _, transpose_b],
@@ -644,7 +644,7 @@ def blackwell_matmul_tma_umma_warp_specialized[
             ](c_device, a_device, b_device, ctx)
 
 
-def blackwell_matmul_tma_umma_warp_specialized[
+fn blackwell_matmul_tma_umma_warp_specialized[
     ComputeFnType: ElementwiseComputeFn,
     //,
     transpose_b: Bool,
@@ -725,7 +725,7 @@ def blackwell_matmul_tma_umma_warp_specialized[
             config.num_split_k == 1
         ), "split-K does not support a compute epilogue value"
 
-        def compute_ignoring_c[
+        fn compute_ignoring_c[
             dtype: DType, width: SIMDLength, *, alignment: Int
         ](
             idx: Coord,
@@ -787,7 +787,7 @@ def blackwell_matmul_tma_umma_warp_specialized[
             )
 
 
-def blackwell_matmul_tma_umma_warp_specialized[
+fn blackwell_matmul_tma_umma_warp_specialized[
     ComputeFnType: ElementwiseOutputComputeFn,
     //,
     transpose_b: Bool,
@@ -874,7 +874,7 @@ def blackwell_matmul_tma_umma_warp_specialized[
         )
 
 
-def blackwell_matmul_tma_umma_warp_specialized[
+fn blackwell_matmul_tma_umma_warp_specialized[
     EpilogueFnType: ElementwiseEpilogueFn,
     //,
     transpose_b: Bool,
@@ -932,7 +932,7 @@ def blackwell_matmul_tma_umma_warp_specialized[
     )
 
 
-def blackwell_matmul_tma_umma_warp_specialized[
+fn blackwell_matmul_tma_umma_warp_specialized[
     EpilogueFnType: ElementwiseEpilogueFn,
     //,
     transpose_b: Bool,
@@ -990,7 +990,7 @@ def blackwell_matmul_tma_umma_warp_specialized[
         tt_row_major(Coord(IndexList[3](1, c_shape[0], c_shape[1]))),
     )
 
-    def no_compute_fn[
+    fn no_compute_fn[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](
         idx: Coord,
@@ -1037,7 +1037,7 @@ def blackwell_matmul_tma_umma_warp_specialized[
         )
 
 
-def splitk_grid(
+fn splitk_grid(
     a_rows: Int,
     b_rows: Int,
     block_m: Int,
@@ -1075,7 +1075,7 @@ comptime _SPLITK_MAX_DEVICES = 64
 """Devices whose contexts get split-K counter slots."""
 
 
-def _new_splitk_slot_counts() -> Array[Int64, _SPLITK_MAX_DEVICES]:
+fn _new_splitk_slot_counts() -> Array[Int64, _SPLITK_MAX_DEVICES]:
     return Array[Int64, _SPLITK_MAX_DEVICES](fill=0)
 
 
@@ -1095,7 +1095,7 @@ struct _SplitKContext(ImplicitlyCopyable, Movable):
     """The context's slot in each kernel's counter global, or -1."""
 
 
-def _splitk_context(ctx: DeviceContext) raises -> _SplitKContext:
+fn _splitk_context(ctx: DeviceContext) raises -> _SplitKContext:
     """Returns the context's parallel split-K state, creating it on first use.
 
     Each device context launches on its own stream, so each takes its own
@@ -1141,7 +1141,7 @@ def _splitk_context(ctx: DeviceContext) raises -> _SplitKContext:
     return state[]
 
 
-def _get_splitk_scratch(ctx: DeviceContext) raises -> DeviceBuffer[DType.uint8]:
+fn _get_splitk_scratch(ctx: DeviceContext) raises -> DeviceBuffer[DType.uint8]:
     """Returns a non-owning view of the context's split-K workspace.
 
     Args:
@@ -1161,7 +1161,7 @@ def _get_splitk_scratch(ctx: DeviceContext) raises -> DeviceBuffer[DType.uint8]:
     )
 
 
-def _blackwell_matmul_tma_umma_warp_specialized_split_k[
+fn _blackwell_matmul_tma_umma_warp_specialized_split_k[
     transpose_b: Bool,
     *,
     config: MatmulConfig[_, _, _, transpose_b],
@@ -1502,7 +1502,7 @@ def _blackwell_matmul_tma_umma_warp_specialized_split_k[
 # =============================================================================
 
 
-def blackwell_batched_matmul_tma_umma_warp_specialized[
+fn blackwell_batched_matmul_tma_umma_warp_specialized[
     transpose_b: Bool,
     *,
     config: MatmulConfig[_, _, _, transpose_b],
@@ -1632,7 +1632,7 @@ def blackwell_batched_matmul_tma_umma_warp_specialized[
             )
 
 
-def matmul_sm100_fallback[
+fn matmul_sm100_fallback[
     c_type: DType,
     a_type: DType,
     b_type: DType,

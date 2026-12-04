@@ -18,7 +18,7 @@ from std.python.bindings import PythonModuleBuilder
 
 
 @export
-def PyInit_mojo_module() abi("C") -> PythonObject:
+fn PyInit_mojo_module() abi("C") -> PythonObject:
     try:
         var b = PythonModuleBuilder("mojo_module")
 
@@ -69,7 +69,7 @@ def PyInit_mojo_module() abi("C") -> PythonObject:
 @fieldwise_init
 struct Dummy(Defaultable, Movable, Writable):
     @staticmethod
-    def takes_zero_raises_returns() raises -> PythonObject:
+    fn takes_zero_raises_returns() raises -> PythonObject:
         var s = Python().evaluate("getattr(sys.modules['test_module'], 's')")
         if s != "just a python string":
             raise Error(String("`s` must be 'just a python string'"))
@@ -77,7 +77,7 @@ struct Dummy(Defaultable, Movable, Writable):
         return PythonObject("just another python string")
 
     @staticmethod
-    def takes_one_raises_returns(
+    fn takes_one_raises_returns(
         a: PythonObject,
     ) raises -> PythonObject:
         if a != PythonObject("foo"):
@@ -85,7 +85,7 @@ struct Dummy(Defaultable, Movable, Writable):
         return a
 
     @staticmethod
-    def takes_two_raises_returns(
+    fn takes_two_raises_returns(
         a: PythonObject, b: PythonObject
     ) raises -> PythonObject:
         if a != PythonObject("foo"):
@@ -93,7 +93,7 @@ struct Dummy(Defaultable, Movable, Writable):
         return a + b
 
     @staticmethod
-    def takes_three_raises_returns(
+    fn takes_three_raises_returns(
         a: PythonObject, b: PythonObject, c: PythonObject
     ) raises -> PythonObject:
         if a != PythonObject("foo"):
@@ -101,28 +101,28 @@ struct Dummy(Defaultable, Movable, Writable):
         return a + b + c
 
     @staticmethod
-    def takes_zero_returns() -> PythonObject:
+    fn takes_zero_returns() -> PythonObject:
         try:
             return Self.takes_zero_raises_returns()
         except e:
             abort(String("Unexpected Python error: ", e))
 
     @staticmethod
-    def takes_one_returns(a: PythonObject) -> PythonObject:
+    fn takes_one_returns(a: PythonObject) -> PythonObject:
         try:
             return Self.takes_one_raises_returns(a)
         except e:
             abort(String("Unexpected Python error: ", e))
 
     @staticmethod
-    def takes_two_returns(a: PythonObject, b: PythonObject) -> PythonObject:
+    fn takes_two_returns(a: PythonObject, b: PythonObject) -> PythonObject:
         try:
             return Self.takes_two_raises_returns(a, b)
         except e:
             abort(String("Unexpected Python error: ", e))
 
     @staticmethod
-    def takes_three_returns(
+    fn takes_three_returns(
         a: PythonObject, b: PythonObject, c: PythonObject
     ) -> PythonObject:
         try:
@@ -131,7 +131,7 @@ struct Dummy(Defaultable, Movable, Writable):
             abort(String("Unexpected Python error: ", e))
 
     @staticmethod
-    def takes_zero_raises() raises:
+    fn takes_zero_raises() raises:
         var s = Python().evaluate("getattr(sys.modules['test_module'], 's')")
         if s != "just a python string":
             raise Error(String("`s` must be 'just a python string'"))
@@ -142,19 +142,19 @@ struct Dummy(Defaultable, Movable, Writable):
         )
 
     @staticmethod
-    def takes_one_raises(list_obj: PythonObject) raises:
+    fn takes_one_raises(list_obj: PythonObject) raises:
         if len(list_obj) != 3:
             raise Error(String("list_obj must have length 3"))
         list_obj[PythonObject(0)] = PythonObject("baz")
 
     @staticmethod
-    def takes_two_raises(list_obj: PythonObject, obj: PythonObject) raises:
+    fn takes_two_raises(list_obj: PythonObject, obj: PythonObject) raises:
         if len(list_obj) != 3:
             raise Error(String("list_obj must have length 3"))
         list_obj[PythonObject(0)] = obj
 
     @staticmethod
-    def takes_three_raises(
+    fn takes_three_raises(
         list_obj: PythonObject, obj: PythonObject, obj2: PythonObject
     ) raises:
         if len(list_obj) != 3:
@@ -162,28 +162,28 @@ struct Dummy(Defaultable, Movable, Writable):
         list_obj[PythonObject(0)] = obj + obj2
 
     @staticmethod
-    def takes_zero():
+    fn takes_zero():
         try:
             Self.takes_zero_raises()
         except e:
             abort(String("Unexpected Python error: ", e))
 
     @staticmethod
-    def takes_one(list_obj: PythonObject):
+    fn takes_one(list_obj: PythonObject):
         try:
             Self.takes_one_raises(list_obj)
         except e:
             abort(String("Unexpected Python error: ", e))
 
     @staticmethod
-    def takes_two(list_obj: PythonObject, obj: PythonObject):
+    fn takes_two(list_obj: PythonObject, obj: PythonObject):
         try:
             Self.takes_two_raises(list_obj, obj)
         except e:
             abort(String("Unexpected Python error: ", e))
 
     @staticmethod
-    def takes_three(
+    fn takes_three(
         list_obj: PythonObject, obj: PythonObject, obj2: PythonObject
     ):
         try:
@@ -192,7 +192,7 @@ struct Dummy(Defaultable, Movable, Writable):
             abort(String("Unexpected Python error: ", e))
 
     @staticmethod
-    def sum_pos_arg_and_kwargs(
+    fn sum_pos_arg_and_kwargs(
         base: PythonObject, var **kwargs: PythonObject
     ) raises -> PythonObject:
         var total = Int(py=base)
@@ -201,9 +201,9 @@ struct Dummy(Defaultable, Movable, Writable):
         return PythonObject(total)
 
     @staticmethod
-    def append_kwarg(list_obj: PythonObject, var **kwargs: PythonObject) raises:
+    fn append_kwarg(list_obj: PythonObject, var **kwargs: PythonObject) raises:
         list_obj.append(kwargs["value"])
 
     @staticmethod
-    def ignore_kwargs(var **kwargs: PythonObject):
+    fn ignore_kwargs(var **kwargs: PythonObject):
         pass

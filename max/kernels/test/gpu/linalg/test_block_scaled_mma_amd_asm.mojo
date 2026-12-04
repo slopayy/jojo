@@ -44,7 +44,7 @@ from linalg.arch.amd.block_scaled_mma import (
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(WARP_SIZE))
 )
-def _single_mfma_kernel[
+fn _single_mfma_kernel[
     matrix_format: CDNA4F8F6F4MatrixFormat,
     accum_width: Int,
 ](
@@ -67,7 +67,7 @@ def _single_mfma_kernel[
     dst.store(lane * accum_width, acc)
 
 
-def _directive_value(asm: String, directive: String) raises -> Int:
+fn _directive_value(asm: String, directive: String) raises -> Int:
     var start = asm.find(directive)
     assert_true(start >= 0, "assembly is missing " + directive)
     var line_end = asm.find("\n", start)
@@ -76,7 +76,7 @@ def _directive_value(asm: String, directive: String) raises -> Int:
     return Int(line[byte = colon + 1 :].strip())
 
 
-def _register_span(operand: StringSlice) raises -> Int:
+fn _register_span(operand: StringSlice) raises -> Int:
     """Returns how many registers a `v[lo:hi]` instruction operand covers."""
     var text = String(operand).strip()
     var open_bracket = text.find("[")
@@ -91,7 +91,7 @@ def _register_span(operand: StringSlice) raises -> Int:
     return high - low + 1
 
 
-def _assert_register_footprint[
+fn _assert_register_footprint[
     matrix_format: CDNA4F8F6F4MatrixFormat,
     accum_width: Int,
     expected_registers: Int,
@@ -128,14 +128,14 @@ def _assert_register_footprint[
     assert_equal(_directive_value(asm, ".sgpr_spill_count"), 0)
 
 
-def test_fp8_operands_use_eight_registers() raises:
+fn test_fp8_operands_use_eight_registers() raises:
     _assert_register_footprint[CDNA4F8F6F4MatrixFormat.FLOAT8_E4M3, 16, 8, 26]()
     _assert_register_footprint[CDNA4F8F6F4MatrixFormat.FLOAT8_E4M3, 4, 8, 22]()
     _assert_register_footprint[CDNA4F8F6F4MatrixFormat.FLOAT8_E5M2, 16, 8, 26]()
     _assert_register_footprint[CDNA4F8F6F4MatrixFormat.FLOAT8_E5M2, 4, 8, 22]()
 
 
-def test_fp6_operands_use_six_registers() raises:
+fn test_fp6_operands_use_six_registers() raises:
     """The 32-byte FP6 fragment must not turn into an eight-register operand.
 
     The VGPR counts stay well below the FP8 cases above, which is what shows FP6
@@ -147,12 +147,12 @@ def test_fp6_operands_use_six_registers() raises:
     _assert_register_footprint[CDNA4F8F6F4MatrixFormat.FLOAT6_E3M2, 4, 6, 18]()
 
 
-def test_fp4_operands_use_four_registers() raises:
+fn test_fp4_operands_use_four_registers() raises:
     _assert_register_footprint[CDNA4F8F6F4MatrixFormat.FLOAT4_E2M1, 16, 4, 17]()
     _assert_register_footprint[CDNA4F8F6F4MatrixFormat.FLOAT4_E2M1, 4, 4, 14]()
 
 
-def main() raises:
+fn main() raises:
     print("== test_fp8_operands_use_eight_registers")
     test_fp8_operands_use_eight_registers()
     print("== test_fp6_operands_use_six_registers")

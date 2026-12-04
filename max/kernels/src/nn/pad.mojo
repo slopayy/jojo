@@ -35,7 +35,7 @@ from std.utils import IndexList, StaticTuple
 
 
 @inline(.always)
-def _fill[
+fn _fill[
     dtype: DType
 ](
     dst: UnsafePointer[mut=True, Scalar[dtype], _],
@@ -68,7 +68,7 @@ struct _NestedLoopIter[n_loops: Int](ImplicitlyCopyable, Iterable, Iterator):
     var loop_bounds: Self.LoopBoundSpec
     var early_stop: Bool
 
-    def __init__(out self, loop_bounds: Self.LoopBoundSpec):
+    fn __init__(out self, loop_bounds: Self.LoopBoundSpec):
         assert len(loop_bounds) == Self.n_loops, (
             "Number of entries in loop_bounds doesn't match the number of"
             " loops specified"
@@ -90,21 +90,21 @@ struct _NestedLoopIter[n_loops: Int](ImplicitlyCopyable, Iterable, Iterator):
             var invalid_bound = lb >= ub
             self.early_stop = self.early_stop or invalid_bound
 
-    def _lb_loop(self, axis: Int) -> Int:
+    fn _lb_loop(self, axis: Int) -> Int:
         return self.loop_bounds[axis][0]
 
-    def _ub_loop(self, axis: Int) -> Int:
+    fn _ub_loop(self, axis: Int) -> Int:
         return self.loop_bounds[axis][1]
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         self.cur = copy.cur
         self.loop_bounds = copy.loop_bounds.copy()
         self.early_stop = copy.early_stop
 
-    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self
 
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         if self.__len__() <= 0:
             raise StopIteration()
 
@@ -119,14 +119,14 @@ struct _NestedLoopIter[n_loops: Int](ImplicitlyCopyable, Iterable, Iterator):
         return cur
 
     @inline(.always)
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         if self.cur[0] >= self._ub_loop(0) or self.early_stop:
             return 0
         else:
             return 1
 
 
-def pad_constant[
+fn pad_constant[
     dtype: DType,
     paddings_type: DType,
     constant_type: DType,
@@ -165,7 +165,7 @@ def pad_constant[
     var constant_cast = rebind[Scalar[dtype]](constant[0])
     comptime output_rank = output.rank
 
-    def pad_constant_wrapper(
+    fn pad_constant_wrapper(
         output: UnsafePointer[
             mut=True, Scalar[dtype], address_space=.GENERIC, ...
         ],
@@ -191,7 +191,7 @@ def pad_constant[
     ](output, input, paddings, pad_constant_wrapper)
 
 
-def pad_reflect[
+fn pad_reflect[
     dtype: DType,
     paddings_type: DType,
 ](
@@ -228,7 +228,7 @@ def pad_reflect[
 
     comptime output_rank = output.rank
 
-    def pad_reflect_wrapper(
+    fn pad_reflect_wrapper(
         output: UnsafePointer[
             mut=True, Scalar[dtype], address_space=.GENERIC, ...
         ],
@@ -249,7 +249,7 @@ def pad_reflect[
 
 
 @inline(.always)
-def pad_shape[
+fn pad_shape[
     input_type: DType,
     paddings_type: DType,
 ](
@@ -293,7 +293,7 @@ def pad_shape[
     return output_shape
 
 
-def _do_pad[
+fn _do_pad[
     OutputLayoutType: TensorLayout,
     //,
     dtype: DType,
@@ -342,7 +342,7 @@ def _do_pad[
 
 
 @inline(.always)
-def _pad_reflect_repeat_src_index[
+fn _pad_reflect_repeat_src_index[
     mode: StaticString
 ](p: Int, in_len: Int, pre: Int) -> Int:
     """Map output position `p` along one axis to the input index to read,
@@ -406,7 +406,7 @@ struct _PadAxis[rank: Int, paddings_type: DType](TrivialRegisterPassable):
     var non_pad: Int
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         axis: Int,
         paddings: UnsafePointer[Scalar[Self.paddings_type], _],
@@ -422,18 +422,18 @@ struct _PadAxis[rank: Int, paddings_type: DType](TrivialRegisterPassable):
         self.non_pad = non_pad
 
     @inline(.always)
-    def is_within_padding(self, i: Int) -> Bool:
+    fn is_within_padding(self, i: Int) -> Bool:
         """Whether output position `i` on this axis is a padded position,
         i.e. outside `[pre_pad, pre_pad + non_pad)`."""
         return (i < self.pre_pad) or (self.pre_pad + self.non_pad <= i)
 
     @inline(.always)
-    def in_bounds(self, i: Int) -> Bool:
+    fn in_bounds(self, i: Int) -> Bool:
         """Whether input index `i` on this axis lies in `[0, non_pad)`."""
         return 0 <= i < self.non_pad
 
     @inline(.always)
-    def map_index[mode: StaticString](self, p: Int) -> Int:
+    fn map_index[mode: StaticString](self, p: Int) -> Int:
         """Map output position `p` on this axis to the input index to
         read, via the shared `_pad_reflect_repeat_src_index` mapping.
 
@@ -470,19 +470,19 @@ struct _AxisParams[rank: Int, dtype: DType, paddings_type: DType](
     """
 
     @inline(.always)
-    def pre_pad(self) -> Int:
+    fn pre_pad(self) -> Int:
         return self.pad_axis.pre_pad
 
     @inline(.always)
-    def post_pad(self) -> Int:
+    fn post_pad(self) -> Int:
         return self.pad_axis.post_pad
 
     @inline(.always)
-    def non_pad(self) -> Int:
+    fn non_pad(self) -> Int:
         return self.pad_axis.non_pad
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         axis: Int,
         paddings: UnsafePointer[Scalar[Self.paddings_type], _],
@@ -498,7 +498,7 @@ struct _AxisParams[rank: Int, dtype: DType, paddings_type: DType](
         self.next_pad_with_constant = False
 
     @inline(.always)
-    def init_offsets(
+    fn init_offsets(
         mut self,
         output_offset: Int,
         input_offset: Int,
@@ -509,20 +509,20 @@ struct _AxisParams[rank: Int, dtype: DType, paddings_type: DType](
         self.pad_with_constant = pad_with_constant
 
     @inline(.always)
-    def pre_check(mut self, i: Int):
+    fn pre_check(mut self, i: Int):
         self.is_within_padding = self.pad_axis.is_within_padding(i)
         self.next_pad_with_constant = (
             self.pad_with_constant or self.is_within_padding
         )
 
     @inline(.always)
-    def post_check(mut self, output_axis_stride: Int, input_axis_stride: Int):
+    fn post_check(mut self, output_axis_stride: Int, input_axis_stride: Int):
         if not self.is_within_padding:
             self.input_offset += input_axis_stride
         self.output_offset += output_axis_stride
 
     @inline(.always)
-    def base(
+    fn base(
         mut self,
         output: UnsafePointer[mut=True, Scalar[Self.dtype], _],
         input: UnsafePointer[Scalar[Self.dtype], _],
@@ -548,7 +548,7 @@ struct _AxisParams[rank: Int, dtype: DType, paddings_type: DType](
 
 
 @inline(.always)
-def _pad_constant_axis[
+fn _pad_constant_axis[
     rank: Int, dtype: DType, paddings_type: DType, axis: Int
 ](
     output: UnsafePointer[mut=True, Scalar[dtype], _],
@@ -585,7 +585,7 @@ def _pad_constant_axis[
             axis_params[axis].post_check(output_axis_stride, input_axis_stride)
 
 
-def _pad_constant_impl[
+fn _pad_constant_impl[
     rank: Int, dtype: DType, paddings_type: DType
 ](
     output: UnsafePointer[mut=True, Scalar[dtype], _],
@@ -637,7 +637,7 @@ def _pad_constant_impl[
 
 
 @inline(.always)
-def _memcpy_regions_fast[
+fn _memcpy_regions_fast[
     dtype: DType
 ](
     pre_pad: Int,
@@ -647,7 +647,7 @@ def _memcpy_regions_fast[
     pre_pad_start_ptr: UnsafePointer[mut=True, Scalar[dtype], _],
 ):
     @inline(.always)
-    def _copy_reflected_rows[pre_copy: Bool]() {var}:
+    fn _copy_reflected_rows[pre_copy: Bool]() {var}:
         # Padded output positions map to in-bounds input positions via the
         # shared reflect fold (`_pad_reflect_repeat_src_index`); every copy
         # reads the input region and writes a padded position, so the
@@ -691,19 +691,19 @@ struct _AxisParamsReflect[rank: Int, dtype: DType, paddings_type: DType](
     var next_output_offset: Int
 
     @inline(.always)
-    def pre_pad(self) -> Int:
+    fn pre_pad(self) -> Int:
         return self.pad_axis.pre_pad
 
     @inline(.always)
-    def post_pad(self) -> Int:
+    fn post_pad(self) -> Int:
         return self.pad_axis.post_pad
 
     @inline(.always)
-    def non_pad(self) -> Int:
+    fn non_pad(self) -> Int:
         return self.pad_axis.non_pad
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         axis: Int,
         paddings: UnsafePointer[Scalar[Self.paddings_type], _],
@@ -716,7 +716,7 @@ struct _AxisParamsReflect[rank: Int, dtype: DType, paddings_type: DType](
         self.next_output_offset = 0
 
     @inline(.always)
-    def init_offsets(
+    fn init_offsets(
         mut self,
         output_offset: Int,
         input_offset: Int,
@@ -729,14 +729,14 @@ struct _AxisParamsReflect[rank: Int, dtype: DType, paddings_type: DType](
         )
 
     @inline(.always)
-    def update_next_offsets(
+    fn update_next_offsets(
         mut self, output_axis_stride: Int, input_axis_stride: Int
     ):
         self.next_output_offset += output_axis_stride
         self.next_input_offset += input_axis_stride
 
     @inline(.always)
-    def base(
+    fn base(
         mut self,
         output_offset: Int,
         input_offset: Int,
@@ -753,7 +753,7 @@ struct _AxisParamsReflect[rank: Int, dtype: DType, paddings_type: DType](
         )
 
     @inline(.always)
-    def memcpy_regions(
+    fn memcpy_regions(
         mut self,
         output_axis_stride: Int,
         output_offset: Int,
@@ -771,7 +771,7 @@ struct _AxisParamsReflect[rank: Int, dtype: DType, paddings_type: DType](
 
 
 @inline(.always)
-def _pad_reflect_axis[
+fn _pad_reflect_axis[
     rank: Int,
     dtype: DType,
     paddings_type: DType,
@@ -826,7 +826,7 @@ def _pad_reflect_axis[
     axis_params[axis].memcpy_regions(output_axis_stride, output_offset, output)
 
 
-def _pad_reflect_impl[
+fn _pad_reflect_impl[
     rank: Int,
     dtype: DType,
     paddings_type: DType,
@@ -866,7 +866,7 @@ def _pad_reflect_impl[
 
 
 @inline(.always)
-def pad_repeat[
+fn pad_repeat[
     dtype: DType,
     paddings_type: DType,
 ](

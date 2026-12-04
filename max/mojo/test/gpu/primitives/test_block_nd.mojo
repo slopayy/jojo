@@ -31,7 +31,7 @@ from max.gpu.primitives import block
 # ===-----------------------------------------------------------------------===#
 
 
-def block_sum_1d_kernel[
+fn block_sum_1d_kernel[
     block_size: Int,
 ](output: Pointer[Float32, MutAnyOrigin]):
     output[unsafe_offset=thread_idx.x] = block.sum[block_size=block_size](
@@ -39,7 +39,7 @@ def block_sum_1d_kernel[
     )
 
 
-def test_block_sum_1d() raises:
+fn test_block_sum_1d() raises:
     comptime N = WARP_SIZE * 4
 
     with DeviceContext() as ctx:
@@ -61,7 +61,7 @@ def test_block_sum_1d() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def block_max_1d_kernel[
+fn block_max_1d_kernel[
     block_size: Int,
 ](output: Pointer[Float32, MutAnyOrigin]):
     output[unsafe_offset=thread_idx.x] = block.max[block_size=block_size](
@@ -69,7 +69,7 @@ def block_max_1d_kernel[
     )
 
 
-def test_block_max_1d() raises:
+fn test_block_max_1d() raises:
     comptime N = WARP_SIZE * 4
 
     with DeviceContext() as ctx:
@@ -91,7 +91,7 @@ def test_block_max_1d() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def block_min_1d_kernel[
+fn block_min_1d_kernel[
     block_size: Int,
 ](output: Pointer[Float32, MutAnyOrigin]):
     # Offset by 1 so the minimum is 1, avoiding confusion with the neutral 0.
@@ -100,7 +100,7 @@ def block_min_1d_kernel[
     )
 
 
-def test_block_min_1d() raises:
+fn test_block_min_1d() raises:
     comptime N = WARP_SIZE * 4
 
     with DeviceContext() as ctx:
@@ -121,7 +121,7 @@ def test_block_min_1d() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def block_broadcast_1d_kernel[
+fn block_broadcast_1d_kernel[
     block_size: Int,
     src_thread: Int,
 ](output: Pointer[Float32, MutAnyOrigin]):
@@ -130,7 +130,7 @@ def block_broadcast_1d_kernel[
     )
 
 
-def test_block_broadcast_1d() raises:
+fn test_block_broadcast_1d() raises:
     comptime N = WARP_SIZE * 4
     # Source thread in the second warp.
     comptime src = WARP_SIZE + 1
@@ -153,7 +153,7 @@ def test_block_broadcast_1d() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def block_prefix_sum_1d_kernel[
+fn block_prefix_sum_1d_kernel[
     block_size: Int,
 ](output: Pointer[Float32, MutAnyOrigin]):
     # All threads contribute 1, so the inclusive prefix sum at position k
@@ -163,7 +163,7 @@ def block_prefix_sum_1d_kernel[
     ](Float32(1))
 
 
-def test_block_prefix_sum_1d() raises:
+fn test_block_prefix_sum_1d() raises:
     comptime N = WARP_SIZE * 4
 
     with DeviceContext() as ctx:
@@ -184,7 +184,7 @@ def test_block_prefix_sum_1d() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def block_sum_2d_kernel[
+fn block_sum_2d_kernel[
     block_dim_x: Int,
     block_dim_y: Int,
 ](output: Pointer[Float32, MutAnyOrigin]):
@@ -195,7 +195,7 @@ def block_sum_2d_kernel[
     ](Float32(linear_tid))
 
 
-def test_block_sum_2d() raises:
+fn test_block_sum_2d() raises:
     comptime BX = WARP_SIZE
     comptime BY = 4
     comptime total = BX * BY
@@ -219,7 +219,7 @@ def test_block_sum_2d() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def block_sum_3d_kernel[
+fn block_sum_3d_kernel[
     block_dim_x: Int,
     block_dim_y: Int,
     block_dim_z: Int,
@@ -236,7 +236,7 @@ def block_sum_3d_kernel[
     ](Float32(linear_tid))
 
 
-def test_block_sum_3d() raises:
+fn test_block_sum_3d() raises:
     comptime BX = WARP_SIZE
     comptime BY = 2
     comptime BZ = 2
@@ -261,7 +261,7 @@ def test_block_sum_3d() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def block_max_2d_kernel[
+fn block_max_2d_kernel[
     block_dim_x: Int,
     block_dim_y: Int,
 ](output: Pointer[Float32, MutAnyOrigin]):
@@ -271,7 +271,7 @@ def block_max_2d_kernel[
     ](Float32(linear_tid))
 
 
-def test_block_max_2d() raises:
+fn test_block_max_2d() raises:
     comptime BX = WARP_SIZE
     comptime BY = 4
     comptime total = BX * BY
@@ -295,7 +295,7 @@ def test_block_max_2d() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def block_min_2d_kernel[
+fn block_min_2d_kernel[
     block_dim_x: Int,
     block_dim_y: Int,
 ](output: Pointer[Float32, MutAnyOrigin]):
@@ -306,7 +306,7 @@ def block_min_2d_kernel[
     ](Float32(linear_tid + 1))
 
 
-def test_block_min_2d() raises:
+fn test_block_min_2d() raises:
     comptime BX = WARP_SIZE
     comptime BY = 4
     comptime total = BX * BY
@@ -329,7 +329,7 @@ def test_block_min_2d() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def block_broadcast_2d_kernel[
+fn block_broadcast_2d_kernel[
     block_dim_x: Int,
     block_dim_y: Int,
     src_thread: Int,
@@ -342,7 +342,7 @@ def block_broadcast_2d_kernel[
     ](Float32(linear_tid), src_thread)
 
 
-def test_block_broadcast_2d() raises:
+fn test_block_broadcast_2d() raises:
     comptime BX = WARP_SIZE
     comptime BY = 4
     comptime total = BX * BY
@@ -367,7 +367,7 @@ def test_block_broadcast_2d() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def block_prefix_sum_2d_kernel[
+fn block_prefix_sum_2d_kernel[
     block_dim_x: Int,
     block_dim_y: Int,
 ](output: Pointer[Float32, MutAnyOrigin]):
@@ -379,7 +379,7 @@ def block_prefix_sum_2d_kernel[
     ](Float32(1))
 
 
-def test_block_prefix_sum_2d() raises:
+fn test_block_prefix_sum_2d() raises:
     comptime BX = WARP_SIZE
     comptime BY = 4
     comptime total = BX * BY
@@ -402,5 +402,5 @@ def test_block_prefix_sum_2d() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

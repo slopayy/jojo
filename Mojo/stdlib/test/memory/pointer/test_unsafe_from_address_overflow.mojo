@@ -21,7 +21,7 @@
 from max.gpu.host import DeviceContext
 
 
-def _kernel(addr: Int64):
+fn _kernel(addr: Int64):
     # `addr` is a runtime value larger than a 32-bit `SHARED` pointer can hold.
     # `Int` is not device-passable, so it arrives as a fixed-width `Int64`.
     var p = Pointer[Int, MutAnyOrigin, address_space=.SHARED](
@@ -31,7 +31,7 @@ def _kernel(addr: Int64):
 
 
 # CHECK-LABEL: == test_fail
-def main() raises:
+fn main() raises:
     print("== test_fail")
 
     with DeviceContext() as ctx:

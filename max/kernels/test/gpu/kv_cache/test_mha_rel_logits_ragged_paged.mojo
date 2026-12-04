@@ -36,7 +36,7 @@ from nn.attention.mha_mask import (
 from std.testing import assert_almost_equal
 
 
-def execute_rel_logits_flash_attention_test[
+fn execute_rel_logits_flash_attention_test[
     V: MHAMask,
     //,
     visibility: V,
@@ -181,7 +181,7 @@ def execute_rel_logits_flash_attention_test[
     print("PASSED [", label, "]", sep="")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Prefill, global, GQA kv_heads=8, ragged batch of 2 unequal
         # sequences, extent < the longest sequence.

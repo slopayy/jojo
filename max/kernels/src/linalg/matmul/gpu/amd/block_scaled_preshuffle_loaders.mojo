@@ -68,7 +68,7 @@ struct PreshuffledBLoader[
     var bc: AMDBufferResource
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         b_gmem_tile: TileTensor[.uint8, ...],
     ):
@@ -82,7 +82,7 @@ struct PreshuffledBLoader[
         self.bc = make_amd_buffer_resource(b_gmem_tile)
 
     @inline(.always)
-    def load_fragment(
+    fn load_fragment(
         self, n: Int, k_byte: Int
     ) -> SIMD[.uint8, Self.reg_bytes]:
         """Loads one lane's B fragment at logical `(n, k_byte)`.
@@ -118,7 +118,7 @@ struct PreshuffledBLoader[
         return frag
 
     @inline(.always)
-    def lane_plane_off[plane: Int = 0](self, n: Int, lane_k_byte: Int) -> Int32:
+    fn lane_plane_off[plane: Int = 0](self, n: Int, lane_k_byte: Int) -> Int32:
         """Returns the K-invariant per-lane part of one plane's address.
 
         Pair with `load_at`, which supplies the wave-uniform whole-tile part.
@@ -150,7 +150,7 @@ struct PreshuffledBLoader[
         )
 
     @inline(.always)
-    def load_at[
+    fn load_at[
         plane: Int = 0
     ](self, lane_off: Int32, k_byte_uniform: Int) -> SIMD[
         .uint8, Shuffler[1].plane_bytes[Self.lane_bytes, plane]()
@@ -197,7 +197,7 @@ struct PreshuffledScaleLoader[MN_padded: Int, K_SCALES: Int](
     var bc: AMDBufferResource
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         scale_gmem_tile: TileTensor[.uint8, ...],
     ):
@@ -211,7 +211,7 @@ struct PreshuffledScaleLoader[MN_padded: Int, K_SCALES: Int](
         self.bc = make_amd_buffer_resource(scale_gmem_tile)
 
     @inline(.always)
-    def load_packed(self, mn: Int, k_scale: Int) -> Int32:
+    fn load_packed(self, mn: Int, k_scale: Int) -> Int32:
         """Loads the packed Int32 scale word containing logical `(mn, k_scale)`.
 
         Pass `(mn, k_scale)` at `(mn_pack=0, k_pack=0)` (the cell base)
@@ -236,7 +236,7 @@ struct PreshuffledScaleLoader[MN_padded: Int, K_SCALES: Int](
         return bitcast[.int32, 1](v)[0]
 
     @inline(.always)
-    def load_group[
+    fn load_group[
         GROUP: Int
     ](self, mn_base: Int, k_pair_base: Int) -> SIMD[.uint8, GROUP * 4]:
         """Loads `GROUP` consecutive packed-scale atoms with one VMEM op.

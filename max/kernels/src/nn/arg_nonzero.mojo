@@ -44,7 +44,7 @@ comptime _ARG_NONZERO_BLOCK_SIZE = 256
 
 
 @inline(.always)
-def arg_nonzero[
+fn arg_nonzero[
     dtype: DType,
     output_type: DType,
 ](
@@ -100,7 +100,7 @@ def arg_nonzero[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
 @__name(t"arg_nonzero_gpu_count_{dtype}_{BLOCK_SIZE}")
-def _arg_nonzero_count_kernel[
+fn _arg_nonzero_count_kernel[
     dtype: DType,
     BLOCK_SIZE: Int,
     InputLayout: TensorLayout,
@@ -150,7 +150,7 @@ def _arg_nonzero_count_kernel[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
 @__name(t"arg_nonzero_gpu_offsets_{BLOCK_SIZE}")
-def _arg_nonzero_offsets_kernel[
+fn _arg_nonzero_offsets_kernel[
     BLOCK_SIZE: Int,
     CountsLayout: TensorLayout,
     CountsEngine: TensorEngine,
@@ -183,7 +183,7 @@ def _arg_nonzero_offsets_kernel[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
 @__name(t"arg_nonzero_gpu_emit_{dtype}_{output_type}_{rank}_{BLOCK_SIZE}")
-def _arg_nonzero_emit_kernel[
+fn _arg_nonzero_emit_kernel[
     dtype: DType,
     output_type: DType,
     rank: Int,
@@ -255,7 +255,7 @@ def _arg_nonzero_emit_kernel[
         base += Int(block.sum[block_size=BLOCK_SIZE](selected))
 
 
-def _arg_nonzero_gpu[
+fn _arg_nonzero_gpu[
     dtype: DType,
     output_type: DType,
     //,
@@ -377,7 +377,7 @@ def _arg_nonzero_gpu[
     )
 
 
-def arg_nonzero[
+fn arg_nonzero[
     dtype: DType,
     output_type: DType,
     target: StaticString,
@@ -407,7 +407,7 @@ def arg_nonzero[
 
 # Where has the shape 2D shape [NumNonZeros, InputRank]
 @inline(.always)
-def arg_nonzero_shape[
+fn arg_nonzero_shape[
     dtype: DType
 ](input_buffer: TileTensor[dtype, ...]) -> IndexList[2]:
     """Return [NumNonZeros, InputRank] where NumNonZeros are the number of

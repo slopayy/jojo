@@ -47,7 +47,7 @@ comptime MaxHardwareBarriers = 16
 
 
 @inline(.nodebug)
-def named_barrier[
+fn named_barrier[
     num_threads: Int32,
 ](id: Int32 = 0):
     """Performs a named synchronization barrier at the block level.
@@ -84,7 +84,7 @@ def named_barrier[
 
 
 @inline(.nodebug)
-def named_barrier_arrive[
+fn named_barrier_arrive[
     num_threads: Int32,
 ](id: Int32 = 0):
     """Arrives at a named synchronization barrier at the block level.
@@ -113,7 +113,7 @@ def named_barrier_arrive[
 
 
 @inline(.nodebug)
-def barrier():
+fn barrier():
     """Performs a synchronization barrier at the block level.
 
     This is equivalent to __syncthreads() in CUDA. All threads in a thread block must
@@ -192,7 +192,7 @@ struct AMDScheduleBarrierMask(
     comptime TRANS = Self(1 << 10)
     """Allows reordering of transcendental instructions (sin, cos, exp, etc)."""
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         """Initializes an `AMDScheduleBarrierMask` from an integer value.
 
         This implicit constructor allows creating a barrier mask directly from an integer,
@@ -203,7 +203,7 @@ struct AMDScheduleBarrierMask(
         """
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         """Compares two `AMDScheduleBarrierMask` instances for equality.
 
         Args:
@@ -214,7 +214,7 @@ struct AMDScheduleBarrierMask(
         """
         return self._value == other._value
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes a string representation of the `AMDScheduleBarrierMask`.
 
         Converts the mask to a human-readable string based on its value.
@@ -250,7 +250,7 @@ struct AMDScheduleBarrierMask(
             case _:
                 abort("invalid AMDScheduleBarrierMask value")
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         """Converts the `AMDScheduleBarrierMask` to an integer.
 
         Returns:
@@ -260,7 +260,7 @@ struct AMDScheduleBarrierMask(
 
 
 @inline(.nodebug)
-def schedule_barrier(
+fn schedule_barrier(
     mask: AMDScheduleBarrierMask = AMDScheduleBarrierMask.NONE,
 ):
     """Controls instruction scheduling across a barrier point in AMD GPU code.
@@ -287,7 +287,7 @@ def schedule_barrier(
 
 
 @inline(.nodebug)
-def schedule_group_barrier(
+fn schedule_group_barrier(
     mask: AMDScheduleBarrierMask, size: Int32, sync_id: Int32
 ):
     """Controls instruction scheduling across a barrier point in AMD GPU code by creating schedule groups.
@@ -334,7 +334,7 @@ struct _WaitCountArg:
     comptime MAX_LGKM_CNT: UInt32 = 0b1111
 
     @staticmethod
-    def from_vmcnt(cnt: UInt32) -> UInt32:
+    fn from_vmcnt(cnt: UInt32) -> UInt32:
         comptime assert (
             _is_amd_cdna()
         ), "from_vmcnt is only supported on AMD CDNA GPUs"
@@ -344,7 +344,7 @@ struct _WaitCountArg:
         return Self.MAX & ((cnt & 0b1111) | ((cnt & 0b110000) << 10))
 
     @staticmethod
-    def from_expcnt(cnt: UInt32) -> UInt32:
+    fn from_expcnt(cnt: UInt32) -> UInt32:
         comptime assert (
             _is_amd_cdna()
         ), "from_expcnt is only supported on AMD CDNA GPUs"
@@ -354,7 +354,7 @@ struct _WaitCountArg:
         return Self.MAX & (cnt << 4)
 
     @staticmethod
-    def from_lgkmcnt(cnt: UInt32) -> UInt32:
+    fn from_lgkmcnt(cnt: UInt32) -> UInt32:
         comptime assert (
             _is_amd_cdna()
         ), "from_lgkmcnt is only supported on AMD CDNA GPUs"
@@ -365,7 +365,7 @@ struct _WaitCountArg:
 
 
 @inline(.always)
-def s_waitcnt[
+fn s_waitcnt[
     *,
     vmcnt: UInt32 = _WaitCountArg.MAX_VM_CNT,
     expcnt: UInt32 = _WaitCountArg.MAX_EXP_CNT,
@@ -402,7 +402,7 @@ def s_waitcnt[
 
 
 @inline(.always)
-def s_waitcnt_barrier[
+fn s_waitcnt_barrier[
     *,
     vmcnt: UInt32 = _WaitCountArg.MAX_VM_CNT,
     expcnt: UInt32 = _WaitCountArg.MAX_EXP_CNT,
@@ -437,7 +437,7 @@ def s_waitcnt_barrier[
 
 
 @inline(.nodebug)
-def syncwarp(mask: Int = -1):
+fn syncwarp(mask: Int = -1):
     """Synchronizes threads within a warp using a barrier.
 
     This function creates a synchronization point where threads in a warp must wait until all
@@ -486,7 +486,7 @@ def syncwarp(mask: Int = -1):
 
 
 @inline(.nodebug)
-def _mbarrier_impl[
+fn _mbarrier_impl[
     type: AnyType, address_space: AddressSpace
 ](address: Pointer[mut=True, type, _, address_space=address_space]):
     """Internal implementation for making a memory barrier track async operations.
@@ -514,7 +514,7 @@ def _mbarrier_impl[
 
 
 @inline(.nodebug)
-def _mbarrier_noinc_impl[
+fn _mbarrier_noinc_impl[
     type: AnyType, address_space: AddressSpace
 ](address: Pointer[mut=True, type, _, address_space=address_space]):
     """Internal noinc implementation for making a memory barrier track async operations.
@@ -536,7 +536,7 @@ def _mbarrier_noinc_impl[
 
 
 @inline(.nodebug)
-def async_copy_arrive[
+fn async_copy_arrive[
     type: AnyType, address_space: AddressSpace, *, noinc: Bool = False
 ](address: Pointer[mut=True, type, _, address_space=address_space]):
     """Makes a memory barrier track all prior async copy operations from this thread.
@@ -572,7 +572,7 @@ def async_copy_arrive[
 
 
 @inline(.nodebug)
-def mbarrier_init[
+fn mbarrier_init[
     type: AnyType
 ](
     shared_mem: Pointer[mut=True, type, _, address_space=.SHARED],
@@ -604,7 +604,7 @@ def mbarrier_init[
 
 
 @inline(.nodebug)
-def mbarrier_arrive[
+fn mbarrier_arrive[
     type: AnyType
 ](shared_mem: Pointer[mut=True, type, _, address_space=.SHARED]) -> Int:
     """Signal thread arrival at a shared memory barrier.
@@ -637,7 +637,7 @@ def mbarrier_arrive[
 
 
 @inline(.nodebug)
-def mbarrier_test_wait[
+fn mbarrier_test_wait[
     type: AnyType
 ](
     shared_mem: Pointer[mut=True, type, _, address_space=.SHARED],
@@ -675,7 +675,7 @@ def mbarrier_test_wait[
 
 
 @inline(.nodebug)
-def mbarrier_arrive_expect_tx_shared[
+fn mbarrier_arrive_expect_tx_shared[
     type: AnyType  # The type of the memory barrier
 ](addr: Pointer[mut=True, type, _, address_space=.SHARED], tx_count: Int32,):
     """Configure a shared memory barrier to expect additional async transactions.
@@ -703,7 +703,7 @@ def mbarrier_arrive_expect_tx_shared[
 
 
 @inline(.nodebug)
-def mbarrier_arrive_expect_tx_relaxed[
+fn mbarrier_arrive_expect_tx_relaxed[
     type: AnyType,  # The type of the memory barrier
     scope: Scope = Scope.BLOCK,
     space: Scope = Scope.BLOCK,
@@ -767,7 +767,7 @@ def mbarrier_arrive_expect_tx_relaxed[
 
 
 @inline(.nodebug)
-def mbarrier_try_wait_parity_shared[
+fn mbarrier_try_wait_parity_shared[
     type: AnyType  # The type of the memory barrier
 ](
     addr: Pointer[mut=True, type, _, address_space=.SHARED],
@@ -801,7 +801,7 @@ def mbarrier_try_wait_parity_shared[
 
 
 @inline(.nodebug)
-def umma_arrive_leader_cta[
+fn umma_arrive_leader_cta[
     type: AnyType
 ](mbar_ptr: Pointer[mut=True, type, _, address_space=.SHARED]):
     """Signal arrival at the barrier to the leader CTA of the pair.
@@ -825,7 +825,7 @@ def umma_arrive_leader_cta[
 
 
 @inline(.nodebug)
-def umma_arrive_peer_cta[
+fn umma_arrive_peer_cta[
     type: AnyType
 ](mbar_ptr: Pointer[mut=True, type, _, address_space=.SHARED]):
     """Signal arrival at the barrier on the peer CTA of the pair.
@@ -852,7 +852,7 @@ def umma_arrive_peer_cta[
 
 
 @inline(.always)
-def cp_async_bulk_commit_group():
+fn cp_async_bulk_commit_group():
     """Commits all prior initiated but uncommitted cp.async.bulk instructions into a cp.async.bulk-group.
 
     This function commits all previously initiated but uncommitted cp.async.bulk instructions into a
@@ -877,7 +877,7 @@ def cp_async_bulk_commit_group():
 
 
 @inline(.always)
-def cp_async_bulk_wait_group[n: Int32, read: Bool = True]():
+fn cp_async_bulk_wait_group[n: Int32, read: Bool = True]():
     """Waits for completion of asynchronous bulk memory transfer groups.
 
     This function causes the executing thread to wait until a specified number of the most recent
@@ -906,7 +906,7 @@ def cp_async_bulk_wait_group[n: Int32, read: Bool = True]():
         ```
     """
 
-    def get_asm() -> String:
+    fn get_asm() -> String:
         comptime base = "llvm.nvvm.cp.async.bulk.wait.group"
         if read:
             return base + ".read"

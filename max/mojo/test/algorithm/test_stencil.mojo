@@ -27,7 +27,7 @@ comptime load_fn_type = def[dtype: DType, rank: Int, simd_width: Int](
 ) capturing -> SIMD[dtype, simd_width]
 
 
-def _linear_index[
+fn _linear_index[
     rank: Int
 ](coords: IndexList[rank, ...], shape: IndexList[rank]) -> Int:
     """Convert multi-dimensional coordinates to linear index (row-major)."""
@@ -42,7 +42,7 @@ def _linear_index[
 
 # TODO: Refactor tests
 # CHECK-LABEL: test_stencil_avg_pool
-def test_stencil_avg_pool() raises:
+fn test_stencil_avg_pool() raises:
     print("== test_stencil_avg_pool")
     comptime rank = 4
     comptime stencil_rank = 2
@@ -75,7 +75,7 @@ def test_stencil_avg_pool() raises:
     var output_shape = IndexList[rank](1, output_height, output_width, 1)
     var output_ptr: Pointer[output.T, output.origin] = output.unsafe_ptr()
 
-    def map_fn(
+    fn map_fn(
         point: IndexList[stencil_rank, ...],
     ) -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](point[0], point[1])
@@ -85,7 +85,7 @@ def test_stencil_avg_pool() raises:
         return lower_bound, upper_bound
 
     @inline(.always)
-    def load_fn[
+    fn load_fn[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {
         imm input_stack,
@@ -104,11 +104,11 @@ def test_stencil_avg_pool() raises:
         return r
 
     @inline(.always)
-    def avg_pool_compute_init[simd_width: Int]() -> SIMD[dtype, simd_width]:
+    fn avg_pool_compute_init[simd_width: Int]() -> SIMD[dtype, simd_width]:
         return SIMD[dtype, simd_width](0)
 
     @inline(.always)
-    def avg_pool_compute[
+    fn avg_pool_compute[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -117,11 +117,11 @@ def test_stencil_avg_pool() raises:
     ) -> SIMD[dtype, simd_width]:
         return val + result
 
-    def dilation_fn(dim: Int) -> Int:
+    fn dilation_fn(dim: Int) -> Int:
         return 1
 
     @inline(.always)
-    def avg_pool_compute_finalize[
+    fn avg_pool_compute_finalize[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var output,
@@ -161,7 +161,7 @@ def test_stencil_avg_pool() raises:
 
 
 # CHECK-LABEL: test_stencil_avg_pool_padded
-def test_stencil_avg_pool_padded() raises:
+fn test_stencil_avg_pool_padded() raises:
     print("== test_stencil_avg_pool_padded")
     comptime rank = 4
     comptime stencil_rank = 2
@@ -196,7 +196,7 @@ def test_stencil_avg_pool_padded() raises:
     var output_shape = IndexList[rank](1, output_height, output_width, 1)
     var output_ptr: Pointer[output.T, output.origin] = output.unsafe_ptr()
 
-    def map_fn(
+    fn map_fn(
         point: IndexList[stencil_rank, ...],
     ) -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](
@@ -207,7 +207,7 @@ def test_stencil_avg_pool_padded() raises:
         )
         return lower_bound, upper_bound
 
-    def load_fn[
+    fn load_fn[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {
         imm input_stack,
@@ -224,11 +224,11 @@ def test_stencil_avg_pool_padded() raises:
         )._refine[dtype]()
 
     @inline(.always)
-    def avg_pool_compute_init[simd_width: Int]() -> SIMD[dtype, simd_width]:
+    fn avg_pool_compute_init[simd_width: Int]() -> SIMD[dtype, simd_width]:
         return SIMD[dtype, simd_width](0)
 
     @inline(.always)
-    def avg_pool_compute[
+    fn avg_pool_compute[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -237,7 +237,7 @@ def test_stencil_avg_pool_padded() raises:
     ) -> SIMD[dtype, simd_width]:
         return val + result
 
-    def avg_pool_compute_finalize[
+    fn avg_pool_compute_finalize[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var output,
@@ -248,7 +248,7 @@ def test_stencil_avg_pool_padded() raises:
         var output_ptr: Pointer[output.T, output.origin] = output.unsafe_ptr()
         output_ptr.unsafe_store(linear_idx, res)
 
-    def dilation_fn(dim: Int) -> Int:
+    fn dilation_fn(dim: Int) -> Int:
         return 1
 
     comptime stencil_axis = IndexList[stencil_rank](1, 2)
@@ -282,7 +282,7 @@ def test_stencil_avg_pool_padded() raises:
 
 
 # CHECK-LABEL: test_stencil_avg_pool_stride_2
-def test_stencil_avg_pool_stride_2() raises:
+fn test_stencil_avg_pool_stride_2() raises:
     print("== test_stencil_avg_pool_stride_2")
     comptime rank = 4
     comptime stencil_rank = 2
@@ -315,7 +315,7 @@ def test_stencil_avg_pool_stride_2() raises:
     var output_shape = IndexList[rank](1, output_height, output_width, 1)
     var output_ptr: Pointer[output.T, output.origin] = output.unsafe_ptr()
 
-    def map_fn(
+    fn map_fn(
         point: IndexList[stencil_rank, ...],
     ) -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](
@@ -327,7 +327,7 @@ def test_stencil_avg_pool_stride_2() raises:
         )
         return lower_bound, upper_bound
 
-    def load_fn[
+    fn load_fn[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {
         imm input_stack,
@@ -344,11 +344,11 @@ def test_stencil_avg_pool_stride_2() raises:
         )._refine[dtype]()
 
     @inline(.always)
-    def avg_pool_compute_init[simd_width: Int]() -> SIMD[dtype, simd_width]:
+    fn avg_pool_compute_init[simd_width: Int]() -> SIMD[dtype, simd_width]:
         return SIMD[dtype, simd_width](0)
 
     @inline(.always)
-    def avg_pool_compute[
+    fn avg_pool_compute[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -357,7 +357,7 @@ def test_stencil_avg_pool_stride_2() raises:
     ) -> SIMD[dtype, simd_width]:
         return val + result
 
-    def avg_pool_compute_finalize[
+    fn avg_pool_compute_finalize[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var output,
@@ -368,7 +368,7 @@ def test_stencil_avg_pool_stride_2() raises:
         var output_ptr: Pointer[output.T, output.origin] = output.unsafe_ptr()
         output_ptr.unsafe_store(linear_idx, res)
 
-    def dilation_fn(dim: Int) -> Int:
+    fn dilation_fn(dim: Int) -> Int:
         return 1
 
     comptime stencil_axis = IndexList[stencil_rank](1, 2)
@@ -400,7 +400,7 @@ def test_stencil_avg_pool_stride_2() raises:
 
 
 # CHECK-LABEL: test_stencil_max_pool_dilation_2
-def test_stencil_max_pool_dilation_2() raises:
+fn test_stencil_max_pool_dilation_2() raises:
     print("== test_stencil_max_pool_dilation_2")
     comptime rank = 4
     comptime stencil_rank = 2
@@ -437,7 +437,7 @@ def test_stencil_max_pool_dilation_2() raises:
     var output_shape = IndexList[rank](1, output_height, output_width, 1)
     var output_ptr: Pointer[output.T, output.origin] = output.unsafe_ptr()
 
-    def map_fn(
+    fn map_fn(
         point: IndexList[stencil_rank, ...],
     ) -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](
@@ -449,7 +449,7 @@ def test_stencil_max_pool_dilation_2() raises:
         )
         return lower_bound, upper_bound
 
-    def load_fn[
+    fn load_fn[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {
         imm input_stack,
@@ -466,11 +466,11 @@ def test_stencil_max_pool_dilation_2() raises:
         )._refine[dtype]()
 
     @inline(.always)
-    def max_pool_compute_init[simd_width: Int]() -> SIMD[dtype, simd_width]:
+    fn max_pool_compute_init[simd_width: Int]() -> SIMD[dtype, simd_width]:
         return min_or_neg_inf[dtype]()
 
     @inline(.always)
-    def max_pool_compute[
+    fn max_pool_compute[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -479,7 +479,7 @@ def test_stencil_max_pool_dilation_2() raises:
     ) -> SIMD[dtype, simd_width]:
         return max(val, result)
 
-    def max_pool_compute_finalize[
+    fn max_pool_compute_finalize[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var output,
@@ -490,7 +490,7 @@ def test_stencil_max_pool_dilation_2() raises:
         output_ptr.unsafe_store(linear_idx, val)
 
     @inline(.always)
-    def dilation_fn(dim: Int) -> Int:
+    fn dilation_fn(dim: Int) -> Int:
         return dilation
 
     comptime stencil_axis = IndexList[stencil_rank](1, 2)
@@ -522,7 +522,7 @@ def test_stencil_max_pool_dilation_2() raises:
 
 
 # CHECK-LABEL: test_stencil_size_0
-def test_stencil_size_0() raises:
+fn test_stencil_size_0() raises:
     comptime rank = 4
     comptime stencil_rank = 2
 
@@ -530,23 +530,23 @@ def test_stencil_size_0() raises:
     var output_shape = IndexList[rank](1, 1, 1, 0)
     var input_shape = IndexList[rank](1, 1, 1, 1)
 
-    def map_fn(
+    fn map_fn(
         point: IndexList[stencil_rank, ...],
     ) -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         return IndexList[stencil_rank](0, 0), IndexList[stencil_rank](1, 1)
 
-    def map_strides(dim: Int) -> Int:
+    fn map_strides(dim: Int) -> Int:
         return 1
 
-    def load_fn[
+    fn load_fn[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) -> SIMD[dtype, simd_width]:
         return 0
 
-    def init_fn[simd_width: Int]() -> SIMD[.float32, simd_width]:
+    fn init_fn[simd_width: Int]() -> SIMD[.float32, simd_width]:
         return 0
 
-    def compute_fn[
+    fn compute_fn[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -555,7 +555,7 @@ def test_stencil_size_0() raises:
     ) -> SIMD[.float32, simd_width]:
         return a + b
 
-    def finalize_fn[
+    fn finalize_fn[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[.float32, simd_width],):
         pass
@@ -579,5 +579,5 @@ def test_stencil_size_0() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

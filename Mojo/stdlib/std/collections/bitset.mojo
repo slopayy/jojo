@@ -49,19 +49,19 @@ comptime _WORD_BITS_LOG2 = log2_floor(_WORD_BITS)
 
 
 @inline(.always)
-def _word_index(idx: Int) -> Int:
+fn _word_index(idx: Int) -> Int:
     """Computes the 0-based index of the 64-bit word containing bit `idx`."""
     return idx >> _WORD_BITS_LOG2
 
 
 @inline(.always)
-def _bit_mask(idx: Int) -> Int:
+fn _bit_mask(idx: Int) -> Int:
     """Returns a Int64 mask with only the bit corresponding to `idx` set."""
     return 1 << (idx & _WORD_BITS - 1)
 
 
 @inline(.always)
-def _range_mask(lo: Int, hi: Int) -> Int64:
+fn _range_mask(lo: Int, hi: Int) -> Int64:
     """Creates an Int64 mask with bits in `[lo, hi)` set within a single Int.
 
     Args:
@@ -78,7 +78,7 @@ def _range_mask(lo: Int, hi: Int) -> Int64:
 
 
 @inline(.always)
-def _check_index_bounds[operation_name: StaticString](idx: Int, max_size: Int):
+fn _check_index_bounds[operation_name: StaticString](idx: Int, max_size: Int):
     """Checks if the index is within bounds for a BitSet operation.
 
     Parameters:
@@ -129,11 +129,11 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
     # Constructors
     # --------------------------------------------------------------------- #
 
-    def __init__(out self):
+    fn __init__(out self):
         """Initializes an empty BitSet with zero capacity and size."""
         self._words = type_of(self._words)(fill=0)
 
-    def __init__(init: SIMD[.bool, _], out self: BitSet[init.length]):
+    fn __init__(init: SIMD[.bool, _], out self: BitSet[init.length]):
         """Initializes a BitSet with the given SIMD vector of booleans.
 
         Args:
@@ -150,7 +150,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
                 init.slice[step, offset=i * step]()
             ).cast[.int64]()
 
-    def __init__[
+    fn __init__[
         other_size: Int,
         //,
         *,
@@ -213,7 +213,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
             comptime if Self.size < resized_from.size:
                 self._zero_upper()
 
-    def __init__[
+    fn __init__[
         other_size: Int,
         //,
         *,
@@ -243,7 +243,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
     # --------------------------------------------------------------------- #
 
     @inline(.always)
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         """Counts the total number of bits that are set to 1 in the bitset.
 
         Uses the efficient `pop_count` intrinsic for each underlying word.
@@ -261,7 +261,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
         return total
 
     @inline(.always)
-    def __bool__(self) -> Bool:
+    fn __bool__(self) -> Bool:
         """Checks if the bitset is non-empty (contains at least one set bit).
 
         Returns:
@@ -274,7 +274,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
     # --------------------------------------------------------------------- #
 
     @inline(.always)
-    def _zero_upper(mut self):
+    fn _zero_upper(mut self):
         """Clears any bits in the last word that lie beyond the logical `size`.
 
         When `size` is not a multiple of 64, the last storage word has unused
@@ -294,7 +294,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
     # --------------------------------------------------------------------- #
 
     @inline(.always)
-    def set(mut self, idx: Int):
+    fn set(mut self, idx: Int):
         """Sets the bit at the specified index `idx` to 1.
 
         If `idx` is greater than or equal to the current logical size,
@@ -309,7 +309,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
         self._words.unsafe_get(w) |= Int64(_bit_mask(idx))
 
     @inline(.always)
-    def clear(mut self, idx: Int):
+    fn clear(mut self, idx: Int):
         """Clears the bit at the specified index `idx` (sets it to 0).
 
         Aborts if `idx` is negative or greater than or equal to the
@@ -323,7 +323,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
         self._words.unsafe_get(w) &= Int64(~_bit_mask(idx))
 
     @inline(.always)
-    def toggle(mut self, idx: Int):
+    fn toggle(mut self, idx: Int):
         """Toggles (inverts) the bit at the specified index `idx`.
 
         If the bit becomes 1 and `idx` is greater than or equal to the
@@ -338,7 +338,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
         self._words.unsafe_get(w) ^= Int64(_bit_mask(idx))
 
     @inline(.always)
-    def test(self, idx: Int) -> Bool:
+    fn test(self, idx: Int) -> Bool:
         """Tests if the bit at the specified index `idx` is set (is 1).
 
         Aborts if `idx` is negative or greater than or equal to the
@@ -355,7 +355,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
         return (self._words.unsafe_get(w) & Int64(_bit_mask(idx))) != 0
 
     @inline(.always)
-    def test_range[
+    fn test_range[
         bit_value: Bool,
         *,
         lo: Int = 0,
@@ -402,7 +402,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
             # A "violation" is a bit that disagrees with the expected value: a 0
             # bit when checking for all-set, or a 1 bit when checking all-unset.
             @inline(.always)
-            def _violations[
+            fn _violations[
                 width: Int, //
             ](word: SIMD[.int64, width]) -> SIMD[.int64, width]:
                 comptime if bit_value:
@@ -439,7 +439,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
                     comptime unroll_factor = min(n_batches, max_unroll)
                     comptime unrolled = align_down(n_batches, unroll_factor)
 
-                    def kernel[width: Int](batch: Int) {mut, imm self} -> Bool:
+                    fn kernel[width: Int](batch: Int) {mut, imm self} -> Bool:
                         var vec = self._words.unsafe_ptr().unsafe_load[
                             width=width
                         ](interior_lo + batch * width)
@@ -463,7 +463,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
 
                 return True
 
-    def clear_all(mut self):
+    fn clear_all(mut self):
         """Clears all bits in the set, resetting the logical size to 0.
 
         The allocated storage capacity remains unchanged. Equivalent to
@@ -471,7 +471,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
         """
         self = Self()
 
-    def toggle_all(mut self):
+    fn toggle_all(mut self):
         """Toggles (inverts) all bits in the set up to the compile-time `size`.
         """
 
@@ -479,7 +479,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
             self._words.unsafe_get(i) ^= ~0
         self._zero_upper()
 
-    def set_all(mut self):
+    fn set_all(mut self):
         """Sets all bits in the set up to the compile-time `size`."""
 
         comptime for i in range(self._words_size):
@@ -491,7 +491,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
     # --------------------------------------------------------------------- #
     @inline(.always)
     @staticmethod
-    def _vectorize_apply[](
+    fn _vectorize_apply[](
         left: Self,
         right: Self,
         func: Some[
@@ -533,7 +533,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
 
         # Define a vectorized operation that processes multiple words at once
         @inline(.always)
-        def _intersect[
+        fn _intersect[
             simd_width: Int
         ](offset: Int) {mut res, imm left, imm right, imm func}:
             # Initialize SIMD vectors to hold multiple words from each bitset
@@ -570,7 +570,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
 
         return res^
 
-    def union(self, other: Self) -> Self:
+    fn union(self, other: Self) -> Self:
         """Returns a new bitset that is the union of `self` and `other`.
 
         Args:
@@ -581,7 +581,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
         """
 
         @inline(.always)
-        def _union[
+        fn _union[
             simd_width: Int
         ](
             left: SIMD[.int64, simd_width],
@@ -591,7 +591,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
 
         return Self._vectorize_apply(self, other, _union)
 
-    def intersection(self, other: Self) -> Self:
+    fn intersection(self, other: Self) -> Self:
         """Returns a new bitset that is the intersection of `self` and `other`.
 
         Args:
@@ -602,7 +602,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
         """
 
         @inline(.always)
-        def _intersection[
+        fn _intersection[
             simd_width: Int
         ](
             left: SIMD[.int64, simd_width],
@@ -612,7 +612,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
 
         return Self._vectorize_apply(self, other, _intersection)
 
-    def difference(self, other: Self) -> Self:
+    fn difference(self, other: Self) -> Self:
         """Returns a new bitset that is the difference of `self` and `other`.
 
         Args:
@@ -623,7 +623,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
         """
 
         @inline(.always)
-        def _difference[
+        fn _difference[
             simd_width: Int
         ](
             left: SIMD[.int64, simd_width],
@@ -638,7 +638,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
     # --------------------------------------------------------------------- #
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes a string representation of the set bits to the given writer.
         Outputs the indices of the set bits in ascending order, enclosed in
         curly braces and separated by commas (e.g., "{1, 5, 42}"). Uses
@@ -688,7 +688,7 @@ struct BitSet[size: Int](Boolable, Copyable, Defaultable, Sized, Writable):
         writer.write("}")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """Write the string representation of the `BitSet` to the writer.
 
         Args:

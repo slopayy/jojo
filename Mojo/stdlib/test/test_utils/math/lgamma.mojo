@@ -13,7 +13,7 @@
 """Provides reference values for the host and GPU `lgamma` tests."""
 
 
-def lgamma_bit_refs[dtype: DType]() -> List[Tuple[UInt64, Float64]]:
+fn lgamma_bit_refs[dtype: DType]() -> List[Tuple[UInt64, Float64]]:
     """Returns `(bits, lgamma(x))` pairs for inputs given as bit patterns.
 
     The inputs are signed subnormals and neighbors of the positive zeros of
@@ -65,7 +65,7 @@ def lgamma_bit_refs[dtype: DType]() -> List[Tuple[UInt64, Float64]]:
             comptime assert False, "expected float32 or float64"
 
 
-def lgamma_zeros_f32() -> List[Tuple[Float64, Float64]]:
+fn lgamma_zeros_f32() -> List[Tuple[Float64, Float64]]:
     """Returns `(x, lgamma(x))` at the float32 nearest each negative zero of
     `lgamma`.
 
@@ -93,7 +93,7 @@ def lgamma_zeros_f32() -> List[Tuple[Float64, Float64]]:
     ]
 
 
-def lgamma_zeros_f64() -> List[Tuple[Float64, Float64]]:
+fn lgamma_zeros_f64() -> List[Tuple[Float64, Float64]]:
     """Returns `(x, lgamma(x))` at the float64 nearest each negative zero of
     `lgamma`, as `lgamma_zeros_f32` does for float32.
 

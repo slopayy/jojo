@@ -17,7 +17,7 @@
 """
 
 
-def register_internal(name: StaticString):
+fn register_internal(name: StaticString):
     """
     Registers the given mojo function as an implementation of an `mo` op or a
     `mo.custom` op. Used by built-in
@@ -43,7 +43,7 @@ def register_internal(name: StaticString):
     return
 
 
-def register(
+fn register(
     name: StaticString,
     type: StaticString = "",
     api: StaticString = "",
@@ -127,7 +127,7 @@ def register(
     pass
 
 
-def register_shape_function(name: StaticString):
+fn register_shape_function(name: StaticString):
     """Registers a standalone shape function for a MAX Graph op.
 
     The decorated function computes the output shapes of the named op on the

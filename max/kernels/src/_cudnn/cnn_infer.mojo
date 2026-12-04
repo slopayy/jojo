@@ -43,7 +43,7 @@ comptime CUDA_CUDNN_CNN_INFER_LIBRARY_PATHS: List[Path] = [
 ]
 
 
-def _on_error_msg() -> Error:
+fn _on_error_msg() -> Error:
     return Error(
         (
             "Cannot find the CUDNN libraries. Please make sure that "
@@ -63,14 +63,14 @@ comptime CUDA_CUDNN_CNN_INFER_LIBRARY = _Global[
 ]
 
 
-def _init_dylib() -> OwnedDLHandle:
+fn _init_dylib() -> OwnedDLHandle:
     return _find_dylib[abort_on_failure=False](
         materialize[CUDA_CUDNN_CNN_INFER_LIBRARY_PATHS]()
     )
 
 
 @inline(.always)
-def _get_dylib_function[
+fn _get_dylib_function[
     func_name: StaticString, result_type: TrivialRegisterPassable
 ]() raises -> result_type:
     return _ffi_get_dylib_function[
@@ -93,7 +93,7 @@ comptime cudnnFusedOpsVariantParamStruct = NoneType
 comptime cudnnFusedOpsConstParamStruct = NoneType
 
 
-def cudnnGetConvolutionMathType(
+fn cudnnGetConvolutionMathType(
     conv_desc: UnsafePointer[cudnnConvolutionStruct, _],
     math_type: UnsafePointer[cudnnMathType_t, _],
 ) raises -> cudnnStatus_t:
@@ -106,7 +106,7 @@ def cudnnGetConvolutionMathType(
     ]()(conv_desc, math_type)
 
 
-def cudnnIm2Col(
+fn cudnnIm2Col(
     handle: UnsafePointer[cudnnContext, _],
     x_desc: UnsafePointer[cudnnTensorStruct, _],
     x: OpaquePointer,
@@ -127,7 +127,7 @@ def cudnnIm2Col(
     ]()(handle, x_desc, x, w_desc, conv_desc, col_buffer)
 
 
-def cudnnConvolutionBiasActivationForward(
+fn cudnnConvolutionBiasActivationForward(
     handle: UnsafePointer[cudnnContext, _],
     alpha1: OpaquePointer,
     x_desc: UnsafePointer[cudnnTensorStruct, _],
@@ -201,7 +201,7 @@ struct cudnnConvolutionFwdAlgoPerfStruct(TrivialRegisterPassable):
     var reserved: StaticTuple[Int32, 3]
 
 
-def cudnnSetConvolution2dDescriptor(
+fn cudnnSetConvolution2dDescriptor(
     conv_desc: UnsafePointer[cudnnConvolutionStruct, _],
     pad_h: Int32,
     pad_w: Int32,
@@ -238,7 +238,7 @@ def cudnnSetConvolution2dDescriptor(
     )
 
 
-def cudnnCreateConvolutionDescriptor(
+fn cudnnCreateConvolutionDescriptor(
     conv_desc: DoubleNestedPointer[cudnnConvolutionStruct],
 ) raises -> cudnnStatus_t:
     return _get_dylib_function[
@@ -247,7 +247,7 @@ def cudnnCreateConvolutionDescriptor(
     ]()(conv_desc)
 
 
-def cudnnSetConvolutionGroupCount(
+fn cudnnSetConvolutionGroupCount(
     conv_desc: UnsafePointer[cudnnConvolutionStruct, _], group_count: Int32
 ) raises -> cudnnStatus_t:
     return _get_dylib_function[
@@ -273,7 +273,7 @@ struct cudnnConvolutionBwdDataAlgoPerfStruct(TrivialRegisterPassable):
     var reserved: StaticTuple[Int32, 3]
 
 
-def cudnnGetConvolutionForwardWorkspaceSize(
+fn cudnnGetConvolutionForwardWorkspaceSize(
     handle: UnsafePointer[cudnnContext, _],
     x_desc: UnsafePointer[cudnnTensorStruct, _],
     w_desc: UnsafePointer[cudnnFilterStruct, _],
@@ -296,7 +296,7 @@ def cudnnGetConvolutionForwardWorkspaceSize(
     ]()(handle, x_desc, w_desc, conv_desc, y_desc, algo, size_in_bytes)
 
 
-def cudnnGetConvolution2dDescriptor(
+fn cudnnGetConvolution2dDescriptor(
     conv_desc: UnsafePointer[cudnnConvolutionStruct, _],
     pad_h: UnsafePointer[Int32, _],
     pad_w: UnsafePointer[Int32, _],
@@ -378,17 +378,17 @@ struct cudnnFusedOpsConstParamLabel_t(
     comptime CUDNN_PARAM_BN_DSCALE_PLACEHOLDER = Self(37)
     comptime CUDNN_PARAM_BN_DBIAS_PLACEHOLDER = Self(38)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_PARAM_XDESC:
             return writer.write_string("CUDNN_PARAM_XDESC")
         if self is Self.CUDNN_PARAM_XDATA_PLACEHOLDER:
@@ -476,14 +476,14 @@ struct cudnnFusedOpsConstParamLabel_t(
         abort("invalid cudnnFusedOpsConstParamLabel_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnFusedOpsConstParamLabel_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cudnnSetConvolutionReorderType(
+fn cudnnSetConvolutionReorderType(
     conv_desc: UnsafePointer[cudnnConvolutionStruct, _],
     reorder_type: cudnnReorderType_t,
 ) raises -> cudnnStatus_t:
@@ -501,17 +501,17 @@ struct cudnnReorderType_t(
     comptime CUDNN_DEFAULT_REORDER = Self(0)
     comptime CUDNN_NO_REORDER = Self(1)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_DEFAULT_REORDER:
             return writer.write_string("CUDNN_DEFAULT_REORDER")
         if self is Self.CUDNN_NO_REORDER:
@@ -519,17 +519,17 @@ struct cudnnReorderType_t(
         abort("invalid cudnnReorderType_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnReorderType_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
 comptime cudnnConvolutionBwdDataAlgoPerf_t = cudnnConvolutionBwdDataAlgoPerfStruct
 
 
-def cudnnGetConvolution2dForwardOutputDim(
+fn cudnnGetConvolution2dForwardOutputDim(
     conv_desc: UnsafePointer[cudnnConvolutionStruct, _],
     input_tensor_desc: UnsafePointer[cudnnTensorStruct, _],
     filter_desc: UnsafePointer[cudnnFilterStruct, _],
@@ -552,7 +552,7 @@ def cudnnGetConvolution2dForwardOutputDim(
     ]()(conv_desc, input_tensor_desc, filter_desc, n, c, h, w)
 
 
-def cudnnFindConvolutionForwardAlgorithm(
+fn cudnnFindConvolutionForwardAlgorithm(
     handle: UnsafePointer[cudnnContext, _],
     x_desc: UnsafePointer[cudnnTensorStruct, _],
     w_desc: UnsafePointer[cudnnFilterStruct, _],
@@ -591,7 +591,7 @@ comptime cudnnFusedOpsConstParamPack_t = UnsafePointer[
 ]
 
 
-def cudnnGetConvolutionForwardAlgorithm_v7(
+fn cudnnGetConvolutionForwardAlgorithm_v7(
     handle: UnsafePointer[cudnnContext, _],
     src_desc: UnsafePointer[cudnnTensorStruct, _],
     filter_desc: UnsafePointer[cudnnFilterStruct, _],
@@ -638,17 +638,17 @@ struct cudnnFusedOps_t(
     comptime CUDNN_FUSED_SCALE_BIAS_ADD_ACTIVATION_GEN_BITMASK = Self(5)
     comptime CUDNN_FUSED_DACTIVATION_FORK_DBATCHNORM = Self(6)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_FUSED_SCALE_BIAS_ACTIVATION_CONV_BNSTATS:
             return writer.write(
                 "CUDNN_FUSED_SCALE_BIAS_ACTIVATION_CONV_BNSTATS"
@@ -680,14 +680,14 @@ struct cudnnFusedOps_t(
         abort("invalid cudnnFusedOps_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnFusedOps_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cudnnGetConvolutionBackwardDataAlgorithmMaxCount(
+fn cudnnGetConvolutionBackwardDataAlgorithmMaxCount(
     handle: UnsafePointer[cudnnContext, _], count: UnsafePointer[Int32, _]
 ) raises -> cudnnStatus_t:
     return _get_dylib_function[
@@ -696,7 +696,7 @@ def cudnnGetConvolutionBackwardDataAlgorithmMaxCount(
     ]()(handle, count)
 
 
-def cudnnDestroyConvolutionDescriptor(
+fn cudnnDestroyConvolutionDescriptor(
     conv_desc: UnsafePointer[cudnnConvolutionStruct, _],
 ) raises -> cudnnStatus_t:
     return _get_dylib_function[
@@ -714,17 +714,17 @@ struct cudnnFusedOpsPointerPlaceHolder_t(
     comptime CUDNN_PTR_ELEM_ALIGNED = Self(1)
     comptime CUDNN_PTR_16B_ALIGNED = Self(2)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_PTR_NULL:
             return writer.write_string("CUDNN_PTR_NULL")
         if self is Self.CUDNN_PTR_ELEM_ALIGNED:
@@ -734,10 +734,10 @@ struct cudnnFusedOpsPointerPlaceHolder_t(
         abort("invalid cudnnFusedOpsPointerPlaceHolder_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnFusedOpsPointerPlaceHolder_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -746,7 +746,7 @@ comptime cudnnFusedOpsPlan_t = UnsafePointer[cudnnFusedOpsPlanStruct, _]
 comptime cudnnConvolutionDescriptor_t = UnsafePointer[cudnnConvolutionStruct, _]
 
 
-def cudnnConvolutionForward(
+fn cudnnConvolutionForward(
     handle: UnsafePointer[cudnnContext, _],
     alpha: OpaquePointer,
     x_desc: UnsafePointer[cudnnTensorStruct, _],
@@ -795,7 +795,7 @@ def cudnnConvolutionForward(
     )
 
 
-def cudnnGetConvolutionReorderType(
+fn cudnnGetConvolutionReorderType(
     conv_desc: UnsafePointer[cudnnConvolutionStruct, _],
     reorder_type: UnsafePointer[cudnnReorderType_t, _],
 ) raises -> cudnnStatus_t:
@@ -842,17 +842,17 @@ struct cudnnFusedOpsVariantParamLabel_t(
     comptime CUDNN_SCALAR_DOUBLE_BN_EXP_AVG_FACTOR = Self(102)
     comptime CUDNN_SCALAR_DOUBLE_BN_EPSILON = Self(103)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_PTR_XDATA:
             return writer.write_string("CUDNN_PTR_XDATA")
         if self is Self.CUDNN_PTR_BN_EQSCALE:
@@ -916,14 +916,14 @@ struct cudnnFusedOpsVariantParamLabel_t(
         abort("invalid cudnnFusedOpsVariantParamLabel_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnFusedOpsVariantParamLabel_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cudnnGetConvolutionBackwardDataAlgorithm_v7(
+fn cudnnGetConvolutionBackwardDataAlgorithm_v7(
     handle: UnsafePointer[cudnnContext, _],
     filter_desc: UnsafePointer[cudnnFilterStruct, _],
     diff_desc: UnsafePointer[cudnnTensorStruct, _],
@@ -957,7 +957,7 @@ def cudnnGetConvolutionBackwardDataAlgorithm_v7(
     )
 
 
-def cudnnGetConvolutionGroupCount(
+fn cudnnGetConvolutionGroupCount(
     conv_desc: UnsafePointer[cudnnConvolutionStruct, _],
     group_count: UnsafePointer[Int32, _],
 ) raises -> cudnnStatus_t:
@@ -967,7 +967,7 @@ def cudnnGetConvolutionGroupCount(
     ]()(conv_desc, group_count)
 
 
-def cudnnGetConvolutionNdDescriptor(
+fn cudnnGetConvolutionNdDescriptor(
     conv_desc: UnsafePointer[cudnnConvolutionStruct, _],
     array_length_requested: Int32,
     array_length: UnsafePointer[Int32, _],
@@ -1001,7 +1001,7 @@ def cudnnGetConvolutionNdDescriptor(
     )
 
 
-def cudnnGetConvolutionBackwardDataWorkspaceSize(
+fn cudnnGetConvolutionBackwardDataWorkspaceSize(
     handle: UnsafePointer[cudnnContext, _],
     w_desc: UnsafePointer[cudnnFilterStruct, _],
     dy_desc: UnsafePointer[cudnnTensorStruct, _],
@@ -1024,7 +1024,7 @@ def cudnnGetConvolutionBackwardDataWorkspaceSize(
     ]()(handle, w_desc, dy_desc, conv_desc, dx_desc, algo, size_in_bytes)
 
 
-def cudnnReorderFilterAndBias(
+fn cudnnReorderFilterAndBias(
     handle: UnsafePointer[cudnnContext, _],
     filter_desc: UnsafePointer[cudnnFilterStruct, _],
     reorder_type: cudnnReorderType_t,
@@ -1058,7 +1058,7 @@ def cudnnReorderFilterAndBias(
     )
 
 
-def cudnnFindConvolutionBackwardDataAlgorithm(
+fn cudnnFindConvolutionBackwardDataAlgorithm(
     handle: UnsafePointer[cudnnContext, _],
     w_desc: UnsafePointer[cudnnFilterStruct, _],
     dy_desc: UnsafePointer[cudnnTensorStruct, _],
@@ -1092,7 +1092,7 @@ def cudnnFindConvolutionBackwardDataAlgorithm(
     )
 
 
-def cudnnConvolutionBackwardData(
+fn cudnnConvolutionBackwardData(
     handle: UnsafePointer[cudnnContext, _],
     alpha: OpaquePointer,
     w_desc: UnsafePointer[cudnnFilterStruct, _],
@@ -1141,7 +1141,7 @@ def cudnnConvolutionBackwardData(
     )
 
 
-def cudnnSetConvolutionNdDescriptor(
+fn cudnnSetConvolutionNdDescriptor(
     conv_desc: UnsafePointer[cudnnConvolutionStruct, _],
     array_length: Int32,
     pad_a: OpaquePointer,
@@ -1172,13 +1172,13 @@ def cudnnSetConvolutionNdDescriptor(
     )
 
 
-def cudnnCnnInferVersionCheck() raises -> cudnnStatus_t:
+fn cudnnCnnInferVersionCheck() raises -> cudnnStatus_t:
     return _get_dylib_function[
         "cudnnCnnInferVersionCheck", def() thin -> cudnnStatus_t
     ]()()
 
 
-def cudnnSetConvolutionMathType(
+fn cudnnSetConvolutionMathType(
     conv_desc: UnsafePointer[cudnnConvolutionStruct, _],
     math_type: cudnnMathType_t,
 ) raises -> cudnnStatus_t:
@@ -1188,7 +1188,7 @@ def cudnnSetConvolutionMathType(
     ]()(conv_desc, math_type)
 
 
-def cudnnFindConvolutionBackwardDataAlgorithmEx(
+fn cudnnFindConvolutionBackwardDataAlgorithmEx(
     handle: UnsafePointer[cudnnContext, _],
     w_desc: UnsafePointer[cudnnFilterStruct, _],
     w: OpaquePointer,
@@ -1237,7 +1237,7 @@ def cudnnFindConvolutionBackwardDataAlgorithmEx(
     )
 
 
-def cudnnFindConvolutionForwardAlgorithmEx(
+fn cudnnFindConvolutionForwardAlgorithmEx(
     handle: UnsafePointer[cudnnContext, _],
     x_desc: UnsafePointer[cudnnTensorStruct, _],
     x: OpaquePointer,
@@ -1286,7 +1286,7 @@ def cudnnFindConvolutionForwardAlgorithmEx(
     )
 
 
-def cudnnGetConvolutionNdForwardOutputDim(
+fn cudnnGetConvolutionNdForwardOutputDim(
     conv_desc: UnsafePointer[cudnnConvolutionStruct, _],
     input_tensor_desc: UnsafePointer[cudnnTensorStruct, _],
     filter_desc: UnsafePointer[cudnnFilterStruct, _],
@@ -1305,7 +1305,7 @@ def cudnnGetConvolutionNdForwardOutputDim(
     ]()(conv_desc, input_tensor_desc, filter_desc, nb_dims, tensor_output_dim_a)
 
 
-def cudnnGetConvolutionForwardAlgorithmMaxCount(
+fn cudnnGetConvolutionForwardAlgorithmMaxCount(
     handle: UnsafePointer[cudnnContext, _], count: UnsafePointer[Int32, _]
 ) raises -> cudnnStatus_t:
     return _get_dylib_function[
@@ -1322,17 +1322,17 @@ struct cudnnConvolutionMode_t(
     comptime CUDNN_CONVOLUTION = Self(0)
     comptime CUDNN_CROSS_CORRELATION = Self(1)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_CONVOLUTION:
             return writer.write_string("CUDNN_CONVOLUTION")
         if self is Self.CUDNN_CROSS_CORRELATION:
@@ -1340,14 +1340,14 @@ struct cudnnConvolutionMode_t(
         abort("invalid cudnnConvolutionMode_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnConvolutionMode_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cudnnGetFoldedConvBackwardDataDescriptors(
+fn cudnnGetFoldedConvBackwardDataDescriptors(
     handle: UnsafePointer[cudnnContext, _],
     filter_desc: UnsafePointer[cudnnFilterStruct, _],
     diff_desc: UnsafePointer[cudnnTensorStruct, _],

@@ -25,7 +25,7 @@ from layout.runtime_tuple import (
 from std.testing import assert_equal
 
 
-def test_construct() raises:
+fn test_construct() raises:
     print("== test_construct")
     var t1 = RuntimeTuple[IntTuple(1, 44, IntTuple(1, 102))]()
     assert_equal(String(t1), "(1, 44, (1, 102))")
@@ -37,7 +37,7 @@ def test_construct() raises:
     assert_equal(String(t3), "(-1, 1)")
 
 
-def test_concat() raises:
+fn test_concat() raises:
     print("== test_concat")
     var lhs = RuntimeTuple[
         IntTuple(1, UNKNOWN_VALUE, IntTuple(1, UNKNOWN_VALUE))
@@ -50,13 +50,13 @@ def test_concat() raises:
     print(lhs.concat(rhs))
 
 
-def test_flatten() raises:
+fn test_flatten() raises:
     print("== test_flatten")
     var t1 = RuntimeTuple[IntTuple(1, 44, IntTuple(1, 102))]()
     assert_equal(String(t1.flatten()), "(1, 44, 1, 102)")
 
 
-def test_prefix_product() raises:
+fn test_prefix_product() raises:
     print("== test_prefix_product")
     var t1 = RuntimeTuple[IntTuple(UNKNOWN_VALUE, IntTuple(2, 4))](8, 2, 4)
     var t1_p = prefix_product(t1)
@@ -64,7 +64,7 @@ def test_prefix_product() raises:
     assert_equal(String(t1_p.S), "(1, (-1, -1))")
 
 
-def test_idx2crd() raises:
+fn test_idx2crd() raises:
     print("== test_idx2crd")
 
     comptime tuple = IntTuple(2, IntTuple(2, 4))
@@ -78,7 +78,7 @@ def test_idx2crd() raises:
         )
 
 
-def test_crd2idx() raises:
+fn test_crd2idx() raises:
     print("== test_crd2idx")
     comptime shape_t = IntTuple(4, 4)
     comptime stride_t = IntTuple(4, 1)
@@ -97,7 +97,7 @@ def test_crd2idx() raises:
             assert_equal(rt_result, UInt64(expected))
 
 
-def test_shape_div() raises:
+fn test_shape_div() raises:
     print("== test_shape_div")
     comptime shape_a_1 = IntTuple(4, 4)
     comptime shape_b_1 = IntTuple(2, 1)
@@ -120,7 +120,7 @@ def test_shape_div() raises:
     assert_equal(String(shape_div(shape_a_r_2, shape_b_r_2).S), "(-1, -1)")
 
 
-def test_product_flatten() raises:
+fn test_product_flatten() raises:
     print("== test_product_flatten")
     var t1 = RuntimeTuple[
         IntTuple(4, UNKNOWN_VALUE, IntTuple(7, UNKNOWN_VALUE))
@@ -151,7 +151,7 @@ def test_product_flatten() raises:
     assert_equal(String(t4_p), "24")
 
 
-def main() raises:
+fn main() raises:
     test_construct()
     test_concat()
     test_flatten()

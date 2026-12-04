@@ -17,19 +17,19 @@ from std.os.path import expanduser, join
 from std.testing import TestSuite, assert_equal
 
 
-def get_user_path() -> String:
+fn get_user_path() -> String:
     return "/home/user"
 
 
-def get_current_home() -> String:
+fn get_current_home() -> String:
     return getenv("HOME")
 
 
-def set_home(path: String) raises:
+fn set_home(path: String) raises:
     _ = setenv("HOME", path)
 
 
-def test_expanduser() raises:
+fn test_expanduser() raises:
     comptime user_path = get_user_path()
     var original_home = get_current_home()
     set_home(user_path)
@@ -58,5 +58,5 @@ def test_expanduser() raises:
     set_home(original_home)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

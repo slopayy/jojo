@@ -76,7 +76,7 @@ comptime NUM_PAIRS = 5
 comptime NUM_VARIANTS = NUM_PAIRS + 2
 
 
-def bench_rms_norm_gemm_pdl[
+fn bench_rms_norm_gemm_pdl[
     dtype: DType,
     num_cols: Int,
     gemm_n: Int,
@@ -202,7 +202,7 @@ def bench_rms_norm_gemm_pdl[
     @inline(.always)
     @__copy_capture(a_normed)
     @__parameter
-    def output_fn[
+    fn output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) -> None:
         a_normed.raw_store[width=width, alignment=alignment](
@@ -210,7 +210,7 @@ def bench_rms_norm_gemm_pdl[
         )
 
     @inline(.always)
-    def run_pair[
+    fn run_pair[
         norm_pdl: PDLLevel,
         gemm_pdl: PDLLevel,
         use_prefetch: Bool,
@@ -229,7 +229,7 @@ def bench_rms_norm_gemm_pdl[
         @inline(.always)
         @__copy_capture(a_raw)
         @__parameter
-        def input_fn[width: Int](coords: Coord) -> SIMD[dtype, width]:
+        fn input_fn[width: Int](coords: Coord) -> SIMD[dtype, width]:
             return a_raw.raw_load[width=width](a_raw.layout(coords))
 
         comptime if not gemm_only:
@@ -347,7 +347,7 @@ def bench_rms_norm_gemm_pdl[
         )
 
         @inline(.always)
-        def call_fn(
+        fn call_fn(
             ctx_inner: DeviceContext, cache_iter: Int
         ) raises {
             mut c_out,
@@ -375,7 +375,7 @@ def bench_rms_norm_gemm_pdl[
             )
 
         @inline(.always)
-        def bench_fn(mut bench: Bencher) raises {imm}:
+        fn bench_fn(mut bench: Bencher) raises {imm}:
             bencher_iter_custom(bench, call_fn, ctx)
 
         b.bench_function(
@@ -398,7 +398,7 @@ def bench_rms_norm_gemm_pdl[
     _ = c_ref_dev^
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = get_defined_dtype["dtype", .bfloat16]()
     comptime num_cols = get_defined_int["num_cols", 6144]()
     comptime gemm_n = get_defined_int["gemm_n", 2624]()

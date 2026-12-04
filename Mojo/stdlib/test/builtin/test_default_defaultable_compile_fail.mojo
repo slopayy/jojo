@@ -26,6 +26,6 @@ struct HasBadField(Defaultable):
 
 
 # CHECK: constraint failed: Could not derive Defaultable for HasBadField - member field `field: NotDefaultable` does not implement Defaultable
-def main() raises:
+fn main() raises:
     var a = HasBadField()
     _ = a

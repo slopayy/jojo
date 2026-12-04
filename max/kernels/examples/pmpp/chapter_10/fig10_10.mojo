@@ -23,7 +23,7 @@ comptime BLOCK_DIM = 256
 
 
 # ========================== KERNEL CODE ==========================
-def shared_memory_sum_reduction_kernel(
+fn shared_memory_sum_reduction_kernel(
     input: UnsafePointer[Float32, ImmutAnyOrigin],
     output: UnsafePointer[Float32, MutAnyOrigin],
 ):
@@ -58,7 +58,7 @@ def shared_memory_sum_reduction_kernel(
 
 
 # ========================== TEST CODE ==========================
-def cpu_sum(
+fn cpu_sum(
     input: UnsafePointer[mut=False, Float32, _],
     output: UnsafePointer[mut=True, Float32, _],
     N: Int,
@@ -76,7 +76,7 @@ def cpu_sum(
     output[0] = sum
 
 
-def main() raises:
+fn main() raises:
     """Example usage of shared memory sum reduction kernel."""
     comptime N = BLOCK_DIM * 2
 

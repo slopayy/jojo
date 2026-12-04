@@ -91,7 +91,7 @@ comptime index_kv_params = KVCacheStaticParams(
 )
 
 
-def execute_dual_cache_fused[
+fn execute_dual_cache_fused[
     hidden: Int = 256,
     rtol: Float64 = 0.0,
     atol: Float64 = 0.0,
@@ -559,7 +559,7 @@ def execute_dual_cache_fused[
     _ = index_lut^
 
 
-def main() raises:
+fn main() raises:
     seed(42)
     with DeviceContext() as ctx:
         # ---- K=256 (fast) coverage of both regimes ----

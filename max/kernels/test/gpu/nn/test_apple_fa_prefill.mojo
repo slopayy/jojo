@@ -53,7 +53,7 @@ from nn.attention.mha_operand import TileTensorMHAOperand
 # ===-------------------------------------------------------------------=== #
 # fp32 host attention reference (BSHD, batch=1 path generalized over batch).
 # ===-------------------------------------------------------------------=== #
-def _host_attention[
+fn _host_attention[
     mask_kind: Int,  # 0 = null, 1 = causal, 2 = sliding-window
     window: Int = 0,
     use_sink: Bool = False,
@@ -129,7 +129,7 @@ def _host_attention[
     return result^
 
 
-def _run[
+fn _run[
     qkv_type: DType,
     depth: Int,
     num_heads: Int,
@@ -359,7 +359,7 @@ def _run[
     print("    PASS (max_err=", max_err, ")")
 
 
-def _cases(ctx: DeviceContext) raises:
+fn _cases(ctx: DeviceContext) raises:
     """All `fa_prefill_apple` correctness cases vs the fp32 host reference."""
     print("== test_apple_fa_prefill (MMA prefill vs fp32 host attention)")
 
@@ -456,11 +456,11 @@ def _cases(ctx: DeviceContext) raises:
     print("== all prefill cases PASS")
 
 
-def test_apple_fa_prefill(ctx: DeviceContext) raises:
+fn test_apple_fa_prefill(ctx: DeviceContext) raises:
     _cases(ctx)
 
 
-def main() raises:
+fn main() raises:
     comptime if "metal" not in _accelerator_arch():
         print("SKIP: Apple GPU required")
         return

@@ -35,7 +35,7 @@ from std.testing import assert_equal
 from std.utils import IndexList
 
 
-def _check[
+fn _check[
     rank: Int, //, subvolume_rank: Int
 ](
     static_shape: Coord,
@@ -68,7 +68,7 @@ def _check[
             )
 
 
-def test_rank2() raises:
+fn test_rank2() raises:
     # rank-2: subvolume_rank 1 (row fast path) and 2 (whole-tensor fast path).
     comptime d0 = 5
     comptime d1 = 3
@@ -79,7 +79,7 @@ def test_rank2() raises:
     _check[subvolume_rank=2](static_c, dyn_c, ref_il, d0 * d1)
 
 
-def test_rank3() raises:
+fn test_rank3() raises:
     # rank-3: subvolume_rank 0 (per-element), 1 (row), 2 (rank-1==K fast path).
     comptime d0 = 4
     comptime d1 = 3
@@ -92,7 +92,7 @@ def test_rank3() raises:
     _check[subvolume_rank=2](static_c, dyn_c, ref_il, d0 * d1 * d2)
 
 
-def test_rank4() raises:
+fn test_rank4() raises:
     # rank-4: the general decomposition loop actually runs for K in {0, 1}.
     comptime d0 = 2
     comptime d1 = 7
@@ -106,7 +106,7 @@ def test_rank4() raises:
     _check[subvolume_rank=2](static_c, dyn_c, ref_il, d0 * d1 * d2 * d3)
 
 
-def main() raises:
+fn main() raises:
     test_rank2()
     test_rank3()
     test_rank4()

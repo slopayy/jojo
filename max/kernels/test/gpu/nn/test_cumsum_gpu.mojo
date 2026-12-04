@@ -25,7 +25,7 @@ from std.utils.numerics import max_finite, nan
 comptime _GUARD = 64
 
 
-def _check[
+fn _check[
     dtype: DType,
     axis: Int,
     exclusive: Bool,
@@ -101,7 +101,7 @@ def _check[
                 )
 
 
-def _check_modes[
+fn _check_modes[
     dtype: DType, axis: Int
 ](
     ctx: DeviceContext,
@@ -115,7 +115,7 @@ def _check_modes[
     _check[dtype, axis, True, True](ctx, shape, integral_values, zero_input)
 
 
-def _check_shapes[dtype: DType](ctx: DeviceContext, zero_input: Bool) raises:
+fn _check_shapes[dtype: DType](ctx: DeviceContext, zero_input: Bool) raises:
     # Short rows that one thread per row scans whole.
     _check_modes[dtype, 0](ctx, IndexList[1](13), zero_input=zero_input)
     _check_modes[dtype, 1](ctx, IndexList[2](37, 63), zero_input=zero_input)
@@ -151,7 +151,7 @@ def _check_shapes[dtype: DType](ctx: DeviceContext, zero_input: Bool) raises:
     _check_modes[dtype, 0](ctx, IndexList[2](262_147, 3), zero_input=zero_input)
 
 
-def main() raises:
+fn main() raises:
     seed(0)
     with DeviceContext() as ctx:
         _check_shapes[.float32](ctx, False)

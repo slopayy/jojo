@@ -67,7 +67,7 @@ struct VarlenSelectiveScanFwd[delta_softplus: Bool = False]:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         target: StaticString,
     ](
@@ -341,7 +341,7 @@ struct VarlenSelectiveScanFwd[delta_softplus: Bool = False]:
 
 
 @extensibility.register_shape_function("varlen_selective_scan_fwd")
-def varlen_selective_scan_fwd_shape(
+fn varlen_selective_scan_fwd_shape(
     u: Some[Tensor],
     delta: Some[Tensor],
     A: Some[Tensor],
@@ -449,7 +449,7 @@ struct VarlenSelectiveStateUpdate[dt_softplus: Bool = False]:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         target: StaticString,
     ](
@@ -719,7 +719,7 @@ struct VarlenSelectiveStateUpdate[dt_softplus: Bool = False]:
 
 
 @extensibility.register_shape_function("varlen_selective_state_update")
-def varlen_selective_state_update_shape(
+fn varlen_selective_state_update_shape(
     x: Some[Tensor],
     dt: Some[Tensor],
     A: Some[Tensor],

@@ -19,10 +19,10 @@
 from std.testing import _assert_aborts, TestSuite
 
 
-def test_end_oob() raises:
+fn test_end_oob() raises:
     var l: List = [1, 2, 3]
 
-    def trigger() raises {l} -> None:
+    fn trigger() raises {l} -> None:
         _ = l[0:100]
 
     _assert_aborts(
@@ -31,10 +31,10 @@ def test_end_oob() raises:
     )
 
 
-def test_start_oob() raises:
+fn test_start_oob() raises:
     var l: List = [1, 2, 3]
 
-    def trigger() raises {l} -> None:
+    fn trigger() raises {l} -> None:
         _ = l[100:200]
 
     _assert_aborts(
@@ -45,10 +45,10 @@ def test_start_oob() raises:
     )
 
 
-def test_reversed() raises:
+fn test_reversed() raises:
     var l: List = [1, 2, 3]
 
-    def trigger() raises {l} -> None:
+    fn trigger() raises {l} -> None:
         _ = l[3:1]
 
     _assert_aborts(
@@ -57,10 +57,10 @@ def test_reversed() raises:
     )
 
 
-def test_negative_start() raises:
+fn test_negative_start() raises:
     var l: List = [1, 2, 3]
 
-    def trigger() raises {l} -> None:
+    fn trigger() raises {l} -> None:
         _ = l[-1:]
 
     _assert_aborts(
@@ -69,10 +69,10 @@ def test_negative_start() raises:
     )
 
 
-def test_negative_end() raises:
+fn test_negative_end() raises:
     var l: List = [1, 2, 3]
 
-    def trigger() raises {l} -> None:
+    fn trigger() raises {l} -> None:
         _ = l[:-1]
 
     _assert_aborts(
@@ -81,5 +81,5 @@ def test_negative_end() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

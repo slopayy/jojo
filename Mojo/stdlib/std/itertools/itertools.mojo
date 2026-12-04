@@ -47,22 +47,22 @@ struct _CountIterator(
     var step: Int
 
     @inline(.always)
-    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self
 
     @inline(.always)
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self
 
     @inline(.always)
-    def __next__(mut self) raises StopIteration -> Int:
+    fn __next__(mut self) raises StopIteration -> Int:
         var result = self.start
         self.start += self.step
         return result
 
 
 @inline(.always)
-def count(start: Int = 0, step: Int = 1) -> _CountIterator:
+fn count(start: Int = 0, step: Int = 1) -> _CountIterator:
     """Constructs an iterator that starts at the value `start` with a stride of
     `step`.
 
@@ -101,7 +101,7 @@ struct _Product2[IteratorTypeA: Iterator, IteratorTypeB: Copyable & Iterator](
     var _inner_a_elem: Optional[Self.IteratorTypeA.Element]
     var _initial_inner_b: Self.IteratorTypeB
 
-    def __init__(
+    fn __init__(
         out self,
         var inner_a: Self.IteratorTypeA,
         var inner_b: Self.IteratorTypeB,
@@ -111,7 +111,7 @@ struct _Product2[IteratorTypeA: Iterator, IteratorTypeB: Copyable & Iterator](
         self._inner_a_elem = None
         self._initial_inner_b = inner_b^
 
-    def __init__(
+    fn __init__(
         out self, *, copy: Self
     ) where conforms_to(Self.IteratorTypeA, Copyable):
         comptime assert conforms_to(Self.IteratorTypeA.Element, Copyable)
@@ -121,7 +121,7 @@ struct _Product2[IteratorTypeA: Iterator, IteratorTypeB: Copyable & Iterator](
         self._inner_a_elem = copy._inner_a_elem.copy()
         self._initial_inner_b = copy._initial_inner_b.copy()
 
-    def __iter__(
+    fn __iter__(
         ref self,
     ) -> Self.IteratorType[origin_of(self)] where conforms_to(
         Self.IteratorTypeA, Copyable
@@ -129,10 +129,10 @@ struct _Product2[IteratorTypeA: Iterator, IteratorTypeB: Copyable & Iterator](
         return self.copy()
 
     @inline(.always)
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         comptime assert conforms_to(Self.IteratorTypeA.Element, Copyable)
 
         # Take the first element from 'a' if we haven't got it yet.
@@ -155,7 +155,7 @@ struct _Product2[IteratorTypeA: Iterator, IteratorTypeB: Copyable & Iterator](
             var elem = self._inner_a_elem.unsafe_value().copy()
             return elem^, b_val^
 
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         # compute a * initial_b + b for lower and upper
 
         var a_bounds = self._inner_a.bounds()
@@ -176,7 +176,7 @@ struct _Product2[IteratorTypeA: Iterator, IteratorTypeB: Copyable & Iterator](
 
 
 @inline(.always)
-def product[
+fn product[
     IterableTypeA: Iterable, IterableTypeB: Iterable
 ](ref iterable_a: IterableTypeA, ref iterable_b: IterableTypeB) -> _Product2[
     IterableTypeA.IteratorType[origin_of(iterable_a)],
@@ -219,7 +219,7 @@ def product[
     }
 
 
-def _flatten[
+fn _flatten[
     T: Movable, //, *InnerTs: Movable
 ](
     var arg: Tuple[T, Tuple[*InnerTs]],
@@ -296,7 +296,7 @@ struct _Product3[
 
     var _inner: Self._OuterProduct2Type
 
-    def __init__(
+    fn __init__(
         out self,
         var inner_a: Self.IteratorTypeA,
         var inner_b: Self.IteratorTypeB,
@@ -305,7 +305,7 @@ struct _Product3[
         var product2 = Self._Product2Type(inner_b^, inner_c^)
         self._inner = Self._OuterProduct2Type(inner_a^, product2^)
 
-    def __iter__(
+    fn __iter__(
         ref self,
     ) -> Self.IteratorType[origin_of(self)] where conforms_to(
         Self.IteratorTypeA, Copyable
@@ -313,19 +313,19 @@ struct _Product3[
         return self.copy()
 
     @inline(.always)
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         # `next` yields the right-nested `(a, (b, c))`; flatten to `(a, b, c)`.
         return rebind_var[Self.Element](_flatten(next(self._inner)))
 
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         return self._inner.bounds()
 
 
 @inline(.always)
-def product[
+fn product[
     IterableTypeA: Iterable, IterableTypeB: Iterable, IterableTypeC: Iterable
 ](
     ref iterable_a: IterableTypeA,
@@ -426,7 +426,7 @@ struct _Product4[
 
     var _inner: Self._Product2Type
 
-    def __init__(
+    fn __init__(
         out self,
         var inner_a: Self.IteratorTypeA,
         var inner_b: Self.IteratorTypeB,
@@ -436,7 +436,7 @@ struct _Product4[
         var product3 = Self._Product3Type(inner_b^, inner_c^, inner_d^)
         self._inner = Self._Product2Type(inner_a^, product3^)
 
-    def __iter__(
+    fn __iter__(
         ref self,
     ) -> Self.IteratorType[origin_of(self)] where conforms_to(
         Self.IteratorTypeA, Copyable
@@ -444,19 +444,19 @@ struct _Product4[
         return self.copy()
 
     @inline(.always)
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         # `next` yields the right-nested `(a, (b, c, d))`; flatten it.
         return rebind_var[Self.Element](_flatten(next(self._inner)))
 
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         return self._inner.bounds()
 
 
 @inline(.always)
-def product[
+fn product[
     IterableTypeA: Iterable,
     IterableTypeB: Iterable,
     IterableTypeC: Iterable,
@@ -535,7 +535,7 @@ def product[
 
 
 @inline(.always)
-def product(
+fn product(
     var iterable_a: Some[IterableOwned],
     var iterable_b: Some[IterableOwned],
 ) -> _Product2[
@@ -564,7 +564,7 @@ def product(
 
 
 @inline(.always)
-def product(
+fn product(
     var iterable_a: Some[IterableOwned],
     var iterable_b: Some[IterableOwned],
     var iterable_c: Some[IterableOwned],
@@ -604,7 +604,7 @@ def product(
 
 
 @inline(.always)
-def product(
+fn product(
     var iterable_a: Some[IterableOwned],
     var iterable_b: Some[IterableOwned],
     var iterable_c: Some[IterableOwned],
@@ -680,7 +680,7 @@ struct _CycleIterator[InnerIteratorType: Iterator & Copyable](
     var _orig: Self.InnerIteratorType
     var _iter: Self.InnerIteratorType
 
-    def __init__(out self, var iterator: Self.InnerIteratorType):
+    fn __init__(out self, var iterator: Self.InnerIteratorType):
         """Creates a cycle iterator from an iterator.
 
         Args:
@@ -690,15 +690,15 @@ struct _CycleIterator[InnerIteratorType: Iterator & Copyable](
         self._iter = iterator^
 
     @inline(.always)
-    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self.copy()
 
     @inline(.always)
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
     @inline(.always)
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         try:
             return next(self._iter)
         except StopIteration:
@@ -709,7 +709,7 @@ struct _CycleIterator[InnerIteratorType: Iterator & Copyable](
 
 
 @inline(.always)
-def cycle[
+fn cycle[
     IterableType: Iterable
 ](ref iterable: IterableType) -> _CycleIterator[
     type_of(iter(iterable))
@@ -756,7 +756,7 @@ def cycle[
 
 
 @inline(.always)
-def cycle(
+fn cycle(
     var iterable: Some[IterableOwned],
 ) -> _CycleIterator[type_of(iterable).IteratorOwnedType] where conforms_to(
     type_of(iterable).IteratorOwnedType, Copyable & Iterator
@@ -806,7 +806,7 @@ struct _TakeWhileIterator[
     var _inner: Self.InnerIteratorType
     var _exhausted: Bool
 
-    def __init__(out self, var inner: Self.InnerIteratorType):
+    fn __init__(out self, var inner: Self.InnerIteratorType):
         """Creates a take_while iterator from an inner iterator.
 
         Args:
@@ -815,14 +815,14 @@ struct _TakeWhileIterator[
         self._inner = inner^
         self._exhausted = False
 
-    def __init__(
+    fn __init__(
         out self, *, copy: Self
     ) where conforms_to(Self.InnerIteratorType, Copyable):
         self._inner = copy._inner.copy()
         self._exhausted = copy._exhausted
 
     @inline(.always)
-    def __iter__(
+    fn __iter__(
         ref self,
     ) -> Self.IteratorType[origin_of(self)] where conforms_to(
         Self.InnerIteratorType, Copyable
@@ -830,11 +830,11 @@ struct _TakeWhileIterator[
         return self.copy()
 
     @inline(.always)
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
     @inline(.always)
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         comptime assert conforms_to(Self.Element, Deinitable)
 
         if self._exhausted:
@@ -849,7 +849,7 @@ struct _TakeWhileIterator[
 
 
 @inline(.always)
-def take_while[
+fn take_while[
     origin: ImmOrigin,
     IterableType: Iterable,
     //,
@@ -895,7 +895,7 @@ def take_while[
 
 
 @inline(.always)
-def take_while[
+fn take_while[
     IterableType: IterableOwned,
     //,
     predicate: def(IterableType.IteratorOwnedType.Element) thin -> Bool,
@@ -953,7 +953,7 @@ struct _DropWhileIterator[
     var _inner: Self.InnerIteratorType
     var _dropping: Bool
 
-    def __init__(out self, var inner: Self.InnerIteratorType):
+    fn __init__(out self, var inner: Self.InnerIteratorType):
         """Creates a drop_while iterator from an inner iterator.
 
         Args:
@@ -962,14 +962,14 @@ struct _DropWhileIterator[
         self._inner = inner^
         self._dropping = True
 
-    def __init__(
+    fn __init__(
         out self, *, copy: Self
     ) where conforms_to(Self.InnerIteratorType, Copyable):
         self._inner = copy._inner.copy()
         self._dropping = copy._dropping
 
     @inline(.always)
-    def __iter__(
+    fn __iter__(
         ref self,
     ) -> Self.IteratorType[origin_of(self)] where conforms_to(
         Self.InnerIteratorType, Copyable
@@ -977,11 +977,11 @@ struct _DropWhileIterator[
         return self.copy()
 
     @inline(.always)
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
     @inline(.always)
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         comptime assert conforms_to(Self.Element, Deinitable)
 
         if self._dropping:
@@ -997,7 +997,7 @@ struct _DropWhileIterator[
 
 
 @inline(.always)
-def drop_while[
+fn drop_while[
     origin: ImmOrigin,
     IterableType: Iterable,
     //,
@@ -1044,7 +1044,7 @@ def drop_while[
 
 
 @inline(.always)
-def drop_while[
+fn drop_while[
     IterableType: IterableOwned,
     //,
     predicate: def(IterableType.IteratorOwnedType.Element) thin -> Bool,
@@ -1095,15 +1095,15 @@ struct _RepeatIterator[ElementType: Copyable & Deinitable](
     var remaining: Int
 
     @inline(.always)
-    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self.copy()
 
     @inline(.always)
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
     @inline(.always)
-    def __next__(mut self) raises StopIteration -> Self.ElementType:
+    fn __next__(mut self) raises StopIteration -> Self.ElementType:
         if self.remaining <= 0:
             raise StopIteration()
         self.remaining -= 1
@@ -1111,7 +1111,7 @@ struct _RepeatIterator[ElementType: Copyable & Deinitable](
 
 
 @inline(.always)
-def repeat[
+fn repeat[
     ElementType: Copyable & Deinitable
 ](element: ElementType, *, times: Int) -> _RepeatIterator[ElementType]:
     """Constructs an iterator that repeats the given element a specified number of times.
@@ -1175,7 +1175,7 @@ struct _TakeIterator[InnerIteratorType: Iterator](
     var _inner: Self.InnerIteratorType
     var _remaining: Int
 
-    def __init__(out self, var inner: Self.InnerIteratorType, *, count: Int):
+    fn __init__(out self, var inner: Self.InnerIteratorType, *, count: Int):
         """Creates a take iterator.
 
         Args:
@@ -1185,14 +1185,14 @@ struct _TakeIterator[InnerIteratorType: Iterator](
         self._inner = inner^
         self._remaining = count
 
-    def __init__(
+    fn __init__(
         out self, *, copy: Self
     ) where conforms_to(Self.InnerIteratorType, Copyable):
         self._inner = copy._inner.copy()
         self._remaining = copy._remaining
 
     @inline(.always)
-    def __iter__(
+    fn __iter__(
         ref self,
     ) -> Self.IteratorType[origin_of(self)] where conforms_to(
         Self.InnerIteratorType, Copyable
@@ -1200,18 +1200,18 @@ struct _TakeIterator[InnerIteratorType: Iterator](
         return self.copy()
 
     @inline(.always)
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
     @inline(.always)
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         if self._remaining <= 0:
             raise StopIteration()
         var value = next(self._inner)
         self._remaining -= 1
         return value^
 
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         var remaining = max(0, self._remaining)
         var lower, upper = self._inner.bounds()
         lower = min(lower, remaining)
@@ -1221,7 +1221,7 @@ struct _TakeIterator[InnerIteratorType: Iterator](
 
 
 @inline(.always)
-def take[
+fn take[
     origin: ImmOrigin,
     IterableType: Iterable,
     //,
@@ -1267,7 +1267,7 @@ def take[
 
 
 @inline(.always)
-def take[
+fn take[
     IterableType: IterableOwned, //
 ](var iterable: IterableType, count: Int) -> _TakeIterator[
     IterableType.IteratorOwnedType
@@ -1315,7 +1315,7 @@ struct _DropIterator[InnerIteratorType: Iterator](
     var _inner: Self.InnerIteratorType
     var _to_drop: Int
 
-    def __init__(out self, var inner: Self.InnerIteratorType, *, count: Int):
+    fn __init__(out self, var inner: Self.InnerIteratorType, *, count: Int):
         """Creates a drop iterator.
 
         Args:
@@ -1325,14 +1325,14 @@ struct _DropIterator[InnerIteratorType: Iterator](
         self._inner = inner^
         self._to_drop = count
 
-    def __init__(
+    fn __init__(
         out self, *, copy: Self
     ) where conforms_to(Self.InnerIteratorType, Copyable):
         self._inner = copy._inner.copy()
         self._to_drop = copy._to_drop
 
     @inline(.always)
-    def __iter__(
+    fn __iter__(
         ref self,
     ) -> Self.IteratorType[origin_of(self)] where conforms_to(
         Self.InnerIteratorType, Copyable
@@ -1340,11 +1340,11 @@ struct _DropIterator[InnerIteratorType: Iterator](
         return self.copy()
 
     @inline(.always)
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
     @inline(.always)
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         comptime assert conforms_to(Self.Element, Deinitable)
 
         while self._to_drop > 0:
@@ -1356,7 +1356,7 @@ struct _DropIterator[InnerIteratorType: Iterator](
             self._to_drop -= 1
         return next(self._inner)
 
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         var to_drop = max(0, self._to_drop)
         var lower, upper = self._inner.bounds()
         lower = max(0, lower - to_drop)
@@ -1366,7 +1366,7 @@ struct _DropIterator[InnerIteratorType: Iterator](
 
 
 @inline(.always)
-def drop[
+fn drop[
     origin: ImmOrigin,
     IterableType: Iterable,
     //,
@@ -1409,7 +1409,7 @@ def drop[
 
 
 @inline(.always)
-def drop[
+fn drop[
     IterableType: IterableOwned, //
 ](var iterable: IterableType, count: Int) -> _DropIterator[
     IterableType.IteratorOwnedType

@@ -49,7 +49,7 @@ from nn.shapes import _get_start_indices_of_nth_subvolume_static
 # ===----------------------------------------------------------------------=== #
 
 
-def _rms_norm_fused_residual_cpu_2d[
+fn _rms_norm_fused_residual_cpu_2d[
     dtype: DType,
     InputFnType: ImplicitlyCopyable
     & def[width: Int](Int, Int) -> SIMD[dtype, width],
@@ -161,7 +161,7 @@ def _rms_norm_fused_residual_cpu_2d[
         var norm_factor = rsqrt(mean_val + epsilon.cast[intermediate_type]())
 
         # Second pass: apply normalization
-        def _normalize[
+        fn _normalize[
             sw: Int
         ](col: Int) {gamma, weight_offset, residual_read_fn, output_fn, mut}:
             # Read the pre-computed sum values (input + residual) from first pass
@@ -185,7 +185,7 @@ def _rms_norm_fused_residual_cpu_2d[
         vectorize[simd_width](num_cols, _normalize)
 
 
-def rms_norm_fused_residual_cpu[
+fn rms_norm_fused_residual_cpu[
     dtype: DType,
     InputFnType: ImplicitlyCopyable
     & def[width: Int](Coord) -> SIMD[dtype, width],
@@ -262,7 +262,7 @@ def rms_norm_fused_residual_cpu[
     # statically wherever they are known, so those divides fold to a
     # magic-multiply.
     @inline(.always)
-    def input_fn_2d[
+    fn input_fn_2d[
         simd_width: Int
     ](row: Int, col: Int) {var shape, var input_fn} -> SIMD[dtype, simd_width]:
         var indices = _get_start_indices_of_nth_subvolume_static(row, shape)
@@ -270,7 +270,7 @@ def rms_norm_fused_residual_cpu[
         return input_fn[simd_width](Coord(indices))
 
     @inline(.always)
-    def residual_input_fn_2d[
+    fn residual_input_fn_2d[
         simd_width: Int
     ](row: Int, col: Int) {var shape, var residual_input_fn} -> SIMD[
         dtype, simd_width
@@ -280,7 +280,7 @@ def rms_norm_fused_residual_cpu[
         return residual_input_fn[simd_width](Coord(indices))
 
     @inline(.always)
-    def output_fn_2d[
+    fn output_fn_2d[
         simd_width: SIMDLength, alignment: Int
     ](row: Int, col: Int, val: SIMD[dtype, simd_width]) {
         var shape, var output_fn
@@ -290,7 +290,7 @@ def rms_norm_fused_residual_cpu[
         output_fn[simd_width, alignment](Coord(indices), val)
 
     @inline(.always)
-    def output_residual_fn_2d[
+    fn output_residual_fn_2d[
         simd_width: SIMDLength, alignment: Int
     ](row: Int, col: Int, val: SIMD[dtype, simd_width]) {
         var shape, var output_residual_fn
@@ -300,7 +300,7 @@ def rms_norm_fused_residual_cpu[
         output_residual_fn[simd_width, alignment](Coord(indices), val)
 
     @inline(.always)
-    def residual_read_fn_2d[
+    fn residual_read_fn_2d[
         sw: Int
     ](row: Int, col: Int) {var shape, var residual_read_fn} -> SIMD[dtype, sw]:
         var indices = _get_start_indices_of_nth_subvolume_static(row, shape)
@@ -323,7 +323,7 @@ def rms_norm_fused_residual_cpu[
     )
 
 
-def _rms_norm_fused_residual_cpu_entry[
+fn _rms_norm_fused_residual_cpu_entry[
     dtype: DType,
     InputFnType: ImplicitlyCopyable
     & def[width: Int](Coord) -> SIMD[dtype, width],
@@ -379,7 +379,7 @@ def _rms_norm_fused_residual_cpu_entry[
         return
 
     @inline(.always)
-    def residual_read_fn[
+    fn residual_read_fn[
         width: Int
     ](coords: Coord) {
         var input_fn,
@@ -500,7 +500,7 @@ struct _FusedResidualBlockKernel[
     @__name(
         t"rms_norm_fused_residual_gpu_block_{Self.dtype}_{Self.multiply_before_cast}",
     )
-    def __call__(self) capturing:
+    fn __call__(self) capturing:
         var _num_cols = Int(self.num_cols)
         var _weight_offset = Scalar[Self.dtype](self.weight_offset)
         var _dropout_p = Scalar[Self.dtype](self.dropout_p)
@@ -570,7 +570,7 @@ struct _FusedResidualBlockKernel[
             barrier()
 
             @inline(.always)
-            def shared_mem_input_fn[
+            fn shared_mem_input_fn[
                 width: Int
             ](row: Int, col: Int) {var shared_mem} -> SIMD[Self.dtype, width]:
                 return shared_mem.load[width=width](col)
@@ -589,7 +589,7 @@ struct _FusedResidualBlockKernel[
             )
 
 
-def _enqueue_rms_norm_fused_residual_gpu_block[
+fn _enqueue_rms_norm_fused_residual_gpu_block[
     dtype: DType,
     //,
     simd_width: Int,
@@ -651,7 +651,7 @@ def _enqueue_rms_norm_fused_residual_gpu_block[
     )
 
 
-def rms_norm_fused_residual_gpu[
+fn rms_norm_fused_residual_gpu[
     dtype: DType,
     InputFnType: ImplicitlyCopyable
     & RegisterPassable
@@ -729,7 +729,7 @@ def rms_norm_fused_residual_gpu[
     # statically wherever they are known, so those divides fold to a
     # magic-multiply.
     @inline(.always)
-    def output_fn_2d[
+    fn output_fn_2d[
         simd_width: SIMDLength, alignment: Int
     ](row: Int, col: Int, val: SIMD[dtype, simd_width]) {
         var shape, var output_fn
@@ -739,7 +739,7 @@ def rms_norm_fused_residual_gpu[
         output_fn[simd_width, alignment](Coord(indices), val)
 
     @inline(.always)
-    def output_residual_fn_2d[
+    fn output_residual_fn_2d[
         simd_width: SIMDLength, alignment: Int
     ](row: Int, col: Int, val: SIMD[dtype, simd_width]) {
         var shape, var output_residual_fn
@@ -749,7 +749,7 @@ def rms_norm_fused_residual_gpu[
         output_residual_fn[simd_width, alignment](Coord(indices), val)
 
     @inline(.always)
-    def input_fn_2d[
+    fn input_fn_2d[
         simd_width: Int
     ](row: Int, col: Int) {var shape, var input_fn} -> SIMD[dtype, simd_width]:
         var indices = _get_start_indices_of_nth_subvolume_static(row, shape)
@@ -757,7 +757,7 @@ def rms_norm_fused_residual_gpu[
         return input_fn[simd_width](Coord(indices))
 
     @inline(.always)
-    def residual_input_fn_2d[
+    fn residual_input_fn_2d[
         simd_width: Int
     ](row: Int, col: Int) {var shape, var residual_input_fn} -> SIMD[
         dtype, simd_width
@@ -799,7 +799,7 @@ def rms_norm_fused_residual_gpu[
     )
 
 
-def _rms_norm_fused_residual_impl[
+fn _rms_norm_fused_residual_impl[
     dtype: DType,
     Input0FnType: ImplicitlyCopyable
     & RegisterPassable
@@ -873,7 +873,7 @@ def _rms_norm_fused_residual_impl[
 
 
 @inline(.always)
-def rms_norm_fused_residual[
+fn rms_norm_fused_residual[
     dtype: DType,
     Input0FnType: ImplicitlyCopyable
     & RegisterPassable
@@ -945,7 +945,7 @@ def rms_norm_fused_residual[
     comptime assert gamma.flat_rank == 1, "gamma must have rank 1"
 
     @inline(.always)
-    def description_fn() {imm} -> String:
+    fn description_fn() {imm} -> String:
         return trace_arg("input", shape, dtype)
 
     with Trace[TraceLevel.OP, target=target](

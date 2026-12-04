@@ -48,7 +48,7 @@ from nn.attention.gpu.nvidia.sm100.mla_prefill_sparse import mla_prefill_sparse
 from nn.attention.mha_mask import CausalMask
 
 
-def bench_decode[
+fn bench_decode[
     qkv_type: DType,
     output_type: DType,
     depth: Int,
@@ -101,11 +101,11 @@ def bench_decode[
     var scalar_args_tt = mla_args.gpu_tile_tensor()
 
     @inline(.always)
-    def bench_func(
+    fn bench_func(
         mut b: Bencher,
     ) {var cb_q, var cb_k, var cb_o, var scalar_args_tt, imm,}:
         @inline(.always)
-        def _kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        fn _kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             var q_device = TileTensor(
                 cb_q.offset_ptr(iteration),
                 row_major(batch_size, seq_len, Idx[num_heads], Idx[depth]),
@@ -134,7 +134,7 @@ def bench_decode[
 
         bencher_iter_custom(b, _kernel_launch, ctx)
 
-    def compute_flops() {imm} -> Int:
+    fn compute_flops() {imm} -> Int:
         return 4 * batch_size * num_heads * seq_len * num_keys * depth
 
     m.bench_function(
@@ -164,7 +164,7 @@ def bench_decode[
     _ = mla_args
 
 
-def bench_prefill[
+fn bench_prefill[
     qkv_type: DType,
     output_type: DType,
     depth: Int,
@@ -250,7 +250,7 @@ def bench_prefill[
     )
 
     @inline(.always)
-    def bench_func(
+    fn bench_func(
         mut b: Bencher,
     ) {
         var cb_q,
@@ -263,7 +263,7 @@ def bench_prefill[
         imm,
     }:
         @inline(.always)
-        def _kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        fn _kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             var q_device = TileTensor(
                 cb_q.offset_ptr(iteration),
                 row_major(batch_size * seq_len, Idx[num_heads], Idx[depth]),
@@ -303,7 +303,7 @@ def bench_prefill[
 
         bencher_iter_custom(b, _kernel_launch, ctx)
 
-    def compute_flops() {imm} -> Int:
+    fn compute_flops() {imm} -> Int:
         return 4 * batch_size * num_heads * seq_len * num_keys * depth
 
     m.bench_function(
@@ -336,7 +336,7 @@ def bench_prefill[
     _ = cb_o
 
 
-def bench_prefill_sparse[
+fn bench_prefill_sparse[
     qkv_type: DType,
     output_type: DType,
     num_heads: Int,
@@ -480,7 +480,7 @@ def bench_prefill_sparse[
     )
 
     @inline(.always)
-    def bench_func(
+    fn bench_func(
         mut b: Bencher,
     ) {
         var cb_q,
@@ -492,7 +492,7 @@ def bench_prefill_sparse[
         imm,
     }:
         @inline(.always)
-        def _kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        fn _kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             var q_tt = TileTensor(
                 cb_q.offset_ptr(iteration),
                 row_major((s_q, Idx[num_heads], Idx[qk_depth])),
@@ -519,7 +519,7 @@ def bench_prefill_sparse[
 
         bencher_iter_custom(b, _kernel_launch, ctx)
 
-    def compute_flops() {imm} -> Int:
+    fn compute_flops() {imm} -> Int:
         return 2 * s_q * topk * num_heads * (qk_depth + v_depth)
 
     m.bench_function(
@@ -581,7 +581,7 @@ struct MLA_cfg(ImplicitlyCopyable, Writable):
     var sparse_q_tmem_depth: Int
 
 
-def main() raises:
+fn main() raises:
     comptime qkv_type = get_defined_dtype["qkv_type", .bfloat16]()
     comptime output_type = get_defined_dtype["output_type", .bfloat16]()
     comptime depth = get_defined_int["depth", 576]()

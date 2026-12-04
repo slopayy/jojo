@@ -40,7 +40,7 @@ from std.utils.numerics import get_accum_type
 # ===------------------------------------------------------------------===#
 
 
-def block_swizzle(
+fn block_swizzle(
     block_idx: IndexList[2, ...], grid_dim: type_of(block_idx)
 ) -> type_of(block_idx):
     """Remaps a linear block index into a swizzled two-dimensional block coordinate.
@@ -59,7 +59,7 @@ def block_swizzle(
 
 
 @inline(.always)
-def _block_swizzle_by_scale[
+fn _block_swizzle_by_scale[
     scale0: Int
 ](block_idx: IndexList[2, ...], grid_dim: type_of(block_idx)) -> type_of(
     block_idx
@@ -168,7 +168,7 @@ struct MatmulConfig[
     # TODO: output precision will break the integration test.
     comptime split_k_reduction_type = Self.c_type if Self.OUTPUT_PRECISION == Self.split_k_reduction_scheme else Self.accum_type
 
-    def __init__(
+    fn __init__(
         out self,
         *,
         block_tile_shape: IndexList[3] = Index(128, 128, 32),
@@ -195,7 +195,7 @@ struct MatmulConfig[
         self.partitioned_multicast = partitioned_multicast
         self._pdl_level = pdl_level
 
-    def copy_field(mut self, other: MatmulConfig):
+    fn copy_field(mut self, other: MatmulConfig):
         self.block_tile_shape = other.block_tile_shape
         self.warp_tile_shape = other.warp_tile_shape
         self.mma_shape = other.mma_shape
@@ -208,7 +208,7 @@ struct MatmulConfig[
         self.partitioned_multicast = other.partitioned_multicast
         self._pdl_level = other._pdl_level
 
-    def swapAB(
+    fn swapAB(
         self,
     ) -> MatmulConfig[Self.b_type, Self.a_type, Self.c_type, Self.transpose_b]:
         var new_config = MatmulConfig[
@@ -217,13 +217,13 @@ struct MatmulConfig[
         new_config.copy_field(self)
         return new_config
 
-    def num_warps_m(self) -> Int:
+    fn num_warps_m(self) -> Int:
         return self.block_tile_shape[0] // self.warp_tile_shape[0]
 
-    def num_warps_n(self) -> Int:
+    fn num_warps_n(self) -> Int:
         return self.block_tile_shape[1] // self.warp_tile_shape[1]
 
-    def num_threads(self) -> Int:
+    fn num_threads(self) -> Int:
         return (
             self.num_warps_m()
             * self.num_warps_n()
@@ -231,30 +231,30 @@ struct MatmulConfig[
             * WARP_SIZE
         )
 
-    def shared_mem_usage(self) -> Int:
+    fn shared_mem_usage(self) -> Int:
         return _shared_memory_usage[Self.a_type, Self.b_type, Self.c_type](
             self.block_tile_shape,
             self.num_pipeline_stages,
             self.num_warp_k_partitions,
         )
 
-    def grid_dim(self, m: Int, n: Int) -> IndexList[3]:
+    fn grid_dim(self, m: Int, n: Int) -> IndexList[3]:
         return Index(
             uceildiv(n, self.block_tile_shape[1]),
             uceildiv(m, self.block_tile_shape[0]),
             self.num_k_partitions,
         )
 
-    def block_dim(self) -> IndexList[3]:
+    fn block_dim(self) -> IndexList[3]:
         return Index(self.num_threads(), 1, 1)
 
-    def work_space_size(self, M: Int, N: Int) -> Int:
+    fn work_space_size(self, M: Int, N: Int) -> Int:
         return M * N * (self.num_k_partitions - 1)
 
-    def pdl_level(self) -> PDLLevel:
+    fn pdl_level(self) -> PDLLevel:
         return self._pdl_level
 
-    def __eq__(self, rhs: MatmulConfig) -> Bool:
+    fn __eq__(self, rhs: MatmulConfig) -> Bool:
         comptime static_info_match = Self.a_type == rhs.a_type and Self.b_type == rhs.b_type and Self.c_type == rhs.c_type and Self.transpose_b == rhs.transpose_b
 
         comptime if static_info_match:
@@ -265,7 +265,7 @@ struct MatmulConfig[
         else:
             return False
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("kernel_")
         writer.write(Self.a_type, "_")
         writer.write(Self.c_type, "_")
@@ -283,10 +283,10 @@ struct MatmulConfig[
         # transpose B
         writer.write("T" if Self.transpose_b else "N")
 
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         self.write_to(writer)
 
-    def __hash__[H: Hasher](self, mut hasher: H):
+    fn __hash__[H: Hasher](self, mut hasher: H):
         """Updates hasher with the underlying bytes.
 
         Parameters:
@@ -313,7 +313,7 @@ struct MatmulConfig[
 
 # Helper for choosing the base of BK based on type.
 # Actual BK should be multiple of BK_base.
-def _bk_base[type: DType, amd_kernel: Bool = False]() -> Int:
+fn _bk_base[type: DType, amd_kernel: Bool = False]() -> Int:
     if type.is_float8():
         comptime if amd_kernel:
             return 128
@@ -329,7 +329,7 @@ def _bk_base[type: DType, amd_kernel: Bool = False]() -> Int:
 
 
 @inline(.always)
-def _shared_memory_usage[
+fn _shared_memory_usage[
     a_type: DType, b_type: DType, c_type: DType
 ](block_mnk: IndexList[3], num_pipeline_stages: Int, slice_k: Int = 1) -> Int:
     # fmt: off
@@ -413,7 +413,7 @@ struct MatmulKernels[
     )
 
 
-def select_config[
+fn select_config[
     a_type: DType, b_type: DType, c_type: DType, transpose_b: Bool = False
 ](M: Int, N: Int, K: Int, ctx: DeviceContext) -> MatmulConfig[
     a_type, b_type, c_type, transpose_b
@@ -545,7 +545,7 @@ def select_config[
     )
 
 
-def _vendor_blas_fallback_disabled() -> Bool:
+fn _vendor_blas_fallback_disabled() -> Bool:
     """Determine if fallback to vendor blas is disabled
 
     Returns True if:
@@ -560,7 +560,7 @@ def _vendor_blas_fallback_disabled() -> Bool:
     return globally_disabled or bench_disabled
 
 
-def _apple_m5_allow_lossy_f32_matmul() -> Bool:
+fn _apple_m5_allow_lossy_f32_matmul() -> Bool:
     """Whether fp32 a/b may use the M5 matmul (the simdgroup MMA truncates them
     to fp19). On by default; set `MODULAR_APPLE_M5_ALLOW_LOSSY_F32_MATMUL=0` for
     the precise naive path.
@@ -568,14 +568,14 @@ def _apple_m5_allow_lossy_f32_matmul() -> Bool:
     return getenv("MODULAR_APPLE_M5_ALLOW_LOSSY_F32_MATMUL", "1") != "0"
 
 
-def _apple_m5_allow_lossy_f32_attention() -> Bool:
+fn _apple_m5_allow_lossy_f32_attention() -> Bool:
     """Whether fp32 q/k/v may use the M5 attention prefill, whose simdgroup MMA
     truncates them to fp19. On by default; 0 selects the precise naive path.
     """
     return getenv("MODULAR_APPLE_M5_ALLOW_LOSSY_F32_ATTENTION", "1") != "0"
 
 
-def create_hilbert_lut(
+fn create_hilbert_lut(
     ctx: DeviceContext, grid_x: Int, grid_y: Int
 ) raises -> DeviceBuffer[.uint32]:
     """Precompute Hilbert-curve block swizzle lookup-table for a rectangular grid.
@@ -635,7 +635,7 @@ def create_hilbert_lut(
     return device_buf
 
 
-def get_hilbert_lut_with_cache(
+fn get_hilbert_lut_with_cache(
     ctx: DeviceContext, grid_x: Int, grid_y: Int
 ) raises -> DeviceBuffer[.uint32]:
     """Get Hilbert lookup table using global cache (no struct needed).

@@ -73,7 +73,7 @@ comptime _UNINIT_CHECK_ABORTS = _UNINIT_CHECK_MODE == "true"
 # path with no checked loads and a way to exempt buffers where the sentinel
 # is legal, not just a wider dtype predicate.
 @inline(.always)
-def _is_poison_checked_dtype[dtype: DType]() -> Bool:
+fn _is_poison_checked_dtype[dtype: DType]() -> Bool:
     return (
         dtype == .float16
         or dtype == .bfloat16
@@ -83,7 +83,7 @@ def _is_poison_checked_dtype[dtype: DType]() -> Bool:
 
 
 @inline(.always)
-def _poison_abort[
+fn _poison_abort[
     uint_type: DType, //, dtype: DType
 ](
     poisoned_value: Scalar[uint_type],
@@ -148,7 +148,7 @@ def _poison_abort[
 
 
 @inline(.always)
-def _check_not_poison[dtype: DType, width: Int](val: SIMD[dtype, width]):
+fn _check_not_poison[dtype: DType, width: Int](val: SIMD[dtype, width]):
     """Checks that a loaded SIMD value doesn't match debug allocator poison.
 
     Only active when compiled with `-D MOJO_STDLIB_SIMD_UNINIT_CHECK=true`
@@ -169,7 +169,7 @@ def _check_not_poison[dtype: DType, width: Int](val: SIMD[dtype, width]):
 
 
 @inline(.always)
-def _check_not_poison_masked[
+fn _check_not_poison_masked[
     dtype: DType, width: Int
 ](val: SIMD[dtype, width], mask: SIMD[.bool, width]):
     """Checks unmasked lanes of a SIMD value for debug allocator poison.

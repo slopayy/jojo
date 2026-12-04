@@ -59,7 +59,7 @@ from linalg.matmul.gpu.sm100_structured.grouped_block_scaled.grouped_block_scale
 )
 
 
-def bench_cublas_per_group[
+fn bench_cublas_per_group[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -158,7 +158,7 @@ def bench_cublas_per_group[
     )
 
     @inline(.always)
-    def bench_func(
+    fn bench_func(
         mut bencher: Bencher,
     ) {
         var a_tensor,
@@ -169,7 +169,7 @@ def bench_cublas_per_group[
         imm,
     }:
         @inline(.always)
-        def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             # Call cuBLAS once per group (sequential)
             for _g in range(num_groups):
                 vendor_blas.matmul(
@@ -211,7 +211,7 @@ def bench_cublas_per_group[
     _ = a_host^
 
 
-def bench_structured_kernel[
+fn bench_structured_kernel[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -407,7 +407,7 @@ def bench_structured_kernel[
     )
 
     @inline(.always)
-    def bench_func(
+    fn bench_func(
         mut bencher: Bencher,
     ) {
         var a_ptrs_tensor,
@@ -425,7 +425,7 @@ def bench_structured_kernel[
         imm,
     }:
         @inline(.always)
-        def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             grouped_block_scaled_matmul[
                 transpose_b=transpose_b,
                 max_groups=max_groups,
@@ -487,7 +487,7 @@ def bench_structured_kernel[
     _ = a_host^
 
 
-def main() raises:
+fn main() raises:
     print("=" * 70)
     print("Comparison: cuBLAS (per-group) vs Structured Grouped GEMM")
     print("=" * 70)

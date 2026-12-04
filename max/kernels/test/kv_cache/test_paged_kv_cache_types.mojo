@@ -37,7 +37,7 @@ from std.collections import OptionalReg
 comptime kv_params = KVCacheStaticParams(num_heads=16, head_size=16)
 
 
-def do_test[
+fn do_test[
     page_size: Int,
     layout_block_size: Int,
     scale_dtype: Optional[DType] = None,
@@ -133,7 +133,7 @@ def do_test[
     _ = cache.block_paged_ptr[layout_block_size](1, layout_block_size, 0)
 
 
-def test_paged_kv_cache_stride_is_unknown() raises:
+fn test_paged_kv_cache_stride_is_unknown() raises:
     """Test that PagedKVCache has UNKNOWN stride[0] for view tensor correctness.
 
     PagedKVCache is a 4D view of a 6D parent tensor. The outer stride depends
@@ -198,7 +198,7 @@ def test_paged_kv_cache_stride_is_unknown() raises:
     )
 
 
-def test_paged_kv_cache_offset_correctness() raises:
+fn test_paged_kv_cache_offset_correctness() raises:
     """Test that PagedKVCache offset calculations use correct runtime strides.
 
     This test verifies that when accessing elements through a PagedKVCache view,
@@ -325,7 +325,7 @@ def test_paged_kv_cache_offset_correctness() raises:
     )
 
 
-def test_paged_kv_cache_quantization() raises:
+fn test_paged_kv_cache_quantization() raises:
     comptime CacheType = PagedKVCache[
         DType.float32,
         kv_params,
@@ -348,7 +348,7 @@ def test_paged_kv_cache_quantization() raises:
     )
 
 
-def test_scales_resolve_through_their_own_lookup_table() raises:
+fn test_scales_resolve_through_their_own_lookup_table() raises:
     """A distinct scales_lookup_table must resolve scale pages independently
     of lookup_table, not silently fall back to it.
     """
@@ -471,7 +471,7 @@ def test_scales_resolve_through_their_own_lookup_table() raises:
     )
 
 
-def _build_collection_and_page_stride[
+fn _build_collection_and_page_stride[
     page_size: Int, num_layers: Int
 ](page_stride: Int) raises -> Int:
     """Returns the byte distance between consecutive pages of a collection.
@@ -548,7 +548,7 @@ def _build_collection_and_page_stride[
     return Int(page1) - Int(page0)
 
 
-def test_page_stride_of_minus_one_keeps_pages_packed() raises:
+fn test_page_stride_of_minus_one_keeps_pages_packed() raises:
     """A -1 stride must reproduce the geometry callers already depend on."""
     comptime page_size = 16
     comptime num_layers = 3
@@ -566,7 +566,7 @@ def test_page_stride_of_minus_one_keeps_pages_packed() raises:
     )
 
 
-def test_page_stride_overrides_the_packed_distance() raises:
+fn test_page_stride_overrides_the_packed_distance() raises:
     """A padded page is reached at the supplied stride, not the packed one."""
     comptime page_size = 16
     comptime num_layers = 3
@@ -591,7 +591,7 @@ def test_page_stride_overrides_the_packed_distance() raises:
     )
 
 
-def main() raises:
+fn main() raises:
     test_page_stride_of_minus_one_keeps_pages_packed()
     test_page_stride_overrides_the_packed_distance()
     test_paged_kv_cache_stride_is_unknown()

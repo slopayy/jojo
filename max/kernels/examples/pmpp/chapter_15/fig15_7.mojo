@@ -19,7 +19,7 @@ comptime tN = 4
 
 
 @inline(.always)
-def writeTile(
+fn writeTile(
     c: UnsafePointer[Float32, MutAnyOrigin],
     ldc: Int,
     maxRow: Int,
@@ -41,7 +41,7 @@ def writeTile(
                 c[row * ldc + col] = C_r[row * tN + col]
 
 
-def main():
+fn main():
     print("Figure 15.7 - WriteTile function for register to global memory")
     print("This is a helper function used in matrix multiplication kernels.")
     print("It writes computed results from registers to global memory.")

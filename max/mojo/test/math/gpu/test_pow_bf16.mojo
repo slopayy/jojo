@@ -23,7 +23,7 @@ from std.utils.coord import Coord
 comptime type = DType.float32
 
 
-def run_elementwise[
+fn run_elementwise[
     do_bfloat_exp: Bool
 ](exponent: Int, ctx: DeviceContext) raises:
     comptime length = 256
@@ -42,7 +42,7 @@ def run_elementwise[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=length)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer, var exponent}:
         var idx = Int(idx0[0].value())
@@ -82,7 +82,7 @@ def run_elementwise[
             )
 
 
-def test_pow_bf16() raises:
+fn test_pow_bf16() raises:
     with DeviceContext() as ctx:
         run_elementwise[False](-1, ctx)
         run_elementwise[False](2, ctx)
@@ -95,5 +95,5 @@ def test_pow_bf16() raises:
         run_elementwise[True](6, ctx)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

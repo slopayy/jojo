@@ -21,18 +21,18 @@ from std.testing import TestSuite, assert_equal
 struct EnvVar(ImplicitlyCopyable):
     var name: String
 
-    def __init__(out self, name: String, value: String):
+    fn __init__(out self, name: String, value: String):
         self.name = name
         _ = std.os.setenv(name, value)
 
-    def __enter__(self) -> Self:
+    fn __enter__(self) -> Self:
         return self
 
-    def __exit__(self) -> None:
+    fn __exit__(self) -> None:
         _ = std.os.unsetenv(self.name)
 
 
-def test_expansion() raises:
+fn test_expansion() raises:
     with EnvVar("TEST_VAR", "World"):
         assert_equal(expandvars("Hello $TEST_VAR!"), "Hello World!")
         assert_equal(expandvars("漢字 $TEST_VAR🔥!"), "漢字 World🔥!")
@@ -46,7 +46,7 @@ def test_expansion() raises:
         )
 
 
-def test_braced_expansion() raises:
+fn test_braced_expansion() raises:
     with EnvVar("BRACE_VAR", "World"):
         assert_equal(expandvars("Hello ${BRACE_VAR}!"), "Hello World!")
         assert_equal(expandvars("漢字 ${BRACE_VAR}🔥!"), "漢字 World🔥!")
@@ -62,7 +62,7 @@ def test_braced_expansion() raises:
         )
 
 
-def test_unset_expansion() raises:
+fn test_unset_expansion() raises:
     # Unset variables should not be expanded.
     assert_equal(
         expandvars("Hello $NONEXISTENT_VAR!"), "Hello $NONEXISTENT_VAR!"
@@ -72,7 +72,7 @@ def test_unset_expansion() raises:
     )
 
 
-def test_dollar_sign() raises:
+fn test_dollar_sign() raises:
     # A lone `$` should not be expanded.
     assert_equal(expandvars("A lone $ sign"), "A lone $ sign")
 
@@ -83,13 +83,13 @@ def test_dollar_sign() raises:
     )
 
 
-def test_short_variable() raises:
+fn test_short_variable() raises:
     with EnvVar("a", "World"):
         assert_equal(expandvars("$a"), "World")
         assert_equal(expandvars("${a}"), "World")
 
 
-def test_invalid_syntax() raises:
+fn test_invalid_syntax() raises:
     # Invalid syntax should be written as is.
     assert_equal(expandvars("${}"), "${}")
     assert_equal(expandvars("${"), "${")
@@ -97,5 +97,5 @@ def test_invalid_syntax() raises:
     assert_equal(expandvars("prefix ${abc"), "prefix ${abc")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

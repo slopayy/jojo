@@ -35,16 +35,16 @@ struct PoolMethod(TrivialRegisterPassable):
     comptime AVG = PoolMethod(1)  # Average pooling not counting padded regions.
 
     @inline(.nodebug)
-    def __eq__(self, rhs: PoolMethod) -> Bool:
+    fn __eq__(self, rhs: PoolMethod) -> Bool:
         return self.value == rhs.value
 
     @inline(.nodebug)
-    def __ne__(self, rhs: PoolMethod) -> Bool:
+    fn __ne__(self, rhs: PoolMethod) -> Bool:
         return self.value != rhs.value
 
 
 @inline(.always)
-def pool_shape_ceil[
+fn pool_shape_ceil[
     input_type: DType,
     filter_type: DType,
     strides_type: DType,
@@ -87,7 +87,7 @@ def pool_shape_ceil[
 
 
 @inline(.always)
-def pool_shape[
+fn pool_shape[
     input_type: DType,
     filter_type: DType,
     strides_type: DType,
@@ -130,7 +130,7 @@ def pool_shape[
 
 
 @inline(.always)
-def pool_shape_impl[
+fn pool_shape_impl[
     input_type: DType,
     filter_type: DType,
     strides_type: DType,
@@ -216,7 +216,7 @@ def pool_shape_impl[
 
 
 @inline(.always)
-def max_pool_cpu[
+fn max_pool_cpu[
     dtype: DType, int_type: DType
 ](
     input: TileTensor[mut=False, dtype, ...],
@@ -276,7 +276,7 @@ def max_pool_cpu[
     comptime stencil_axis = IndexList[stencil_rank](1, 2)
 
     @inline(.always)
-    def map_fn(
+    fn map_fn(
         point: IndexList[stencil_rank, ...],
     ) {
         var stride_h,
@@ -299,7 +299,7 @@ def max_pool_cpu[
         return lower_bound, upper_bound
 
     @inline(.always)
-    def load_fn[
+    fn load_fn[
         simd_width: Int, dtype: DType
     ](point: IndexList[output.rank, ...]) {input,} -> SIMD[dtype, simd_width]:
         return rebind[SIMD[dtype, simd_width]](
@@ -307,11 +307,11 @@ def max_pool_cpu[
         )
 
     @inline(.always)
-    def max_pool_compute_init[simd_width: Int]() -> SIMD[dtype, simd_width]:
+    fn max_pool_compute_init[simd_width: Int]() -> SIMD[dtype, simd_width]:
         return min_or_neg_inf[dtype]()
 
     @inline(.always)
-    def max_pool_compute[
+    fn max_pool_compute[
         simd_width: SIMDLength
     ](
         point: IndexList[output.rank, ...],
@@ -321,7 +321,7 @@ def max_pool_cpu[
         return max(val, result)
 
     @inline(.always)
-    def max_pool_compute_finalize[
+    fn max_pool_compute_finalize[
         simd_width: SIMDLength
     ](
         point: IndexList[output.rank, ...],
@@ -333,7 +333,7 @@ def max_pool_cpu[
         output.raw_store(i, val)
 
     @inline(.always)
-    def dilation_fn(dim: Int) {dilations, mut} -> Int:
+    fn dilation_fn(dim: Int) {dilations, mut} -> Int:
         return Int(dilations[dim])
 
     comptime stencil_with_padding = stencil[
@@ -398,7 +398,7 @@ def max_pool_cpu[
 
 
 @inline(.always)
-def max_pool_gpu[
+fn max_pool_gpu[
     dtype: DType, int_type: DType
 ](
     ctx: DeviceContext,
@@ -463,7 +463,7 @@ def max_pool_gpu[
     comptime stencil_axis = IndexList[stencil_rank](1, 2)
 
     @inline(.always)
-    def map_fn(
+    fn map_fn(
         point: IndexList[stencil_rank, ...],
     ) {
         var stride_h,
@@ -486,7 +486,7 @@ def max_pool_gpu[
         return lower_bound, upper_bound
 
     @inline(.always)
-    def load_fn[
+    fn load_fn[
         simd_width: Int, dtype: DType
     ](point: IndexList[output.rank, ...]) {var input} -> SIMD[
         dtype, simd_width
@@ -497,11 +497,11 @@ def max_pool_gpu[
         )
 
     @inline(.always)
-    def max_pool_compute_init[simd_width: Int]() -> SIMD[dtype, simd_width]:
+    fn max_pool_compute_init[simd_width: Int]() -> SIMD[dtype, simd_width]:
         return min_or_neg_inf[dtype]()
 
     @inline(.always)
-    def max_pool_compute[
+    fn max_pool_compute[
         simd_width: SIMDLength
     ](
         point: IndexList[output.rank, ...],
@@ -511,7 +511,7 @@ def max_pool_gpu[
         return max(val, result)
 
     @inline(.always)
-    def max_pool_compute_finalize[
+    fn max_pool_compute_finalize[
         simd_width: SIMDLength
     ](
         point: IndexList[output.rank, ...],
@@ -523,7 +523,7 @@ def max_pool_gpu[
         output.raw_store(i, val)
 
     @inline(.always)
-    def dilation_fn(
+    fn dilation_fn(
         dim: Int,
     ) {var dilation_h, var dilation_w,} -> Int:
         if dim == 0:
@@ -562,7 +562,7 @@ def max_pool_gpu[
 
 
 @inline(.always)
-def avg_pool_cpu[
+fn avg_pool_cpu[
     dtype: DType,
     int_type: DType,
     rank: Int = 4,
@@ -652,7 +652,7 @@ def avg_pool_cpu[
     comptime stencil_axis = IndexList[stencil_rank](1, 2)
 
     @inline(.always)
-    def map_fn(
+    fn map_fn(
         point: IndexList[stencil_rank, ...],
     ) {
         var stride_h,
@@ -675,7 +675,7 @@ def avg_pool_cpu[
         return lower_bound, upper_bound
 
     @inline(.always)
-    def load_fn[
+    fn load_fn[
         simd_width: Int, dtype: DType
     ](point: IndexList[output.rank, ...]) {var input} -> SIMD[
         dtype, simd_width
@@ -686,11 +686,11 @@ def avg_pool_cpu[
         )
 
     @inline(.always)
-    def avg_pool_compute_init[simd_width: Int]() -> SIMD[dtype, simd_width]:
+    fn avg_pool_compute_init[simd_width: Int]() -> SIMD[dtype, simd_width]:
         return SIMD[dtype, simd_width](0)
 
     @inline(.always)
-    def avg_pool_compute[
+    fn avg_pool_compute[
         simd_width: SIMDLength
     ](
         point: IndexList[output.rank, ...],
@@ -700,7 +700,7 @@ def avg_pool_cpu[
         return val + result
 
     @inline(.always)
-    def pool_dim_size(
+    fn pool_dim_size(
         dim: Int, size: Int, pad_low: Int, pad_high: Int, pool_window_size: Int
     ) -> Int:
         if dim < pad_low:
@@ -711,7 +711,7 @@ def avg_pool_cpu[
             return pool_window_size
 
     @inline(.always)
-    def avg_pool_compute_finalize_exclude_boundary[
+    fn avg_pool_compute_finalize_exclude_boundary[
         simd_width: SIMDLength
     ](
         point: IndexList[output.rank, ...],
@@ -745,7 +745,7 @@ def avg_pool_cpu[
         output.raw_store(i, res)
 
     @inline(.always)
-    def avg_pool_compute_finalize[
+    fn avg_pool_compute_finalize[
         simd_width: SIMDLength
     ](
         point: IndexList[output.rank, ...],
@@ -759,7 +759,7 @@ def avg_pool_cpu[
         var i = output.layout(Coord(point))
         output.raw_store(i, res)
 
-    def dilation_fn(dim: Int) {dilations, mut} -> Int:
+    fn dilation_fn(dim: Int) {dilations, mut} -> Int:
         return Int(dilations[dim])
 
     comptime stencil_with_padding = stencil[
@@ -853,7 +853,7 @@ def avg_pool_cpu[
 
 
 @inline(.always)
-def avg_pool_gpu[
+fn avg_pool_gpu[
     dtype: DType,
     int_type: DType,
     count_boundary: Bool = False,
@@ -945,7 +945,7 @@ def avg_pool_gpu[
     comptime stencil_axis = IndexList[stencil_rank](1, 2)
 
     @inline(.always)
-    def map_fn(
+    fn map_fn(
         point: IndexList[stencil_rank, ...],
     ) {
         var stride_h,
@@ -968,7 +968,7 @@ def avg_pool_gpu[
         return lower_bound, upper_bound
 
     @inline(.always)
-    def load_fn[
+    fn load_fn[
         simd_width: Int, dtype: DType
     ](point: IndexList[output.rank, ...]) {var input} -> SIMD[
         dtype, simd_width
@@ -979,11 +979,11 @@ def avg_pool_gpu[
         )
 
     @inline(.always)
-    def avg_pool_compute_init[simd_width: Int]() -> SIMD[dtype, simd_width]:
+    fn avg_pool_compute_init[simd_width: Int]() -> SIMD[dtype, simd_width]:
         return SIMD[dtype, simd_width](0)
 
     @inline(.always)
-    def avg_pool_compute[
+    fn avg_pool_compute[
         simd_width: SIMDLength
     ](
         point: IndexList[output.rank, ...],
@@ -993,7 +993,7 @@ def avg_pool_gpu[
         return val + result
 
     @inline(.always)
-    def pool_dim_size(
+    fn pool_dim_size(
         dim: Int, size: Int, pad_low: Int, pad_high: Int, pool_window_size: Int
     ) -> Int:
         if dim < pad_low:
@@ -1004,7 +1004,7 @@ def avg_pool_gpu[
             return pool_window_size
 
     @inline(.always)
-    def avg_pool_compute_finalize_exclude_boundary[
+    fn avg_pool_compute_finalize_exclude_boundary[
         simd_width: SIMDLength
     ](
         point: IndexList[output.rank, ...],
@@ -1036,7 +1036,7 @@ def avg_pool_gpu[
         output.raw_store(i, res)
 
     @inline(.always)
-    def avg_pool_compute_finalize[
+    fn avg_pool_compute_finalize[
         simd_width: SIMDLength
     ](
         point: IndexList[output.rank, ...],
@@ -1052,7 +1052,7 @@ def avg_pool_gpu[
         output.raw_store(i, res)
 
     @inline(.always)
-    def dilation_fn(
+    fn dilation_fn(
         dim: Int,
     ) {var dilation_h, var dilation_w,} -> Int:
         if dim == 0:
@@ -1140,7 +1140,7 @@ def avg_pool_gpu[
 
 
 @inline(.always)
-def avg_pool[
+fn avg_pool[
     dtype: DType,
     int_type: DType,
     count_boundary: Bool = False,
@@ -1197,7 +1197,7 @@ def avg_pool[
 
 
 @inline(.always)
-def max_pool[
+fn max_pool[
     dtype: DType,
     int_type: DType,
     target: StaticString = "cpu",

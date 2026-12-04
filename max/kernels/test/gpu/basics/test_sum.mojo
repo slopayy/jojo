@@ -23,7 +23,7 @@ from std.testing import assert_equal
 comptime dtype = DType.uint64
 
 
-def warp_sum_kernel[
+fn warp_sum_kernel[
     dtype: DType,
 ](
     output: MutPointer[Scalar[dtype], MutAnyOrigin],
@@ -37,7 +37,7 @@ def warp_sum_kernel[
     output[tid] = warp.sum(input[tid])
 
 
-def test_warp_sum(ctx: DeviceContext) raises:
+fn test_warp_sum(ctx: DeviceContext) raises:
     comptime size = WARP_SIZE
     comptime BLOCK_SIZE = WARP_SIZE
 
@@ -77,7 +77,7 @@ def test_warp_sum(ctx: DeviceContext) raises:
     _ = in_host^
 
 
-def block_sum_kernel[
+fn block_sum_kernel[
     dtype: DType,
     block_size: Int,
 ](
@@ -92,7 +92,7 @@ def block_sum_kernel[
     output[tid] = block.sum[block_size=block_size, broadcast=True](input[tid])
 
 
-def test_block_sum(ctx: DeviceContext) raises:
+fn test_block_sum(ctx: DeviceContext) raises:
     # Initialize a block with several warps. The sum for each warp is tested
     # above.
     comptime BLOCK_SIZE = WARP_SIZE * 2
@@ -133,7 +133,7 @@ def test_block_sum(ctx: DeviceContext) raises:
         )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_warp_sum(ctx)
 

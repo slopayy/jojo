@@ -50,7 +50,7 @@ from _paged_prefill_test_utils import run_test_paged_prefill
 comptime PAGE_SIZE = get_defined_int["page_size", 128]()
 
 
-def main() raises:
+fn main() raises:
     """CENG-282 regression: SM100 dense MLA prefill must honor v_head_dim
     independently of qk_nope_head_dim.
 

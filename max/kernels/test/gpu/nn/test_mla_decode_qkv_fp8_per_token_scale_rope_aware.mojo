@@ -75,7 +75,7 @@ comptime KV_NUM_HEADS = 1  # MLA has 1 KV head
 # ===-----------------------------------------------------------------------===#
 
 
-def create_interleaved_q_data(
+fn create_interleaved_q_data(
     q_host_fp8: MutPointer[Float8_e4m3fn, _],
     q_ref_bf16: MutPointer[BFloat16, _],
     total_q_tokens: Int,
@@ -125,7 +125,7 @@ def create_interleaved_q_data(
                 ]
 
 
-def create_interleaved_kv_block_data(
+fn create_interleaved_kv_block_data(
     blocks_host: MutPointer[Float8_e4m3fn, _],
     block_elems: Int,
     total_pages: Int,
@@ -173,7 +173,7 @@ def create_interleaved_kv_block_data(
             rope_byte_ptr[d] = rope_bf16[rope_start + d]
 
 
-def extract_bf16_kv_from_block(
+fn extract_bf16_kv_from_block(
     blocks_host: ImmPointer[Float8_e4m3fn, _],
     k_bf16_out: MutPointer[BFloat16, _],
     physical_page: Int,
@@ -210,7 +210,7 @@ def extract_bf16_kv_from_block(
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test[
+fn run_test[
     num_heads: Int,
 ](name: StringLiteral, cache_lengths: List[Int], ctx: DeviceContext,) raises:
     comptime fp8_type = DType.float8_e4m3fn
@@ -725,7 +725,7 @@ def run_test[
 # ===-----------------------------------------------------------------------===#
 
 
-def _scale_palette(index: Int) -> Float32:
+fn _scale_palette(index: Int) -> Float32:
     """Pick a non-trivial scale from a palette by index (wrapping).
 
     Uses power-of-2 values to avoid additional quantization noise in the
@@ -746,7 +746,7 @@ def _scale_palette(index: Int) -> Float32:
     return 4.0
 
 
-def run_test_with_scales[
+fn run_test_with_scales[
     num_heads: Int,
 ](name: StringLiteral, cache_lengths: List[Int], ctx: DeviceContext,) raises:
     """Test MLA decode with non-trivial per-token scales.
@@ -1389,7 +1389,7 @@ def run_test_with_scales[
     _ = out_device
 
 
-def main() raises:
+fn main() raises:
     seed(42)
     print("Starting test_mla_decode_qkv_fp8_per_token_scale_rope_aware...")
     with DeviceContext() as ctx:

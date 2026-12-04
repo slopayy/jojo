@@ -23,7 +23,7 @@ from std.testing import assert_almost_equal
 from std.utils.index import Index, IndexList
 
 
-def run_layer_norm_cpu[
+fn run_layer_norm_cpu[
     dtype: DType, rank: Int
 ](shape: IndexList[rank], rtol: Float64 = 0.01) raises:
     var cols = shape[rank - 1]
@@ -51,7 +51,7 @@ def run_layer_norm_cpu[
     var epsilon = Scalar[dtype](0.0001)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int,
         alignment: Int,
     ](coords: Coord) {var input_buf} -> SIMD[dtype, width]:
@@ -59,7 +59,7 @@ def run_layer_norm_cpu[
         return input_buf.raw_load[width=width, alignment=alignment](idx)
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) {var output_buf}:
         var idx = output_buf.layout(coords)
@@ -95,7 +95,7 @@ def run_layer_norm_cpu[
         assert_almost_equal(val, output_ptr[idx], rtol=rtol)
 
 
-def main() raises:
+fn main() raises:
     print("0")
     run_layer_norm_cpu[.float32](Index(3, 5))
     print("1")

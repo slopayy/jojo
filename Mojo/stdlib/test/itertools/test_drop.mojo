@@ -19,7 +19,7 @@ from std.testing import (
 )
 
 
-def test_drop_basic() raises:
+fn test_drop_basic() raises:
     """Tests basic drop behavior."""
     var nums = [1, 2, 3, 4, 5]
     var it = drop(nums, 2)
@@ -31,7 +31,7 @@ def test_drop_basic() raises:
         _ = next(it)
 
 
-def test_drop_more_than_available() raises:
+fn test_drop_more_than_available() raises:
     """Tests drop when count exceeds iterable length."""
     var nums = [1, 2, 3]
     var it = drop(nums, 10)
@@ -40,7 +40,7 @@ def test_drop_more_than_available() raises:
         _ = next(it)
 
 
-def test_drop_zero() raises:
+fn test_drop_zero() raises:
     """Tests drop with count=0 yields all elements."""
     var nums = [1, 2, 3]
     var it = drop(nums, 0)
@@ -52,7 +52,7 @@ def test_drop_zero() raises:
         _ = next(it)
 
 
-def test_drop_empty() raises:
+fn test_drop_empty() raises:
     """Tests drop on an empty iterable."""
     var empty = List[Int]()
     var it = drop(empty, 5)
@@ -61,7 +61,7 @@ def test_drop_empty() raises:
         _ = next(it)
 
 
-def test_drop_all() raises:
+fn test_drop_all() raises:
     """Tests drop with count equal to iterable length."""
     var nums = [10, 20, 30]
     var it = drop(nums, 3)
@@ -70,7 +70,7 @@ def test_drop_all() raises:
         _ = next(it)
 
 
-def test_drop_single() raises:
+fn test_drop_single() raises:
     """Tests drop with count=1."""
     var nums = [42, 99]
     var it = drop(nums, 1)
@@ -80,7 +80,7 @@ def test_drop_single() raises:
         _ = next(it)
 
 
-def test_drop_in_for_loop() raises:
+fn test_drop_in_for_loop() raises:
     """Tests drop iterator in a for loop."""
     var nums = [1, 2, 3, 4, 5]
     var results = List[Int]()
@@ -94,7 +94,7 @@ def test_drop_in_for_loop() raises:
     assert_equal(results[2], 5)
 
 
-def test_drop_from_range() raises:
+fn test_drop_from_range() raises:
     """Tests drop on a range."""
     var it = drop(range(5), 3)
 
@@ -104,7 +104,7 @@ def test_drop_from_range() raises:
         _ = next(it)
 
 
-def test_drop_then_take_composition() raises:
+fn test_drop_then_take_composition() raises:
     """Tests composing drop and take to select a middle slice."""
     from std.itertools import take
 
@@ -121,7 +121,7 @@ def test_drop_then_take_composition() raises:
     assert_equal(results[2], 4)
 
 
-def test_drop_bounds() raises:
+fn test_drop_bounds() raises:
     """Tests bounds() on a drop iterator."""
     var nums = [1, 2, 3, 4, 5]
 
@@ -151,7 +151,7 @@ def test_drop_bounds() raises:
     assert_equal(upper4, Optional(0))
 
 
-def test_drop_owned() raises:
+fn test_drop_owned() raises:
     """Tests the consuming (`var`) overload of `drop`."""
     var nums: List[Int] = [1, 2, 3, 4, 5]
     var it = drop(nums^, 2)
@@ -163,7 +163,7 @@ def test_drop_owned() raises:
         _ = next(it)
 
 
-def test_drop_copy_independent_advance() raises:
+fn test_drop_copy_independent_advance() raises:
     """Tests that `.copy()` on a drop iterator produces an independent cursor.
     """
     var nums = [1, 2, 3, 4, 5]
@@ -183,7 +183,7 @@ def test_drop_copy_independent_advance() raises:
     assert_equal(next(it2), 4)
 
 
-def test_drop_exhausted_stays_exhausted() raises:
+fn test_drop_exhausted_stays_exhausted() raises:
     """Tests that once exhausted, drop stays exhausted across repeated calls."""
     var nums = [1, 2, 3]
     var it = drop(nums, 5)
@@ -194,7 +194,7 @@ def test_drop_exhausted_stays_exhausted() raises:
         _ = next(it)
 
 
-def test_drop_nested() raises:
+fn test_drop_nested() raises:
     """Tests composing `drop` on top of another `drop`."""
     var nums = [1, 2, 3, 4, 5]
     var results = List[Int]()
@@ -207,5 +207,5 @@ def test_drop_nested() raises:
     assert_equal(results[1], 5)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

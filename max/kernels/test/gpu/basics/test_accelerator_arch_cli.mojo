@@ -18,7 +18,7 @@
 from std.sys.info import _accelerator_arch
 
 
-def main() raises:
+fn main() raises:
     # CHECK-NV80: nvidia:sm80
     # CHECK-NV90: nvidia:sm90
     # CHECK-A300: some_amd:300

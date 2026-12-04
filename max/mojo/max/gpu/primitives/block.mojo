@@ -47,7 +47,7 @@ from max.gpu.primitives import warp
 
 
 @inline(.always)
-def _block_reduce_with_padding[
+fn _block_reduce_with_padding[
     dtype: DType,
     num_reductions: Int,
     //,
@@ -83,7 +83,7 @@ def _block_reduce_with_padding[
         warp_results[i] = warp_reduce_fn[reduction_idx=i](vals[i])
 
     @inline(.always)
-    def compute_offset(offset: Int) -> Int:
+    fn compute_offset(offset: Int) -> Int:
         """Computes the offset with the padding if needed."""
 
         comptime if padding > 0:
@@ -139,7 +139,7 @@ def _block_reduce_with_padding[
 
 
 @inline(.always)
-def _block_reduce[
+fn _block_reduce[
     dtype: DType,
     num_reductions: Int,
     //,
@@ -257,7 +257,7 @@ def _block_reduce[
 
 
 @inline(.always)
-def _block_reduce[
+fn _block_reduce[
     dtype: DType,
     //,
     block_dim_x: Int,
@@ -296,7 +296,7 @@ def _block_reduce[
     """
 
     @inline(.always)
-    def _indexed_fn[
+    fn _indexed_fn[
         dtype: DType, width: SIMDLength, reduction_idx: Int
     ](v: SIMD[dtype, width]) -> Scalar[dtype]:
         return warp_reduce_fn(v)
@@ -321,7 +321,7 @@ def _block_reduce[
 
 
 @inline(.always)
-def sum[
+fn sum[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -356,7 +356,7 @@ def sum[
 
 
 @inline(.always)
-def sum[
+fn sum[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -404,7 +404,7 @@ def sum[
 
 
 @inline(.always)
-def max[
+fn max[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -441,7 +441,7 @@ def max[
 
 
 @inline(.always)
-def max[
+fn max[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -491,7 +491,7 @@ def max[
 
 
 @inline(.always)
-def min[
+fn min[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -527,7 +527,7 @@ def min[
 
 
 @inline(.always)
-def min[
+fn min[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -576,7 +576,7 @@ def min[
 
 
 @inline(.always)
-def broadcast[
+fn broadcast[
     dtype: DType, width: SIMDLength, //, *, block_size: Int
 ](val: SIMD[dtype, width], src_thread: Int = 0) -> SIMD[dtype, width]:
     """Broadcasts a value from a source thread to all threads in a block.
@@ -625,7 +625,7 @@ def broadcast[
 
 
 @inline(.always)
-def broadcast[
+fn broadcast[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -691,7 +691,7 @@ def broadcast[
 
 
 @inline(.always)
-def _prefix_sum[
+fn _prefix_sum[
     dtype: DType,
     //,
     *,
@@ -748,7 +748,7 @@ def _prefix_sum[
 
 
 @inline(.always)
-def prefix_sum[
+fn prefix_sum[
     dtype: DType,
     //,
     *,
@@ -779,7 +779,7 @@ def prefix_sum[
 
 
 @inline(.always)
-def prefix_sum[
+fn prefix_sum[
     dtype: DType,
     //,
     *,

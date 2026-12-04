@@ -37,7 +37,7 @@ from std.math import ceildiv
 comptime TILE_WIDTH = 16
 
 
-def conv_layer_mm_kernel(
+fn conv_layer_mm_kernel(
     C_dev: Int32,
     M_dev: Int32,
     H_dev: Int32,
@@ -166,7 +166,7 @@ def conv_layer_mm_kernel(
         Y[y_idx] = Pvalue
 
 
-def main() raises:
+fn main() raises:
     print("Figure 19.11: Tiled Matrix Multiplication Kernel for Convolution")
 
     # Parameters

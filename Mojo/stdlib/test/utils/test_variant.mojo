@@ -43,39 +43,39 @@ comptime TEST_VARIANT_POISON = _Global[
 ]
 
 
-def _initialize_poison() -> Bool:
+fn _initialize_poison() -> Bool:
     return False
 
 
-def _poison_ptr() -> Pointer[Bool, MutUntrackedOrigin]:
+fn _poison_ptr() -> Pointer[Bool, MutUntrackedOrigin]:
     try:
         return TEST_VARIANT_POISON.get_or_create_ptr()
     except:
         abort("Failed to get or create TEST_VARIANT_POISON")
 
 
-def assert_no_poison() raises:
+fn assert_no_poison() raises:
     assert_false(_poison_ptr().unsafe_take_pointee())
 
 
 struct Poison(ImplicitlyCopyable):
-    def __init__(out self):
+    fn __init__(out self):
         pass
 
-    def __init__(out self, *, copy: Self):
+    fn __init__(out self, *, copy: Self):
         _poison_ptr().write(True)
 
-    def __init__(out self, *, deinit move: Self):
+    fn __init__(out self, *, deinit move: Self):
         _poison_ptr().write(True)
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         _poison_ptr().write(True)
 
 
 comptime TestVariant = Variant[MoveCopyCounter, Poison]
 
 
-def test_basic() raises:
+fn test_basic() raises:
     comptime IntOrString = Variant[Int, String]
     var i = IntOrString(4)
     var s = IntOrString("4")
@@ -99,7 +99,7 @@ def test_basic() raises:
     assert_equal("i", i[String])
 
 
-def test_copy() raises:
+fn test_copy() raises:
     var v1 = TestVariant(MoveCopyCounter())
     var v2 = v1
     # didn't call copyinit
@@ -109,7 +109,7 @@ def test_copy() raises:
     assert_no_poison()
 
 
-def test_explicit_copy() raises:
+fn test_explicit_copy() raises:
     var v1 = TestVariant(MoveCopyCounter())
 
     # Perform explicit copy
@@ -123,7 +123,7 @@ def test_explicit_copy() raises:
     assert_no_poison()
 
 
-def test_move() raises:
+fn test_move() raises:
     var v1 = TestVariant(MoveCopyCounter())
     var v2 = v1
     # didn't call moveinit
@@ -133,7 +133,7 @@ def test_move() raises:
     assert_no_poison()
 
 
-def test_del() raises:
+fn test_del() raises:
     comptime TestDeleterVariant = Variant[ObservableDel[], Poison]
     var deleted: Bool = False
     var v1 = TestDeleterVariant(ObservableDel(Pointer(to=deleted)))
@@ -143,7 +143,7 @@ def test_del() raises:
     assert_no_poison()
 
 
-def test_set_calls_deleter() raises:
+fn test_set_calls_deleter() raises:
     comptime TestDeleterVariant = Variant[ObservableDel[], Poison]
     var deleted: Bool = False
     var deleted2: Bool = False
@@ -157,14 +157,14 @@ def test_set_calls_deleter() raises:
     assert_no_poison()
 
 
-def test_replace() raises:
+fn test_replace() raises:
     var v1: Variant[Int, String] = 998
     var x = v1.replace[String, Int]("hello")
 
     assert_equal(x, 998)
 
 
-def test_unwrap_doesnt_call_deleter() raises:
+fn test_unwrap_doesnt_call_deleter() raises:
     comptime TestDeleterVariant = Variant[ObservableDel[], Poison]
     var deleted: Bool = False
     var v1 = TestDeleterVariant(ObservableDel(Pointer(to=deleted)))
@@ -177,7 +177,7 @@ def test_unwrap_doesnt_call_deleter() raises:
     assert_no_poison()
 
 
-def test_get_returns_mutable_reference() raises:
+fn test_get_returns_mutable_reference() raises:
     var v1: Variant[Int, String] = 42
     var x = v1[Int]
     assert_equal(42, x)
@@ -191,7 +191,7 @@ def test_get_returns_mutable_reference() raises:
     assert_equal(v2[String], "something else")
 
 
-def test_is_type_supported() raises:
+fn test_is_type_supported() raises:
     var _x: Variant[Float64, Int32]
     assert_equal(_x.is_type_supported[Float64](), True)
     assert_equal(_x.is_type_supported[Int32](), True)
@@ -203,13 +203,13 @@ def test_is_type_supported() raises:
     assert_equal(_y.is_type_supported[SIMD[.uint8, 8]](), False)
 
 
-def test_variant_works_with_move_only_types() raises:
+fn test_variant_works_with_move_only_types() raises:
     var v1 = Variant[MoveOnly[Int], MoveOnly[String]](MoveOnly[Int](42))
     var v2 = v1^
     assert_equal(v2[MoveOnly[Int]].data, 42)
 
 
-def test_variant_linear_type_unwrap() raises:
+fn test_variant_linear_type_unwrap() raises:
     var v = Variant[ExplicitDelOnly, String](ExplicitDelOnly(5))
 
     var x = v^.unwrap[ExplicitDelOnly]()
@@ -220,7 +220,7 @@ def test_variant_linear_type_unwrap() raises:
     assert_equal(data, 5)
 
 
-def test_variant_linear_type_deinit_with() raises:
+fn test_variant_linear_type_deinit_with() raises:
     # Test destroying a linear variant element in-place
     var v1 = Variant[ExplicitDelOnly, String](ExplicitDelOnly(5))
     v1^.deinit_with[ExplicitDelOnly](ExplicitDelOnly.destroy)
@@ -230,7 +230,7 @@ def test_variant_linear_type_deinit_with() raises:
     v2^.deinit_with[String](String.__deinit__)
 
 
-def test_variant_pinned_linear_type_deinit_with() raises:
+fn test_variant_pinned_linear_type_deinit_with() raises:
     var v = Variant[PinnedExplicitDelOnly, Int](
         init_with=lambda () -> PinnedExplicitDelOnly: PinnedExplicitDelOnly(5)
     )
@@ -240,19 +240,19 @@ def test_variant_pinned_linear_type_deinit_with() raises:
     assert_equal(data, 5)
 
 
-def test_variant_linear_type_move() raises:
+fn test_variant_linear_type_move() raises:
     var v1 = Variant[ExplicitDelOnly, String](ExplicitDelOnly(5))
     var v2 = v1^
 
     v2^.deinit_with[ExplicitDelOnly](ExplicitDelOnly.destroy)
 
 
-def test_variant_deinit_with_stateful_closure() raises:
+fn test_variant_deinit_with_stateful_closure() raises:
     # Verify a closure capturing local state can be passed as
     # `deinit_func` (not just a thin function reference).
     var counter = 0
 
-    def increment_counter(var _value: Int) {mut counter}:
+    fn increment_counter(var _value: Int) {mut counter}:
         counter += 1
 
     var v = Variant[Int, String](42)
@@ -260,7 +260,7 @@ def test_variant_deinit_with_stateful_closure() raises:
     assert_equal(counter, 1)
 
 
-def test_variant_trivial_del() raises:
+fn test_variant_trivial_del() raises:
     comptime yes = ConfigureTrivial[del_is_trivial=True]
     comptime no = ConfigureTrivial[del_is_trivial=False]
 
@@ -273,7 +273,7 @@ def test_variant_trivial_del() raises:
     # assert_false(IsTriviallyDeinitable[Variant[LinearType]])
 
 
-def test_variant_trivial_copyinit() raises:
+fn test_variant_trivial_copyinit() raises:
     comptime yes = ConfigureTrivial[copyinit_is_trivial=True]
     comptime no = ConfigureTrivial[copyinit_is_trivial=False]
 
@@ -288,7 +288,7 @@ def test_variant_trivial_copyinit() raises:
     assert_false(Variant[MoveOnly[Int]].__copy_ctor_is_trivial)
 
 
-def test_variant_trivial_moveinit() raises:
+fn test_variant_trivial_moveinit() raises:
     comptime yes = ConfigureTrivial[moveinit_is_trivial=True]
     comptime no = ConfigureTrivial[moveinit_is_trivial=False]
 
@@ -301,7 +301,7 @@ def test_variant_trivial_moveinit() raises:
     # assert_false(IsTriviallyMovable[Variant[NonMovable]])
 
 
-def test_variant_trivial_move_is_bitwise() raises:
+fn test_variant_trivial_move_is_bitwise() raises:
     comptime Counter = MoveCounter[Int, trivial_move=True]
     var v1 = Variant[Counter](Counter(42))
     var moves = v1[Counter].move_count
@@ -310,7 +310,7 @@ def test_variant_trivial_move_is_bitwise() raises:
     assert_equal(v2[Counter].move_count, moves)
 
 
-def test_variant_trivial_copy_is_bitwise() raises:
+fn test_variant_trivial_copy_is_bitwise() raises:
     comptime Counter = CopyCounter[Int, trivial_copy=True]
     var v1 = Variant[Counter](Counter(42))
     var copies = v1[Counter].copy_count
@@ -319,14 +319,14 @@ def test_variant_trivial_copy_is_bitwise() raises:
     assert_equal(v2[Counter].copy_count, copies)
 
 
-def test_variant_write_to() raises:
+fn test_variant_write_to() raises:
     var v = Variant[Int, String](42)
     check_write_to(v, expected="42", is_repr=False)
     v = "hello"
     check_write_to(v, expected="hello", is_repr=False)
 
 
-def test_variant_write_repr_to() raises:
+fn test_variant_write_repr_to() raises:
     var v = Variant[Int, String](42)
     check_write_to(
         v, expected="Variant[SIMD[DType.int, 1], String](Int(42))", is_repr=True
@@ -342,7 +342,7 @@ struct EmptyAndTrivial[Tag: Int = 0](TrivialRegisterPassable):
     pass
 
 
-def test_variant_niche_optimization_size() raises:
+fn test_variant_niche_optimization_size() raises:
     comptime NicheableType = Observable[opt_into_unsafe_niche=True]
 
     # Fits the optional-niche criteria
@@ -368,7 +368,7 @@ def test_variant_niche_optimization_size() raises:
     )
 
 
-def test_niched_variant_correctly_handles_lifecycle() raises:
+fn test_niched_variant_correctly_handles_lifecycle() raises:
     var copies = 0
     var moves = 0
     var dels = 0
@@ -409,7 +409,7 @@ def test_niched_variant_correctly_handles_lifecycle() raises:
     assert_equal(dels, 2)
 
 
-def test_variant_eq() raises:
+fn test_variant_eq() raises:
     comptime IntOrStr = Variant[Int, String]
     assert_true(IntOrStr(42) == IntOrStr(42))
     assert_true(IntOrStr("hello") == IntOrStr("hello"))
@@ -432,7 +432,7 @@ def test_variant_eq() raises:
     assert_true(V1(42) != V1(99))
 
 
-def test_variant_hash() raises:
+fn test_variant_hash() raises:
     comptime IntOrStr = Variant[Int, String]
     assert_equal(hash(IntOrStr(42)), hash(IntOrStr(42)))
     assert_equal(hash(IntOrStr("hello")), hash(IntOrStr("hello")))
@@ -460,7 +460,7 @@ struct _Pinned(not Movable):
     var value: Int
 
 
-def test_variant_conditional_conformances() raises:
+fn test_variant_conditional_conformances() raises:
     assert_true(conforms_to(Variant[Int, String], Equatable))
     assert_true(conforms_to(Variant[Int], Equatable))
     assert_true(conforms_to(Variant[Int, String], Hashable))
@@ -507,7 +507,7 @@ def test_variant_conditional_conformances() raises:
     assert_true(conforms_to(Variant[ExplicitDelOnly, Int], Movable))
 
 
-def test_variant_admits_non_movable_type() raises:
+fn test_variant_admits_non_movable_type() raises:
     # The `AnyType` floor admits a non-`Movable` type in the type list. The
     # value constructor still requires `Movable`, so it stores the movable
     # type; the non-`Movable` type is populated via `init_with=` (see
@@ -518,7 +518,7 @@ def test_variant_admits_non_movable_type() raises:
     assert_equal(v[Int], 42)
 
 
-def test_variant_closure_construction() raises:
+fn test_variant_closure_construction() raises:
     # Populate a non-`Movable` (pinned) type in place via a closure.
     var v = Variant[_Pinned, Int](init_with=lambda () -> _Pinned: _Pinned(7))
     assert_true(v.isa[_Pinned]())
@@ -531,9 +531,9 @@ def test_variant_closure_construction() raises:
     assert_equal(v2[Int], 42)
 
 
-def test_variant_closure_replacement() raises:
+fn test_variant_closure_replacement() raises:
     # Replace the movable value with a closure-constructed non-`Movable` value.
-    def make_pinned() -> _Pinned:
+    fn make_pinned() -> _Pinned:
         return _Pinned(9)
 
     var v = Variant[_Pinned, Int](0)
@@ -543,11 +543,11 @@ def test_variant_closure_replacement() raises:
     assert_equal(v[_Pinned].value, 9)
 
 
-def test_variant_closure_called_once() raises:
+fn test_variant_closure_called_once() raises:
     # The initializer closure is invoked exactly once per construction/set.
     var calls = 0
 
-    def make() {mut calls} -> Int:
+    fn make() {mut calls} -> Int:
         calls += 1
         return 5
 
@@ -560,7 +560,7 @@ def test_variant_closure_called_once() raises:
     assert_equal(v[Int], 5)
 
 
-def test_variant_closure_set_calls_deleter() raises:
+fn test_variant_closure_set_calls_deleter() raises:
     # Closure-based `set` destroys the outgoing value before emplacing the new
     # one.
     comptime TestDeleterVariant = Variant[ObservableDel[], Int]
@@ -568,7 +568,7 @@ def test_variant_closure_set_calls_deleter() raises:
     var v = TestDeleterVariant(ObservableDel(Pointer(to=deleted)))
     assert_false(deleted)
 
-    def make() -> Int:
+    fn make() -> Int:
         return 5
 
     v.set(init_with=make)
@@ -577,5 +577,5 @@ def test_variant_closure_set_calls_deleter() raises:
     assert_equal(v[Int], 5)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -55,7 +55,7 @@ struct amd_signal_t(Copyable):
 
 
 @inline(.always)
-def update_mbox(sig: ImmPointer[amd_signal_t, ...]):
+fn update_mbox(sig: ImmPointer[amd_signal_t, ...]):
     var mb = sig[].event_mailbox_ptr
     if Int(mb) != Int(_Null[address_space=.GLOBAL]()):
         var mb_ptr = Pointer[
@@ -67,7 +67,7 @@ def update_mbox(sig: ImmPointer[amd_signal_t, ...]):
 
 
 @inline(.always)
-def hsa_signal_add(sig: UInt64, value: UInt64):
+fn hsa_signal_add(sig: UInt64, value: UInt64):
     var s = Pointer(to=sig).unsafe_bitcast[
         Pointer[amd_signal_t, MutUntrackedOrigin, address_space=.GLOBAL]
     ]()[]
@@ -114,7 +114,7 @@ struct DescriptorWidth:
 
 
 @inline(.always)
-def msg_set_len(pd: UInt64, len: UInt32) -> UInt64:
+fn msg_set_len(pd: UInt64, len: UInt32) -> UInt64:
     var reset_mask = ~(
         ((UInt64(1) << DescriptorWidth.len) - 1) << DescriptorOffset.len
     )
@@ -122,31 +122,31 @@ def msg_set_len(pd: UInt64, len: UInt32) -> UInt64:
 
 
 @inline(.always)
-def msg_set_begin_flag(pd: UInt64) -> UInt64:
+fn msg_set_begin_flag(pd: UInt64) -> UInt64:
     return pd | (UInt64(1) << DescriptorOffset.flag_begin)
 
 
 @inline(.always)
-def msg_reset_begin_flag(pd: UInt64) -> UInt64:
+fn msg_reset_begin_flag(pd: UInt64) -> UInt64:
     return pd & (~(UInt64(1) << DescriptorOffset.flag_begin))
 
 
 @inline(.always)
-def msg_get_end_flag(pd: UInt64) -> UInt64:
+fn msg_get_end_flag(pd: UInt64) -> UInt64:
     return pd & (UInt64(1) << DescriptorOffset.flag_end)
 
 
 @inline(.always)
-def msg_reset_end_flag(pd: UInt64) -> UInt64:
+fn msg_reset_end_flag(pd: UInt64) -> UInt64:
     return pd & (~(UInt64(1) << DescriptorOffset.flag_end))
 
 
 @inline(.always)
-def msg_set_end_flag(pd: UInt64) -> UInt64:
+fn msg_set_end_flag(pd: UInt64) -> UInt64:
     return pd | (UInt64(1) << DescriptorOffset.flag_end)
 
 
-def append_bytes(
+fn append_bytes(
     service_id: UInt32,
     msg_desc: UInt64,
     mut data: Span[UInt8, _],
@@ -154,7 +154,7 @@ def append_bytes(
     var msg_desc_ = msg_set_len(msg_desc, UInt32((len(data) + 7) // 8))
 
     @inline(.always)
-    def pack_uint64() {mut} -> UInt64:
+    fn pack_uint64() {mut} -> UInt64:
         var arg = UInt64(0)
         if len(data) >= 8:
             arg = data.unsafe_ptr().unsafe_bitcast[UInt64]()[]
@@ -188,7 +188,7 @@ def append_bytes(
 
 
 @inline(.never)
-def message_append_bytes(
+fn message_append_bytes(
     service_id: UInt32, msg_desc: UInt64, data: Span[UInt8, _]
 ) -> Tuple[UInt64, UInt64]:
     """
@@ -238,7 +238,7 @@ def message_append_bytes(
 
 
 @inline(.always)
-def message_append_args(
+fn message_append_args(
     service_id: UInt32,
     msg_desc: UInt64,
     num_args: UInt32,
@@ -305,7 +305,7 @@ struct FprintfCtrl:
 
 
 @inline(.always)
-def begin_fprintf(flags: UInt32) -> UInt64:
+fn begin_fprintf(flags: UInt32) -> UInt64:
     # The two standard output streams stderr and stdout are indicated
     # using the lowest bits in the control qword. For now, all other
     # bits are required to be zero.
@@ -328,7 +328,7 @@ def begin_fprintf(flags: UInt32) -> UInt64:
 
 
 @inline(.always)
-def fprintf_stdout_begin() -> UInt64:
+fn fprintf_stdout_begin() -> UInt64:
     """
     Begin a new fprintf message for stdout.
     Returns:
@@ -338,7 +338,7 @@ def fprintf_stdout_begin() -> UInt64:
 
 
 @inline(.always)
-def fprintf_stderr_begin() -> UInt64:
+fn fprintf_stderr_begin() -> UInt64:
     """
     Begin a new fprintf message for stderr.
 
@@ -349,7 +349,7 @@ def fprintf_stderr_begin() -> UInt64:
 
 
 @inline(.always)
-def fprintf_append_args(
+fn fprintf_append_args(
     msg_desc: UInt64,
     num_args: UInt32,
     value0: UInt64,
@@ -410,7 +410,7 @@ def fprintf_append_args(
 
 
 @inline(.always)
-def fprintf_append_string_n(
+fn fprintf_append_string_n(
     msg_desc: UInt64, data: Span[UInt8, _], is_last: Bool
 ) -> UInt64:
     """
@@ -471,12 +471,12 @@ def fprintf_append_string_n(
 
 
 @inline(.always)
-def printf_begin() -> UInt64:
+fn printf_begin() -> UInt64:
     return fprintf_stdout_begin()
 
 
 @inline(.always)
-def printf_append_args(
+fn printf_append_args(
     msg_desc: UInt64,
     num_args: UInt32,
     value0: UInt64 = 0,
@@ -503,7 +503,7 @@ def printf_append_args(
 
 
 @inline(.always)
-def printf_append_string_n(
+fn printf_append_string_n(
     msg_desc: UInt64, data: Span[UInt8, _], is_last: Bool
 ) -> UInt64:
     return fprintf_append_string_n(msg_desc, data, is_last)
@@ -518,7 +518,7 @@ def printf_append_string_n(
 struct Header(TrivialRegisterPassable):
     var _handle: Pointer[header_t, MutUntrackedOrigin, address_space=.GLOBAL]
 
-    def fill_packet(
+    fn fill_packet(
         mut self,
         payload: Payload,
         service_id: UInt32,
@@ -550,7 +550,7 @@ struct Header(TrivialRegisterPassable):
         slot_ptr[unsafe_offset=6] = arg6
         slot_ptr[unsafe_offset=7] = arg7
 
-    def get_return_value(
+    fn get_return_value(
         mut self, payload: Payload, me: UInt32, low: UInt32
     ) -> Tuple[UInt64, UInt64]:
         """
@@ -612,7 +612,7 @@ struct Payload(TrivialRegisterPassable):
     var _handle: Pointer[payload_t, MutUntrackedOrigin, address_space=.GLOBAL]
 
     @inline(.always)
-    def slot(
+    fn slot(
         self, lane: UInt32
     ) -> Pointer[UInt64, MutUntrackedOrigin, address_space=.GLOBAL]:
         """Returns a pointer to a lane's eight-qword packet slot.
@@ -655,14 +655,14 @@ struct Buffer(TrivialRegisterPassable):
     var _index_mask: UInt64
 
     @inline(.always)
-    def get_header(self, ptr: UInt64) -> Header:
+    fn get_header(self, ptr: UInt64) -> Header:
         return Header(self._headers.unsafe_offset(ptr & self._index_mask))
 
     @inline(.always)
-    def get_payload(self, ptr: UInt64) -> Payload:
+    fn get_payload(self, ptr: UInt64) -> Payload:
         return Payload(self._payloads.unsafe_offset(ptr & self._index_mask))
 
-    def pop(mut self, top: MutPointer[UInt64, ...]) -> UInt64:
+    fn pop(mut self, top: MutPointer[UInt64, ...]) -> UInt64:
         var f = Atomic.load[ordering=Ordering.ACQUIRE](top)
         # F is guaranteed to be non-zero, since there are at least as
         # many packets as there are waves, and each wave can hold at most
@@ -680,7 +680,7 @@ struct Buffer(TrivialRegisterPassable):
             llvm_intrinsic["llvm.amdgcn.s.sleep", NoneType](Int32(1))
         return f
 
-    def pop_free_stack(mut self, me: UInt32, low: UInt32) -> UInt64:
+    fn pop_free_stack(mut self, me: UInt32, low: UInt32) -> UInt64:
         """
         Use the first active lane to get a free packet and
         broadcast to the whole wave.
@@ -694,7 +694,7 @@ struct Buffer(TrivialRegisterPassable):
 
         return readfirstlane(packet_ptr)
 
-    def push(mut self, top: MutPointer[UInt64, ...], ptr: UInt64):
+    fn push(mut self, top: MutPointer[UInt64, ...], ptr: UInt64):
         var f = Atomic.load[ordering=Ordering.RELAXED](top)
         var p = self.get_header(ptr)
         while True:
@@ -706,7 +706,7 @@ struct Buffer(TrivialRegisterPassable):
                 break
             llvm_intrinsic["llvm.amdgcn.s.sleep", NoneType](Int32(1))
 
-    def push_ready_stack(mut self, ptr: UInt64, me: UInt32, low: UInt32):
+    fn push_ready_stack(mut self, ptr: UInt64, me: UInt32, low: UInt32):
         """
         Use the first active lane in a wave to submit a ready
         packet and signal the host.
@@ -715,7 +715,7 @@ struct Buffer(TrivialRegisterPassable):
             self.push(Pointer(to=self._handle[].ready_stack), ptr)
             send_signal(self._doorbell)
 
-    def return_free_packet(mut self, ptr: UInt64, me: UInt32, low: UInt32):
+    fn return_free_packet(mut self, ptr: UInt64, me: UInt32, low: UInt32):
         """
         Return the packet after incrementing the ABA tag.
         """
@@ -749,11 +749,11 @@ struct ControlOffset(TrivialRegisterPassable):
     comptime reserved0 = Self(1)
 
     @inline(.always)
-    def __ne__(self, rhs: Self) -> Bool:
+    fn __ne__(self, rhs: Self) -> Bool:
         return self.value != rhs.value
 
     @inline(.always)
-    def __eq__(self, rhs: Self) -> Bool:
+    fn __eq__(self, rhs: Self) -> Bool:
         return self.value == rhs.value
 
 
@@ -764,22 +764,22 @@ struct ControlWidth(TrivialRegisterPassable):
     comptime reserved0 = Self(31)
 
     @inline(.always)
-    def __ne__(self, rhs: Self) -> Bool:
+    fn __ne__(self, rhs: Self) -> Bool:
         return self.value != rhs.value
 
     @inline(.always)
-    def __eq__(self, rhs: Self) -> Bool:
+    fn __eq__(self, rhs: Self) -> Bool:
         return self.value == rhs.value
 
 
 @inline(.always)
-def get_control_mask(control: UInt32, offset: UInt32, width: UInt32) -> UInt32:
+fn get_control_mask(control: UInt32, offset: UInt32, width: UInt32) -> UInt32:
     var value: UInt32 = (control >> offset) & ((UInt32(1) << width) - UInt32(1))
     return value
 
 
 @inline(.always)
-def get_control_field(
+fn get_control_field(
     control: UInt32, offset: ControlOffset, width: ControlWidth
 ) -> UInt32:
     var value: UInt32 = (control >> offset.value) & (
@@ -789,7 +789,7 @@ def get_control_field(
 
 
 @inline(.always)
-def set_control_field(
+fn set_control_field(
     control: UInt32, offset: ControlOffset, width: ControlWidth, value: UInt32
 ) -> UInt32:
     var mask: UInt32 = ~(((UInt32(1) << width.value) - 1) << offset.value)
@@ -797,21 +797,21 @@ def set_control_field(
 
 
 @inline(.always)
-def get_ready_flag(control: UInt32) -> UInt32:
+fn get_ready_flag(control: UInt32) -> UInt32:
     return get_control_field(
         control, ControlOffset.ready_flag, ControlWidth.ready_flag
     )
 
 
 @inline(.always)
-def set_ready_flag(control: UInt32) -> UInt32:
+fn set_ready_flag(control: UInt32) -> UInt32:
     return set_control_field(
         control, ControlOffset.ready_flag, ControlWidth.ready_flag, 1
     )
 
 
 @inline(.always)
-def inc_ptr_tag(ptr: UInt64, index_mask: UInt64) -> UInt64:
+fn inc_ptr_tag(ptr: UInt64, index_mask: UInt64) -> UInt64:
     var inc = index_mask + 1
     var ptr_ = ptr + inc
     # Unit step for the tag.
@@ -822,12 +822,12 @@ def inc_ptr_tag(ptr: UInt64, index_mask: UInt64) -> UInt64:
 
 
 @inline(.always)
-def send_signal(signal: UInt64):
+fn send_signal(signal: UInt64):
     hsa_signal_add(signal, 1)
 
 
 @inline(.never)
-def hostcall(
+fn hostcall(
     service_id: UInt32,
     arg0: UInt64,
     arg1: UInt64,

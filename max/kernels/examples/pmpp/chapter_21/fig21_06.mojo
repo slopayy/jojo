@@ -28,7 +28,7 @@ from std.itertools import product
 from dcs_utils import GridDim, init_atoms, verify_grid
 
 
-def cenergy_gather_kernel(
+fn cenergy_gather_kernel(
     energygrid: UnsafePointer[Float32, MutAnyOrigin],
     atoms: UnsafePointer[Float32, ImmutAnyOrigin],
     grid_x_dev: Int32,
@@ -75,7 +75,7 @@ def cenergy_gather_kernel(
         energygrid[grid_x * grid_y * k + grid_x * j + i] += energy
 
 
-def cenergy_cpu_reference(
+fn cenergy_cpu_reference(
     energygrid: UnsafePointer[mut=True, Float32, _],
     grid: GridDim,
     gridspacing: Float32,
@@ -100,7 +100,7 @@ def cenergy_cpu_reference(
         energygrid[grid.x * grid.y * k + grid.x * j + i] = energy
 
 
-def main() raises:
+fn main() raises:
     print("Figure 21.6: DCS Gather Kernel")
 
     var ctx = DeviceContext()

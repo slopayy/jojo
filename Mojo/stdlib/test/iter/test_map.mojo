@@ -15,10 +15,10 @@ from test_utils import CopyCounter
 from std.testing import TestSuite, assert_equal, assert_raises
 
 
-def test_map() raises:
+fn test_map() raises:
     var l = [1, 2, 3]
 
-    def add_one(x: Int) -> Int:
+    fn add_one(x: Int) -> Int:
         return x + 1
 
     var m = map[add_one](l)
@@ -28,7 +28,7 @@ def test_map() raises:
     with assert_raises():
         _ = m.__next__()  # raises StopIteration
 
-    def to_str(x: Int) -> String:
+    fn to_str(x: Int) -> String:
         return String(x)
 
     var m2 = map[to_str](l)
@@ -39,11 +39,11 @@ def test_map() raises:
         _ = m2.__next__()  # raises StopIteration
 
 
-def test_map_function_can_take_owned_value() raises:
-    def report_copies_owned(var counter: CopyCounter[NoneType]) -> Int:
+fn test_map_function_can_take_owned_value() raises:
+    fn report_copies_owned(var counter: CopyCounter[NoneType]) -> Int:
         return counter.copy_count
 
-    def report_copies_ref(counter: CopyCounter[NoneType]) -> Int:
+    fn report_copies_ref(counter: CopyCounter[NoneType]) -> Int:
         return counter.copy_count
 
     # FIXME: fix compiler, just to make progress.
@@ -57,8 +57,8 @@ def test_map_function_can_take_owned_value() raises:
     assert_equal(next(m1), next(m2))
 
 
-def test_map_owned() raises:
-    def double(x: Int) -> Int:
+fn test_map_owned() raises:
+    fn double(x: Int) -> Int:
         return x * 2
 
     var l: List[Int] = [1, 2, 3]
@@ -70,5 +70,5 @@ def test_map_owned() raises:
         _ = next(m)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -17,7 +17,7 @@ from max.gpu.host._amdgpu_hip import HIP, hipDevice_t
 from std.testing import TestSuite
 
 
-def _run_hip_context(ctx: DeviceContext) raises:
+fn _run_hip_context(ctx: DeviceContext) raises:
     print("-")
     print("_run_hip_context()")
 
@@ -25,7 +25,7 @@ def _run_hip_context(ctx: DeviceContext) raises:
     print("hipDevice_t: " + String(hip_ctx))
 
 
-def _run_hip_stream(ctx: DeviceContext) raises:
+fn _run_hip_stream(ctx: DeviceContext) raises:
     print("-")
     print("_run_hip_stream()")
 
@@ -37,15 +37,15 @@ def _run_hip_stream(ctx: DeviceContext) raises:
     print("hipStream_t: " + String(hip_stream))
 
 
-def test_hip_context() raises:
+fn test_hip_context() raises:
     var ctx = create_test_device_context()
     _run_hip_context(ctx)
 
 
-def test_hip_stream() raises:
+fn test_hip_stream() raises:
     var ctx = create_test_device_context()
     _run_hip_stream(ctx)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

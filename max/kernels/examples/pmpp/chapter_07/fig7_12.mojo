@@ -26,7 +26,7 @@ from std.memory import unsafe_stack_allocation
 # ========================== KERNEL CODE ==========================
 
 
-def convolution_tiled_2D_const_mem_kernel(
+fn convolution_tiled_2D_const_mem_kernel(
     N: UnsafePointer[Float32, ImmutAnyOrigin],
     F: UnsafePointer[Float32, ImmutAnyOrigin],
     P: UnsafePointer[Float32, MutAnyOrigin],
@@ -96,7 +96,7 @@ def convolution_tiled_2D_const_mem_kernel(
             P[row * width + col] = Pvalue
 
 
-def convolution_tiled_2d_const_mem(
+fn convolution_tiled_2d_const_mem(
     h_in: UnsafePointer[mut=False, Float32, _],
     h_filter: UnsafePointer[mut=False, Float32, _],
     h_out: UnsafePointer[mut=True, Float32, _],
@@ -155,7 +155,7 @@ def convolution_tiled_2d_const_mem(
 # ========================== TEST CODE ==========================
 
 
-def cpu_2d_conv(
+fn cpu_2d_conv(
     inarr: UnsafePointer[mut=False, Float32, _],
     outarr: UnsafePointer[mut=True, Float32, _],
     width: Int,
@@ -189,7 +189,7 @@ def cpu_2d_conv(
                 )
 
 
-def main() raises:
+fn main() raises:
     comptime FILTER_RADIUS = 2
     var w = 128
     var h = 256

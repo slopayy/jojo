@@ -32,11 +32,11 @@ comptime SIZES = [64, 256, 4096, 65536, 1048576]
 comptime FILL_VALUE = Byte(0xA5)
 
 
-def bench_span_fill[size: Int](mut b: Bencher) raises:
+fn bench_span_fill[size: Int](mut b: Bencher) raises:
     var allocation = alloc(Layout[Byte](count=black_box(size)))
 
     @inline(.always)
-    def call_fn() {mut allocation}:
+    fn call_fn() {mut allocation}:
         var s = allocation.unsafe_span()
         s.fill(black_box(FILL_VALUE))
         keep(s)
@@ -45,11 +45,11 @@ def bench_span_fill[size: Int](mut b: Bencher) raises:
     dealloc(allocation^)
 
 
-def bench_unsafe_memset[size: Int](mut b: Bencher) raises:
+fn bench_unsafe_memset[size: Int](mut b: Bencher) raises:
     var allocation = alloc(Layout[Byte](count=black_box(size)))
 
     @inline(.always)
-    def call_fn() {mut allocation}:
+    fn call_fn() {mut allocation}:
         var ptr = allocation.unsafe_ptr()
         unsafe_memset(ptr, black_box(FILL_VALUE), allocation.layout().count())
         keep(ptr)
@@ -58,11 +58,11 @@ def bench_unsafe_memset[size: Int](mut b: Bencher) raises:
     dealloc(allocation^)
 
 
-def bench_span_fill_elementwise[size: Int](mut b: Bencher) raises:
+fn bench_span_fill_elementwise[size: Int](mut b: Bencher) raises:
     var allocation = alloc(Layout[Byte](count=black_box(size)))
 
     @inline(.always)
-    def call_fn() {mut allocation}:
+    fn call_fn() {mut allocation}:
         var s = allocation.unsafe_span()
         ref value = black_box(FILL_VALUE)
         for ref element in s:
@@ -74,7 +74,7 @@ def bench_span_fill_elementwise[size: Int](mut b: Bencher) raises:
     dealloc(allocation^)
 
 
-def main() raises:
+fn main() raises:
     # A small fill is a handful of nanoseconds, so let the harness batch until
     # a run is long enough to time; the default 1_000-iteration cap leaves the
     # 64- and 256-byte rows below the clock's resolution.

@@ -31,7 +31,7 @@ from std.utils import IndexList
 from layout import TileTensor, Coord, row_major
 
 
-def bench_add[
+fn bench_add[
     unroll_by: Int, rank: Int
 ](mut b: Bench, shape: IndexList[rank], ctx: DeviceContext) raises:
     comptime type = DType.float32
@@ -59,7 +59,7 @@ def bench_add[
     var output = TileTensor(output_ptr, row_major(Coord(shape)))
 
     @inline(.always)
-    def add[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
+    fn add[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
         comptime assert input0.flat_rank >= idx.flat_rank
         var val = input0.load[width=simd_width](idx) + input1.load[
             width=simd_width
@@ -67,9 +67,9 @@ def bench_add[
         output.store[width=simd_width](idx, val)
 
     @inline(.always)
-    def bench_func(mut b: Bencher, shape: IndexList[rank]) raises {imm}:
+    fn bench_func(mut b: Bencher, shape: IndexList[rank]) raises {imm}:
         @inline(.always)
-        def kernel_launch(ctx: DeviceContext) raises {imm}:
+        fn kernel_launch(ctx: DeviceContext) raises {imm}:
             elementwise[simd_width=unroll_by, target="gpu"](
                 add, Coord(shape), ctx
             )
@@ -101,7 +101,7 @@ def bench_add[
     dealloc(output_host^)
 
 
-def main() raises:
+fn main() raises:
     var b = Bench()
     with DeviceContext() as ctx:
         bench_add[unroll_by=4](b, IndexList[4](2, 4, 1024, 1024), ctx)

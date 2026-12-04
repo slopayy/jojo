@@ -23,7 +23,7 @@ from std.testing import assert_equal, assert_true
 from std.utils import IndexList
 
 
-def _copy_with_metadata[
+fn _copy_with_metadata[
     InputLayout: TensorLayout, OutputLayout: TensorLayout
 ](
     source: TileTensor[.float32, InputLayout, MutUntrackedOrigin],
@@ -51,7 +51,7 @@ def _copy_with_metadata[
     output_alias.store(idx, output_alias.load(idx) + 1)
 
 
-def _run_case[
+fn _run_case[
     InputLayout: TensorLayout, OutputLayout: TensorLayout
 ](
     ctx: DeviceContext,
@@ -170,7 +170,7 @@ def _run_case[
                 assert_equal(actual[i], input_host[i] + inplace_metadata + 1)
 
 
-def main() raises:
+fn main() raises:
     comptime StaticInput = _IndexListToTileLayout[
         IndexList[2](3, 5), IndexList[2](17, 2)
     ]

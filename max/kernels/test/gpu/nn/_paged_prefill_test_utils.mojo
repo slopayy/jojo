@@ -77,7 +77,7 @@ comptime ROPE_SCALE_BLOCK_IDX = HEAD_DIM_GRAN - 1  # 8 — the block holding rop
 
 
 @inline(.always)
-def paged_block_elems(
+fn paged_block_elems(
     total_pages: Int, page_size: Int, head_size: Int = CACHE_DEPTH
 ) -> Int:
     """Number of scalar elements in the paged block array.
@@ -90,19 +90,19 @@ def paged_block_elems(
 
 
 @inline(.always)
-def page_stride(page_size: Int, head_size: Int = CACHE_DEPTH) -> Int:
+fn page_stride(page_size: Int, head_size: Int = CACHE_DEPTH) -> Int:
     """Per-page element stride in the paged block array."""
     return NUM_LAYERS * page_size * KV_NUM_HEADS * head_size
 
 
 @inline(.always)
-def token_stride(head_size: Int = CACHE_DEPTH) -> Int:
+fn token_stride(head_size: Int = CACHE_DEPTH) -> Int:
     """Per-token element stride within a page."""
     return KV_NUM_HEADS * head_size
 
 
 @inline(.always)
-def lut_max_pages_per_batch(num_keys: Int, page_size: Int) -> Int:
+fn lut_max_pages_per_batch(num_keys: Int, page_size: Int) -> Int:
     """LUT row stride (pages-per-batch padded to multiple of 8).
 
     The 8-page padding matches the SIMD chunk size of the
@@ -116,7 +116,7 @@ def lut_max_pages_per_batch(num_keys: Int, page_size: Int) -> Int:
 # ===-----------------------------------------------------------------------===#
 
 
-def fill_paged_blocks_uniform[
+fn fill_paged_blocks_uniform[
     kv_type: DType,
 ](
     blocks_host: MutPointer[Scalar[kv_type], _],
@@ -178,7 +178,7 @@ def fill_paged_blocks_uniform[
 # ===-----------------------------------------------------------------------===#
 
 
-def fill_uniform_lookup_table(
+fn fill_uniform_lookup_table(
     lookup_table_host: MutPointer[UInt32, _],
     batch_size: Int,
     num_keys: Int,
@@ -207,7 +207,7 @@ def fill_uniform_lookup_table(
 # ===-----------------------------------------------------------------------===#
 
 
-def extract_k_rope_for_batch[
+fn extract_k_rope_for_batch[
     kv_type: DType,
 ](
     blocks_host: MutPointer[Scalar[kv_type], MutAnyOrigin],
@@ -263,7 +263,7 @@ def extract_k_rope_for_batch[
 # foreign random content. Single-batch (`batch_size == 1`) only.
 
 
-def fill_scattered_paged_blocks_and_lut[
+fn fill_scattered_paged_blocks_and_lut[
     kv_type: DType,
 ](
     blocks_host: MutPointer[Scalar[kv_type], _],
@@ -336,7 +336,7 @@ def fill_scattered_paged_blocks_and_lut[
     real_page_bf16.free()
 
 
-def extract_k_rope_for_batch_via_lut[
+fn extract_k_rope_for_batch_via_lut[
     kv_type: DType,
 ](
     blocks_host: MutPointer[Scalar[kv_type], MutAnyOrigin],
@@ -379,7 +379,7 @@ def extract_k_rope_for_batch_via_lut[
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_paged_prefill[
+fn run_test_paged_prefill[
     qkv_type: DType,
     k_rope_type: DType,
     output_type: DType,
@@ -990,7 +990,7 @@ def run_test_paged_prefill[
 
 
 @inline(.always)
-def paged_scale_block_elems(
+fn paged_scale_block_elems(
     total_pages: Int, page_size: Int, head_dim_gran: Int = HEAD_DIM_GRAN
 ) -> Int:
     """Number of FP32 scale elements in the paged scales array.
@@ -1002,7 +1002,7 @@ def paged_scale_block_elems(
 
 
 @inline(.always)
-def scale_page_stride(
+fn scale_page_stride(
     page_size: Int, head_dim_gran: Int = HEAD_DIM_GRAN
 ) -> Int:
     """Per-page element stride in the paged scales array."""
@@ -1010,13 +1010,13 @@ def scale_page_stride(
 
 
 @inline(.always)
-def scale_token_stride(head_dim_gran: Int = HEAD_DIM_GRAN) -> Int:
+fn scale_token_stride(head_dim_gran: Int = HEAD_DIM_GRAN) -> Int:
     """Per-token element stride within a page in the paged scales array."""
     return KV_NUM_HEADS * head_dim_gran
 
 
 @inline(.always)
-def _palette_scale(idx: Int) -> Float32:
+fn _palette_scale(idx: Int) -> Float32:
     """Pick a non-uniform scale from a tight 8-entry palette centered
     around 1.0.
 
@@ -1043,7 +1043,7 @@ def _palette_scale(idx: Int) -> Float32:
     return 1.5
 
 
-def fill_paged_block_scales(
+fn fill_paged_block_scales(
     scales_host: MutPointer[Float32, _],
     batch_size: Int,
     num_keys: Int,
@@ -1087,7 +1087,7 @@ def fill_paged_block_scales(
                         scales_host[off] = 1.0
 
 
-def extract_dequantized_k_rope_for_batch[
+fn extract_dequantized_k_rope_for_batch[
     fp8_type: DType,
     out_type: DType,
 ](
@@ -1150,7 +1150,7 @@ def extract_dequantized_k_rope_for_batch[
 # ===-----------------------------------------------------------------------===#
 
 
-def num_keys_to_test() -> List[Int]:
+fn num_keys_to_test() -> List[Int]:
     """Return the list of ``num_keys`` values to test against any
     compile-time ``page_size``.
 

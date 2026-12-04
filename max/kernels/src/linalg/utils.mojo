@@ -28,7 +28,7 @@ from std.reflection import reflect
 
 
 @inline(.always)
-def partial_simd_load[
+fn partial_simd_load[
     dtype: DType, //, width: Int
 ](
     storage: UnsafePointer[mut=False, Scalar[dtype], ...],
@@ -69,7 +69,7 @@ def partial_simd_load[
 
 
 @inline(.always)
-def partial_simd_store[
+fn partial_simd_store[
     dtype: DType, //, width: SIMDLength
 ](
     storage: UnsafePointer[mut=True, Scalar[dtype], ...],
@@ -178,14 +178,14 @@ on its default.
 
 
 @inline(.always)
-def _no_epilogue_body[
+fn _no_epilogue_body[
     dtype: DType, width: SIMDLength, *, alignment: Int
 ](idx: Coord, val: SIMD[dtype, width]):
     pass
 
 
 @inline(.always)
-def _as_epilogue_fn[
+fn _as_epilogue_fn[
     EpilogueFnType: ElementwiseEpilogueFn
 ](epilogue_fn: EpilogueFnType) -> EpilogueFnType:
     """Binds a parametric function to its `ElementwiseEpilogueFn` closure type.
@@ -211,7 +211,7 @@ the output directly."""
 
 
 @inline(.always)
-def apply_elementwise_epilogue[
+fn apply_elementwise_epilogue[
     EpilogueFnType: ElementwiseEpilogueFn,
     dtype: DType,
     width: SIMDLength,
@@ -246,7 +246,7 @@ def apply_elementwise_epilogue[
 
 
 @inline(.always)
-def identity_compute_fn[
+fn identity_compute_fn[
     dtype: DType, width: SIMDLength, *, alignment: Int
 ](idx: Coord, val: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Returns `val` unchanged.
@@ -270,7 +270,7 @@ def identity_compute_fn[
 
 
 @inline(.always)
-def _as_compute_fn[
+fn _as_compute_fn[
     ComputeFnType: ElementwiseComputeFn
 ](compute_fn: ComputeFnType) -> ComputeFnType:
     return compute_fn
@@ -299,16 +299,16 @@ trait TileConsumer(DevicePassable, TrivialRegisterPassable):
     # fields, and the name comes from reflection.
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return String(reflect[Self].name())
 
-    def __call__[
+    fn __call__[
         dtype: DType,
         LayoutType: TensorLayout,
     ](
@@ -354,16 +354,16 @@ trait TileOperation(DevicePassable, TrivialRegisterPassable):
     # the name comes from reflection.
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return String(reflect[Self].name())
 
-    def __call__[
+    fn __call__[
         dtype: DType,
         LayoutType: TensorLayout,
     ](
@@ -410,12 +410,12 @@ struct NullTileConsumer(TileConsumer):
 
     comptime src_address_space = AddressSpace.LOCAL
 
-    def __init__(out self):
+    fn __init__(out self):
         comptime assert (
             False
         ), "NullTileConsumer is a null sentinel. Do not use!"
 
-    def __call__[
+    fn __call__[
         dtype: DType,
         LayoutType: TensorLayout,
     ](
@@ -437,12 +437,12 @@ struct NullTileOperation(TileOperation):
 
     comptime src_address_space = AddressSpace.LOCAL
 
-    def __init__(out self):
+    fn __init__(out self):
         comptime assert (
             False
         ), "NullTileOperation is a null sentinel. Do not use!"
 
-    def __call__[
+    fn __call__[
         dtype: DType,
         LayoutType: TensorLayout,
     ](
@@ -461,7 +461,7 @@ struct NullTileOperation(TileOperation):
 
 
 @inline(.always)
-def is_valid_epilogue[T: AnyType]() -> Bool:
+fn is_valid_epilogue[T: AnyType]() -> Bool:
     """Whether `T` is a real epilogue rather than a null sentinel.
 
     A kernel that accepts a `TileOperation`/`TileConsumer` type parameter
@@ -478,7 +478,7 @@ def is_valid_epilogue[T: AnyType]() -> Bool:
 
 
 @inline(.always)
-def lora_qkv_plane_row_offset[
+fn lora_qkv_plane_row_offset[
     splits: IndexList[2]
 ](out_col: Int, plane_stride: Int) -> Int:
     """Additive row offset into a 3-plane row-stacked activation `[3*M, K]`.
@@ -536,7 +536,7 @@ struct GemmShape(TrivialRegisterPassable):
     var K: Int
 
     @staticmethod
-    def get[
+    fn get[
         transpose_b: Bool,
     ](
         c: TileTensor[mut=False, ...],
@@ -566,14 +566,14 @@ struct GemmShape(TrivialRegisterPassable):
 
     # TODO: re-enable using IndexList.
     @inline(.always)
-    def __getitem__(self, idx: Int) -> Int:
+    fn __getitem__(self, idx: Int) -> Int:
         if idx == 0:
             return self.M
         if idx == 1:
             return self.N
         return self.K
 
-    def __setitem__(mut self, idx: Int, value: Int):
+    fn __setitem__(mut self, idx: Int, value: Int):
         if idx == 0:
             self.M = value
             return
@@ -584,7 +584,7 @@ struct GemmShape(TrivialRegisterPassable):
             self.K = value
             return
 
-    def __init__(out self, index: IndexList[3]):
+    fn __init__(out self, index: IndexList[3]):
         """Constructor of a gemm shape record from a index tuple.
 
         Args:
@@ -594,7 +594,7 @@ struct GemmShape(TrivialRegisterPassable):
         self.N = index[1]
         self.K = index[2]
 
-    def as_index(self) -> IndexList[3]:
+    fn as_index(self) -> IndexList[3]:
         """Utility to convert the underlying data to an index tuple. So that the
         utilities such as elementwise add can be used.
 
@@ -603,7 +603,7 @@ struct GemmShape(TrivialRegisterPassable):
         """
         return Index(self.M, self.N, self.K)
 
-    def __add__(self, rhs: GemmShape) -> GemmShape:
+    fn __add__(self, rhs: GemmShape) -> GemmShape:
         """Coordinate-wise addition of two gemm shape records.
 
         Args:
@@ -611,7 +611,7 @@ struct GemmShape(TrivialRegisterPassable):
         """
         return GemmShape(self.as_index() + rhs.as_index())
 
-    def __sub__(self, rhs: GemmShape) -> GemmShape:
+    fn __sub__(self, rhs: GemmShape) -> GemmShape:
         """Coordinate-wise subtraction of two gemm shape records.
 
         Args:
@@ -623,7 +623,7 @@ struct GemmShape(TrivialRegisterPassable):
 # Helper heuristic function to decide on tile size
 #  Returns (TileN, TileK)
 @inline(.always)
-def calculate_tile_n_k[
+fn calculate_tile_n_k[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -674,7 +674,7 @@ def calculate_tile_n_k[
     return Index(tile_n, tile_k)
 
 
-def calculate_tile_n_k[
+fn calculate_tile_n_k[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -686,7 +686,7 @@ def calculate_tile_n_k[
 
 
 @inline(.always)
-def _get_tile_n_k[
+fn _get_tile_n_k[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -710,7 +710,7 @@ def _get_tile_n_k[
 
 # The number of registers used for the inner kernel is:
 #   kernel_rows*kernel_cols + 1*kernel_cols + 1
-def get_matmul_kernel_shape_x86[kernel_type: Bool]() -> MicroKernelShape:
+fn get_matmul_kernel_shape_x86[kernel_type: Bool]() -> MicroKernelShape:
     """Returns the micro kernel shape tuned for x86 targets.
 
     Parameters:
@@ -725,7 +725,7 @@ def get_matmul_kernel_shape_x86[kernel_type: Bool]() -> MicroKernelShape:
         return MicroKernelShape(4, 3)
 
 
-def get_matmul_kernel_shape_ARM[
+fn get_matmul_kernel_shape_ARM[
     a_type: DType, b_type: DType, c_type: DType, kernel_type: Bool
 ]() -> MicroKernelShape:
     """Returns the micro kernel shape tuned for ARM targets.
@@ -757,7 +757,7 @@ def get_matmul_kernel_shape_ARM[
 # For AVX512 a 5x4, 5x5, or 6x4 kernel can be used, 6x4 gives the best result.
 # For the Graviton 2 a 8x2 kernel gives the best result in most cases.
 # For the Graviton 3 a 6x4 or 4x6 kernel gives the best result.
-def get_matmul_kernel_shape[
+fn get_matmul_kernel_shape[
     a_type: DType, b_type: DType, c_type: DType, kernel_type: Bool
 ]() -> MicroKernelShape:
     """Returns the micro kernel shape for the current target and dtypes.
@@ -780,7 +780,7 @@ def get_matmul_kernel_shape[
         return get_matmul_kernel_shape_x86[kernel_type]()
 
 
-def get_matmul_arch_factor[use_vnni: Bool, use_i8mm: Bool]() -> Int:
+fn get_matmul_arch_factor[use_vnni: Bool, use_i8mm: Bool]() -> Int:
     """Returns the architecture-dependent alignment factor for matmul tiling.
 
     Parameters:
@@ -796,7 +796,7 @@ def get_matmul_arch_factor[use_vnni: Bool, use_i8mm: Bool]() -> Int:
 
 
 # prefetching at least on the Graviton 2 performs worse than without.
-def get_matmul_prefetch_b_distance_k() -> Int:
+fn get_matmul_prefetch_b_distance_k() -> Int:
     """Returns the K-dimension prefetch distance for the B matrix.
 
     Returns zero on NEON targets where prefetching hurts performance.
@@ -808,14 +808,14 @@ def get_matmul_prefetch_b_distance_k() -> Int:
 
 # Min task size. This is copied from MLAS.
 # TODO: Replace this magic number with a heuristic based on arch.
-def get_min_task_size() -> Int:
+fn get_min_task_size() -> Int:
     """Returns the minimum task size used to limit parallel matmul task counts.
     """
     return 65536
 
 
 # Unroll factor in packing B
-def get_packB_unroll_factor() -> Int:
+fn get_packB_unroll_factor() -> Int:
     """Returns the unroll factor applied while packing the B matrix."""
     return 8
 
@@ -826,7 +826,7 @@ def get_packB_unroll_factor() -> Int:
 
 
 @inline(.always)
-def get_matmul_num_tasks[
+fn get_matmul_num_tasks[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -880,14 +880,14 @@ struct SubMatmulConfig(ImplicitlyCopyable):
     var shape: IndexList[3]
 
     @inline(.always)
-    def is_valid(self) -> Bool:
+    fn is_valid(self) -> Bool:
         return self.shape > Index(0, 0, 0)
 
 
 # The work is first grouped into blocks for alignment and load/store efficiency.
 # This will partition the work blocks between tasks as even as possible.
 @inline(.always)
-def partition_work(
+fn partition_work(
     task_id: Int, num_tasks: Int, work: Int, work_block_size: Int
 ) -> IndexList[2]:
     """Partitions `work` into blocks distributed across `num_tasks` tasks.
@@ -923,7 +923,7 @@ def partition_work(
     return IndexList[2](work_id, min(work - work_id, work_per_task))
 
 
-def get_partitioned_matmul[
+fn get_partitioned_matmul[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -973,7 +973,7 @@ def get_partitioned_matmul[
         )
 
 
-def get_partitioned_matmul_mojo[
+fn get_partitioned_matmul_mojo[
     b_type: DType,
     kernel_rows: Int,
     kernel_cols: Int,
@@ -1015,7 +1015,7 @@ def get_partitioned_matmul_mojo[
     )
 
 
-def get_partitioned_matmul_mojo_shape[
+fn get_partitioned_matmul_mojo_shape[
     b_type: DType,
     kernel_rows: Int,
     kernel_cols: Int,
@@ -1086,7 +1086,7 @@ def get_partitioned_matmul_mojo_shape[
     return Index(num_row_tasks, num_col_tasks)
 
 
-def get_pack_data_size[dtype: DType]() -> Int:
+fn get_pack_data_size[dtype: DType]() -> Int:
     """Utility to compute the number of elements to pack in each tile.
 
     Parameters:
@@ -1119,7 +1119,7 @@ def get_pack_data_size[dtype: DType]() -> Int:
 
 
 @inline(.always)
-def get_kernel_config[
+fn get_kernel_config[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -1149,7 +1149,7 @@ def get_kernel_config[
 
 
 @inline(.always)
-def use_vnni_fn[a_type: DType, b_type: DType, c_type: DType]() -> Bool:
+fn use_vnni_fn[a_type: DType, b_type: DType, c_type: DType]() -> Bool:
     """Returns whether the VNNI instruction should be used for the given dtypes.
 
     Parameters:
@@ -1172,7 +1172,7 @@ def use_vnni_fn[a_type: DType, b_type: DType, c_type: DType]() -> Bool:
 
 
 @inline(.always)
-def use_i8mm_fn[a_type: DType, b_type: DType, c_type: DType]() -> Bool:
+fn use_i8mm_fn[a_type: DType, b_type: DType, c_type: DType]() -> Bool:
     """Returns whether the i8mm instruction should be used for the given dtypes.
 
     Parameters:
@@ -1197,7 +1197,7 @@ def use_i8mm_fn[a_type: DType, b_type: DType, c_type: DType]() -> Bool:
 # Determines which kernel shape to use based on the matmul shape MxNxK.
 # Currently only allows two shapes.
 @inline(.always)
-def get_kernel_type(m: Int, n: Int, k: Int) -> Bool:
+fn get_kernel_type(m: Int, n: Int, k: Int) -> Bool:
     """Returns the kernel shape variant to use based on the matmul dimensions.
 
     Args:
@@ -1217,7 +1217,7 @@ def get_kernel_type(m: Int, n: Int, k: Int) -> Bool:
         return False
 
 
-def dispatch_get_kernel_type[
+fn dispatch_get_kernel_type[
     FuncType: ImplicitlyCopyable & def[x: Bool]() raises -> None,
 ](func: FuncType, m: Int, n: Int, k: Int) raises:
     """Invokes `func` with the kernel type selected for the matmul dimensions.
@@ -1239,7 +1239,7 @@ def dispatch_get_kernel_type[
         func[False]()
 
 
-def dispatch_get_kernel_type[
+fn dispatch_get_kernel_type[
     FuncType: ImplicitlyCopyable & def[x: Bool]() -> None,
 ](func: FuncType, m: Int, n: Int, k: Int):
     """Invokes `func` with the kernel type selected for the matmul dimensions.
@@ -1264,7 +1264,7 @@ def dispatch_get_kernel_type[
 
 
 @inline(.always)
-def packA_i8mm[
+fn packA_i8mm[
     a_type: DType
 ](
     t0: Int,
@@ -1287,7 +1287,7 @@ def packA_i8mm[
     """
 
     @inline(.always)
-    def packA_helper[
+    fn packA_helper[
         nrow: Int
     ](offset: Int) {var k, var t0, imm a_ptr, imm a_packed_ptr}:
         var kl = align_down(k, 8)
@@ -1339,12 +1339,12 @@ struct InnerKernelID(EnumLike, TrivialRegisterPassable):
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         """Return the active case index."""
         return self.value
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -1353,12 +1353,12 @@ struct InnerKernelID(EnumLike, TrivialRegisterPassable):
         comptime assert False, "InnerKernelID has no payload"
 
     @inline(.always)
-    def __eq__(self, rhs: InnerKernelID) -> Bool:
+    fn __eq__(self, rhs: InnerKernelID) -> Bool:
         return self.value == rhs.value
 
 
 @inline(.always)
-def select_inner_kernel[
+fn select_inner_kernel[
     a_type: DType, b_type: DType, c_type: DType
 ]() -> InnerKernelID:
     """Returns the inner kernel variant to use for the given dtypes and target.

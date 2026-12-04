@@ -16,10 +16,10 @@ from max.gpu.host import DeviceContext
 
 
 # CHECK-LABEL: == test_gpu_print_formattable
-def test_gpu_print_formattable() raises:
+fn test_gpu_print_formattable() raises:
     print("== test_gpu_print_formattable")
 
-    def do_print(x_dev: Int32, y: Float64):
+    fn do_print(x_dev: Int32, y: Float64):
         var x = Int(x_dev)
         # ==============================
         # Test printing primitive types
@@ -51,7 +51,7 @@ def test_gpu_print_formattable() raises:
         #   expected due to precision loss inherent in shrinking down to
         #   a 16 bit type.
 
-        def print_casts(value: Float32):
+        fn print_casts(value: Float32):
             var a = value.cast[.float64]()
             var b = value.cast[.bfloat16]()
             var c = value.cast[.bfloat16]().cast[.float64]()
@@ -86,5 +86,5 @@ def test_gpu_print_formattable() raises:
         ctx.synchronize()
 
 
-def main() raises:
+fn main() raises:
     test_gpu_print_formattable()

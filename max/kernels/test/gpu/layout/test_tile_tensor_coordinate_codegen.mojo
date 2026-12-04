@@ -25,15 +25,15 @@ from std.testing import assert_true
 comptime layout_2d = row_major[10, 20]()
 
 
-def test_store_codegen_equivalence() raises:
+fn test_store_codegen_equivalence() raises:
     """Check coordinate and subscript stores for redundant stride loads."""
 
-    def subscript_kernel(
+    fn subscript_kernel(
         output: TileTensor[.int32, type_of(layout_2d), MutAnyOrigin],
     ):
         output[2, 3] = 1234
 
-    def coordinate_kernel(
+    fn coordinate_kernel(
         output: TileTensor[.int32, type_of(layout_2d), MutAnyOrigin],
     ):
         output.store(Coord(2, 3), 1234)
@@ -67,17 +67,17 @@ def test_store_codegen_equivalence() raises:
         )
 
 
-def test_load_codegen_equivalence() raises:
+fn test_load_codegen_equivalence() raises:
     """Check coordinate and subscript loads for redundant stride loads."""
 
-    def subscript_kernel(
+    fn subscript_kernel(
         input: TileTensor[.int32, type_of(layout_2d), ImmutAnyOrigin],
         output: TileTensor[.int32, type_of(layout_2d), MutAnyOrigin],
     ):
         var val = input[2, 3]
         output[0, 0] = val
 
-    def coordinate_kernel(
+    fn coordinate_kernel(
         input: TileTensor[.int32, type_of(layout_2d), ImmutAnyOrigin],
         output: TileTensor[.int32, type_of(layout_2d), MutAnyOrigin],
     ):
@@ -111,17 +111,17 @@ def test_load_codegen_equivalence() raises:
         )
 
 
-def test_aligned_load_codegen_equivalence() raises:
+fn test_aligned_load_codegen_equivalence() raises:
     """Check explicit alignment with tuple and coordinate loads."""
 
-    def subscript_kernel(
+    fn subscript_kernel(
         input: TileTensor[.int32, type_of(layout_2d), ImmutAnyOrigin],
         output: TileTensor[.int32, type_of(layout_2d), MutAnyOrigin],
     ):
         var val = input.load[alignment=4]((2, 3))
         output[0, 0] = val
 
-    def coordinate_kernel(
+    fn coordinate_kernel(
         input: TileTensor[.int32, type_of(layout_2d), ImmutAnyOrigin],
         output: TileTensor[.int32, type_of(layout_2d), MutAnyOrigin],
     ):
@@ -155,7 +155,7 @@ def test_aligned_load_codegen_equivalence() raises:
         )
 
 
-def main() raises:
+fn main() raises:
     test_store_codegen_equivalence()
     test_load_codegen_equivalence()
     test_aligned_load_codegen_equivalence()

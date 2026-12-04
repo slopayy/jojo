@@ -22,7 +22,7 @@ from layout import TileTensor, Coord, Idx, row_major
 comptime BLOCK_DIM = 4
 
 
-def stencil2d(
+fn stencil2d(
     a_ptr: MutPointer[Float32, MutAnyOrigin],
     b_ptr: MutPointer[Float32, MutAnyOrigin],
     arr_size_dev: Int32,
@@ -63,7 +63,7 @@ def stencil2d(
         )
 
 
-def stencil2d_smem(
+fn stencil2d_smem(
     a_ptr: MutPointer[Float32, MutAnyOrigin],
     b_ptr: MutPointer[Float32, MutAnyOrigin],
     arr_size_dev: Int32,
@@ -154,7 +154,7 @@ def stencil2d_smem(
 
 
 # CHECK-LABEL: run_stencil2d
-def run_stencil2d[smem: Bool](ctx: DeviceContext) raises:
+fn run_stencil2d[smem: Bool](ctx: DeviceContext) raises:
     print("== run_stencil2d")
 
     comptime m = 64
@@ -221,7 +221,7 @@ def run_stencil2d[smem: Bool](ctx: DeviceContext) raises:
         print()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         run_stencil2d[False](ctx)
         run_stencil2d[True](ctx)

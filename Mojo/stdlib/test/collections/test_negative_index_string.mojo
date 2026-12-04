@@ -18,7 +18,7 @@
 
 
 # CHECK-LABEL: test_negative_index_string
-def main():
+fn main():
     print("== test_negative_index_string")
     var s = "abc"
     var i = -1

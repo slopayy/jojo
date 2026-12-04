@@ -25,17 +25,17 @@ from std.testing import assert_equal, assert_true
 # ===-----------------------------------------------------------------------===#
 
 
-__async def add_async(a: Int, b: Int) raises -> Int:
+__async fn add_async(a: Int, b: Int) raises -> Int:
     """A raising async function that succeeds."""
     return a + b
 
 
-__async def failing_async() raises -> Int:
+__async fn failing_async() raises -> Int:
     """A raising async function that always raises."""
     raise Error("intentional error from async task")
 
 
-__async def conditional_raise(should_fail: Bool) raises -> Int:
+__async fn conditional_raise(should_fail: Bool) raises -> Int:
     """A raising async function that conditionally raises."""
     if should_fail:
         raise Error("conditional failure")
@@ -49,10 +49,10 @@ __async def conditional_raise(should_fail: Bool) raises -> Int:
 # ===-----------------------------------------------------------------------===#
 
 
-def test_raising_async_success_via_wrapper() raises:
+fn test_raising_async_success_via_wrapper() raises:
     """Test that a raising async function can succeed through a wrapper."""
 
-    __async def wrapper() -> Int:
+    __async fn wrapper() -> Int:
         try:
             return __await add_async(10, 20)
         except:
@@ -62,10 +62,10 @@ def test_raising_async_success_via_wrapper() raises:
     assert_equal(task.wait(), 30)
 
 
-def test_raising_async_failure_via_wrapper() raises:
+fn test_raising_async_failure_via_wrapper() raises:
     """Test that a raising async function's error is caught in the wrapper."""
 
-    __async def wrapper() -> Int:
+    __async fn wrapper() -> Int:
         try:
             return __await failing_async()
         except:
@@ -79,10 +79,10 @@ def test_raising_async_failure_via_wrapper() raises:
 # "operand #0 does not dominate this use" error at string.mojo:49 when
 # compiled with debug info. Repro: `mojo -g <this file>`
 # The call in main() is commented out to avoid the crash.
-def test_raising_async_error_message_via_wrapper() raises:
+fn test_raising_async_error_message_via_wrapper() raises:
     """Test that the error message is preserved when caught in a wrapper."""
 
-    __async def wrapper() -> String:
+    __async fn wrapper() -> String:
         try:
             _ = __await failing_async()
             return String("no error")
@@ -93,16 +93,16 @@ def test_raising_async_error_message_via_wrapper() raises:
     assert_equal(task.wait(), "intentional error from async task")
 
 
-def test_raising_async_conditional_via_wrapper() raises:
+fn test_raising_async_conditional_via_wrapper() raises:
     """Test conditional raising with both success and failure paths."""
 
-    __async def success_wrapper() -> Int:
+    __async fn success_wrapper() -> Int:
         try:
             return __await conditional_raise(should_fail=False)
         except:
             return -1
 
-    __async def failure_wrapper() -> Int:
+    __async fn failure_wrapper() -> Int:
         try:
             return __await conditional_raise(should_fail=True)
         except:
@@ -120,13 +120,13 @@ def test_raising_async_conditional_via_wrapper() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def test_raising_task_success() raises:
+fn test_raising_task_success() raises:
     """Test that a RaisingTask works when the coroutine succeeds."""
     var task = create_raising_task(add_async(10, 20))
     assert_equal(task^.wait(), 30)
 
 
-def test_raising_task_error() raises:
+fn test_raising_task_error() raises:
     """Test that a RaisingTask propagates errors correctly."""
     var task = create_raising_task(failing_async())
     var caught = False
@@ -138,7 +138,7 @@ def test_raising_task_error() raises:
     assert_true(caught, "expected error was not raised")
 
 
-def test_raising_task_conditional() raises:
+fn test_raising_task_conditional() raises:
     """Test RaisingTask with conditional success/failure."""
     var t_ok = create_raising_task(conditional_raise(should_fail=False))
     assert_equal(t_ok^.wait(), 42)
@@ -153,7 +153,7 @@ def test_raising_task_conditional() raises:
     assert_true(caught, "expected error was not raised")
 
 
-def test_raising_task_multiple_success() raises:
+fn test_raising_task_multiple_success() raises:
     """Test multiple successful raising tasks."""
     var t1 = create_raising_task(add_async(1, 2))
     var r1 = t1^.wait()
@@ -170,10 +170,10 @@ def test_raising_task_multiple_success() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-def test_raising_task_await_success() raises:
+fn test_raising_task_await_success() raises:
     """Test that RaisingTask can be awaited in an async function."""
 
-    __async def wrapper() -> Int:
+    __async fn wrapper() -> Int:
         var task = create_raising_task(add_async(10, 20))
         try:
             return __await task^
@@ -184,10 +184,10 @@ def test_raising_task_await_success() raises:
     assert_equal(task.wait(), 30)
 
 
-def test_raising_task_await_error() raises:
+fn test_raising_task_await_error() raises:
     """Test that RaisingTask await propagates errors to the caller."""
 
-    __async def wrapper() -> Int:
+    __async fn wrapper() -> Int:
         var task = create_raising_task(failing_async())
         try:
             return __await task^
@@ -198,17 +198,17 @@ def test_raising_task_await_error() raises:
     assert_equal(task.wait(), -1)
 
 
-def test_raising_task_await_conditional() raises:
+fn test_raising_task_await_conditional() raises:
     """Test RaisingTask await with conditional success/failure paths."""
 
-    __async def success_wrapper() -> Int:
+    __async fn success_wrapper() -> Int:
         var task = create_raising_task(conditional_raise(should_fail=False))
         try:
             return __await task^
         except:
             return -1
 
-    __async def failure_wrapper() -> Int:
+    __async fn failure_wrapper() -> Int:
         var task = create_raising_task(conditional_raise(should_fail=True))
         try:
             return __await task^
@@ -221,10 +221,10 @@ def test_raising_task_await_conditional() raises:
     assert_equal(t_fail.wait(), -1)
 
 
-def test_raising_task_await_chained() raises:
+fn test_raising_task_await_chained() raises:
     """Test awaiting a RaisingTask from within a raising async function."""
 
-    __async def outer() raises -> Int:
+    __async fn outer() raises -> Int:
         var inner = create_raising_task(add_async(5, 10))
         return __await inner^
 
@@ -232,7 +232,7 @@ def test_raising_task_await_chained() raises:
     assert_equal(task^.wait(), 15)
 
 
-def main() raises:
+fn main() raises:
     # Phase 1: wrapper pattern
     test_raising_async_success_via_wrapper()
     test_raising_async_failure_via_wrapper()

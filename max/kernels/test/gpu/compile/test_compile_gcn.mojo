@@ -50,49 +50,49 @@ comptime MI355X_TARGET = get_gpu_target["mi355x"]()
 comptime FULL_MASK_AMD = 2**WARP_SIZE - 1
 
 
-def kernel(x: MutPointer[Int, MutAnyOrigin]):
+fn kernel(x: MutPointer[Int, MutAnyOrigin]):
     x[0] = thread_idx.x
 
 
-def kernel_laneid(x: MutPointer[Int, MutAnyOrigin]):
+fn kernel_laneid(x: MutPointer[Int, MutAnyOrigin]):
     x[0] = lane_id()
 
 
-def kernel_exp[
+fn kernel_exp[
     dtype: DType
 ](x: MutPointer[Scalar[dtype], MutAnyOrigin]) where dtype.is_floating_point():
     x[0] = exp(x[0])
 
 
-def kernel_shuffle_down(x: MutPointer[UInt32, MutAnyOrigin]):
+fn kernel_shuffle_down(x: MutPointer[UInt32, MutAnyOrigin]):
     var val = x[0]
     var mask = UInt(FULL_MASK_AMD)
     var offset = x[0]
     x[0] = shuffle_down(mask, val, offset)
 
 
-def kernel_shuffle_up(x: MutPointer[UInt32, MutAnyOrigin]):
+fn kernel_shuffle_up(x: MutPointer[UInt32, MutAnyOrigin]):
     var val = x[0]
     var mask = UInt(FULL_MASK_AMD)
     var offset = x[0]
     x[0] = shuffle_up(mask, val, offset)
 
 
-def kernel_shuffle_xor(x: MutPointer[UInt32, MutAnyOrigin]):
+fn kernel_shuffle_xor(x: MutPointer[UInt32, MutAnyOrigin]):
     var val = x[0]
     var mask = UInt(FULL_MASK_AMD)
     var offset = x[0]
     x[0] = shuffle_xor(mask, val, offset)
 
 
-def kernel_shuffle_idx(x: MutPointer[UInt32, MutAnyOrigin]):
+fn kernel_shuffle_idx(x: MutPointer[UInt32, MutAnyOrigin]):
     var val = x[0]
     var mask = UInt(FULL_MASK_AMD)
     var offset = x[0]
     x[0] = shuffle_idx(mask, val, offset)
 
 
-def kernel_cast[
+fn kernel_cast[
     dtype: DType, target: DType
 ](
     x: ImmPointer[Scalar[dtype], ImmutAnyOrigin],
@@ -101,14 +101,14 @@ def kernel_cast[
     y[0] = x[0].cast[target]()
 
 
-def parametric[
+fn parametric[
     f: def(MutPointer[Int, MutAnyOrigin]) thin -> None
 ](ptr: MutPointer[Int, MutAnyOrigin]):
     f(ptr)
 
 
 # from https://rocm.blogs.amd.com/software-tools-optimization/amdgcn-isa/README.html#naive-load-and-store
-def load_store(
+fn load_store(
     n: Int,
     input: ImmPointer[Float32, ImmutAnyOrigin],
     output: MutPointer[Float32, MutAnyOrigin],
@@ -118,7 +118,7 @@ def load_store(
 
 
 # CHECK-LABEL: test_shuffle_compile
-def test_shuffle_compile() raises:
+fn test_shuffle_compile() raises:
     print("== test_shuffle_compile")
     # CHECK: %3 = load i32, ptr addrspace(1) %2, align 4, !amdgpu.noclobber !2
     # CHECK: %4 = tail call range(i32 0, 33) i32 @llvm.amdgcn.mbcnt.lo(i32 -1, i32 0)
@@ -181,7 +181,7 @@ def test_shuffle_compile() raises:
 
 
 # CHECK-LABEL: test_cast_fp32_bf16_compile
-def test_cast_fp32_bf16_compile() raises:
+fn test_cast_fp32_bf16_compile() raises:
     print("== test_cast_fp32_bf16_compile")
 
     # CHECK: tail call i64 asm "v_cmp_u_f32 $0, $1, $1"
@@ -198,7 +198,7 @@ def test_cast_fp32_bf16_compile() raises:
 
 
 # CHECK-LABEL: test_exp_f32_compile
-def test_exp_f32_compile() raises:
+fn test_exp_f32_compile() raises:
     print("== test_exp_f32_compile")
 
     # CHECK: tail call float @llvm.amdgcn.exp2.f32(float %4)
@@ -212,7 +212,7 @@ def test_exp_f32_compile() raises:
 
 
 # CHECK-LABEL: test_exp_f16_compile
-def test_exp_f16_compile() raises:
+fn test_exp_f16_compile() raises:
     print("== test_exp_f16_compile")
 
     # CHECK: tail call half @llvm.amdgcn.exp2.f16(half %4)
@@ -226,7 +226,7 @@ def test_exp_f16_compile() raises:
 
 
 # CHECK-LABEL: test_laneid_compile
-def test_laneid_compile() raises:
+fn test_laneid_compile() raises:
     print("== test_laneid_compile")
 
     # CHECK: %3 = tail call range(i32 0, 33) i32 @llvm.amdgcn.mbcnt.lo(i32 -1, i32 0)
@@ -239,7 +239,7 @@ def test_laneid_compile() raises:
 
 
 # CHECK-LABEL: test_barrier_compile
-def test_barrier_compile() raises:
+fn test_barrier_compile() raises:
     print("== test_barrier_compile")
 
     # CHECK: fence syncscope("workgroup") release
@@ -251,7 +251,7 @@ def test_barrier_compile() raises:
 
 
 # CHECK-LABEL: test_threadid_compile
-def test_threadid_compile() raises:
+fn test_threadid_compile() raises:
     print("== test_threadid_compile")
 
     # CHECK: .amdgcn_target "amdgpu9.42-amd-amdhsa-unknown-gfx942"
@@ -284,10 +284,10 @@ def test_threadid_compile() raises:
 
 
 # CHECK-LABEL: test_schedule_barrier_compile
-def test_schedule_barrier_compile() raises:
+fn test_schedule_barrier_compile() raises:
     print("== test_schedule_barrier_compile")
 
-    def schedule_kernel():
+    fn schedule_kernel():
         schedule_barrier(AMDScheduleBarrierMask.NONE)
         schedule_barrier(AMDScheduleBarrierMask.ALL_ALU)
         schedule_barrier(AMDScheduleBarrierMask.VALU)
@@ -321,10 +321,10 @@ def test_schedule_barrier_compile() raises:
 
 
 # CHECK-LABEL: test_schedule_group_barrier_compile
-def test_schedule_group_barrier_compile() raises:
+fn test_schedule_group_barrier_compile() raises:
     print("== test_schedule_group_barrier_compile")
 
-    def schedule_kernel():
+    fn schedule_kernel():
         schedule_group_barrier(AMDScheduleBarrierMask.MFMA, 10, 0)
         schedule_group_barrier(AMDScheduleBarrierMask.MFMA, 10, 1)
         schedule_group_barrier(AMDScheduleBarrierMask.MFMA, 11, 10)
@@ -342,10 +342,10 @@ def test_schedule_group_barrier_compile() raises:
 
 
 # CHECK-LABEL: test_ds_read_tr16_b64_compile
-def test_ds_read_tr16_b64_compile() raises:
+fn test_ds_read_tr16_b64_compile() raises:
     print("== test_ds_read_tr16_b64_compile")
 
-    def test_kernel[dtype: DType]():
+    fn test_kernel[dtype: DType]():
         var x = MutPointer[
             Scalar[dtype], MutAnyOrigin, address_space=.SHARED
         ].unsafe_dangling()
@@ -384,10 +384,10 @@ def test_ds_read_tr16_b64_compile() raises:
 
 
 # CHECK-LABEL: test_ds_read_tr8_b64_compile
-def test_ds_read_tr8_b64_compile() raises:
+fn test_ds_read_tr8_b64_compile() raises:
     print("== test_ds_read_tr8_b64_compile")
 
-    def test_kernel[dtype: DType]():
+    fn test_kernel[dtype: DType]():
         var x = MutPointer[
             Scalar[dtype], MutAnyOrigin, address_space=.SHARED
         ].unsafe_dangling()
@@ -412,10 +412,10 @@ def test_ds_read_tr8_b64_compile() raises:
 
 
 # CHECK-LABEL: test_permlane_compile
-def test_permlane_compile() raises:
+fn test_permlane_compile() raises:
     print("== test_permlane_compile")
 
-    def test_kernel[dtype: DType]():
+    fn test_kernel[dtype: DType]():
         var val = Scalar[dtype](lane_id())
         var val_perm_16 = permlane_shuffle[16](val)
         var val_perm_32 = permlane_shuffle[32](val)
@@ -439,19 +439,19 @@ def test_permlane_compile() raises:
 
 
 # CHECK-LABEL: test_waitcnt_compile
-def test_waitcnt_compile() raises:
+fn test_waitcnt_compile() raises:
     print("== test_waitcnt_compile")
 
-    def test_kernel_1():
+    fn test_kernel_1():
         s_waitcnt[vmcnt=11]()
 
-    def test_kernel_2():
+    fn test_kernel_2():
         s_waitcnt[vmcnt=2, lgkmcnt=2]()
 
-    def test_kernel_3():
+    fn test_kernel_3():
         s_waitcnt[lgkmcnt=2]()
 
-    def test_kernel_4():
+    fn test_kernel_4():
         s_waitcnt_barrier[vmcnt=12, lgkmcnt=9]()
 
     print("== test_kernel_1")
@@ -497,10 +497,10 @@ def test_waitcnt_compile() raises:
 
 
 # CHECK-LABEL: test_nt_load_compile
-def test_nt_load_compile() raises:
+fn test_nt_load_compile() raises:
     print("== test_nt_load_compile")
 
-    def kernel(x: ImmPointer[Float32, ImmutAnyOrigin]):
+    fn kernel(x: ImmPointer[Float32, ImmutAnyOrigin]):
         var ptr = x + thread_idx.x * 4
         var val = ptr.load[width=4, non_temporal=True]()
         keep(val)
@@ -510,10 +510,10 @@ def test_nt_load_compile() raises:
 
 
 # CHECK-LABEL: test_nt_store_compile
-def test_nt_store_compile() raises:
+fn test_nt_store_compile() raises:
     print("== test_nt_store_compile")
 
-    def kernel(
+    fn kernel(
         x: ImmPointer[Float32, ImmutAnyOrigin],
         y: MutPointer[Float32, MutAnyOrigin],
     ):
@@ -526,7 +526,7 @@ def test_nt_store_compile() raises:
     print(_compile_code[kernel, target=MI355X_TARGET]())
 
 
-def main() raises:
+fn main() raises:
     test_shuffle_compile()
     test_cast_fp32_bf16_compile()
     test_exp_f32_compile()

@@ -29,7 +29,7 @@ comptime SwitchedFunction2 = def[sw0: Bool, sw1: Bool]() -> None
 
 
 @inline(.always)
-def unswitch(
+fn unswitch(
     dynamic_switch: Bool, switched_func: Some[SwitchedFunction]
 ) raises:
     """Performs a functional unswitch transformation.
@@ -79,7 +79,7 @@ def unswitch(
 
 
 @inline(.always)
-def unswitch(
+fn unswitch(
     dynamic_switch: Bool, switched_func: Some[def[sw: Bool]() -> None]
 ):
     """Performs a functional unswitch transformation.
@@ -127,7 +127,7 @@ def unswitch(
 
 
 @inline(.always)
-def unswitch(
+fn unswitch(
     dynamic_switch_a: Bool,
     dynamic_switch_b: Bool,
     switched_func: Some[SwitchedFunction2],
@@ -147,14 +147,14 @@ def unswitch(
     if dynamic_switch_a:
 
         @inline(.always)
-        def switched_a_true[static_switch: Bool]() {imm}:
+        fn switched_a_true[static_switch: Bool]() {imm}:
             switched_func[True, static_switch]()
 
         unswitch(dynamic_switch_b, switched_a_true)
     else:
 
         @inline(.always)
-        def switched_a_false[static_switch: Bool]() {imm}:
+        fn switched_a_false[static_switch: Bool]() {imm}:
             switched_func[False, static_switch]()
 
         unswitch(dynamic_switch_b, switched_a_false)
@@ -178,7 +178,7 @@ comptime Static1DTileUnitFuncWithFlag = def[width: Int, flag: Bool](Int) -> None
 
 
 @inline(.nodebug)
-def tile_and_unswitch[
+fn tile_and_unswitch[
     tile_size_list: List[Int],
 ](
     offset: Int,
@@ -227,7 +227,7 @@ comptime Dynamic1DTileUnswitchUnitFunc = def[sw: Bool](Int, Int, Int) -> None
 
 
 @inline(.always)
-def tile_and_unswitch(
+fn tile_and_unswitch(
     offset: Int,
     upperbound: Int,
     *tile_size_list: Int,
@@ -268,7 +268,7 @@ def tile_and_unswitch(
 
 
 @inline(.always)
-def tile_middle_unswitch_boundaries[
+fn tile_middle_unswitch_boundaries[
     middle_tile_sizes: List[Int],
     left_tile_size: Int = 1,  # No tiling by default.
     right_tile_size: Int = 1,  # No tiling by default.
@@ -337,7 +337,7 @@ comptime Static1DTileUnitFuncWithFlags = def[
 
 
 @inline(.always)
-def tile_middle_unswitch_boundaries[
+fn tile_middle_unswitch_boundaries[
     tile_size: Int,
     size: Int,
 ](work_fn: Some[Static1DTileUnitFuncWithFlags],):
@@ -375,7 +375,7 @@ def tile_middle_unswitch_boundaries[
 
         # middle
         @inline(.always)
-        def update_middle[_tile_size: Int](_offset: Int) {imm}:
+        fn update_middle[_tile_size: Int](_offset: Int) {imm}:
             work_fn[_tile_size, False, False](_offset)
 
         comptime num_middle_points = size - tile_size_lbound - tile_size_rbound

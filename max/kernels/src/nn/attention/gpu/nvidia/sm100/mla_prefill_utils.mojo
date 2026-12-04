@@ -119,7 +119,7 @@ struct MLAConfig[
     comptime mbar_size = size_of[DType.int64]()
     comptime num_correction_cols = 1
 
-    def __init__(
+    fn __init__(
         out self,
         *,
         num_q_heads: Int,
@@ -215,11 +215,11 @@ struct MLAConfig[
         self.TMEM_P1 = self.fa4_config.TMEM_P1
 
     @inline(.always)
-    def num_q(self) -> Int:
+    fn num_q(self) -> Int:
         return self.fa4_config.num_q
 
     @inline(.always)
-    def q_tile_rows(self) -> Int:
+    fn q_tile_rows(self) -> Int:
         """Rows per Q TMA tile / per-half MMA — `BM // num_q`.
 
         128 in both modes: one of two BM=256 halves in 2Q, the single full
@@ -230,7 +230,7 @@ struct MLAConfig[
         return self.BM // self.fa4_config.num_q
 
     @inline(.always)
-    def with_num_q(self, num_q: Int) -> Self:
+    fn with_num_q(self, num_q: Int) -> Self:
         """Reconstruct this config with a different `num_q` (single-CTA).
 
         Mirrors `FA4Config.with_num_q`, but simpler: MLA pins
@@ -255,7 +255,7 @@ struct MLAConfig[
         )
 
     @inline(.always)
-    def switch_1q_config(self) -> Self:
+    fn switch_1q_config(self) -> Self:
         """The 1Q variant used by the in-kernel per-sequence 1Q/2Q switch.
 
         Identical to `with_num_q(1)` (see `with_num_q` for why MLA has
@@ -264,7 +264,7 @@ struct MLAConfig[
         return self.with_num_q(1)
 
     @inline(.always)
-    def can_switch_to_1q(self) -> Bool:
+    fn can_switch_to_1q(self) -> Bool:
         """Whether a 2Q-launched kernel may dispatch to the 1Q body at
         runtime.
 
@@ -280,7 +280,7 @@ struct MLAConfig[
         return cfg1.supported() and cfg1.fa4_config.supported()
 
     @inline(.always)
-    def launch_smem_used(self) -> Int:
+    fn launch_smem_used(self) -> Int:
         """Dynamic smem to reserve when launching this config's kernel.
 
         When the launched kernel may dispatch to the 1Q body at runtime
@@ -293,7 +293,7 @@ struct MLAConfig[
         return self.smem_used
 
     @inline(.always)
-    def launch_num_threads(self) -> Int:
+    fn launch_num_threads(self) -> Int:
         """Threads to launch for this config's kernel.
 
         The generic single-O (wide-V) path drops the redundant 2nd softmax
@@ -310,7 +310,7 @@ struct MLAConfig[
         return self.num_threads
 
     @inline(.always)
-    def prefer_1q(
+    fn prefer_1q(
         self,
         max_prompt_len: UInt32,
         num_partitions: UInt32,
@@ -332,10 +332,10 @@ struct MLAConfig[
         ) or raw_grid_2q <= UInt32(sm_count // 2)
 
     @inline(.always)
-    def num_rope_buffers(self) -> Int:
+    fn num_rope_buffers(self) -> Int:
         return self.fa4_config.num_rope_buffers()
 
-    def supported(self) -> Bool:
+    fn supported(self) -> Bool:
         return (
             self.qk_depth >= 64
             and self.BN >= 64
@@ -344,12 +344,12 @@ struct MLAConfig[
             and self.smem_used <= Self.sm100_smem_carveout
         )
 
-    def correction_smem_elements(self) -> Int:
+    fn correction_smem_elements(self) -> Int:
         return self.BM * Self.num_correction_cols
 
 
 @inline(.always)
-def select_mla_prefill_config[
+fn select_mla_prefill_config[
     qkv_dtype: DType,
     *,
     rope_gmem_dtype: DType,
@@ -426,7 +426,7 @@ def select_mla_prefill_config[
 
 
 @inline(.always)
-def split_smem[
+fn split_smem[
     first_size: Int, second_size: Int, first_dtype: DType, second_dtype: DType
 ](tensor: TileTensor[address_space=.SHARED, ...]) -> Tuple[
     TileTensor[
@@ -478,13 +478,13 @@ struct MLAPositionSummary(TrivialRegisterPassable):
     var score_row: UInt32
 
     @inline(.always)
-    def __init__(out self, num_keys: UInt32, score_row: UInt32):
+    fn __init__(out self, num_keys: UInt32, score_row: UInt32):
         self.num_keys = num_keys
         self.score_row = score_row
 
     @staticmethod
     @inline(.always)
-    def get_num_keys_and_start_pos[
+    fn get_num_keys_and_start_pos[
         KRopeType: MHAOperand,
         //,
         _ndbuffer_mha_operand: Bool,
@@ -509,12 +509,12 @@ struct MLAPositionSummary(TrivialRegisterPassable):
 
     @staticmethod
     @inline(.always)
-    def get_score_row(seq_info: SeqInfo, start_pos: UInt32) -> UInt32:
+    fn get_score_row(seq_info: SeqInfo, start_pos: UInt32) -> UInt32:
         return start_pos + warp.broadcast(seq_info.prompt_offset)
 
     @staticmethod
     @inline(.always)
-    def create[
+    fn create[
         KRopeType: MHAOperand,
         //,
         _ndbuffer_mha_operand: Bool,
@@ -589,47 +589,47 @@ struct TMAtoCvtPipeline[
     var state: PipelineState[Self.num_kv_stages]
 
     @inline(.always)
-    def __init__(out self, consumer_mbars: MBarType, producer_mbars: MBarType):
+    fn __init__(out self, consumer_mbars: MBarType, producer_mbars: MBarType):
         self.consumer_mbars = consumer_mbars
         self.producer_mbars = producer_mbars
         self.state = {}
 
     @inline(.always)
-    def init(self):
+    fn init(self):
         comptime for i in range(Self.num_kv_stages):
             self.consumer_mbars[i].init(Int32(Self.num_consumer))
             self.producer_mbars[i].init(Int32(Self.num_producer))
 
     @inline(.always)
-    def producer_mbar(self) -> MBarType:
+    fn producer_mbar(self) -> MBarType:
         var idx: UInt32 = self.state.index()
         return self.producer_mbars + idx
 
     @inline(.always)
-    def consumer_mbar(self) -> MBarType:
+    fn consumer_mbar(self) -> MBarType:
         var idx: UInt32 = self.state.index()
         return self.consumer_mbars + idx
 
     @inline(.always)
-    def producer_acquire(self):
+    fn producer_acquire(self):
         self.consumer_mbar()[].wait(self.state.phase())
 
     @inline(.always)
-    def consumer_wait(self):
+    fn consumer_wait(self):
         self.producer_mbar()[].wait(self.state.phase())
 
     @inline(.always)
-    def producer_commit(mut self):
+    fn producer_commit(mut self):
         _ = self.producer_mbar()[].arrive()
         self.step()
 
     @inline(.always)
-    def consumer_release(mut self):
+    fn consumer_release(mut self):
         _ = self.consumer_mbar()[].arrive()
         self.step()
 
     @inline(.always)
-    def step(mut self):
+    fn step(mut self):
         self.state.step()
 
 
@@ -646,52 +646,52 @@ struct CvtToMMAPipeline[
     var state: PipelineState[Self.num_stages]
 
     @inline(.always)
-    def __init__(out self, producer_mbars: MBarType, consumer_mbars: MBarType):
+    fn __init__(out self, producer_mbars: MBarType, consumer_mbars: MBarType):
         self.producer_mbars = producer_mbars
         self.consumer_mbars = consumer_mbars
         self.state = {}
 
     @inline(.always)
-    def init(self):
+    fn init(self):
         comptime for i in range(Self.num_stages):
             self.producer_mbars[i].init(Int32(Self.num_producer))
             self.consumer_mbars[i].init(Int32(Self.num_consumer))
 
     @inline(.always)
-    def producer_mbar(self) -> MBarType:
+    fn producer_mbar(self) -> MBarType:
         var idx: UInt32 = self.state.index()
         return self.producer_mbars + idx
 
     @inline(.always)
-    def consumer_mbar(self) -> MBarType:
+    fn consumer_mbar(self) -> MBarType:
         var idx: UInt32 = self.state.index()
         return self.consumer_mbars + idx
 
     @inline(.always)
-    def producer_acquire(self):
+    fn producer_acquire(self):
         self.consumer_mbar()[].wait(self.state.phase())
 
     @inline(.always)
-    def consumer_wait(self):
+    fn consumer_wait(self):
         self.producer_mbar()[].wait(self.state.phase())
 
     @inline(.always)
-    def producer_commit(mut self):
+    fn producer_commit(mut self):
         _ = self.producer_mbar()[].arrive()
         self.step()
 
     @inline(.always)
-    def consumer_release(mut self, elect: Int32):
+    fn consumer_release(mut self, elect: Int32):
         elect_mma_arrive(self.consumer_mbar(), elect)
         self.step()
 
     @inline(.always)
-    def step(mut self):
+    fn step(mut self):
         self.state.step()
 
 
 @inline(.always)
-def cvt_block_fp8_to_bf16_with_scale[
+fn cvt_block_fp8_to_bf16_with_scale[
     input_type: DType,
     output_dtype: DType,
     KRopeType: MHAOperand,
@@ -919,7 +919,7 @@ struct SM100MLA[
 
     @staticmethod
     @inline(.always)
-    def mask_status(
+    fn mask_status(
         mask: Self.MaskType,
         seq_id: UInt32,
         score_row: UInt32,
@@ -936,7 +936,7 @@ struct SM100MLA[
 
     @staticmethod
     @inline(.always)
-    def descriptor_q(
+    fn descriptor_q(
         q_smem: SharedMemPointer[Scalar[Self.qkv_dtype]],
     ) -> MMASmemDescriptorPair:
         # `BM // num_q` = 128 in both modes: one of two Q halves in 2Q,
@@ -950,7 +950,7 @@ struct SM100MLA[
 
     @inline(.always)
     @staticmethod
-    def descriptor_q_rope(
+    fn descriptor_q_rope(
         q_smem: SharedMemPointer[Scalar[Self.rope_mma_dtype]],
     ) -> MMASmemDescriptorPair:
         return smem_descriptor[

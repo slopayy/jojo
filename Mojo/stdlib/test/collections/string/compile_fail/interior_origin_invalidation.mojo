@@ -18,7 +18,7 @@
 # time.
 
 
-def main():
+fn main():
     var s = String("hello world")
     var sl = s[byte=0:5]
     s += "some more text to force a reallocation"

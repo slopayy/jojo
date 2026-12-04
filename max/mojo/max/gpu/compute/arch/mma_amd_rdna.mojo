@@ -33,7 +33,7 @@ from ..mma import _has_type, _has_shape, _unsupported_mma_op
 
 
 @inline(.always)
-def _load_matrix_a_amd_rdna[
+fn _load_matrix_a_amd_rdna[
     m: Int, n: Int, k: Int
 ](
     a_ptr: Pointer[Float16, _],
@@ -57,7 +57,7 @@ def _load_matrix_a_amd_rdna[
 
 
 @inline(.always)
-def _load_matrix_a_amd_rdna[
+fn _load_matrix_a_amd_rdna[
     m: Int, n: Int, k: Int
 ](
     a_ptr: Pointer[BFloat16, _],
@@ -81,7 +81,7 @@ def _load_matrix_a_amd_rdna[
 
 
 @inline(.always)
-def _load_matrix_b_amd_rdna[
+fn _load_matrix_b_amd_rdna[
     m: Int, n: Int, k: Int
 ](
     b_ptr: Pointer[Float16, _],
@@ -105,7 +105,7 @@ def _load_matrix_b_amd_rdna[
 
 
 @inline(.always)
-def _load_matrix_b_amd_rdna[
+fn _load_matrix_b_amd_rdna[
     m: Int, n: Int, k: Int
 ](
     b_ptr: Pointer[BFloat16, _],
@@ -129,7 +129,7 @@ def _load_matrix_b_amd_rdna[
 
 
 @inline(.always)
-def load_matrix_a_amd_rdna16x16x16(
+fn load_matrix_a_amd_rdna16x16x16(
     a_ptr: Pointer[Float16, _],
     tile_row: Int,
     tile_col: Int,
@@ -159,7 +159,7 @@ def load_matrix_a_amd_rdna16x16x16(
 
 
 @inline(.always)
-def load_matrix_a_amd_rdna16x16x16(
+fn load_matrix_a_amd_rdna16x16x16(
     a_ptr: Pointer[BFloat16, _],
     tile_row: Int,
     tile_col: Int,
@@ -189,7 +189,7 @@ def load_matrix_a_amd_rdna16x16x16(
 
 
 @inline(.always)
-def load_matrix_b_amd_rdna16x16x16(
+fn load_matrix_b_amd_rdna16x16x16(
     b_ptr: Pointer[Float16, _],
     tile_row: Int,
     tile_col: Int,
@@ -219,7 +219,7 @@ def load_matrix_b_amd_rdna16x16x16(
 
 
 @inline(.always)
-def load_matrix_b_amd_rdna16x16x16(
+fn load_matrix_b_amd_rdna16x16x16(
     b_ptr: Pointer[BFloat16, _],
     tile_row: Int,
     tile_col: Int,
@@ -254,7 +254,7 @@ def load_matrix_b_amd_rdna16x16x16(
 
 
 @inline(.always)
-def _mma_wmma_rdna(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
+fn _mma_wmma_rdna(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
     """Performs AMD RDNA3+ WMMA (Wave Matrix Multiply-Accumulate) operations.
 
     This function implements matrix multiply-accumulate operations for AMD RDNA3+
@@ -368,7 +368,7 @@ def _mma_wmma_rdna(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
           - Section 7.5 (8-bit Math) for FP8/BF8 details
     """
 
-    def get_intrinsic_name() -> String:
+    fn get_intrinsic_name() -> String:
         # ===------------------------------------------------------------------===#
         # F32 = F16 * F16 + F32 (16x16x16)
         # Or

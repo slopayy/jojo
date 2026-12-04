@@ -31,7 +31,7 @@ comptime step_factor = 2
 comptime chunk_size = 1024 * 256
 
 
-def ring_reduce(
+fn ring_reduce(
     dst_ptr: Pointer[c_int, MutAnyOrigin],
     src_ptr: Pointer[c_int, ImmutAnyOrigin],
     nreduce_dev: Int32,
@@ -120,7 +120,7 @@ def ring_reduce(
         signal[0] = 0
 
 
-def bench_ring_reduce(ctx: SHMEMContext) raises:
+fn bench_ring_reduce(ctx: SHMEMContext) raises:
     var min_ints = min_size // size_of[DType.int32]()
     assert (
         min_ints % num_blocks == 0
@@ -167,7 +167,7 @@ def bench_ring_reduce(ctx: SHMEMContext) raises:
             ctx.barrier_all()
         ctx.synchronize()
 
-        def benchmark() raises {imm}:
+        fn benchmark() raises {imm}:
             ctx.enqueue_function_collective_checked[ring_reduce](
                 dst,
                 src,
@@ -222,5 +222,5 @@ def bench_ring_reduce(ctx: SHMEMContext) raises:
         size *= step_factor
 
 
-def main() raises:
+fn main() raises:
     shmem_launch[bench_ring_reduce]()

@@ -20,7 +20,7 @@ from linalg.matmul.gpu import split_k_reduce
 from std.testing import assert_almost_equal
 
 
-def test_split_k_reduce_rank3[
+fn test_split_k_reduce_rank3[
     c_type: DType,
     work_space_type: DType,
 ](M: Int, N: Int, num_partitions: Int, ctx: DeviceContext) raises:
@@ -79,7 +79,7 @@ def test_split_k_reduce_rank3[
         row_major(M, N),
     )
 
-    def add_epilogue_data[
+    fn add_epilogue_data[
         _dtype: DType, _width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, _width]) {var epilogue_buffer} -> SIMD[
         _dtype, _width
@@ -106,7 +106,7 @@ def test_split_k_reduce_rank3[
         assert_almost_equal(c_host[i], c_host_ref[i], rtol=rtol)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Rank-3 work space.
         test_split_k_reduce_rank3[.bfloat16, .bfloat16](64, 64, 2, ctx)

@@ -91,12 +91,12 @@ comptime _EXACT_SOLVER = get_defined_int["exact_solver", 0]()
 comptime _PREFILL_IGLP_OPTS: StaticString = "amdgpu-igrouplp-exact-solver=true,amdgpu-igrouplp-exact-solver-max-branches=10000,amdgpu-igrouplp-exact-solver-cost-heur=false" if _EXACT_SOLVER != 0 else ""
 
 
-def _is_finite(v: Float32) -> Bool:
+fn _is_finite(v: Float32) -> Bool:
     """Returns True iff `v` is finite (not NaN, not Inf)."""
     return v == v and abs(v) < Float32(1e38)
 
 
-def _mla_naive_fp32_ref_chunked(
+fn _mla_naive_fp32_ref_chunked(
     host_q_src: ImmPointer[BFloat16, _],
     host_knope_src: ImmPointer[BFloat16, _],
     host_krope_src: ImmPointer[BFloat16, _],
@@ -201,7 +201,7 @@ def _mla_naive_fp32_ref_chunked(
 
 
 @inline(.always)
-def _mla_prefill_v2_launch[
+fn _mla_prefill_v2_launch[
     k_nope_t: MHAOperand,
     k_rope_t: MHAOperand,
     v_t: MHAOperand,
@@ -288,7 +288,7 @@ def _mla_prefill_v2_launch[
     )
 
 
-def test_mla_vs_fp32_ref[
+fn test_mla_vs_fp32_ref[
     mask_t: MHAMask,
     //,
     qkv_type: DType,
@@ -571,7 +571,7 @@ def test_mla_vs_fp32_ref[
     return passed
 
 
-def main() raises:
+fn main() raises:
     # nkv=8 dispatcher GATE: one binary = one (num_heads, seq) pair at
     # `-D num_kv_heads` (default 1), both NullMask + Causal. The sweep
     # shell loops num_heads in {16,32,128} x seq in {512,2048,8192} at

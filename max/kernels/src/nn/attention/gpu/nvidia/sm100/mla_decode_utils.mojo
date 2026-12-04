@@ -104,7 +104,7 @@ comptime QOTMATile[
 
 
 @inline(.always)
-def tma_tile_qo[
+fn tma_tile_qo[
     dtype: DType,
     //,
     swizzle_mode: TensorMapSwizzle,
@@ -161,7 +161,7 @@ comptime ORaggedTMATile[
 
 
 @inline(.always)
-def tma_tile_o[
+fn tma_tile_o[
     dtype: DType,
     //,
     swizzle_mode: TensorMapSwizzle,
@@ -210,7 +210,7 @@ def tma_tile_o[
 
 
 @inline(.always)
-def store_row_coords[
+fn store_row_coords[
     BM: Int
 ](col: Int, row: Int, rows_to_store: Int) -> Tuple[Int, Int, Int]:
     """Builds the ORaggedTMATile store coordinate for a partial row count.
@@ -243,7 +243,7 @@ comptime ScalesTMATile[BN_QK: Int] = TMATensorTile[
 
 
 @inline(.always)
-def tma_tile_scales[
+fn tma_tile_scales[
     BN_QK: Int,
 ](
     ctx: DeviceContext,
@@ -307,21 +307,21 @@ struct MLA_Decode_Pack[
     var num_partitions: Int64
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return "Pack"
 
     @staticmethod
-    def get_device_type_name() -> String:
+    fn get_device_type_name() -> String:
         return Self.get_type_name()
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         mask: Self.MaskType,
         valid_length: Self.ValidLengthType,
@@ -340,7 +340,7 @@ struct MLA_Decode_Pack[
 
 
 @inline(.always)
-def num_matrix_view_rows_decode[
+fn num_matrix_view_rows_decode[
     dtype: DType,
     //,
 ](q: TileTensor[dtype, ...]) -> Int:
@@ -378,7 +378,7 @@ def num_matrix_view_rows_decode[
 comptime _FP8_P_MAX_RESCALE_THRESHOLD: Float32 = -2.0
 
 
-def fp8_p_rescale_threshold[fp8_p: Bool](threshold: Float32) -> Float32:
+fn fp8_p_rescale_threshold[fp8_p: Bool](threshold: Float32) -> Float32:
     """Returns the lazy-rescale threshold the softmax uses.
 
     Parameters:
@@ -393,7 +393,7 @@ def fp8_p_rescale_threshold[fp8_p: Bool](threshold: Float32) -> Float32:
     return max(threshold, _FP8_P_MAX_RESCALE_THRESHOLD) if fp8_p else threshold
 
 
-def fp8_p_bias[fp8_p: Bool](threshold: Float32) -> Float32:
+fn fp8_p_bias[fp8_p: Bool](threshold: Float32) -> Float32:
     """Returns the log2 of the scale applied to P before its fp8 conversion.
 
     Parameters:
@@ -411,7 +411,7 @@ def fp8_p_bias[fp8_p: Bool](threshold: Float32) -> Float32:
 
 
 @inline(.always)
-def mla_decode_k_fold_chunks[
+fn mla_decode_k_fold_chunks[
     kv_dtype: DType, config: MLA_SM100_Decode_Config
 ]() -> Int:
     """Returns the depth-chunk fold factor for the dense decode K descriptor.
@@ -520,7 +520,7 @@ struct MLA_SM100_Decode_Config:
     # where the running max grows by less than ~6 in log2 domain.
     var skip_correction_threshold: Float32
 
-    def __init__(
+    fn __init__(
         out self,
         *,
         num_q_heads: Int,
@@ -858,7 +858,7 @@ struct MLA_SM100_Decode_Config:
         # plus ((depth/BN_QK)-1)*2 additional barriers.
         self.smem_used = smem_use
 
-    def supported(self) -> Bool:
+    fn supported(self) -> Bool:
         # BM is 32 (Layout G) or 64 (everyone else).
         # `input_q_depth` narrows only the TMA, so it must cover every V block,
         # fit within the SMEM row, and land on a gather column-group boundary.
@@ -890,7 +890,7 @@ struct MLA_SM100_Decode_Config:
 
 
 @inline(.always)
-def rows_owned[config: MLA_SM100_Decode_Config](block_x: Int) -> Int:
+fn rows_owned[config: MLA_SM100_Decode_Config](block_x: Int) -> Int:
     """Returns the number of output rows the CTA at grid x-index block_x
     owns.
 
@@ -910,7 +910,7 @@ def rows_owned[config: MLA_SM100_Decode_Config](block_x: Int) -> Int:
 
 
 @inline(.always)
-def sparse_kv_row[
+fn sparse_kv_row[
     physical_indices: Bool
 ](kv_lut: Some[MHAOperand], batch_idx: UInt32, index: Int32) -> Int32:
     """Returns the KV TMA row a sparse index names, or `-1` for an unused slot.
@@ -961,13 +961,13 @@ struct SparseRowLayout(TrivialRegisterPassable):
     var select_tail: Bool
     """Whether the row appends the incomplete trailing pool."""
 
-    def __init__(out self):
+    fn __init__(out self):
         """Creates the plain top-k layout, which adds no bound."""
         self.kpool = 1
         self.pool_topk = 0
         self.select_tail = True
 
-    def is_bounded(self) -> Bool:
+    fn is_bounded(self) -> Bool:
         """Returns whether `valid_len` can be shorter than its argument.
 
         Returns:
@@ -976,7 +976,7 @@ struct SparseRowLayout(TrivialRegisterPassable):
         return self.kpool > 1 or self.pool_topk > 0
 
     @inline(.always)
-    def valid_len(self, visible: Int) -> Int:
+    fn valid_len(self, visible: Int) -> Int:
         """Returns the number of valid entries in a row.
 
         Args:
@@ -997,7 +997,7 @@ struct SparseRowLayout(TrivialRegisterPassable):
         return n
 
     @inline(.always)
-    def row_limit(self, visible: Int, selection_lag: Int) -> Int:
+    fn row_limit(self, visible: Int, selection_lag: Int) -> Int:
         """Returns the valid length of a row read `selection_lag` tokens late.
 
         Args:
@@ -1014,7 +1014,7 @@ struct SparseRowLayout(TrivialRegisterPassable):
 
 
 @inline(.always)
-def _sparse_row_packed[
+fn _sparse_row_packed[
     sparse_row: SparseRowLayout
 ](
     d_indices: OptionalReg[UnsafePointer[Int32, MutAnyOrigin]],
@@ -1035,7 +1035,7 @@ def _sparse_row_packed[
 
 
 @inline(.always)
-def assert_sparse_row_packed[
+fn assert_sparse_row_packed[
     sparse_row: SparseRowLayout
 ](
     d_indices: OptionalReg[UnsafePointer[Int32, MutAnyOrigin]],
@@ -1145,7 +1145,7 @@ struct OffsetPosition[
     var sparse_topk: Int
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         k: Self.KVLUTType,
         valid_length: UnsafePointer[
@@ -1343,12 +1343,12 @@ struct OffsetPosition[
                 self.num_keys_this_split = total_topk
 
     @inline(.always)
-    def cache_len(self) -> Int:
+    fn cache_len(self) -> Int:
         # num_keys is total keys, seq_len is chunk length
         return max(self.num_keys - self.seq_len, 0)
 
     @inline(.always)
-    def cache_len_logical(self) -> Int:
+    fn cache_len_logical(self) -> Int:
         # Logical cached-prefix length, unaffected by the sparse num_keys
         # override. Equal to cache_len() in dense mode, and whenever sparse
         # topk >= actual_tokens (topk clamps to the full causal set). Must
@@ -1357,7 +1357,7 @@ struct OffsetPosition[
         return max(self.actual_num_keys - self.seq_len, 0)
 
     @inline(.always)
-    def assert_row_packed[
+    fn assert_row_packed[
         sparse_row: SparseRowLayout
     ](
         self,
@@ -1389,12 +1389,12 @@ struct OffsetPosition[
             )
 
     @inline(.always)
-    def start_pos(self, cache_start_pos: UInt32) -> UInt32:
+    fn start_pos(self, cache_start_pos: UInt32) -> UInt32:
         # start_pos is the base absolute Q index for this chunk (plus any external base)
         return UInt32(self.cache_len()) + cache_start_pos
 
     @inline(.always)
-    def q_row_offset_at(self, q_local: Int) -> Int:
+    fn q_row_offset_at(self, q_local: Int) -> Int:
         # Per-q_token Q-row offset for TMA load coord (Option A q_len fold,
         # stored q_row_offset bakes in block_idx.y as the q-local term in
         # both ragged and fixed modes, so we swap block_idx.y for q_local.
@@ -1404,7 +1404,7 @@ struct OffsetPosition[
         )
 
     @inline(.always)
-    def out_row_offset_at(self, q_local: Int) -> Int:
+    fn out_row_offset_at(self, q_local: Int) -> Int:
         # Per-q_token output-row offset for TMA store coord (q_len
         # fold. the stored out_row_offset has
         # exactly one (block_idx.y * num_q_heads) term in every
@@ -1415,7 +1415,7 @@ struct OffsetPosition[
         )
 
     @inline(.always)
-    def q_token_idx_at(self, q_local: Int) -> Int:
+    fn q_token_idx_at(self, q_local: Int) -> Int:
         # Global Q-token index for the q_local-th q_token in this CTA's
         # batch. Stored q_token_idx bakes in block_idx.y; swaps
         # block_idx.y for q_local in both ragged and fixed modes.
@@ -1463,7 +1463,7 @@ struct KVLoad2CvtProducer[dtype: DType, config: MLA_SM100_Decode_Config](
     var smem_upper_fp8: SharedMemPointer[Scalar[Self.dtype]]
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipe: Self.KVPipeType,
         smem_upper_fp8: SharedMemPointer[Scalar[Self.dtype]],
@@ -1473,11 +1473,11 @@ struct KVLoad2CvtProducer[dtype: DType, config: MLA_SM100_Decode_Config](
         self.pipe.state._phase = 1
 
     @inline(.always)
-    def init(self):
+    fn init(self):
         self.pipe.init()
 
     @inline(.always)
-    def stage_base_ptr[
+    fn stage_base_ptr[
         *, qk_stage: Int = 0
     ](self) -> SharedMemPointer[Scalar[Self.dtype]]:
         var stage_idx: UInt32 = self.pipe.state.index()
@@ -1486,15 +1486,15 @@ struct KVLoad2CvtProducer[dtype: DType, config: MLA_SM100_Decode_Config](
         )
 
     @inline(.always)
-    def producer_mbar[*, qk_stage: Int = 0](self) -> MBarType:
+    fn producer_mbar[*, qk_stage: Int = 0](self) -> MBarType:
         return self.pipe.producer_mbar[qk_stage]()
 
     @inline(.nodebug)
-    def acquire[*, qk_stage: Int = 0](self):
+    fn acquire[*, qk_stage: Int = 0](self):
         self.pipe.producer_acquire[qk_stage]()
 
     @inline(.nodebug)
-    def commit_step(mut self):
+    fn commit_step(mut self):
         self.pipe.state.step()
 
 
@@ -1535,7 +1535,7 @@ struct KVLoad2CvtConsumer[dtype: DType, config: MLA_SM100_Decode_Config](
     var smem_upper_fp8: SharedMemPointer[Scalar[Self.dtype]]
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipe: Self.PipeT,
         smem_upper_fp8: SharedMemPointer[Scalar[Self.dtype]],
@@ -1544,16 +1544,16 @@ struct KVLoad2CvtConsumer[dtype: DType, config: MLA_SM100_Decode_Config](
         self.smem_upper_fp8 = smem_upper_fp8
 
     @inline(.always)
-    def stage_base_ptr(self) -> SharedMemPointer[Scalar[Self.dtype]]:
+    fn stage_base_ptr(self) -> SharedMemPointer[Scalar[Self.dtype]]:
         var idx: UInt32 = self.pipe.state.index()
         return self.smem_upper_fp8 + idx * UInt32(Self.fp8_stage_stride_elems)
 
     @inline(.nodebug)
-    def wait(self):
+    fn wait(self):
         self.pipe.consumer_wait[0]()
 
     @inline(.nodebug)
-    def release_all(mut self):
+    fn release_all(mut self):
         _ = self.pipe.consumer_mbar[0]()[].arrive()
         self.pipe.state.step()
 
@@ -1585,7 +1585,7 @@ struct KVCvt2MmaProducer[dtype: DType, config: MLA_SM100_Decode_Config](
     var smem: SharedMemPointer[Scalar[Self.dtype]]
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self, pipe: Self.PipeT, smem: SharedMemPointer[Scalar[Self.dtype]]
     ):
         self.pipe = pipe
@@ -1593,21 +1593,21 @@ struct KVCvt2MmaProducer[dtype: DType, config: MLA_SM100_Decode_Config](
         self.pipe.state._phase = 1
 
     @inline(.nodebug)
-    def acquire(self):
+    fn acquire(self):
         # waits until MMA (2 consumers) released this stage
         self.pipe.producer_acquire[0]()
 
     @inline(.always)
-    def stage_index(self) -> UInt32:
+    fn stage_index(self) -> UInt32:
         return self.pipe.state.index()
 
     @inline(.always)
-    def stage_base_ptr(self) -> SharedMemPointer[Scalar[Self.dtype]]:
+    fn stage_base_ptr(self) -> SharedMemPointer[Scalar[Self.dtype]]:
         var idx = self.pipe.state.index()
         return self.smem + idx * UInt32(Self.kv_stage_elems)
 
     @inline(.nodebug)
-    def commit_all(mut self):
+    fn commit_all(mut self):
         # 128 threads arrive on producer mbar
         _ = self.pipe.producer_mbar[0]()[].arrive()
         self.pipe.state.step()
@@ -1638,7 +1638,7 @@ struct KVCvt2MmaConsumer[dtype: DType, config: MLA_SM100_Decode_Config](
     var smem: SharedMemPointer[Scalar[Self.dtype]]
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipe: Self.KVPipeType,
         smem: SharedMemPointer[Scalar[Self.dtype]],
@@ -1647,7 +1647,7 @@ struct KVCvt2MmaConsumer[dtype: DType, config: MLA_SM100_Decode_Config](
         self.smem = smem
 
     @inline(.always)
-    def stage_base_ptr[
+    fn stage_base_ptr[
         *, qk_stage: Int = 0
     ](self) -> SharedMemPointer[Scalar[Self.dtype]]:
         var stage_idx: UInt32 = self.pipe.state.index()
@@ -1655,16 +1655,16 @@ struct KVCvt2MmaConsumer[dtype: DType, config: MLA_SM100_Decode_Config](
         return self.smem + stage_offset
 
     @inline(.always)
-    def stage_index[*, qk_stage: Int = 0](self) -> UInt32:
+    fn stage_index[*, qk_stage: Int = 0](self) -> UInt32:
         return self.pipe.state.index()
 
     @inline(.nodebug)
-    def wait[*, qk_stage: Int = 0](self):
+    fn wait[*, qk_stage: Int = 0](self):
         # Wait on producer mbar for (current index, current phase)
         self.pipe.consumer_wait[qk_stage]()
 
     @inline(.nodebug)
-    def release[*, qk_stage: Int = 0](mut self, e: Int32):
+    fn release[*, qk_stage: Int = 0](mut self, e: Int32):
         # Signal "stage consumed" to the producer via consumer mbar
         self.pipe.consumer_release[qk_stage](e)
 
@@ -1715,7 +1715,7 @@ struct DecodeKVProducer[
     var smem: SharedMemPointer[Scalar[Self.dtype]]
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipe: Self.KVPipeType,
         smem: SharedMemPointer[Scalar[Self.dtype]],
@@ -1727,11 +1727,11 @@ struct DecodeKVProducer[
         self.pipe.state._phase = 1
 
     @inline(.always)
-    def init(self):
+    fn init(self):
         self.pipe.init()
 
     @inline(.always)
-    def stage_base_ptr[
+    fn stage_base_ptr[
         *, qk_stage: Int = 0
     ](self) -> SharedMemPointer[Scalar[Self.dtype]]:
         var stage_idx: UInt32 = self.pipe.state.index()
@@ -1739,26 +1739,26 @@ struct DecodeKVProducer[
         return self.smem + stage_offset
 
     @inline(.always)
-    def stage_index[*, qk_stage: Int = 0](self) -> UInt32:
+    fn stage_index[*, qk_stage: Int = 0](self) -> UInt32:
         return self.pipe.state.index()
 
     @inline(.always)
-    def producer_mbar[*, qk_stage: Int = 0](self) -> MBarType:
+    fn producer_mbar[*, qk_stage: Int = 0](self) -> MBarType:
         return self.pipe.producer_mbar[qk_stage]()
 
     @inline(.nodebug)
-    def acquire[*, qk_stage: Int = 0](self):
+    fn acquire[*, qk_stage: Int = 0](self):
         # Block until consumer has released this stage
         self.pipe.producer_acquire[qk_stage]()
 
     @inline(.nodebug)
-    def commit_step(mut self):
+    fn commit_step(mut self):
         # After we have launched TMA copies for this stage
         # we advance producer's logical stage index.
         self.pipe.state.step()
 
     @inline(.nodebug)
-    def commit_all(mut self):
+    fn commit_all(mut self):
         """Explicit-arrive commit for a non-TMA (manual SMEM-write) producer.
 
         Every thread of the `num_consumer`-wide... actually `num_producer`
@@ -1812,7 +1812,7 @@ struct DecodeKVConsumer[
     var smem: SharedMemPointer[Scalar[Self.dtype]]
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipe: Self.KVPipeType,
         smem: SharedMemPointer[Scalar[Self.dtype]],
@@ -1823,7 +1823,7 @@ struct DecodeKVConsumer[
         self.smem = smem
 
     @inline(.always)
-    def stage_base_ptr[
+    fn stage_base_ptr[
         *, qk_stage: Int = 0
     ](self) -> SharedMemPointer[Scalar[Self.dtype]]:
         var stage_idx: UInt32 = self.pipe.state.index()
@@ -1831,21 +1831,21 @@ struct DecodeKVConsumer[
         return self.smem + stage_offset
 
     @inline(.always)
-    def stage_index[*, qk_stage: Int = 0](self) -> UInt32:
+    fn stage_index[*, qk_stage: Int = 0](self) -> UInt32:
         return self.pipe.state.index()
 
     @inline(.nodebug)
-    def wait[*, qk_stage: Int = 0](self):
+    fn wait[*, qk_stage: Int = 0](self):
         # Wait on producer mbar for (current index, current phase)
         self.pipe.consumer_wait[qk_stage]()
 
     @inline(.nodebug)
-    def release[*, qk_stage: Int = 0](mut self, e: Int32):
+    fn release[*, qk_stage: Int = 0](mut self, e: Int32):
         # Signal "stage consumed" to the producer via consumer mbar
         self.pipe.consumer_release[qk_stage](e)
 
     @inline(.nodebug)
-    def release_all(mut self):
+    fn release_all(mut self):
         """Explicit-arrive release for a non-MMA (independent-thread) consumer.
 
         Every thread of the `num_consumer`-wide consumer role (e.g. a full
@@ -1898,12 +1898,12 @@ struct KVPipelineGeneric[
     var state: PipelineState[Self.num_kv_stages]
 
     @inline(.always)
-    def __init__(out self, mbar: MBarType):
+    fn __init__(out self, mbar: MBarType):
         self.mbar = mbar
         self.state = {}
 
     @inline(.always)
-    def init(self):
+    fn init(self):
         # Consumer & Producer mbars: arrived by 1 thread performing TMA/mma
         comptime for i in range(Self.num_stages):
             self.mbar[i].init(Int32(Self.num_producer))
@@ -1912,21 +1912,21 @@ struct KVPipelineGeneric[
             self.mbar[i].init(Int32(Self.num_consumer))
 
     @inline(.always)
-    def producer_mbar[qk_stage: Int](self) -> MBarType:
+    fn producer_mbar[qk_stage: Int](self) -> MBarType:
         var idx: UInt32 = self.state.index()
         return self.mbar + UInt32(Self.num_qk_stages) * idx + qk_stage
 
     @inline(.always)
-    def consumer_mbar[qk_stage: Int](self, idx: UInt32) -> MBarType:
+    fn consumer_mbar[qk_stage: Int](self, idx: UInt32) -> MBarType:
         comptime const_offset = qk_stage + Self.num_stages
         return self.mbar + UInt32(Self.num_qk_stages) * idx + const_offset
 
     @inline(.always)
-    def consumer_mbar[qk_stage: Int](self) -> MBarType:
+    fn consumer_mbar[qk_stage: Int](self) -> MBarType:
         return self.consumer_mbar[qk_stage](self.state.index())
 
     @inline(.nodebug)
-    def producer_acquire[qk_stage: Int = Self.num_qk_stages - 1](self):
+    fn producer_acquire[qk_stage: Int = Self.num_qk_stages - 1](self):
         """
         Returns the dynamic pipe idx.
 
@@ -1937,11 +1937,11 @@ struct KVPipelineGeneric[
         self.consumer_mbar[qk_stage]()[].wait(self.state.phase())
 
     @inline(.nodebug)
-    def consumer_wait[qk_stage: Int = Self.num_qk_stages - 1](self):
+    fn consumer_wait[qk_stage: Int = Self.num_qk_stages - 1](self):
         self.producer_mbar[qk_stage]()[].wait(self.state.phase())
 
     @inline(.nodebug)
-    def consumer_release[
+    fn consumer_release[
         qk_stage: Int = Self.num_qk_stages - 1
     ](mut self, e: Int32):
         elect_mma_arrive(self.consumer_mbar[qk_stage](), e)
@@ -1951,7 +1951,7 @@ struct KVPipelineGeneric[
 
     @staticmethod
     @inline(.always)
-    def num_mbars() -> UInt32:
+    fn num_mbars() -> UInt32:
         return UInt32(2 * Self.num_qk_stages * Self.num_kv_stages)
 
 
@@ -1977,11 +1977,11 @@ struct DecodeSM100MiscMBars[
     # Generic barrier pair (producer + consumer) with num_stages slots.
 
     @inline(.always)
-    def __init__(out self, mbar_base: MBarType):
+    fn __init__(out self, mbar_base: MBarType):
         self.mbar_base = mbar_base
 
     @inline(.always)
-    def init(self):
+    fn init(self):
         # Layout: [prod[0..num_stages-1], cons[0..num_stages-1]]
         var s_pipe = MBarPipeline[Self.num_stages](self.mbar_base)
         # e.g. for S: 1 producer thread (elect in MMA warpgroup), 128 consumer threads (softmax warpgroup)
@@ -1992,15 +1992,15 @@ struct DecodeSM100MiscMBars[
         ]()
 
     @inline(.always)
-    def producer(self) -> ProducerPipeline[Self.num_stages]:
+    fn producer(self) -> ProducerPipeline[Self.num_stages]:
         return {self.mbar_base, self.mbar_base + Self.num_stages}
 
     @inline(.always)
-    def consumer(self) -> ConsumerPipeline[Self.num_stages]:
+    fn consumer(self) -> ConsumerPipeline[Self.num_stages]:
         return {self.mbar_base, self.mbar_base + Self.num_stages}
 
     @inline(.always)
-    def end(self) -> MBarType:
+    fn end(self) -> MBarType:
         # We consumed 2 * s_num_stages mbars: prod[2] + cons[2]
         return self.mbar_base + 2 * Self.num_stages
 
@@ -2016,21 +2016,21 @@ struct DecodeSProducer(TrivialRegisterPassable):
     var pipe: ProducerPipeline[Self.SNumStages]
 
     @inline(.always)
-    def __init__(out self, pipe: ProducerPipeline[Self.SNumStages]):
+    fn __init__(out self, pipe: ProducerPipeline[Self.SNumStages]):
         # Copy initialized pipeline (state: index=0, phase=1)
         self.pipe = pipe
 
     @inline(.always)
-    def acquire(self):
+    fn acquire(self):
         # Wait for softmax to mark this S slot "free"
         self.pipe.acquire()
 
     @inline(.always)
-    def slot_index(self) -> UInt32:
+    fn slot_index(self) -> UInt32:
         return self.pipe.state.index()
 
     @inline(.always)
-    def commit_mma(mut self, elect: Int32):
+    fn commit_mma(mut self, elect: Int32):
         # Signal "S slot is filled" to softmax
         self.pipe.commit_mma(elect)
         # Advance producer's stage/phase bookkeeping
@@ -2045,17 +2045,17 @@ struct DecodeSConsumer(TrivialRegisterPassable):
     var pipe: ConsumerPipeline[Self.SNumStages]
 
     @inline(.always)
-    def __init__(out self, pipe: ConsumerPipeline[Self.SNumStages]):
+    fn __init__(out self, pipe: ConsumerPipeline[Self.SNumStages]):
         self.pipe = pipe
 
     @inline(.always)
-    def wait(self) -> UInt32:
+    fn wait(self) -> UInt32:
         # Block until MMA has filled the current S slot
         self.pipe.wait()
         return self.pipe.state.index()
 
     @inline(.always)
-    def release(mut self):
+    fn release(mut self):
         # Mark this S slot as "consumed" so MMA can reuse it
         self.pipe.release()
 
@@ -2072,19 +2072,19 @@ struct DecodeSProducerN[num_stages: Int](TrivialRegisterPassable):
     var pipe: ProducerPipeline[Self.num_stages]
 
     @inline(.always)
-    def __init__(out self, pipe: ProducerPipeline[Self.num_stages]):
+    fn __init__(out self, pipe: ProducerPipeline[Self.num_stages]):
         self.pipe = pipe
 
     @inline(.always)
-    def acquire(self):
+    fn acquire(self):
         self.pipe.acquire()
 
     @inline(.always)
-    def slot_index(self) -> UInt32:
+    fn slot_index(self) -> UInt32:
         return self.pipe.state.index()
 
     @inline(.always)
-    def commit_mma(mut self, elect: Int32):
+    fn commit_mma(mut self, elect: Int32):
         self.pipe.commit_mma(elect)
         self.pipe.step()
 
@@ -2100,16 +2100,16 @@ struct DecodeSConsumerN[num_stages: Int](TrivialRegisterPassable):
     var pipe: ConsumerPipeline[Self.num_stages]
 
     @inline(.always)
-    def __init__(out self, pipe: ConsumerPipeline[Self.num_stages]):
+    fn __init__(out self, pipe: ConsumerPipeline[Self.num_stages]):
         self.pipe = pipe
 
     @inline(.always)
-    def wait(self) -> UInt32:
+    fn wait(self) -> UInt32:
         self.pipe.wait()
         return self.pipe.state.index()
 
     @inline(.always)
-    def release(mut self):
+    fn release(mut self):
         self.pipe.release()
 
 
@@ -2124,25 +2124,25 @@ struct DecodePProducer(TrivialRegisterPassable):
     var pipe: ProducerPipeline[Self.PNumStages]
 
     @inline(.always)
-    def __init__(out self, pipe: ProducerPipeline[Self.PNumStages]):
+    fn __init__(out self, pipe: ProducerPipeline[Self.PNumStages]):
         self.pipe = pipe
 
     # Softmax threads collectively wait until MMA has released P
     @inline(.always)
-    def acquire(self):
+    fn acquire(self):
         self.pipe.acquire()
         # -> consumer_mbar.wait(phase), all 128 threads see the same phase
 
     # After writing P, all 128 threads call commit()
     @inline(.nodebug)
-    def commit(mut self):
+    fn commit(mut self):
         self.pipe.commit()
         # -> producer_mbar.arrive() (128 arrivals total)
         # -> state.step() (phase toggles for next iteration)
 
     # optional helper
     @inline(.always)
-    def stage_index(self) -> UInt32:
+    fn stage_index(self) -> UInt32:
         return self.pipe.state.index()
 
 
@@ -2154,12 +2154,12 @@ struct DecodePConsumer(TrivialRegisterPassable):
     var pipe: ConsumerPipeline[Self.PNumStages]
 
     @inline(.always)
-    def __init__(out self, pipe: ConsumerPipeline[Self.PNumStages]):
+    fn __init__(out self, pipe: ConsumerPipeline[Self.PNumStages]):
         self.pipe = pipe
 
     # Should be called by MMA elect thread only
     @inline(.nodebug)
-    def wait(self) -> UInt32:
+    fn wait(self) -> UInt32:
         self.pipe.wait()
         return self.pipe.state.index()
         # -> producer_mbar.wait(phase)
@@ -2168,7 +2168,7 @@ struct DecodePConsumer(TrivialRegisterPassable):
     # Also called by MMA elect thread only
 
     @inline(.nodebug)
-    def release_mma(mut self, elect: Int32):
+    fn release_mma(mut self, elect: Int32):
         # Like KVPipeline.consumer_release but for generic pipeline
         var mbar = self.pipe.consumer_mbar()
         elect_mma_arrive(mbar, elect)
@@ -2187,19 +2187,19 @@ struct DecodePProducerN[num_stages: Int](TrivialRegisterPassable):
     var pipe: ProducerPipeline[Self.num_stages]
 
     @inline(.always)
-    def __init__(out self, pipe: ProducerPipeline[Self.num_stages]):
+    fn __init__(out self, pipe: ProducerPipeline[Self.num_stages]):
         self.pipe = pipe
 
     @inline(.always)
-    def acquire(self):
+    fn acquire(self):
         self.pipe.acquire()
 
     @inline(.nodebug)
-    def commit(mut self):
+    fn commit(mut self):
         self.pipe.commit()
 
     @inline(.always)
-    def stage_index(self) -> UInt32:
+    fn stage_index(self) -> UInt32:
         return self.pipe.state.index()
 
 
@@ -2214,16 +2214,16 @@ struct DecodePConsumerN[num_stages: Int](TrivialRegisterPassable):
     var pipe: ConsumerPipeline[Self.num_stages]
 
     @inline(.always)
-    def __init__(out self, pipe: ConsumerPipeline[Self.num_stages]):
+    fn __init__(out self, pipe: ConsumerPipeline[Self.num_stages]):
         self.pipe = pipe
 
     @inline(.nodebug)
-    def wait(self) -> UInt32:
+    fn wait(self) -> UInt32:
         self.pipe.wait()
         return self.pipe.state.index()
 
     @inline(.nodebug)
-    def release_mma(mut self, elect: Int32):
+    fn release_mma(mut self, elect: Int32):
         var mbar = self.pipe.consumer_mbar()
         elect_mma_arrive(mbar, elect)
         self.pipe.step()
@@ -2240,21 +2240,21 @@ struct DecodeOProducer(TrivialRegisterPassable):
     var pipe: ProducerPipeline[Self.ONumStages]
 
     @inline(.always)
-    def __init__(out self, pipe: ProducerPipeline[Self.ONumStages]):
+    fn __init__(out self, pipe: ProducerPipeline[Self.ONumStages]):
         # Copy initialized pipeline (state: index=0, phase=1)
         self.pipe = pipe
 
     @inline(.always)
-    def acquire(self):
+    fn acquire(self):
         # Wait for correction to mark this O slot "free"
         self.pipe.acquire()
 
     @inline(.always)
-    def slot_index(self) -> UInt32:
+    fn slot_index(self) -> UInt32:
         return self.pipe.state.index()
 
     @inline(.always)
-    def commit_mma(mut self, elect: Int32):
+    fn commit_mma(mut self, elect: Int32):
         # Signal "O slot is filled" to correction
         self.pipe.commit_mma(elect)
         # Advance producer's stage/phase bookkeeping
@@ -2269,17 +2269,17 @@ struct DecodeOConsumer(TrivialRegisterPassable):
     var pipe: ConsumerPipeline[Self.ONumStages]
 
     @inline(.always)
-    def __init__(out self, pipe: ConsumerPipeline[Self.ONumStages]):
+    fn __init__(out self, pipe: ConsumerPipeline[Self.ONumStages]):
         self.pipe = pipe
 
     @inline(.always)
-    def wait(self):
+    fn wait(self):
         # Block until MMA has filled the current O slot
         self.pipe.wait()
         _ = self.pipe.state.index()
 
     @inline(.always)
-    def release(mut self):
+    fn release(mut self):
         # Mark this O slot as "consumed" so MMA can reuse it
         self.pipe.release()
 
@@ -2295,18 +2295,18 @@ struct DecodeCProducer(TrivialRegisterPassable):
     var pipe: ProducerPipeline[Self.CNumStages]
 
     @inline(.always)
-    def __init__(out self, pipe: ProducerPipeline[Self.CNumStages]):
+    fn __init__(out self, pipe: ProducerPipeline[Self.CNumStages]):
         self.pipe = pipe
 
     # Softmax warpgroup: all 128 threads call acquire() before writing corr scalars
     @inline(.nodebug)
-    def acquire(self):
+    fn acquire(self):
         self.pipe.acquire()
         # -> consumer_mbar.wait(phase) on correction side (prev iteration)
 
     # After writing correction scalars for this O:
     @inline(.nodebug)
-    def commit(mut self):
+    fn commit(mut self):
         self.pipe.commit()
         # producer_mbar.arrive() from 128 threads + state.step()
 
@@ -2320,16 +2320,16 @@ struct DecodeCConsumer(TrivialRegisterPassable):
 
     # Correction warpgroup: all 128 threads wait until correction scalars are ready
     @inline(.always)
-    def __init__(out self, pipe: ConsumerPipeline[Self.CNumStages]):
+    fn __init__(out self, pipe: ConsumerPipeline[Self.CNumStages]):
         self.pipe = pipe
 
     @inline(.nodebug)
-    def wait(self):
+    fn wait(self):
         # perform producer_mbar.wait(phase)
         self.pipe.wait()
 
     @inline(.nodebug)
-    def release(mut self):
+    fn release(mut self):
         # perform consumer_mbar.arrive() from 128 threads + state.step()
         self.pipe.release()
 
@@ -2364,12 +2364,12 @@ struct OutPipeline[num_out_stages: Int, num_producer: Int, num_consumer: Int](
     var state: PipelineState[Self.num_stages]
 
     @inline(.always)
-    def __init__(out self, mbar: MBarType):
+    fn __init__(out self, mbar: MBarType):
         self.mbar = mbar
         self.state = {}
 
     @inline(.always)
-    def init(self):
+    fn init(self):
         # Consumer & Producer mbars: arrived by num_producer and num_consumer threads
         comptime for i in range(Self.num_stages):
             self.mbar[i].init(Int32(Self.num_producer))
@@ -2378,15 +2378,15 @@ struct OutPipeline[num_out_stages: Int, num_producer: Int, num_consumer: Int](
             (self.mbar + Self.num_stages)[i].init(Int32(Self.num_consumer))
 
     @inline(.always)
-    def producer_mbar(self) -> MBarType:
+    fn producer_mbar(self) -> MBarType:
         return self.mbar
 
     @inline(.always)
-    def consumer_mbar(self) -> MBarType:
+    fn consumer_mbar(self) -> MBarType:
         return self.mbar + Self.num_stages
 
     @inline(.nodebug)
-    def producer_acquire(self):
+    fn producer_acquire(self):
         """
         Returns the dynamic pipe idx.
         """
@@ -2394,18 +2394,18 @@ struct OutPipeline[num_out_stages: Int, num_producer: Int, num_consumer: Int](
         self.consumer_mbar()[idx].wait(self.state.phase())
 
     @inline(.nodebug)
-    def consumer_wait(self):
+    fn consumer_wait(self):
         var idx = self.state.index()
         self.producer_mbar()[idx].wait(self.state.phase())
 
     @inline(.nodebug)
-    def consumer_release[](mut self, e: Int32):
+    fn consumer_release[](mut self, e: Int32):
         var idx = self.state.index()
         elect_mma_arrive(self.consumer_mbar() + idx, e)
         self.state.step()
 
     @inline(.nodebug)
-    def producer_commit(mut self):
+    fn producer_commit(mut self):
         # All 128 producer threads should call this.
         # mbar was initialized with num_producer = WARPGROUP_SIZE,
         # so producer_mbar()[].arrive() must be called by each producer thread.
@@ -2415,7 +2415,7 @@ struct OutPipeline[num_out_stages: Int, num_producer: Int, num_consumer: Int](
 
     @staticmethod
     @inline(.always)
-    def num_mbars() -> UInt32:
+    fn num_mbars() -> UInt32:
         return UInt32(2 * Self.num_stages)
 
 
@@ -2449,7 +2449,7 @@ struct DecodeOutProducer[dtype: DType, config: MLA_SM100_Decode_Config](
     var smem: SharedMemPointer[Scalar[Self.dtype]]
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipe: Self.OutPipeType,
         smem: SharedMemPointer[Scalar[Self.dtype]],
@@ -2461,12 +2461,12 @@ struct DecodeOutProducer[dtype: DType, config: MLA_SM100_Decode_Config](
         self.pipe.state._phase = 1
 
     @inline(.always)
-    def init(self):
+    fn init(self):
         # Only producer OR consumer should call init(), not both.
         self.pipe.init()
 
     @inline(.always)
-    def stage_base_ptr(
+    fn stage_base_ptr(
         self, half_idx: Int
     ) -> SharedMemPointer[Scalar[Self.dtype]]:
         var stage_idx: UInt32 = self.pipe.state.index()
@@ -2478,16 +2478,16 @@ struct DecodeOutProducer[dtype: DType, config: MLA_SM100_Decode_Config](
         return self.smem + stage_offset
 
     @inline(.always)
-    def producer_mbar(self) -> MBarType:
+    fn producer_mbar(self) -> MBarType:
         return self.pipe.producer_mbar()
 
     @inline(.nodebug)
-    def acquire(self):
+    fn acquire(self):
         # Block until consumer has released this stage
         self.pipe.producer_acquire()
 
     @inline(.nodebug)
-    def commit_step(mut self):
+    fn commit_step(mut self):
         # After we have launched TMA copies for this stage
         # we advance producer's logical stage index.
 
@@ -2520,7 +2520,7 @@ struct DecodeOutConsumer[dtype: DType, config: MLA_SM100_Decode_Config](
     var smem: SharedMemPointer[Scalar[Self.dtype]]
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipe: Self.OutPipeType,
         smem: SharedMemPointer[Scalar[Self.dtype]],
@@ -2529,7 +2529,7 @@ struct DecodeOutConsumer[dtype: DType, config: MLA_SM100_Decode_Config](
         self.smem = smem
 
     @inline(.always)
-    def stage_base_ptr(
+    fn stage_base_ptr(
         self, half_idx: Int
     ) -> SharedMemPointer[Scalar[Self.dtype]]:
         var stage_idx: UInt32 = self.pipe.state.index()
@@ -2541,12 +2541,12 @@ struct DecodeOutConsumer[dtype: DType, config: MLA_SM100_Decode_Config](
         return self.smem + stage_offset
 
     @inline(.nodebug)
-    def wait(self):
+    fn wait(self):
         # Wait on producer mbar for (current index, current phase)
         self.pipe.consumer_wait()
 
     @inline(.nodebug)
-    def release(mut self, e: Int32):
+    fn release(mut self, e: Int32):
         # Signal "stage consumed" to the producer via consumer mbar
         self.pipe.consumer_release(e)
 
@@ -2587,7 +2587,7 @@ struct DecodeSM100QKTSS[
 
     @staticmethod
     @inline(.always)
-    def descriptor_q_block(
+    fn descriptor_q_block(
         q_smem: SharedMemPointer[Scalar[Self.operand_type]],
     ) -> MMASmemDescriptorPair:
         # Q: 64 x 64, k-major, same swizzle as TMA
@@ -2601,7 +2601,7 @@ struct DecodeSM100QKTSS[
 
     @staticmethod
     @inline(.always)
-    def descriptor_k_block(
+    fn descriptor_k_block(
         kv_smem: SharedMemPointer[Scalar[Self.operand_type]],
     ) -> MMASmemDescriptorPair:
         var base = kv_smem
@@ -2615,7 +2615,7 @@ struct DecodeSM100QKTSS[
 
     @staticmethod
     @inline(.always)
-    def mma[
+    fn mma[
         *, stage_idx: Int = 0
     ](
         a: MMASmemDescriptorPair,
@@ -2645,7 +2645,7 @@ struct DecodeSM100QKTSS[
 
     @staticmethod
     @inline(.always)
-    def mma_block[
+    fn mma_block[
         *, block_idx: Int, num_blocks: Int
     ](
         a: MMASmemDescriptorPair,
@@ -2714,7 +2714,7 @@ struct DecodeSM100PVSS[
 
     @staticmethod
     @inline(.always)
-    def descriptor_v_block(
+    fn descriptor_v_block(
         kv_smem: SharedMemPointer[Scalar[Self.operand_type]],
     ) -> MMASmemDescriptorPair:
         var base = kv_smem
@@ -2728,7 +2728,7 @@ struct DecodeSM100PVSS[
 
     @staticmethod
     @inline(.always)
-    def descriptor_p_block(
+    fn descriptor_p_block(
         p_smem: SharedMemPointer[Scalar[Self.operand_type]],
     ) -> MMASmemDescriptorPair:
         var base = p_smem
@@ -2742,7 +2742,7 @@ struct DecodeSM100PVSS[
 
     @staticmethod
     @inline(.always)
-    def mma[
+    fn mma[
         *, stage_idx: Int = 0
     ](
         a: MMASmemDescriptorPair,
@@ -2808,7 +2808,7 @@ struct DecodeSM100QKTTS[
 
     @staticmethod
     @inline(.always)
-    def descriptor_k_block(
+    fn descriptor_k_block(
         kv_smem: SharedMemPointer[Scalar[Self.operand_type]],
     ) -> MMASmemDescriptorPair:
         var base = kv_smem
@@ -2822,7 +2822,7 @@ struct DecodeSM100QKTTS[
 
     @staticmethod
     @inline(.always)
-    def mma[
+    fn mma[
         *, stage_idx: Int = 0
     ](
         a: UInt32,
@@ -2883,7 +2883,7 @@ struct DecodeSM100QKTSS_FP8[
 
     @staticmethod
     @inline(.always)
-    def descriptor_q_block(
+    fn descriptor_q_block(
         q_smem: SharedMemPointer[Scalar[Self.operand_type]],
     ) -> MMASmemDescriptorPair:
         var base = q_smem
@@ -2896,7 +2896,7 @@ struct DecodeSM100QKTSS_FP8[
 
     @staticmethod
     @inline(.always)
-    def descriptor_k_block(
+    fn descriptor_k_block(
         kv_smem: SharedMemPointer[Scalar[Self.operand_type]],
     ) -> MMASmemDescriptorPair:
         var base = kv_smem
@@ -2909,7 +2909,7 @@ struct DecodeSM100QKTSS_FP8[
 
     @staticmethod
     @inline(.always)
-    def mma[
+    fn mma[
         *, stage_idx: Int = 0
     ](
         a: MMASmemDescriptorPair,
@@ -2979,7 +2979,7 @@ struct DecodeSM100QKTSS_Content_FP8[
 
     @staticmethod
     @inline(.always)
-    def descriptor_q_block(
+    fn descriptor_q_block(
         q_smem: SharedMemPointer[Scalar[Self.operand_type]],
     ) -> MMASmemDescriptorPair:
         var base = q_smem
@@ -2992,7 +2992,7 @@ struct DecodeSM100QKTSS_Content_FP8[
 
     @staticmethod
     @inline(.always)
-    def descriptor_k_block(
+    fn descriptor_k_block(
         kv_smem: SharedMemPointer[Scalar[Self.operand_type]],
     ) -> MMASmemDescriptorPair:
         var base = kv_smem
@@ -3005,7 +3005,7 @@ struct DecodeSM100QKTSS_Content_FP8[
 
     @staticmethod
     @inline(.always)
-    def mma[
+    fn mma[
         *, stage_idx: Int = 0
     ](
         a: MMASmemDescriptorPair,
@@ -3075,7 +3075,7 @@ struct DecodeSM100QKTSS_Rope_BF16[
 
     @staticmethod
     @inline(.always)
-    def descriptor_q_block(
+    fn descriptor_q_block(
         q_smem: SharedMemPointer[Scalar[Self.operand_type]],
     ) -> MMASmemDescriptorPair:
         var base = q_smem
@@ -3088,7 +3088,7 @@ struct DecodeSM100QKTSS_Rope_BF16[
 
     @staticmethod
     @inline(.always)
-    def descriptor_k_block(
+    fn descriptor_k_block(
         kv_smem: SharedMemPointer[Scalar[Self.operand_type]],
     ) -> MMASmemDescriptorPair:
         var base = kv_smem
@@ -3101,7 +3101,7 @@ struct DecodeSM100QKTSS_Rope_BF16[
 
     @staticmethod
     @inline(.always)
-    def mma[
+    fn mma[
         *, stage_idx: Int = 0
     ](
         a: MMASmemDescriptorPair,
@@ -3172,7 +3172,7 @@ struct DecodeSM100PVSS_FP8[
 
     @staticmethod
     @inline(.always)
-    def descriptor_v_block(
+    fn descriptor_v_block(
         kv_smem: SharedMemPointer[Scalar[Self.operand_type]],
     ) -> MMASmemDescriptorPair:
         var base = kv_smem
@@ -3185,7 +3185,7 @@ struct DecodeSM100PVSS_FP8[
 
     @staticmethod
     @inline(.always)
-    def descriptor_p_block(
+    fn descriptor_p_block(
         p_smem: SharedMemPointer[Scalar[Self.operand_type]],
     ) -> MMASmemDescriptorPair:
         var base = p_smem
@@ -3198,7 +3198,7 @@ struct DecodeSM100PVSS_FP8[
 
     @staticmethod
     @inline(.always)
-    def mma[
+    fn mma[
         *, stage_idx: Int = 0
     ](
         a: MMASmemDescriptorPair,
@@ -3234,7 +3234,7 @@ struct DecodeSM100PVSS_FP8[
 
 
 @inline(.always)
-def write_bf16x2_row_to_smem_chunked[
+fn write_bf16x2_row_to_smem_chunked[
     local_tile_size: Int,
     *,
     out_dtype: DType,
@@ -3320,7 +3320,7 @@ def write_bf16x2_row_to_smem_chunked[
 
 
 @inline(.always)
-def write_fp8_row_to_smem_chunked[
+fn write_fp8_row_to_smem_chunked[
     local_tile_size: Int,
     *,
     out_dtype: DType,
@@ -3414,7 +3414,7 @@ def write_fp8_row_to_smem_chunked[
 
 
 @inline(.always)
-def st_shared_v4_b32_at_fp8_elem_off[
+fn st_shared_v4_b32_at_fp8_elem_off[
     out_dtype: DType
 ](
     dst_fp8: UnsafePointer[
@@ -3441,7 +3441,7 @@ def st_shared_v4_b32_at_fp8_elem_off[
 
 
 @inline(.always)
-def ld_shared_v4_u32(
+fn ld_shared_v4_u32(
     src_u8: UnsafePointer[mut=True, UInt8, _, address_space=.SHARED],
     byte_off: Int,
 ) -> SIMD[.uint32, 4]:
@@ -3463,7 +3463,7 @@ def ld_shared_v4_u32(
 
 
 @inline(.always)
-def cvt_fp8x8_from_2xu32_to_bf16x8_packed_u32x4[
+fn cvt_fp8x8_from_2xu32_to_bf16x8_packed_u32x4[
     *,
     fp8_dtype: DType,
     out_dtype: DType,
@@ -3489,7 +3489,7 @@ def cvt_fp8x8_from_2xu32_to_bf16x8_packed_u32x4[
 
 
 @inline(.always)
-def cvt_fp8x16_from_u32x4_to_bf16x16_packed_2xu32x4[
+fn cvt_fp8x16_from_u32x4_to_bf16x16_packed_2xu32x4[
     *,
     fp8_dtype: DType,
     out_dtype: DType,
@@ -3506,7 +3506,7 @@ def cvt_fp8x16_from_u32x4_to_bf16x16_packed_2xu32x4[
 
 
 @inline(.always)
-def st_shared_v4_b32_at_bf16_elem_off[
+fn st_shared_v4_b32_at_bf16_elem_off[
     out_dtype: DType
 ](
     dst_bf16: UnsafePointer[
@@ -3532,7 +3532,7 @@ def st_shared_v4_b32_at_bf16_elem_off[
 
 
 @inline(.always)
-def e8m0_to_bf16_broadcast(scale_byte: UInt8) -> UInt32:
+fn e8m0_to_bf16_broadcast(scale_byte: UInt8) -> UInt32:
     """Convert an e8m0 scale byte to a bf16 value broadcast into both halves of a uint32.
 
     e8m0 format: value = 2^(byte - 127). The bf16 representation is
@@ -3550,7 +3550,7 @@ def e8m0_to_bf16_broadcast(scale_byte: UInt8) -> UInt32:
 
 
 @inline(.always)
-def hmul2_bf16x8_by_scalar[
+fn hmul2_bf16x8_by_scalar[
     out_dtype: DType,
 ](packed: SIMD[.uint32, 4], scale_bf16: UInt32) -> SIMD[.uint32, 4]:
     """Multiply 8 packed bf16 values (in 4 uint32 registers) by a bf16x2 scalar broadcast.
@@ -3580,7 +3580,7 @@ def hmul2_bf16x8_by_scalar[
 # MLA decoding softmax Pipeline
 # --------------------------------------------------------------------------
 @inline(.always)
-def clamped_index_coordinate(
+fn clamped_index_coordinate(
     var prompt_idx: UInt32,
     var q_head_idx: UInt32,
     var q_idx_abs: UInt32,
@@ -3696,7 +3696,7 @@ struct MLA_SM100_Decode_Common[
     # --------------------------------------------------------------------------
     @staticmethod
     @inline(.always)
-    def pdl_early_exit[
+    fn pdl_early_exit[
         # When True, the fold caller owns all q_max_seq_len LSE
         # slots and must emit -inf to each.
         fold_q: Bool = False,
@@ -3752,7 +3752,7 @@ struct MLA_SM100_Decode_Common[
     # --------------------------------------------------------------------------
     @staticmethod
     @inline(.always)
-    def load_kv(
+    fn load_kv(
         tma: KVTMATile[
             dtype=Self.kv_type,
             swizzle_mode=Self.config.kv_tma_swizzle_mode,
@@ -3775,7 +3775,7 @@ struct MLA_SM100_Decode_Common[
 
     @staticmethod
     @inline(.always)
-    def load_q(
+    fn load_q(
         tma: QOTMATile[
             dtype=Self.q_type,
             BM=Self.config.BM,  # tile_m =64
@@ -3797,7 +3797,7 @@ struct MLA_SM100_Decode_Common[
 
     @staticmethod
     @inline(.always)
-    def apply_mask[
+    fn apply_mask[
         half_load: Int,
         NonCausalMask: Bool,
         CausalMask: Bool,
@@ -4025,7 +4025,7 @@ struct MLA_SM100_Decode_Common[
 
     @staticmethod
     @inline(.always)
-    def Softmax[
+    fn Softmax[
         native_fp8: Bool = False,
         num_sp_stages: Int = 2,
         fp8_p_stage_stride: Int = 0,
@@ -4780,7 +4780,7 @@ struct MLA_SM100_Decode_Common[
     # --------------------------------------------------------------------------
     @staticmethod
     @inline(.always)
-    def Correction[
+    fn Correction[
         _op_sparse: Bool = False,
         _op_has_extra_kv: Bool = False,
         _OpTopkLengthsPtrType: OptionalPointer = NullPointer[DType.int32],
@@ -4935,7 +4935,7 @@ struct MLA_SM100_Decode_Common[
     # O_tmem wait and release as it starts one stage before MMA
     @staticmethod
     @inline(.always)
-    def store[
+    fn store[
         _op_sparse: Bool = False,
         _op_has_extra_kv: Bool = False,
         _OpTopkLengthsPtrType: OptionalPointer = NullPointer[DType.int32],

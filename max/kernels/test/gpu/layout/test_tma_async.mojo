@@ -38,7 +38,7 @@ from std.testing import assert_equal
 
 # Test loading a single 2d tile.
 @__llvm_arg_metadata(tma_tile, `nvvm.grid_constant`)
-def test_tma_load_kernel[
+fn test_tma_load_kernel[
     dtype: DType,
     layout: Layout,
     tile_shape: Coord,
@@ -89,7 +89,7 @@ def test_tma_load_kernel[
 
 # Test loading tiles along the last axis.
 @__llvm_arg_metadata(tma_tile, `nvvm.grid_constant`)
-def test_tma_multiple_loads_kernel[
+fn test_tma_multiple_loads_kernel[
     dtype: DType,
     layout: Layout,
     tile_shape: Coord,
@@ -147,7 +147,7 @@ def test_tma_multiple_loads_kernel[
         copy_sram_to_dram[thread_layout](dst_tile, tile)
 
 
-def test_tma_load_row_major[
+fn test_tma_load_row_major[
     dtype: DType,
     src_layout: Layout,
     tile_layout: Layout,
@@ -233,7 +233,7 @@ def test_tma_load_row_major[
 
 
 @__llvm_arg_metadata(tma_tile, `nvvm.grid_constant`)
-def test_tma_async_store_kernel[
+fn test_tma_async_store_kernel[
     dtype: DType,
     tile_shape_param: Coord,
     desc_shape_param: Coord,
@@ -272,7 +272,7 @@ def test_tma_async_store_kernel[
 
 
 @__llvm_arg_metadata(tma_tile, `nvvm.grid_constant`)
-def test_tma_async_multiple_store_kernel[
+fn test_tma_async_multiple_store_kernel[
     dtype: DType,
     tile_shape_param: Coord,
     thread_layout: TileLayout,
@@ -316,7 +316,7 @@ def test_tma_async_multiple_store_kernel[
         barrier()
 
 
-def test_tma_async_store[
+fn test_tma_async_store[
     src_layout: Layout,
     tile_layout: Layout,
     dst_layout: Layout,
@@ -402,7 +402,7 @@ def test_tma_async_store[
 # Test loading tiles along the last axis.
 @__llvm_arg_metadata(a_tma_tile, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_tma_tile, `nvvm.grid_constant`)
-def test_tma_loads_two_buffers_kernel[
+fn test_tma_loads_two_buffers_kernel[
     dtype: DType,
     a_layout: Layout,
     b_layout: Layout,
@@ -493,7 +493,7 @@ def test_tma_loads_two_buffers_kernel[
         copy_sram_to_dram[b_thread_layout](b_dst_tile, b_tile)
 
 
-def test_tma_load_two_buffers_row_major[
+fn test_tma_load_two_buffers_row_major[
     src_layout: Layout, tile_layout: Layout, load_along_last_dim: Bool = False
 ](ctx: DeviceContext) raises:
     comptime M = src_layout.shape[0].value()
@@ -598,7 +598,7 @@ def test_tma_load_two_buffers_row_major[
 @__llvm_arg_metadata(b_tma_dst_tile, `nvvm.grid_constant`)
 @__llvm_arg_metadata(a_tma_src_tile, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_tma_src_tile, `nvvm.grid_constant`)
-def test_tma_loads_and_store_two_buffers_kernel[
+fn test_tma_loads_and_store_two_buffers_kernel[
     dtype: DType,
     a_tile_shape: Coord,
     b_tile_shape: Coord,
@@ -683,7 +683,7 @@ def test_tma_loads_and_store_two_buffers_kernel[
         cp_async_bulk_wait_group[0]()
 
 
-def test_tma_load_and_store_two_buffers_row_major[
+fn test_tma_load_and_store_two_buffers_row_major[
     src_layout: Layout, tile_layout: Layout, dst_layout: Layout
 ](ctx: DeviceContext) raises:
     comptime M = src_layout.shape[0].value()
@@ -793,7 +793,7 @@ def test_tma_load_and_store_two_buffers_row_major[
     _ = b_dst^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         print("test_tma_load_f32")
         test_tma_load_row_major[

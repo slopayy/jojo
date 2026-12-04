@@ -22,7 +22,7 @@ from std.os import setenv
 from std.ffi import c_int, external_call
 
 
-def setenv(var name: String, var value: String, overwrite: Bool = True) -> Bool:
+fn setenv(var name: String, var value: String, overwrite: Bool = True) -> Bool:
     """Changes or adds an environment variable.
 
     Constraints:
@@ -46,7 +46,7 @@ def setenv(var name: String, var value: String, overwrite: Bool = True) -> Bool:
     return status == 0
 
 
-def unsetenv(var name: String) -> Bool:
+fn unsetenv(var name: String) -> Bool:
     """Unsets an environment variable.
 
     Args:
@@ -58,7 +58,7 @@ def unsetenv(var name: String) -> Bool:
     return external_call["unsetenv", c_int](name.as_c_string_span()) == 0
 
 
-def getenv(var name: String, default: String = "") -> String:
+fn getenv(var name: String, default: String = "") -> String:
     """Returns the value of the given environment variable.
 
     Constraints:

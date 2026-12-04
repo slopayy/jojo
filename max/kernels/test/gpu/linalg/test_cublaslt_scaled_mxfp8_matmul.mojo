@@ -31,7 +31,7 @@ from linalg.block_scaled_quantization import naive_block_scaled_matmul
 from max.gpu.compute.arch.mma_nvidia_sm100 import UMMAKind
 
 
-def test_scaled_mxfp8_cublaslt[
+fn test_scaled_mxfp8_cublaslt[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -223,7 +223,7 @@ def test_scaled_mxfp8_cublaslt[
     )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_scaled_mxfp8_cublaslt[
             .float8_e4m3fn,

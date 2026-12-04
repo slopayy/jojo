@@ -31,17 +31,17 @@ struct Grid(Copyable, Writable):
     # Indexing
     # ===-------------------------------------------------------------------===#
 
-    def __getitem__(self, row: Int, col: Int) -> Int:
+    fn __getitem__(self, row: Int, col: Int) -> Int:
         return self.data[row][col]
 
-    def __setitem__(mut self, row: Int, col: Int, value: Int) -> None:
+    fn __setitem__(mut self, row: Int, col: Int, value: Int) -> None:
         self.data[row][col] = value
 
     # ===-------------------------------------------------------------------===#
     # Trait implementations
     # ===-------------------------------------------------------------------===#
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         # Iterate through rows 0 through rows-1
         for row in range(self.rows):
             # Iterate through columns 0 through cols-1
@@ -61,7 +61,7 @@ struct Grid(Copyable, Writable):
     # ===-------------------------------------------------------------------===#
 
     @staticmethod
-    def glider() -> Self:
+    fn glider() -> Self:
         var glider = [
             [0, 1, 0, 0, 0, 0, 0, 0],
             [0, 0, 1, 0, 0, 0, 0, 0],
@@ -75,7 +75,7 @@ struct Grid(Copyable, Writable):
         return Grid(8, 8, glider^)
 
     @staticmethod
-    def random(rows: Int, cols: Int, seed: Optional[Int] = None) -> Self:
+    fn random(rows: Int, cols: Int, seed: Optional[Int] = None) -> Self:
         if case .Some(seed) = seed:
             random.seed(seed)
         else:
@@ -97,7 +97,7 @@ struct Grid(Copyable, Writable):
     # Methods
     # ===-------------------------------------------------------------------===#
 
-    def evolve(self) -> Self:
+    fn evolve(self) -> Self:
         var next_generation = List[List[Int]]()
 
         for row in range(self.rows):

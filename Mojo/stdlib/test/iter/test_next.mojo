@@ -14,7 +14,7 @@
 from std.testing import TestSuite, assert_equal, assert_raises
 
 
-def test_next() raises:
+fn test_next() raises:
     var l = [1, 2, 3]
 
     var it = iter(l)
@@ -32,5 +32,5 @@ def test_next() raises:
         _ = next(it2)  # raises StopIteration
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -24,7 +24,7 @@ from layout.math import outer_product_acc
 from layout.tile_io import copy_dram_to_sram as copy_tile_dram_to_sram
 
 
-def naive_matmul[
+fn naive_matmul[
     layout_dst: TensorLayout,
     layout_lhs: TensorLayout,
     layout_rhs: TensorLayout,
@@ -45,7 +45,7 @@ def naive_matmul[
         )
 
 
-def test_naive_matmul_kernel[
+fn test_naive_matmul_kernel[
     M: Int = 8, N: Int = 8, K: Int = 8
 ](ctx: DeviceContext) raises:
     print("=== test_naive_matmul_kernel")
@@ -93,7 +93,7 @@ def test_naive_matmul_kernel[
         print()
 
 
-def sram_blocked_matmul[
+fn sram_blocked_matmul[
     layout_dst: TensorLayout,
     layout_lhs: TensorLayout,
     layout_rhs: TensorLayout,
@@ -187,7 +187,7 @@ def sram_blocked_matmul[
             dst_local_tile[m, n] = dst_register_tile[m, n]
 
 
-def test_sram_blocked_matmul(ctx: DeviceContext) raises:
+fn test_sram_blocked_matmul(ctx: DeviceContext) raises:
     print("=== test_sram_blocked_matmul")
     comptime M = 8
     comptime N = 8
@@ -244,7 +244,7 @@ def test_sram_blocked_matmul(ctx: DeviceContext) raises:
         print()
 
 
-def single_warp_mma_sync_m16n8k8[
+fn single_warp_mma_sync_m16n8k8[
     layout_c: TensorLayout,
     layout_a: TensorLayout,
     layout_b: TensorLayout,
@@ -329,7 +329,7 @@ def single_warp_mma_sync_m16n8k8[
     mat_c_mma[thread_x, thread_y, 1, 1] = vec_d[3]
 
 
-def test_single_warp_tf32_m16n8k8_matmul(ctx: DeviceContext) raises:
+fn test_single_warp_tf32_m16n8k8_matmul(ctx: DeviceContext) raises:
     print("=== single_warp_tf32_m16n8k8_matmul")
     comptime M = 16
     comptime N = 8
@@ -370,7 +370,7 @@ def test_single_warp_tf32_m16n8k8_matmul(ctx: DeviceContext) raises:
         print()
 
 
-def sram_blocked_matmul_dynamic_nd_buffer[
+fn sram_blocked_matmul_dynamic_nd_buffer[
     thread_layout: MixedLayout,
     DstLayoutType: TensorLayout,
     LhsLayoutType: TensorLayout,
@@ -452,7 +452,7 @@ def sram_blocked_matmul_dynamic_nd_buffer[
             ] = dst_register_tile[m, n]
 
 
-def test_sram_blocked_matmul_dynamic_nd_buffer(ctx: DeviceContext) raises:
+fn test_sram_blocked_matmul_dynamic_nd_buffer(ctx: DeviceContext) raises:
     print("=== test_sram_blocked_matmul_dynamic_nd_buffer")
     comptime M = 8
     comptime N = 8
@@ -516,7 +516,7 @@ def test_sram_blocked_matmul_dynamic_nd_buffer(ctx: DeviceContext) raises:
         print("")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # CHECK: === test_naive_matmul_kernel
         # CHECK: 1120.0   1148.0   1176.0   1204.0   1232.0   1260.0   1288.0   1316.0

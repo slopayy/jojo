@@ -19,7 +19,7 @@ from nn.pool import PoolMethod, avg_pool, max_pool, pool_shape_impl
 from std.testing import assert_almost_equal, assert_equal
 
 
-def pool[
+fn pool[
     count_boundary: Bool = False
 ](
     pool_method: PoolMethod,
@@ -64,7 +64,7 @@ def pool[
 
 
 # CHECK-LABEL: test_max_pool_2d
-def test_max_pool_2d() raises:
+fn test_max_pool_2d() raises:
     print("== test_max_pool_2d")
 
     # output should have form
@@ -100,7 +100,7 @@ def test_max_pool_2d() raises:
 
 
 # CHECK-LABEL: test_avg_pool_2d
-def test_avg_pool_2d() raises:
+fn test_avg_pool_2d() raises:
     print("== test_avg_pool_2d")
 
     # output should have form
@@ -135,7 +135,7 @@ def test_avg_pool_2d() raises:
     assert_equal(output_tensor[1, 1, 1, 1], 120)
 
 
-def test_avg_pool_2d_with_padding[
+fn test_avg_pool_2d_with_padding[
     count_boundary: Bool = False
 ](output_tensor: TileTensor[mut=True, .float32, ...]) raises:
     var in_stack = Array[Float32, 1 * 7 * 7 * 1](fill={})
@@ -167,7 +167,7 @@ def test_avg_pool_2d_with_padding[
 
 
 # CHECK-LABEL: test_avg_pool_2d_count_boundary: True
-def test_avg_pool_2d_with_padding_true() raises:
+fn test_avg_pool_2d_with_padding_true() raises:
     print("== test_avg_pool_2d_count_boundary: True")
     var out_stack = Array[Float32, 1 * 7 * 7 * 1](fill=0)
     var output_tensor = TileTensor(out_stack, row_major[1, 7, 7, 1]())
@@ -225,7 +225,7 @@ def test_avg_pool_2d_with_padding_true() raises:
 
 
 # CHECK-LABEL: test_avg_pool_2d_count_boundary: False
-def test_avg_pool_2d_with_padding_false() raises:
+fn test_avg_pool_2d_with_padding_false() raises:
     print("== test_avg_pool_2d_count_boundary: False")
     var out_stack = Array[Float32, 1 * 7 * 7 * 1](fill=0)
     var output_tensor = TileTensor(out_stack, row_major[1, 7, 7, 1]())
@@ -283,7 +283,7 @@ def test_avg_pool_2d_with_padding_false() raises:
     assert_almost_equal(output_tensor[0, 6, 6, 0], 44.0000, atol=1e-4)
 
 
-def pool_ceil_test[
+fn pool_ceil_test[
     count_boundary: Bool = False, ceil_mode: Bool = True
 ](
     pool_method: PoolMethod,
@@ -345,7 +345,7 @@ def pool_ceil_test[
 
 
 # CHECK-LABEL: test_max_pool_2d_ceil
-def test_maxpool_2d_ceil() raises:
+fn test_maxpool_2d_ceil() raises:
     print("== test_max_pool_2d_ceil")
     var out_stack = Array[Float32, 1 * 2 * 2 * 1](fill=0)
     var output_tensor = TileTensor(out_stack, row_major[1, 2, 2, 1]())
@@ -357,7 +357,7 @@ def test_maxpool_2d_ceil() raises:
 
 
 # CHECK-LABEL: test_average_pool_2d_ceil_exclude_bound
-def test_average_pool_2d_ceil_exclude_bound() raises:
+fn test_average_pool_2d_ceil_exclude_bound() raises:
     print("== test_average_pool_2d_ceil_exclude_bound")
     var out_stack = Array[Float32, 1 * 2 * 2 * 1](fill=0)
     var output_tensor = TileTensor(out_stack, row_major[1, 2, 2, 1]())
@@ -369,7 +369,7 @@ def test_average_pool_2d_ceil_exclude_bound() raises:
 
 
 # CHECK-LABEL: test_average_pool_2d_ceil_include_bound
-def test_average_pool_2d_ceil_include_bound() raises:
+fn test_average_pool_2d_ceil_include_bound() raises:
     print("== test_average_pool_2d_ceil_include_bound")
     var out_stack = Array[Float32, 1 * 2 * 2 * 1](fill=0)
     var output_tensor = TileTensor(out_stack, row_major[1, 2, 2, 1]())
@@ -381,7 +381,7 @@ def test_average_pool_2d_ceil_include_bound() raises:
 
 
 # CHECK-LABEL: test_max_pool_pad_dilation_2d
-def test_max_pool_pad_dilation_2d() raises:
+fn test_max_pool_pad_dilation_2d() raises:
     print("== test_max_pool_pad_dilation_2d")
 
     var in_stack = Array[Float32, 1 * 4 * 4 * 1](fill={})
@@ -419,7 +419,7 @@ def test_max_pool_pad_dilation_2d() raises:
     assert_almost_equal(output_tensor[0, 0, 2, 0], 15.0000, atol=1e-4)
 
 
-def main() raises:
+fn main() raises:
     test_max_pool_2d()
     test_avg_pool_2d()
     test_avg_pool_2d_with_padding_true()

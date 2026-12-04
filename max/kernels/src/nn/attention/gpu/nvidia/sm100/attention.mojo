@@ -161,7 +161,7 @@ struct FA4Config[
     comptime num_correction_cols = 1
 
     @inline(.always)
-    def BM_eff(self) -> Int:
+    fn BM_eff(self) -> Int:
         """Number of distinct sequence positions per full tile.
         When fuse_gqa, each tile covers BM // group seq positions x group heads.
         """
@@ -170,18 +170,18 @@ struct FA4Config[
         return self.BM
 
     @inline(.always)
-    def gqa_pad_rows(self) -> Int:
+    fn gqa_pad_rows(self) -> Int:
         """Tile rows left unused when the GQA group does not divide `BM`."""
         if self.fuse_gqa:
             return self.BM % self.group
         return 0
 
     @inline(.always)
-    def cta_group(self) -> Int:
+    fn cta_group(self) -> Int:
         return 2 if self.pair_cta else 1
 
     @inline(.always)
-    def cluster_size(self) -> Int:
+    fn cluster_size(self) -> Int:
         """CTAs per launch cluster.
 
         Unifies the two cluster uses: `cta_group` (pair-CTA shares one MMA
@@ -195,19 +195,19 @@ struct FA4Config[
         return self.cta_group() * self.splitk_partitions
 
     @inline(.always)
-    def PairBM_eff(self) -> Int:
+    fn PairBM_eff(self) -> Int:
         """Sequence positions covered by both CTAs in a pair."""
         return self.BM_eff() * self.cta_group()
 
     @inline(.always)
-    def v_cols_per_cta(self) -> Int:
+    fn v_cols_per_cta(self) -> Int:
         """V columns stored in this CTA's SMEM."""
         if self.pair_cta:
             return self.padded_ov_depth // 2
         return self.padded_ov_depth
 
     @inline(.always)
-    def v_box_cols(self) -> Int:
+    fn v_box_cols(self) -> Int:
         """V TMA box depth (columns) per issued V load.
 
         WS shared sub-tile ring: V is depth-split into `num_qk_stages` 256x64
@@ -225,7 +225,7 @@ struct FA4Config[
         return self.v_cols_per_cta()
 
     @inline(.always)
-    def v_e_chunk_rows(self) -> Int:
+    fn v_e_chunk_rows(self) -> Int:
         """Layout-E (`m_pack == 2`) V reduction-chunk KEY-row count.
 
         NOT the TMA box row count -- deliberately not named `..._box_rows`. This
@@ -249,7 +249,7 @@ struct FA4Config[
         return (self.BN // self.m_pack) // self.num_qk_stages
 
     @inline(.always)
-    def v_e_box_cols(self) -> Int:
+    fn v_e_box_cols(self) -> Int:
         """Layout-E (`m_pack == 2`) V TMA box depth (columns) per issued
         sub-tile: the FULL `padded_ov_depth`, since Layout-E splits V by KEY
         (reduction), not by depth. Counterpart of `v_e_chunk_rows()`.
@@ -261,7 +261,7 @@ struct FA4Config[
         return self.padded_ov_depth
 
     @inline(.always)
-    def v_tma_box_rows(self, page_size: Int) -> Int:
+    fn v_tma_box_rows(self, page_size: Int) -> Int:
         """V TMA box KEY-row count for this config's layout.
 
         The single selector every V TMA type-param site routes through
@@ -302,7 +302,7 @@ struct FA4Config[
         return kv_sub_tile_rows(rows, page_size)
 
     @inline(.always)
-    def v_tma_box_cols(self) -> Int:
+    fn v_tma_box_cols(self) -> Int:
         """V TMA box depth (columns) for this config's layout.
 
         Sibling of `v_tma_box_rows()`: Layout-E (`m_pack == 2`) uses the
@@ -325,7 +325,7 @@ struct FA4Config[
         return self.v_box_cols()
 
     @inline(.always)
-    def v_tma_tile_rows(self) -> Int:
+    fn v_tma_tile_rows(self) -> Int:
         """V TMA *tile* row stride at the issue site (`BN // num_v_sub_tiles`),
         NOT the box row count -- feeding the fold's `box_rows == tile_rows`
         test the box rows makes it vacuously true; feeding it `BN` pinned the
@@ -341,7 +341,7 @@ struct FA4Config[
         return self.BN
 
     @inline(.always)
-    def nope_cols_per_cta(self) -> Int:
+    fn nope_cols_per_cta(self) -> Int:
         """K_nope columns stored in this CTA's SMEM (per-CTA padded nope width).
 
         Sibling of `v_cols_per_cta()` on `padded_nope_depth`. Equals
@@ -352,7 +352,7 @@ struct FA4Config[
         return self.padded_nope_depth
 
     @inline(.always)
-    def shared_kv_cols(self) -> Int:
+    fn shared_kv_cols(self) -> Int:
         """Un-halved width of one shared K_nope/V SMEM stage.
 
         K_nope (padded_nope_depth) and V (padded_ov_depth) share one buffer, so
@@ -363,7 +363,7 @@ struct FA4Config[
         return max(self.padded_nope_depth, self.padded_ov_depth)
 
     @inline(.always)
-    def pv_partitions(self) -> Int:
+    fn pv_partitions(self) -> Int:
         """Independent key partitions the P@V accumulator of one warpgroup holds.
 
         Default (`ws_shared_key == False`): each of the `m_pack` packed-TMEM
@@ -376,7 +376,7 @@ struct FA4Config[
 
     @staticmethod
     @inline(.always)
-    def _o_phys_cols(
+    fn _o_phys_cols(
         padded_ov_depth: Int, m_pack: Int, ws_shared_key: Bool
     ) -> Int:
         """Physical TMEM columns one O accumulator occupies.
@@ -399,7 +399,7 @@ struct FA4Config[
         return padded_ov_depth
 
     @inline(.always)
-    def o_phys_cols(self) -> Int:
+    fn o_phys_cols(self) -> Int:
         """Physical TMEM columns one O accumulator occupies.
 
         Thin forward to `_o_phys_cols`, which `__init__` also calls -- the two
@@ -410,7 +410,7 @@ struct FA4Config[
         )
 
     @inline(.always)
-    def ws_epilogue_stage_f32(self) -> Int:
+    fn ws_epilogue_stage_f32(self) -> Int:
         """Per-warpgroup Level-1 raw-O staging, in f32 slots.
 
         `m_pack * BM * ov_depth` is **128 KiB per warpgroup** at Layout-G /
@@ -435,7 +435,7 @@ struct FA4Config[
         return self.m_pack * self.BM * self.ov_depth
 
     @inline(.always)
-    def ws_epilogue_ml_f32(self) -> Int:
+    fn ws_epilogue_ml_f32(self) -> Int:
         """Per-warpgroup Level-1 `(m, l)` staging, in f32 slots.
 
         Zero under shared-key for the same reason as the O staging: the row max
@@ -448,7 +448,7 @@ struct FA4Config[
         return self.m_pack * self.BM * 2
 
     @inline(.always)
-    def ws_epilogue_f32_slots(self) -> Int:
+    fn ws_epilogue_f32_slots(self) -> Int:
         """Total f32 slots the WS epilogue carves from the dead Q+KV span.
 
         `2 * (stage + ml)` for the two warpgroups' Level 1, plus the single
@@ -475,7 +475,7 @@ struct FA4Config[
         )
 
     @inline(.always)
-    def ws_epilogue_o_f32_offset(self) -> Int:
+    fn ws_epilogue_o_f32_offset(self) -> Int:
         """F32-slot offset of the WS epilogue's output tile in the carve.
 
         Past every f32 region, rounded up to 1 KiB: the O-TMA store applies its
@@ -486,7 +486,7 @@ struct FA4Config[
         return align_up(self.ws_epilogue_f32_slots(), 1024 // 4)
 
     @inline(.always)
-    def correction_o_cols(self) -> Int:
+    fn correction_o_cols(self) -> Int:
         """TMEM columns `correction_warp._rescale_o` must walk per accumulator.
 
         NOT a synonym for `o_phys_cols()`, and deliberately not spelled as one:
@@ -511,7 +511,7 @@ struct FA4Config[
         return self.ov_depth  # mode-off arm stays LITERAL (unpadded)
 
     @inline(.always)
-    def pv_mma_n(self) -> Int:
+    fn pv_mma_n(self) -> Int:
         """`MMA_N` of the P@V MMA.
 
         The mode-off arms reproduce `mma_warp.mojo`'s three-way ladder
@@ -535,7 +535,7 @@ struct FA4Config[
         return self.padded_ov_depth  # non-WS
 
     @inline(.always)
-    def num_o_tiles(self) -> Int:
+    fn num_o_tiles(self) -> Int:
         """Output depth tiles the P@V walks -- `mma_warp`'s C-stride count.
 
         `TMEM_O0`/`TMEM_O1` are the two Q-stage pipelines, not two tiles of one
@@ -572,7 +572,7 @@ struct FA4Config[
         return ceildiv(self.o_phys_cols(), self.pv_mma_n() // self.m_pack)
 
     @inline(.always)
-    def pv_key_chunk(self) -> Int:
+    fn pv_key_chunk(self) -> Int:
         """Keys contracted by ONE P@V MMA.
 
         Mode-on this is forced by the ring geometry, not chosen: the B operand
@@ -594,7 +594,7 @@ struct FA4Config[
         return self.BN  # non-WS
 
     @inline(.always)
-    def pv_reduction_chunks(self) -> Int:
+    fn pv_reduction_chunks(self) -> Int:
         """Chunks the shared-key P@V **reduction** axis is cut into.
 
             pv_reduction_chunks() * pv_key_chunk() == BN      # 4 * 64 == 256
@@ -630,7 +630,7 @@ struct FA4Config[
         return self.BN // self.pv_key_chunk()
 
     @inline(.always)
-    def v_ring_positions_per_tile(self) -> Int:
+    fn v_ring_positions_per_tile(self) -> Int:
         """KV ring positions ONE V tile occupies under the shared-key walk.
 
         The walk is 2-D -- `num_o_tiles()` output depth tiles x
@@ -661,7 +661,7 @@ struct FA4Config[
         return self.num_o_tiles() * self.pv_reduction_chunks()
 
     @inline(.always)
-    def v_pages_per_chunk(self, page_size: Int) -> Int:
+    fn v_pages_per_chunk(self, page_size: Int) -> Int:
         """Page slots one shared-key V key chunk's TMA box spans.
 
         1 whenever `page_size >= pv_key_chunk()` (64), because
@@ -675,7 +675,7 @@ struct FA4Config[
         )
 
     @inline(.always)
-    def v_oob_fill_needed(self, page_size: Int) -> Bool:
+    fn v_oob_fill_needed(self, page_size: Int) -> Bool:
         """Whether a partial V sub-tile must OOB-zero-fill its dead page slots.
 
         Zero-fill exists to make an UNCONDITIONALLY-ISSUED P@V read finite data.
@@ -709,7 +709,7 @@ struct FA4Config[
         )
 
     @inline(.always)
-    def kv_sub_depth(self) -> Int:
+    fn kv_sub_depth(self) -> Int:
         """Depth covered by one KV ring sub-tile.
 
         The `sub_depth` local `__init__` uses to size `bytes_per_subtile`.
@@ -717,7 +717,7 @@ struct FA4Config[
         return self.shared_kv_cols() // self.num_qk_stages
 
     @inline(.always)
-    def v_residency(self) -> Int:
+    fn v_residency(self) -> Int:
         """`R_V`: the most V ring positions the consumer holds at once.
 
         The only non-zero term of `ring_slots_needed()`'s span decomposition on
@@ -755,7 +755,7 @@ struct FA4Config[
         return self.padded_ov_depth // self.kv_sub_depth()
 
     @inline(.always)
-    def ring_slots_needed(self) -> Int:
+    fn ring_slots_needed(self) -> Int:
         """KV ring slots the P@V schedule must have to make progress.
 
         Deadlock-freedom bound consumed by `supported()`, not a performance
@@ -809,7 +809,7 @@ struct FA4Config[
         return self.v_residency()
 
     @inline(.always)
-    def ws_arena_slots_needed(self) -> Int:
+    fn ws_arena_slots_needed(self) -> Int:
         """The OTHER floor on `num_kv_stages`: the WS combine epilogue's arena.
 
         `num_kv_stages` is not only a ring depth. The WS two-level combine
@@ -870,7 +870,7 @@ struct FA4Config[
 
     @staticmethod
     @inline(.always)
-    def _ws_exchange_bytes(ws_shared_key: Bool) -> Int:
+    fn _ws_exchange_bytes(ws_shared_key: Bool) -> Int:
         """Bytes of the shared-key cross-warp row-max exchange region.
 
         `2 (parity) * 2 (warpgroup) * WARPGROUP_SIZE` Float32 slots = 2 KiB.
@@ -898,13 +898,13 @@ struct FA4Config[
         return 0
 
     @inline(.always)
-    def ws_exchange_bytes(self) -> Int:
+    fn ws_exchange_bytes(self) -> Int:
         """Bytes of the shared-key cross-warp exchange region (0 when off)."""
         return Self._ws_exchange_bytes(self.ws_shared_key)
 
     @staticmethod
     @inline(.always)
-    def _p_smem_bytes(BM: Int, BN: Int, ws_shared_key: Bool) -> Int:
+    fn _p_smem_bytes(BM: Int, BN: Int, ws_shared_key: Bool) -> Int:
         """Bytes of the shared-key P staging region.
 
         Under shared-key mode the P@V MMA becomes an SS MMA whose A operand is
@@ -923,19 +923,19 @@ struct FA4Config[
         return 0
 
     @inline(.always)
-    def p_smem_bytes(self) -> Int:
+    fn p_smem_bytes(self) -> Int:
         """Bytes of the shared-key P staging region (0 when off)."""
         return Self._p_smem_bytes(self.BM, self.BN, self.ws_shared_key)
 
     @inline(.always)
-    def k_rows_per_cta(self) -> Int:
+    fn k_rows_per_cta(self) -> Int:
         """K rows stored in this CTA's SMEM."""
         if self.pair_cta:
             return self.BN // 2
         return self.BN
 
     @inline(.always)
-    def v_row_major(self) -> Bool:
+    fn v_row_major(self) -> Bool:
         """Effective row-major (page-dense, chunk-inner) V layout selector.
 
         Drives BOTH the V TMA producer fold (`tma_copy_v[row_major=...]`) and
@@ -998,7 +998,7 @@ struct FA4Config[
         return self.page_size % 8 == 0
 
     @inline(.always)
-    def k_row_major(self) -> Bool:
+    fn k_row_major(self) -> Bool:
         """Effective row-major (page-dense, chunk-inner) K layout selector.
 
         K-side analog of `v_row_major()`: drives BOTH the K TMA producer fold
@@ -1054,7 +1054,7 @@ struct FA4Config[
         return self.page_size % 8 == 0
 
     @inline(.always)
-    def q_nope_bytes(self) -> Int:
+    fn q_nope_bytes(self) -> Int:
         """Q nope region bytes: BM * padded_nope_depth * dtype_size.
 
         The Q_nope tile feeds the Q@K_nope' contraction, so its width is the
@@ -1064,13 +1064,13 @@ struct FA4Config[
         return self.BM * self.padded_nope_depth * Self.qkv_dtype_size
 
     @inline(.always)
-    def q_rope_bytes(self) -> Int:
+    fn q_rope_bytes(self) -> Int:
         """Q rope region bytes. Uses rope_dtype_size when set, else dtype_size.
         """
         return self.BM * self.rope_depth() * Self.rope_dtype_size
 
     @inline(.always)
-    def rope_depth(self) -> Int:
+    fn rope_depth(self) -> Int:
         """Depth of the rope part. Calculated as:
         padded_qk_depth - padded_nope_depth (0 for MHA where qk_depth ==
         nope_depth). Uses the non-rope Q/K width (`padded_nope_depth`), NOT the
@@ -1080,7 +1080,7 @@ struct FA4Config[
 
     @staticmethod
     @inline(.always)
-    def crossp_supported(
+    fn crossp_supported(
         num_q: Int,
         use_ws: Bool,
         pair_cta: Bool,
@@ -1125,7 +1125,7 @@ struct FA4Config[
         )
 
     @inline(.always)
-    def crossp_on(self) -> Bool:
+    fn crossp_on(self) -> Bool:
         """Whether cross-stage P applies to THIS config.
 
         The single source of truth for the cross-stage-P decision. Both the
@@ -1148,7 +1148,7 @@ struct FA4Config[
         )
 
     @inline(.always)
-    def num_rope_buffers(self) -> Int:
+    fn num_rope_buffers(self) -> Int:
         """Number of separate rope smem buffers (shared mode only).
 
         In shared mode K tiles alternate with V tiles in the pipeline.
@@ -1161,7 +1161,7 @@ struct FA4Config[
         return 0
 
     @inline(.always)
-    def num_k_scale_bufs(self) -> Int:
+    fn num_k_scale_bufs(self) -> Int:
         """Number of staged k_scale smem buffers.
 
         In shared mode, K tiles alternate with V tiles so at most
@@ -1175,7 +1175,7 @@ struct FA4Config[
             return ceildiv(self.num_kv_stages, 2)
         return self.num_kv_stages
 
-    def __init__(
+    fn __init__(
         out self,
         *,
         num_q_heads: Int,
@@ -1675,7 +1675,7 @@ struct FA4Config[
 
         self.smem_used = smem_use
 
-    def supported(self) -> Bool:
+    fn supported(self) -> Bool:
         # Runtime-k partial-page contraction (mma_maybe_partial_k, used only
         # by the non-MLA fa4_mma path) cuts the P@V contraction at the loaded
         # V boundary to avoid reading uninitialized SMEM. That cut is only
@@ -1911,7 +1911,7 @@ struct FA4Config[
         return base and self.qk_depth >= 64
 
     @inline(.always)
-    def with_num_q(self, num_q: Int, *, num_qk_stages: Int = 0) -> Self:
+    fn with_num_q(self, num_q: Int, *, num_qk_stages: Int = 0) -> Self:
         """Reconstruct this config with a different `num_q` (single-CTA).
 
         `num_qk_stages == 0` (default) lets the constructor derive the
@@ -1951,7 +1951,7 @@ struct FA4Config[
         )
 
     @inline(.always)
-    def with_splitk(self, splitk_partitions: Int) -> Self:
+    fn with_splitk(self, splitk_partitions: Int) -> Self:
         """Reconstruct this config with a split-K cluster size (num_q==1).
 
         Split-K groups `splitk_partitions` single-CTA kernels in a launch
@@ -1988,7 +1988,7 @@ struct FA4Config[
         )
 
     @inline(.always)
-    def with_bm(self, bm: Int, *, ws_shared_key: Bool = False) -> Self:
+    fn with_bm(self, bm: Int, *, ws_shared_key: Bool = False) -> Self:
         """Reconstruct this config with an explicit `BM` (single-CTA).
 
         Used by dispatch to force a warp-specialized packed-TMEM datapath
@@ -2023,7 +2023,7 @@ struct FA4Config[
         )
 
     @inline(.always)
-    def ws_shared_key_vehicle(self) -> Self:
+    fn ws_shared_key_vehicle(self) -> Self:
         """The shared-key config the deep (d256/d512) decode route instantiates.
 
         A named accessor rather than an expression spelled at each site,
@@ -2037,7 +2037,7 @@ struct FA4Config[
         return self.with_bm(32, ws_shared_key=True)
 
     @inline(.always)
-    def switch_1q_config(self) -> Self:
+    fn switch_1q_config(self) -> Self:
         """The 1Q variant used by the in-kernel per-sequence 1Q/2Q switch.
 
         Unlike the dispatch-time conversion (`with_num_q(1)`), which is free
@@ -2053,7 +2053,7 @@ struct FA4Config[
         return self.with_num_q(1, num_qk_stages=self.num_qk_stages)
 
     @inline(.always)
-    def can_switch_to_1q(self) -> Bool:
+    fn can_switch_to_1q(self) -> Bool:
         """Whether a 2Q-launched kernel may dispatch to the 1Q body at runtime.
 
         True only when this is a 2Q single-CTA config AND a valid 1Q variant
@@ -2070,7 +2070,7 @@ struct FA4Config[
         return cfg1.supported() and cfg1.num_qk_stages == self.num_qk_stages
 
     @inline(.always)
-    def launch_smem_used(self) -> Int:
+    fn launch_smem_used(self) -> Int:
         """Dynamic smem to reserve when launching this config's kernel.
 
         When the launched kernel may dispatch to the 1Q body at runtime
@@ -2082,7 +2082,7 @@ struct FA4Config[
             return max(self.smem_used, self.switch_1q_config().smem_used)
         return self.smem_used
 
-    def description(self) -> String:
+    fn description(self) -> String:
         return String(
             "pair_cta = ",
             self.pair_cta,
@@ -2114,11 +2114,11 @@ struct FA4Config[
             self.use_shared_kv,
         )
 
-    def correction_smem_elements(self) -> Int:
+    fn correction_smem_elements(self) -> Int:
         return self.BM * Self.num_correction_cols
 
-    def num_active_warps_per_group(self) -> Int:
+    fn num_active_warps_per_group(self) -> Int:
         return 4
 
-    def num_active_threads_per_group(self) -> Int:
+    fn num_active_threads_per_group(self) -> Int:
         return WARP_SIZE * self.num_active_warps_per_group()

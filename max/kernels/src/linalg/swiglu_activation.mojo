@@ -31,7 +31,7 @@ comptime values."""
 # than fp32 `/`: the fused grouped-matmul epilogue runs 4 warps (1 per
 # scheduler), where IEEE `div.f32` latency does not hide.
 @inline(.always)
-def swiglu[limit: Float32](gate: Float32, up: Float32) -> Float32:
+fn swiglu[limit: Float32](gate: Float32, up: Float32) -> Float32:
     """Computes the SwiGLU activation `silu(gate) * up`.
 
     A non-zero `limit` first clamps the inputs to `min(gate, limit)` and
@@ -56,7 +56,7 @@ def swiglu[limit: Float32](gate: Float32, up: Float32) -> Float32:
 
 
 @inline(.always)
-def swigluoai[
+fn swigluoai[
     alpha: Float32, limit: Float32
 ](gate: Float32, up: Float32) -> Float32:
     """Computes the clamped `swigluoai` activation.
@@ -84,7 +84,7 @@ def swigluoai[
 
 
 @inline(.always)
-def geglu_tanh(gate: Float32, up: Float32) -> Float32:
+fn geglu_tanh(gate: Float32, up: Float32) -> Float32:
     """Computes GeGLU with the tanh approximation of GELU.
 
     Returns `gelu(gate) * up`, where
@@ -113,7 +113,7 @@ def geglu_tanh(gate: Float32, up: Float32) -> Float32:
 
 
 @inline(.always)
-def _named_swiglu_activation[
+fn _named_swiglu_activation[
     name: StaticString, alpha: Float32, limit: Float32
 ](gate: Float32, up: Float32) -> Float32:
     comptime match name:
@@ -149,7 +149,7 @@ Parameters:
 
 
 @inline(.always)
-def apply_swiglu_activation[
+fn apply_swiglu_activation[
     dtype: DType, width: SIMDLength, //, activation: swiglu_activation_type
 ](gate: SIMD[dtype, width], up: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Applies a gated activation lane by lane.

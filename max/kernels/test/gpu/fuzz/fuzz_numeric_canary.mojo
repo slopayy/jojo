@@ -35,7 +35,7 @@ comptime budget = get_defined_int["budget", 16]()
 comptime BLOCK = 256
 
 
-def numeric_canary_kernel(
+fn numeric_canary_kernel(
     dst: MutPointer[Float32, MutAnyOrigin],
     inp: MutPointer[Float32, MutAnyOrigin],
     n_dev: Int32,
@@ -55,18 +55,18 @@ def numeric_canary_kernel(
 struct CaseSpec(Copyable, Movable, Writable):
     var n: Int
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("n=", self.n)
 
 
-def gen_specs(count: Int) -> List[CaseSpec]:
+fn gen_specs(count: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(count):
         specs.append(CaseSpec(boundary_int(1, 4096, 256)))
     return specs^
 
 
-def run_one_case(
+fn run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False
 ) raises:
     var n = spec.n
@@ -102,7 +102,7 @@ def run_one_case(
     _ = out_dev
 
 
-def main() raises:
+fn main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

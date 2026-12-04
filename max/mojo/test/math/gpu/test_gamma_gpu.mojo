@@ -40,7 +40,7 @@ comptime pole_offset_f64 = Float64(1e-6)
 comptime num_poles = 40
 
 
-def _gamma_ulp_distance[
+fn _gamma_ulp_distance[
     dtype: DType, //
 ](got: Scalar[dtype], want: Scalar[dtype], msg: String) raises -> Int:
     if isnan(want):
@@ -64,7 +64,7 @@ def _gamma_ulp_distance[
     return Int(distance)
 
 
-def _run[
+fn _run[
     dtype: DType
 ](
     ctx: DeviceContext, values: List[Float64], max_ulp: Int
@@ -82,7 +82,7 @@ def _run[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=n)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -113,14 +113,14 @@ def _run[
     return worst_gpu <= max_ulp and worst_host <= max_ulp
 
 
-def _sweep(lo: Float64, hi: Float64) -> List[Float64]:
+fn _sweep(lo: Float64, hi: Float64) -> List[Float64]:
     var values = List[Float64](capacity=length)
     for i in range(length):
         values.append(lo + (hi - lo) * Float64(i) / length)
     return values^
 
 
-def _specials(pole_offset: Float64) -> List[Float64]:
+fn _specials(pole_offset: Float64) -> List[Float64]:
     var values: List[Float64] = [
         0.0,
         -0.0,
@@ -173,7 +173,7 @@ def _specials(pole_offset: Float64) -> List[Float64]:
     return values^
 
 
-def test_gamma_gpu() raises:
+fn test_gamma_gpu() raises:
     var ok = True
     with DeviceContext() as ctx:
         ok &= _run[.float32](ctx, _sweep(-49.99, 35.9), max_ulp_vs_libm)
@@ -192,7 +192,7 @@ def test_gamma_gpu() raises:
     assert_true(ok)
 
 
-def _check_gamma_oracle[dtype: DType]() raises:
+fn _check_gamma_oracle[dtype: DType]() raises:
     comptime S = Scalar[dtype]
     comptime budget = half_max_ulp if dtype == .float16 or dtype == .bfloat16 else max_ulp_vs_libm
     var one = S(1.0)
@@ -251,15 +251,15 @@ def _check_gamma_oracle[dtype: DType]() raises:
             )
 
 
-def test_gamma_oracle_f32() raises:
+fn test_gamma_oracle_f32() raises:
     _check_gamma_oracle[.float32]()
 
 
-def test_gamma_oracle_f64() raises:
+fn test_gamma_oracle_f64() raises:
     _check_gamma_oracle[.float64]()
 
 
-def test_gamma_oracle_running_max() raises:
+fn test_gamma_oracle_running_max() raises:
     # The signed-distance overflow used to disappear into max(0, distance).
     with assert_raises():
         var worst = 0
@@ -270,13 +270,13 @@ def test_gamma_oracle_running_max() raises:
         assert_true(worst <= max_ulp_vs_libm)
 
 
-def test_gamma_oracle_f16() raises:
+fn test_gamma_oracle_f16() raises:
     _check_gamma_oracle[.float16]()
 
 
-def test_gamma_oracle_bf16() raises:
+fn test_gamma_oracle_bf16() raises:
     _check_gamma_oracle[.bfloat16]()
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

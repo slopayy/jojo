@@ -19,14 +19,14 @@ from max.gpu.host import DeviceContext
 from std.testing import assert_equal, assert_false, assert_raises, assert_true
 
 
-def test_device_ids_are_distinct() raises:
+fn test_device_ids_are_distinct() raises:
     var ctx0 = DeviceContext(device_id=0)
     var ctx1 = DeviceContext(device_id=1)
     assert_equal(ctx0.id(), 0)
     assert_equal(ctx1.id(), 1)
 
 
-def test_device_id_out_of_range() raises:
+fn test_device_id_out_of_range() raises:
     # AsyncRT and HAL word the error differently; only the raise is contract.
     var count = DeviceContext.number_of_devices()
     with assert_raises():
@@ -35,7 +35,7 @@ def test_device_id_out_of_range() raises:
         _ = DeviceContext(device_id=-1)
 
 
-def test_cross_device_copy_round_trip() raises:
+fn test_cross_device_copy_round_trip() raises:
     comptime N = 1024
     var ctx0 = DeviceContext(device_id=0)
     var ctx1 = DeviceContext(device_id=1)
@@ -54,7 +54,7 @@ def test_cross_device_copy_round_trip() raises:
             assert_equal(host[i], Int32(i * 3))
 
 
-def test_cross_device_copy_wrong_destination_raises() raises:
+fn test_cross_device_copy_wrong_destination_raises() raises:
     var ctx0 = DeviceContext(device_id=0)
     var ctx1 = DeviceContext(device_id=1)
     var on0 = ctx0.enqueue_create_buffer[.int32](16)
@@ -66,18 +66,18 @@ def test_cross_device_copy_wrong_destination_raises() raises:
     ctx0.synchronize()
 
 
-def test_can_access_self_is_false() raises:
+fn test_can_access_self_is_false() raises:
     var ctx0 = DeviceContext(device_id=0)
     assert_false(ctx0.can_access(ctx0))
 
 
-def test_can_access_is_symmetric() raises:
+fn test_can_access_is_symmetric() raises:
     var ctx0 = DeviceContext(device_id=0)
     var ctx1 = DeviceContext(device_id=1)
     assert_equal(ctx0.can_access(ctx1), ctx1.can_access(ctx0))
 
 
-def test_all_peer_access_enabled_transitions() raises:
+fn test_all_peer_access_enabled_transitions() raises:
     var ctx0 = DeviceContext(device_id=0)
     var ctx1 = DeviceContext(device_id=1)
     if not ctx0.can_access(ctx1):
@@ -90,7 +90,7 @@ def test_all_peer_access_enabled_transitions() raises:
     assert_true(DeviceContext.all_peer_access_enabled())
 
 
-def test_cpu_peer_is_not_accessible() raises:
+fn test_cpu_peer_is_not_accessible() raises:
     var gpu1 = DeviceContext(device_id=1)
     var cpu = DeviceContext(api="cpu")
     var accessible: Bool
@@ -104,7 +104,7 @@ def test_cpu_peer_is_not_accessible() raises:
         gpu1.enable_peer_access(cpu)
 
 
-def _enable_all_worker(
+fn _enable_all_worker(
     error_slot: Pointer[NoneType, MutUnsafeAnyOrigin]
 ) -> Pointer[NoneType, MutUnsafeAnyOrigin]:
     try:
@@ -114,7 +114,7 @@ def _enable_all_worker(
     return Pointer[NoneType, MutUnsafeAnyOrigin].unsafe_dangling()
 
 
-def test_enable_all_concurrent() raises:
+fn test_enable_all_concurrent() raises:
     var ctx0 = DeviceContext(device_id=0)
     var ctx1 = DeviceContext(device_id=1)
     if not ctx0.can_access(ctx1):
@@ -149,11 +149,11 @@ def test_enable_all_concurrent() raises:
     assert_true(DeviceContext.all_peer_access_enabled())
 
 
-def _write_peer(ptr: MutPointer[Int32, MutAnyOrigin], value: Int32):
+fn _write_peer(ptr: MutPointer[Int32, MutAnyOrigin], value: Int32):
     ptr[] = value
 
 
-def test_kernel_writes_through_peer_pointer() raises:
+fn test_kernel_writes_through_peer_pointer() raises:
     var ctx0 = DeviceContext(device_id=0)
     var ctx1 = DeviceContext(device_id=1)
     if not ctx0.can_access(ctx1):
@@ -172,7 +172,7 @@ def test_kernel_writes_through_peer_pointer() raises:
         assert_equal(host[0], Int32(42))
 
 
-def main() raises:
+fn main() raises:
     assert_true(DeviceContext.number_of_devices() > 1, "test requires two GPUs")
     test_device_ids_are_distinct()
     test_device_id_out_of_range()

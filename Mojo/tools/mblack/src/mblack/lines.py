@@ -182,7 +182,7 @@ class Line:
             second_leaf = None
 
         leaf_is_def = lambda leaf: (
-            leaf.type == token.NAME and leaf.value == "def"
+            leaf.type == token.NAME and leaf.value in ("def", "fn")
         )
         return (
             first_leaf.type == token.MLIR_REGION

@@ -47,7 +47,7 @@ from .device_context import (
 
 
 __extension DeviceBuffer:
-    def _tensor_map_encode_tiled(
+    fn _tensor_map_encode_tiled(
         self,
         tensor_map: MutOpaquePointer[_],
         data_type: Int32,
@@ -80,7 +80,7 @@ __extension DeviceBuffer:
             )
         )
 
-    def _tensor_map_encode_im2col(
+    fn _tensor_map_encode_im2col(
         self,
         tensor_map: MutOpaquePointer[_],
         data_type: Int32,
@@ -123,7 +123,7 @@ __extension DeviceBuffer:
 __extension DeviceFunction:
     @doc_hidden
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         ctx: DeviceContext.Generic[Self.target],
         *,
@@ -190,7 +190,7 @@ __extension DeviceFunction:
 
 __extension DeviceExternalFunction:
     @inline(.always)
-    def _call_with_pack[
+    fn _call_with_pack[
         *Ts: AnyType,
     ](
         imm self,
@@ -317,11 +317,11 @@ __extension DeviceExternalFunction:
 
 
 __extension DeviceContextBase:
-    def _check_supports_default_compile_function(self):
+    fn _check_supports_default_compile_function(self):
         pass
 
     @inline(.always)
-    def enqueue_function[
+    fn enqueue_function[
         declared_arg_types: TypeList[Trait=AnyType, ...],
         //,
         func: def(* args: * declared_arg_types) thin -> None,
@@ -440,7 +440,7 @@ __extension DeviceContextBase:
         )
 
     @inline(.always)
-    def enqueue_function[
+    fn enqueue_function[
         declared_arg_types: TypeList[Trait=AnyType, ...],
         //,
         func: def(* args: * declared_arg_types) capturing -> None,
@@ -538,7 +538,7 @@ __extension DeviceContextBase:
         )
 
     @inline(.always)
-    def enqueue_function[
+    fn enqueue_function[
         declared_arg_types: TypeList[Trait=AnyType, ...],
         //,
         func: def(* args: * declared_arg_types) capturing -> None,
@@ -641,7 +641,7 @@ __extension DeviceContextBase:
         )
 
     @inline(.always)
-    def enqueue_function[
+    fn enqueue_function[
         declared_arg_types: TypeList[Trait=AnyType, ...],
         //,
         func: def(* args: * declared_arg_types) capturing -> None,
@@ -749,7 +749,7 @@ __extension DeviceContextBase:
         )
 
     @inline(.always)
-    def enqueue_function[
+    fn enqueue_function[
         declared_arg_types: TypeList[Trait=AnyType, ...],
         //,
         func: def(* args: * declared_arg_types) capturing -> None,
@@ -862,7 +862,7 @@ __extension DeviceContextBase:
         )
 
     @inline(.always)
-    def enqueue_function[
+    fn enqueue_function[
         declared_arg_types: TypeList[Trait=AnyType, ...],
         //,
         func: def(* args: * declared_arg_types) capturing -> None,
@@ -980,7 +980,7 @@ __extension DeviceContextBase:
         )
 
     @inline(.always)
-    def enqueue_function[
+    fn enqueue_function[
         *Ts: DevicePassable
     ](
         self,

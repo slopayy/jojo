@@ -29,14 +29,14 @@ from std.utils.index import Index, IndexList
 from std.utils.static_tuple import StaticTuple
 
 
-def is_benchmark() -> Bool:
+fn is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark" or arg == "-benchmark":
             return True
     return False
 
 
-def test_matmul_sm100_epilogue[
+fn test_matmul_sm100_epilogue[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -108,7 +108,7 @@ def test_matmul_sm100_epilogue[
     var c_ref_tensor = TileTensor(c_device_ref, c_shape)
 
     @inline(.always)
-    def test_lambda_add_coords_prod[
+    fn test_lambda_add_coords_prod[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width], c_val: SIMD[_dtype, width]) -> SIMD[
         _dtype, width
@@ -148,7 +148,7 @@ def test_matmul_sm100_epilogue[
     )
 
     @inline(.always)
-    def kernel_launch(
+    fn kernel_launch(
         ctx: DeviceContext,
     ) raises {var c_tensor, var a_tensor, var b_tensor, imm}:
         comptime if test_lambda_fn:
@@ -198,7 +198,7 @@ def test_matmul_sm100_epilogue[
         ctx.synchronize()
 
         @inline(.always)
-        def test_lambda_add_coords_prod_local[
+        fn test_lambda_add_coords_prod_local[
             _dtype: DType, width: SIMDLength
         ](idx: Coord, val: SIMD[_dtype, width]) {var c_host_copy} -> SIMD[
             _dtype, width
@@ -229,7 +229,7 @@ def test_matmul_sm100_epilogue[
         print("\n=== TEST PASSED ===\n")
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = DType.bfloat16
     comptime BK = (TensorMapSwizzle.SWIZZLE_128B.bytes() // size_of[dtype]())
     comptime MMA_K = 16

@@ -19,12 +19,12 @@ from std.testing.prop import PropTest, PropTestConfig, Rng, Strategy
 struct SimpleStrategy(Movable, Strategy):
     comptime Value = Int
 
-    def value(mut self, mut rng: Rng) raises -> Self.Value:
+    fn value(mut self, mut rng: Rng) raises -> Self.Value:
         return 42
 
 
-def test_prop_test_runner_propagates_error() raises:
-    def properties(_n: Int) raises:
+fn test_prop_test_runner_propagates_error() raises:
+    fn properties(_n: Int) raises:
         raise Error("prop test error 123")
 
     with assert_raises(contains="prop test error 123"):
@@ -37,14 +37,14 @@ struct RecordingStrategy[origin: MutOrigin](Movable, Strategy):
 
     var list: Pointer[List[Int], origin=Self.origin]
 
-    def value(self, mut rng: Rng) raises -> Self.Value:
+    fn value(self, mut rng: Rng) raises -> Self.Value:
         var random = rng.rand_int()
         self.list[].append(random)
         return random
 
 
-def test_prop_test_runner_executes_specified_number_of_runs() raises:
-    def properties(_n: Int) raises:
+fn test_prop_test_runner_executes_specified_number_of_runs() raises:
+    fn properties(_n: Int) raises:
         pass
 
     var list = List[Int]()
@@ -54,8 +54,8 @@ def test_prop_test_runner_executes_specified_number_of_runs() raises:
     assert_equal(10, len(list))
 
 
-def test_prop_test_runner_using_same_seed_produces_deterministic_results() raises:
-    def properties(_n: Int) raises:
+fn test_prop_test_runner_using_same_seed_produces_deterministic_results() raises:
+    fn properties(_n: Int) raises:
         pass
 
     var config = PropTestConfig(runs=5, seed=1234)
@@ -73,5 +73,5 @@ def test_prop_test_runner_using_same_seed_produces_deterministic_results() raise
     assert_equal(initial_list, second_list)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

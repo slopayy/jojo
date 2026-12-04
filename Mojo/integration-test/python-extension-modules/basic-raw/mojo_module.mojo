@@ -19,7 +19,7 @@ from std.python.bindings import PythonModuleBuilder
 
 
 @export
-def PyInit_mojo_module() abi("C") -> PythonObject:
+fn PyInit_mojo_module() abi("C") -> PythonObject:
     """Create a Python module with a function binding for `mojo_count_args`."""
 
     try:
@@ -69,7 +69,7 @@ def PyInit_mojo_module() abi("C") -> PythonObject:
 
 
 @export
-def mojo_count_args(
+fn mojo_count_args(
     py_self: PyObjectPtr, args: PyObjectPtr
 ) abi("C") -> PyObjectPtr:
     """Count the provided arguments.
@@ -80,7 +80,7 @@ def mojo_count_args(
 
 
 @export
-def mojo_count_args_with_kwargs(
+fn mojo_count_args_with_kwargs(
     py_self: PyObjectPtr, args: PyObjectPtr, kwargs: PyObjectPtr
 ) abi("C") -> PyObjectPtr:
     """Count the provided arguments and keyword arguments.
@@ -97,12 +97,12 @@ def mojo_count_args_with_kwargs(
 struct TestCounter(Defaultable, ImplicitlyCopyable, Writable):
     var value: Int
 
-    def __init__(out self):
+    fn __init__(out self):
         self.value = 0
 
 
 @export
-def counter_count_args(
+fn counter_count_args(
     py_self: PyObjectPtr, args: PyObjectPtr
 ) abi("C") -> PyObjectPtr:
     """PyCFunction method to count arguments."""
@@ -110,21 +110,21 @@ def counter_count_args(
 
 
 @export
-def counter_count_args_with_kwargs(
+fn counter_count_args_with_kwargs(
     py_self: PyObjectPtr, args: PyObjectPtr, kwargs: PyObjectPtr
 ) abi("C") -> PyObjectPtr:
     return mojo_count_args_with_kwargs(py_self, args, kwargs)
 
 
 @export
-def counter_static_count_args(
+fn counter_static_count_args(
     py_self: PyObjectPtr, args: PyObjectPtr
 ) abi("C") -> PyObjectPtr:
     return mojo_count_args(py_self, args)
 
 
 @export
-def counter_static_count_args_with_kwargs(
+fn counter_static_count_args_with_kwargs(
     py_self: PyObjectPtr, args: PyObjectPtr, kwargs: PyObjectPtr
 ) abi("C") -> PyObjectPtr:
     return mojo_count_args_with_kwargs(py_self, args, kwargs)

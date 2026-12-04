@@ -208,12 +208,12 @@ struct StandardTilePayload[
     var b_tiles: Self.BTileArray
 
     @inline(.always)
-    def __init__(out self, a_tiles: Self.ATileArray, b_tiles: Self.BTileArray):
+    fn __init__(out self, a_tiles: Self.ATileArray, b_tiles: Self.BTileArray):
         self.a_tiles = a_tiles
         self.b_tiles = b_tiles
 
     @inline(.always)
-    def get_tile[
+    fn get_tile[
         k_group_size: Int
     ](self, stage: UInt32, k_idx: Int) -> Tuple[Self.ATile, Self.BTile]:
         """Get A and B tiles at the specified stage and k-group index.
@@ -229,7 +229,7 @@ struct StandardTilePayload[
         return (self.a_tiles[idx], self.b_tiles[idx])
 
     @inline(.always)
-    def get_a_tile[
+    fn get_a_tile[
         k_group_size: Int
     ](self, stage: UInt32, k_idx: Int) -> Self.ATile:
         """Get A tile at the specified stage and k-group index.
@@ -244,7 +244,7 @@ struct StandardTilePayload[
         return self.a_tiles[stage * UInt32(k_group_size) + UInt32(k_idx)]
 
     @inline(.always)
-    def get_b_tile[
+    fn get_b_tile[
         k_group_size: Int
     ](self, stage: UInt32, k_idx: Int) -> Self.BTile:
         """Get B tile at the specified stage and k-group index.
@@ -330,7 +330,7 @@ struct BlockScaledTilePayload[
     var sfb_tiles: Self.SFBTileArray
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         a_tiles: Self.ATileArray,
         b_tiles: Self.BTileArray,
@@ -343,7 +343,7 @@ struct BlockScaledTilePayload[
         self.sfb_tiles = sfb_tiles
 
     @inline(.always)
-    def get_tile[
+    fn get_tile[
         k_group_size: Int
     ](self, stage: UInt32, k_idx: Int) -> Tuple[
         Self.ATile, Self.BTile, Self.SFATile, Self.SFBTile
@@ -366,28 +366,28 @@ struct BlockScaledTilePayload[
         )
 
     @inline(.always)
-    def get_a_tile[
+    fn get_a_tile[
         k_group_size: Int
     ](self, stage: UInt32, k_idx: Int) -> Self.ATile:
         """Get A tile at the specified stage and k-group index."""
         return self.a_tiles[stage * UInt32(k_group_size) + UInt32(k_idx)]
 
     @inline(.always)
-    def get_b_tile[
+    fn get_b_tile[
         k_group_size: Int
     ](self, stage: UInt32, k_idx: Int) -> Self.BTile:
         """Get B tile at the specified stage and k-group index."""
         return self.b_tiles[stage * UInt32(k_group_size) + UInt32(k_idx)]
 
     @inline(.always)
-    def get_sfa_tile[
+    fn get_sfa_tile[
         k_group_size: Int
     ](self, stage: UInt32, k_idx: Int) -> Self.SFATile:
         """Get SFA tile at the specified stage and k-group index."""
         return self.sfa_tiles[stage * UInt32(k_group_size) + UInt32(k_idx)]
 
     @inline(.always)
-    def get_sfb_tile[
+    fn get_sfb_tile[
         k_group_size: Int
     ](self, stage: UInt32, k_idx: Int) -> Self.SFBTile:
         """Get SFB tile at the specified stage and k-group index."""
@@ -449,7 +449,7 @@ struct BlockwiseFP8TilePayload[
     var a_scales_tiles: Self.AScalesTileArray
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         a_tiles: Self.ATileArray,
         b_tiles: Self.BTileArray,
@@ -460,7 +460,7 @@ struct BlockwiseFP8TilePayload[
         self.a_scales_tiles = a_scales_tiles
 
     @inline(.always)
-    def get_tile[
+    fn get_tile[
         k_group_size: Int
     ](self, stage: UInt32, k_idx: Int) -> Tuple[
         Self.ATile, Self.BTile, Self.AScalesTile
@@ -482,7 +482,7 @@ struct BlockwiseFP8TilePayload[
         )
 
     @inline(.always)
-    def get_a_tile[
+    fn get_a_tile[
         k_group_size: Int
     ](self, stage: UInt32, k_idx: Int) -> Self.ATile:
         """Get A tile at the specified stage and k-group index.
@@ -497,7 +497,7 @@ struct BlockwiseFP8TilePayload[
         return self.a_tiles[stage * UInt32(k_group_size) + UInt32(k_idx)]
 
     @inline(.always)
-    def get_b_tile[
+    fn get_b_tile[
         k_group_size: Int
     ](self, stage: UInt32, k_idx: Int) -> Self.BTile:
         """Get B tile at the specified stage and k-group index.
@@ -512,7 +512,7 @@ struct BlockwiseFP8TilePayload[
         return self.b_tiles[stage * UInt32(k_group_size) + UInt32(k_idx)]
 
     @inline(.always)
-    def get_a_scales_tile[
+    fn get_a_scales_tile[
         k_group_size: Int
     ](self, stage: UInt32, k_idx: Int) -> Self.AScalesTile:
         """Get A-scales tile at the specified stage and k-group index.
@@ -558,7 +558,7 @@ struct InputTilePipeline[
 
     @staticmethod
     @inline(.always)
-    def init_barriers(
+    fn init_barriers(
         storage_ptr: MbarPtr,
         producer_arv_count: Int32,
         consumer_arv_count: Int32,
@@ -576,7 +576,7 @@ struct InputTilePipeline[
         pipeline.init_mbars(producer_arv_count, consumer_arv_count)
 
     @inline(.always)
-    def __init__(out self, barriers: Self.BarrierArray, payload: Self.Payload):
+    fn __init__(out self, barriers: Self.BarrierArray, payload: Self.Payload):
         """Initialize from typed barrier array and payload.
 
         Args:
@@ -588,7 +588,7 @@ struct InputTilePipeline[
         self.payload = payload
 
     @inline(.always)
-    def _acquire_producer(mut self) -> Tuple[UInt32, MbarPtr]:
+    fn _acquire_producer(mut self) -> Tuple[UInt32, MbarPtr]:
         """Wait for slot availability and return (stage, barrier)."""
         # SM100 warp-specialized matmul: hardware-suspend the producer warp
         # while blocked instead of busy-spinning the wait loop (BRA/SYNCS).
@@ -598,12 +598,12 @@ struct InputTilePipeline[
         return (stage, self.pipeline.producer_mbar(stage))
 
     @inline(.always)
-    def _release_producer(mut self):
+    fn _release_producer(mut self):
         """Signal completion and advance producer stage."""
         self.pipeline.producer_step()
 
     @inline(.always)
-    def _acquire_consumer(mut self) -> Tuple[UInt32, MbarPtr]:
+    fn _acquire_consumer(mut self) -> Tuple[UInt32, MbarPtr]:
         """Wait for data availability and return (stage, barrier)."""
         # SM100 warp-specialized matmul: hardware-suspend the consumer warp
         # while blocked instead of busy-spinning the wait loop (BRA/SYNCS).
@@ -613,7 +613,7 @@ struct InputTilePipeline[
         return (stage, self.pipeline.consumer_mbar(stage))
 
     @inline(.always)
-    def _release_consumer(mut self):
+    fn _release_consumer(mut self):
         """Signal completion and advance consumer stage."""
         self.pipeline.consumer_step()
 
@@ -621,7 +621,7 @@ struct InputTilePipeline[
     # These enable overlapping barrier checks with useful work.
 
     @inline(.always)
-    def try_acquire_producer(self) -> Bool:
+    fn try_acquire_producer(self) -> Bool:
         """Non-blocking check if next producer stage is available.
 
         Returns:
@@ -639,7 +639,7 @@ struct InputTilePipeline[
         return self.pipeline.try_wait_consumer()
 
     @inline(.always)
-    def try_acquire_consumer(self) -> Bool:
+    fn try_acquire_consumer(self) -> Bool:
         """Non-blocking check if next consumer stage has data.
 
         Returns:
@@ -657,7 +657,7 @@ struct InputTilePipeline[
         return self.pipeline.try_wait_producer()
 
     @inline(.always)
-    def wait_producer_if_needed(self, already_ready: Bool):
+    fn wait_producer_if_needed(self, already_ready: Bool):
         """Conditionally wait for producer stage if not already ready.
 
         Args:
@@ -666,7 +666,7 @@ struct InputTilePipeline[
         self.pipeline.wait_producer_if_needed(already_ready)
 
     @inline(.always)
-    def wait_consumer_if_needed(self, already_ready: Bool):
+    fn wait_consumer_if_needed(self, already_ready: Bool):
         """Conditionally wait for consumer to free stage if not already ready.
 
         Args:
@@ -675,23 +675,23 @@ struct InputTilePipeline[
         self.pipeline.wait_consumer_if_needed(already_ready)
 
     @inline(.always)
-    def producer_stage(self) -> UInt32:
+    fn producer_stage(self) -> UInt32:
         return self.pipeline.producer_stage()
 
     @inline(.always)
-    def consumer_stage(self) -> UInt32:
+    fn consumer_stage(self) -> UInt32:
         return self.pipeline.consumer_stage()
 
     @inline(.always)
-    def producer_mbar(self, stage: UInt32) -> MbarPtr:
+    fn producer_mbar(self, stage: UInt32) -> MbarPtr:
         return self.pipeline.producer_mbar(stage)
 
     @inline(.always)
-    def consumer_mbar(self, stage: UInt32) -> MbarPtr:
+    fn consumer_mbar(self, stage: UInt32) -> MbarPtr:
         return self.pipeline.consumer_mbar(stage)
 
     @inline(.always)
-    def producer[
+    fn producer[
         mut_origin: MutOrigin
     ](ref[mut_origin] self) -> InputProducer[
         mut_origin, Self.Payload, Self.num_group_stages, Self.k_group_size
@@ -704,7 +704,7 @@ struct InputTilePipeline[
         return InputProducer(pipeline_ptr=Pointer(to=self))
 
     @inline(.always)
-    def consumer[
+    fn consumer[
         mut_origin: MutOrigin
     ](ref[mut_origin] self) -> InputConsumer[
         mut_origin, Self.Payload, Self.num_group_stages, Self.k_group_size
@@ -721,7 +721,7 @@ struct InputTilePipeline[
     # =========================================================================
 
     @inline(.always)
-    def acquire_producer[
+    fn acquire_producer[
         mut_origin: MutOrigin
     ](ref[mut_origin] self) -> InputProducerStage[
         mut_origin, Self.Payload, Self.num_group_stages, Self.k_group_size
@@ -748,7 +748,7 @@ struct InputTilePipeline[
         )
 
     @inline(.always)
-    def acquire_consumer[
+    fn acquire_consumer[
         mut_origin: MutOrigin
     ](ref[mut_origin] self) -> InputConsumerStage[
         mut_origin, Self.Payload, Self.num_group_stages, Self.k_group_size
@@ -775,7 +775,7 @@ struct InputTilePipeline[
         )
 
     @inline(.always)
-    def drain_producer(mut self):
+    fn drain_producer(mut self):
         """Drain pipeline to prevent CTA exit while peer is still working.
 
         Call this after all producer iterations are complete.
@@ -842,7 +842,7 @@ struct InputProducerStage[
     var _barrier: MbarPtr
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipeline_ptr: Pointer[Self.PipelineType, Self.origin],
         stage: UInt32,
@@ -853,17 +853,17 @@ struct InputProducerStage[
         self._barrier = barrier
 
     @inline(.always)
-    def payload(self) -> Self.Payload:
+    fn payload(self) -> Self.Payload:
         """Get the tile payload for direct access."""
         return self.pipeline_ptr[].payload
 
     @inline(.always)
-    def stage(self) -> UInt32:
+    fn stage(self) -> UInt32:
         """Get the current stage index."""
         return self._stage
 
     @inline(.always)
-    def expect_bytes(self, num_bytes: Int):
+    fn expect_bytes(self, num_bytes: Int):
         """Set expected bytes on the barrier for TMA loads.
 
         Args:
@@ -873,12 +873,12 @@ struct InputProducerStage[
         self._barrier[0].expect_bytes(Int32(num_bytes))
 
     @inline(.always)
-    def barrier(self) -> MbarPtr:
+    fn barrier(self) -> MbarPtr:
         """Get the barrier pointer for TMA multicast loads."""
         return self._barrier
 
     @inline(.always)
-    def release(deinit self):
+    fn release(deinit self):
         """Advance producer to next stage.
 
         This is the only way to destroy this linear type.
@@ -921,7 +921,7 @@ struct ProducerTiles[
     var _barrier: MbarPtr
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipeline_ptr: Pointer[Self.PipelineType, Self.origin],
         stage: UInt32,
@@ -932,17 +932,17 @@ struct ProducerTiles[
         self._barrier = barrier
 
     @inline(.always)
-    def payload(self) -> Self.Payload:
+    fn payload(self) -> Self.Payload:
         """Get the tile payload for direct access."""
         return self.pipeline_ptr[].payload
 
     @inline(.always)
-    def stage(self) -> UInt32:
+    fn stage(self) -> UInt32:
         """Get the current stage index."""
         return self._stage
 
     @inline(.always)
-    def expect_bytes(self, num_bytes: Int):
+    fn expect_bytes(self, num_bytes: Int):
         """Set expected bytes on the barrier for TMA loads.
 
         Args:
@@ -952,16 +952,16 @@ struct ProducerTiles[
         self._barrier[0].expect_bytes(Int32(num_bytes))
 
     @inline(.always)
-    def barrier(self) -> MbarPtr:
+    fn barrier(self) -> MbarPtr:
         """Get the barrier pointer for TMA multicast loads."""
         return self._barrier
 
     @inline(.always)
-    def __enter__(self) -> Self:
+    fn __enter__(self) -> Self:
         return self
 
     @inline(.always)
-    def __exit__(self):
+    fn __exit__(self):
         """Release the producer (advances to next stage)."""
         self.pipeline_ptr[]._release_producer()
 
@@ -1002,7 +1002,7 @@ struct InputConsumerStage[
     var _mbar: MbarPtr
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipeline_ptr: Pointer[Self.PipelineType, Self.origin],
         stage: UInt32,
@@ -1013,22 +1013,22 @@ struct InputConsumerStage[
         self._mbar = mbar
 
     @inline(.always)
-    def payload(self) -> Self.Payload:
+    fn payload(self) -> Self.Payload:
         """Get the tile payload for direct access."""
         return self.pipeline_ptr[].payload
 
     @inline(.always)
-    def stage(self) -> UInt32:
+    fn stage(self) -> UInt32:
         """Get the current stage index."""
         return self._stage
 
     @inline(.always)
-    def mbar(self) -> MbarPtr:
+    fn mbar(self) -> MbarPtr:
         """Get the barrier pointer."""
         return self._mbar
 
     @inline(.always)
-    def release(deinit self):
+    fn release(deinit self):
         """Signal consumption and advance to next stage.
 
         This is the only way to destroy this linear type.
@@ -1070,7 +1070,7 @@ struct ConsumerTiles[
     var _mbar: MbarPtr
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipeline_ptr: Pointer[Self.PipelineType, Self.origin],
         stage: UInt32,
@@ -1081,26 +1081,26 @@ struct ConsumerTiles[
         self._mbar = mbar
 
     @inline(.always)
-    def payload(self) -> Self.Payload:
+    fn payload(self) -> Self.Payload:
         """Get the tile payload for direct access."""
         return self.pipeline_ptr[].payload
 
     @inline(.always)
-    def stage(self) -> UInt32:
+    fn stage(self) -> UInt32:
         """Get the current stage index."""
         return self._stage
 
     @inline(.always)
-    def mbar(self) -> MbarPtr:
+    fn mbar(self) -> MbarPtr:
         """Get the barrier pointer."""
         return self._mbar
 
     @inline(.always)
-    def __enter__(self) -> Self:
+    fn __enter__(self) -> Self:
         return self
 
     @inline(.always)
-    def __exit__(self):
+    fn __exit__(self):
         """Release the consumer (signals and advances to next stage)."""
         self.pipeline_ptr[]._release_consumer()
 
@@ -1133,15 +1133,15 @@ struct InputProducer[
     var pipeline_ptr: Pointer[Self.PipelineType, Self.origin]
 
     @inline(.always)
-    def __enter__(mut self) -> Self:
+    fn __enter__(mut self) -> Self:
         return self
 
     @inline(.always)
-    def __exit__(mut self):
+    fn __exit__(mut self):
         pass
 
     @inline(.always)
-    def drain(mut self):
+    fn drain(mut self):
         """Drain pipeline to prevent CTA exit while peer is still working."""
 
         comptime for _ in range(Self.num_group_stages):
@@ -1149,7 +1149,7 @@ struct InputProducer[
             self.pipeline_ptr[].pipeline.producer_step()
 
     @inline(.always)
-    def acquire(
+    fn acquire(
         mut self,
     ) -> ProducerTiles[
         Self.origin, Self.Payload, Self.num_group_stages, Self.k_group_size
@@ -1166,7 +1166,7 @@ struct InputProducer[
         )
 
     @inline(.always)
-    def acquire_stage(
+    fn acquire_stage(
         mut self,
     ) -> InputProducerStage[
         Self.origin, Self.Payload, Self.num_group_stages, Self.k_group_size
@@ -1184,7 +1184,7 @@ struct InputProducer[
         )
 
     @inline(.always)
-    def try_acquire(mut self) -> Bool:
+    fn try_acquire(mut self) -> Bool:
         """Non-blocking check if next producer stage is available.
 
         Returns:
@@ -1201,7 +1201,7 @@ struct InputProducer[
         return self.pipeline_ptr[].try_acquire_producer()
 
     @inline(.always)
-    def acquire_if_needed(
+    fn acquire_if_needed(
         mut self, already_ready: Bool
     ) -> ProducerTiles[
         Self.origin, Self.Payload, Self.num_group_stages, Self.k_group_size
@@ -1247,15 +1247,15 @@ struct InputConsumer[
     var pipeline_ptr: Pointer[Self.PipelineType, Self.origin]
 
     @inline(.always)
-    def __enter__(mut self) -> Self:
+    fn __enter__(mut self) -> Self:
         return self
 
     @inline(.always)
-    def __exit__(mut self):
+    fn __exit__(mut self):
         pass
 
     @inline(.always)
-    def acquire(
+    fn acquire(
         mut self,
     ) -> ConsumerTiles[
         Self.origin, Self.Payload, Self.num_group_stages, Self.k_group_size
@@ -1270,7 +1270,7 @@ struct InputConsumer[
         )
 
     @inline(.always)
-    def acquire_stage(
+    fn acquire_stage(
         mut self,
     ) -> InputConsumerStage[
         Self.origin, Self.Payload, Self.num_group_stages, Self.k_group_size
@@ -1286,7 +1286,7 @@ struct InputConsumer[
         )
 
     @inline(.always)
-    def try_acquire(mut self) -> Bool:
+    fn try_acquire(mut self) -> Bool:
         """Non-blocking check if next consumer stage has data.
 
         Returns:
@@ -1303,7 +1303,7 @@ struct InputConsumer[
         return self.pipeline_ptr[].try_acquire_consumer()
 
     @inline(.always)
-    def acquire_if_needed(
+    fn acquire_if_needed(
         mut self, already_ready: Bool
     ) -> ConsumerTiles[
         Self.origin, Self.Payload, Self.num_group_stages, Self.k_group_size
@@ -1345,7 +1345,7 @@ struct OutputStage[
     var pipeline: Self.Pipeline
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         index: UInt32,
         tmem: Self.Tmem,
@@ -1357,7 +1357,7 @@ struct OutputStage[
 
     @staticmethod
     @inline(.always)
-    def from_raw(
+    fn from_raw(
         pipeline: Self.Pipeline,
         stage_index: UInt32,
         tmem_offset: UInt32,
@@ -1402,7 +1402,7 @@ struct OutputTilePipeline[
 
     @staticmethod
     @inline(.always)
-    def init_barriers(
+    fn init_barriers(
         storage_ptr: MbarPtr,
         producer_arv_count: Int32,
         consumer_arv_count: Int32,
@@ -1420,7 +1420,7 @@ struct OutputTilePipeline[
         pipeline.init_mbars(producer_arv_count, consumer_arv_count)
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         barriers_ptr: MbarPtr,
         tmem: Self.Tmem,
@@ -1439,7 +1439,7 @@ struct OutputTilePipeline[
         self.mma_complete_mask = mma_complete_mask
 
     @inline(.always)
-    def acquire_for_mma(self) -> Self.Stage:
+    fn acquire_for_mma(self) -> Self.Stage:
         """Acquire stage for MMA, waiting for epilogue to finish."""
         var idx = self.pipeline.producer_stage()
         self.pipeline.wait_consumer()
@@ -1447,7 +1447,7 @@ struct OutputTilePipeline[
         return Self.Stage(idx, tmem, self.pipeline)
 
     @inline(.always)
-    def release_from_mma(mut self, stage: Self.Stage):
+    fn release_from_mma(mut self, stage: Self.Stage):
         """Signal MMA completion using mma_arrive (1-SM) or multicast (2-SM).
 
         Args:
@@ -1472,7 +1472,7 @@ struct OutputTilePipeline[
         self.pipeline.producer_step()
 
     @inline(.always)
-    def acquire_for_epilogue(self) -> Self.Stage:
+    fn acquire_for_epilogue(self) -> Self.Stage:
         """Acquire stage for epilogue, waiting for MMA to complete."""
         var idx = self.pipeline.consumer_stage()
         self.pipeline.wait_producer()
@@ -1480,12 +1480,12 @@ struct OutputTilePipeline[
         return Self.Stage(idx, tmem, self.pipeline)
 
     @inline(.always)
-    def release_from_epilogue(mut self):
+    fn release_from_epilogue(mut self):
         """Signal epilogue completion, freeing stage for MMA reuse."""
         self.pipeline.consumer_step()
 
     @inline(.always)
-    def producer[
+    fn producer[
         origin: MutOrigin, //
     ](ref[origin] self) -> OutputProducer[origin, Self.opc]:
         """Get producer view for MMA warp.
@@ -1496,7 +1496,7 @@ struct OutputTilePipeline[
         return OutputProducer(Pointer(to=self))
 
     @inline(.always)
-    def consumer[
+    fn consumer[
         origin: MutOrigin, //
     ](ref[origin] self) -> OutputConsumer[origin, Self.opc]:
         """Get consumer view for epilogue warp.
@@ -1511,7 +1511,7 @@ struct OutputTilePipeline[
     # =========================================================================
 
     @inline(.always)
-    def acquire_mma_linear[
+    fn acquire_mma_linear[
         origin: MutOrigin, //
     ](ref[origin] self) -> MmaStage[origin, Self.opc]:
         """Acquire a stage for MMA using linear types.
@@ -1535,7 +1535,7 @@ struct OutputTilePipeline[
         return MmaStage(Pointer(to=self), stage)
 
     @inline(.always)
-    def acquire_epilogue_linear[
+    fn acquire_epilogue_linear[
         origin: MutOrigin, //
     ](ref[origin] self) -> EpilogueStage[origin, Self.opc]:
         """Acquire a stage for epilogue using linear types.
@@ -1558,12 +1558,12 @@ struct OutputTilePipeline[
         return EpilogueStage(Pointer(to=self), stage)
 
     @inline(.always)
-    def get_pipeline(self) -> Self.Pipeline:
+    fn get_pipeline(self) -> Self.Pipeline:
         """Get underlying pipeline (used during barrier initialization)."""
         return self.pipeline
 
     @inline(.always)
-    def per_k[
+    fn per_k[
         origin: MutOrigin, //
     ](ref[origin] self) -> OutputKPipeline[origin, Self.opc]:
         """Get per-K-iteration view for kernels with per-K signaling.
@@ -1582,7 +1582,7 @@ struct OutputTilePipeline[
         return OutputKPipeline(Pointer(to=self))
 
     @inline(.always)
-    def per_k_epilogue[
+    fn per_k_epilogue[
         output_origin: MutOrigin,
         input_origin: MutOrigin,
         num_input_stages: Int,
@@ -1642,7 +1642,7 @@ struct OutputProducer[
     var stage: Self.Stage
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self, pipeline_ptr: Pointer[Self.TilePipelineType, Self.origin]
     ):
         self.pipeline_ptr = pipeline_ptr
@@ -1659,12 +1659,12 @@ struct OutputProducer[
         )
 
     @inline(.always)
-    def __enter__(mut self) -> Self.Stage:
+    fn __enter__(mut self) -> Self.Stage:
         self.stage = self.pipeline_ptr[].acquire_for_mma()
         return self.stage
 
     @inline(.always)
-    def __exit__(mut self):
+    fn __exit__(mut self):
         self.pipeline_ptr[].release_from_mma(self.stage)
 
 
@@ -1685,17 +1685,17 @@ struct OutputConsumer[
     var pipeline_ptr: Pointer[Self.TilePipelineType, Self.origin]
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self, pipeline_ptr: Pointer[Self.TilePipelineType, Self.origin]
     ):
         self.pipeline_ptr = pipeline_ptr
 
     @inline(.always)
-    def __enter__(mut self) -> Self.Stage:
+    fn __enter__(mut self) -> Self.Stage:
         return self.pipeline_ptr[].acquire_for_epilogue()
 
     @inline(.always)
-    def __exit__(mut self):
+    fn __exit__(mut self):
         self.pipeline_ptr[].release_from_epilogue()
 
 
@@ -1742,7 +1742,7 @@ struct MmaStage[
     var _stage: Self.Stage
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipeline_ptr: Pointer[Self.TilePipelineType, Self.origin],
         stage: Self.Stage,
@@ -1751,27 +1751,27 @@ struct MmaStage[
         self._stage = stage
 
     @inline(.always)
-    def tmem(self) -> Self.Stage.Tmem:
+    fn tmem(self) -> Self.Stage.Tmem:
         """Get the TMEM stage handle."""
         return self._stage.tmem
 
     @inline(.always)
-    def tmem_offset(self) -> Int:
+    fn tmem_offset(self) -> Int:
         """Get the TMEM offset for MMA accumulator."""
         return self._stage.tmem.offset()
 
     @inline(.always)
-    def index(self) -> UInt32:
+    fn index(self) -> UInt32:
         """Get the current stage index."""
         return self._stage.index
 
     @inline(.always)
-    def mbar(self) -> MbarPtr:
+    fn mbar(self) -> MbarPtr:
         """Get the producer barrier for MMA commit."""
         return self.pipeline_ptr[].pipeline.producer_mbar(self._stage.index)
 
     @inline(.always)
-    def release(deinit self):
+    fn release(deinit self):
         """Signal MMA completion and advance to next stage.
 
         This is the only way to destroy this linear type.
@@ -1806,7 +1806,7 @@ struct EpilogueStage[
     var _stage: Self.Stage
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         pipeline_ptr: Pointer[Self.TilePipelineType, Self.origin],
         stage: Self.Stage,
@@ -1815,22 +1815,22 @@ struct EpilogueStage[
         self._stage = stage
 
     @inline(.always)
-    def tmem(self) -> Self.Stage.Tmem:
+    fn tmem(self) -> Self.Stage.Tmem:
         """Get the TMEM stage handle."""
         return self._stage.tmem
 
     @inline(.always)
-    def tmem_offset(self) -> Int:
+    fn tmem_offset(self) -> Int:
         """Get the TMEM offset for reading MMA results."""
         return self._stage.tmem.offset()
 
     @inline(.always)
-    def index(self) -> UInt32:
+    fn index(self) -> UInt32:
         """Get the current stage index."""
         return self._stage.index
 
     @inline(.always)
-    def release(deinit self):
+    fn release(deinit self):
         """Free stage for MMA reuse and advance to next stage.
 
         This is the only way to destroy this linear type.
@@ -1877,13 +1877,13 @@ struct OutputKPipeline[
     var pipeline_ptr: Pointer[Self.TilePipelineType, Self.origin]
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self, pipeline_ptr: Pointer[Self.TilePipelineType, Self.origin]
     ):
         self.pipeline_ptr = pipeline_ptr
 
     @inline(.always)
-    def produce(
+    fn produce(
         self,
     ) -> MmaKStage[Self.origin, Self.opc]:
         """Get MMA stage context manager for one K iteration.
@@ -1895,7 +1895,7 @@ struct OutputKPipeline[
         return MmaKStage(self.pipeline_ptr)
 
     @inline(.always)
-    def consume(
+    fn consume(
         self,
     ) -> PerKConsumerStage[Self.origin, Self.opc]:
         """Get consumer context manager for one K iteration.
@@ -1930,7 +1930,7 @@ struct MmaKStage[
     var stage: Self.Stage
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self, pipeline_ptr: Pointer[Self.TilePipelineType, Self.origin]
     ):
         self.pipeline_ptr = pipeline_ptr
@@ -1947,12 +1947,12 @@ struct MmaKStage[
         )
 
     @inline(.always)
-    def __enter__(mut self) -> Self.Stage:
+    fn __enter__(mut self) -> Self.Stage:
         self.stage = self.pipeline_ptr[].acquire_for_mma()
         return self.stage
 
     @inline(.always)
-    def __exit__(mut self):
+    fn __exit__(mut self):
         self.pipeline_ptr[].release_from_mma(self.stage)
 
 
@@ -1984,7 +1984,7 @@ struct PerKConsumerStage[
     var stage: Self.Stage
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self, pipeline_ptr: Pointer[Self.TilePipelineType, Self.origin]
     ):
         self.pipeline_ptr = pipeline_ptr
@@ -2001,12 +2001,12 @@ struct PerKConsumerStage[
         )
 
     @inline(.always)
-    def __enter__(mut self) -> Self.Stage:
+    fn __enter__(mut self) -> Self.Stage:
         self.stage = self.pipeline_ptr[].acquire_for_epilogue()
         return self.stage
 
     @inline(.always)
-    def __exit__(mut self):
+    fn __exit__(mut self):
         # Signal the consumer barrier to tell MMA we're done with this stage.
         # This is critical for per-K synchronization - MMA waits on this
         # barrier before each K iteration.
@@ -2053,7 +2053,7 @@ struct EpilogueKStage[
     var input_pipeline: Self.InputPipelineType
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         output_stage: Self.OutputStageType,
         input_stage_index: UInt32,
@@ -2064,7 +2064,7 @@ struct EpilogueKStage[
         self.input_pipeline = input_pipeline
 
     @inline(.always)
-    def arrive_input(self):
+    fn arrive_input(self):
         """Arrive on the input pipeline's consumer barrier.
 
         Use with lane-guarded patterns:
@@ -2124,7 +2124,7 @@ struct EpilogueKContext[
     var input_stage_index: UInt32
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         output_pipeline_ptr: Pointer[Self.OutputPipelineType, Self.origin],
         input_pipeline_ptr: Pointer[Self.InputPipelineType, Self.input_origin],
@@ -2145,7 +2145,7 @@ struct EpilogueKContext[
         )
 
     @inline(.always)
-    def __enter__(mut self) -> Self.CombinedStageType:
+    fn __enter__(mut self) -> Self.CombinedStageType:
         self.output_stage = self.output_pipeline_ptr[].acquire_for_epilogue()
         self.input_stage_index = self.input_pipeline_ptr[].consumer_stage()
         return Self.CombinedStageType(
@@ -2153,7 +2153,7 @@ struct EpilogueKContext[
         )
 
     @inline(.always)
-    def __exit__(mut self):
+    fn __exit__(mut self):
         # Signal input pipeline consumer_step (for A-scales consumption)
         self.input_pipeline_ptr[].consumer_step()
 

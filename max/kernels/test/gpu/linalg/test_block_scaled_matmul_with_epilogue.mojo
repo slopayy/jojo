@@ -26,7 +26,7 @@ from linalg.fp4_utils import (
 )
 
 
-def test_block_scaled_matmul_zero_rows(ctx: DeviceContext) raises:
+fn test_block_scaled_matmul_zero_rows(ctx: DeviceContext) raises:
     """Test that block_scaled_matmul_with_epilogue handles zero-row inputs."""
     var m = 0
     var n = 128
@@ -100,7 +100,7 @@ def test_block_scaled_matmul_zero_rows(ctx: DeviceContext) raises:
     ctx.synchronize()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_block_scaled_matmul_zero_rows(ctx)
     print("\n=== ALL TESTS PASSED ===\n")

@@ -33,7 +33,7 @@ from std.testing import assert_almost_equal, assert_equal
 from std.utils import Index
 
 
-def test[
+fn test[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -171,7 +171,7 @@ def test[
     _ = c_device_ref_buffer^
 
 
-def test[
+fn test[
     in_type: DType,
     out_type: DType,
     transpose_b: Bool,
@@ -184,7 +184,7 @@ def test[
     )
 
 
-def test[
+fn test[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -200,7 +200,7 @@ def test[
     )
 
 
-def test_bf16(ctx: DeviceContext) raises:
+fn test_bf16(ctx: DeviceContext) raises:
     print("=== test_bf16")
 
     test[
@@ -317,7 +317,7 @@ def test_bf16(ctx: DeviceContext) raises:
     ](ctx, 2, 6144, 6144)
 
 
-def test_float8[fp8_type: DType](ctx: DeviceContext) raises:
+fn test_float8[fp8_type: DType](ctx: DeviceContext) raises:
     print("=== test_float8", fp8_type)
 
     test[
@@ -337,10 +337,10 @@ def test_float8[fp8_type: DType](ctx: DeviceContext) raises:
     ](ctx, 256, 384, 128)
 
 
-def test_block_k(ctx: DeviceContext) raises:
+fn test_block_k(ctx: DeviceContext) raises:
     print("=== test_block_k")
 
-    def test_block_k[
+    fn test_block_k[
         in_type: DType,
         out_type: DType,
         block_k: Int,
@@ -361,10 +361,10 @@ def test_block_k(ctx: DeviceContext) raises:
         )
 
 
-def test_warp_k_partitions(ctx: DeviceContext) raises:
+fn test_warp_k_partitions(ctx: DeviceContext) raises:
     print("=== test_warp_k_partitions")
 
-    def test_warp_k_partitions[
+    fn test_warp_k_partitions[
         in_type: DType,
         out_type: DType,
         N: Int,
@@ -402,7 +402,7 @@ def test_warp_k_partitions(ctx: DeviceContext) raises:
     test_warp_k_partitions[.bfloat16, .bfloat16, 2048, 2048](16, 2048, 2048)
 
 
-def test_float32(ctx: DeviceContext) raises:
+fn test_float32(ctx: DeviceContext) raises:
     print("=== test_float32")
 
     test[
@@ -421,7 +421,7 @@ def test_float32(ctx: DeviceContext) raises:
     ](ctx, 256, 256, 128)
 
 
-def test_partial_tile[
+fn test_partial_tile[
     dtype: DType, M: Int, N: Int, K: Int
 ](ctx: DeviceContext) raises:
     """Checks the C store when a warp tile does not fit inside (M, N).
@@ -533,7 +533,7 @@ def test_partial_tile[
     _ = c_device_ref^
 
 
-def _run_fp32_split_k[
+fn _run_fp32_split_k[
     N: Int, K: Int, num_k_partitions: Int
 ](
     ctx: DeviceContext,
@@ -561,7 +561,7 @@ def _run_fp32_split_k[
     )
 
 
-def test_fp32_split_k[
+fn test_fp32_split_k[
     N: Int, K: Int, P: Int
 ](ctx: DeviceContext, m: Int) raises:
     """Split-K (P) and single-pass (1) must both match an fp32 gold ref."""
@@ -603,7 +603,7 @@ def test_fp32_split_k[
     _ = c_splitk^
 
 
-def test_fp32_split_k_dispatch[
+fn test_fp32_split_k_dispatch[
     N: Int, K: Int
 ](ctx: DeviceContext, m: Int) raises:
     """The public dispatch must route the skinny-deep fp32 shape onto the
@@ -640,7 +640,7 @@ def test_fp32_split_k_dispatch[
     _ = c_dev^
 
 
-def test_matmul_config_from_block_shape(ctx: DeviceContext) raises:
+fn test_matmul_config_from_block_shape(ctx: DeviceContext) raises:
     # This test takes too long to execute for CI, but is maintained here as a useful
     # unit test for verifying changes to parts of the matmul dispatcher.
     print("=== test_matmul_config_from_block_shape")
@@ -658,7 +658,7 @@ def test_matmul_config_from_block_shape(ctx: DeviceContext) raises:
     comptime for block_m in block_sizes:
         comptime for block_n in block_sizes:
 
-            def test_block_shape[
+            fn test_block_shape[
                 block_m: Int, block_n: Int, k: Int
             ]() raises {imm}:
                 comptime config = _amdgpu_matmul_config_from_block_shape[
@@ -685,7 +685,7 @@ def test_matmul_config_from_block_shape(ctx: DeviceContext) raises:
                     test_block_shape[block_m, block_n, k]()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_bf16(ctx)
 

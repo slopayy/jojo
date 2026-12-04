@@ -18,7 +18,7 @@ from std.testing import assert_equal, assert_true
 from std.utils.numerics import inf, isnan, nan, neg_inf
 
 
-def id(
+fn id(
     input: ImmPointer[Float32, ImmutAnyOrigin],
     output: MutPointer[Float32, MutAnyOrigin],
     len_dev: Int32,
@@ -31,7 +31,7 @@ def id(
 
 
 @inline(.never)
-def run_vec_add(ctx: DeviceContext) raises:
+fn run_vec_add(ctx: DeviceContext) raises:
     print("== run_vec_add")
 
     comptime length = 1024
@@ -85,6 +85,6 @@ def run_vec_add(ctx: DeviceContext) raises:
     _ = in_device
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         run_vec_add(ctx)

@@ -27,7 +27,7 @@ from std.utils.coord import Coord
 
 
 # CHECK-LABEL: test_reductions
-def test_reductions() raises:
+fn test_reductions() raises:
     print("== test_reductions")
 
     comptime simd_width = 4
@@ -49,7 +49,7 @@ def test_reductions() raises:
     print(sum(vector))
 
 
-def test_reductions_zero_size() raises:
+fn test_reductions_zero_size() raises:
     print("== test_reductions_zero_size")
 
     comptime size = 0
@@ -61,7 +61,7 @@ def test_reductions_zero_size() raises:
 
 
 # CHECK-LABEL: test_fused_reductions_inner
-def test_fused_reductions_inner() raises:
+fn test_fused_reductions_inner() raises:
     print("== test_fused_redtest_fused_reductions_inneructions")
 
     comptime size = 100
@@ -76,7 +76,7 @@ def test_fused_reductions_inner() raises:
     @inline(.always)
     @__copy_capture(vector)
     @__parameter
-    def input_fn[
+    fn input_fn[
         dtype: DType, width: Int
     ](indices: Coord) -> SIMD[dtype, width]:
         var loaded_val = vector.unsafe_ptr().unsafe_load[width=width](
@@ -88,7 +88,7 @@ def test_fused_reductions_inner() raises:
 
     @inline(.always)
     @__parameter
-    def output_fn[
+    fn output_fn[
         dtype: DType, width: SIMDLength
     ](indices: Coord, val: StaticTuple[SIMD[dtype, width], num_reductions],):
         comptime assert (
@@ -99,7 +99,7 @@ def test_fused_reductions_inner() raises:
 
     @inline(.always)
     @__parameter
-    def reduce_fn[
+    fn reduce_fn[
         ty: DType,
         width: SIMDLength,
         reduction_idx: Int,
@@ -138,7 +138,7 @@ def test_fused_reductions_inner() raises:
 
 
 # CHECK-LABEL: test_fused_reductions_outer
-def test_fused_reductions_outer() raises:
+fn test_fused_reductions_outer() raises:
     print("== test_fused_reductions_outer")
 
     comptime size = 100
@@ -157,7 +157,7 @@ def test_fused_reductions_outer() raises:
     @inline(.always)
     @__copy_capture(vector)
     @__parameter
-    def input_fn[
+    fn input_fn[
         dtype: DType, width: Int
     ](indices: Coord) -> SIMD[dtype, width]:
         var loaded_val = vector.unsafe_ptr().unsafe_load[width=width](
@@ -167,7 +167,7 @@ def test_fused_reductions_outer() raises:
 
     @inline(.always)
     @__parameter
-    def reduce_fn[
+    fn reduce_fn[
         ty: DType,
         width: SIMDLength,
         reduction_idx: Int,
@@ -189,7 +189,7 @@ def test_fused_reductions_outer() raises:
     var shape = Coord((50, 2))
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         dtype: DType, width: SIMDLength
     ](indices: Coord, val: StaticTuple[SIMD[dtype, width], num_reductions],):
         # CHECK: Column: 0  min:  1.0  max:  99.0  sum:  2500.0
@@ -215,7 +215,7 @@ def test_fused_reductions_outer() raises:
 
 # We use a smaller vector so that we do not overflow
 # CHECK-LABEL: test_product
-def test_product() raises:
+fn test_product() raises:
     print("== test_product")
 
     comptime simd_width = 4
@@ -231,7 +231,7 @@ def test_product() raises:
 
 
 # CHECK-LABEL: test_mean_variance
-def test_mean_variance() raises:
+fn test_mean_variance() raises:
     print("== test_mean_variance")
 
     comptime simd_width = 4
@@ -251,7 +251,7 @@ def test_mean_variance() raises:
 
 
 # CHECK-LABEL: test_cumsum
-def test_cumsum() raises:
+fn test_cumsum() raises:
     print("== test_cumsum")
 
     var vector = Array[Float32, 150](fill=0)
@@ -306,5 +306,5 @@ def test_cumsum() raises:
         print(cumsum_out2[i], ",", end="")
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

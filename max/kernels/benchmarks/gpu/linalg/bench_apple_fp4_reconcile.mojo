@@ -61,11 +61,11 @@ comptime REPS = 3
 comptime SHIPPED_MAT_THRESHOLD = 1536
 
 
-def _tflops(m: Int, n: Int, k: Int, sec: Float64) -> Float64:
+fn _tflops(m: Int, n: Int, k: Int, sec: Float64) -> Float64:
     return (2.0 * Float64(m) * Float64(n) * Float64(k)) / sec / 1.0e12
 
 
-def _bench_shape(ctx: DeviceContext, m: Int, n: Int, k: Int) raises:
+fn _bench_shape(ctx: DeviceContext, m: Int, n: Int, k: Int) raises:
     comptime a_type = DType.bfloat16
     comptime c_type = DType.float32
     var packed_k = k // 2
@@ -241,7 +241,7 @@ def _bench_shape(ctx: DeviceContext, m: Int, n: Int, k: Int) raises:
     _ = wdense^
 
 
-def _bench_crossover(ctx: DeviceContext, m: Int, n: Int, k: Int) raises:
+fn _bench_crossover(ctx: DeviceContext, m: Int, n: Int, k: Int) raises:
     """Compact per-cell crossover among {FUSED, MAT, m2d}.
 
     Same four-path timing + methodology as `_bench_shape`, but prints the
@@ -408,7 +408,7 @@ def _bench_crossover(ctx: DeviceContext, m: Int, n: Int, k: Int) raises:
     _ = wdense^
 
 
-def main() raises:
+fn main() raises:
     var ctx = DeviceContext()
     if ctx.compute_capability() != 5:
         print("SKIP: Apple M5 (compute_capability == 5) required")

@@ -24,7 +24,7 @@ from std.utils.numerics import FPUtils, inf, isinf, isnan, nan, neg_inf
 from test_utils.math import ulp_distance
 
 
-def _scaled[
+fn _scaled[
     dtype: DType, //
 ](m: Scalar[dtype], k: Int) -> Scalar[dtype] where dtype.is_floating_point():
     """Returns `m * 2**k` for `m` in [1, 2), rounding into the subnormals."""
@@ -38,7 +38,7 @@ def _scaled[
     return m * p * tail
 
 
-def _assert_ulp_vs_libm[
+fn _assert_ulp_vs_libm[
     dtype: DType, //, name: StaticString
 ](
     x: Scalar[dtype], got: Scalar[dtype], max_ulp: Int
@@ -64,14 +64,14 @@ def _assert_ulp_vs_libm[
     )
 
 
-def _assert_same[
+fn _assert_same[
     dtype: DType, //
 ](got: Scalar[dtype], want: Scalar[dtype], msg: String) raises:
     """Asserts bitwise equality, so NaN matches NaN and -0 differs from +0."""
     assert_equal(got.to_bits(), want.to_bits(), msg)
 
 
-def _test_log1p_special[dtype: DType]() raises where dtype.is_floating_point():
+fn _test_log1p_special[dtype: DType]() raises where dtype.is_floating_point():
     comptime T = Scalar[dtype]
     var name = String(dtype)
     _assert_same(log1p(T(0)), T(0), name + " log1p(0)")
@@ -83,14 +83,14 @@ def _test_log1p_special[dtype: DType]() raises where dtype.is_floating_point():
     assert_true(isnan(log1p(nan[dtype]())), name + " log1p(nan)")
 
 
-def test_log1p_special_values() raises:
+fn test_log1p_special_values() raises:
     _test_log1p_special[.float64]()
     _test_log1p_special[.float32]()
     _test_log1p_special[.float16]()
     _test_log1p_special[.bfloat16]()
 
 
-def _test_log1p_ulp[dtype: DType]() raises where dtype.is_floating_point():
+fn _test_log1p_ulp[dtype: DType]() raises where dtype.is_floating_point():
     comptime T = Scalar[dtype]
     # Powers of two on both sides of zero, approaching -1 from above, and
     # large values.
@@ -111,12 +111,12 @@ def _test_log1p_ulp[dtype: DType]() raises where dtype.is_floating_point():
         _assert_ulp_vs_libm["log1p"](x, log1p(x), 1)
 
 
-def test_log1p_ulp() raises:
+fn test_log1p_ulp() raises:
     _test_log1p_ulp[.float64]()
     _test_log1p_ulp[.float32]()
 
 
-def _test_log1p_table[
+fn _test_log1p_table[
     dtype: DType, //
 ](table: List[Scalar[dtype]]) raises where dtype.is_floating_point():
     """Checks `(x, log1p(x))` pairs, stored flat, against correct rounding."""
@@ -131,7 +131,7 @@ def _test_log1p_table[
         )
 
 
-def test_log1p_reference_table() raises:
+fn test_log1p_reference_table() raises:
     # Correctly rounded results generated with mpmath at 300-bit precision.
     var f64: List[Float64] = [
         -0.9999999,
@@ -253,7 +253,7 @@ def test_log1p_reference_table() raises:
     _test_log1p_table(f32)
 
 
-def _test_log1p_simd[dtype: DType]() raises where dtype.is_floating_point():
+fn _test_log1p_simd[dtype: DType]() raises where dtype.is_floating_point():
     # Mix the near-zero, k = 1, k >= 2 and near-minus-one reductions.
     var x = SIMD[dtype, 4](0.1, 0.9, 3.0, -0.999)
     var got = log1p(x)
@@ -261,12 +261,12 @@ def _test_log1p_simd[dtype: DType]() raises where dtype.is_floating_point():
         _assert_ulp_vs_libm["log1p"](x[i], got[i], 1)
 
 
-def test_log1p_simd() raises:
+fn test_log1p_simd() raises:
     _test_log1p_simd[.float64]()
     _test_log1p_simd[.float32]()
 
 
-def test_log1p_narrow() raises:
+fn test_log1p_narrow() raises:
     comptime n = 2_000
     for i in range(n):
         var x = Float32(i) / Float32(n / 8) - 0.99
@@ -276,7 +276,7 @@ def test_log1p_narrow() raises:
         _assert_ulp_vs_libm["log1p"](b, log1p(b), 1)
 
 
-def test_is_subnormal_bits() raises:
+fn test_is_subnormal_bits() raises:
     comptime min_normal = Float32(1.17549435e-38)
     var tiny = Float32(from_bits=UInt32(1))
     var x = SIMD[DType.float32, 8](
@@ -292,7 +292,7 @@ def test_is_subnormal_bits() raises:
     )
 
 
-def test_narrow_f32_to_bf16_bits() raises:
+fn test_narrow_f32_to_bf16_bits() raises:
     # Low 16 bits hit exact ties (0x8000) and values just below and above;
     # the high bits sweep subnormal and small normal bfloat16 results.
     var checked = 0
@@ -309,5 +309,5 @@ def test_narrow_f32_to_bf16_bits() raises:
     assert_true(isnan(_narrow_f32_to_bf16_bits(nan[DType.float32]())))
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

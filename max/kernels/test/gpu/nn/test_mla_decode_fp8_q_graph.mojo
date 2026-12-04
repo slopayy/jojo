@@ -61,7 +61,7 @@ comptime COS_MIN = 0.99
 comptime MEAN_ERR_FRAC = 0.05
 
 
-def _gcd(a: Int, b: Int) -> Int:
+fn _gcd(a: Int, b: Int) -> Int:
     var x = a
     var y = b
     while y != 0:
@@ -71,7 +71,7 @@ def _gcd(a: Int, b: Int) -> Int:
     return x
 
 
-def _coprime_multiplier(n: Int) -> Int:
+fn _coprime_multiplier(n: Int) -> Int:
     """Returns a stride that visits every position of a length-`n` ring.
 
     The sparse index list must name distinct keys; a stride sharing a factor
@@ -91,7 +91,7 @@ def _coprime_multiplier(n: Int) -> Int:
     return 13
 
 
-def _run_arm[
+fn _run_arm[
     num_heads: Int,
     page_size: Int,
     fp8_q: Bool,
@@ -336,7 +336,7 @@ def _run_arm[
     @__parameter
     @inline(.always)
     @__copy_capture(kv_in_tt)
-    def kv_input_fn[width: Int](coords: IndexList[2]) -> SIMD[dtype, width]:
+    fn kv_input_fn[width: Int](coords: IndexList[2]) -> SIMD[dtype, width]:
         comptime assert type_of(kv_in_tt).flat_rank == 2
         return kv_in_tt.load[width=width](Coord(coords))
 
@@ -397,7 +397,7 @@ def _run_arm[
     _ = row_offsets_device
 
 
-def _compare[
+fn _compare[
     num_heads: Int, page_size: Int
 ](
     name: String,
@@ -561,14 +561,14 @@ comptime AMD_COS_MIN = 0.98
 comptime AMD_MEAN_ERR_FRAC = 0.08
 
 
-def _cache_lens(*vals: Int) -> List[Int]:
+fn _cache_lens(*vals: Int) -> List[Int]:
     var result = List[Int]()
     for v in vals:
         result.append(v)
     return result^
 
 
-def _run_amd_decode_arm[
+fn _run_amd_decode_arm[
     num_heads: Int,
     page_size: Int,
     qk_nope_head_dim: Int,
@@ -805,7 +805,7 @@ def _run_amd_decode_arm[
     @__parameter
     @inline(.always)
     @__copy_capture(kv_in_tt)
-    def kv_input_fn[width: Int](coords: IndexList[2]) -> SIMD[dtype, width]:
+    fn kv_input_fn[width: Int](coords: IndexList[2]) -> SIMD[dtype, width]:
         comptime assert type_of(kv_in_tt).flat_rank == 2
         return kv_in_tt.load[width=width](Coord(coords))
 
@@ -857,7 +857,7 @@ def _run_amd_decode_arm[
     _ = row_offsets_device
 
 
-def _compare_amd_decode_stage[
+fn _compare_amd_decode_stage[
     num_heads: Int,
     page_size: Int,
     qk_nope_head_dim: Int = GLM_QK_NOPE_HEAD_DIM,
@@ -994,7 +994,7 @@ def _compare_amd_decode_stage[
         )
 
 
-def _run_amd_prefill_arm[
+fn _run_amd_prefill_arm[
     num_heads: Int,
     page_size: Int,
     qk_nope_head_dim: Int,
@@ -1231,7 +1231,7 @@ def _run_amd_prefill_arm[
     @__parameter
     @inline(.always)
     @__copy_capture(kv_in_tt)
-    def kv_input_fn[width: Int](coords: IndexList[2]) -> SIMD[dtype, width]:
+    fn kv_input_fn[width: Int](coords: IndexList[2]) -> SIMD[dtype, width]:
         comptime assert type_of(kv_in_tt).flat_rank == 2
         return kv_in_tt.load[width=width](Coord(coords))
 
@@ -1286,7 +1286,7 @@ def _run_amd_prefill_arm[
     _ = cache_offsets_device
 
 
-def _compare_amd_prefill_stage[
+fn _compare_amd_prefill_stage[
     num_heads: Int,
     page_size: Int,
     qk_nope_head_dim: Int = GLM_QK_NOPE_HEAD_DIM,
@@ -1423,7 +1423,7 @@ def _compare_amd_prefill_stage[
         )
 
 
-def main() raises:
+fn main() raises:
     comptime if default_accelerator().is_nvidia_gpu():
         with DeviceContext() as ctx:
             comptime if not _is_sm10x_gpu(ctx.default_device_info):

@@ -17,7 +17,7 @@ from std.sys._libc import SignalCodes
 from std.time import sleep
 
 
-def test_long_running_process_wait() raises:
+fn test_long_running_process_wait() raises:
     print("== Test: Wait for a long-running process ==")
 
     var command = "sleep"
@@ -36,7 +36,7 @@ def test_long_running_process_wait() raises:
         print("Process terminated by signal:", term_signal)
 
 
-def test_long_running_process_poll() raises:
+fn test_long_running_process_poll() raises:
     print("== Test: Poll a long-running process ==")
 
     var command = "sleep"
@@ -59,7 +59,7 @@ def test_long_running_process_poll() raises:
         print("Process terminated by signal:", term_signal)
 
 
-def test_interrupt_process() raises:
+fn test_interrupt_process() raises:
     print("== Test: Interrupt a process (SIGINT) ==")
 
     var command = "sleep"
@@ -87,7 +87,7 @@ def test_interrupt_process() raises:
         print("Process finished with exit code:", exit_code)
 
 
-def test_kill_process() raises:
+fn test_kill_process() raises:
     print("== Test: Kill a process (SIGKILL) ==")
 
     var command = "sleep"
@@ -115,7 +115,7 @@ def test_kill_process() raises:
         print("Process finished with exit code:", exit_code)
 
 
-def main() raises:
+fn main() raises:
     test_long_running_process_wait()
     print("\n--------------------\n")
     test_long_running_process_poll()

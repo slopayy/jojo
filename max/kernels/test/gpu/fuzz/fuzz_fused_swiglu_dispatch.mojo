@@ -93,7 +93,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var num_active_experts: Int
     var tok_seed: Int
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(
             "num_active_experts=",
             self.num_active_experts,
@@ -110,7 +110,7 @@ struct CaseSpec(Copyable, Movable, Writable):
         )
 
 
-def gen_specs(n: Int) -> List[CaseSpec]:
+fn gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         var nae = boundary_int(1, num_experts, num_experts)
@@ -119,7 +119,7 @@ def gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-def _expand_counts(num_active_experts: Int, tok_seed: Int) -> List[Int]:
+fn _expand_counts(num_active_experts: Int, tok_seed: Int) -> List[Int]:
     # Boundary-aware per-expert token counts: small counts (1, 2) hit the decode
     # regime (avg_m<=8); values straddling 128 hit the scale-group + tile edges.
     seed(tok_seed)
@@ -129,7 +129,7 @@ def _expand_counts(num_active_experts: Int, tok_seed: Int) -> List[Int]:
     return counts^
 
 
-def run_one_case(
+fn run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False
 ) raises:
     var nae = spec.num_active_experts
@@ -409,7 +409,7 @@ def run_one_case(
     _ = s_test_dev
 
 
-def main() raises:
+fn main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

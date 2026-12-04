@@ -31,7 +31,7 @@ from std.utils._select import _select_register_value as select
 
 
 @inline(.nodebug)
-def count_leading_zeros[
+fn count_leading_zeros[
     dtype: DType, width: SIMDLength, //
 ](val: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Counts the per-element number of leading zeros in a SIMD vector.
@@ -62,7 +62,7 @@ def count_leading_zeros[
 
 
 @inline(.nodebug)
-def count_trailing_zeros[
+fn count_trailing_zeros[
     dtype: DType, width: SIMDLength, //
 ](val: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Counts the per-element number of trailing zeros in a SIMD vector.
@@ -93,7 +93,7 @@ def count_trailing_zeros[
 
 
 @inline(.nodebug)
-def bit_reverse[
+fn bit_reverse[
     dtype: DType, width: SIMDLength, //
 ](val: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Element-wise reverses the bitpattern of a SIMD vector of integer values.
@@ -124,7 +124,7 @@ def bit_reverse[
 
 
 @inline(.nodebug)
-def byte_swap[
+fn byte_swap[
     dtype: DType, width: SIMDLength, //
 ](val: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Byte-swaps a SIMD vector of integer values with an even number of bytes.
@@ -166,7 +166,7 @@ def byte_swap[
 
 
 @inline(.nodebug)
-def pop_count[
+fn pop_count[
     dtype: DType, width: SIMDLength, //
 ](val: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Counts the number of bits set in a SIMD vector of integer values.
@@ -197,7 +197,7 @@ def pop_count[
 
 
 @inline(.nodebug)
-def bit_not[
+fn bit_not[
     dtype: DType, width: SIMDLength, //
 ](val: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Performs a bitwise NOT operation on an SIMD vector of integer values.
@@ -226,7 +226,7 @@ def bit_not[
 
 
 @inline(.nodebug)
-def bit_width[
+fn bit_width[
     dtype: DType, width: SIMDLength, //
 ](val: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Computes the minimum number of bits required to represent each element of a SIMD vector of integer values.
@@ -261,7 +261,7 @@ def bit_width[
 
 
 @inline(.always)
-def log2_floor[
+fn log2_floor[
     dtype: DType, width: SIMDLength, //
 ](val: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Returns the floor of the base-2 logarithm of an integer value.
@@ -294,7 +294,7 @@ def log2_floor[
 
 
 @inline(.always)
-def log2_ceil(val: Scalar) -> type_of(val):
+fn log2_ceil(val: Scalar) -> type_of(val):
     """Returns the ceiling of the base-2 logarithm of an integer value.
 
     Args:
@@ -316,7 +316,7 @@ def log2_ceil(val: Scalar) -> type_of(val):
 
 
 @inline(.always)
-def next_power_of_two[
+fn next_power_of_two[
     dtype: DType, width: SIMDLength, //
 ](val: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Computes the smallest power of 2 that is greater than or equal to the
@@ -351,7 +351,7 @@ def next_power_of_two[
 
 
 @inline(.always)
-def prev_power_of_two[
+fn prev_power_of_two[
     dtype: DType, width: SIMDLength, //
 ](val: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Computes the largest power of 2 that is less than or equal to the input
@@ -387,7 +387,7 @@ def prev_power_of_two[
 
 
 @inline(.nodebug)
-def rotate_bits_left[
+fn rotate_bits_left[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -423,7 +423,7 @@ def rotate_bits_left[
 
 
 @inline(.nodebug)
-def rotate_bits_right[
+fn rotate_bits_right[
     dtype: DType,
     width: SIMDLength,
     //,

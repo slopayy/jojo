@@ -48,7 +48,7 @@ comptime KV_NUM_HEADS = 1
 comptime KV_HEAD_SIZE = Q_DEPTH
 
 
-def run_bit_exact_vs_dense[
+fn run_bit_exact_vs_dense[
     q_type: DType,
     num_heads: Int,
 ](ctx: DeviceContext, batch_size: Int, cache_len: Int) raises:
@@ -339,7 +339,7 @@ def run_bit_exact_vs_dense[
 # ===-----------------------------------------------------------------------===#
 
 
-def _gcd(a: Int, b: Int) -> Int:
+fn _gcd(a: Int, b: Int) -> Int:
     var x = a
     var y = b
     while y != 0:
@@ -349,7 +349,7 @@ def _gcd(a: Int, b: Int) -> Int:
     return x
 
 
-def _coprime_multiplier(n: Int) -> Int:
+fn _coprime_multiplier(n: Int) -> Int:
     if n <= 1:
         return 1
     if _gcd(3, n) == 1:
@@ -363,7 +363,7 @@ def _coprime_multiplier(n: Int) -> Int:
     return 13
 
 
-def host_reference_varkeys[
+fn host_reference_varkeys[
     q_type: DType,
 ](
     q_ptr: Pointer[Scalar[q_type], _],
@@ -420,7 +420,7 @@ def host_reference_varkeys[
     _ = k_offsets^
 
 
-def host_reference_with_attn_sink[
+fn host_reference_with_attn_sink[
     q_type: DType,
 ](
     q_ptr: Pointer[Scalar[q_type], _],
@@ -480,7 +480,7 @@ def host_reference_with_attn_sink[
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_sparse_kv_bf16[
+fn run_test_sparse_kv_bf16[
     q_type: DType,
     num_heads: Int,
     use_causal: Bool = False,
@@ -1006,7 +1006,7 @@ def run_test_sparse_kv_bf16[
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_sparse_kv_bf16_variable_topk[
+fn run_test_sparse_kv_bf16_variable_topk[
     q_type: DType,
     num_heads: Int,
 ](
@@ -1336,7 +1336,7 @@ def run_test_sparse_kv_bf16_variable_topk[
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_sparse_kv_bf16_attn_sink[
+fn run_test_sparse_kv_bf16_attn_sink[
     q_type: DType,
     num_heads: Int,
 ](
@@ -1635,7 +1635,7 @@ def run_test_sparse_kv_bf16_attn_sink[
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_sparse_kv_bf16_extra_kv[
+fn run_test_sparse_kv_bf16_extra_kv[
     q_type: DType,
     num_heads: Int,
 ](
@@ -2173,7 +2173,7 @@ def run_test_sparse_kv_bf16_extra_kv[
 # ===-----------------------------------------------------------------------===#
 
 
-def run_test_sparse_kv_bf16_topk_clamping[
+fn run_test_sparse_kv_bf16_topk_clamping[
     q_type: DType,
     num_heads: Int,
 ](
@@ -2576,7 +2576,7 @@ def run_test_sparse_kv_bf16_topk_clamping[
     _ = row_offsets_device
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime if ctx.target.is_nvidia_gpu() and _is_sm10x_gpu(
             ctx.default_device_info

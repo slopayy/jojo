@@ -19,7 +19,7 @@ from std.testing import assert_equal, assert_false, assert_raises, assert_true
 from std.testing import TestSuite
 
 
-def _load_libc() raises -> OwnedDLHandle:
+fn _load_libc() raises -> OwnedDLHandle:
     """Loads libc from the standard location for this platform.
 
     Selects platform-appropriate paths up front so that a failure on
@@ -37,7 +37,7 @@ def _load_libc() raises -> OwnedDLHandle:
         comptime assert False, "libc discovery not implemented for platform"
 
 
-def _load_libm() raises -> OwnedDLHandle:
+fn _load_libm() raises -> OwnedDLHandle:
     """Loads libm (math functions) from the standard location for this
     platform.
 
@@ -61,17 +61,17 @@ def _load_libm() raises -> OwnedDLHandle:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_owned_dlhandle_invalid_path() raises:
+fn test_owned_dlhandle_invalid_path() raises:
     with assert_raises(contains="dlopen failed"):
         _ = OwnedDLHandle("/an/invalid/library")
 
 
-def test_owned_dlhandle_invalid_path_obj() raises:
+fn test_owned_dlhandle_invalid_path_obj() raises:
     with assert_raises(contains="dlopen failed"):
         _ = OwnedDLHandle(Path("/an/invalid/library"))
 
 
-def test_owned_dlhandle_load_valid_library() raises:
+fn test_owned_dlhandle_load_valid_library() raises:
     try:
         # Try common locations for libc
         var lib = OwnedDLHandle("libc.so.6")  # Linux
@@ -93,7 +93,7 @@ def test_owned_dlhandle_load_valid_library() raises:
                 )
 
 
-def test_owned_dlhandle_check_symbol() raises:
+fn test_owned_dlhandle_check_symbol() raises:
     try:
         var lib = OwnedDLHandle("libc.so.6")
         # Common C library functions that should exist
@@ -110,7 +110,7 @@ def test_owned_dlhandle_check_symbol() raises:
             print("Warning: Could not load libc for symbol test")
 
 
-def test_owned_dlhandle_borrow() raises:
+fn test_owned_dlhandle_borrow() raises:
     """Test that borrow() returns a valid DLHandle reference."""
     try:
         var lib = OwnedDLHandle("libc.so.6")
@@ -131,7 +131,7 @@ def test_owned_dlhandle_borrow() raises:
             print("Warning: Could not load libc for borrow test")
 
 
-def test_owned_dlhandle_global_symbols() raises:
+fn test_owned_dlhandle_global_symbols() raises:
     """Test loading global symbols from current process."""
     try:
         # Load symbols from the current process
@@ -142,10 +142,10 @@ def test_owned_dlhandle_global_symbols() raises:
         print("Warning: Could not load global symbols")
 
 
-def test_owned_dlhandle_get_symbol_missing() raises:
+fn test_owned_dlhandle_get_symbol_missing() raises:
     """Test that get_symbol returns None for a nonexistent symbol."""
 
-    def _test_with_lib(lib: OwnedDLHandle) raises:
+    fn _test_with_lib(lib: OwnedDLHandle) raises:
         var result = lib.get_symbol[NoneType](
             "this_symbol_does_not_exist_xyz_42"
         )
@@ -167,10 +167,10 @@ def test_owned_dlhandle_get_symbol_missing() raises:
                 )
 
 
-def test_owned_dlhandle_get_symbol_found() raises:
+fn test_owned_dlhandle_get_symbol_found() raises:
     """Test that get_symbol returns a value for an existing symbol."""
 
-    def _test_with_lib(lib: OwnedDLHandle) raises:
+    fn _test_with_lib(lib: OwnedDLHandle) raises:
         var result = lib.get_symbol[NoneType]("printf")
         assert_true(Bool(result), "Existing symbol should return a value")
 
@@ -190,7 +190,7 @@ def test_owned_dlhandle_get_symbol_found() raises:
                 )
 
 
-def test_owned_dlhandle_get_function_keepalive() raises:
+fn test_owned_dlhandle_get_function_keepalive() raises:
     """Inline resolve and call with no later use of the handle."""
     var lib = _load_libc()
     # Inline resolve + call, no subsequent use of `lib`.
@@ -198,7 +198,7 @@ def test_owned_dlhandle_get_function_keepalive() raises:
     assert_true(pid > 0, "getpid should return a positive pid")
 
 
-def test_owned_dlhandle_get_function_stored_callable() raises:
+fn test_owned_dlhandle_get_function_stored_callable() raises:
     var lib = _load_libc()
     var getpid_fn = lib.get_function[Int32]("getpid")
     assert_true(getpid_fn() > 0, "call 1")
@@ -206,7 +206,7 @@ def test_owned_dlhandle_get_function_stored_callable() raises:
     assert_true(getpid_fn() > 0, "call 3")
 
 
-def test_owned_dlhandle_get_function_multiple_inline_calls() raises:
+fn test_owned_dlhandle_get_function_multiple_inline_calls() raises:
     """Resolves and calls the same symbol inline, without binding the returned
     callable to a variable."""
     var lib = _load_libc()
@@ -216,7 +216,7 @@ def test_owned_dlhandle_get_function_multiple_inline_calls() raises:
     _ = lib.get_function[Int32]("getpid")()
 
 
-def test_owned_dlhandle_get_function_with_args() raises:
+fn test_owned_dlhandle_get_function_with_args() raises:
     """Exercises the variadic argument-forwarding path with a scalar-in,
     scalar-out function through the C ABI."""
     var lib = _load_libc()
@@ -226,7 +226,7 @@ def test_owned_dlhandle_get_function_with_args() raises:
     assert_equal(abs_fn(Int32(0)), Int32(0), "abs(0) should return 0")
 
 
-def test_owned_dlhandle_get_function_multiple_args() raises:
+fn test_owned_dlhandle_get_function_multiple_args() raises:
     """Exercises forwarding of more than one argument. A single argument does
     not distinguish per-argument lowering from a one-element pack."""
     var lib = _load_libm()
@@ -235,7 +235,7 @@ def test_owned_dlhandle_get_function_multiple_args() raises:
     assert_equal(pow_fn(Float64(2.0), Float64(-2.0)), Float64(0.25), "2^-2")
 
 
-def test_owned_dlhandle_get_function_missing_symbol_raises() raises:
+fn test_owned_dlhandle_get_function_missing_symbol_raises() raises:
     """A missing symbol raises `Error`, so callers that probe for optional
     symbols can recover."""
     var lib = _load_libc()
@@ -243,7 +243,7 @@ def test_owned_dlhandle_get_function_missing_symbol_raises() raises:
         _ = lib.get_function[Int32]("this_symbol_does_not_exist_xyz_42")
 
 
-def test_owned_dlhandle_get_function_float64_return() raises:
+fn test_owned_dlhandle_get_function_float64_return() raises:
     """Exercises the `Float64` return-type path to match the docstring
     example and ensure non-`Int32` scalars round-trip through the C-ABI
     forwarding correctly."""
@@ -254,7 +254,7 @@ def test_owned_dlhandle_get_function_float64_return() raises:
     assert_equal(sqrt_fn(Float64(1.0)), Float64(1.0), "sqrt(1.0)")
 
 
-def test_owned_dlhandle_get_function_default_return_type() raises:
+fn test_owned_dlhandle_get_function_default_return_type() raises:
     """Exercises the default `NoneType` return type (omitted type param)
     against a void-returning libc function. `srand(unsigned)` takes a
     scalar and returns void."""
@@ -264,7 +264,7 @@ def test_owned_dlhandle_get_function_default_return_type() raises:
     srand_fn(UInt32(0))
 
 
-def test_owned_dlhandle_get_function_explicit_nonetype_return() raises:
+fn test_owned_dlhandle_get_function_explicit_nonetype_return() raises:
     """Same as the default-return-type test, but with `NoneType` stated
     explicitly — covers the shape used by `TVMFFIErrorMoveFromRaised`
     call sites."""
@@ -273,7 +273,7 @@ def test_owned_dlhandle_get_function_explicit_nonetype_return() raises:
     srand_fn(UInt32(7))
 
 
-def test_owned_dlhandle_get_function_pointer_arg() raises:
+fn test_owned_dlhandle_get_function_pointer_arg() raises:
     """Exercises a pointer argument through the C ABI: `atoi(const char*)`.
     A pointer is a scalar-class argument, distinct from the integer and float
     scalars covered elsewhere."""
@@ -293,7 +293,7 @@ struct _DivT(TrivialRegisterPassable):
     var rem: Int32
 
 
-def test_owned_dlhandle_get_function_struct_return() raises:
+fn test_owned_dlhandle_get_function_struct_return() raises:
     """Returns an aggregate by value through the C ABI:
     `div(int, int) -> div_t`."""
     var lib = _load_libc()
@@ -315,7 +315,7 @@ struct _CDouble(TrivialRegisterPassable):
     var im: Float64
 
 
-def test_owned_dlhandle_get_function_struct_arg() raises:
+fn test_owned_dlhandle_get_function_struct_arg() raises:
     """Passes an aggregate by value through the C ABI:
     `cabs(double _Complex)`."""
     var lib = _load_libm()
@@ -324,7 +324,7 @@ def test_owned_dlhandle_get_function_struct_arg() raises:
     assert_equal(cabs_fn(_CDouble(5.0, 12.0)), Float64(13.0), "cabs(5+12i)")
 
 
-def test_owned_dlhandle_call_struct_by_value() raises:
+fn test_owned_dlhandle_call_struct_by_value() raises:
     """Passes and returns an aggregate by value through `OwnedDLHandle.call`,
     the other public entry point to the same forwarding."""
     var libm = _load_libm()
@@ -339,12 +339,12 @@ def test_owned_dlhandle_call_struct_by_value() raises:
     assert_equal(r.rem, Int32(2), "call div rem")
 
 
-def test_owned_dlhandle_automatic_cleanup() raises:
+fn test_owned_dlhandle_automatic_cleanup() raises:
     # This test primarily verifies that the code compiles and runs
     # without crashes. The actual cleanup happens automatically.
 
     @inline(.always)
-    def create_and_destroy_handle():
+    fn create_and_destroy_handle():
         try:
             var lib = OwnedDLHandle("libc.so.6")
             _ = lib.check_symbol("printf")
@@ -358,11 +358,11 @@ def test_owned_dlhandle_automatic_cleanup() raises:
     create_and_destroy_handle()
 
 
-def test_owned_dlhandle_destroy_null_handle() raises:
+fn test_owned_dlhandle_destroy_null_handle() raises:
     var null_handle = OwnedDLHandle(unsafe_uninitialized=True)
     assert_false(null_handle, "uninitialized handle should be null")
     null_handle^.__deinit__()  # must not `dlclose(NULL)`
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

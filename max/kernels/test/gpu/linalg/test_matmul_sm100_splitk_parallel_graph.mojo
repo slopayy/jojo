@@ -51,7 +51,7 @@ comptime config = MatmulConfig[dtype, dtype, dtype, True](
 )
 
 
-def _run(
+fn _run(
     ctx: DeviceContext,
     a: DeviceBuffer[dtype],
     b: DeviceBuffer[dtype],
@@ -67,7 +67,7 @@ def _run(
     )
 
 
-def _untracked(
+fn _untracked(
     buf: DeviceBuffer[dtype],
 ) -> UnsafePointer[Scalar[dtype], MutUntrackedOrigin]:
     # vendor BLAS takes a mutable output tensor; the caller keeps every
@@ -79,7 +79,7 @@ def _untracked(
     )
 
 
-def _check(
+fn _check(
     ctx: DeviceContext,
     c: DeviceBuffer[dtype],
     r: DeviceBuffer[dtype],
@@ -99,7 +99,7 @@ def _check(
     print(t"{what} OK")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         var a_host = ctx.enqueue_create_host_buffer[dtype](M * K)
         var b_host = ctx.enqueue_create_host_buffer[dtype](N * K)
@@ -118,7 +118,7 @@ def main() raises:
         ctx.enqueue_copy(a, a_host)
         ctx.enqueue_copy(b, b_host)
 
-        def build(mut builder: DeviceGraphBuilder) raises {imm}:
+        fn build(mut builder: DeviceGraphBuilder) raises {imm}:
             with builder.recording_context() as rec:
                 _run(rec, a, b, c_graph)
 

@@ -59,7 +59,7 @@ comptime value_poison = UInt8(0xAB)
 comptime scale_poison = UInt8(0x7F)
 
 
-def e2m1_magnitude_rne(a: Float32) -> UInt8:
+fn e2m1_magnitude_rne(a: Float32) -> UInt8:
     """MiniMax's round-half-to-even ladder on `a = min(|x / scale|, 6)`."""
     if a > 5.0:
         return 7
@@ -78,7 +78,7 @@ def e2m1_magnitude_rne(a: Float32) -> UInt8:
     return 0
 
 
-def nvfp4_group_scale(amax: Float32) -> Float32:
+fn nvfp4_group_scale(amax: Float32) -> Float32:
     """`E4M3(max(amax, 1e-12) / 6)` clamped to [2^-9, 448]; the cast
     saturates."""
     var scale = (
@@ -89,7 +89,7 @@ def nvfp4_group_scale(amax: Float32) -> Float32:
     return min(Float32(448.0), max(scale, Float32(1.0 / 512.0)))
 
 
-def quantize_nvfp4_row(
+fn quantize_nvfp4_row(
     x: List[Float32], mut packed: List[UInt8], mut scales: List[UInt8]
 ):
     """Quantizes one `head_dim` row with MiniMax's formula (tensor scale 1):
@@ -113,11 +113,11 @@ def quantize_nvfp4_row(
             packed.append(byte)
 
 
-def bitcast_e4m3(v: Scalar[NVFP4_SF_DTYPE]) -> UInt8:
+fn bitcast_e4m3(v: Scalar[NVFP4_SF_DTYPE]) -> UInt8:
     return bitcast[DType.uint8, 1](v)
 
 
-def edge_row_value(kind: Int, d: Int, v: Float32) -> Float32:
+fn edge_row_value(kind: Int, d: Int, v: Float32) -> Float32:
     """Plants the quantizer's edge cases by `kind = row % 8`.
 
     1: zeros (scale floor, all +0). 2: x 1e-2 (subnormal E4M3 scales).
@@ -144,7 +144,7 @@ def edge_row_value(kind: Int, d: Int, v: Float32) -> Float32:
     return v
 
 
-def fill_staging(
+fn fill_staging(
     mut buf: HostBuffer[dtype], rows: Int, heads: Int, edge_rows: Bool
 ):
     for r in range(rows):
@@ -156,7 +156,7 @@ def fill_staging(
                 buf[(r * heads + h) * head_dim + d] = v.cast[dtype]()
 
 
-def cache_offset(
+fn cache_offset(
     block: Int,
     kv: Int,
     kv_dim: Int,
@@ -178,7 +178,7 @@ def cache_offset(
     return block * page + inner
 
 
-def nonfinite_group_codes(
+fn nonfinite_group_codes(
     row: List[Float32], group: Int, mut packed: List[UInt8]
 ):
     """The bytes a group holding a +inf gets: scale 448, inf to code 7, every
@@ -193,7 +193,7 @@ def nonfinite_group_codes(
         packed[group * (NVFP4_SF_VECTOR_SIZE // 2) + e // 2] = byte
 
 
-def blocks_tt[
+fn blocks_tt[
     dt: DType
 ](
     mut dev: DeviceBuffer[dt],
@@ -207,7 +207,7 @@ def blocks_tt[
     ).as_unsafe_any_origin()
 
 
-def run_nvfp4_dual[
+fn run_nvfp4_dual[
     main_q_heads: Int,
     main_k_heads: Int,
     rope_dim: Int = 64,
@@ -534,31 +534,31 @@ def run_nvfp4_dual[
     )
 
     @inline(.always)
-    def q_main_fn[
+    fn q_main_fn[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var q_main_tt} -> SIMD[dtype, width]:
         return q_main_tt.load[width=width](Coord(Index(token, head, col)))
 
     @inline(.always)
-    def k_main_fn[
+    fn k_main_fn[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var k_main_tt} -> SIMD[dtype, width]:
         return k_main_tt.load[width=width](Coord(Index(token, head, col)))
 
     @inline(.always)
-    def v_main_fn[
+    fn v_main_fn[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var v_main_tt} -> SIMD[dtype, width]:
         return v_main_tt.load[width=width](Coord(Index(token, head, col)))
 
     @inline(.always)
-    def q_index_fn[
+    fn q_index_fn[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var q_index_tt} -> SIMD[dtype, width]:
         return q_index_tt.load[width=width](Coord(Index(token, head, col)))
 
     @inline(.always)
-    def k_index_fn[
+    fn k_index_fn[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var k_index_tt} -> SIMD[dtype, width]:
         return k_index_tt.load[width=width](Coord(Index(token, head, col)))
@@ -935,7 +935,7 @@ def run_nvfp4_dual[
     _ = q_index_out_dev^
 
 
-def run_nvfp4_dual_empty(ctx: DeviceContext) raises:
+fn run_nvfp4_dual_empty(ctx: DeviceContext) raises:
     """A data-parallel replica with no requests: zero rows, nothing written."""
     print("== run_nvfp4_dual_empty")
     comptime n_blocks = 2
@@ -1005,31 +1005,31 @@ def run_nvfp4_dual_empty(ctx: DeviceContext) raises:
     var s4 = TileTensor(st4, row_major((0, Idx[1], Idx[head_dim])))
 
     @inline(.always)
-    def f0[
+    fn f0[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var s0} -> SIMD[dtype, width]:
         return s0.load[width=width](Coord(Index(token, head, col)))
 
     @inline(.always)
-    def f1[
+    fn f1[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var s1} -> SIMD[dtype, width]:
         return s1.load[width=width](Coord(Index(token, head, col)))
 
     @inline(.always)
-    def f2[
+    fn f2[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var s2} -> SIMD[dtype, width]:
         return s2.load[width=width](Coord(Index(token, head, col)))
 
     @inline(.always)
-    def f3[
+    fn f3[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var s3} -> SIMD[dtype, width]:
         return s3.load[width=width](Coord(Index(token, head, col)))
 
     @inline(.always)
-    def f4[
+    fn f4[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var s4} -> SIMD[dtype, width]:
         return s4.load[width=width](Coord(Index(token, head, col)))
@@ -1084,7 +1084,7 @@ def run_nvfp4_dual_empty(ctx: DeviceContext) raises:
     _ = qi_dev^
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # M3 at TP4: 16 Q heads over one KV head per device.
         run_nvfp4_dual[main_q_heads=16, main_k_heads=1](ctx)

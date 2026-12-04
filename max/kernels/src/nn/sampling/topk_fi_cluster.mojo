@@ -79,7 +79,7 @@ comptime _MAX_CUTOFF_CLUSTER = 4
 comptime _MAX_STAGE_SMEM_BYTES = 216 * 1024
 
 
-def _stage_smem_bytes(d: Int, vec_size: Int, cluster_size: Int) -> Int:
+fn _stage_smem_bytes(d: Int, vec_size: Int, cluster_size: Int) -> Int:
     """Bytes one CTA needs to stage its contiguous slice of the row."""
     return (
         ceildiv(ceildiv(d, vec_size), cluster_size)
@@ -89,12 +89,12 @@ def _stage_smem_bytes(d: Int, vec_size: Int, cluster_size: Int) -> Int:
 
 
 @inline(.always)
-def _max(x: SIMD, y: type_of(x)) -> type_of(x):
+fn _max(x: SIMD, y: type_of(x)) -> type_of(x):
     return max(x, y)
 
 
 @inline(.always)
-def _sum(x: SIMD, y: type_of(x)) -> type_of(x):
+fn _sum(x: SIMD, y: type_of(x)) -> type_of(x):
     return x + y
 
 
@@ -107,7 +107,7 @@ comptime _CLUSTER_SLOT_FLOATS = 16
 
 
 @inline(.always)
-def _block_reduce_cutoff_stats[
+fn _block_reduce_cutoff_stats[
     block_size: Int, n: Int, broadcast: Bool = True
 ](vals: StaticTuple[Float32, n]) -> StaticTuple[Float32, n]:
     """Reduces one round of cutoff statistics across the block in one pass.
@@ -117,7 +117,7 @@ def _block_reduce_cutoff_stats[
     """
 
     @inline(.always)
-    def _reduce_fn[
+    fn _reduce_fn[
         dtype: DType, width: SIMDLength, reduction_idx: Int
     ](v: SIMD[dtype, width]) -> Scalar[dtype]:
         comptime if reduction_idx == 0:
@@ -137,7 +137,7 @@ def _block_reduce_cutoff_stats[
 
 
 @inline(.always)
-def _cluster_cutoff_search[
+fn _cluster_cutoff_search[
     vec_size: Int,
     block_size: Int,
     cluster_size: Int,
@@ -198,7 +198,7 @@ def _cluster_cutoff_search[
     var phase = 0
 
     @inline(.always)
-    def _cutoff_stats_combine(x: SIMD, y: type_of(x)) -> type_of(x):
+    fn _cutoff_stats_combine(x: SIMD, y: type_of(x)) -> type_of(x):
         # Same lane layout as `_block_reduce_cutoff_stats`, padded to a
         # power of two.
         var r = x + y
@@ -299,7 +299,7 @@ def _cluster_cutoff_search[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(block_size))
 )
 @__name(t"topk_topp_masked_probs_cluster_{dtype}_{cluster_size}")
-def TopKTopPMaskedProbsClusterKernel[
+fn TopKTopPMaskedProbsClusterKernel[
     block_size: Int,
     vec_size: Int,
     dtype: DType,
@@ -414,7 +414,7 @@ def TopKTopPMaskedProbsClusterKernel[
     )[0]
 
     @inline(.always)
-    def load_e(offset: Int) {imm} -> SIMD[.float32, vec_size]:
+    fn load_e(offset: Int) {imm} -> SIMD[.float32, vec_size]:
         var v = logits_row.load[width=vec_size]((Idx[0], offset)).cast[
             DType.float32
         ]()
@@ -488,7 +488,7 @@ def TopKTopPMaskedProbsClusterKernel[
     cluster_sync()
 
 
-def topk_topp_masked_probs_cluster[
+fn topk_topp_masked_probs_cluster[
     dtype: DType,
     block_size: Int = 1024,
     TopKArrLayoutType: TensorLayout = Layout[
@@ -572,7 +572,7 @@ def topk_topp_masked_probs_cluster[
     var batch_size = shape[0]
     var d = shape[1]
 
-    def trace_information() {imm} -> String:
+    fn trace_information() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -625,7 +625,7 @@ def topk_topp_masked_probs_cluster[
             ):
                 cluster_size = c
 
-        def launch_cluster[vec_size: Int, cluster_size: Int]() raises {imm}:
+        fn launch_cluster[vec_size: Int, cluster_size: Int]() raises {imm}:
             comptime kernel = TopKTopPMaskedProbsClusterKernel[
                 block_size,
                 vec_size,
@@ -655,7 +655,7 @@ def topk_topp_masked_probs_cluster[
                 attributes=pdl_launch_attributes(PDLLevel.ON),
             )
 
-        def launch_single[vec_size: Int]() raises {imm}:
+        fn launch_single[vec_size: Int]() raises {imm}:
             comptime kernel = TopKTopPMaskedProbsKernel[
                 block_size,
                 vec_size,
@@ -688,7 +688,7 @@ def topk_topp_masked_probs_cluster[
 
 
 @inline(.always)
-def _block_reduce_sums[
+fn _block_reduce_sums[
     block_size: Int, n: Int, broadcast: Bool = True
 ](vals: StaticTuple[Float32, n]) -> StaticTuple[Float32, n]:
     """Reduces `n` independent sums across the block in one pass.
@@ -698,7 +698,7 @@ def _block_reduce_sums[
     """
 
     @inline(.always)
-    def _reduce_fn[
+    fn _reduce_fn[
         dtype: DType, width: SIMDLength, reduction_idx: Int
     ](v: SIMD[dtype, width]) -> Scalar[dtype]:
         return warp.sum(v)
@@ -709,7 +709,7 @@ def _block_reduce_sums[
 
 
 @inline(.always)
-def _sampling_rejection_loop_cluster[
+fn _sampling_rejection_loop_cluster[
     vec_size: Int,
     block_size: Int,
     dtype: DType,
@@ -957,7 +957,7 @@ def _sampling_rejection_loop_cluster[
 @__name(
     t"topk_topp_sampling_emit_dist_cluster_{dtype}_{out_idx_type}_{deterministic}_{dist_dtype}_{cluster_size}",
 )
-def TopKTopPSamplingEmitDistClusterKernel[
+fn TopKTopPSamplingEmitDistClusterKernel[
     ProbsLayoutType: TensorLayout,
     probs_origin: ImmOrigin,
     OutputLayoutType: TensorLayout,
@@ -1235,7 +1235,7 @@ def TopKTopPSamplingEmitDistClusterKernel[
     cluster_sync()
 
 
-def topk_topp_sampling_from_prob_cluster[
+fn topk_topp_sampling_from_prob_cluster[
     dtype: DType,
     out_idx_type: DType,
     block_size: Int = 1024,
@@ -1402,7 +1402,7 @@ def topk_topp_sampling_from_prob_cluster[
     var batch_size = shape[0]
     var d = shape[1]
 
-    def trace_information() {imm} -> String:
+    fn trace_information() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -1492,7 +1492,7 @@ def topk_topp_sampling_from_prob_cluster[
                 ):
                     cluster_size = c
 
-        def launch_cluster[
+        fn launch_cluster[
             vec_size: Int, deterministic: Bool, cluster_size: Int
         ]() raises {imm}:
             comptime if emit_dist and from_logits:
@@ -1536,7 +1536,7 @@ def topk_topp_sampling_from_prob_cluster[
                     attributes=pdl_launch_attributes(PDLLevel.ON),
                 )
 
-        def launch_single[vec_size: Int, deterministic: Bool]() raises {imm}:
+        fn launch_single[vec_size: Int, deterministic: Bool]() raises {imm}:
             comptime kernel = TopKTopPSamplingFromProbKernel[
                 probs.LayoutType,
                 ImmOrigin(probs.origin),
@@ -1574,7 +1574,7 @@ def topk_topp_sampling_from_prob_cluster[
             )
 
         # `vec_size = gcd(8, d)`, so 8 is the widest case.
-        def dispatch_vec_size[deterministic: Bool]() raises {imm}:
+        fn dispatch_vec_size[deterministic: Bool]() raises {imm}:
             comptime for param_vec_size in [8, 4, 2, 1]:
                 if vec_size == param_vec_size:
                     comptime for param_cluster in [1, 2, _MAX_CUTOFF_CLUSTER]:

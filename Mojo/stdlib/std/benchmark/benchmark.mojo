@@ -204,7 +204,7 @@ struct Batch(TrivialRegisterPassable, Writable):
     var _is_significant: Bool
     """This batch contributes to the reporting of this benchmark."""
 
-    def mean(self, unit: String = Unit.s) -> Float64:
+    fn mean(self, unit: String = Unit.s) -> Float64:
         """
         Returns the average duration of the batch.
 
@@ -220,7 +220,7 @@ struct Batch(TrivialRegisterPassable, Writable):
             / Float64(Unit._divisor(unit))
         )
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Formats this `Batch` to the provided Writer.
 
         Args:
@@ -237,7 +237,7 @@ struct Batch(TrivialRegisterPassable, Writable):
         )
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """Writes the repr of this `Batch` to a writer.
 
         Args:
@@ -266,7 +266,7 @@ struct Unit:
     """Seconds."""
 
     @staticmethod
-    def _divisor(unit: String) -> Int:
+    fn _divisor(unit: String) -> Int:
         match unit:
             case Unit.ns:
                 return 1
@@ -292,7 +292,7 @@ struct Report(Copyable, Defaultable):
     var runs: List[Batch]
     """A `List` of benchmark runs."""
 
-    def __init__(out self):
+    fn __init__(out self):
         """
         Default initializer for the Report.
 
@@ -301,7 +301,7 @@ struct Report(Copyable, Defaultable):
         self.warmup_duration = 0
         self.runs = List[Batch]()
 
-    def iters(self) -> Int:
+    fn iters(self) -> Int:
         """
         The total benchmark iterations.
 
@@ -314,7 +314,7 @@ struct Report(Copyable, Defaultable):
                 iters += run.iterations
         return iters
 
-    def duration(self, unit: String = Unit.s) -> Float64:
+    fn duration(self, unit: String = Unit.s) -> Float64:
         """
         The total duration it took to run all benchmarks.
 
@@ -330,7 +330,7 @@ struct Report(Copyable, Defaultable):
                 duration += run.duration
         return Float64(duration) / Float64(Unit._divisor(unit))
 
-    def mean(self, unit: String = Unit.s) -> Float64:
+    fn mean(self, unit: String = Unit.s) -> Float64:
         """
         The average duration of all benchmark runs.
 
@@ -342,7 +342,7 @@ struct Report(Copyable, Defaultable):
         """
         return self.duration(unit) / Float64(self.iters())
 
-    def min(self, unit: String = Unit.s) -> Float64:
+    fn min(self, unit: String = Unit.s) -> Float64:
         """
         The batch of benchmarks that was the fastest to run.
 
@@ -360,7 +360,7 @@ struct Report(Copyable, Defaultable):
                 min = run.mean(unit)
         return min
 
-    def max(self, unit: String = Unit.s) -> Float64:
+    fn max(self, unit: String = Unit.s) -> Float64:
         """
         The batch of benchmarks that was the slowest to run.
 
@@ -378,7 +378,7 @@ struct Report(Copyable, Defaultable):
                 result = run.mean(unit)
         return result
 
-    def as_string(self, unit: String = Unit.s) -> String:
+    fn as_string(self, unit: String = Unit.s) -> String:
         """Converts the Report to a String.
 
         Args:
@@ -404,7 +404,7 @@ struct Report(Copyable, Defaultable):
         ]
         return "\n".join(lines)
 
-    def print(self, unit: String = Unit.s):
+    fn print(self, unit: String = Unit.s):
         """
         Prints out the shortened version of the report.
 
@@ -413,7 +413,7 @@ struct Report(Copyable, Defaultable):
         """
         print(self.as_string(unit))
 
-    def print_full(self, unit: String = Unit.s):
+    fn print_full(self, unit: String = Unit.s):
         """
         Prints out the full version of the report with each batch of benchmark
         runs.
@@ -451,7 +451,7 @@ struct _RunOptions[TimingFn: def(Int) raises -> Int]:
     var max_runtime_secs: Float64
     var max_batch_size: Int
 
-    def __init__(
+    fn __init__(
         out self,
         var timing_fn: Self.TimingFn,
         num_warmup_iters: Int = 1,
@@ -473,7 +473,7 @@ struct _RunOptions[TimingFn: def(Int) raises -> Int]:
 # ===-----------------------------------------------------------------------===#
 
 
-def run(
+fn run(
     f: Some[ImplicitlyCopyable & (def() raises)],
     num_warmup_iters: Int = 1,
     max_iters: Int = 1_000_000_000,
@@ -504,9 +504,9 @@ def run(
     """
 
     @inline(.always)
-    def benchmark_fn(num_iters: Int) raises {f} -> Int:
+    fn benchmark_fn(num_iters: Int) raises {f} -> Int:
         @inline(.always)
-        def iter_fn() raises {num_iters, f}:
+        fn iter_fn() raises {num_iters, f}:
             for _ in range(num_iters):
                 f()
 
@@ -525,7 +525,7 @@ def run(
 
 
 @inline(.always)
-def _run_impl(opts: _RunOptions) raises -> Report:
+fn _run_impl(opts: _RunOptions) raises -> Report:
     var report = Report()
 
     var prev_dur: Int = 0
@@ -605,7 +605,7 @@ def _run_impl(opts: _RunOptions) raises -> Report:
     return report^
 
 
-def _is_significant_measurement(
+fn _is_significant_measurement(
     idx: Int, batch: Batch, num_batches: Int, opts: _RunOptions
 ) -> Bool:
     # When a fixed batch size is requested (opts.max_batch_size != 0),
@@ -623,7 +623,7 @@ def _is_significant_measurement(
 
 
 @inline(.always)
-def _run_impl_fixed(
+fn _run_impl_fixed(
     timing_fn: Some[def(Int) raises -> Int], fixed_iterations: Int
 ) raises -> Report:
     # Only run 'timing_fn' for the fixed number of iterations and return the report.

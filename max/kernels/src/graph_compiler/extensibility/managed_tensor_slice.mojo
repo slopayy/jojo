@@ -96,11 +96,11 @@ struct IO(Equatable, TrivialRegisterPassable):
     comptime _FusedOutputTile = IO(33)
 
     @always_inline("builtin")
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self.value = value
 
     @inline(.nodebug)
-    def is_fused(self) -> Bool:
+    fn is_fused(self) -> Bool:
         """True when this IO represents any fused variant (input, output, or
         compute-output)."""
         return (
@@ -155,7 +155,7 @@ struct IOSpec[mut: Bool, input: IO](TrivialRegisterPassable):
 
 
 @inline(.always)
-def _dot_prod[rank: Int](x: IndexList[rank], y: IndexList[rank]) -> Int:
+fn _dot_prod[rank: Int](x: IndexList[rank], y: IndexList[rank]) -> Int:
     var offset = 0
 
     comptime for i in range(rank):
@@ -228,7 +228,7 @@ comptime _IntTupleShapeIndexListStridesToTileLayout[
 """Convert an IntTuple shape and IndexList strides to a TileLayout."""
 
 
-def get_row_major_tensor_spec_static[
+fn get_row_major_tensor_spec_static[
     dtype: DType, rank: Int, *shape_dims: Int
 ]() -> StaticTensorSpec[
     dtype,
@@ -247,7 +247,7 @@ def get_row_major_tensor_spec_static[
     return {align_of[dtype](), .GENERIC}
 
 
-def _get_unknown_tensor_spec[
+fn _get_unknown_tensor_spec[
     dtype: DType, rank: Int
 ]() -> StaticTensorSpec[dtype, rank, static_layout=_UnknownTileLayout[rank]]:
     """
@@ -276,16 +276,16 @@ trait InputFusion(DevicePassable, TrivialRegisterPassable):
     # itself; encoding recurses into its fields.
     comptime device_type: AnyType = Self
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return String(reflect[Self].name())
 
-    def load[
+    fn load[
         dtype: DType,
         rank: Int,
         simd_width: Int,
@@ -297,7 +297,7 @@ trait InputFusion(DevicePassable, TrivialRegisterPassable):
 trait OutputFusion(TrivialRegisterPassable):
     """Trait for output fusion structs that provide custom store behavior."""
 
-    def store[
+    fn store[
         dtype: DType,
         rank: Int,
         simd_width: SIMDLength,
@@ -310,7 +310,7 @@ trait ComputeOutputFusion(TrivialRegisterPassable):
     """Trait for compute-output fusion structs that transform values before
     storing."""
 
-    def compute[
+    fn compute[
         dtype: DType,
         rank: Int,
         simd_width: SIMDLength,
@@ -325,7 +325,7 @@ trait ElementwiseFusion(TrivialRegisterPassable):
     """Trait for pure elementwise fusion structs emitted by the graph
     compiler."""
 
-    def compute[
+    fn compute[
         dtype: DType,
         rank: Int,
         simd_width: Int,
@@ -337,10 +337,10 @@ trait ElementwiseFusion(TrivialRegisterPassable):
 struct _NoFusionIn(InputFusion):
     """Sentinel type indicating no input fusion is active."""
 
-    def __init__(out self):
+    fn __init__(out self):
         pass
 
-    def load[
+    fn load[
         dtype: DType,
         rank: Int,
         simd_width: Int,
@@ -352,10 +352,10 @@ struct _NoFusionIn(InputFusion):
 struct _NoFusionOut(OutputFusion):
     """Sentinel type indicating no output fusion is active."""
 
-    def __init__(out self):
+    fn __init__(out self):
         pass
 
-    def store[
+    fn store[
         dtype: DType,
         rank: Int,
         simd_width: SIMDLength,
@@ -367,10 +367,10 @@ struct _NoFusionOut(OutputFusion):
 struct _NoComputeFusion(ComputeOutputFusion):
     """Sentinel type indicating no compute-output fusion is active."""
 
-    def __init__(out self):
+    fn __init__(out self):
         pass
 
-    def compute[
+    fn compute[
         dtype: DType,
         rank: Int,
         simd_width: SIMDLength,
@@ -387,7 +387,7 @@ trait ComputeOutputFusionTile(TrivialRegisterPassable):
     """Trait for tile-based compute-output fusion structs that transform a
     TileTensor before storing."""
 
-    def compute[
+    fn compute[
         dtype: DType,
         rank: Int,
         LayoutType: TensorLayout,
@@ -405,10 +405,10 @@ struct _NoComputeFusionTile(ComputeOutputFusionTile):
     """Sentinel type indicating no tile-based compute-output fusion is active.
     """
 
-    def __init__(out self):
+    fn __init__(out self):
         pass
 
-    def compute[
+    fn compute[
         dtype: DType,
         rank: Int,
         LayoutType: TensorLayout,
@@ -439,7 +439,7 @@ trait OutputFusionTile(TrivialRegisterPassable):
     choice with the kernel author.
     """
 
-    def store[
+    fn store[
         dtype: DType,
         rank: Int,
         LayoutType: TensorLayout,
@@ -458,10 +458,10 @@ trait OutputFusionTile(TrivialRegisterPassable):
 struct _NoOutputFusionTile(OutputFusionTile):
     """Sentinel type indicating no tile-based output fusion is active."""
 
-    def __init__(out self):
+    fn __init__(out self):
         pass
 
-    def store[
+    fn store[
         dtype: DType,
         rank: Int,
         LayoutType: TensorLayout,
@@ -487,7 +487,7 @@ trait ElementwiseFusionTile(TrivialRegisterPassable):
     layout) and returns it.
     """
 
-    def compute[
+    fn compute[
         dtype: DType,
         rank: Int,
         LayoutType: TensorLayout,
@@ -531,7 +531,7 @@ struct StaticTensorSpec[
     var alignment: Int
     var address_space: AddressSpace
 
-    def __init__(
+    fn __init__(
         out self,
         alignment: Int,
         address_space: AddressSpace,
@@ -555,7 +555,7 @@ struct StaticTensorSpec[
         self.alignment = alignment
         self.address_space = address_space
 
-    def __init__(
+    fn __init__(
         out self, internals: StaticTensorSpecInternal[Self.dtype, Self.rank]
     ):
         """
@@ -580,7 +580,7 @@ struct StaticTensorSpec[
         self.address_space = internals.address_space
 
     @inline(.always)
-    def to_unfused(
+    fn to_unfused(
         self,
     ) -> StaticTensorSpec[
         Self.dtype, Self.rank, static_layout=Self.static_layout
@@ -602,7 +602,7 @@ struct StaticTensorSpec[
     comptime get_unknown = _get_unknown_tensor_spec[Self.dtype, Self.rank]
 
     @inline(.always)
-    def with_tile_layout[
+    fn with_tile_layout[
         new_layout: TensorLayout,
     ](
         self,
@@ -617,7 +617,7 @@ struct StaticTensorSpec[
         }
 
     @inline(.always)
-    def with_tile_layout[
+    fn with_tile_layout[
         new_rank: Int,
         new_layout: TensorLayout,
     ](
@@ -634,7 +634,7 @@ struct StaticTensorSpec[
         }
 
     @inline(.always)
-    def with_tile_layout_and_alignment[
+    fn with_tile_layout_and_alignment[
         new_layout: TensorLayout,
     ](self, new_alignment: Int) -> StaticTensorSpec[
         Self.dtype,
@@ -647,7 +647,7 @@ struct StaticTensorSpec[
         }
 
     @inline(.always)
-    def with_tile_layout_and_alignment[
+    fn with_tile_layout_and_alignment[
         new_rank: Int,
         new_layout: TensorLayout,
     ](self, new_alignment: Int) -> StaticTensorSpec[
@@ -662,7 +662,7 @@ struct StaticTensorSpec[
         }
 
     @inline(.always)
-    def with_int_tuple_layout[
+    fn with_int_tuple_layout[
         new_rank: Int, new_shape: IntTuple, new_strides: IndexList
     ](
         self,
@@ -679,7 +679,7 @@ struct StaticTensorSpec[
         }
 
     @inline(.always)
-    def with_int_tuple_layout_and_alignment[
+    fn with_int_tuple_layout_and_alignment[
         new_rank: Int, new_shape: IntTuple, new_strides: IndexList
     ](self, new_alignment: Int) -> StaticTensorSpec[
         Self.dtype,
@@ -694,7 +694,7 @@ struct StaticTensorSpec[
         }
 
     @inline(.always)
-    def with_row_major_int_tuple_layout[
+    fn with_row_major_int_tuple_layout[
         new_rank: Int, new_shape: IntTuple
     ](
         self,
@@ -709,7 +709,7 @@ struct StaticTensorSpec[
         }
 
     @inline(.always)
-    def with_input_fusion[
+    fn with_input_fusion[
         F: InputFusion
     ](self) -> StaticTensorSpec[
         Self.dtype,
@@ -727,7 +727,7 @@ struct StaticTensorSpec[
         }
 
     @inline(.always)
-    def with_output_fusion[
+    fn with_output_fusion[
         F: OutputFusion
     ](self) -> StaticTensorSpec[
         Self.dtype,
@@ -745,7 +745,7 @@ struct StaticTensorSpec[
         }
 
     @inline(.always)
-    def with_compute_fusion[
+    fn with_compute_fusion[
         F: ComputeOutputFusion
     ](self) -> StaticTensorSpec[
         Self.dtype,
@@ -763,7 +763,7 @@ struct StaticTensorSpec[
         }
 
     @inline(.always)
-    def with_compute_fusion_tile[
+    fn with_compute_fusion_tile[
         F: ComputeOutputFusionTile
     ](self) -> StaticTensorSpec[
         Self.dtype,
@@ -781,7 +781,7 @@ struct StaticTensorSpec[
         }
 
     @inline(.always)
-    def with_output_fusion_tile[
+    fn with_output_fusion_tile[
         F: OutputFusionTile
     ](self) -> StaticTensorSpec[
         Self.dtype,
@@ -799,7 +799,7 @@ struct StaticTensorSpec[
         }
 
     @inline(.always)
-    def to_layout(self) -> Layout:
+    fn to_layout(self) -> Layout:
         return Layout(
             coord_to_int_tuple[*Self.static_layout._shape_types](),
             coord_to_int_tuple[*Self.static_layout._stride_types](),
@@ -810,7 +810,7 @@ struct StaticTensorSpec[
         coord_to_int_tuple[*Self.static_layout._stride_types](),
     ).size()
 
-    def get_internals(self) -> StaticTensorSpecInternal[Self.dtype, Self.rank]:
+    fn get_internals(self) -> StaticTensorSpecInternal[Self.dtype, Self.rank]:
         """
         Returns a StaticTensorSpecInternal from a StaticTensorSpec.
         """
@@ -838,7 +838,7 @@ struct StaticTensorSpecInternal[dtype: DType, rank: Int](ImplicitlyCopyable):
 
 
 @inline(.always)
-def _gcd_pow2[a: Int, b: Int]() -> Int:
+fn _gcd_pow2[a: Int, b: Int]() -> Int:
     # alignments should always be powers of 2
     comptime assert (
         a.is_power_of_two() and b.is_power_of_two()
@@ -858,7 +858,7 @@ def _gcd_pow2[a: Int, b: Int]() -> Int:
 # They are set to be inlined further down graph compiler stack.
 @doc_hidden
 @inline(.always)
-def simd_store_into_managed_tensor_slice[
+fn simd_store_into_managed_tensor_slice[
     dtype: DType,
     rank: Int,
     simd_width: SIMDLength,
@@ -886,7 +886,7 @@ def simd_store_into_managed_tensor_slice[
 
     # Stride = 1
     @inline(.always)
-    def store_stride1() {imm}:
+    fn store_stride1() {imm}:
         comptime if dtype == .bool:
             var v = value.cast[.uint8]()
             tensor._ptr.unsafe_bitcast[UInt8]().unsafe_store(flat_index, v)
@@ -895,7 +895,7 @@ def simd_store_into_managed_tensor_slice[
 
     # Stride > 1
     @inline(.always)
-    def store_strided(stride: Int) {imm}:
+    fn store_strided(stride: Int) {imm}:
         comptime if dtype == .bool:
             var v = value.cast[.uint8]()
             strided_store(
@@ -931,7 +931,7 @@ def simd_store_into_managed_tensor_slice[
 
 @doc_hidden
 @inline(.always)
-def simd_store_into_tensor_pointer[
+fn simd_store_into_tensor_pointer[
     dtype: DType,
     rank: Int,
     //,
@@ -979,7 +979,7 @@ def simd_store_into_tensor_pointer[
 # which doesn't work correctly due to closure capture limitations.
 @doc_hidden
 @inline(.always)
-def simd_load_from_tensor_pointer[
+fn simd_load_from_tensor_pointer[
     dtype: DType,
     rank: Int,
     //,
@@ -1025,7 +1025,7 @@ def simd_load_from_tensor_pointer[
 
 @doc_hidden
 @inline(.always)
-def simd_load_from_managed_tensor_slice[
+fn simd_load_from_managed_tensor_slice[
     dtype: DType,
     rank: Int,
     simd_width: Int,
@@ -1052,7 +1052,7 @@ def simd_load_from_managed_tensor_slice[
 
     # Stride = 1
     @inline(.always)
-    def load_stride1() {imm} -> SIMD[dtype, simd_width]:
+    fn load_stride1() {imm} -> SIMD[dtype, simd_width]:
         comptime if dtype == .bool:
             var v = tensor._ptr.unsafe_bitcast[UInt8]().unsafe_load[
                 width=simd_width,
@@ -1066,7 +1066,7 @@ def simd_load_from_managed_tensor_slice[
 
     # Stride > 1
     @inline(.always)
-    def load_strided(stride: Int) {imm} -> SIMD[dtype, simd_width]:
+    fn load_strided(stride: Int) {imm} -> SIMD[dtype, simd_width]:
         comptime if dtype == .bool:
             var v = strided_load[simd_width, invariant=invariant](
                 tensor._ptr.unsafe_bitcast[UInt8]().unsafe_offset(flat_index),
@@ -1133,7 +1133,7 @@ comptime DynamicTensor[dtype: DType, rank: Int] = ManagedTensorSlice[
 
 
 @inline(.always)
-def _index_list_to_static_coord[
+fn _index_list_to_static_coord[
     element_types: TypeList[Trait=CoordLike, ...],
 ](values: IndexList) -> Coord[*element_types]:
     """Builds a `Coord` of the given element types from a runtime `IndexList`.
@@ -1204,13 +1204,13 @@ struct ManagedTensorSlice[
         Self.dtype, Self.RuntimeLayout, MutUntrackedOrigin
     ]
 
-    def _to_device_type(
+    fn _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode(self.to_tile_tensor(), target)
 
     @staticmethod
-    def get_type_name() -> String:
+    fn get_type_name() -> String:
         return (
             "ManagedTensorSlice[mut = "
             + String(Self.mut)
@@ -1262,7 +1262,7 @@ struct ManagedTensorSlice[
 
     @staticmethod
     @inline(.always)
-    def _sentinel_in_fusion() -> Self.InFusion:
+    fn _sentinel_in_fusion() -> Self.InFusion:
         """Return a sentinel InFusion value, or an uninitialized placeholder
         when the type parameter is a real fusion struct (never reached at
         runtime, but must compile for all instantiations)."""
@@ -1277,7 +1277,7 @@ struct ManagedTensorSlice[
 
     @staticmethod
     @inline(.always)
-    def _sentinel_out_fusion() -> Self.OutFusion:
+    fn _sentinel_out_fusion() -> Self.OutFusion:
         """Return a sentinel OutFusion value, or an uninitialized placeholder
         when the type parameter is a real fusion struct."""
         comptime if Self.OutFusion == _NoFusionOut:
@@ -1291,7 +1291,7 @@ struct ManagedTensorSlice[
 
     @staticmethod
     @inline(.always)
-    def _sentinel_compute_fusion() -> Self.ComputeFusion:
+    fn _sentinel_compute_fusion() -> Self.ComputeFusion:
         """Return a sentinel ComputeFusion value, or an uninitialized
         placeholder when the type parameter is a real fusion struct."""
         comptime if Self.ComputeFusion == _NoComputeFusion:
@@ -1305,7 +1305,7 @@ struct ManagedTensorSlice[
 
     @staticmethod
     @inline(.always)
-    def _sentinel_compute_fusion_tile() -> Self.ComputeFusionTile:
+    fn _sentinel_compute_fusion_tile() -> Self.ComputeFusionTile:
         """Return a sentinel ComputeFusionTile value, or an uninitialized
         placeholder when the type parameter is a real fusion struct."""
         comptime if Self.ComputeFusionTile == _NoComputeFusionTile:
@@ -1319,7 +1319,7 @@ struct ManagedTensorSlice[
 
     @staticmethod
     @inline(.always)
-    def _sentinel_output_fusion_tile() -> Self.OutFusionTile:
+    fn _sentinel_output_fusion_tile() -> Self.OutFusionTile:
         """Return a sentinel OutFusionTile value, or an uninitialized
         placeholder when the type parameter is a real fusion struct."""
         comptime if Self.OutFusionTile == _NoOutputFusionTile:
@@ -1333,7 +1333,7 @@ struct ManagedTensorSlice[
 
     @staticmethod
     @inline(.always)
-    def _make_runtime_layout(
+    fn _make_runtime_layout(
         shape: IndexList[Self.rank], strides: IndexList[Self.rank]
     ) -> Self.RuntimeLayout:
         """Builds the runtime layout from a runtime shape and strides.
@@ -1350,7 +1350,7 @@ struct ManagedTensorSlice[
             ](strides),
         )
 
-    def __init__(
+    fn __init__(
         out self,
         ptr: Pointer[mut=True, Scalar[Self.dtype], _],
         shape: IndexList[Self.rank],
@@ -1371,7 +1371,7 @@ struct ManagedTensorSlice[
         self.compute_fusion_tile = Self._sentinel_compute_fusion_tile()
         self.output_fusion_tile = Self._sentinel_output_fusion_tile()
 
-    def __init__(
+    fn __init__(
         out self,
         ptr: Pointer[mut=True, Scalar[Self.dtype], _],
         shape: IndexList[Self.rank],
@@ -1391,7 +1391,7 @@ struct ManagedTensorSlice[
         self.compute_fusion_tile = Self._sentinel_compute_fusion_tile()
         self.output_fusion_tile = Self._sentinel_output_fusion_tile()
 
-    def __init__(
+    fn __init__(
         out self,
         ptr: Pointer[mut=True, Scalar[Self.dtype], _],
         shape: Coord[*Self.RuntimeLayout.shape_types],
@@ -1415,7 +1415,7 @@ struct ManagedTensorSlice[
         self.output_fusion_tile = Self._sentinel_output_fusion_tile()
 
     @inline(.always)
-    def __getitem__(self, indices: IndexList[Self.rank]) -> Scalar[Self.dtype]:
+    fn __getitem__(self, indices: IndexList[Self.rank]) -> Scalar[Self.dtype]:
         """Gets the value at the specified indices.
 
         Args:
@@ -1431,7 +1431,7 @@ struct ManagedTensorSlice[
         return self._ptr[unsafe_offset=offset]
 
     @inline(.always)
-    def __getitem__(self, *indices: Int) -> Scalar[Self.dtype]:
+    fn __getitem__(self, *indices: Int) -> Scalar[Self.dtype]:
         """Gets the value at the specified indices.
 
         Args:
@@ -1449,7 +1449,7 @@ struct ManagedTensorSlice[
         return self[IndexList[Self.rank](*indices)]
 
     @inline(.always)
-    def __setitem__(self, *indices: Int, val: Scalar[Self.dtype]):
+    fn __setitem__(self, *indices: Int, val: Scalar[Self.dtype]):
         """Stores the value at the specified indices.
 
         Args:
@@ -1466,7 +1466,7 @@ struct ManagedTensorSlice[
         self[IndexList[Self.rank](*indices)] = val
 
     @inline(.always)
-    def __setitem__(
+    fn __setitem__(
         self, indices: IndexList[Self.rank], val: Scalar[Self.dtype]
     ):
         """Stores the value at the specified indices.
@@ -1483,7 +1483,7 @@ struct ManagedTensorSlice[
         self._ptr[unsafe_offset=offset] = val
 
     @inline(.always)
-    def shape(self) -> IndexList[Self.rank]:
+    fn shape(self) -> IndexList[Self.rank]:
         """Gets the shape of this tensor slice, as an `IndexList`.
 
         Returns:
@@ -1497,7 +1497,7 @@ struct ManagedTensorSlice[
         return result
 
     @inline(.always)
-    def shape_coord(
+    fn shape_coord(
         self,
     ) -> Coord[*Self.RuntimeLayout.shape_types]:
         """Gets the shape of this tensor slice as a `Coord`.
@@ -1514,7 +1514,7 @@ struct ManagedTensorSlice[
         return self._runtime_layout.shape_coord()
 
     @inline(.always)
-    def strides_coord(
+    fn strides_coord(
         self,
     ) -> Coord[*Self.RuntimeLayout.stride_types]:
         """Gets the strides of this tensor slice as a `Coord`.
@@ -1531,7 +1531,7 @@ struct ManagedTensorSlice[
         return self._runtime_layout.stride_coord()
 
     @inline(.always)
-    def runtime_layout(self) -> Self.RuntimeLayout:
+    fn runtime_layout(self) -> Self.RuntimeLayout:
         """Gets the runtime layout of this tensor slice.
 
         The layout bundles the shape and strides as `Coord`s, preserving the
@@ -1543,7 +1543,7 @@ struct ManagedTensorSlice[
         return self._runtime_layout
 
     @inline(.always)
-    def dim_size(self, index: Int) -> Int:
+    fn dim_size(self, index: Int) -> Int:
         """Gets the size of a given dimension of this tensor slice using a run
         time value.
 
@@ -1556,7 +1556,7 @@ struct ManagedTensorSlice[
         return self.shape()[index]
 
     @inline(.always)
-    def dim_size[index: Int](self) -> Int:
+    fn dim_size[index: Int](self) -> Int:
         """Gets the size of a given dimension of this tensor slice using a
         compile time value.
 
@@ -1575,7 +1575,7 @@ struct ManagedTensorSlice[
         return Int(self._runtime_layout.shape[index]().value())
 
     @inline(.always)
-    def strides(self) -> IndexList[Self.rank]:
+    fn strides(self) -> IndexList[Self.rank]:
         """Gets the strides of this tensor slice, as an `IndexList`.
 
         Returns:
@@ -1589,7 +1589,7 @@ struct ManagedTensorSlice[
         return result
 
     @inline(.always)
-    def stride_length(self, index: Int) -> Int:
+    fn stride_length(self, index: Int) -> Int:
         """Gets the length of the stride of a given dimension of this tensor
         slice using a run time value.
 
@@ -1602,7 +1602,7 @@ struct ManagedTensorSlice[
         return self.strides()[index]
 
     @inline(.always)
-    def stride_length[index: Int](self) -> Int:
+    fn stride_length[index: Int](self) -> Int:
         """Gets the length of the stride of a given dimension of this tensor
         slice using a compile time value.
 
@@ -1621,7 +1621,7 @@ struct ManagedTensorSlice[
         return Int(self._runtime_layout.stride[index]().value())
 
     @inline(.always)
-    def size(self) -> Int:
+    fn size(self) -> Int:
         """Computes the tensor slice's number of elements.
 
         Returns:
@@ -1630,7 +1630,7 @@ struct ManagedTensorSlice[
         return Int(self._runtime_layout.size())
 
     @inline(.always)
-    def bytecount(self) -> Int:
+    fn bytecount(self) -> Int:
         """Returns the size of the tensor slice in bytes.
 
         Returns:
@@ -1639,7 +1639,7 @@ struct ManagedTensorSlice[
         return self.size() * size_of[Self.dtype]()
 
     @inline(.always)
-    def unsafe_ptr[
+    fn unsafe_ptr[
         _dtype: DType = Self.dtype
     ](self) -> Pointer[Scalar[_dtype], MutAnyOrigin]:
         """Get the pointer stored in this tensor slice.
@@ -1657,7 +1657,7 @@ struct ManagedTensorSlice[
         return rebind[Pointer[Scalar[_dtype], MutAnyOrigin]](self._ptr)
 
     @inline(.always)
-    def to_device_buffer(self, ctx: DeviceContext) -> DeviceBuffer[Self.dtype]:
+    fn to_device_buffer(self, ctx: DeviceContext) -> DeviceBuffer[Self.dtype]:
         var size = self.size()
         if size > 0:
             return DeviceBuffer[Self.dtype](
@@ -1670,7 +1670,7 @@ struct ManagedTensorSlice[
             return DeviceBuffer[Self.dtype].empty(ctx)
 
     @inline(.always)
-    def load[
+    fn load[
         width: Int,
         # Necessary to make it simpler on the call site.
         _rank: Int,
@@ -1700,7 +1700,7 @@ struct ManagedTensorSlice[
         ](self, ridx)
 
     @inline(.always)
-    def load[
+    fn load[
         width: Int,
         element_alignment: Int = 1,
     ](self, index: Coord) -> SIMD[Self.dtype, width]:
@@ -1722,7 +1722,7 @@ struct ManagedTensorSlice[
         )
 
     @inline(.always)
-    def _fused_load[
+    fn _fused_load[
         width: Int,
         # Necessary to make it simpler on the call site.
         _rank: Int,
@@ -1741,7 +1741,7 @@ struct ManagedTensorSlice[
             ](self, ridx)
 
     @inline(.always)
-    def _fused_load[
+    fn _fused_load[
         width: Int,
         element_alignment: Int = 1,
     ](self, index: Coord) -> SIMD[Self.dtype, width]:
@@ -1751,7 +1751,7 @@ struct ManagedTensorSlice[
         )
 
     @inline(.nodebug)
-    def _lambda_load[
+    fn _lambda_load[
         width: Int,
         _rank: Int,
         element_alignment: Int = 1,
@@ -1767,7 +1767,7 @@ struct ManagedTensorSlice[
         ](ridx)
 
     @inline(.always)
-    def _lambda_load[
+    fn _lambda_load[
         width: Int,
         element_alignment: Int = 1,
     ](self, index: Coord) -> SIMD[Self.dtype, width]:
@@ -1777,7 +1777,7 @@ struct ManagedTensorSlice[
         )
 
     @inline(.always)
-    def _compute_offset(self, index: IndexList[Self.rank]) -> Int:
+    fn _compute_offset(self, index: IndexList[Self.rank]) -> Int:
         comptime if Self.rank == 0:
             return 0
 
@@ -1810,7 +1810,7 @@ struct ManagedTensorSlice[
         return offset
 
     @inline(.always)
-    def _compute_offset(self, index: Coord) -> Int:
+    fn _compute_offset(self, index: Coord) -> Int:
         comptime assert index.rank == Self.rank
 
         comptime if Self.rank == 0:
@@ -1830,7 +1830,7 @@ struct ManagedTensorSlice[
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def store[
+    fn store[
         width: SIMDLength,
         # Necessary to make it simpler on the call site.
         _rank: Int,
@@ -1861,7 +1861,7 @@ struct ManagedTensorSlice[
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def store[
+    fn store[
         width: SIMDLength,
         element_alignment: Int = 1,
     ](
@@ -1886,7 +1886,7 @@ struct ManagedTensorSlice[
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def _fused_store[
+    fn _fused_store[
         width: SIMDLength,
         # Necessary to make it simpler on the call site.
         _rank: Int,
@@ -1911,7 +1911,7 @@ struct ManagedTensorSlice[
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def _fused_store[
+    fn _fused_store[
         width: SIMDLength,
         element_alignment: Int = 1,
     ](
@@ -1926,7 +1926,7 @@ struct ManagedTensorSlice[
 
     @__allow_legacy_custom_self_type
     @inline(.nodebug)
-    def _lambda_store[
+    fn _lambda_store[
         width: SIMDLength,
         # Necessary to make it simpler on the call site.
         _rank: Int,
@@ -1951,7 +1951,7 @@ struct ManagedTensorSlice[
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def _lambda_store[
+    fn _lambda_store[
         width: SIMDLength,
         element_alignment: Int = 1,
     ](
@@ -1969,7 +1969,7 @@ struct ManagedTensorSlice[
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def _fused_compute_output_lambda[
+    fn _fused_compute_output_lambda[
         width: SIMDLength,
         # Necessary to make it simpler on the call site.
         _rank: Int,
@@ -1991,7 +1991,7 @@ struct ManagedTensorSlice[
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def _fused_compute_output_lambda[
+    fn _fused_compute_output_lambda[
         width: SIMDLength,
         element_alignment: Int = 1,
     ](
@@ -2006,7 +2006,7 @@ struct ManagedTensorSlice[
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def _fused_compute_output_tile_lambda[
+    fn _fused_compute_output_tile_lambda[
         _rank: Int,
         LayoutType: TensorLayout,
         Copier: TileCopier,
@@ -2028,7 +2028,7 @@ struct ManagedTensorSlice[
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    def _fused_compute_output_tile_lambda[
+    fn _fused_compute_output_tile_lambda[
         LayoutType: TensorLayout,
         Copier: TileCopier,
     ](
@@ -2045,7 +2045,7 @@ struct ManagedTensorSlice[
         )
 
     @inline(.always)
-    def with_tile_layout[
+    fn with_tile_layout[
         new_layout: TensorLayout,
     ](
         self,
@@ -2066,7 +2066,7 @@ struct ManagedTensorSlice[
 
     @doc_hidden
     @inline(.always)
-    def _bind_to_fused_input[
+    fn _bind_to_fused_input[
         F: InputFusion
     ](
         self,
@@ -2101,7 +2101,7 @@ struct ManagedTensorSlice[
 
     @doc_hidden
     @inline(.always)
-    def _bind_to_fused_output[
+    fn _bind_to_fused_output[
         F: OutputFusion
     ](
         self,
@@ -2133,7 +2133,7 @@ struct ManagedTensorSlice[
 
     @doc_hidden
     @inline(.always)
-    def _bind_to_fused_compute_output[
+    fn _bind_to_fused_compute_output[
         F: OutputFusion
     ](
         self,
@@ -2165,7 +2165,7 @@ struct ManagedTensorSlice[
 
     @doc_hidden
     @inline(.always)
-    def _bind_to_fused_compute_output[
+    fn _bind_to_fused_compute_output[
         F: ComputeOutputFusion
     ](
         self,
@@ -2197,7 +2197,7 @@ struct ManagedTensorSlice[
 
     @doc_hidden
     @inline(.always)
-    def _bind_to_fused_compute_output_tile[
+    fn _bind_to_fused_compute_output_tile[
         F: ComputeOutputFusionTile
     ](
         self,
@@ -2229,7 +2229,7 @@ struct ManagedTensorSlice[
 
     @doc_hidden
     @inline(.always)
-    def _bind_to_fused_output_tile[
+    fn _bind_to_fused_output_tile[
         F: OutputFusionTile
     ](
         self,
@@ -2261,7 +2261,7 @@ struct ManagedTensorSlice[
         }
 
     @inline(.always)
-    def to_tile_tensor[
+    fn to_tile_tensor[
         coord_dtype: DType = .int64
     ](
         self,
@@ -2276,7 +2276,7 @@ struct ManagedTensorSlice[
             self._runtime_layout,
         }
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """
         Formats this buffer to the provided Writer.
 
@@ -2285,7 +2285,7 @@ struct ManagedTensorSlice[
         """
         writer.write("ManagedTensorSlice(")
 
-        def serialize[T: Writable](val: T) {mut writer}:
+        fn serialize[T: Writable](val: T) {mut writer}:
             writer.write(val)
 
         var shape = List[Int]()
@@ -2309,7 +2309,7 @@ struct ManagedTensorSlice[
         writer.write(", address_space = ", self.address_space)
         writer.write("}")
 
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """
         Formats this buffer to the provided Writer.
 
@@ -2322,7 +2322,7 @@ struct ManagedTensorSlice[
 # TODO: Move to Mojo/stdlib/stdlib/runtime/tracing.mojo and
 # rename to trace_arg
 @inline(.always)
-def trace_slice_arg(name: String, buf: ManagedTensorSlice) -> String:
+fn trace_slice_arg(name: String, buf: ManagedTensorSlice) -> String:
     """Helper to stringify the type and shape of a kernel argument for tracing.
 
     Args:
@@ -2363,7 +2363,7 @@ struct StaticTensorSpecList[
     with heterogenous specs.
     """
 
-    def __getitem_param__[
+    fn __getitem_param__[
         index: Int
     ](
         self,
@@ -2396,7 +2396,7 @@ struct VariadicTensors[
 
     var _tensors: StaticTuple[DynamicTensor[Self.dtype, Self.rank], Self.size]
 
-    def __init__(
+    fn __init__(
         out self,
         ptrs: StaticTuple[
             Pointer[Scalar[Self.dtype], MutUntrackedOrigin], Self.size
@@ -2419,7 +2419,7 @@ struct VariadicTensors[
             )
             self._tensors._unsafe_ref(i) = tensor
 
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         """Returns the number of variadic arguments in the pack.
 
         Returns:
@@ -2427,7 +2427,7 @@ struct VariadicTensors[
         """
         return Self.size
 
-    def __getitem_param__[
+    fn __getitem_param__[
         index: Int
     ](
         self,
@@ -2471,13 +2471,13 @@ struct _FusionPack[*Ts: TrivialRegisterPassable](TrivialRegisterPassable):
     var _mlir_value: Self._mlir_type
 
     @inline(.nodebug)
-    def __init__(out self, *args: *Self.Ts):
+    fn __init__(out self, *args: *Self.Ts):
         self._mlir_value = __mlir_op.`kgen.rebind`[_type=Self._mlir_type](
             args.get_loaded_kgen_pack()
         )
 
     @inline(.nodebug)
-    def __getitem_param__[i: Int](self) -> Self.Ts[i]:
+    fn __getitem_param__[i: Int](self) -> Self.Ts[i]:
         return __mlir_op.`kgen.struct.extract`[index=i.__mlir_index__()](
             self._mlir_value
         )
@@ -2502,7 +2502,7 @@ struct _FusedInputVariadicTensors[
     var _tensors: StaticTuple[DynamicTensor[Self.dtype, Self.rank], Self.size]
     var _fusions: _FusionPack[*Self.FusionTypes]
 
-    def __init__(
+    fn __init__(
         out self,
         ptrs: StaticTuple[
             Pointer[Scalar[Self.dtype], origin=MutUntrackedOrigin],
@@ -2524,10 +2524,10 @@ struct _FusedInputVariadicTensors[
             )
         self._fusions = fusions
 
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         return Self.size
 
-    def __getitem_param__[
+    fn __getitem_param__[
         index: Int
     ](
         self,
@@ -2564,12 +2564,12 @@ struct _FusedInputVariadicTensors[
             rebind[type_of(result).OutFusionTile](_NoOutputFusionTile()),
         }
 
-    def shape[index: Int](self) -> IndexList[Self.rank]:
+    fn shape[index: Int](self) -> IndexList[Self.rank]:
         """Returns the shape of the tensor at the given index."""
         comptime assert index < Self.size
         return self._tensors[index].shape()
 
-    def get_fusion[index: Int](self) -> Self.FusionTypes[index]:
+    fn get_fusion[index: Int](self) -> Self.FusionTypes[index]:
         """Returns the fusion struct at the given index."""
         return self._fusions[index]
 
@@ -2593,7 +2593,7 @@ struct _FusedOutputVariadicTensors[
     var _tensors: StaticTuple[DynamicTensor[Self.dtype, Self.rank], Self.size]
     var _fusions: _FusionPack[*Self.FusionTypes]
 
-    def __init__(
+    fn __init__(
         out self,
         ptrs: StaticTuple[
             Pointer[Scalar[Self.dtype], origin=MutUntrackedOrigin],
@@ -2615,10 +2615,10 @@ struct _FusedOutputVariadicTensors[
             )
         self._fusions = fusions
 
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         return Self.size
 
-    def __getitem_param__[
+    fn __getitem_param__[
         index: Int
     ](
         self,
@@ -2655,12 +2655,12 @@ struct _FusedOutputVariadicTensors[
             rebind[type_of(result).OutFusionTile](_NoOutputFusionTile()),
         }
 
-    def shape[index: Int](self) -> IndexList[Self.rank]:
+    fn shape[index: Int](self) -> IndexList[Self.rank]:
         """Returns the shape of the tensor at the given index."""
         comptime assert index < Self.size
         return self._tensors[index].shape()
 
-    def get_fusion[index: Int](self) -> Self.FusionTypes[index]:
+    fn get_fusion[index: Int](self) -> Self.FusionTypes[index]:
         """Returns the fusion struct at the given index."""
         return self._fusions[index]
 
@@ -2671,7 +2671,7 @@ struct _FusedOutputVariadicTensors[
 
 
 @doc_hidden
-def get_kernel_simd_width[dtype: DType, target: StaticString]() -> Int:
+fn get_kernel_simd_width[dtype: DType, target: StaticString]() -> Int:
     """Get the simd width used in lambda functions.
 
     For non-simd arch like GPU, this is the width in terms of number of elements
@@ -2692,7 +2692,7 @@ def get_kernel_simd_width[dtype: DType, target: StaticString]() -> Int:
 
 
 @doc_hidden
-def get_kernel_tile_shape[dtype: DType, target: StaticString]() -> IndexList[2]:
+fn get_kernel_tile_shape[dtype: DType, target: StaticString]() -> IndexList[2]:
     """Get the 2D tile shape used by tile-programming-model fusion kernels.
 
     The tile analog of `get_kernel_simd_width`: returns the `(rows, cols)` of
@@ -2711,7 +2711,7 @@ def get_kernel_tile_shape[dtype: DType, target: StaticString]() -> IndexList[2]:
     return IndexList[2](8, 8)
 
 
-def foreach[
+fn foreach[
     dtype: DType,
     rank: Int,
     //,
@@ -2753,7 +2753,7 @@ def foreach[
         ctx: The call context (forward this from the custom operation).
     """
 
-    def wrapper[
+    fn wrapper[
         width: Int, alignment: Int = 1
     ](index: Coord) {var func^, var tensor}:
         var val = func[width](index)
@@ -2766,7 +2766,7 @@ def foreach[
     ](wrapper, tensor.shape_coord(), ctx)
 
 
-def _shape_types_compatible[
+fn _shape_types_compatible[
     x_types: TypeList[Trait=CoordLike, ...],
     y_types: TypeList[Trait=CoordLike, ...],
     rank: Int,

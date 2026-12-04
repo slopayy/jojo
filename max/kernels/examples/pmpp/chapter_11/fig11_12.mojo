@@ -27,7 +27,7 @@ comptime NUM_WARPS = BLOCK_DIM // WARP_SIZE
 
 
 # ========================== DEVICE FUNCTIONS ==========================
-def warp_scan(val: Float32) -> Float32:
+fn warp_scan(val: Float32) -> Float32:
     """Warp-level inclusive scan using shuffle operations.
 
     Args:
@@ -50,7 +50,7 @@ def warp_scan(val: Float32) -> Float32:
 
 
 # ========================== KERNEL CODE ==========================
-def scan_kernel(
+fn scan_kernel(
     input: UnsafePointer[Float32, ImmutAnyOrigin],
     output: UnsafePointer[Float32, MutAnyOrigin],
     N: UInt32,
@@ -142,7 +142,7 @@ def scan_kernel(
 
 
 # ========================== TEST CODE ==========================
-def cpu_scan(
+fn cpu_scan(
     input: UnsafePointer[mut=False, Float32, _],
     output: UnsafePointer[mut=True, Float32, _],
     N: UInt32,
@@ -159,7 +159,7 @@ def cpu_scan(
         output[i] = output[i - 1] + input[i]
 
 
-def main() raises:
+fn main() raises:
     """Example usage of scan kernel with thread coarsening."""
     comptime N = COARSE_FACTOR * BLOCK_DIM
     comptime dtype = DType.float32

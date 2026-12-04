@@ -120,7 +120,7 @@ from .kernels import (
 
 
 @inline(.always)
-def check_axis_in_range[idx: Int, dim_size: Int]() raises:
+fn check_axis_in_range[idx: Int, dim_size: Int]() raises:
     """Indices passed to gather and scatter ops may be negative. This performs
     a check to see if the axis is valid.
 
@@ -134,7 +134,7 @@ def check_axis_in_range[idx: Int, dim_size: Int]() raises:
 
 
 @inline(.always)
-def check_axis_in_range[dim_size: Int](idx: Int) raises:
+fn check_axis_in_range[dim_size: Int](idx: Int) raises:
     """Indices passed to gather and scatter ops may be negative. This performs
     a check to see if the axis is valid.
 
@@ -148,7 +148,7 @@ def check_axis_in_range[dim_size: Int](idx: Int) raises:
 
 
 @inline(.always)
-def _is_shape_index_listed[
+fn _is_shape_index_listed[
     indices_type: DType
 ](
     indices: Pointer[Scalar[indices_type], MutAnyOrigin],
@@ -171,7 +171,7 @@ def _is_shape_index_listed[
 
 
 @inline(.always)
-def _check_shape_index[
+fn _check_shape_index[
     indices_type: DType
 ](
     indices: Pointer[Scalar[indices_type], MutAnyOrigin],
@@ -192,7 +192,7 @@ def _check_shape_index[
 
 
 @inline(.always)
-def _check_shape_indices[
+fn _check_shape_indices[
     indices_type: DType
 ](
     indices: Pointer[Scalar[indices_type], MutAnyOrigin],
@@ -205,7 +205,7 @@ def _check_shape_indices[
 
 
 @inline(.always)
-def _count_listed_at_or_below[
+fn _count_listed_at_or_below[
     indices_type: DType
 ](
     indices: Pointer[Scalar[indices_type], MutAnyOrigin],
@@ -245,7 +245,7 @@ def _count_listed_at_or_below[
     return (below, equal)
 
 
-def _squeeze_shape[
+fn _squeeze_shape[
     dtype: DType, indices_type: DType
 ](
     output: Pointer[Scalar[dtype], MutAnyOrigin],
@@ -283,7 +283,7 @@ def _squeeze_shape[
         output_index += 1
 
 
-def _unsqueeze_shape[
+fn _unsqueeze_shape[
     dtype: DType, indices_type: DType
 ](
     output: Pointer[Scalar[dtype], MutAnyOrigin],
@@ -327,7 +327,7 @@ comptime _SHAPE_BLOCK = 64
 
 
 @__name(t"mo_squeeze_shape_{dtype}_{indices_type}")
-def _squeeze_shape_kernel[
+fn _squeeze_shape_kernel[
     dtype: DType, indices_type: DType
 ](
     output: Pointer[Scalar[dtype], MutAnyOrigin],
@@ -362,7 +362,7 @@ def _squeeze_shape_kernel[
 
 
 @__name(t"mo_unsqueeze_shape_{dtype}_{indices_type}")
-def _unsqueeze_shape_kernel[
+fn _unsqueeze_shape_kernel[
     dtype: DType, indices_type: DType
 ](
     output: Pointer[Scalar[dtype], MutAnyOrigin],
@@ -400,7 +400,7 @@ struct SqueezeShape:
     """Registers the `mo.squeeze_shape` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         dtype: DType,
         indices_type: DType,
@@ -449,7 +449,7 @@ struct SqueezeShape:
 
 
 @extensibility.register_shape_function("mo.squeeze_shape")
-def squeeze_shape_fn(
+fn squeeze_shape_fn(
     input_shape: Some[Tensor], remove_indices: Some[Tensor]
 ) raises -> IndexList[1]:
     """Computes the output shape for the `mo.squeeze_shape` graph op."""
@@ -475,7 +475,7 @@ struct UnsqueezeShape:
     """Registers the `mo.unsqueeze_shape` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         dtype: DType,
         indices_type: DType,
@@ -527,7 +527,7 @@ struct UnsqueezeShape:
 
 
 @extensibility.register_shape_function("mo.unsqueeze_shape")
-def unsqueeze_shape_fn(
+fn unsqueeze_shape_fn(
     input_shape: Some[Tensor], remove_indices: Some[Tensor]
 ) -> IndexList[1]:
     """Computes the output shape for the `mo.unsqueeze_shape` graph op."""
@@ -547,7 +547,7 @@ struct ScatterND:
     """Registers the `mo.scatter_nd` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         output: OutputTensor,
@@ -568,7 +568,7 @@ struct ScatterND:
 
 # TODO(GEX-4377): Bind `Some[Tensor]` once `scatter_nd_shape` takes shapes.
 @extensibility.register_shape_function("mo.scatter_nd")
-def scatter_nd_shape_fn(
+fn scatter_nd_shape_fn(
     input: Some[TileTensorable],
     updates: Some[TileTensorable],
     indices: Some[TileTensorable],
@@ -592,7 +592,7 @@ struct ScatterNDSkipNegIndices:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         output: OutputTensor,
@@ -628,7 +628,7 @@ struct ScatterNDAdd:
     """Registers the `mo.scatter_nd.add` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         output: OutputTensor,
@@ -652,7 +652,7 @@ struct ScatterNDAdd:
 
 # TODO(GEX-4377): Bind `Some[Tensor]` once `scatter_nd_shape` takes shapes.
 @extensibility.register_shape_function("mo.scatter_nd.add")
-def scatter_nd_add_shape(
+fn scatter_nd_add_shape(
     input: Some[TileTensorable],
     updates: Some[TileTensorable],
     indices: Some[TileTensorable],
@@ -675,7 +675,7 @@ struct ScatterNDMul:
     """Registers the `mo.scatter_nd.mul` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         output: OutputTensor,
@@ -685,7 +685,7 @@ struct ScatterNDMul:
         ctx: DeviceContext,
     ) raises:
         @inline(.always)
-        def reduce_fn[
+        fn reduce_fn[
             dtype: DType, width: SIMDLength
         ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[
             dtype, width
@@ -707,7 +707,7 @@ struct ScatterNDMul:
 
 # TODO(GEX-4377): Bind `Some[Tensor]` once `scatter_nd_shape` takes shapes.
 @extensibility.register_shape_function("mo.scatter_nd.mul")
-def scatter_nd_mul_shape(
+fn scatter_nd_mul_shape(
     input: Some[TileTensorable],
     updates: Some[TileTensorable],
     indices: Some[TileTensorable],
@@ -730,7 +730,7 @@ struct ScatterNDMin:
     """Registers the `mo.scatter_nd.min` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         output: OutputTensor,
@@ -740,7 +740,7 @@ struct ScatterNDMin:
         ctx: DeviceContext,
     ) raises:
         @inline(.always)
-        def reduce_fn[
+        fn reduce_fn[
             dtype: DType, width: SIMDLength
         ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[
             dtype, width
@@ -762,7 +762,7 @@ struct ScatterNDMin:
 
 # TODO(GEX-4377): Bind `Some[Tensor]` once `scatter_nd_shape` takes shapes.
 @extensibility.register_shape_function("mo.scatter_nd.min")
-def scatter_nd_min_shape(
+fn scatter_nd_min_shape(
     input: Some[TileTensorable],
     updates: Some[TileTensorable],
     indices: Some[TileTensorable],
@@ -785,7 +785,7 @@ struct ScatterNDMax:
     """Registers the `mo.scatter_nd.max` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         output: OutputTensor,
@@ -795,7 +795,7 @@ struct ScatterNDMax:
         ctx: DeviceContext,
     ) raises:
         @inline(.always)
-        def reduce_fn[
+        fn reduce_fn[
             dtype: DType, width: SIMDLength
         ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[
             dtype, width
@@ -817,7 +817,7 @@ struct ScatterNDMax:
 
 # TODO(GEX-4377): Bind `Some[Tensor]` once `scatter_nd_shape` takes shapes.
 @extensibility.register_shape_function("mo.scatter_nd.max")
-def scatter_nd_max_shape(
+fn scatter_nd_max_shape(
     input: Some[TileTensorable],
     updates: Some[TileTensorable],
     indices: Some[TileTensorable],
@@ -841,7 +841,7 @@ struct ApplyPackedBitmask:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         //,
         target: StaticString,
@@ -867,7 +867,7 @@ struct ScatterSetConstant:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         data_type: DType,
         index_type: DType,
         //,
@@ -891,7 +891,7 @@ struct Scatter:
     """Registers the `mo.scatter` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         axis: Int,
     ](
@@ -916,7 +916,7 @@ struct Scatter:
 # TODO(GEX-4377): Bind `Some[Tensor]` once `scatter_elements_shape` takes
 # shapes.
 @extensibility.register_shape_function("mo.scatter")
-def scatter_shape_fn[
+fn scatter_shape_fn[
     axis: Int,
 ](
     input: Some[TileTensorable],
@@ -948,7 +948,7 @@ struct ScatterAdd:
     """Registers the `mo.scatter.add` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         output: OutputTensor,
@@ -973,7 +973,7 @@ struct ScatterAdd:
 # TODO(GEX-4377): Bind `Some[Tensor]` once `scatter_elements_shape` takes
 # shapes.
 @extensibility.register_shape_function("mo.scatter.add")
-def scatter_add_shape_fn(
+fn scatter_add_shape_fn(
     input: Some[TileTensorable],
     updates: Some[TileTensorable],
     indices: Some[TileTensorable],
@@ -1004,7 +1004,7 @@ struct ScatterMax:
     """Registers the `mo.scatter.max` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         output: OutputTensor,
@@ -1017,7 +1017,7 @@ struct ScatterMax:
         check_axis_in_range[output.rank](Int(axis))
 
         @inline(.always)
-        def reduce_func[
+        fn reduce_func[
             dtype: DType, width: SIMDLength
         ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[
             dtype, width
@@ -1039,7 +1039,7 @@ struct ScatterMax:
 # TODO(GEX-4377): Bind `Some[Tensor]` once `scatter_elements_shape` takes
 # shapes.
 @extensibility.register_shape_function("mo.scatter.max")
-def scatter_max_shape_fn(
+fn scatter_max_shape_fn(
     input: Some[TileTensorable],
     updates: Some[TileTensorable],
     indices: Some[TileTensorable],
@@ -1070,7 +1070,7 @@ struct ScatterMin:
     """Registers the `mo.scatter.min` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         output: OutputTensor,
@@ -1083,7 +1083,7 @@ struct ScatterMin:
         check_axis_in_range[output.rank](Int(axis))
 
         @inline(.always)
-        def reduce_func[
+        fn reduce_func[
             dtype: DType, width: SIMDLength
         ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[
             dtype, width
@@ -1105,7 +1105,7 @@ struct ScatterMin:
 # TODO(GEX-4377): Bind `Some[Tensor]` once `scatter_elements_shape` takes
 # shapes.
 @extensibility.register_shape_function("mo.scatter.min")
-def scatter_min_shape_fn(
+fn scatter_min_shape_fn(
     input: Some[TileTensorable],
     updates: Some[TileTensorable],
     indices: Some[TileTensorable],
@@ -1136,7 +1136,7 @@ struct ScatterMul:
     """Registers the `mo.scatter.mul` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         output: OutputTensor,
@@ -1149,7 +1149,7 @@ struct ScatterMul:
         check_axis_in_range[output.rank](Int(axis))
 
         @inline(.always)
-        def reduce_func[
+        fn reduce_func[
             dtype: DType, width: SIMDLength
         ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[
             dtype, width
@@ -1171,7 +1171,7 @@ struct ScatterMul:
 # TODO(GEX-4377): Bind `Some[Tensor]` once `scatter_elements_shape` takes
 # shapes.
 @extensibility.register_shape_function("mo.scatter.mul")
-def scatter_mul_shape_fn(
+fn scatter_mul_shape_fn(
     input: Some[TileTensorable],
     updates: Some[TileTensorable],
     indices: Some[TileTensorable],
@@ -1206,11 +1206,11 @@ struct BroadcastTo:
     #
     # Sometimes with a call to the below shape function.
     @staticmethod
-    def execute(input: InputTensor, shape: InputTensor) raises:
+    fn execute(input: InputTensor, shape: InputTensor) raises:
         raise Error("Should never be called!")
 
     @staticmethod
-    def shape_impl[
+    fn shape_impl[
         output_rank: Int
     ](input: Some[Tensor], shape: Some[TileTensorable]) raises -> IndexList[
         output_rank
@@ -1255,7 +1255,7 @@ struct BroadcastTo:
 
 
 @extensibility.register_shape_function("mo.broadcast_to")
-def broadcast_to_shape_fn[
+fn broadcast_to_shape_fn[
     output_rank: Int
 ](input: Some[Tensor], shape: Some[TileTensorable]) raises -> IndexList[
     output_rank
@@ -1270,7 +1270,7 @@ struct BroadcastShape:
 
     @inline(.always)
     @staticmethod
-    def broadcast_shape_impl(
+    fn broadcast_shape_impl(
         out_buf: ManagedTensorSlice[rank=1, ...],
         lhs_buf: ManagedTensorSlice[rank=1, ...],
         rhs_buf: ManagedTensorSlice[rank=1, ...],
@@ -1308,7 +1308,7 @@ struct BroadcastShape:
     #
     # Sometimes with a call to the below shape function.
     @staticmethod
-    def execute(
+    fn execute(
         out_buf: OutputTensor[rank=1, ...],
         lhs_buf: InputTensor[rank=1, ...],
         rhs_buf: InputTensor[rank=1, ...],
@@ -1323,7 +1323,7 @@ struct BroadcastShape:
 
 
 @extensibility.register_shape_function("mo.broadcast_shape")
-def broadcast_shape_fn(
+fn broadcast_shape_fn(
     lhs_buf: Some[Tensor], rhs_buf: Some[Tensor]
 ) raises -> IndexList[1]:
     """Computes the output shape for the `mo.broadcast_shape` graph op."""
@@ -1341,7 +1341,7 @@ struct StaticBroadcastTo:
 
     @inline(.always)
     @staticmethod
-    def build_view[
+    fn build_view[
         out_rank: Int,
     ](x: InputTensor) -> IndexList[out_rank]:
         var new_strides = IndexList[out_rank]()
@@ -1359,7 +1359,7 @@ struct StaticBroadcastTo:
         return new_strides
 
     @staticmethod
-    def get_view_strides_list[
+    fn get_view_strides_list[
         out_rank: Int,
         in_rank: Int,
         input_shape: IntTuple,
@@ -1381,7 +1381,7 @@ struct StaticBroadcastTo:
         return new_strides
 
     @staticmethod
-    def input_view[
+    fn input_view[
         dtype: DType,
         in_rank: Int,
         out_rank: Int,
@@ -1407,7 +1407,7 @@ struct StaticBroadcastTo:
         return {x.unsafe_ptr(), output_shape, x_runtime_strides}
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         dtype: DType,
         in_rank: Int,
@@ -1435,7 +1435,7 @@ struct StaticReshape:
     """Registers the `mo.static.reshape` graph op with the graph compiler."""
 
     @staticmethod
-    def input_view[
+    fn input_view[
         dtype: DType,
         output_rank: Int,
         //,
@@ -1465,7 +1465,7 @@ struct StaticReshape:
         }
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         _trace_name: StaticString,
         dtype: DType,
@@ -1495,14 +1495,14 @@ struct Reshape:
     #
     # Sometimes with a call to the below shape function.
     @staticmethod
-    def execute(input: InputTensor, shape: InputTensor) raises:
+    fn execute(input: InputTensor, shape: InputTensor) raises:
         raise Error("Should never be called!")
 
 
 # TODO(GEX-4377): Bind `input` as `Some[Tensor]` once `reshape_shape` takes
 # its element count.
 @extensibility.register_shape_function("mo.reshape")
-def reshape_shape_fn[
+fn reshape_shape_fn[
     output_rank: Int
 ](input: Some[TileTensorable], shape: Some[TileTensorable]) raises -> IndexList[
     output_rank
@@ -1521,7 +1521,7 @@ struct Transpose:
 
     @inline(.always)
     @staticmethod
-    def transpose_in_place(
+    fn transpose_in_place(
         input: InputTensor,
         permutations: InputTensor[rank=1, ...],
         out result: Tuple[IndexList[input.rank], IndexList[input.rank]],
@@ -1537,7 +1537,7 @@ struct Transpose:
         return {new_shape, new_stride}
 
     @staticmethod
-    def input_view[
+    fn input_view[
         dtype: DType,
         rank: Int,
         //,
@@ -1566,7 +1566,7 @@ struct Transpose:
         return {input.unsafe_ptr(), shape, strides}
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         _trace_name: StaticString,
         static_permutations: IntTuple,
@@ -1590,7 +1590,7 @@ struct Transpose:
     # TODO(GEX-1033) Make it possible to have multiple raises.
     @inline(.never)
     @staticmethod
-    def shape_impl(
+    fn shape_impl(
         input: Some[Tensor],
         permutations: Some[TileTensorable],
     ) raises -> IndexList[type_of(input).rank]:
@@ -1620,7 +1620,7 @@ struct Transpose:
 
 
 @extensibility.register_shape_function("mo.transpose")
-def transpose_shape_fn(
+fn transpose_shape_fn(
     input: Some[Tensor],
     permutations: Some[TileTensorable],
 ) raises -> IndexList[type_of(input).rank]:
@@ -1633,7 +1633,7 @@ struct Slice:
     """Registers the `mo.slice` graph op with the graph compiler."""
 
     @staticmethod
-    def get_view_alignment[
+    fn get_view_alignment[
         rank: Int,
         dtype: DType,
         input_shape: IntTuple,
@@ -1707,7 +1707,7 @@ struct Slice:
         return alignment
 
     @staticmethod
-    def input_view[
+    fn input_view[
         dtype: DType,
         rank: Int,
         //,
@@ -1762,7 +1762,7 @@ struct Slice:
         }
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         _trace_name: StaticString,
         static_starts: IntTuple,
@@ -1790,7 +1790,7 @@ struct Slice:
 # TODO(GEX-4377): Bind `input` as `Some[Tensor]` once `slice_shape` takes its
 # shape.
 @extensibility.register_shape_function("mo.slice")
-def slice_shape_fn(
+fn slice_shape_fn(
     input: Some[TileTensorable],
     starts: Some[TileTensorable],
     stops: Some[TileTensorable],
@@ -1815,14 +1815,14 @@ struct MutableStore(ElementwiseUnaryOp):
     """Registers the `mo.mutable.store` graph op with the graph compiler."""
 
     @staticmethod
-    def elementwise[
+    fn elementwise[
         dtype: DType,
         width: SIMDLength,
     ](val: SIMD[dtype, width]) -> SIMD[dtype, width]:
         return val
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         _trace_name: StaticString,
     ](
@@ -1840,7 +1840,7 @@ struct MutableStoreSlice:
     """
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         dtype: DType,
         rank: Int,
@@ -1867,7 +1867,7 @@ struct GatherND:
     """Registers the `mo.gather_nd` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         batchDims: Int,
         target: StaticString,
         _trace_name: StaticString,
@@ -1887,7 +1887,7 @@ struct GatherND:
 
 # TODO(GEX-4377): Bind `Some[Tensor]` once `gather_nd_shape` takes shapes.
 @extensibility.register_shape_function("mo.gather_nd")
-def gather_nd_shape_fn[
+fn gather_nd_shape_fn[
     batch_dims: Int, output_rank: Int
 ](
     data: Some[TileTensorable], indices: Some[TileTensorable]
@@ -1907,7 +1907,7 @@ struct Gather:
     """Registers the `mo.gather` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
         _trace_name: StaticString,
         axis: Int,
@@ -1918,7 +1918,7 @@ struct Gather:
         ctx: DeviceContext,
     ) capturing raises:
         @inline(.always)
-        def input_fn[
+        fn input_fn[
             width: Int, element_alignment: Int
         ](coords: Coord) {var input} -> SIMD[output.dtype, width]:
             return input._lambda_load[
@@ -1926,13 +1926,13 @@ struct Gather:
             ](coords)
 
         @inline(.always)
-        def indices_fn[
+        fn indices_fn[
             width: Int
         ](coords: Coord) {var indices} -> SIMD[indices.dtype, width]:
             return indices._fused_load[width=width](coords)
 
         @inline(.always)
-        def output_fn[
+        fn output_fn[
             width: SIMDLength, element_alignment: Int
         ](coords: Coord, val: SIMD[output.dtype, width]) {var output}:
             output._lambda_store[
@@ -1960,7 +1960,7 @@ struct Gather:
 
 # TODO(GEX-4377): Bind `Some[Tensor]` once `gather_shape` takes shapes.
 @extensibility.register_shape_function("mo.gather")
-def gather_shape_fn[
+fn gather_shape_fn[
     output_rank: Int,
     axis: Int,
 ](
@@ -1979,7 +1979,7 @@ struct GatherSum:
     """Registers the `mo.gather_sum` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         target: StaticString,
     ](
         output: OutputTensor,
@@ -2005,7 +2005,7 @@ struct Tile:
     """Registers the `mo.tile` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -2026,7 +2026,7 @@ struct Tile:
 # TODO(GEX-4377): Bind `input` as `Some[Tensor]` once `tile_shape` takes its
 # shape.
 @extensibility.register_shape_function("mo.tile")
-def tile_shape_fn(
+fn tile_shape_fn(
     input: Some[TileTensorable],
     repeats: Some[TileTensorable],
 ) raises -> IndexList[type_of(input).rank]:
@@ -2045,7 +2045,7 @@ struct ShardWeights:
     """Registers the `mo.shard_and_stack` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         axis: Int,
     ](
         outputs: OutputVariadicTensors,
@@ -2064,7 +2064,7 @@ struct Concat:
     """Registers the `mo.concat` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -2088,7 +2088,7 @@ struct Concat:
         # stores its tensors by value, so the copy brings their device pointers
         # into the kernel.
         @inline(.always)
-        def inputs_lambda[
+        fn inputs_lambda[
             input_index: Int, width: Int, alignment: Int = 1
         ](coords: Coord) {var inputs} -> SIMD[dtype, width]:
             comptime assert (
@@ -2102,7 +2102,7 @@ struct Concat:
         # by-reference capture leaves the device kernel holding a host pointer
         # to the output tensor on Metal.
         @inline(.always)
-        def epilogue_wrapper[
+        fn epilogue_wrapper[
             _dtype: DType, width: SIMDLength, *, alignment: Int
         ](coords: Coord, value: SIMD[_dtype, width]) {var output}:
             output._lambda_store[width=width, element_alignment=alignment](
@@ -2125,7 +2125,7 @@ struct Concat:
 
 
 @extensibility.register_shape_function("mo.concat")
-def concat_shape_fn[
+fn concat_shape_fn[
     Ins: TypeList[Trait=Tensor, ...],
     //,
     axis: Int,
@@ -2143,7 +2143,7 @@ struct Split:
     """Registers the `mo.split` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -2201,7 +2201,7 @@ struct SplitOutputShapeHelper:
     """
 
     @staticmethod
-    def execute(
+    fn execute(
         input_buf: InputTensor,
         split_sizes_buf: InputTensor,
         split_axis: Scalar,
@@ -2211,7 +2211,7 @@ struct SplitOutputShapeHelper:
 
 
 @extensibility.register_shape_function("split_ith_output_shape")
-def split_ith_output_shape_fn(
+fn split_ith_output_shape_fn(
     input_buf: Some[Tensor],
     split_sizes_buf: Some[TileTensorable],
     split_axis: Scalar,
@@ -2257,7 +2257,7 @@ struct IndexTensor:
     """Registers the `index_tensor` graph op with the graph compiler."""
 
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         indices_type: DType,
         data_rank: Int,
@@ -2286,7 +2286,7 @@ struct AdvancedIndexingGetItem:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         input_rank: Int,
         index_rank: Int,
         output_rank: Int,
@@ -2315,7 +2315,7 @@ struct AdvancedIndexingGetItem:
         comptime assert index_type != .bool
 
         @inline(.always)
-        def input_tensor_fn[
+        fn input_tensor_fn[
             dtype: DType, width: Int
         ](idx: Coord) {var input_tensor} -> SIMD[dtype, width]:
             return rebind[SIMD[dtype, width]](
@@ -2323,7 +2323,7 @@ struct AdvancedIndexingGetItem:
             )
 
         @inline(.always)
-        def indices_fn[
+        fn indices_fn[
             indices_index: Int,
         ](coordinates: Coord) {var indices} -> Int:
             comptime assert (
@@ -2348,7 +2348,7 @@ struct AdvancedIndexingGetItem:
 
 
 @extensibility.register_shape_function("advanced_indexing_getitem")
-def advanced_indexing_getitem_shape_fn[
+fn advanced_indexing_getitem_shape_fn[
     Indices: TypeList[Trait=Tensor, ...],
     //,
     start_axis: Int,
@@ -2385,7 +2385,7 @@ struct AdvancedIndexingSetItemInplace:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         input_rank: Int,
         index_rank: Int,
         updates_rank: Int,
@@ -2410,13 +2410,13 @@ struct AdvancedIndexingSetItemInplace:
         ctx: DeviceContext,
     ) capturing raises:
         @inline(.always)
-        def updates_tensor_fn[
+        fn updates_tensor_fn[
             dtype: DType, width: Int
         ](idx: Coord) {var updates} -> SIMD[dtype, width]:
             return rebind[SIMD[dtype, width]](updates._fused_load[width](idx))
 
         @inline(.always)
-        def indices_fn[
+        fn indices_fn[
             indices_index: Int,
         ](coordinates: Coord) {var indices} -> Int:
             comptime assert (
@@ -2446,7 +2446,7 @@ struct AdvancedIndexingSetItem:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         input_rank: Int,
         index_rank: Int,
         updates_rank: Int,
@@ -2474,7 +2474,7 @@ struct AdvancedIndexingSetItem:
 
         # First copy over input tensor into the output
         @inline(.always)
-        def func[
+        fn func[
             width: Int, element_alignment: Int
         ](idx: IndexList[output_tensor.rank]) {var} -> SIMD[
             output_tensor.dtype, width
@@ -2511,7 +2511,7 @@ struct Struct_sliced_add_ragged:
 
     @inline(.always)
     @staticmethod
-    def execute[
+    fn execute[
         dtype: DType,
         //,
         target: StaticString,

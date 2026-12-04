@@ -49,7 +49,7 @@ from std.utils import StaticTuple
 from std.utils.index import Index, IndexList
 
 
-def is_benchmark() -> Bool:
+fn is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark" or arg == "-benchmark":
             return True
@@ -57,7 +57,7 @@ def is_benchmark() -> Bool:
 
 
 @inline(.always)
-def args_to_tuple[swap: Bool](arg_0: Int, arg_1: Int) -> Tuple[Int, Int]:
+fn args_to_tuple[swap: Bool](arg_0: Int, arg_1: Int) -> Tuple[Int, Int]:
     comptime if swap:
         return Tuple(arg_1, arg_0)
     else:
@@ -71,7 +71,7 @@ def args_to_tuple[swap: Bool](arg_0: Int, arg_1: Int) -> Tuple[Int, Int]:
 # The memory address for tile [i, j] is (i * (K//16) + j) * tile_size,
 # where tile_size is 64 * 16 * 4 / pack_factor = 512 Bytes.
 @__llvm_metadata(MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](128))
-def create_ref_b[
+fn create_ref_b[
     type_q: DType,
     type_b: DType,
     b_q_layout: TensorLayout,
@@ -139,7 +139,7 @@ def create_ref_b[
     var vec = bitcast[.int32, 4](warp_q_tile.vectorize[1, 4]()[0, lane_id])
 
     @inline(.always)
-    def int4tobf16(i4: Int32, scale: BFloat16) -> SIMD[.bfloat16, 2]:
+    fn int4tobf16(i4: Int32, scale: BFloat16) -> SIMD[.bfloat16, 2]:
         comptime MASK: Int32 = 0x000F000F
         comptime I4s_TO_BF16s_MAGIC_NUM: Int32 = 0x43004300
         comptime lut: Int32 = (0xF0 & 0xCC) | 0xAA
@@ -188,7 +188,7 @@ def create_ref_b[
         )
 
 
-def random_float16(min: Float64 = 0, max: Float64 = 1) -> Float16:
+fn random_float16(min: Float64 = 0, max: Float64 = 1) -> Float16:
     # Avoid pulling in a __truncdfhf2 dependency for a float64->float16
     # conversion by casting through float32 first.
     return random_float64(min=min, max=max).cast[.float32]().cast[.float16]()
@@ -201,15 +201,15 @@ struct _block_Q4_0:
     var q_bits: Array[UInt8, Self.group_size // 2]
 
 
-def test_repack_Q4_0_for_sm8x[
+fn test_repack_Q4_0_for_sm8x[
     NType: CoordLike, KType: CoordLike, //
 ](ctx: DeviceContext, n: NType, k: KType) raises:
     print("test repack_Q4_0_for_sm8x")
 
-    def fill_random[dtype: DType](mut array: Array[Scalar[dtype], ...]):
+    fn fill_random[dtype: DType](mut array: Array[Scalar[dtype], ...]):
         rand(array, min=0, max=255)
 
-    def build_b_buffer(N: Int, K: Int, b_ptr: MutPointer[UInt8, _]):
+    fn build_b_buffer(N: Int, K: Int, b_ptr: MutPointer[UInt8, _]):
         var k_groups = ceildiv(K, 32)
         var block_ptr = b_ptr.bitcast[_block_Q4_0]()
 
@@ -332,7 +332,7 @@ def test_repack_Q4_0_for_sm8x[
     _ = repacked_dequan_device^
 
 
-def test_quantized[
+fn test_quantized[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -426,7 +426,7 @@ def test_quantized[
         comptime nwarmup = 2
 
         @inline(.always)
-        def run_func(ctx: DeviceContext) raises {imm}:
+        fn run_func(ctx: DeviceContext) raises {imm}:
             multistage_gemm_q[
                 group_size=group_size, pack_factor=pack_factor, config=config
             ](
@@ -468,7 +468,7 @@ def test_quantized[
         @__parameter
         @inline(.always)
         @__copy_capture(c_dev_tt)
-        def epilogue_fn[
+        fn epilogue_fn[
             value_type: DType,
             width: SIMDLength,
             *,
@@ -564,7 +564,7 @@ def test_quantized[
     _ = b_tensor
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_quantized[.uint8, True](ctx, Int(16), Idx[4096], Idx[4096])
         test_quantized[.uint8, True](ctx, Int(65), Idx[1024], Idx[1024])

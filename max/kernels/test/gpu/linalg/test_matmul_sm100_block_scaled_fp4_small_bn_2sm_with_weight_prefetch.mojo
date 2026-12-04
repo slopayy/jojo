@@ -52,14 +52,14 @@ from linalg.fp4_utils import (
 from max.gpu.compute.arch.mma_nvidia_sm100 import UMMAKind
 
 
-def simple_init() -> Bool:
+fn simple_init() -> Bool:
     for arg in argv():
         if arg == "--simple-init":
             return True
     return False
 
 
-def _test_impl[
+fn _test_impl[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -222,7 +222,7 @@ def _test_impl[
     )
 
     @inline(.always)
-    def store_doubled[
+    fn store_doubled[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var c_tensor}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -294,7 +294,7 @@ def _test_impl[
     _ = b_scales_device^
 
 
-def run_matmul_sm100_block_scaled_fp4_small_bn_2sm_prefetch_suite[
+fn run_matmul_sm100_block_scaled_fp4_small_bn_2sm_prefetch_suite[
     suite_scales_dtype: DType,
     suite_sf_vector_size: Int,
 ]() raises:
@@ -308,7 +308,7 @@ def run_matmul_sm100_block_scaled_fp4_small_bn_2sm_prefetch_suite[
         comptime MMA_K = 32
 
         @inline(.always)
-        def run[
+        fn run[
             MType: CoordLike,
             NType: CoordLike,
             KType: CoordLike,
@@ -495,7 +495,7 @@ def run_matmul_sm100_block_scaled_fp4_small_bn_2sm_prefetch_suite[
             ](ctx, Idx[1], Idx[2304], Idx[16384])
 
 
-def main() raises:
+fn main() raises:
     run_matmul_sm100_block_scaled_fp4_small_bn_2sm_prefetch_suite[
         suite_scales_dtype=NVFP4_SF_DTYPE,
         suite_sf_vector_size=NVFP4_SF_VECTOR_SIZE,

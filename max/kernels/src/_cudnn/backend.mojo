@@ -29,7 +29,7 @@ comptime CUDA_CUDNN_LIBRARY_PATHS: List[Path] = [
 ]
 
 
-def _on_error_msg() -> Error:
+fn _on_error_msg() -> Error:
     return Error(
         (
             "Cannot find the CUDNN libraries. Please make sure that "
@@ -49,14 +49,14 @@ comptime CUDA_CUDNN_LIBRARY = _Global[
 ]
 
 
-def _init_dylib() -> OwnedDLHandle:
+fn _init_dylib() -> OwnedDLHandle:
     return _find_dylib[abort_on_failure=False](
         materialize[CUDA_CUDNN_LIBRARY_PATHS]()
     )
 
 
 @inline(.always)
-def _get_dylib_function[
+fn _get_dylib_function[
     func_name: StaticString, result_type: TrivialRegisterPassable
 ]() raises -> result_type:
     return _ffi_get_dylib_function[
@@ -71,7 +71,7 @@ def _get_dylib_function[
 # ===-----------------------------------------------------------------------===#
 
 
-def cudnnBackendInitialize(
+fn cudnnBackendInitialize(
     descriptor: OpaquePointer,
 ) raises -> cudnnStatus_t:
     return _get_dylib_function[
@@ -129,17 +129,17 @@ struct cudnnBackendKnobType_t(Equatable, TrivialRegisterPassable, Writable):
     comptime CUDNN_KNOB_TYPE_SWAP_AB = Self(43)
     comptime CUDNN_KNOB_TYPE_COUNTS = Self(44)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_KNOB_TYPE_SPLIT_K:
             return writer.write_string("CUDNN_KNOB_TYPE_SPLIT_K")
         if self is Self.CUDNN_KNOB_TYPE_SWIZZLE:
@@ -233,10 +233,10 @@ struct cudnnBackendKnobType_t(Equatable, TrivialRegisterPassable, Writable):
         abort("invalid cudnnBackendKnobType_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnBackendKnobType_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -295,17 +295,17 @@ struct cudnnPointwiseMode_t(Equatable, TrivialRegisterPassable, Writable):
     comptime CUDNN_POINTWISE_GEN_INDEX = Self(501)
     comptime CUDNN_POINTWISE_BINARY_SELECT = Self(601)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_POINTWISE_ADD:
             return writer.write_string("CUDNN_POINTWISE_ADD")
         if self is Self.CUDNN_POINTWISE_ADD_SQUARE:
@@ -411,10 +411,10 @@ struct cudnnPointwiseMode_t(Equatable, TrivialRegisterPassable, Writable):
         abort("invalid cudnnPointwiseMode_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnPointwiseMode_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -476,17 +476,17 @@ struct cudnnBackendDescriptorType_t(
     comptime CUDNN_BACKEND_OPERATION_MOE_GROUPED_MATMUL_DESCRIPTOR = Self(42)
     comptime CUDNN_BACKEND_OPERATION_SDPA_BWD_DESCRIPTOR = Self(43)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_BACKEND_POINTWISE_DESCRIPTOR:
             return writer.write_string("CUDNN_BACKEND_POINTWISE_DESCRIPTOR")
         if self is Self.CUDNN_BACKEND_CONVOLUTION_DESCRIPTOR:
@@ -644,14 +644,14 @@ struct cudnnBackendDescriptorType_t(
         abort("invalid cudnnBackendDescriptorType_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnBackendDescriptorType_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cudnnBackendSetAttribute(
+fn cudnnBackendSetAttribute(
     descriptor: OpaquePointer,
     attribute_name: cudnnBackendAttributeName_t,
     attribute_type: cudnnBackendAttributeType_t,
@@ -688,17 +688,17 @@ struct cudnnBackendBehaviorNote_t(
     comptime CUDNN_BEHAVIOR_NOTE_CUBLASLT_DEPENDENCY = Self(4)
     comptime CUDNN_BEHAVIOR_NOTE_TYPE_COUNT = Self(5)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_BEHAVIOR_NOTE_RUNTIME_COMPILATION:
             return writer.write_string(
                 "CUDNN_BEHAVIOR_NOTE_RUNTIME_COMPILATION"
@@ -724,10 +724,10 @@ struct cudnnBackendBehaviorNote_t(
         abort("invalid cudnnBackendBehaviorNote_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnBackendBehaviorNote_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -742,17 +742,17 @@ struct cudnnBackendLayoutType_t(
     comptime CUDNN_LAYOUT_TYPE_PREFERRED_PAD8CK = Self(3)
     comptime CUDNN_LAYOUT_TYPE_COUNT = Self(4)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_LAYOUT_TYPE_PREFERRED_NCHW:
             return writer.write_string("CUDNN_LAYOUT_TYPE_PREFERRED_NCHW")
         if self is Self.CUDNN_LAYOUT_TYPE_PREFERRED_NHWC:
@@ -766,10 +766,10 @@ struct cudnnBackendLayoutType_t(
         abort("invalid cudnnBackendLayoutType_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnBackendLayoutType_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -781,17 +781,17 @@ struct cudnnBackendNormFwdPhase_t(
     comptime CUDNN_NORM_FWD_INFERENCE = Self(0)
     comptime CUDNN_NORM_FWD_TRAINING = Self(1)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_NORM_FWD_INFERENCE:
             return writer.write_string("CUDNN_NORM_FWD_INFERENCE")
         if self is Self.CUDNN_NORM_FWD_TRAINING:
@@ -799,10 +799,10 @@ struct cudnnBackendNormFwdPhase_t(
         abort("invalid cudnnBackendNormFwdPhase_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnBackendNormFwdPhase_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -817,17 +817,17 @@ struct cudnnBackendHeurMode_t(
     comptime CUDNN_HEUR_MODE_A = Self(3)
     comptime CUDNN_HEUR_MODES_COUNT = Self(4)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_HEUR_MODE_INSTANT:
             return writer.write_string("CUDNN_HEUR_MODE_INSTANT")
         if self is Self.CUDNN_HEUR_MODE_B:
@@ -841,10 +841,10 @@ struct cudnnBackendHeurMode_t(
         abort("invalid cudnnBackendHeurMode_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnBackendHeurMode_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -870,17 +870,17 @@ struct cudnnBackendNumericalNote_t(
     comptime CUDNN_NUMERICAL_NOTE_STRICT_NAN_PROP = Self(9)
     comptime CUDNN_NUMERICAL_NOTE_TYPE_COUNT = Self(10)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_NUMERICAL_NOTE_TENSOR_CORE:
             return writer.write_string("CUDNN_NUMERICAL_NOTE_TENSOR_CORE")
         if self is Self.CUDNN_NUMERICAL_NOTE_DOWN_CONVERT_INPUTS:
@@ -912,14 +912,14 @@ struct cudnnBackendNumericalNote_t(
         abort("invalid cudnnBackendNumericalNote_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnBackendNumericalNote_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cudnnBackendCreateDescriptor(
+fn cudnnBackendCreateDescriptor(
     descriptor_type: cudnnBackendDescriptorType_t,
     descriptor: UnsafePointer[OpaquePointer[AnyOrigin[mut=True]], _],
 ) raises -> cudnnStatus_t:
@@ -968,17 +968,17 @@ struct cudnnBackendAttributeType_t(
     comptime CUDNN_TYPE_RNG_DISTRIBUTION = Self(29)
     comptime CUDNN_TYPE_MOE_GROUPED_MATMUL_MODE = Self(30)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_TYPE_HANDLE:
             return writer.write_string("CUDNN_TYPE_HANDLE")
         if self is Self.CUDNN_TYPE_DATA_TYPE:
@@ -1044,10 +1044,10 @@ struct cudnnBackendAttributeType_t(
         abort("invalid cudnnBackendAttributeType_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnBackendAttributeType_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -1060,17 +1060,17 @@ struct cudnnRngDistribution_t(
     comptime CUDNN_RNG_DISTRIBUTION_UNIFORM = Self(1)
     comptime CUDNN_RNG_DISTRIBUTION_NORMAL = Self(2)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_RNG_DISTRIBUTION_BERNOULLI:
             return writer.write_string("CUDNN_RNG_DISTRIBUTION_BERNOULLI")
         if self is Self.CUDNN_RNG_DISTRIBUTION_UNIFORM:
@@ -1080,14 +1080,14 @@ struct cudnnRngDistribution_t(
         abort("invalid cudnnRngDistribution_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnRngDistribution_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cudnnBackendFinalize(descriptor: OpaquePointer) raises -> cudnnStatus_t:
+fn cudnnBackendFinalize(descriptor: OpaquePointer) raises -> cudnnStatus_t:
     return _get_dylib_function[
         "cudnnBackendFinalize", def(type_of(descriptor)) thin -> cudnnStatus_t
     ]()(descriptor)
@@ -1103,17 +1103,17 @@ struct cudnnBackendTensorReordering_t(
     comptime CUDNN_TENSOR_REORDERING_F16x16 = Self(2)
     comptime CUDNN_TENSOR_REORDERING_F8_128x4 = Self(3)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_TENSOR_REORDERING_NONE:
             return writer.write_string("CUDNN_TENSOR_REORDERING_NONE")
         if self is Self.CUDNN_TENSOR_REORDERING_INT8x32:
@@ -1125,10 +1125,10 @@ struct cudnnBackendTensorReordering_t(
         abort("invalid cudnnBackendTensorReordering_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnBackendTensorReordering_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -1455,17 +1455,17 @@ struct cudnnBackendAttributeName_t(
     comptime CUDNN_ATTR_OPERATION_MOE_GROUPED_MATMUL_TOKEN_KS_DESC = Self(2907)
     comptime CUDNN_ATTR_OPERATION_MOE_GROUPED_MATMUL_TOP_K = Self(2908)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_ATTR_POINTWISE_MODE:
             return writer.write_string("CUDNN_ATTR_POINTWISE_MODE")
         if self is Self.CUDNN_ATTR_POINTWISE_MATH_PREC:
@@ -2397,10 +2397,10 @@ struct cudnnBackendAttributeName_t(
         abort("invalid cudnnBackendAttributeName_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnBackendAttributeName_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -2416,17 +2416,17 @@ struct cudnnBackendNormMode_t(
     comptime CUDNN_RMS_NORM = Self(4)
     comptime CUDNN_ADA_LAYER_NORM = Self(5)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_LAYER_NORM:
             return writer.write_string("CUDNN_LAYER_NORM")
         if self is Self.CUDNN_INSTANCE_NORM:
@@ -2442,10 +2442,10 @@ struct cudnnBackendNormMode_t(
         abort("invalid cudnnBackendNormMode_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnBackendNormMode_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -2457,17 +2457,17 @@ struct cudnnSignalMode_t(
     comptime CUDNN_SIGNAL_SET = Self(0)
     comptime CUDNN_SIGNAL_WAIT = Self(1)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_SIGNAL_SET:
             return writer.write_string("CUDNN_SIGNAL_SET")
         if self is Self.CUDNN_SIGNAL_WAIT:
@@ -2475,10 +2475,10 @@ struct cudnnSignalMode_t(
         abort("invalid cudnnSignalMode_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnSignalMode_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -2493,17 +2493,17 @@ struct cudnnBnFinalizeStatsMode_t(
     comptime CUDNN_BN_FINALIZE_STATISTICS_TRAINING = Self(0)
     comptime CUDNN_BN_FINALIZE_STATISTICS_INFERENCE = Self(1)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_BN_FINALIZE_STATISTICS_TRAINING:
             return writer.write_string("CUDNN_BN_FINALIZE_STATISTICS_TRAINING")
         if self is Self.CUDNN_BN_FINALIZE_STATISTICS_INFERENCE:
@@ -2511,10 +2511,10 @@ struct cudnnBnFinalizeStatsMode_t(
         abort("invalid cudnnBnFinalizeStatsMode_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnBnFinalizeStatsMode_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
@@ -2525,30 +2525,30 @@ struct cudnnGenStatsMode_t(
     var _value: Int32
     comptime CUDNN_GENSTATS_SUM_SQSUM = Self(0)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_GENSTATS_SUM_SQSUM:
             return writer.write_string("CUDNN_GENSTATS_SUM_SQSUM")
         abort("invalid cudnnGenStatsMode_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnGenStatsMode_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
-def cudnnBackendDestroyDescriptor(
+fn cudnnBackendDestroyDescriptor(
     descriptor: OpaquePointer,
 ) raises -> cudnnStatus_t:
     return _get_dylib_function[
@@ -2557,7 +2557,7 @@ def cudnnBackendDestroyDescriptor(
     ]()(descriptor)
 
 
-def cudnnBackendExecute(
+fn cudnnBackendExecute(
     handle: UnsafePointer[cudnnContext, _],
     execution_plan: OpaquePointer,
     variant_pack: OpaquePointer,
@@ -2584,17 +2584,17 @@ struct cudnnResampleMode_t(
     comptime CUDNN_RESAMPLE_AVGPOOL_EXCLUDE_PADDING = Self(4)
     comptime CUDNN_RESAMPLE_MAXPOOL = Self(3)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_RESAMPLE_NEAREST:
             return writer.write_string("CUDNN_RESAMPLE_NEAREST")
         if self is Self.CUDNN_RESAMPLE_BILINEAR:
@@ -2610,17 +2610,17 @@ struct cudnnResampleMode_t(
         abort("invalid cudnnResampleMode_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnResampleMode_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)
 
 
 comptime cudnnFraction_t = cudnnFractionStruct
 
 
-def cudnnBackendGetAttribute(
+fn cudnnBackendGetAttribute(
     descriptor: OpaquePointer,
     attribute_name: cudnnBackendAttributeName_t,
     attribute_type: cudnnBackendAttributeType_t,
@@ -2657,17 +2657,17 @@ struct cudnnPaddingMode_t(
     comptime CUDNN_NEG_INF_PAD = Self(1)
     comptime CUDNN_EDGE_VAL_PAD = Self(2)
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    def __is__(self, other: Self) -> Bool:
+    fn __is__(self, other: Self) -> Bool:
         return self == other
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         if self is Self.CUDNN_ZERO_PAD:
             return writer.write_string("CUDNN_ZERO_PAD")
         if self is Self.CUDNN_NEG_INF_PAD:
@@ -2677,8 +2677,8 @@ struct cudnnPaddingMode_t(
         abort("invalid cudnnPaddingMode_t entry")
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         t"cudnnPaddingMode_t({self})".write_to(writer)
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self._value)

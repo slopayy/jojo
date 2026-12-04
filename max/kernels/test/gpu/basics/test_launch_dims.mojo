@@ -16,7 +16,7 @@ from max.gpu.host import DeviceContext
 from std.testing import assert_equal
 
 
-def read_dim[grid: Bool, axis: Int](output: MutPointer[Int32, MutAnyOrigin]):
+fn read_dim[grid: Bool, axis: Int](output: MutPointer[Int32, MutAnyOrigin]):
     # Read one axis per kernel: when a kernel reads several axes, their loads
     # can merge into one wide load and hide a wrong load of a single axis.
     if (
@@ -43,7 +43,7 @@ def read_dim[grid: Bool, axis: Int](output: MutPointer[Int32, MutAnyOrigin]):
                 output[] = Int32(block_dim.z)
 
 
-def check_axis[
+fn check_axis[
     grid: Bool, axis: Int
 ](ctx: DeviceContext, expected: Int32) raises:
     var output_host = ctx.enqueue_create_host_buffer[.int32](1)
@@ -63,19 +63,19 @@ def check_axis[
     assert_equal(output_host[0], expected)
 
 
-def test_block_dim(ctx: DeviceContext) raises:
+fn test_block_dim(ctx: DeviceContext) raises:
     check_axis[False, 0](ctx, 8)
     check_axis[False, 1](ctx, 4)
     check_axis[False, 2](ctx, 2)
 
 
-def test_grid_dim(ctx: DeviceContext) raises:
+fn test_grid_dim(ctx: DeviceContext) raises:
     check_axis[True, 0](ctx, 6)
     check_axis[True, 1](ctx, 5)
     check_axis[True, 2](ctx, 3)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_block_dim(ctx)
         test_grid_dim(ctx)

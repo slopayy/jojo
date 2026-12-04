@@ -18,7 +18,7 @@ from std.ffi import external_call
 from std.sys.defines import get_defined_int
 
 
-def main() raises:
+fn main() raises:
     comptime if get_defined_int["test"]() == 1:
         # CHECK_1: Passing a `String` to `external_call` is never correct.
         var s = "string"

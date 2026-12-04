@@ -57,7 +57,7 @@ comptime E4M3_NAN_HI = UInt8(0xFF)
 comptime E8M0_NAN = UInt8(0xFF)
 
 
-def _e8m0_to_f32(bits: UInt8) -> Float32:
+fn _e8m0_to_f32(bits: UInt8) -> Float32:
     """Decodes an E8M0 byte exactly as `_convert_float8_ue8m0_to_f32` does."""
     if bits == UInt8(0):
         return bitcast[.float32](UInt32(0x00400000))  # 2^-127, subnormal
@@ -66,7 +66,7 @@ def _e8m0_to_f32(bits: UInt8) -> Float32:
     return bitcast[.float32](UInt32(bits) << UInt32(23))
 
 
-def _f32(bits: UInt32) -> Float32:
+fn _f32(bits: UInt32) -> Float32:
     return bitcast[.float32](bits)
 
 
@@ -78,7 +78,7 @@ comptime NPROBE = 32
 comptime probe_layout = row_major[NPROBE]()
 
 
-def _cast_probe_kernel(
+fn _cast_probe_kernel(
     vals: TileTensor[.float32, type_of(probe_layout), MutAnyOrigin],
     e8m0_out: TileTensor[.float8_e8m0fnu, type_of(probe_layout), MutAnyOrigin],
     e8m0_back: TileTensor[.float32, type_of(probe_layout), MutAnyOrigin],
@@ -97,7 +97,7 @@ def _cast_probe_kernel(
         recip_out[i] = rebind[recip_out.ElementType](recip(s.cast[.float32]()))
 
 
-def test_cast_behavior(ctx: DeviceContext) raises:
+fn test_cast_behavior(ctx: DeviceContext) raises:
     var vals = List[Float32]()
     var names = List[String]()
 
@@ -254,7 +254,7 @@ comptime SWEEP_GROUPS_PER_ROW = SWEEP_K // MXFP8_SF_VECTOR_SIZE
 comptime SWEEP_M = NUM_BF16_MAGS // SWEEP_GROUPS_PER_ROW
 
 
-def test_quantize_bf16_exhaustive[
+fn test_quantize_bf16_exhaustive[
     ragged: Bool
 ](ctx: DeviceContext) raises -> Int:
     """Quantizes 32640 blocks, one per BF16 magnitude, and reports the worst
@@ -452,7 +452,7 @@ comptime SILU_TOKENS = 4
 comptime SILU_GROUPS = (SILU_TOKENS * SILU_HIDDEN) // MXFP8_SF_VECTOR_SIZE
 
 
-def _pattern_name(p: Int) -> String:
+fn _pattern_name(p: Int) -> String:
     if p == 0:
         return "all-zero"
     if p == 1:
@@ -474,7 +474,7 @@ def _pattern_name(p: Int) -> String:
     return "all-zero + one bf16 denormal"
 
 
-def _fill_pattern(
+fn _fill_pattern(
     mut h: HostBuffer[.bfloat16],
     token: Int,
     group: Int,
@@ -525,7 +525,7 @@ def _fill_pattern(
         h[ui] = uv.cast[.bfloat16]()
 
 
-def test_fused_silu_adversarial[
+fn test_fused_silu_adversarial[
     clamp_activation: Bool, alpha: Float32 = 0.0, limit: Float32 = 0.0
 ](ctx: DeviceContext) raises -> Int:
     comptime input_dim = SILU_HIDDEN * 2
@@ -725,7 +725,7 @@ def test_fused_silu_adversarial[
     return violations
 
 
-def main() raises:
+fn main() raises:
     var ctx = DeviceContext()
     comptime assert (
         ctx.default_device_info == MI355X

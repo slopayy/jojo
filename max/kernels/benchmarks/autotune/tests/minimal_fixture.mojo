@@ -17,5 +17,5 @@
 # and kernel-dep compilation would otherwise time out the test shard).
 
 
-def main() raises:
+fn main() raises:
     pass

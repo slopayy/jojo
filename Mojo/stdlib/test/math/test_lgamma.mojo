@@ -25,7 +25,7 @@ from test_utils.math import (
 
 
 # (x, lgamma(x)) next to negative integers and at half-integers.
-def _near_f32() -> List[Tuple[Float64, Float64]]:
+fn _near_f32() -> List[Tuple[Float64, Float64]]:
     return [
         (-0.5, 1.2655121088027954),
         (-1.5, 0.8600470423698425),
@@ -66,7 +66,7 @@ def _near_f32() -> List[Tuple[Float64, Float64]]:
     ]
 
 
-def _near_f64() -> List[Tuple[Float64, Float64]]:
+fn _near_f64() -> List[Tuple[Float64, Float64]]:
     return [
         (-0.5, 1.2655121234846454),
         (-1.5, 0.860047015376481),
@@ -123,7 +123,7 @@ def _near_f64() -> List[Tuple[Float64, Float64]]:
     ]
 
 
-def _check_zeros[
+fn _check_zeros[
     dtype: DType
 ](refs: List[Tuple[Float64, Float64]]) raises where dtype.is_floating_point():
     for r in refs:
@@ -142,7 +142,7 @@ def _check_zeros[
         assert_equal(mixed[3], lgamma(Scalar[dtype](40.0)))
 
 
-def _check_near[
+fn _check_near[
     dtype: DType
 ](refs: List[Tuple[Float64, Float64]]) raises where dtype.is_floating_point():
     for r in refs:
@@ -155,7 +155,7 @@ def _check_near[
         )
 
 
-def _check_specials[dtype: DType]() raises where dtype.is_floating_point():
+fn _check_specials[dtype: DType]() raises where dtype.is_floating_point():
     comptime S = Scalar[dtype]
     for x in [
         S(0.0),
@@ -185,23 +185,23 @@ def _check_specials[dtype: DType]() raises where dtype.is_floating_point():
             assert_equal(got[k], want, String(t"lane {k}"))
 
 
-def test_lgamma_negative_zeros_float32() raises:
+fn test_lgamma_negative_zeros_float32() raises:
     _check_zeros[.float32](lgamma_zeros_f32())
 
 
-def test_lgamma_negative_zeros_float64() raises:
+fn test_lgamma_negative_zeros_float64() raises:
     _check_zeros[.float64](lgamma_zeros_f64())
 
 
-def test_lgamma_near_negative_integers_float32() raises:
+fn test_lgamma_near_negative_integers_float32() raises:
     _check_near[.float32](_near_f32())
 
 
-def test_lgamma_near_negative_integers_float64() raises:
+fn test_lgamma_near_negative_integers_float64() raises:
     _check_near[.float64](_near_f64())
 
 
-def _check_bits[dtype: DType]() raises where dtype.is_floating_point():
+fn _check_bits[dtype: DType]() raises where dtype.is_floating_point():
     comptime bits_dtype = FPUtils[dtype].uint_type
     for r in lgamma_bit_refs[dtype]():
         var x = Scalar[dtype](from_bits=r[0].cast[bits_dtype]())
@@ -219,24 +219,24 @@ def _check_bits[dtype: DType]() raises where dtype.is_floating_point():
         assert_equal(mixed[3], lgamma(Scalar[dtype](40.0)))
 
 
-def test_lgamma_bit_references() raises:
+fn test_lgamma_bit_references() raises:
     _check_bits[.float32]()
     _check_bits[.float64]()
 
 
 @inline(.never)
-def _lgamma_runtime[
+fn _lgamma_runtime[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     return lgamma(x)
 
 
 @inline(.never)
-def _double_runtime[dtype: DType](x: Scalar[dtype]) -> type_of(x):
+fn _double_runtime[dtype: DType](x: Scalar[dtype]) -> type_of(x):
     return x + x
 
 
-def _check_flush[dtype: DType]() raises where dtype.is_floating_point():
+fn _check_flush[dtype: DType]() raises where dtype.is_floating_point():
     comptime bits_dtype = FPUtils[dtype].uint_type
     var refs = lgamma_bit_refs[dtype]()
     for i in range(6):
@@ -266,13 +266,13 @@ def _check_flush[dtype: DType]() raises where dtype.is_floating_point():
         assert_equal(mixed[3], lgamma(Scalar[dtype](40.0)))
 
 
-def test_lgamma_flushed_subnormals() raises:
+fn test_lgamma_flushed_subnormals() raises:
     comptime if CompilationTarget.has_sse4() or CompilationTarget.has_neon():
         _check_flush[.float32]()
         _check_flush[.float64]()
 
 
-def test_lgamma_ulp_guard() raises:
+fn test_lgamma_ulp_guard() raises:
     # This wrong-sign value previously wrapped the shared signed distance
     # to Int.MIN and passed the negative-zero reference assertion.
     assert_true(
@@ -292,10 +292,10 @@ def test_lgamma_ulp_guard() raises:
     assert_true(within_two_ulp(Float64(1), Float64(1.0000000000000002)))
 
 
-def test_lgamma_specials() raises:
+fn test_lgamma_specials() raises:
     _check_specials[.float32]()
     _check_specials[.float64]()
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

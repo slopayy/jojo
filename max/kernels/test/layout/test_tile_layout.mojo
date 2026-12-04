@@ -34,7 +34,7 @@ from std.testing import assert_equal, TestSuite
 # ===----------------------------------------------------------------------=== #
 
 
-def test_coalesce_row_major_2d() raises:
+fn test_coalesce_row_major_2d() raises:
     """Row-major (2, 4) strides (4, 1) does not coalesce.
 
     Pairs: (2, 4), (4, 1). Check: 2*4=8 != 1. No merge.
@@ -49,7 +49,7 @@ def test_coalesce_row_major_2d() raises:
     assert_equal(c.stride[1]().value(), 1)
 
 
-def test_coalesce_row_major_3d() raises:
+fn test_coalesce_row_major_3d() raises:
     """Row-major (2, 3, 4) strides (12, 4, 1) does not coalesce.
 
     Pairs: (2, 12), (3, 4), (4, 1). No consecutive pair is contiguous.
@@ -64,7 +64,7 @@ def test_coalesce_row_major_3d() raises:
     assert_equal(c.stride[2]().value(), 1)
 
 
-def test_coalesce_col_major_2d() raises:
+fn test_coalesce_col_major_2d() raises:
     """Col-major (3, 4) strides (1, 3) -> coalesced to (12,) stride (1,).
 
     Flat pairs: (3, 1), (4, 3). Check: 3*1 == 3? Yes -> merge to (12, 1).
@@ -75,7 +75,7 @@ def test_coalesce_col_major_2d() raises:
     assert_equal(c.stride[0]().value(), 1)
 
 
-def test_coalesce_col_major_3d() raises:
+fn test_coalesce_col_major_3d() raises:
     """Col-major (2, 3, 4) strides (1, 2, 6) -> coalesced to (24,) stride (1,).
 
     Flat pairs: (2, 1), (3, 2), (4, 6).
@@ -89,7 +89,7 @@ def test_coalesce_col_major_3d() raises:
     assert_equal(c.stride[0]().value(), 1)
 
 
-def test_coalesce_already_1d() raises:
+fn test_coalesce_already_1d() raises:
     """A 1D layout stays 1D after coalescing."""
     var layout = row_major[8]()
     var c = coalesce(layout)
@@ -97,7 +97,7 @@ def test_coalesce_already_1d() raises:
     assert_equal(c.stride[0]().value(), 1)
 
 
-def test_coalesce_non_contiguous() raises:
+fn test_coalesce_non_contiguous() raises:
     """Non-contiguous layout remains unchanged.
 
     Shape (2, 2), stride (4, 1) -> 2*4=8 != 1, so no merge.
@@ -113,7 +113,7 @@ def test_coalesce_non_contiguous() raises:
     assert_equal(c.stride[1]().value(), 1)
 
 
-def test_coalesce_with_shape_1_dims() raises:
+fn test_coalesce_with_shape_1_dims() raises:
     """Shape-1 dimensions are removed.
 
     Shape (1, 4, 1), stride (8, 1, 2) -> skip shape-1 dims -> (4, 1).
@@ -127,7 +127,7 @@ def test_coalesce_with_shape_1_dims() raises:
     assert_equal(c.stride[0]().value(), 1)
 
 
-def test_coalesce_nested_blocked_product() raises:
+fn test_coalesce_nested_blocked_product() raises:
     """Coalesce a nested layout from blocked_product.
 
     block = row_major[4]() (shape (4,), stride (1,))
@@ -144,7 +144,7 @@ def test_coalesce_nested_blocked_product() raises:
     assert_equal(c.stride[0]().value(), 1)
 
 
-def test_coalesce_type_level() raises:
+fn test_coalesce_type_level() raises:
     """CoalesceLayout can be used at the type level."""
     comptime CM = type_of(col_major[3, 4]())
     comptime C = CoalesceLayout[CM]
@@ -157,7 +157,7 @@ def test_coalesce_type_level() raises:
     assert_equal(layout.stride[0]().value(), 1)
 
 
-def test_coalesce_partial_merge() raises:
+fn test_coalesce_partial_merge() raises:
     """Coalesce merges only contiguous dimensions.
 
     Shape (2, 4, 3), stride (16, 1, 4).
@@ -182,7 +182,7 @@ def test_coalesce_partial_merge() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_blocked_product_coalesce_output_1d() raises:
+fn test_blocked_product_coalesce_output_1d() raises:
     var block = row_major[4]()
     var tiler = row_major[3]()
     var result = blocked_product[coalesce_output=True](block, tiler)
@@ -190,7 +190,7 @@ def test_blocked_product_coalesce_output_1d() raises:
     assert_equal(result.stride[0]().value(), 1)
 
 
-def test_blocked_product_coalesce_output_no_coalesce() raises:
+fn test_blocked_product_coalesce_output_no_coalesce() raises:
     """Test blocked_product with coalesce_output=True when no modes coalesce.
 
     Same as the existing test_coalesced_blocked_product_no_coalesce but
@@ -213,7 +213,7 @@ def test_blocked_product_coalesce_output_no_coalesce() raises:
     assert_equal(result.stride[1]()[1].value(), 4)
 
 
-def test_blocked_product_coalesce_output_false() raises:
+fn test_blocked_product_coalesce_output_false() raises:
     var block = row_major[2, 2]()
     var tiler = row_major[2, 3]()
     var result = blocked_product[coalesce_output=False](block, tiler)
@@ -234,7 +234,7 @@ def test_blocked_product_coalesce_output_false() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_idx2crd_flat_row_major() raises:
+fn test_idx2crd_flat_row_major() raises:
     """Test idx2crd on a flat row-major layout."""
     var layout = row_major[3, 4]()
     var c0 = layout.idx2crd(0)
@@ -248,7 +248,7 @@ def test_idx2crd_flat_row_major() raises:
     assert_equal(Int(c11[1].value()), 3)
 
 
-def test_idx2crd_nested_zipped_divide() raises:
+fn test_idx2crd_nested_zipped_divide() raises:
     """Test idx2crd on a nested layout from zipped_divide."""
     var base = row_major[6, 8]()
     var layout = zipped_divide[coord[2, 2]](base)
@@ -267,7 +267,7 @@ def test_idx2crd_nested_zipped_divide() raises:
     assert_equal(Int(outer[1].value()), 0)
 
 
-def test_idx2crd_nested_roundtrip() raises:
+fn test_idx2crd_nested_roundtrip() raises:
     """Verify that crd2idx(idx2crd(i)) == i for all valid indices."""
     var base = row_major[4, 6]()
     var layout = zipped_divide[coord[2, 3]](base)
@@ -291,7 +291,7 @@ def test_idx2crd_nested_roundtrip() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-def test_format_layout_grid() raises:
+fn test_format_layout_grid() raises:
     var expected = """\
        0    1    2    3
     +----+----+----+----+
@@ -313,7 +313,7 @@ def test_format_layout_grid() raises:
     assert_equal(output, expected)
 
 
-def test_format_layout_blocked() raises:
+fn test_format_layout_blocked() raises:
     var expected = """\
        0    1    2    3
     +----+----+----+----+
@@ -335,7 +335,7 @@ def test_format_layout_blocked() raises:
     assert_equal(output, expected)
 
 
-def test_print_layout() raises:
+fn test_print_layout() raises:
     # Flat 2×2 layout: shape (2,2), stride (1,2)
     _print_layout(Layout(shape=(Idx[2], Idx[2]), stride=(Idx[1], Idx[2])))
 
@@ -344,5 +344,5 @@ def test_print_layout() raises:
     _print_layout(l1)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

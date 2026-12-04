@@ -21,7 +21,7 @@ from std.testing import assert_almost_equal
 from std.utils.index import Index
 
 
-def run_row_mean_of_squares_gpu[
+fn run_row_mean_of_squares_gpu[
     in_dtype: DType, out_dtype: DType = DType.float32
 ](
     ctx: DeviceContext,
@@ -47,14 +47,14 @@ def run_row_mean_of_squares_gpu[
     ctx.enqueue_copy(data_d, data_h)
 
     @inline(.always)
-    def input_fn[
+    fn input_fn[
         width: Int
     ](coords: Coord) {var data_buf} -> SIMD[in_dtype, width]:
         var idx = data_buf.layout(coords)
         return data_buf.raw_load[width=width](idx)
 
     @inline(.always)
-    def output_fn[
+    fn output_fn[
         width: SIMDLength
     ](coords: Coord, val: SIMD[out_dtype, width]) {var out_buf} -> None:
         var idx = out_buf.layout(Coord(Index(Int(coords[0].value()), 0)))
@@ -79,7 +79,7 @@ def run_row_mean_of_squares_gpu[
     _ = out_d
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # bfloat16 (primary): decode + prefill shapes, plus odd-N tail.
         run_row_mean_of_squares_gpu[.bfloat16](ctx, 16, 1536)

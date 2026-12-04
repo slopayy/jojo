@@ -59,7 +59,7 @@ from linalg.matmul.gpu.sm100_structured.fused_swiglu.dispatch import (
 from std.utils.index import Index
 
 
-def swiglu_reference(
+fn swiglu_reference(
     full_ptr: ImmPointer[Float32, _],
     ref_ptr: MutPointer[BFloat16, MutAnyOrigin],
     M: Int,
@@ -80,7 +80,7 @@ def swiglu_reference(
             ref_ptr.store(m * H + h, result.cast[.bfloat16]())
 
 
-def test_swiglu[
+fn test_swiglu[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -188,7 +188,7 @@ def test_swiglu[
     _ = c_device^
 
 
-def main() raises:
+fn main() raises:
     print("=" * 60)
     print("SM100 FUSED GEMM+SwiGLU 1SM TEST")
     print("=" * 60)

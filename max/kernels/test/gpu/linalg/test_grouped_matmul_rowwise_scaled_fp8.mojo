@@ -42,7 +42,7 @@ from std.testing import assert_almost_equal
 from std.utils.index import Index, IndexList
 
 
-def test_grouped_matmul_rowwise_scaled_fp8[
+fn test_grouped_matmul_rowwise_scaled_fp8[
     in_type: DType,
     out_type: DType,
     num_experts: Int,
@@ -264,7 +264,7 @@ def test_grouped_matmul_rowwise_scaled_fp8[
             )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Single expert, M aligned.
         test_grouped_matmul_rowwise_scaled_fp8[

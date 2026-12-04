@@ -39,7 +39,7 @@ from linalg.matmul.gpu.apple.int8_matmul import (
 )
 
 
-def _bench_gemm(
+fn _bench_gemm(
     m: Int, n: Int, k: Int, label: String, ctx: DeviceContext
 ) raises:
     var a = ctx.enqueue_create_buffer[.int8](m * k)
@@ -94,7 +94,7 @@ def _bench_gemm(
     _ = c^
 
 
-def _bench_quant(m: Int, k: Int, label: String, ctx: DeviceContext) raises:
+fn _bench_quant(m: Int, k: Int, label: String, ctx: DeviceContext) raises:
     var a = ctx.enqueue_create_buffer[.bfloat16](m * k)
     var q = ctx.enqueue_create_buffer[.int8](m * k)
     var s = ctx.enqueue_create_buffer[.float32](m)
@@ -122,7 +122,7 @@ def _bench_quant(m: Int, k: Int, label: String, ctx: DeviceContext) raises:
     _ = s^
 
 
-def main() raises:
+fn main() raises:
     var ctx = DeviceContext()
     if ctx.compute_capability() != 5:
         print("SKIP: Apple M5 (compute_capability == 5) required")

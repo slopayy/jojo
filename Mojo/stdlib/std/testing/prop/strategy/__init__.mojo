@@ -28,7 +28,7 @@ trait Strategy(Deinitable, Movable):
     comptime Value: Copyable & Deinitable
     """The type the strategy produces."""
 
-    def value(mut self, mut rng: Rng) raises -> Self.Value:
+    fn value(mut self, mut rng: Rng) raises -> Self.Value:
         """Produces a random value using this strategy.
 
         Args:

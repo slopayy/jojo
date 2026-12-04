@@ -30,7 +30,7 @@ from std.memory import bitcast
 # ===----------------------------------------------------------------------=== #
 
 
-def _constrain_fp_type[dtype: DType]():
+fn _constrain_fp_type[dtype: DType]():
     comptime assert (
         dtype.is_floating_point()
     ), "dtype must be a floating point type"
@@ -57,7 +57,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.nodebug)
-    def mantissa_width() -> Int:
+    fn mantissa_width() -> Int:
         """Returns the mantissa width of a floating point type.
 
         Returns:
@@ -67,7 +67,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.nodebug)
-    def max_exponent() -> Int:
+    fn max_exponent() -> Int:
         """Returns the max exponent of a floating point dtype without accounting
         for inf representations. This is not
         the maximum representable exponent, which is generally equal to
@@ -80,7 +80,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.nodebug)
-    def exponent_width() -> Int:
+    fn exponent_width() -> Int:
         """Returns the exponent width of a floating point type.
 
         Returns:
@@ -90,7 +90,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def exponent_bias() -> Int:
+    fn exponent_bias() -> Int:
         """Returns the exponent bias of a floating point type.
 
         Returns:
@@ -100,7 +100,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def mantissa_mask() -> Int:
+    fn mantissa_mask() -> Int:
         """Returns the mantissa mask of a floating point type.
 
         Returns:
@@ -110,7 +110,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def sign_mask() -> Int:
+    fn sign_mask() -> Int:
         """Returns the sign mask of a floating point type.
 
         It is computed by `1 << (exponent_width + mantissa_width)`.
@@ -122,7 +122,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def exponent_mask() -> Int:
+    fn exponent_mask() -> Int:
         """Returns the exponent mask of a floating point type.
 
         It is computed by `~(sign_mask | mantissa_mask)`.
@@ -134,7 +134,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def exponent_mantissa_mask() -> Int:
+    fn exponent_mantissa_mask() -> Int:
         """Returns the exponent and mantissa mask of a floating point type.
 
         It is computed by `exponent_mask | mantissa_mask`.
@@ -146,7 +146,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def quiet_nan_mask() -> Int:
+    fn quiet_nan_mask() -> Int:
         """Returns the quiet NaN mask for a floating point type.
 
         The mask is defined by evaluating:
@@ -165,7 +165,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def bitcast_to_integer(value: Scalar[Self.dtype]) -> Int:
+    fn bitcast_to_integer(value: Scalar[Self.dtype]) -> Int:
         """Bitcasts the floating-point value to an integer.
 
         Args:
@@ -178,7 +178,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def bitcast_to_uint(value: Scalar[Self.dtype]) -> Scalar[Self.uint_type]:
+    fn bitcast_to_uint(value: Scalar[Self.dtype]) -> Scalar[Self.uint_type]:
         """Bitcasts the floating-point value to an integer.
 
         Args:
@@ -191,7 +191,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def bitcast_from_integer(value: Int) -> Scalar[Self.dtype]:
+    fn bitcast_from_integer(value: Int) -> Scalar[Self.dtype]:
         """Bitcasts the floating-point value from an integer.
 
         Args:
@@ -204,7 +204,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def get_sign(value: Scalar[Self.dtype]) -> Bool:
+    fn get_sign(value: Scalar[Self.dtype]) -> Bool:
         """Returns the sign of the floating point value.
 
         Args:
@@ -217,7 +217,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def set_sign(value: Scalar[Self.dtype], sign: Bool) -> Scalar[Self.dtype]:
+    fn set_sign(value: Scalar[Self.dtype], sign: Bool) -> Scalar[Self.dtype]:
         """Sets the sign of the floating point value.
 
         Args:
@@ -236,7 +236,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def get_exponent(value: Scalar[Self.dtype]) -> Int:
+    fn get_exponent(value: Scalar[Self.dtype]) -> Int:
         """Returns the exponent bits of the floating-point value.
 
         Args:
@@ -251,7 +251,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def get_exponent_biased(value: Scalar[Self.dtype]) -> Int:
+    fn get_exponent_biased(value: Scalar[Self.dtype]) -> Int:
         """Returns the biased exponent of the floating-point value as an Int,
         this is how the value is stored before subtracting the exponent bias.
 
@@ -269,7 +269,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def set_exponent(
+    fn set_exponent(
         value: Scalar[Self.dtype], exponent: Int
     ) -> Scalar[Self.dtype]:
         """Sets the exponent bits of the floating-point value.
@@ -288,7 +288,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def get_mantissa(value: Scalar[Self.dtype]) -> Int:
+    fn get_mantissa(value: Scalar[Self.dtype]) -> Int:
         """Gets the mantissa bits of the floating-point value.
 
         Args:
@@ -301,7 +301,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def get_mantissa_uint(value: Scalar[Self.dtype]) -> Scalar[Self.uint_type]:
+    fn get_mantissa_uint(value: Scalar[Self.dtype]) -> Scalar[Self.uint_type]:
         """Gets the mantissa bits of the floating-point value.
 
         Args:
@@ -316,7 +316,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def set_mantissa(
+    fn set_mantissa(
         value: Scalar[Self.dtype], mantissa: Int
     ) -> Scalar[Self.dtype]:
         """Sets the mantissa bits of the floating-point value.
@@ -335,7 +335,7 @@ struct FPUtils[
 
     @staticmethod
     @inline(.always)
-    def pack(sign: Bool, exponent: Int, mantissa: Int) -> Scalar[Self.dtype]:
+    fn pack(sign: Bool, exponent: Int, mantissa: Int) -> Scalar[Self.dtype]:
         """Construct a floating-point value from its constituent sign, exponent,
         and mantissa.
 
@@ -367,22 +367,22 @@ struct FlushDenormals(Defaultable):
     """The current state."""
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Initializes the FlushDenormals."""
         self.state = Self._current_state()
 
     @inline(.always)
-    def __enter__(self):
+    fn __enter__(self):
         """Enters the context. This will set denormals to zero."""
         self._set_flush(True)
 
     @inline(.always)
-    def __exit__(self):
+    fn __exit__(self):
         """Exits the context. This will restore the prior FPState."""
         self._set_flush(False, True)
 
     @inline(.always)
-    def _set_flush(self, enable: Bool, force: Bool = False):
+    fn _set_flush(self, enable: Bool, force: Bool = False):
         comptime if (
             not CompilationTarget.has_sse4()
             and not CompilationTarget.has_neon()
@@ -422,7 +422,7 @@ struct FlushDenormals(Defaultable):
         ](fpcr)
 
     @inline(.always)
-    def _is_set(self, state: Int32) -> Bool:
+    fn _is_set(self, state: Int32) -> Bool:
         comptime if CompilationTarget.has_sse4():
             return (state & 0x8000) != 0 and (state & 0x40) != 0
 
@@ -431,7 +431,7 @@ struct FlushDenormals(Defaultable):
 
     @inline(.always)
     @staticmethod
-    def _current_state() -> Int32:
+    fn _current_state() -> Int32:
         """Gets the current denormal state."""
 
         comptime if (
@@ -463,7 +463,7 @@ struct FlushDenormals(Defaultable):
 
 
 @inline(.nodebug)
-def nan[dtype: DType]() -> Scalar[dtype]:
+fn nan[dtype: DType]() -> Scalar[dtype]:
     """Gets a NaN value for the given dtype.
 
     Constraints:
@@ -526,7 +526,7 @@ def nan[dtype: DType]() -> Scalar[dtype]:
 
 
 @inline(.nodebug)
-def isnan[
+fn isnan[
     dtype: DType, width: SIMDLength, //
 ](val: SIMD[dtype, width]) -> SIMD[.bool, width]:
     """Checks if the value is Not a Number (NaN).
@@ -581,7 +581,7 @@ def isnan[
 
 
 @inline(.nodebug)
-def inf[dtype: DType]() -> Scalar[dtype]:
+fn inf[dtype: DType]() -> Scalar[dtype]:
     """Gets a +inf value for the given dtype.
 
     Constraints:
@@ -636,7 +636,7 @@ def inf[dtype: DType]() -> Scalar[dtype]:
 
 
 @inline(.nodebug)
-def neg_inf[dtype: DType]() -> Scalar[dtype]:
+fn neg_inf[dtype: DType]() -> Scalar[dtype]:
     """Gets a -inf value for the given dtype.
 
     Constraints:
@@ -695,7 +695,7 @@ def neg_inf[dtype: DType]() -> Scalar[dtype]:
 
 
 @inline(.nodebug)
-def max_finite[dtype: DType]() -> Scalar[dtype]:
+fn max_finite[dtype: DType]() -> Scalar[dtype]:
     """Returns the maximum finite value of type.
 
     Parameters:
@@ -740,7 +740,7 @@ def max_finite[dtype: DType]() -> Scalar[dtype]:
 
 
 @inline(.always)
-def min_finite[dtype: DType]() -> Scalar[dtype]:
+fn min_finite[dtype: DType]() -> Scalar[dtype]:
     """Returns the minimum (lowest) finite value of type.
 
     Parameters:
@@ -769,7 +769,7 @@ def min_finite[dtype: DType]() -> Scalar[dtype]:
 
 
 @inline(.nodebug)
-def max_or_inf[dtype: DType]() -> Scalar[dtype]:
+fn max_or_inf[dtype: DType]() -> Scalar[dtype]:
     """Returns the maximum (potentially infinite) value of type.
 
     Parameters:
@@ -793,7 +793,7 @@ def max_or_inf[dtype: DType]() -> Scalar[dtype]:
 
 
 @inline(.nodebug)
-def min_or_neg_inf[dtype: DType]() -> Scalar[dtype]:
+fn min_or_neg_inf[dtype: DType]() -> Scalar[dtype]:
     """Returns the minimum (potentially negative infinite) value of type.
 
     Parameters:
@@ -817,7 +817,7 @@ def min_or_neg_inf[dtype: DType]() -> Scalar[dtype]:
 
 
 @inline(.nodebug)
-def isinf[
+fn isinf[
     dtype: DType, width: SIMDLength, //
 ](val: SIMD[dtype, width]) -> SIMD[.bool, width]:
     """Checks if the value is infinite.
@@ -865,7 +865,7 @@ def isinf[
 
 
 @inline(.nodebug)
-def isfinite[
+fn isfinite[
     dtype: DType, width: SIMDLength, //
 ](val: SIMD[dtype, width]) -> SIMD[.bool, width]:
     """Checks if the value is not infinite.
@@ -903,7 +903,7 @@ def isfinite[
 
 
 @inline(.always)
-def get_accum_type[
+fn get_accum_type[
     dtype: DType, *, preferred_accum_type: DType = .float32
 ]() -> DType:
     """Returns the recommended dtype for accumulation operations.
@@ -953,7 +953,7 @@ def get_accum_type[
 # ===----------------------------------------------------------------------=== #
 
 
-def nextafter[
+fn nextafter[
     dtype: DType, width: SIMDLength, //
 ](arg0: SIMD[dtype, width], arg1: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Computes next representable value of `arg0` in the direction of `arg1`.

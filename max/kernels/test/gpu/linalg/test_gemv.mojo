@@ -35,7 +35,7 @@ from layout import TileTensor, Coord, row_major
 from layout.tile_layout import Layout
 
 
-def run_matvec[
+fn run_matvec[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -80,7 +80,7 @@ def run_matvec[
     comptime WARPS_PER_BLOCK = 1024 // WARP_SIZE
 
     @inline(.always)
-    def run_func_gemv(ctx: DeviceContext) raises {imm}:
+    fn run_func_gemv(ctx: DeviceContext) raises {imm}:
         comptime kernel = gemv_kernel[c_type, a_type, b_type]
 
         ctx.enqueue_function[kernel](
@@ -95,7 +95,7 @@ def run_matvec[
         )
 
     @inline(.always)
-    def run_func_gevm(ctx: DeviceContext) raises {imm}:
+    fn run_func_gevm(ctx: DeviceContext) raises {imm}:
         comptime kernel = gevm_kernel[
             c_type,
             a_type,
@@ -182,7 +182,7 @@ def run_matvec[
     )
 
 
-def run_matvec_with_epilogue_fn(
+fn run_matvec_with_epilogue_fn(
     M: Int, N: Int, K: Int, *, ctx: DeviceContext
 ) raises:
     comptime seed_val = 42
@@ -214,7 +214,7 @@ def run_matvec_with_epilogue_fn(
     var const_val: Float32 = 4.0
 
     @inline(.always)
-    def compute_fn[
+    fn compute_fn[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var const_val} -> SIMD[
         dtype, width
@@ -225,7 +225,7 @@ def run_matvec_with_epilogue_fn(
     comptime WARPS_PER_BLOCK = 1024 // WARP_SIZE
 
     @inline(.always)
-    def run_func_gemv(ctx: DeviceContext) raises {mut c_device, imm}:
+    fn run_func_gemv(ctx: DeviceContext) raises {mut c_device, imm}:
         comptime kernel = gemv_kernel_compute_fn[
             .float32, .float32, .float32, type_of(compute_fn)
         ]
@@ -242,7 +242,7 @@ def run_matvec_with_epilogue_fn(
         )
 
     @inline(.always)
-    def run_func_gevm(ctx: DeviceContext) raises {mut c_device, imm}:
+    fn run_func_gevm(ctx: DeviceContext) raises {mut c_device, imm}:
         comptime kernel = gevm_kernel_compute_fn[
             .float32,
             .float32,
@@ -298,7 +298,7 @@ def run_matvec_with_epilogue_fn(
     var b_nd = TileTensor(b_device, row_major(K, N)).as_imm()
 
     @inline(.always)
-    def run_func_naive(ctx: DeviceContext) raises {imm}:
+    fn run_func_naive(ctx: DeviceContext) raises {imm}:
         comptime kernel = matmul_kernel_naive_compute_fn[
             .float32,
             .float32,
@@ -346,7 +346,7 @@ def run_matvec_with_epilogue_fn(
     )
 
 
-def run_split_k_gemm[
+fn run_split_k_gemm[
     M: Int,
     N: Int,
     K: Int,
@@ -406,7 +406,7 @@ def run_split_k_gemm[
     comptime if with_epilogue:
 
         @inline(.always)
-        def add_const[
+        fn add_const[
             dtype: DType, width: SIMDLength, *, alignment: Int
         ](idx: Coord, val: SIMD[dtype, width]) -> SIMD[dtype, width]:
             comptime assert (
@@ -514,7 +514,7 @@ def run_split_k_gemm[
     )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # gemv for matrix vector multiply - FP32
         run_matvec[.float32, .float32, .float32](4096, 1, 4096, ctx=ctx)

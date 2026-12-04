@@ -41,7 +41,7 @@ comptime _SUPPORT_PDL_LAUNCH = _support_pdl_launch()
 
 @doc_hidden
 @inline(.nodebug)
-def _support_pdl_launch() -> Bool:
+fn _support_pdl_launch() -> Bool:
     """Determines if programmatic dependency launch (PDL) is supported.
 
     Checks if the current GPU supports PDL (Hopper SM90+ architecture).
@@ -64,7 +64,7 @@ def _support_pdl_launch() -> Bool:
 
 @doc_hidden
 @inline(.nodebug)
-def pdl_launch_attributes(
+fn pdl_launch_attributes(
     pdl_level: PDLLevel = PDLLevel(),
 ) -> List[LaunchAttribute]:
     """Returns launch attributes for programmatic dependency launch (PDL).
@@ -94,7 +94,7 @@ def pdl_launch_attributes(
 
 
 @inline(.nodebug)
-def launch_dependent_grids():
+fn launch_dependent_grids():
     """Launches dependent grids that were previously configured to depend on the
     current grid.
 
@@ -115,7 +115,7 @@ def launch_dependent_grids():
 
 
 @inline(.nodebug)
-def wait_on_dependent_grids():
+fn wait_on_dependent_grids():
     """Waits for all dependent grids launched by this grid to complete execution.
 
     This function blocks the calling grid until all dependent grids that were launched
@@ -156,12 +156,12 @@ struct PDLLevel(Defaultable, Equatable, TrivialRegisterPassable):
     """PDL no-wait overlap at end of kernel."""
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Initialize the PDL level to OFF."""
         self = PDLLevel.OFF
 
     @inline(.always)
-    def __eq__(self, other: Int) -> Bool:
+    fn __eq__(self, other: Int) -> Bool:
         """Check if the PDL level is equal to another PDL level.
 
         Args:
@@ -173,7 +173,7 @@ struct PDLLevel(Defaultable, Equatable, TrivialRegisterPassable):
         return self._level == other
 
     @inline(.always)
-    def __gt__(self, other: PDLLevel) -> Bool:
+    fn __gt__(self, other: PDLLevel) -> Bool:
         """Check if the PDL level is greater than another PDL level.
 
         Args:
@@ -185,7 +185,7 @@ struct PDLLevel(Defaultable, Equatable, TrivialRegisterPassable):
         return self._level > other._level
 
     @inline(.always)
-    def __ge__(self, other: PDLLevel) -> Bool:
+    fn __ge__(self, other: PDLLevel) -> Bool:
         """Check if the PDL level is greater than or equal to another PDL level.
 
         Args:
@@ -223,19 +223,19 @@ struct PDL[overlap_at_beginning: Bool = False](Defaultable):
     """
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """Initialize the PDL control structure."""
         pass
 
     @inline(.always)
-    def __enter__(self):
+    fn __enter__(self):
         """Wait for the predecessor grids to complete."""
         wait_on_dependent_grids()
         comptime if Self.overlap_at_beginning:
             launch_dependent_grids()
 
     @inline(.always)
-    def __exit__(self):
+    fn __exit__(self):
         """Release the grids that depend on this one."""
         comptime if not Self.overlap_at_beginning:
             launch_dependent_grids()

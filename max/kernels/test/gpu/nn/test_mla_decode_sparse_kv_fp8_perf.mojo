@@ -62,7 +62,7 @@ comptime KV_NUM_HEADS = 1  # MLA has 1 KV head
 comptime KV_HEAD_SIZE = V_DEPTH + ROPE_DEPTH  # 576
 
 
-def _gcd(a: Int, b: Int) -> Int:
+fn _gcd(a: Int, b: Int) -> Int:
     var x = a
     var y = b
     while y != 0:
@@ -72,7 +72,7 @@ def _gcd(a: Int, b: Int) -> Int:
     return x
 
 
-def _coprime_multiplier(n: Int) -> Int:
+fn _coprime_multiplier(n: Int) -> Int:
     # Mirrors test_mla_decode_sparse_kv_fp8.mojo's helper of the same name.
     if n <= 1:
         return 1
@@ -87,7 +87,7 @@ def _coprime_multiplier(n: Int) -> Int:
     return 13
 
 
-def bench_sparse_kv_fp8[
+fn bench_sparse_kv_fp8[
     q_type: DType,
     kv_type: DType,
     num_heads: Int,
@@ -269,7 +269,7 @@ def bench_sparse_kv_fp8[
 
     var indices_stride = topk
 
-    def _launch(ctx: DeviceContext) raises {imm}:
+    fn _launch(ctx: DeviceContext) raises {imm}:
         flare_mla_decoding[
             rank=3,
             config=MHAConfig[q_type](num_heads, Q_DEPTH),
@@ -334,7 +334,7 @@ def bench_sparse_kv_fp8[
     )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime if ctx.target.is_nvidia_gpu() and _is_sm10x_gpu(
             ctx.default_device_info

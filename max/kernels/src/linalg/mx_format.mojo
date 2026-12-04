@@ -61,25 +61,25 @@ struct MXFormat(EnumLike, Equatable, TrivialRegisterPassable):
     ].values
 
     @inline(.always)
-    def _get_enum_discriminant(self) -> Int:
+    fn _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    def _unsafe_get_enum_payload[
+    fn _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
     ]:
         comptime assert False, "MXFormat has no payload"
 
-    def __init__(out self, value: Int):
+    fn __init__(out self, value: Int):
         self._value = Int32(value)
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
     @staticmethod
-    def from_dtype[dtype: DType]() -> Self:
+    fn from_dtype[dtype: DType]() -> Self:
         """Returns the MX format a quantized operand dtype denotes.
 
         Parameters:
@@ -101,7 +101,7 @@ struct MXFormat(EnumLike, Equatable, TrivialRegisterPassable):
         abort("dtype does not denote an MX element format")
 
     @staticmethod
-    def from_name[name: StaticString]() -> Self:
+    fn from_name[name: StaticString]() -> Self:
         """Returns the MX format a graph-parameter name denotes.
 
         Parameters:
@@ -124,7 +124,7 @@ struct MXFormat(EnumLike, Equatable, TrivialRegisterPassable):
             return Self.FP8_E5M2
         abort("unknown MX format name: " + String(name))
 
-    def bits_per_element(self) -> Int:
+    fn bits_per_element(self) -> Int:
         """Returns how many bits one element of this format occupies.
 
         This is the payload width, not the fragment width: 32 FP6 elements
@@ -141,7 +141,7 @@ struct MXFormat(EnumLike, Equatable, TrivialRegisterPassable):
             return 4
         abort("invalid MX format")
 
-    def lane_bytes(self) -> Int:
+    fn lane_bytes(self) -> Int:
         """Returns the payload bytes one lane covers per MFMA fragment.
 
         A lane covers 32 K-elements in every format, so this is 16, 24 or 32
@@ -153,7 +153,7 @@ struct MXFormat(EnumLike, Equatable, TrivialRegisterPassable):
         """
         return self.bits_per_element() * 32 // 8
 
-    def is_fp6(self) -> Bool:
+    fn is_fp6(self) -> Bool:
         """Returns whether this is one of the two six-bit encodings.
 
         Returns:
@@ -161,7 +161,7 @@ struct MXFormat(EnumLike, Equatable, TrivialRegisterPassable):
         """
         return self == Self.FP6_E2M3 or self == Self.FP6_E3M2
 
-    def fp6_format(self) -> FP6Format:
+    fn fp6_format(self) -> FP6Format:
         """Returns the FP6 element encoding, for the FP6 packing routines.
 
         Both FP6 encodings occupy six bits and pack four codes into three

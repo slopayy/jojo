@@ -15,7 +15,7 @@ from std.collections import BitSet, Array
 from std.math import align_up
 
 
-def _compute_unshareable[
+fn _compute_unshareable[
     N: Int,
 ](can_share: Array[Int, N * N], out result: BitSet[N]):
     """Compute which allocations cannot share memory with any other allocation.
@@ -34,7 +34,7 @@ def _compute_unshareable[
                 break
 
 
-def _compute_shareable_rows[
+fn _compute_shareable_rows[
     N: Int,
 ](can_share: Array[Int, N * N], out result: Array[BitSet[N], N]):
     """Compute per-allocation sharing bitsets from the sharing matrix.
@@ -44,7 +44,7 @@ def _compute_shareable_rows[
     """
 
     @inline(.always)
-    def result_init(i: Int) {imm can_share} -> BitSet[N]:
+    fn result_init(i: Int) {imm can_share} -> BitSet[N]:
         var row: BitSet[N] = {}
         for j in range(N):
             if can_share[i * N + j]:
@@ -54,7 +54,7 @@ def _compute_shareable_rows[
     result = Array[_, N](fill_with=result_init)
 
 
-def _maximum(alignments: Array[Int, _]) -> Int:
+fn _maximum(alignments: Array[Int, _]) -> Int:
     """Return the maximum value in an Array of Ints."""
     var result = 0
     for align in alignments:
@@ -79,7 +79,7 @@ struct BufferPlanStats(ImplicitlyCopyable, Writable):
     var requested: Int
     """Total bytes requested across all individual allocations."""
 
-    def __init__(
+    fn __init__(
         out self,
         num_allocs: Int,
         num_reused: Int,
@@ -91,7 +91,7 @@ struct BufferPlanStats(ImplicitlyCopyable, Writable):
         self.watermark = watermark
         self.requested = requested
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         var reuse_pct = Float64(self.num_reused) / Float64(
             self.num_allocs
         ) * 100 if self.num_allocs > 0 else Float64(0)
@@ -119,7 +119,7 @@ struct MemoryBlock[N: Int](Copyable, Movable):
     # allocation already assigned to this block.
     var shareable: BitSet[Self.N]
 
-    def __init__(
+    fn __init__(
         out self, offset: Int, size: Int, var shareable: BitSet[Self.N]
     ):
         self.offset = offset
@@ -160,7 +160,7 @@ struct BufferPlanState[
     # The set of per-allocation shareable bitsets.
     var shareable_sets: Array[BitSet[Self.num_allocs], Self.num_allocs]
 
-    def __init__(
+    fn __init__(
         out self,
     ):
         comptime if Self.enable_sharing:
@@ -179,20 +179,20 @@ struct BufferPlanState[
         self.offsets = Array[Int, Self.num_allocs](fill=0)
 
     @inline(.always)
-    def take_results(
+    fn take_results(
         deinit self,
     ) -> Tuple[Int, Array[Int, Self.num_allocs]]:
         assert self.allocated == Self.num_allocs
         return self.pool_size, self.offsets.copy()
 
     @inline(.always)
-    def stats(self) -> BufferPlanStats:
+    fn stats(self) -> BufferPlanStats:
         """Returns a lightweight snapshot of planning statistics for logging."""
         return BufferPlanStats(
             Self.num_allocs, self.num_reused, self.pool_size, self.requested
         )
 
-    def find_block(
+    fn find_block(
         self,
         index: Int,
         alloc_size: Int,
@@ -217,16 +217,16 @@ struct BufferPlanState[
                 result = block_idx
 
     @inline(.always)
-    def append_result(mut self, index: Int, value: Int):
+    fn append_result(mut self, index: Int, value: Int):
         self.offsets[index] = value
         self.allocated += 1
 
     @inline(.always)
-    def shareable_set(self, index: Int) -> BitSet[Self.num_allocs]:
+    fn shareable_set(self, index: Int) -> BitSet[Self.num_allocs]:
         assert Self.enable_sharing, "unable to get shareable set"
         return self.shareable_sets[index].copy()
 
-    def allocate_new_block(mut self, index: Int, alloc_size: Int):
+    fn allocate_new_block(mut self, index: Int, alloc_size: Int):
         var new_offset = align_up(self.pool_size, self.max_alignment)
 
         comptime if Self.enable_sharing:
@@ -241,7 +241,7 @@ struct BufferPlanState[
         self.append_result(index, new_offset)
         self.pool_size = new_offset + alloc_size
 
-    def try_reuse_block(mut self, result_idx: Int, alloc_size: Int):
+    fn try_reuse_block(mut self, result_idx: Int, alloc_size: Int):
         var best_block_idx = self.find_block(result_idx, alloc_size)
         if best_block_idx >= 0:
             # Intersect the block's shareable set with the precomputed row for
@@ -257,7 +257,7 @@ struct BufferPlanState[
             self.allocate_new_block(result_idx, alloc_size)
 
     @inline(.always)
-    def allocate_greedy[start: Int = 0](mut self, sizes: Array[Int, _]):
+    fn allocate_greedy[start: Int = 0](mut self, sizes: Array[Int, _]):
         comptime if not Self.enable_sharing:
             # No allocations can be shared; skip the greedy search entirely.
             for i, size in enumerate(sizes):

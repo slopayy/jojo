@@ -52,7 +52,7 @@ from linalg.utils import (
 )
 
 
-def _verify_buffers_gpu[
+fn _verify_buffers_gpu[
     c_type: DType, BLOCK_SIZE: Int
 ](
     output: ImmPointer[Scalar[c_type], ImmutAnyOrigin],
@@ -110,7 +110,7 @@ def _verify_buffers_gpu[
         result[base + 4] = ref_nz
 
 
-def verify_matmul[
+fn verify_matmul[
     c_type: DType,
     a_type: DType,
     *,
@@ -183,7 +183,7 @@ def verify_matmul[
     @inline(.always)
     @__parameter
     @__copy_capture(c_device_nd)
-    def normal_elementwise_epilogue[
+    fn normal_elementwise_epilogue[
         dtype: DType, width: SIMDLength, *, alignment: Int = 1
     ](idx: Coord, val: SIMD[dtype, width]) capturing -> None:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -290,7 +290,7 @@ def verify_matmul[
     _ = result_host^
 
 
-def _get_run_name[
+fn _get_run_name[
     c_type: DType,
     a_type: DType,
     *,
@@ -334,7 +334,7 @@ def _get_run_name[
     )
 
 
-def bench_matmul[
+fn bench_matmul[
     c_type: DType,
     a_type: DType,
     *,
@@ -396,7 +396,7 @@ def bench_matmul[
         cb_b.init_on_device(init_type, ctx)
 
     # Helper to run vendor BLAS matmul - used by both benchmark and verification
-    def run_vendor_blas(
+    fn run_vendor_blas(
         ctx: DeviceContext,
         tensor_a: TileTensor[a_type, ...],
         tensor_b: TileTensor[a_type, ...],
@@ -417,7 +417,7 @@ def bench_matmul[
         cb_c,
     )
     @inline(.always)
-    def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+    fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
         var tensor_a = TileTensor(
             cb_a.offset_ptr(iteration), row_major(shape_a)
         )
@@ -432,7 +432,7 @@ def bench_matmul[
         @__parameter
         @inline(.always)
         @__copy_capture(tensor_c)
-        def test_lambda_add_coords_prod[
+        fn test_lambda_add_coords_prod[
             _dtype: DType,
             width: SIMDLength,
             *,
@@ -454,7 +454,7 @@ def bench_matmul[
         @inline(.always)
         @__parameter
         @__copy_capture(tensor_c)
-        def normal_elementwise_epilogue[
+        fn normal_elementwise_epilogue[
             dtype: DType, width: SIMDLength, *, alignment: Int = 1
         ](idx: Coord, val: SIMD[dtype, width]) capturing -> None:
             comptime assert (
@@ -483,7 +483,7 @@ def bench_matmul[
                 ](tensor_c, tensor_a, tensor_b, ctx)
 
     @inline(.always)
-    def bench_func(mut b: Bencher) raises {imm}:
+    fn bench_func(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, kernel_launch, ctx)
 
     var flops = ThroughputMeasure(
@@ -526,7 +526,7 @@ def bench_matmul[
             ](ctx, shape_c, shape_a, shape_b, init_type)
 
 
-def create_matmul_bench[
+fn create_matmul_bench[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -574,7 +574,7 @@ def create_matmul_bench[
     )
 
 
-def main() raises:
+fn main() raises:
     comptime a_type = get_defined_dtype["dtype", .bfloat16]()
     comptime c_type = get_defined_dtype["ctype", .bfloat16]()
 

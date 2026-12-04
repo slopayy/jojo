@@ -24,12 +24,12 @@ from std.testing import assert_equal, assert_true, TestSuite
 
 
 @inline(.always)
-def time_me():
+fn time_me():
     sleep(1.0)
 
 
 @inline(.always)
-def time_me_templated[
+fn time_me_templated[
     dtype: DType,
 ]():
     time_me()
@@ -37,20 +37,20 @@ def time_me_templated[
 
 
 # Check that time_function works on templated function
-def time_templated_function[
+fn time_templated_function[
     dtype: DType,
 ]() -> Int:
     return Int(time_function(time_me_templated[dtype]))
 
 
-def time_capturing_function(iters: Int) -> Int:
-    def time_fn():
+fn time_capturing_function(iters: Int) -> Int:
+    fn time_fn():
         sleep(1.0)
 
     return Int(time_function(time_fn))
 
 
-def test_sleep_small_fractional() raises:
+fn test_sleep_small_fractional() raises:
     """Test that sleep handles very small fractional seconds without truncation.
     """
     # sleep(1e-9) should not crash or return immediately due to Int() truncation.
@@ -61,7 +61,7 @@ def test_sleep_small_fractional() raises:
     sleep(0.0000001)
 
 
-def test_sleep_millisecond() raises:
+fn test_sleep_millisecond() raises:
     """Test that sleep actually suspends for roughly the expected duration."""
     comptime ns_per_ms = 1_000_000
     comptime ns_per_sec = 1_000_000_000
@@ -76,7 +76,7 @@ def test_sleep_millisecond() raises:
     assert_true(elapsed < 10 * ns_per_sec)
 
 
-def test_time() raises:
+fn test_time() raises:
     comptime ns_per_sec = 1_000_000_000
 
     assert_true(perf_counter() > 0)
@@ -103,12 +103,12 @@ def test_time() raises:
     assert_true((t5 - t4) < 10 * ns_per_sec)
 
 
-def test_ctimespec_as_nanoseconds() raises:
+fn test_ctimespec_as_nanoseconds() raises:
     assert_equal(_CTimeSpec().as_nanoseconds(), 0)
     assert_equal(_CTimeSpec(0, 1).as_nanoseconds(), 1)
     assert_equal(_CTimeSpec(1, 0).as_nanoseconds(), 1_000_000_000)
     assert_equal(_CTimeSpec(1, 500_000_000).as_nanoseconds(), 1_500_000_000)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -44,7 +44,7 @@ from comm.sync import enable_p2p, init_signal_buffer
 comptime dtype = DType.uint32
 
 
-def _test_pull[
+fn _test_pull[
     ngpus: Int,
     dp_size: Int,
 ](expected: List[List[Scalar[dtype]]]) raises:
@@ -167,7 +167,7 @@ def _test_pull[
     _ = host_buf^
 
 
-def _test_dp2() raises:
+fn _test_dp2() raises:
     """2 GPUs, DP=2."""
     var expected = List[List[UInt32]]()
     expected.append([0, 5, 12])  # Replica A
@@ -175,7 +175,7 @@ def _test_dp2() raises:
     _test_pull[ngpus=2, dp_size=2](expected)
 
 
-def _test_dp4[ngpus: Int]() raises:
+fn _test_dp4[ngpus: Int]() raises:
     """DP=4 with configurable ngpus (KERN-2435 data)."""
     var expected = List[List[UInt32]]()
     expected.append([0, 5, 12])  # Replica A
@@ -185,7 +185,7 @@ def _test_dp4[ngpus: Int]() raises:
     _test_pull[ngpus=ngpus, dp_size=4](expected)
 
 
-def _test_dp2_fewer_elems_gpu0() raises:
+fn _test_dp2_fewer_elems_gpu0() raises:
     """2 GPUs, DP=2: GPU-0's replica gets fewer elements than GPU-1's."""
     var expected = List[List[UInt32]]()
     expected.append([42])  # Replica A (1 element)
@@ -193,7 +193,7 @@ def _test_dp2_fewer_elems_gpu0() raises:
     _test_pull[ngpus=2, dp_size=2](expected)
 
 
-def _test_dp2_single_elem() raises:
+fn _test_dp2_single_elem() raises:
     """2 GPUs, DP=2: each GPU gets exactly 1 element."""
     var expected = List[List[UInt32]]()
     expected.append([7])  # Replica A
@@ -201,7 +201,7 @@ def _test_dp2_single_elem() raises:
     _test_pull[ngpus=2, dp_size=2](expected)
 
 
-def _test_dp4_large_chunks() raises:
+fn _test_dp4_large_chunks() raises:
     """8 GPUs, DP=4: large chunks that require multiple thread blocks."""
     comptime NUM_ELEMS = 16384
 
@@ -215,7 +215,7 @@ def _test_dp4_large_chunks() raises:
     _test_pull[ngpus=8, dp_size=4](expected)
 
 
-def main() raises:
+fn main() raises:
     assert_true(
         DeviceContext.number_of_devices() > 1, "must have multiple GPUs"
     )

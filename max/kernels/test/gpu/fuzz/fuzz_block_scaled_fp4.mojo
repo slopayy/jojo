@@ -56,18 +56,18 @@ comptime budget = get_defined_int["budget", 12]()
 struct CaseSpec(Copyable, Movable, Writable):
     var m: Int
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("m=", self.m, " N=", N, " K=", K, " mma_n=", mma_n)
 
 
-def gen_specs(n: Int) -> List[CaseSpec]:
+fn gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         specs.append(CaseSpec(boundary_int(1, 2048, 128)))
     return specs^
 
 
-def run_one_case(ctx: DeviceContext, spec: CaseSpec) raises:
+fn run_one_case(ctx: DeviceContext, spec: CaseSpec) raises:
     # The testbed allocates the packed-FP4 operands + scale factors, runs the
     # small_bn kernel, and checks an internal reference; we only vary M.
     test_blackwell_block_scaled_matmul_tma_umma_warp_specialized[
@@ -87,7 +87,7 @@ def run_one_case(ctx: DeviceContext, spec: CaseSpec) raises:
     ](ctx, spec.m, Idx[N], Idx[K])
 
 
-def main() raises:
+fn main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

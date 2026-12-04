@@ -26,7 +26,7 @@ from layout import TileTensor, row_major
 
 
 # 8xint4 -> 8xbfloat16 interleaved conversion
-def int4tobf16[no_lop: Bool = False](i4: Int32) -> SIMD[.bfloat16, 8]:
+fn int4tobf16[no_lop: Bool = False](i4: Int32) -> SIMD[.bfloat16, 8]:
     comptime MASK: Int32 = 0x000F000F
     comptime I4s_TO_BF16s_MAGIC_NUM: Int32 = 0x43004300
 
@@ -60,14 +60,14 @@ def int4tobf16[no_lop: Bool = False](i4: Int32) -> SIMD[.bfloat16, 8]:
     return bitcast[.bfloat16, 8](v)
 
 
-def call_int4tobf16[
+fn call_int4tobf16[
     no_lop: Bool
 ](i4: Int32, out_ptr: MutPointer[BFloat16, MutAnyOrigin],):
     var v = int4tobf16[no_lop](i4)
     out_ptr.bitcast[Int32]().store[alignment=16](0, bitcast[.int32, 4](v))
 
 
-def test_int4tobfloat16[no_lop: Bool](ctx: DeviceContext) raises:
+fn test_int4tobfloat16[no_lop: Bool](ctx: DeviceContext) raises:
     var stack = Array[BFloat16, 8](fill={})
     var out_host = TileTensor(stack, row_major[8]())
     var out_device = ctx.enqueue_create_buffer[.bfloat16](8)
@@ -84,7 +84,7 @@ def test_int4tobfloat16[no_lop: Bool](ctx: DeviceContext) raises:
         assert_equal(out_host[2 * i + 1], BFloat16(i + 4))
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_int4tobfloat16[no_lop=False](ctx)
         test_int4tobfloat16[no_lop=True](ctx)

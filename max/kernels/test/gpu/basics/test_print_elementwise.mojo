@@ -21,7 +21,7 @@ from layout._host_device_tile_tensor import HostDeviceTileTensor
 from std.utils.coord import Coord
 
 
-def test_elementwise_print[
+fn test_elementwise_print[
     c_type: DType,
 ](c01: TileTensor[c_type, ...], ctx: DeviceContext) raises:
     var M = Int(c01.dim[0]())
@@ -31,7 +31,7 @@ def test_elementwise_print[
     ]()
 
     @inline(.always)
-    def binary[simd_width: Int, alignment: Int = 1](idx0: Coord) {var}:
+    fn binary[simd_width: Int, alignment: Int = 1](idx0: Coord) {var}:
         var m: Int = Int(idx0[0].value())
         var n: Int = Int(idx0[1].value())
         print("print thousands of messages: m=", m, " n=", n, sep="")
@@ -44,7 +44,7 @@ def test_elementwise_print[
     print("finished elementwise")
 
 
-def test_dual_matmul[
+fn test_dual_matmul[
     N: Int = 512, K: Int = 512
 ](ctx: DeviceContext, M: Int = 512) raises:
     comptime dst_type = DType.float32
@@ -56,6 +56,6 @@ def test_dual_matmul[
     print("returned from test_elementwise_print")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_dual_matmul(ctx)

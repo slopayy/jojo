@@ -119,7 +119,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
     # ---- Lifecycle ----
 
     @inline(.always)
-    def __init__(out self):
+    fn __init__(out self):
         """No-sink init: `max_vec`/`max_vec_prev`/`norm_vec` to 0,
         `scale_vec` to 1 so the epilogue's unconditional
         `norm_vec *= scale_vec` is a safe no-op when no rescale fired.
@@ -130,7 +130,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
         self.max_vec_prev = Float32(0.0)
 
     @inline(.always)
-    def reseed_with_sink(mut self, sw_log2: Float32):
+    fn reseed_with_sink(mut self, sw_log2: Float32):
         """Re-init for the sink path: pre-seed the recurrence with the
         virtual sink token's contribution.
 
@@ -155,7 +155,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
 
     @staticmethod
     @inline(.always)
-    def _col_reduce_at_j[
+    fn _col_reduce_at_j[
         layout: TensorLayout,
         //,
         op: StaticString,
@@ -210,7 +210,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
 
     @staticmethod
     @inline(.always)
-    def _col_max_scalar_v3max[
+    fn _col_max_scalar_v3max[
         layout: TensorLayout,
         //,
     ](src: RegTile[Self.att_dtype, layout, _]) -> Float32:
@@ -277,7 +277,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
 
     @staticmethod
     @inline(.always)
-    def _col_max_scalar[
+    fn _col_max_scalar[
         layout: TensorLayout,
         //,
     ](src: RegTile[Self.att_dtype, layout, _]) -> Float32:
@@ -290,7 +290,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
 
     @staticmethod
     @inline(.always)
-    def _col_sum_scalar[
+    fn _col_sum_scalar[
         layout: TensorLayout,
         //,
     ](src: RegTile[Self.att_dtype, layout, _]) -> Float32:
@@ -303,7 +303,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
 
     @staticmethod
     @inline(.always)
-    def _sub_scalar_inplace[
+    fn _sub_scalar_inplace[
         layout: TensorLayout,
         //,
     ](
@@ -331,7 +331,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
 
     @staticmethod
     @inline(.always)
-    def _fms_scalar_inplace[
+    fn _fms_scalar_inplace[
         layout: TensorLayout,
         //,
     ](
@@ -369,7 +369,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
 
     @staticmethod
     @inline(.always)
-    def _mul_scalar_inplace[
+    fn _mul_scalar_inplace[
         dtype: DType
     ](mut dst: RegTile[dtype, ...], scalar: Float32,):
         """`dst *= scalar` per element: rescale step of online softmax
@@ -393,7 +393,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
 
     @staticmethod
     @inline(.always)
-    def _div_scalar_inplace(
+    fn _div_scalar_inplace(
         mut dst: RegTile[.float32, ...],
         scalar: Float32,
     ):
@@ -422,7 +422,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
     # ---- Recurrence steps ----
 
     @inline(.always)
-    def seed_tile0[
+    fn seed_tile0[
         layout: TensorLayout,
         //,
     ](
@@ -452,7 +452,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
         Self._sub_scalar_inplace(att_block, self.max_vec)
 
     @inline(.always)
-    def col_max_acc[
+    fn col_max_acc[
         layout: TensorLayout,
         //,
     ](
@@ -480,7 +480,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
         self.max_vec = max(self.max_vec_prev, Self._col_max_scalar(att_block))
 
     @inline(.always)
-    def sub_max[
+    fn sub_max[
         layout: TensorLayout,
         //,
     ](
@@ -502,7 +502,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
         Self._sub_scalar_inplace(att_block, self.max_vec)
 
     @inline(.always)
-    def seed_tile0_scaled[
+    fn seed_tile0_scaled[
         layout: TensorLayout,
         //,
     ](
@@ -531,7 +531,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
         Self._fms_scalar_inplace(att_block, log2_scale, self.max_vec)
 
     @inline(.always)
-    def col_max_acc_scaled[
+    fn col_max_acc_scaled[
         layout: TensorLayout,
         //,
     ](
@@ -571,7 +571,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
         )
 
     @inline(.always)
-    def sub_max_scaled[
+    fn sub_max_scaled[
         layout: TensorLayout,
         //,
     ](
@@ -599,7 +599,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
         Self._fms_scalar_inplace(att_block, log2_scale, self.max_vec)
 
     @inline(.always)
-    def lazy_rescale_decision[
+    fn lazy_rescale_decision[
         att_full_dtype: DType
     ](
         mut self,
@@ -676,7 +676,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
         return pending_scale
 
     @inline(.always)
-    def update_scale_unconditional(mut self):
+    fn update_scale_unconditional(mut self):
         """UNCONDITIONAL rescale: `scale_vec = exp2(max_prev - max_new)`,
         then `max_vec_prev = max_vec`.
 
@@ -690,7 +690,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
         self.max_vec_prev = self.max_vec
 
     @inline(.always)
-    def rescale_output(
+    fn rescale_output(
         mut self,
         mut o_reg: RegTile[.float32, _, MutUntrackedOrigin],
     ):
@@ -707,7 +707,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
         Self._mul_scalar_inplace(o_reg, self.scale_vec)
 
     @inline(.always)
-    def apply_norm_rescale_if_pending(mut self, pending_scale: Bool):
+    fn apply_norm_rescale_if_pending(mut self, pending_scale: Bool):
         """`if pending_scale: norm_vec *= scale_vec`.
 
         Used by the C0/C4 tail softmax to roll forward a lazy rescale
@@ -722,7 +722,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
             self.norm_vec = self.norm_vec * self.scale_vec
 
     @inline(.always)
-    def apply_unconditional_norm_rescale(mut self):
+    fn apply_unconditional_norm_rescale(mut self):
         """UNCONDITIONAL `norm_vec *= scale_vec`.
 
         Used by the epilogue tail/full softmax. Relies on the
@@ -731,7 +731,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
         self.norm_vec = self.norm_vec * self.scale_vec
 
     @inline(.always)
-    def col_sum_acc[
+    fn col_sum_acc[
         layout: TensorLayout,
         //,
     ](
@@ -752,7 +752,7 @@ struct OnlineSoftmax[att_dtype: DType = .float32](ImplicitlyCopyable):
         self.norm_vec = self.norm_vec + Self._col_sum_scalar(att_block)
 
     @inline(.always)
-    def normalize_output(
+    fn normalize_output(
         mut self,
         mut o_reg: RegTile[.float32, _, MutUntrackedOrigin],
     ):

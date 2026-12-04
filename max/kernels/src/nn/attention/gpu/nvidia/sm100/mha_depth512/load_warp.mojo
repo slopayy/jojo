@@ -66,7 +66,7 @@ from std.utils.index import Index
 
 
 @inline(.always)
-def depth512_load[
+fn depth512_load[
     q_tile_shape: Coord,
     q_desc_shape: Coord,
     KVLUTType: MHAOperand,
@@ -329,7 +329,7 @@ def depth512_load[
     var e = elect()
 
     @inline(.always)
-    def _kv_num_valid_pages(current_kv_row: UInt32) {imm} -> UInt32:
+    fn _kv_num_valid_pages(current_kv_row: UInt32) {imm} -> UInt32:
         """Valid paged entries in a BK1-row range starting at `current_kv_row`.
 
         Used for both K's per-CTA half and V's per-pv_stage half (both
@@ -404,7 +404,7 @@ def depth512_load[
     # ---- V load helper (peeled + loop share this) ----------------------------
 
     @inline(.always)
-    def _load_v_stage[
+    fn _load_v_stage[
         pv_stage: Int
     ](
         kv_paged_rows: KVPagedRows,
@@ -452,7 +452,7 @@ def depth512_load[
     # ---- K load helper (peeled-first, main, peeled-last share this) ---------
 
     @inline(.always)
-    def _produce_k[
+    fn _produce_k[
         partial: Bool,
         qk_stage: Int = 0,
         with_q: Bool = False,

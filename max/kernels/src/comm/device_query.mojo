@@ -29,7 +29,7 @@ trait CommTuningConfig(TuningConfig):
     `dispatch_select_comm_config`.
     """
 
-    def get_num_blocks(self) -> Int:
+    fn get_num_blocks(self) -> Int:
         """Returns the number of thread blocks to launch for this configuration.
 
         Returns:
@@ -38,7 +38,7 @@ trait CommTuningConfig(TuningConfig):
         """
         ...
 
-    def get_num_bytes(self) -> Int:
+    fn get_num_bytes(self) -> Int:
         """Returns the maximum input size in bytes covered by this entry.
 
         `dispatch_select_comm_config` selects the first entry whose
@@ -50,7 +50,7 @@ trait CommTuningConfig(TuningConfig):
         """
         ...
 
-    def get_sm_version(self) -> StaticString:
+    fn get_sm_version(self) -> StaticString:
         """Returns the SM version string this entry targets.
 
         Returns:
@@ -59,7 +59,7 @@ trait CommTuningConfig(TuningConfig):
         """
         ...
 
-    def get_ngpus(self) -> Int:
+    fn get_ngpus(self) -> Int:
         """Returns the GPU count this entry targets.
 
         Returns:
@@ -84,19 +84,19 @@ struct DefaultCommTuningConfig(CommTuningConfig, TrivialRegisterPassable):
     var sm_version: StaticString
     var num_blocks: Int
 
-    def get_num_blocks(self) -> Int:
+    fn get_num_blocks(self) -> Int:
         return self.num_blocks
 
-    def get_num_bytes(self) -> Int:
+    fn get_num_bytes(self) -> Int:
         return self.num_bytes
 
-    def get_sm_version(self) -> StaticString:
+    fn get_sm_version(self) -> StaticString:
         return self.sm_version
 
-    def get_ngpus(self) -> Int:
+    fn get_ngpus(self) -> Int:
         return self.ngpus
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes the tuning config as a string.
 
         Args:
@@ -108,7 +108,7 @@ struct DefaultCommTuningConfig(CommTuningConfig, TrivialRegisterPassable):
 
 
 @inline(.always)
-def dispatch_select_comm_config[
+fn dispatch_select_comm_config[
     TuningTableType: CommTuningConfig,
     //,
     ngpus: Int,
@@ -140,7 +140,7 @@ def dispatch_select_comm_config[
     # Signal.peer_counter with block_idx.x; those arrays are statically sized
     # to MAX_NUM_BLOCKS_UPPER_BOUND, so an entry exceeding 512 would silently
     # corrupt barrier state.
-    def _entry_exceeds_block_bound(x: tuning_table.type) {} -> Bool:
+    fn _entry_exceeds_block_bound(x: tuning_table.type) {} -> Bool:
         return x.get_num_blocks() > 512
 
     comptime _over_limit = tuning_table.query_index(
@@ -151,14 +151,14 @@ def dispatch_select_comm_config[
     ), "tuning_table entry has num_blocks > MAX_NUM_BLOCKS_UPPER_BOUND (512)"
 
     # get default entry: prefer arch-specific, fall back to global default
-    def rule_eq_arch_default(x: tuning_table.type) {} -> Bool:
+    fn rule_eq_arch_default(x: tuning_table.type) {} -> Bool:
         return (
             x.get_ngpus() == -1
             and x.get_num_bytes() == -1
             and x.get_sm_version() == sm_version
         )
 
-    def rule_eq_global_default(x: tuning_table.type) {} -> Bool:
+    fn rule_eq_global_default(x: tuning_table.type) {} -> Bool:
         return (
             x.get_ngpus() == -1
             and x.get_num_bytes() == -1
@@ -182,7 +182,7 @@ def dispatch_select_comm_config[
     comptime default_entry = tuning_table.configs[default_idx[0]]
 
     # narrowing the search space to matching sm_version and ngpus
-    def rule_eq_arch_ngpus(x: tuning_table.type) {} -> Bool:
+    fn rule_eq_arch_ngpus(x: tuning_table.type) {} -> Bool:
         return x.get_sm_version() == sm_version and x.get_ngpus() == ngpus
 
     comptime search_domain = tuning_table.query_index(rule=rule_eq_arch_ngpus)
@@ -197,7 +197,7 @@ def dispatch_select_comm_config[
 
     comptime for nb in all_num_bytes_values:
 
-        def rule_eq_nb(x: tuning_table.type) {} -> Bool:
+        fn rule_eq_nb(x: tuning_table.type) {} -> Bool:
             return x.get_num_bytes() == nb
 
         # Find the fist config x with input 'num_bytes <= x.num_bytes'
@@ -215,7 +215,7 @@ def dispatch_select_comm_config[
     return default_entry
 
 
-def get_sm_version() -> StaticString:
+fn get_sm_version() -> StaticString:
     """Returns the SM version string for the current compile target.
 
     Queries the GPU info for the default accelerator architecture and returns

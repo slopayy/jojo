@@ -24,7 +24,7 @@ from std.utils import IndexList
 from .int_tuple import product
 
 
-def load_to_simd(
+fn load_to_simd(
     tensor: LayoutTensor,
     out res: SIMD[tensor.dtype, product(tensor.layout.shape)],
 ):
@@ -38,7 +38,7 @@ def load_to_simd(
 
 
 @inline(.always)
-def load_to_simd(
+fn load_to_simd(
     tensor: TileTensor,
     out res: SIMD[
         tensor.dtype, tensor.static_shape[0] * tensor.static_shape[1]
@@ -62,7 +62,7 @@ def load_to_simd(
 
 
 @inline(.always)
-def _get_bounds(tensor: LayoutTensor) -> Int:
+fn _get_bounds(tensor: LayoutTensor) -> Int:
     comptime assert (
         tensor.element_layout.all_dims_known()
     ), "Element layout must be known for _get_bounds"
@@ -89,7 +89,7 @@ def _get_bounds(tensor: LayoutTensor) -> Int:
 
 
 @inline(.always)
-def make_amd_buffer_resource(
+fn make_amd_buffer_resource(
     tensor: LayoutTensor,
 ) -> AMDBufferResource:
     var ptr = tensor.ptr
@@ -98,7 +98,7 @@ def make_amd_buffer_resource(
 
 
 @inline(.always)
-def _get_bounds_impl[
+fn _get_bounds_impl[
     legacy_index_type: DType, legacy_bounds: Bool
 ](tensor: TileTensor) -> Int:
     var dim0 = Int(tensor.dim[0]())
@@ -128,7 +128,7 @@ def _get_bounds_impl[
 
 
 @inline(.always)
-def _get_bounds(tensor: TileTensor) -> Int:
+fn _get_bounds(tensor: TileTensor) -> Int:
     """Computes buffer bounds from a rank-2 TileTensor.
 
     Works with MixedLayout (Scalar + ComptimeInt dimensions).
@@ -139,7 +139,7 @@ def _get_bounds(tensor: TileTensor) -> Int:
 
 
 @inline(.always)
-def make_amd_buffer_resource(
+fn make_amd_buffer_resource(
     tensor: TileTensor,
 ) -> AMDBufferResource:
     """Creates an AMD buffer resource descriptor from a TileTensor.
@@ -153,7 +153,7 @@ def make_amd_buffer_resource(
 
 
 @inline(.always)
-def idx2crd[layout: Layout](idx: Int) -> IndexList[layout.rank()]:
+fn idx2crd[layout: Layout](idx: Int) -> IndexList[layout.rank()]:
     comptime assert layout.all_dims_known(), "Layout must be known for idx2crd"
     var res = IndexList[layout.rank()]()
 

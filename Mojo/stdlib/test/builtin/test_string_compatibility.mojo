@@ -14,7 +14,7 @@
 from std.testing import assert_equal, assert_true, TestSuite
 
 
-def test_literals() raises:
+fn test_literals() raises:
     """Test string literal operations and type inference.
 
     String literals now materialize to String by default.
@@ -46,7 +46,7 @@ def test_literals() raises:
     assert_equal(in_place, "this is a string in-place operation")
 
 
-def test_alias_expressions() raises:
+fn test_alias_expressions() raises:
     """Test string alias expressions."""
     comptime alias_concat = "foo" + "bar"
     comptime alias_concat_string = "foo" + String("bar")
@@ -74,7 +74,7 @@ def test_alias_expressions() raises:
     assert_equal(alias_if_static, "foo")
 
 
-def _test_string_types_compatibility(
+fn _test_string_types_compatibility(
     string: String,
     static_string: StaticString,
     string_slice: StringSlice,
@@ -122,7 +122,7 @@ def _test_string_types_compatibility(
     assert_equal(or3, string)
 
 
-def _test_string_slice_conversions(
+fn _test_string_slice_conversions(
     string: String,
     string_slice: StringSlice,
 ) raises:
@@ -143,7 +143,7 @@ def _test_string_slice_conversions(
     assert_equal(String(string_slice), String(string_slice))
 
 
-def _test_equality_operations(
+fn _test_equality_operations(
     string: String, static_string: StaticString, string_slice: StringSlice
 ) raises:
     """Test equality operations between different string types."""
@@ -168,7 +168,7 @@ def _test_equality_operations(
     assert_true(string_a != static_b)
 
 
-def _test_chained_operations(
+fn _test_chained_operations(
     string: String,
     static_string: StaticString,
     string_slice: StringSlice,
@@ -197,7 +197,7 @@ def _test_chained_operations(
     assert_equal(complex_cond, expected_complex)
 
 
-def _test_with_collections(string: String, static_string: StaticString) raises:
+fn _test_with_collections(string: String, static_string: StaticString) raises:
     """Test string types in collection contexts."""
     # List operations with mixed string types
     var string_list = List[String]()
@@ -223,7 +223,7 @@ def _test_with_collections(string: String, static_string: StaticString) raises:
     assert_equal(list_of_strings[1], static_string)
 
 
-def _test_dict_literals(
+fn _test_dict_literals(
     string: String,
     static_string: StaticString,
     cond: Bool = True,
@@ -261,7 +261,7 @@ def _test_dict_literals(
     assert_equal(computed_dict["conditional"], string)
 
 
-def _test_list_comprehensions(
+fn _test_list_comprehensions(
     string: String,
     static_string: StaticString,
 ) raises:
@@ -293,7 +293,7 @@ def _test_list_comprehensions(
     assert_equal(combined[1], static_string + "_" + static_string)
 
 
-def _test_conditional_edge_cases(
+fn _test_conditional_edge_cases(
     string: String,
     static_string: StaticString,
     cond1: Bool = True,
@@ -313,56 +313,56 @@ def _test_conditional_edge_cases(
     assert_equal(empty_cond2, empty_string)
 
 
-def test_string_types_compatibility() raises:
+fn test_string_types_compatibility() raises:
     var string = "string"
     var static_string = StaticString("static_string")
     var string_slice = StringSlice("string_slice")
     _test_string_types_compatibility(string, static_string, string_slice)
 
 
-def test_string_slice_conversions() raises:
+fn test_string_slice_conversions() raises:
     var string = "string"
     var string_slice = StringSlice("string_slice")
     _test_string_slice_conversions(string, string_slice)
 
 
-def test_equality_operations() raises:
+fn test_equality_operations() raises:
     var string = "string"
     var static_string = StaticString("static_string")
     var string_slice = StringSlice("string_slice")
     _test_equality_operations(string, static_string, string_slice)
 
 
-def test_chained_operations() raises:
+fn test_chained_operations() raises:
     var string = "string"
     var static_string = StaticString("static_string")
     var string_slice = StringSlice("string_slice")
     _test_chained_operations(string, static_string, string_slice)
 
 
-def test_with_collections() raises:
+fn test_with_collections() raises:
     var string = "string"
     var static_string = StaticString("static_string")
     _test_with_collections(string, static_string)
 
 
-def test_dict_literals() raises:
+fn test_dict_literals() raises:
     var string = "string"
     var static_string = StaticString("static_string")
     _test_dict_literals(string, static_string)
 
 
-def test_list_comprehensions() raises:
+fn test_list_comprehensions() raises:
     var string = "string"
     var static_string = StaticString("static_string")
     _test_list_comprehensions(string, static_string)
 
 
-def test_conditional_edge_cases() raises:
+fn test_conditional_edge_cases() raises:
     var string = "string"
     var static_string = StaticString("static_string")
     _test_conditional_edge_cases(string, static_string)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

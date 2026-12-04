@@ -46,7 +46,7 @@ comptime _FRAG_SIZE = 8  # 8 elements per thread
 # ---------------------------------------------------------------------------
 
 
-def _host_matmul_ref[
+fn _host_matmul_ref[
     ta: Bool, tb: Bool
 ](
     a: ImmPointer[Float16, _],
@@ -80,7 +80,7 @@ def _host_matmul_ref[
 # ---------------------------------------------------------------------------
 
 
-def _verify_fragments(
+fn _verify_fragments(
     out_ptr: MutPointer[Float32, _],
 ) -> Bool:
     """Verify 32 threads' fragment outputs against the canonical layout.
@@ -135,7 +135,7 @@ def _verify_fragments(
 # ---------------------------------------------------------------------------
 
 
-def fragment_load_kernel(
+fn fragment_load_kernel(
     input_ptr: MutPointer[Float32, MutAnyOrigin],
     output_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -169,7 +169,7 @@ def fragment_load_kernel(
 # ---------------------------------------------------------------------------
 
 
-def mma_1x1_kernel(
+fn mma_1x1_kernel(
     a_ptr: MutPointer[Float16, MutAnyOrigin],
     b_ptr: MutPointer[Float16, MutAnyOrigin],
     d_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -188,7 +188,7 @@ def mma_1x1_kernel(
 comptime _K_2x2 = 64
 
 
-def mma_2x2_kernel(
+fn mma_2x2_kernel(
     a_ptr: MutPointer[Float16, MutAnyOrigin],
     b_ptr: MutPointer[Float16, MutAnyOrigin],
     d_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -210,7 +210,7 @@ def mma_2x2_kernel(
 
 
 # Transpose kernels: each needs its own comptime transpose_a/transpose_b.
-def mma_tn_kernel(
+fn mma_tn_kernel(
     a_ptr: MutPointer[Float16, MutAnyOrigin],
     b_ptr: MutPointer[Float16, MutAnyOrigin],
     d_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -228,7 +228,7 @@ def mma_tn_kernel(
     mma_op.store(accum, d_tile)
 
 
-def mma_nt_kernel(
+fn mma_nt_kernel(
     a_ptr: MutPointer[Float16, MutAnyOrigin],
     b_ptr: MutPointer[Float16, MutAnyOrigin],
     d_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -247,7 +247,7 @@ def mma_nt_kernel(
     mma_op.store(accum, d_tile)
 
 
-def mma_tt_kernel(
+fn mma_tt_kernel(
     a_ptr: MutPointer[Float16, MutAnyOrigin],
     b_ptr: MutPointer[Float16, MutAnyOrigin],
     d_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -266,7 +266,7 @@ def mma_tt_kernel(
 
 
 # Parent stride kernel: operates on a 16x16 subtile of a 256x256 matrix.
-def mma_parent_stride_kernel(
+fn mma_parent_stride_kernel(
     a_ptr: MutPointer[Float16, MutAnyOrigin],
     b_ptr: MutPointer[Float16, MutAnyOrigin],
     d_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -291,7 +291,7 @@ def mma_parent_stride_kernel(
 
 
 # zero_accum kernel: two matmuls with reset between them.
-def zero_accum_kernel(
+fn zero_accum_kernel(
     a_ptr: MutPointer[Float16, MutAnyOrigin],
     b_ptr: MutPointer[Float16, MutAnyOrigin],
     d1_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -321,7 +321,7 @@ def zero_accum_kernel(
 # ---------------------------------------------------------------------------
 
 
-def test_fragment_load_layout(ctx: DeviceContext) raises:
+fn test_fragment_load_layout(ctx: DeviceContext) raises:
     print("== test_fragment_load_layout")
 
     # Fill 16x16 tile with tile[r][c] = r * 16 + c
@@ -353,7 +353,7 @@ def test_fragment_load_layout(ctx: DeviceContext) raises:
 # ---------------------------------------------------------------------------
 
 
-def test_mma_1x1(ctx: DeviceContext) raises:
+fn test_mma_1x1(ctx: DeviceContext) raises:
     _run_16x16_mma_test[mma_1x1_kernel]("test_mma_1x1", ctx)
 
 
@@ -362,7 +362,7 @@ def test_mma_1x1(ctx: DeviceContext) raises:
 # ---------------------------------------------------------------------------
 
 
-def test_mma_2x2(ctx: DeviceContext) raises:
+fn test_mma_2x2(ctx: DeviceContext) raises:
     print("== test_mma_2x2")
 
     comptime M = 32
@@ -409,7 +409,7 @@ def test_mma_2x2(ctx: DeviceContext) raises:
 # ---------------------------------------------------------------------------
 
 
-def _check_matmul_result[
+fn _check_matmul_result[
     ta: Bool, tb: Bool
 ](
     name: String,
@@ -455,7 +455,7 @@ def _check_matmul_result[
 # ---------------------------------------------------------------------------
 
 
-def mma_k32_kernel(
+fn mma_k32_kernel(
     a_ptr: MutPointer[Float16, MutAnyOrigin],
     b_ptr: MutPointer[Float16, MutAnyOrigin],
     d_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -471,7 +471,7 @@ def mma_k32_kernel(
     mma_op.store(accum, d_tile)
 
 
-def test_mma_k32(ctx: DeviceContext) raises:
+fn test_mma_k32(ctx: DeviceContext) raises:
     """Test that mma() handles K=32 (two 16-deep steps) in a single call."""
     print("== test_mma_k32")
 
@@ -513,7 +513,7 @@ def test_mma_k32(ctx: DeviceContext) raises:
         print("PASS")
 
 
-def mma_shared_kernel(
+fn mma_shared_kernel(
     a_ptr: MutPointer[Float16, MutAnyOrigin],
     b_ptr: MutPointer[Float16, MutAnyOrigin],
     d_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -548,13 +548,13 @@ def mma_shared_kernel(
     mma_op.store(accum, d_tile)
 
 
-def test_mma_shared_mem(ctx: DeviceContext) raises:
+fn test_mma_shared_mem(ctx: DeviceContext) raises:
     """Staging inputs through shared memory must produce the same result
     as loading directly from global memory."""
     _run_16x16_mma_test[mma_shared_kernel]("test_mma_shared_mem", ctx)
 
 
-def mma_i8_k32_kernel(
+fn mma_i8_k32_kernel(
     a_ptr: MutPointer[Int8, MutAnyOrigin],
     b_ptr: MutPointer[Int8, MutAnyOrigin],
     d_ptr: MutPointer[Int32, MutAnyOrigin],
@@ -574,7 +574,7 @@ def mma_i8_k32_kernel(
     mma_op.store(accum, d_tile)
 
 
-def test_mma_i8_k32(ctx: DeviceContext) raises:
+fn test_mma_i8_k32(ctx: DeviceContext) raises:
     """Test i8 inputs, i32 accumulator, K=32 (two 16-deep steps per mma())."""
     print("== test_mma_i8_k32")
 
@@ -627,15 +627,15 @@ def test_mma_i8_k32(ctx: DeviceContext) raises:
         print("PASS")
 
 
-def test_transpose_tn(ctx: DeviceContext) raises:
+fn test_transpose_tn(ctx: DeviceContext) raises:
     _run_16x16_mma_test[mma_tn_kernel, ta=True]("test_transpose_TN", ctx)
 
 
-def test_transpose_nt(ctx: DeviceContext) raises:
+fn test_transpose_nt(ctx: DeviceContext) raises:
     _run_16x16_mma_test[mma_nt_kernel, tb=True]("test_transpose_NT", ctx)
 
 
-def test_transpose_tt(ctx: DeviceContext) raises:
+fn test_transpose_tt(ctx: DeviceContext) raises:
     _run_16x16_mma_test[mma_tt_kernel, ta=True, tb=True](
         "test_transpose_TT", ctx
     )
@@ -646,7 +646,7 @@ def test_transpose_tt(ctx: DeviceContext) raises:
 # ---------------------------------------------------------------------------
 
 
-def test_parent_stride(ctx: DeviceContext) raises:
+fn test_parent_stride(ctx: DeviceContext) raises:
     print("== test_parent_stride")
 
     comptime _P = 256  # parent matrix is 256x256
@@ -709,7 +709,7 @@ def test_parent_stride(ctx: DeviceContext) raises:
 # ---------------------------------------------------------------------------
 
 
-def test_zero_accum(ctx: DeviceContext) raises:
+fn test_zero_accum(ctx: DeviceContext) raises:
     print("== test_zero_accum")
 
     # Fill A and B with small integers
@@ -763,7 +763,7 @@ def test_zero_accum(ctx: DeviceContext) raises:
 # ---------------------------------------------------------------------------
 
 
-def bounded_mma_kernel(
+fn bounded_mma_kernel(
     a_ptr: MutPointer[Float16, MutAnyOrigin],
     b_ptr: MutPointer[Float16, MutAnyOrigin],
     d_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -789,7 +789,7 @@ def bounded_mma_kernel(
     mma_op.store(accum, d_tile)
 
 
-def bounded_store_kernel(
+fn bounded_store_kernel(
     a_ptr: MutPointer[Float16, MutAnyOrigin],
     b_ptr: MutPointer[Float16, MutAnyOrigin],
     d_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -820,7 +820,7 @@ def bounded_store_kernel(
 # ---------------------------------------------------------------------------
 
 
-def test_bounded_mma(ctx: DeviceContext) raises:
+fn test_bounded_mma(ctx: DeviceContext) raises:
     print("== test_bounded_mma")
 
     comptime M_VALID = 12
@@ -900,7 +900,7 @@ def test_bounded_mma(ctx: DeviceContext) raises:
 # ---------------------------------------------------------------------------
 
 
-def test_store_bounded(ctx: DeviceContext) raises:
+fn test_store_bounded(ctx: DeviceContext) raises:
     print("== test_store_bounded")
 
     comptime M_VALID = 12
@@ -998,7 +998,7 @@ def test_store_bounded(ctx: DeviceContext) raises:
 # ---------------------------------------------------------------------------
 
 
-def mma_col_major_a_kernel(
+fn mma_col_major_a_kernel(
     a_ptr: MutPointer[Float16, MutAnyOrigin],
     b_ptr: MutPointer[Float16, MutAnyOrigin],
     d_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -1014,7 +1014,7 @@ def mma_col_major_a_kernel(
     mma_op.store(accum, d_tile)
 
 
-def mma_col_major_b_kernel(
+fn mma_col_major_b_kernel(
     a_ptr: MutPointer[Float16, MutAnyOrigin],
     b_ptr: MutPointer[Float16, MutAnyOrigin],
     d_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -1030,7 +1030,7 @@ def mma_col_major_b_kernel(
     mma_op.store(accum, d_tile)
 
 
-def mma_col_major_ab_kernel(
+fn mma_col_major_ab_kernel(
     a_ptr: MutPointer[Float16, MutAnyOrigin],
     b_ptr: MutPointer[Float16, MutAnyOrigin],
     d_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -1046,7 +1046,7 @@ def mma_col_major_ab_kernel(
     mma_op.store(accum, d_tile)
 
 
-def mma_col_major_a_transpose_a_kernel(
+fn mma_col_major_a_transpose_a_kernel(
     a_ptr: MutPointer[Float16, MutAnyOrigin],
     b_ptr: MutPointer[Float16, MutAnyOrigin],
     d_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -1070,7 +1070,7 @@ def mma_col_major_a_transpose_a_kernel(
     mma_op.store(accum, d_tile)
 
 
-def mma_col_major_b_transpose_b_kernel(
+fn mma_col_major_b_transpose_b_kernel(
     a_ptr: MutPointer[Float16, MutAnyOrigin],
     b_ptr: MutPointer[Float16, MutAnyOrigin],
     d_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -1092,7 +1092,7 @@ def mma_col_major_b_transpose_b_kernel(
     mma_op.store(accum, d_tile)
 
 
-def _run_16x16_mma_test[
+fn _run_16x16_mma_test[
     kernel_fn: def(
         MutPointer[Float16, MutAnyOrigin],
         MutPointer[Float16, MutAnyOrigin],
@@ -1167,25 +1167,25 @@ def _run_16x16_mma_test[
         print("PASS")
 
 
-def test_col_major_a(ctx: DeviceContext) raises:
+fn test_col_major_a(ctx: DeviceContext) raises:
     _run_16x16_mma_test[mma_col_major_a_kernel, True, False](
         "test_col_major_a", ctx
     )
 
 
-def test_col_major_b(ctx: DeviceContext) raises:
+fn test_col_major_b(ctx: DeviceContext) raises:
     _run_16x16_mma_test[mma_col_major_b_kernel, False, True](
         "test_col_major_b", ctx
     )
 
 
-def test_col_major_ab(ctx: DeviceContext) raises:
+fn test_col_major_ab(ctx: DeviceContext) raises:
     _run_16x16_mma_test[mma_col_major_ab_kernel, True, True](
         "test_col_major_ab", ctx
     )
 
 
-def test_col_major_a_transpose_a(ctx: DeviceContext) raises:
+fn test_col_major_a_transpose_a(ctx: DeviceContext) raises:
     """Col-major A + transpose_a=True: XOR cancels. D = A^T @ B."""
     _run_16x16_mma_test[
         mma_col_major_a_transpose_a_kernel,
@@ -1194,7 +1194,7 @@ def test_col_major_a_transpose_a(ctx: DeviceContext) raises:
     ]("test_col_major_a_transpose_a", ctx)
 
 
-def test_col_major_b_transpose_b(ctx: DeviceContext) raises:
+fn test_col_major_b_transpose_b(ctx: DeviceContext) raises:
     """Col-major B + transpose_b=True: XOR cancels. D = A @ B^T."""
     _run_16x16_mma_test[
         mma_col_major_b_transpose_b_kernel,
@@ -1208,12 +1208,12 @@ def test_col_major_b_transpose_b(ctx: DeviceContext) raises:
 # ---------------------------------------------------------------------------
 
 
-def _skip(name: String):
+fn _skip(name: String):
     print("==", name)
     print("SKIP: requires Apple M5 + Metal 4")
 
 
-def _skip_all():
+fn _skip_all():
     """Print SKIP for all tests -- used on non-M5 Apple GPUs."""
     _skip("test_fragment_load_layout")
     _skip("test_mma_1x1")
@@ -1240,7 +1240,7 @@ def _skip_all():
 # ---------------------------------------------------------------------------
 
 
-def main() raises:
+fn main() raises:
     comptime if "metal" not in _accelerator_arch():
         _skip_all()
         return

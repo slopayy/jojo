@@ -45,7 +45,7 @@ from nn.attention.gpu.mha import flash_attention
 from nn.attention.mha_mask import CausalMask, MHAMask, SlidingWindowCausalMask
 
 
-def execute_oob_canary[
+fn execute_oob_canary[
     num_q_heads: Int,
     dtype: DType,
     kv_params: KVCacheStaticParams,
@@ -213,7 +213,7 @@ def execute_oob_canary[
     assert_no_nan_inf(test_output, label)
 
 
-def run_canary_suite[
+fn run_canary_suite[
     local_mask_t: MHAMask
 ](local_mask: local_mask_t, ctx: DeviceContext) raises:
     """Run the gemma4 prefill+decode shapes with the OOB canary fill.
@@ -271,7 +271,7 @@ def run_canary_suite[
     ](tg_lens, tg_caches, 2, 0, CausalMask(), "global_tg", ctx)
 
 
-def main() raises:
+fn main() raises:
     # See `_GEMMA4_SHAPES_CONFIGS` in BUILD.bazel for the page_size /
     # mask_kind sweep. mask_kind: 0=causal, 1=sliding_1024.
     comptime mask_kind = get_defined_int["mask_kind", 1]()

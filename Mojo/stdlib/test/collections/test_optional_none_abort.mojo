@@ -12,7 +12,7 @@
 # ===----------------------------------------------------------------------=== #
 
 
-def main():
+fn main():
     var o: Optional[Int] = None
     # CHECK: ABORT: {{.*}}/test_optional_none_abort.mojo:18:18: `Optional.value()`
     print(o.value())

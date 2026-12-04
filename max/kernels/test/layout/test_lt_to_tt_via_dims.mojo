@@ -26,7 +26,7 @@ from std.utils.index import Index
 from std.testing import assert_equal
 
 
-def test_lt_to_tt_2d_static() raises:
+fn test_lt_to_tt_2d_static() raises:
     """Test lt_to_tt with a fully static 2D layout."""
     comptime static_2d = Layout.row_major(4, 8)
     var arr = Array[Float32, 32](fill=1.0)
@@ -37,7 +37,7 @@ def test_lt_to_tt_2d_static() raises:
     assert_equal(Int(tt.dim[1]()), 8)
 
 
-def test_lt_to_tt_2d_dynamic() raises:
+fn test_lt_to_tt_2d_dynamic() raises:
     """Test lt_to_tt with a partially dynamic 2D layout."""
     comptime shape = IntTuple(UNKNOWN_VALUE, 8)
     comptime dynamic_2d = Layout.row_major(shape)
@@ -52,7 +52,7 @@ def test_lt_to_tt_2d_dynamic() raises:
     assert_equal(Int(tt.dim[1]()), 8)
 
 
-def test_lt_to_tt_1d_dynamic() raises:
+fn test_lt_to_tt_1d_dynamic() raises:
     """Test lt_to_tt with a fully dynamic 1D layout."""
     comptime dynamic_1d = Layout(UNKNOWN_VALUE)
     var arr = Array[UInt32, 5](fill=42)
@@ -65,7 +65,7 @@ def test_lt_to_tt_1d_dynamic() raises:
     assert_equal(Int(tt.dim[0]()), 5)
 
 
-def test_lt_to_tt_4d_mixed() raises:
+fn test_lt_to_tt_4d_mixed() raises:
     """Test lt_to_tt with a 4D layout matching the kv_cache pattern."""
     # Shape: (UNKNOWN, UNKNOWN, 8, 128), strides row-major from known dims
     comptime shape_4d = IntTuple(UNKNOWN_VALUE, UNKNOWN_VALUE, 8, 128)
@@ -114,7 +114,7 @@ def test_lt_to_tt_4d_mixed() raises:
     assert_equal(Int(tt.dim[3]()), 128)
 
 
-def main() raises:
+fn main() raises:
     test_lt_to_tt_2d_static()
     test_lt_to_tt_2d_dynamic()
     test_lt_to_tt_1d_dynamic()

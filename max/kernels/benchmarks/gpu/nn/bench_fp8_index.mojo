@@ -29,7 +29,7 @@ from layout._fillers import random
 from nn.index_fp8 import fp8_index
 
 
-def _get_run_name[
+fn _get_run_name[
     num_heads: Int,
     depth: Int,
 ](batch_size: Int, seq_len: Int, num_keys: Int) -> String:
@@ -45,7 +45,7 @@ def _get_run_name[
     # fmt: on
 
 
-def execute_fp8_index[
+fn execute_fp8_index[
     num_heads: Int,
     depth: Int,
 ](
@@ -120,7 +120,7 @@ def execute_fp8_index[
     if run_benchmark:
 
         @inline(.always)
-        def bench_func(
+        fn bench_func(
             mut b: Bencher,
         ) raises {
             var q_device,
@@ -133,7 +133,7 @@ def execute_fp8_index[
             imm,
         }:
             @inline(.always)
-            def kernel_launch(ctx: DeviceContext) raises {imm}:
+            fn kernel_launch(ctx: DeviceContext) raises {imm}:
                 fp8_index[num_heads, depth](
                     o_device,
                     q_device,
@@ -181,7 +181,7 @@ def execute_fp8_index[
     _ = o_device_ptr
 
 
-def main() raises:
+fn main() raises:
     comptime num_heads = get_defined_int["num_heads", 128]()
     comptime depth = get_defined_int["depth", 128]()
 

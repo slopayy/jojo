@@ -125,7 +125,7 @@ struct Deque[ElementType: Movable](
     # Life cycle methods
     # ===-------------------------------------------------------------------===#
 
-    def __init__(
+    fn __init__(
         out self,
         *,
         var elements: Optional[List[Self.ElementType]] = None,
@@ -184,7 +184,7 @@ struct Deque[ElementType: Movable](
         if elements is not None:
             self.extend(elements.take())
 
-    def __init__(
+    fn __init__(
         out self,
         var *values: Self.ElementType,
         __list_literal__: NoneType = None,
@@ -218,7 +218,7 @@ struct Deque[ElementType: Movable](
         self._shrink = True
 
         # Transfer all of the values into the deque.
-        def init_elt(idx: Int, var elt: Self.ElementType) {ref}:
+        fn init_elt(idx: Int, var elt: Self.ElementType) {ref}:
             (self._data.unsafe_offset(idx)).unsafe_write(elt^)
 
         values^.consume_elements(init_elt)
@@ -226,7 +226,7 @@ struct Deque[ElementType: Movable](
         # Remember how many values we have.
         self._tail = args_length
 
-    def __init__(
+    fn __init__(
         out self, *, copy: Self
     ) where conforms_to(Self.ElementType, Copyable):
         """Creates a deep copy of the given deque.
@@ -258,7 +258,7 @@ struct Deque[ElementType: Movable](
 
         self._tail = len(copy)
 
-    def _unsafe_assume_destroyed_and_deallocate(deinit self):
+    fn _unsafe_assume_destroyed_and_deallocate(deinit self):
         """Assumes self's elements are already destroyed and deallocates the
         backing storage.
         """
@@ -268,7 +268,7 @@ struct Deque[ElementType: Movable](
             )
         )
 
-    def __deinit__(
+    fn __deinit__(
         deinit self,
     ) where conforms_to(Self.ElementType, Deinitable):
         """Destroys all elements in the deque and frees its memory."""
@@ -277,7 +277,7 @@ struct Deque[ElementType: Movable](
             (self._data.unsafe_offset(offset)).unsafe_deinit_pointee()
         self^._unsafe_assume_destroyed_and_deallocate()
 
-    def deinit_with(
+    fn deinit_with(
         deinit self, deinit_func: Some[def(var Self.ElementType)], /
     ):
         """Consumes this deque and deinitializes its elements using the provided
@@ -303,7 +303,7 @@ struct Deque[ElementType: Movable](
     # Operator dunders
     # ===-------------------------------------------------------------------===#
 
-    def __add__(
+    fn __add__(
         self, other: Self
     ) -> Self where conforms_to(Self.ElementType, Copyable & Deinitable):
         """Concatenates self with other and returns the result as a new deque.
@@ -319,7 +319,7 @@ struct Deque[ElementType: Movable](
             new.append(element.copy())
         return new^
 
-    def __iadd__(
+    fn __iadd__(
         mut self, other: Self
     ) where conforms_to(Self.ElementType, Copyable & Deinitable):
         """Appends the elements of other deque into self.
@@ -330,7 +330,7 @@ struct Deque[ElementType: Movable](
         for element in other:
             self.append(element.copy())
 
-    def __mul__(
+    fn __mul__(
         self, n: Int
     ) -> Self where conforms_to(Self.ElementType, Copyable & Deinitable):
         """Concatenates `n` deques of `self` and returns a new deque.
@@ -354,7 +354,7 @@ struct Deque[ElementType: Movable](
                 new.append(element.copy())
         return new^
 
-    def __imul__(
+    fn __imul__(
         mut self, n: Int
     ) where conforms_to(Self.ElementType, Copyable & Deinitable):
         """Concatenates self `n` times in place.
@@ -371,7 +371,7 @@ struct Deque[ElementType: Movable](
             for element in orig:
                 self.append(element.copy())
 
-    def __eq__(
+    fn __eq__(
         self, other: Self
     ) -> Bool where conforms_to(Self.ElementType, Equatable):
         """Checks if two deques are equal.
@@ -394,7 +394,7 @@ struct Deque[ElementType: Movable](
                 return False
         return True
 
-    def __hash__[
+    fn __hash__[
         H: Hasher
     ](self, mut hasher: H) where conforms_to(Self.ElementType, Hashable):
         """Updates hasher with the hash of each element in the deque.
@@ -409,7 +409,7 @@ struct Deque[ElementType: Movable](
             var offset = self._physical_index(self._head + i)
             (self._data.unsafe_offset(offset))[].__hash__(hasher)
 
-    def __contains__(
+    fn __contains__(
         self, value: Self.ElementType
     ) -> Bool where conforms_to(Self.ElementType, Equatable):
         """Verify if a given value is present in the deque.
@@ -426,7 +426,7 @@ struct Deque[ElementType: Movable](
                 return True
         return False
 
-    def __iter__(
+    fn __iter__(
         var self,
     ) -> Self.IteratorOwnedType where conforms_to(Self.ElementType, Deinitable):
         """Consume the deque and return an iterator over its elements.
@@ -436,7 +436,7 @@ struct Deque[ElementType: Movable](
         """
         return {self^, 0}
 
-    def __iter__(
+    fn __iter__(
         ref self,
     ) -> Self.IteratorType[origin_of(self)]:
         """Iterates over elements of the deque, returning the references.
@@ -458,7 +458,7 @@ struct Deque[ElementType: Movable](
             ](Pointer(to=self)),
         )
 
-    def __reversed__(
+    fn __reversed__(
         ref self,
     ) -> _DequeIter[
         Self.ElementType,
@@ -480,7 +480,7 @@ struct Deque[ElementType: Movable](
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    def __bool__(self) -> Bool:
+    fn __bool__(self) -> Bool:
         """Checks whether the deque has any elements or not.
 
         Returns:
@@ -489,7 +489,7 @@ struct Deque[ElementType: Movable](
         return self._head != self._tail
 
     @inline(.always)
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         """Gets the number of elements in the deque.
 
         Returns:
@@ -499,7 +499,7 @@ struct Deque[ElementType: Movable](
 
     @__unsafe_nested_origins_read_only
     @inline(.always)
-    def __getitem__(
+    fn __getitem__(
         ref self, idx: IntLiteral
     ) -> ref[self._unchecked_get(idx)] Self.ElementType:
         """Gets the deque element at the given index.
@@ -518,7 +518,7 @@ struct Deque[ElementType: Movable](
 
     @__unsafe_nested_origins_read_only
     @inline(.always)
-    def __getitem__(
+    fn __getitem__(
         ref self, idx: Int
     ) -> ref[self._unchecked_get(idx)] Self.ElementType:
         """Gets the deque element at the given index.
@@ -534,7 +534,7 @@ struct Deque[ElementType: Movable](
 
     @__unsafe_nested_origins_read_only
     @inline(.always)
-    def _unchecked_get(
+    fn _unchecked_get(
         ref self, idx: Int
     ) -> ref[origin_of(self)._get_owned_interior["element"]] Self.ElementType:
         var offset = self._physical_index(self._head + idx)
@@ -542,21 +542,21 @@ struct Deque[ElementType: Movable](
             offset
         )._get_ref_with_unsafe_interior_origin["element", origin_of(self)]()
 
-    def _write_self_to[
+    fn _write_self_to[
         f: def(Self.ElementType, mut Some[Writer]) thin
     ](self, mut writer: Some[Writer]) where conforms_to(
         Self.ElementType, Writable
     ):
         var iterator = self.__iter__()
 
-        def iterate(mut w: Some[Writer]) raises StopIteration {mut iterator}:
+        fn iterate(mut w: Some[Writer]) raises StopIteration {mut iterator}:
             f(iterator.__next__(), w)
 
         fmt.write_sequence_to(writer, iterate)
         _ = iterator^
 
     @inline(.never)
-    def write_to(
+    fn write_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.ElementType, Writable):
         """Writes `my_deque.__str__()` to a `Writer`.
@@ -567,7 +567,7 @@ struct Deque[ElementType: Movable](
         self._write_self_to[f=fmt.write_to[Self.ElementType]](writer)
 
     @inline(.never)
-    def write_repr_to(
+    fn write_repr_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.ElementType, Writable):
         """Writes the repr representation of this deque to a `Writer`.
@@ -578,7 +578,7 @@ struct Deque[ElementType: Movable](
 
         var self_ptr = Pointer(to=self)
 
-        def write_fields(mut w: Some[Writer]) {self_ptr}:
+        fn write_fields(mut w: Some[Writer]) {self_ptr}:
             self_ptr[]._write_self_to[f=fmt.write_repr_to[Self.ElementType]](w)
 
         fmt.FormatStruct(writer, "Deque").params(
@@ -589,7 +589,7 @@ struct Deque[ElementType: Movable](
     # Methods
     # ===-------------------------------------------------------------------===#
 
-    def append(
+    fn append(
         mut self, var value: Self.ElementType
     ) where conforms_to(Self.ElementType, Deinitable):
         """Appends a value to the right side of the deque.
@@ -612,7 +612,7 @@ struct Deque[ElementType: Movable](
         if self._head == self._tail:
             self._realloc(self._capacity << 1)
 
-    def appendleft(
+    fn appendleft(
         mut self, var value: Self.ElementType
     ) where conforms_to(Self.ElementType, Deinitable):
         """Appends a value to the left side of the deque.
@@ -635,7 +635,7 @@ struct Deque[ElementType: Movable](
         if self._head == self._tail:
             self._realloc(self._capacity << 1)
 
-    def clear(
+    fn clear(
         mut self,
     ) where conforms_to(Self.ElementType, Deinitable):
         """Removes all elements from the deque leaving it with length 0.
@@ -657,7 +657,7 @@ struct Deque[ElementType: Movable](
         self._head = 0
         self._tail = 0
 
-    def count(
+    fn count(
         self, value: Self.ElementType
     ) -> Int where conforms_to(Self.ElementType, Equatable):
         """Counts the number of occurrences of a `value` in the deque.
@@ -675,7 +675,7 @@ struct Deque[ElementType: Movable](
                 count += 1
         return count
 
-    def extend(
+    fn extend(
         mut self, var values: List[Self.ElementType]
     ) where conforms_to(Self.ElementType, Deinitable):
         """Extends the right side of the deque by consuming elements of the list argument.
@@ -715,7 +715,7 @@ struct Deque[ElementType: Movable](
         # free the list backing buffer
         dealloc(values_alloc^)
 
-    def extendleft(
+    fn extendleft(
         mut self, var values: List[Self.ElementType]
     ) where conforms_to(Self.ElementType, Deinitable):
         """Extends the left side of the deque by consuming elements from the list argument.
@@ -756,7 +756,7 @@ struct Deque[ElementType: Movable](
 
         dealloc(values_alloc^)
 
-    def index(
+    fn index(
         self,
         value: Self.ElementType,
         start: Int = 0,
@@ -797,7 +797,7 @@ struct Deque[ElementType: Movable](
         raise "ValueError: Given element is not in deque"
 
     @inline(.always)
-    def insert(
+    fn insert(
         mut self, idx: Int, var value: Self.ElementType
     ) raises where conforms_to(Self.ElementType, Deinitable):
         """Inserts the `value` into the deque at position `idx`.
@@ -839,7 +839,7 @@ struct Deque[ElementType: Movable](
         if self._head == self._tail:
             self._realloc(self._capacity << 1)
 
-    def remove(
+    fn remove(
         mut self, value: Self.ElementType
     ) raises where conforms_to(Self.ElementType, Equatable & Deinitable):
         """Removes the first occurrence of the `value`.
@@ -884,7 +884,7 @@ struct Deque[ElementType: Movable](
 
         raise "ValueError: Given element is not in deque"
 
-    def peek(
+    fn peek(
         self,
     ) raises -> Self.ElementType where conforms_to(Self.ElementType, Copyable):
         """Inspect the last (rightmost) element of the deque without removing it.
@@ -902,7 +902,7 @@ struct Deque[ElementType: Movable](
             self._data.unsafe_offset(self._physical_index(self._tail - 1))
         )[].copy()
 
-    def peekleft(
+    fn peekleft(
         self,
     ) raises -> Self.ElementType where conforms_to(Self.ElementType, Copyable):
         """Inspect the first (leftmost) element of the deque without removing it.
@@ -918,7 +918,7 @@ struct Deque[ElementType: Movable](
 
         return (self._data.unsafe_offset(self._head))[].copy()
 
-    def pop(mut self) raises -> Self.ElementType:
+    fn pop(mut self) raises -> Self.ElementType:
         """Removes and returns the element from the right side of the deque.
 
         Returns:
@@ -944,7 +944,7 @@ struct Deque[ElementType: Movable](
 
         return element^
 
-    def popleft(mut self) raises -> Self.ElementType:
+    fn popleft(mut self) raises -> Self.ElementType:
         """Removes and returns the element from the left side of the deque.
 
         Returns:
@@ -970,7 +970,7 @@ struct Deque[ElementType: Movable](
 
         return element^
 
-    def reverse(mut self):
+    fn reverse(mut self):
         """Reverses the elements of the deque in-place."""
         var last = self._head + len(self) - 1
         for i in range(len(self) // 2):
@@ -982,7 +982,7 @@ struct Deque[ElementType: Movable](
             )
             (self._data.unsafe_offset(src)).unsafe_write(tmp^)
 
-    def rotate(mut self, n: Int = 1):
+    fn rotate(mut self, n: Int = 1):
         """Rotates the deque by `n` steps.
 
         If `n` is positive, rotates to the right.
@@ -1007,7 +1007,7 @@ struct Deque[ElementType: Movable](
                     self._data.unsafe_offset(self._tail)
                 )
 
-    def _compute_pop_and_move_counts(
+    fn _compute_pop_and_move_counts(
         self, len_self: Int, len_values: Int
     ) -> Tuple[Int, Int, Int, Int, Int]:
         """
@@ -1047,7 +1047,7 @@ struct Deque[ElementType: Movable](
         )
 
     @inline(.always)
-    def _physical_index(self, logical_index: Int) -> Int:
+    fn _physical_index(self, logical_index: Int) -> Int:
         """Calculates the physical index in the circular buffer.
 
         Args:
@@ -1059,7 +1059,7 @@ struct Deque[ElementType: Movable](
         """
         return logical_index & (self._capacity - 1)
 
-    def _prepare_for_new_elements(mut self, n_total: Int, n_retain: Int):
+    fn _prepare_for_new_elements(mut self, n_total: Int, n_retain: Int):
         """Prepares the deque’s internal buffer for adding new elements by
         reallocating memory and retaining the specified number of existing elements.
 
@@ -1093,7 +1093,7 @@ struct Deque[ElementType: Movable](
         self._head = 0
         self._tail = n_retain
 
-    def _realloc(mut self, new_capacity: Int):
+    fn _realloc(mut self, new_capacity: Int):
         """Relocates data to a new storage buffer.
 
         Args:
@@ -1163,10 +1163,10 @@ struct _DequeIter[
     var index: Int
     var src: Pointer[Deque[Self.T], Self.origin]
 
-    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self.copy()
 
-    def __next__(
+    fn __next__(
         mut self,
     ) raises StopIteration -> ref[Self.origin] Self.Element:
         # Read the buffer directly with the whole-deque origin rather than
@@ -1193,7 +1193,7 @@ struct _DequeIter[
             return self.src[]._data[unsafe_offset=offset]
 
     @inline(.always)
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         var iter_len: Int
 
         comptime if Self.forward:
@@ -1221,7 +1221,7 @@ struct _DequeIterOwned[T: Movable & Deinitable](
     var _index: Int
 
     @inline(.always)
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         # Destroy remaining unconsumed elements at their physical positions.
         # Note: `_index` tracks how many elements __next__ has consumed;
         # _head/_tail are never modified, so len(self._deque) stays constant.
@@ -1233,10 +1233,10 @@ struct _DequeIterOwned[T: Movable & Deinitable](
         self._deque._tail = 0
 
     @inline(.always)
-    def __iter__(var self) -> Self.IteratorOwnedType:
+    fn __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
-    def __next__(mut self) raises StopIteration -> Self.Element:
+    fn __next__(mut self) raises StopIteration -> Self.Element:
         if self._index >= len(self._deque):
             raise StopIteration()
         var phys = self._deque._physical_index(self._deque._head + self._index)
@@ -1244,6 +1244,6 @@ struct _DequeIterOwned[T: Movable & Deinitable](
         return (self._deque._data.unsafe_offset(phys)).unsafe_take_pointee()
 
     @inline(.always)
-    def bounds(self) -> Tuple[Int, Optional[Int]]:
+    fn bounds(self) -> Tuple[Int, Optional[Int]]:
         var remaining = len(self._deque) - self._index
         return (remaining, {remaining})

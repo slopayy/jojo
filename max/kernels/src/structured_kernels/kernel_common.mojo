@@ -75,44 +75,44 @@ struct WarpRole(TrivialRegisterPassable):
     comptime Epilogue = Self(3)
 
     @inline(.always)
-    def __eq__(self, other: Int) -> Bool:
+    fn __eq__(self, other: Int) -> Bool:
         return self._role == Int32(other)
 
     @inline(.always)
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self._role == other._role
 
     @inline(.always)
-    def __ne__(self, other: Self) -> Bool:
+    fn __ne__(self, other: Self) -> Bool:
         return self._role != other._role
 
     @inline(.always)
-    def __ge__(self, other: Int) -> Bool:
+    fn __ge__(self, other: Int) -> Bool:
         return self._role >= Int32(other)
 
     @staticmethod
     @inline(.always)
-    def is_main_load() -> Bool:
+    fn is_main_load() -> Bool:
         return Self.MainLoad == get_warp_id()
 
     @staticmethod
     @inline(.always)
-    def is_mma() -> Bool:
+    fn is_mma() -> Bool:
         return Self.Mma == get_warp_id()
 
     @staticmethod
     @inline(.always)
-    def is_epilogue() -> Bool:
+    fn is_epilogue() -> Bool:
         return Self.Epilogue >= get_warp_id()
 
     @staticmethod
     @inline(.always)
-    def is_scheduler() -> Bool:
+    fn is_scheduler() -> Bool:
         return Self.Scheduler == get_warp_id()
 
     @staticmethod
     @inline(.always)
-    def is_epilogue_load() -> Bool:
+    fn is_epilogue_load() -> Bool:
         """Check if current warp is the epilogue load warp (loads source C)."""
         return Self.EpilogueLoad == get_warp_id()
 
@@ -208,13 +208,13 @@ struct WarpRole1D1D[
 
     @staticmethod
     @inline(.always)
-    def is_epilogue() -> Bool:
+    fn is_epilogue() -> Bool:
         """Returns True if current thread is in an epilogue warp (warps 0-3)."""
         return thread_idx.x < Self.LOAD_WARP_START
 
     @staticmethod
     @inline(.always)
-    def is_load() -> Bool:
+    fn is_load() -> Bool:
         """Returns True if current thread is in the TMA load warp (warp 4)."""
         return (
             thread_idx.x >= Self.LOAD_WARP_START
@@ -223,7 +223,7 @@ struct WarpRole1D1D[
 
     @staticmethod
     @inline(.always)
-    def is_mma() -> Bool:
+    fn is_mma() -> Bool:
         """Returns True if current thread is in the MMA warp (warp 5)."""
         return (
             thread_idx.x >= Self.MMA_WARP_START
@@ -232,7 +232,7 @@ struct WarpRole1D1D[
 
     @staticmethod
     @inline(.always)
-    def is_sfb_tma_load() -> Bool:
+    fn is_sfb_tma_load() -> Bool:
         """Returns True if current thread is in the SFB TMA load warp (warp 6).
 
         Only meaningful when `has_sfb` (i.e. MMA_N < 64). Callers gate this
@@ -246,7 +246,7 @@ struct WarpRole1D1D[
 
     @staticmethod
     @inline(.always)
-    def is_sfb_load() -> Bool:
+    fn is_sfb_load() -> Bool:
         """Returns True if current thread is in an SFB TMEM load warp (warps 7-10).
 
         Only meaningful when `has_sfb` (i.e. MMA_N < 64); callers gate the
@@ -259,7 +259,7 @@ struct WarpRole1D1D[
 
     @staticmethod
     @inline(.always)
-    def is_scheduler() -> Bool:
+    fn is_scheduler() -> Bool:
         """Returns True if current thread is in the scheduler warp.
 
         Scheduler = warp 6 when `has_sfb = False`, else warp 11. The scheduler
@@ -277,7 +277,7 @@ struct WarpRole1D1D[
 
     @staticmethod
     @inline(.always)
-    def is_send() -> Bool:
+    fn is_send() -> Bool:
         """Returns True if current thread is in a send warp.
 
         Bounded above because a co-resident comm class, when present, is
@@ -290,7 +290,7 @@ struct WarpRole1D1D[
 
     @staticmethod
     @inline(.always)
-    def epilogue_role_index() -> Int:
+    fn epilogue_role_index() -> Int:
         """Returns this thread's warp index WITHIN the epilogue pool.
 
         Role-relative (`0 .. num_epi_warps - 1`), so callers electing
@@ -301,7 +301,7 @@ struct WarpRole1D1D[
 
     @staticmethod
     @inline(.always)
-    def is_epilogue_leader() -> Bool:
+    fn is_epilogue_leader() -> Bool:
         """Returns True for the single leader thread of the epilogue pool.
 
         This is the election callers mean when they write
@@ -363,7 +363,7 @@ struct KernelContext[
     var ptr_tmem_addr: SMemPtr[UInt32]
 
     @inline(.always)
-    def __init__(out self, ptr_tmem_addr: SMemPtr[UInt32]):
+    fn __init__(out self, ptr_tmem_addr: SMemPtr[UInt32]):
         """Initialize context from TMEM pointer; computes all derived state.
 
         Args:
@@ -419,7 +419,7 @@ struct KernelContext[
         self.ptr_tmem_addr = ptr_tmem_addr
 
     @inline(.always)
-    def __init__(out self, tmem_addr: Self.TmemAddrArray):
+    fn __init__(out self, tmem_addr: Self.TmemAddrArray):
         """Initialize context from typed TMEM address array.
 
         Args:
@@ -435,7 +435,7 @@ struct KernelContext[
 
 
 @inline(.always)
-def compute_tma_tile_dims[
+fn compute_tma_tile_dims[
     BM: Int,
     BN: Int,
     MMA_M: Int,
@@ -473,7 +473,7 @@ def compute_tma_tile_dims[
 
 
 @inline(.always)
-def compute_clc_barrier_counts[
+fn compute_clc_barrier_counts[
     SCHEDULER_THREADS: Int,
     TMA_LOAD_THREADS: Int,
     MMA_THREADS: Int,
@@ -507,7 +507,7 @@ def compute_clc_barrier_counts[
 
 
 @inline(.always)
-def compute_accum_barrier_counts[
+fn compute_accum_barrier_counts[
     EPILOGUE_THREADS: Int,
     cta_group: Int,
 ]() -> StaticTuple[Int, 2]:
@@ -532,7 +532,7 @@ def compute_accum_barrier_counts[
 
 
 @inline(.always)
-def compute_input_consumer_count[
+fn compute_input_consumer_count[
     CLUSTER_M: Int,
     CLUSTER_N: Int,
     cta_group: Int,
@@ -562,7 +562,7 @@ def compute_input_consumer_count[
 
 
 @inline(.always)
-def init_core_barriers[
+fn init_core_barriers[
     num_input_stages: Int,
     num_accum_stages: Int,
 ](
@@ -611,7 +611,7 @@ def init_core_barriers[
 
 
 @inline(.always)
-def init_clc_barriers[
+fn init_clc_barriers[
     num_clc_stages: Int
 ](
     clc_full_ptr: MbarPtr,
@@ -654,7 +654,7 @@ comptime _Batched3DLayout[L: TensorLayout] = RowMajorLayout[
 """3D batched layout from a 2D layout: prepend batch=1, preserve shape types."""
 
 
-def _to_batched_3d(
+fn _to_batched_3d(
     tensor: TileTensor,
 ) -> tensor.ViewType[_Batched3DLayout[type_of(tensor).LayoutType]]:
     """Reshape 2D TileTensor to 3D by prepending batch=1: (M, K) -> (1, M, K).

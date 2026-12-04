@@ -21,7 +21,7 @@ comptime INF = Float32.MAX
 # ========================== CPU IMPLEMENTATION ==========================
 
 
-def floyd_warshall_cpu(dist: UnsafePointer[mut=True, Float32, _], V: Int):
+fn floyd_warshall_cpu(dist: UnsafePointer[mut=True, Float32, _], V: Int):
     """CPU version of Floyd-Warshall algorithm (matches Fig 16.3 pseudo-code).
 
     Args:
@@ -47,7 +47,7 @@ def floyd_warshall_cpu(dist: UnsafePointer[mut=True, Float32, _], V: Int):
                 dist[idx_ij] = new_dist
 
 
-def initialize_dist(dist: UnsafePointer[mut=True, Float32, _], V: Int):
+fn initialize_dist(dist: UnsafePointer[mut=True, Float32, _], V: Int):
     """Initialize distance matrix to infinity.
 
     Args:
@@ -58,7 +58,7 @@ def initialize_dist(dist: UnsafePointer[mut=True, Float32, _], V: Int):
         dist[i] = INF
 
 
-def verify_results(
+fn verify_results(
     result: UnsafePointer[Float32, _],
     expected: UnsafePointer[Float32, _],
     V: Int,
@@ -96,7 +96,7 @@ def verify_results(
 # ========================== TEST CODE ==========================
 
 
-def test_floyd_warshall() raises:
+fn test_floyd_warshall() raises:
     """Test Floyd-Warshall algorithm."""
     print("Testing Floyd-Warshall algorithm (CPU version)...")
 
@@ -163,7 +163,7 @@ def test_floyd_warshall() raises:
     expected.free()
 
 
-def main() raises:
+fn main() raises:
     """Main entry point."""
     try:
         test_floyd_warshall()

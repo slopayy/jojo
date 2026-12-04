@@ -18,7 +18,7 @@ from std.collections.optional import OptionalReg
 from max.runtime.tracing import Trace, TraceLevel
 
 
-def test_op_logging[
+fn test_op_logging[
     level: TraceLevel, target: Optional[StaticString] = None
 ](
     op_name: StaticString,
@@ -30,7 +30,7 @@ def test_op_logging[
 
 
 # CHECK-LABEL: test_op_logging
-def main() raises:
+fn main() raises:
     print("== test_op_logging")
 
     # CHECK-NOT: [OP]

@@ -13,7 +13,7 @@
 from std.collections import BinaryHeap
 
 
-def main():
+fn main():
     var heap = BinaryHeap[Int]()
     # CHECK: Assert Error: BinaryHeap.pop
     var _ = heap.pop()

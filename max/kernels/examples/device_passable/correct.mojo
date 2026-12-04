@@ -24,7 +24,7 @@ comptime N = 256
 comptime SCALE: Float32 = 3.0
 
 
-def assert_closure_needs_encoding[ClosureType: DevicePassable]():
+fn assert_closure_needs_encoding[ClosureType: DevicePassable]():
     # The host closure type is not its own device type: launching its host
     # bytes verbatim would be wrong, so encoding is required.
     comptime assert ClosureType != ClosureType.device_type
@@ -33,7 +33,7 @@ def assert_closure_needs_encoding[ClosureType: DevicePassable]():
     ]()
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         var buf = ctx.enqueue_create_buffer[.float32](N)
         with buf.map_to_host() as h:
@@ -46,7 +46,7 @@ def main() raises:
 
         # The closure is the kernel. No named kernel exists, so no signature can
         # disagree with the synthesized `device_type`.
-        def scale_kernel() {var data}:
+        fn scale_kernel() {var data}:
             var i = Int(global_idx.x)
             if i >= N:
                 return

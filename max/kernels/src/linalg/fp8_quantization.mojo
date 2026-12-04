@@ -98,7 +98,7 @@ comptime _batched_input_fn_trait[
 
 
 @inline(.always)
-def quantize_static_scaled_fp8[
+fn quantize_static_scaled_fp8[
     out_dtype: DType,
     in_dtype: DType,
     scale_is_inverted: Bool = True,
@@ -122,7 +122,7 @@ def quantize_static_scaled_fp8[
     ), "output dtype should be float8_e4m3fn or float8_e4m3fnuz"
 
     @inline(.always)
-    def scaled_fp8_quant[
+    fn scaled_fp8_quant[
         width: Int, rank: Int, alignment: Int = 1
     ](idx: IndexList[rank]) {var}:
         comptime assert rank == 2, "rank should be equal to 2"
@@ -138,7 +138,7 @@ def quantize_static_scaled_fp8[
         in_dtype, target=context.target
     ]()
 
-    def scaled_fp8_quant_unified[
+    fn scaled_fp8_quant_unified[
         width: Int, alignment: Int = 1
     ](idx: Coord) {var scaled_fp8_quant}:
         scaled_fp8_quant[width, idx.rank, alignment](coord_to_index_list(idx))
@@ -153,7 +153,7 @@ def quantize_static_scaled_fp8[
     )
 
 
-def zero_scale_global_kernel(
+fn zero_scale_global_kernel(
     scale_global: UnsafePointer[Float32, MutAnyOrigin]
 ):
     """Zeros the global FP8 scale factor in a single thread.
@@ -175,7 +175,7 @@ def zero_scale_global_kernel(
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(num_threads))
 )
-def max_reduction_scale_kernel[
+fn max_reduction_scale_kernel[
     in_dtype: DType,
     out_dtype: DType,
     input_layout: TensorLayout,
@@ -217,7 +217,7 @@ def max_reduction_scale_kernel[
 
 
 @inline(.always)
-def quantize_tensor_dynamic_scaled_fp8[
+fn quantize_tensor_dynamic_scaled_fp8[
     out_dtype: DType,
     in_dtype: DType,
     scales_dtype: DType,
@@ -294,7 +294,7 @@ def quantize_tensor_dynamic_scaled_fp8[
 
     # TODO: MOCO-4295
     @inline(.always)
-    def wrap[
+    fn wrap[
         width: Int, alignment: Int
     ](row: Int, col: Int) {var input_fn} -> SIMD[in_dtype, width]:
         return input_fn.__call__[width=width, alignment=alignment](row, col)
@@ -394,7 +394,7 @@ def quantize_tensor_dynamic_scaled_fp8[
 
 
 @inline(.always)
-def quantize_dynamic_scaled_fp8[
+fn quantize_dynamic_scaled_fp8[
     out_dtype: DType,
     in_dtype: DType,
     scales_dtype: DType,
@@ -461,7 +461,7 @@ def quantize_dynamic_scaled_fp8[
 
     # TODO: MOCO-4295
     @inline(.always)
-    def wrap[
+    fn wrap[
         width: Int, alignment: Int
     ](row: Int, col: Int) {var input_fn} -> SIMD[in_dtype, width]:
         return input_fn.__call__[width=width, alignment=alignment](row, col)
@@ -541,7 +541,7 @@ def quantize_dynamic_scaled_fp8[
 comptime _SUBWARP_BLOCK_WARPS = 4
 
 
-def _groups_per_warp[group_size: Int, simd_width: Int]() -> Int:
+fn _groups_per_warp[group_size: Int, simd_width: Int]() -> Int:
     """Returns how many groups a warp quantizes at once, or 0 if one is wider.
 
     A group spans `group_size // simd_width` lanes. When that divides the warp,
@@ -604,7 +604,7 @@ struct _QuantizeFp8Kernel[
 
     @staticmethod
     @inline(.always)
-    def _group_scale[
+    fn _group_scale[
         accum_type: DType
     ](
         group_max: Scalar[accum_type],
@@ -629,7 +629,7 @@ struct _QuantizeFp8Kernel[
             return compute_dynamic_fp8_scale[Self.out_type](group_max, scale_ub)
 
     @inline(.always)
-    def _quantize_warp_groups(self) capturing:
+    fn _quantize_warp_groups(self) capturing:
         """Quantizes with a warp per several groups, one row per lane slice.
 
         A group is `lanes_per_group` consecutive lanes, so a warp quantizes
@@ -709,7 +709,7 @@ struct _QuantizeFp8Kernel[
             Int32(Self.num_threads)
         )
     )
-    def __call__(self) capturing:
+    fn __call__(self) capturing:
         comptime if _groups_per_warp[Self.group_size, Self.simd_width]() > 0:
             self._quantize_warp_groups()
             return
@@ -830,7 +830,7 @@ struct _ComputeScalesFp8Kernel[
             Int32(Self.num_threads)
         )
     )
-    def __call__(self) capturing:
+    fn __call__(self) capturing:
         """Compute per-group FP8 scale factors without quantizing.
 
         Each block scans its (row, group) tile via ``input_fn``, computes the
@@ -910,7 +910,7 @@ struct _ReducePerTensorScaleFp8Kernel[
             Int32(Self.num_threads)
         )
     )
-    def __call__(self) capturing:
+    fn __call__(self) capturing:
         """Reduces the per-group maxes to one per-tensor FP8 scale.
 
         Runs as a single block. It reads every group max that
@@ -989,7 +989,7 @@ struct _QuantizeFp8KernelPerTensor[
             Int32(Self.num_threads)
         )
     )
-    def __call__(self) capturing:
+    fn __call__(self) capturing:
         """Quantizes one (row, group) tile with the per-tensor FP8 scale.
 
         Reads the scale that `_ReducePerTensorScaleFp8Kernel` wrote to
@@ -1028,7 +1028,7 @@ struct _QuantizeFp8KernelPerTensor[
 
 
 @inline(.always)
-def batched_quantize_dynamic_scaled_fp8[
+fn batched_quantize_dynamic_scaled_fp8[
     out_dtype: DType,
     in_dtype: DType,
     scales_dtype: DType,
@@ -1078,7 +1078,7 @@ def batched_quantize_dynamic_scaled_fp8[
 
     # TODO: MOCO-4295
     @inline(.always)
-    def wrap[
+    fn wrap[
         width: Int, alignment: Int
     ](batch: Int, row: Int, col: Int) {var input_fn} -> SIMD[in_dtype, width]:
         return input_fn.__call__[width=width, alignment=alignment](
@@ -1147,7 +1147,7 @@ struct _BatchedQuantizeFp8Kernel[
             Int32(Self.num_threads)
         )
     )
-    def __call__(self) capturing:
+    fn __call__(self) capturing:
         var input_fn = self.input_fn
         var output = TileTensor(self.output.ptr, self.output.layout)
         var scales = TileTensor(self.scales.ptr, self.scales.layout)
@@ -1212,7 +1212,7 @@ struct _BatchedQuantizeFp8Kernel[
 
 
 @inline(.always)
-def matmul_dynamic_scaled_fp8[
+fn matmul_dynamic_scaled_fp8[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1283,7 +1283,7 @@ def matmul_dynamic_scaled_fp8[
     )
 
 
-def _matmul_dynamic_scaled_fp8_impl[
+fn _matmul_dynamic_scaled_fp8_impl[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1392,7 +1392,7 @@ def _matmul_dynamic_scaled_fp8_impl[
             @__parameter
             @inline(.always)
             @__copy_capture(a_scales, b_scales)
-            def scale_compute_lambda_fn[
+            fn scale_compute_lambda_fn[
                 _dtype: DType,
                 width: SIMDLength,
                 *,
@@ -1423,7 +1423,7 @@ def _matmul_dynamic_scaled_fp8_impl[
             @__parameter
             @inline(.always)
             @__copy_capture(a_scales, b_scales)
-            def scale_compute_lambda_fn_tensor[
+            fn scale_compute_lambda_fn_tensor[
                 _dtype: DType,
                 width: SIMDLength,
                 *,
@@ -1465,7 +1465,7 @@ def _matmul_dynamic_scaled_fp8_impl[
             @__parameter
             @__copy_capture(c, a_scales, b_scales)
             @inline(.always)
-            def scaled_output_fn[
+            fn scaled_output_fn[
                 dtype: DType, width: SIMDLength, *, alignment: Int = 1
             ](idx: Coord, val: SIMD[dtype, width]):
                 comptime assert (
@@ -1494,7 +1494,7 @@ def _matmul_dynamic_scaled_fp8_impl[
             @__parameter
             @__copy_capture(c, a_scales, b_scales)
             @inline(.always)
-            def scaled_output_fn_tensor[
+            fn scaled_output_fn_tensor[
                 dtype: DType, width: SIMDLength, *, alignment: Int = 1
             ](idx: Coord, val: SIMD[dtype, width]):
                 comptime assert (
@@ -1588,7 +1588,7 @@ def _matmul_dynamic_scaled_fp8_impl[
         )
 
 
-def naive_blockwise_scaled_fp8_matmul[
+fn naive_blockwise_scaled_fp8_matmul[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1712,7 +1712,7 @@ def naive_blockwise_scaled_fp8_matmul[
     )
 
 
-def naive_blockwise_scaled_fp8_matmul_kernel[
+fn naive_blockwise_scaled_fp8_matmul_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1876,7 +1876,7 @@ def naive_blockwise_scaled_fp8_matmul_kernel[
         c.store_linear(Index(x, y), accum.cast[c_type]())
 
 
-def naive_blockwise_scaled_fp8_grouped_matmul[
+fn naive_blockwise_scaled_fp8_grouped_matmul[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1990,7 +1990,7 @@ def naive_blockwise_scaled_fp8_grouped_matmul[
     )
 
 
-def naive_blockwise_scaled_fp8_grouped_matmul_kernel[
+fn naive_blockwise_scaled_fp8_grouped_matmul_kernel[
     c_layout: TensorLayout,
     a_layout: TensorLayout,
     b_layout: TensorLayout,
@@ -2119,7 +2119,7 @@ def naive_blockwise_scaled_fp8_grouped_matmul_kernel[
 
 
 @inline(.always)
-def convert_e4m3fn_to_e4m3fnuz(
+fn convert_e4m3fn_to_e4m3fnuz(
     input_buffer: TileTensor[mut=False, .float8_e4m3fn, ...],
     output_buffer: TileTensor[mut=True, .float8_e4m3fnuz, ...],
     context: DeviceContext,
@@ -2143,7 +2143,7 @@ def convert_e4m3fn_to_e4m3fnuz(
     )
 
     @inline(.always)
-    def convert_kernel[
+    fn convert_kernel[
         width: Int, rank: Int, alignment: Int = 1
     ](idx: IndexList[rank]) {var}:
         comptime assert rank == 2, "rank should be equal to 2"
@@ -2163,7 +2163,7 @@ def convert_e4m3fn_to_e4m3fnuz(
         DType.float8_e4m3fn, target=context.target
     ]()
 
-    def convert_kernel_unified[
+    fn convert_kernel_unified[
         width: Int, alignment: Int = 1
     ](idx: Coord) {var convert_kernel}:
         convert_kernel[width, idx.rank, alignment](coord_to_index_list(idx))
@@ -2186,7 +2186,7 @@ def convert_e4m3fn_to_e4m3fnuz(
 ########################################################
 
 
-def _amd_blockwise_tiled_ok[
+fn _amd_blockwise_tiled_ok[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -2226,7 +2226,7 @@ def _amd_blockwise_tiled_ok[
     )
 
 
-def blockwise_scaled_fp8_with_epilogue[
+fn blockwise_scaled_fp8_with_epilogue[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -2290,7 +2290,7 @@ def blockwise_scaled_fp8_with_epilogue[
             var m = Int(c.dim[0]())
             var n = Int(c.dim[1]())
 
-            def value_epilogue_wrapper[
+            fn value_epilogue_wrapper[
                 simd_width: Int, alignment: Int = 1
             ](idx: Coord) {var c, var epilogue_fn}:
                 var c_val = c.load[simd_width](idx)

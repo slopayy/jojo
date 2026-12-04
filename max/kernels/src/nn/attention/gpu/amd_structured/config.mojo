@@ -40,7 +40,7 @@ comptime _MHA_DECODE_FOLD_WM = 16
 
 
 @inline(.always)
-def mha_decode_fold_wide_mma[
+fn mha_decode_fold_wide_mma[
     dtype: DType, num_heads: Int, group: Int, q_seq_len: Int
 ]() -> Bool:
     """Whether the MHA decode token fold runs the 32x32x64 MFMA.
@@ -82,7 +82,7 @@ def mha_decode_fold_wide_mma[
 
 
 @inline(.always)
-def _mha_decode_fold_warp_m[
+fn _mha_decode_fold_warp_m[
     dtype: DType, num_heads: Int, group: Int, S: Int
 ]() -> Int:
     """Return the warp M-tile height the single-KV-head fold arm launches with.
@@ -129,7 +129,7 @@ comptime _MHA_DECODE_PAD_MIN_ROWS = 48
 
 
 @inline(.always)
-def mha_decode_fold_tile_q_seq_len[
+fn mha_decode_fold_tile_q_seq_len[
     dtype: DType, num_heads: Int, group: Int, q_seq_len: Int
 ]() -> Int:
     """Query token SLOTS the fold gives a width, padding narrow ones up.
@@ -167,7 +167,7 @@ def mha_decode_fold_tile_q_seq_len[
 
 
 @inline(.always)
-def decode_mma_shape[
+fn decode_mma_shape[
     dtype: DType,
     depth: Int,
     num_heads: Int,
@@ -249,7 +249,7 @@ struct AMDStructuredConfig[
 
     @staticmethod
     @inline(.always)
-    def heads_per_tile() -> Int:
+    fn heads_per_tile() -> Int:
         # MLA: tile spans `BM` heads of the single latent kv (block_idx.y is
         # the tile idx). MHA: tile spans `group` heads of one kv head
         # (block_idx.y is the kv-head idx).
@@ -257,7 +257,7 @@ struct AMDStructuredConfig[
 
     @staticmethod
     @inline(.always)
-    def q_head_idx() -> Int:
+    fn q_head_idx() -> Int:
         comptime if Self.token_gen:
             comptime mma_shape = Self.get_mma_shape()
             var lane_in_row = umod(lane_id(), mma_shape[0])
@@ -267,7 +267,7 @@ struct AMDStructuredConfig[
 
     @staticmethod
     @inline(.always)
-    def q_tile_idx() -> Int:
+    fn q_tile_idx() -> Int:
         comptime if Self.token_gen:
             # MLA decode tiles queries across block_idx.y; MHA decode keeps
             # all queries of the kv-head in block 0.
@@ -277,7 +277,7 @@ struct AMDStructuredConfig[
 
     @staticmethod
     @inline(.always)
-    def kv_head_idx() -> Int:
+    fn kv_head_idx() -> Int:
         comptime if Self.token_gen:
             # MLA decode: single latent kv head at index 0.
             return 0 if Self.mla_mode else block_idx.y
@@ -286,7 +286,7 @@ struct AMDStructuredConfig[
 
     @staticmethod
     @inline(.always)
-    def get_mma_shape() -> IndexList[3]:
+    fn get_mma_shape() -> IndexList[3]:
         comptime if Self.token_gen:
             return decode_mma_shape[
                 Self.config.dtype,
@@ -310,7 +310,7 @@ struct AMDStructuredConfig[
 
     @staticmethod
     @inline(.always)
-    def get_q_offset[q_depth: Int]() -> UInt32:
+    fn get_q_offset[q_depth: Int]() -> UInt32:
         comptime if Self.token_gen and Self.mla_mode:
             # MLA decode: `BM` queries per tile along block_idx.y.
             return UInt32(q_depth * Self.q_tile_idx() * Self.config.block_m())
@@ -329,5 +329,5 @@ struct AMDStructuredConfig[
 
     @staticmethod
     @inline(.always)
-    def get_output_offset[output_depth: Int]() -> UInt32:
+    fn get_output_offset[output_depth: Int]() -> UInt32:
         return Self.get_q_offset[output_depth]()

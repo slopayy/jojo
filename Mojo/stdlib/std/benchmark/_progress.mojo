@@ -17,7 +17,7 @@ from std.os import getenv
 from std.builtin.range import _StridedRange
 
 
-def _get_terminal_size(fallback: Tuple[Int, Int] = (80, 24)) -> Tuple[Int, Int]:
+fn _get_terminal_size(fallback: Tuple[Int, Int] = (80, 24)) -> Tuple[Int, Int]:
     """Gets the size of the terminal.
 
     Args:
@@ -35,23 +35,23 @@ def _get_terminal_size(fallback: Tuple[Int, Int] = (80, 24)) -> Tuple[Int, Int]:
         return (80, 24)
 
 
-def _hide_cursor():
+fn _hide_cursor():
     print("\x1b[?25l", end="")
 
 
-def _show_cursor():
+fn _show_cursor():
     print("\x1b[?25h", end="")
 
 
-def _clear_line():
+fn _clear_line():
     print("\033[A\33[2K")
 
 
-def _del():
+fn _del():
     print("\r\33[2K", end="")
 
 
-def _end():
+fn _end():
     print("\033[0m\r", end="")
 
 
@@ -76,17 +76,17 @@ struct Progress(ImplicitlyCopyable):
     var _term_dims: Tuple[Int, Int]
 
     @inline(.nodebug)
-    def __init__(out self, end: Int):
+    fn __init__(out self, end: Int):
         self = Self(0, end)
 
     @inline(.nodebug)
-    def __init__(out self, start: Int, end: Int, step: Int = 1):
+    fn __init__(out self, start: Int, end: Int, step: Int = 1):
         self._range = _StridedRange(start, end, step)
         self._percentage = Float64(1) / Float64(len(self._range))
         self._term_dims = _get_terminal_size()
         print("")
 
-    def advance(mut self, steps: Int = 1) raises StopIteration:
+    fn advance(mut self, steps: Int = 1) raises StopIteration:
         comptime BLOCK = "▇"
         comptime PLACE_HOLDER = " "
 
@@ -106,14 +106,14 @@ struct Progress(ImplicitlyCopyable):
         print(PLACE_HOLDER * placeholders_to_print, end="")
         _end()
 
-    def __enter__(self) -> Self:
+    fn __enter__(self) -> Self:
         return self
 
-    def __exit__(self):
+    fn __exit__(self):
         print("")
         _hide_cursor()
         _show_cursor()
 
-    def __exit__(self, err: Error) -> Bool:
+    fn __exit__(self, err: Error) -> Bool:
         self.__exit__()
         return False

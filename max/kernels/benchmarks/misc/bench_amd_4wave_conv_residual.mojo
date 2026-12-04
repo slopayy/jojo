@@ -58,7 +58,7 @@ from nn.conv.gpu.amd.amd_4wave_conv_residual import (
 from nn.conv.gpu.nvidia.sm100.conv_config import Conv2dProblemShape
 
 
-def bench_conv_residual[
+fn bench_conv_residual[
     *,
     N_batch: Int,
     H: Int,
@@ -345,7 +345,7 @@ def bench_conv_residual[
         )
 
 
-def main() raises:
+fn main() raises:
     # One shape per invocation. Defaults reproduce the `vae-256ch-3x3`
     # row of the companion YAML so the bench can also be run directly
     # (`mojo bench_amd_4wave_conv_residual.mojo`) without kbench.

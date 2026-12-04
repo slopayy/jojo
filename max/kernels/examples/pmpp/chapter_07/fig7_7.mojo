@@ -23,7 +23,7 @@ from std.itertools import product
 # ========================== KERNEL CODE ==========================
 
 
-def convolution_2D_basic_kernel(
+fn convolution_2D_basic_kernel(
     N: UnsafePointer[Float32, ImmutAnyOrigin],
     F: UnsafePointer[Float32, ImmutAnyOrigin],
     P: UnsafePointer[Float32, MutAnyOrigin],
@@ -67,7 +67,7 @@ def convolution_2D_basic_kernel(
     P[outRow * width + outCol] = Pvalue
 
 
-def convolution_2d_basic(
+fn convolution_2d_basic(
     h_in: UnsafePointer[mut=False, Float32, _],
     h_filter: UnsafePointer[mut=False, Float32, _],
     h_out: UnsafePointer[mut=True, Float32, _],
@@ -127,7 +127,7 @@ def convolution_2d_basic(
 # ========================== TEST CODE ==========================
 
 
-def cpu_2d_conv(
+fn cpu_2d_conv(
     inarr: UnsafePointer[mut=False, Float32, _],
     filter: UnsafePointer[mut=False, Float32, _],
     outarr: UnsafePointer[mut=True, Float32, _],
@@ -160,7 +160,7 @@ def cpu_2d_conv(
                 )
 
 
-def main() raises:
+fn main() raises:
     var w = 128
     var h = 256
     var r = 7

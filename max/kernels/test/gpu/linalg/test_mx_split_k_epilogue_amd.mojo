@@ -51,7 +51,7 @@ comptime MXFP8_LANE_BYTES = 32
 comptime SENTINEL = Float32(-98765.0)
 
 
-def _rand_operand_byte[lane_bytes: Int]() -> UInt8:
+fn _rand_operand_byte[lane_bytes: Int]() -> UInt8:
     """Random operand byte for the format `lane_bytes` selects.
 
     E2M1 nibbles have no NaN, so MXFP4 takes any byte. E4M3 does (0x7F, 0xFF)
@@ -64,7 +64,7 @@ def _rand_operand_byte[lane_bytes: Int]() -> UInt8:
         return bitcast[.uint8, 1](Float8_e4m3fn(f.cast[.float8_e4m3fn]()))[0]
 
 
-def _assert_epilogue_arm(
+fn _assert_epilogue_arm(
     epi: ImmPointer[Float32, _],
     reduced: ImmPointer[Float32, _],
     fire: ImmPointer[Int32, _],
@@ -111,7 +111,7 @@ def _assert_epilogue_arm(
     )
 
 
-def test_split_k_epilogue[
+fn test_split_k_epilogue[
     lane_bytes: Int,
     M_static: Int,
     N_static: Int,
@@ -213,7 +213,7 @@ def test_split_k_epilogue[
     var wide_ptr = wide_d.unsafe_ptr()
 
     @inline(.always)
-    def record_fn[
+    fn record_fn[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {
         var epi_ptr, var fire_ptr, var wide_ptr
@@ -227,7 +227,7 @@ def test_split_k_epilogue[
             _ = Atomic[Int32].fetch_add(fire_ptr + base + w, Int32(1))
 
     @inline(.always)
-    def affine_fn[
+    fn affine_fn[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var wide_ptr} -> SIMD[
         _dtype, width
@@ -358,7 +358,7 @@ def test_split_k_epilogue[
     print("      OK")
 
 
-def test_dispatch_workspace_cap[
+fn test_dispatch_workspace_cap[
     lane_bytes: Int,
     M_static: Int,
     N_static: Int,
@@ -435,7 +435,7 @@ def test_dispatch_workspace_cap[
     var wide_ptr = wide_d.unsafe_ptr()
 
     @inline(.always)
-    def probe_fn[
+    fn probe_fn[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var seen_ptr, var wide_ptr}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -458,7 +458,7 @@ def test_dispatch_workspace_cap[
     print("      OK")
 
 
-def _assert_routing[
+fn _assert_routing[
     expect_split_k: Bool
 ](seen: Int, wide: Int, M_static: Int, N_static: Int) raises:
     """Checks the routing probe's element count and call width."""
@@ -489,7 +489,7 @@ def _assert_routing[
     )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         print("===> MX split-K epilogue (MXFP4 + MXFP8)")
 

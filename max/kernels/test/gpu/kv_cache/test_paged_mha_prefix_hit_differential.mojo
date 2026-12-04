@@ -108,7 +108,7 @@ comptime LAYER_IDX = 0
 # ===-----------------------------------------------------------------------===#
 
 
-def _run_paged_mha[
+fn _run_paged_mha[
     *,
     dtype: DType,
     head_dim: Int,
@@ -281,7 +281,7 @@ def _run_paged_mha[
     return out^
 
 
-def _identity_lut(num_pages: Int) -> List[Int]:
+fn _identity_lut(num_pages: Int) -> List[Int]:
     var lut = List[Int](length=num_pages, fill=0)
     for p in range(num_pages):
         lut[p] = p
@@ -293,7 +293,7 @@ def _identity_lut(num_pages: Int) -> List[Int]:
 # ===-----------------------------------------------------------------------===#
 
 
-def test_prefill_prefix_hit[
+fn test_prefill_prefix_hit[
     *,
     head_dim: Int,
     num_q_heads: Int,
@@ -409,7 +409,7 @@ def test_prefill_prefix_hit[
 # ===-----------------------------------------------------------------------===#
 
 
-def test_decode_page_layout[
+fn test_decode_page_layout[
     *,
     head_dim: Int,
     num_q_heads: Int,
@@ -525,7 +525,7 @@ def test_decode_page_layout[
 # ===-----------------------------------------------------------------------===#
 
 
-def test_prefill_partial_block_nan_canary[
+fn test_prefill_partial_block_nan_canary[
     *,
     head_dim: Int,
     num_q_heads: Int,
@@ -700,7 +700,7 @@ def test_prefill_partial_block_nan_canary[
     _ = kv_rand
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # ----- Layer B: prefill COLD-vs-HIT output invariance ---------------
         # L=300, P=256: suffix [256,300) is the new ragged query; blocks 0,1 are

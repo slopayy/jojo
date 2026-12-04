@@ -32,20 +32,20 @@ struct SpinWaiter(Defaultable):
     var storage: OpaquePointer[MutUntrackedOrigin]
     """Pointer to the underlying SpinWaiter instance."""
 
-    def __init__(out self):
+    fn __init__(out self):
         """Initializes a SpinWaiter instance."""
         self.storage = external_call[
             "KGEN_CompilerRT_AsyncRT_InitializeSpinWaiter",
             OpaquePointer[MutUntrackedOrigin],
         ]()
 
-    def __deinit__(deinit self):
+    fn __deinit__(deinit self):
         """Destroys the SpinWaiter instance."""
         external_call["KGEN_CompilerRT_AsyncRT_DestroySpinWaiter", NoneType](
             self.storage
         )
 
-    def wait(self):
+    fn wait(self):
         """Blocks the current task for a duration determined by the underlying
         policy."""
         external_call["KGEN_CompilerRT_AsyncRT_SpinWaiter_Wait", NoneType](
@@ -63,12 +63,12 @@ struct BlockingSpinLock(Defaultable):
     var counter: Atomic[Int64]
     """The atomic counter implementing the spin lock."""
 
-    def __init__(out self):
+    fn __init__(out self):
         """Default constructor."""
 
         self.counter = Atomic[Int64](Self.UNLOCKED)
 
-    def lock(mut self, owner: Int):
+    fn lock(mut self, owner: Int):
         """Acquires the lock.
 
         Args:
@@ -82,7 +82,7 @@ struct BlockingSpinLock(Defaultable):
             waiter.wait()
             expected = Self.UNLOCKED
 
-    def unlock(mut self, owner: Int) -> Bool:
+    fn unlock(mut self, owner: Int) -> Bool:
         """Releases the lock.
 
         Args:
@@ -110,7 +110,7 @@ struct BlockingScopedLock[origin: MutOrigin, //]:
     var lock: Pointer[Self.LockType, Self.origin]
     """The underlying lock instance."""
 
-    def __init__(
+    fn __init__(
         out self,
         lock: Pointer[Self.LockType, Self.origin],
     ):
@@ -122,7 +122,7 @@ struct BlockingScopedLock[origin: MutOrigin, //]:
 
         self.lock = lock
 
-    def __init__(out self, ref[Self.origin] lock: Self.LockType):
+    fn __init__(out self, ref[Self.origin] lock: Self.LockType):
         """Secondary constructor.
 
         Args:
@@ -132,14 +132,14 @@ struct BlockingScopedLock[origin: MutOrigin, //]:
         self.lock = Pointer(to=lock)
 
     @inline(.never)
-    def __enter__(mut self):
+    fn __enter__(mut self):
         """Acquire the lock on entry.
         This is done by setting the owner of the lock to own address."""
         var address = Pointer(to=self)
         self.lock[].lock(Int(address))
 
     @inline(.never)
-    def __exit__(mut self):
+    fn __exit__(mut self):
         """Release the lock on exit.
         Reset the address on the underlying lock."""
         var address = Pointer(to=self)

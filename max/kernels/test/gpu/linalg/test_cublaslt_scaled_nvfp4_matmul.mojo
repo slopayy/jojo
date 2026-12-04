@@ -35,7 +35,7 @@ from linalg.block_scaled_quantization import naive_block_scaled_matmul
 from max.gpu.compute.arch.mma_nvidia_sm100 import UMMAKind
 
 
-def test_block_scaled_nvfp4_cublaslt[
+fn test_block_scaled_nvfp4_cublaslt[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -201,7 +201,7 @@ def test_block_scaled_nvfp4_cublaslt[
     )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_block_scaled_nvfp4_cublaslt[
             .bfloat16,

@@ -63,7 +63,7 @@ from nn.activations import sigmoid
 @__name(
     t"hyper_connection_gates_h{hc_mult}_s{hc_sinkhorn_iters}_w{warps_per_block}"
 )
-def hyper_connection_gates_kernel[
+fn hyper_connection_gates_kernel[
     PreLayoutType: TensorLayout,
     PostLayoutType: TensorLayout,
     CombLayoutType: TensorLayout,
@@ -202,7 +202,7 @@ def hyper_connection_gates_kernel[
 
 
 @inline(.always)
-def hyper_connection_gates[
+fn hyper_connection_gates[
     hc_mult: Int,
     hc_sinkhorn_iters: Int,
     target: StaticString,

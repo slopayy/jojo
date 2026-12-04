@@ -23,7 +23,7 @@ from linalg.utils_gpu import MatmulConfig, MatmulKernels, select_config
 from std.testing import assert_almost_equal
 
 
-def run_matmul_naive(ctx: DeviceContext, M: Int, N: Int, K: Int) raises:
+fn run_matmul_naive(ctx: DeviceContext, M: Int, N: Int, K: Int) raises:
     print("== run_matmul naive kernel")
 
     var a_host = alloc[BFloat16](M * K)
@@ -84,7 +84,7 @@ def run_matmul_naive(ctx: DeviceContext, M: Int, N: Int, K: Int) raises:
     )
 
     @inline(.always)
-    def run_func_bf16() raises {imm}:
+    fn run_func_bf16() raises {imm}:
         comptime kernel = matmul_kernel_naive[
             .bfloat16,
             .bfloat16,
@@ -132,7 +132,7 @@ def run_matmul_naive(ctx: DeviceContext, M: Int, N: Int, K: Int) raises:
     )
 
     @inline(.always)
-    def run_func_fp32() raises {imm}:
+    fn run_func_fp32() raises {imm}:
         comptime kernel = matmul_kernel_naive[
             .float32,
             .float32,
@@ -180,7 +180,7 @@ def run_matmul_naive(ctx: DeviceContext, M: Int, N: Int, K: Int) raises:
     _ = c_host_n
 
 
-def run_matmul[
+fn run_matmul[
     dtype: DType,
     M: Int,
     N: Int,
@@ -264,7 +264,7 @@ def run_matmul[
     )
 
     @inline(.always)
-    def run_func_naive() raises {imm}:
+    fn run_func_naive() raises {imm}:
         comptime kernel = matmul_kernel_naive[
             dtype,
             dtype,
@@ -315,7 +315,7 @@ def run_matmul[
     _ = c_host_n
 
 
-def run_matmul_split_k[
+fn run_matmul_split_k[
     dtype: DType,
     M: Int,
     N: Int,
@@ -457,7 +457,7 @@ def run_matmul_split_k[
     _ = c_host_n
 
 
-def run_matmul_transpose[
+fn run_matmul_transpose[
     dtype: DType,
     M: Int,
     N: Int,
@@ -544,7 +544,7 @@ def run_matmul_transpose[
     )
 
     @inline(.always)
-    def run_func_naive() raises {imm}:
+    fn run_func_naive() raises {imm}:
         comptime kernel = matmul_kernel_naive[
             dtype,
             dtype,
@@ -596,7 +596,7 @@ def run_matmul_transpose[
     _ = c_host_n
 
 
-def run_batched_matmul(
+fn run_batched_matmul(
     ctx: DeviceContext, B: Int, M: Int, N: Int, K: Int
 ) raises:
     print("== test_batched_matmul")
@@ -664,7 +664,7 @@ def run_batched_matmul(
     @inline(.always)
     @__copy_capture(c_tensor)
     @__parameter
-    def elementwise_epilogue_fn1[
+    fn elementwise_epilogue_fn1[
         c_type: DType,
         width: SIMDLength,
         *,
@@ -684,7 +684,7 @@ def run_batched_matmul(
     @inline(.always)
     @__copy_capture(c_tensor_n)
     @__parameter
-    def elementwise_epilogue_fn2[
+    fn elementwise_epilogue_fn2[
         c_type: DType,
         width: SIMDLength,
         *,
@@ -721,7 +721,7 @@ def run_batched_matmul(
     _ = c_host_n
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         comptime kernels = MatmulKernels[
             .bfloat16, .bfloat16, .bfloat16, False

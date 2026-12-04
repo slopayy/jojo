@@ -17,7 +17,7 @@
 from std.memory import Pointer
 
 
-def test_poison_ignored_when_disabled():
+fn test_poison_ignored_when_disabled():
     """With MOJO_STDLIB_SIMD_UNINIT_CHECK not set, loading the poison
     pattern should not abort."""
     var value = UInt32(0x7F7FFFFF)
@@ -25,5 +25,5 @@ def test_poison_ignored_when_disabled():
     _ = ptr.unsafe_load()
 
 
-def main():
+fn main():
     test_poison_ignored_when_disabled()

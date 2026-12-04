@@ -48,7 +48,7 @@ from std.utils.index import Index, IndexList
 from std.utils.static_tuple import StaticTuple
 
 
-def test_structured[
+fn test_structured[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -191,7 +191,7 @@ def test_structured[
     _ = b_device
 
 
-def main() raises:
+fn main() raises:
     print("=" * 60)
     print("SM100 STRUCTURED KERNEL QUICK TEST")
     print("=" * 60)

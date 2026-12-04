@@ -47,7 +47,7 @@ from linalg.arch.amd.block_scaled_mma import CDNA4F8F6F4MatrixFormat
 comptime FP8_LANE_BYTES = 32
 
 
-def block_scaled_matmul_fp8_ref(
+fn block_scaled_matmul_fp8_ref(
     a_ptr: ImmPointer[UInt8, ImmutAnyOrigin],
     b_ptr: ImmPointer[UInt8, ImmutAnyOrigin],
     a_scales_ptr: ImmPointer[Float8_e8m0fnu, ImmutAnyOrigin],
@@ -89,12 +89,12 @@ def block_scaled_matmul_fp8_ref(
     c_ptr[m * N + n] = accum
 
 
-def _e4m3_byte(f: Float32) -> UInt8:
+fn _e4m3_byte(f: Float32) -> UInt8:
     """Byte encoding of `f` as E4M3."""
     return bitcast[.uint8, 1](Float8_e4m3fn(f.cast[.float8_e4m3fn]()))[0]
 
 
-def _rand_e4m3_byte() -> UInt8:
+fn _rand_e4m3_byte() -> UInt8:
     """Random finite E4M3 byte in [-1, 1].
 
     A uniform byte fill is unusable: 0x7F/0xFF are NaN and 0x7E is 448.
@@ -102,7 +102,7 @@ def _rand_e4m3_byte() -> UInt8:
     return _e4m3_byte(Float32(Int(random_ui64(0, 2000))) / 1000.0 - 1.0)
 
 
-def _rand_positive_e4m3_byte() -> UInt8:
+fn _rand_positive_e4m3_byte() -> UInt8:
     """Random finite E4M3 byte in (0, 1].
 
     Sign-free products add, so the reference stays ~K*eps. Still varies
@@ -111,7 +111,7 @@ def _rand_positive_e4m3_byte() -> UInt8:
     return _e4m3_byte(Float32(Int(random_ui64(1, 1000))) / 1000.0)
 
 
-def _operand_byte[ones_data: Bool, positive_data: Bool]() -> UInt8:
+fn _operand_byte[ones_data: Bool, positive_data: Bool]() -> UInt8:
     """One A/B byte in the fill mode the case asked for.
 
     Untaken branches draw no RNG, so appending a const-fill case cannot
@@ -124,7 +124,7 @@ def _operand_byte[ones_data: Bool, positive_data: Bool]() -> UInt8:
     return _rand_e4m3_byte()
 
 
-def _test_case[
+fn _test_case[
     M_static: Int,
     N_static: Int,
     K_static: Int,
@@ -257,7 +257,7 @@ def _test_case[
     print("     OK")
 
 
-def test_mxfp8_matmul_split_k[
+fn test_mxfp8_matmul_split_k[
     M_static: Int,
     N_static: Int,
     K_static: Int,
@@ -385,7 +385,7 @@ def test_mxfp8_matmul_split_k[
     print("     OK")
 
 
-def _test_dispatch[
+fn _test_dispatch[
     M_static: Int,
     N_static: Int,
     K_static: Int,
@@ -490,7 +490,7 @@ def _test_dispatch[
     print("     OK")
 
 
-def _test_route_policy() raises:
+fn _test_route_policy() raises:
     """Pins the split-K M ceiling at the measured o_proj crossover.
 
     Both routes agree, so a wrong ceiling is a silent perf regression.
@@ -516,7 +516,7 @@ def _test_route_policy() raises:
     print("     OK")
 
 
-def main() raises:
+fn main() raises:
     seed(0)
     _test_route_policy()
     with DeviceContext() as ctx:

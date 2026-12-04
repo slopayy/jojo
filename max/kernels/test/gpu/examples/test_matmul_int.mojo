@@ -28,7 +28,7 @@ comptime TILE_SZ_B = 16
 comptime TILE_SZ_RATIO = TILE_SZ_A // TILE_SZ_B
 
 
-def matmul(
+fn matmul(
     a_ptr: MutPointer[Int, MutAnyOrigin],
     b_ptr: MutPointer[Int, MutAnyOrigin],
     c_ptr: MutPointer[Int, MutAnyOrigin],
@@ -101,7 +101,7 @@ def matmul(
             c[row, col + out_idx] = c_reg.load(out_idx)
 
 
-def run_matmul(ctx: DeviceContext) raises:
+fn run_matmul(ctx: DeviceContext) raises:
     print("== run_matmul")
 
     comptime m = 512
@@ -154,6 +154,6 @@ def run_matmul(ctx: DeviceContext) raises:
             print("at index = [", i, ",", j, "]the value is", c_host[i, j])
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         run_matmul(ctx)

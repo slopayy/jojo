@@ -47,7 +47,7 @@ from nn.attention.gpu.mha import flash_attention
 from nn.attention.mha_mask import CausalMask
 
 
-def test_paged_ragged_attention[
+fn test_paged_ragged_attention[
     num_q_heads: Int,
     dtype: DType,
     kv_params: KVCacheStaticParams,
@@ -224,7 +224,7 @@ def test_paged_ragged_attention[
     print("  -> OK")
 
 
-def main() raises:
+fn main() raises:
     seed(42)
 
     # Gemma3 27B config: 32 Q heads, 16 KV heads, head_dim=128

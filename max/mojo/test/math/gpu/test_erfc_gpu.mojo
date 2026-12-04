@@ -34,7 +34,7 @@ comptime max_ulp_f64 = 4
 comptime max_ulp_narrow = 1
 
 
-def _ulp_diff[
+fn _ulp_diff[
     dtype: DType
 ](
     got: Scalar[dtype], want: Scalar[dtype]
@@ -56,7 +56,7 @@ def _ulp_diff[
     return Int(max(ma, mb) - min(ma, mb))
 
 
-def _reference[
+fn _reference[
     dtype: DType
 ](x: Scalar[dtype]) -> Scalar[dtype] where dtype.is_floating_point():
     """Returns erfc from host libm, rounded to `dtype`."""
@@ -65,7 +65,7 @@ def _reference[
     return _call_libm["erfc"](x.cast[.float64]()).cast[dtype]()
 
 
-def _special_values[
+fn _special_values[
     dtype: DType
 ]() -> List[Scalar[dtype]] where dtype.is_floating_point():
     # An input whose erfc is subnormal in the type.
@@ -94,7 +94,7 @@ def _special_values[
     ]
 
 
-def _run_erfc[
+fn _run_erfc[
     dtype: DType
 ](
     ctx: DeviceContext, lo: Float64, hi: Float64, max_ulp: Int
@@ -116,7 +116,7 @@ def _run_erfc[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=length)
 
     @inline(.always)
-    def func[
+    fn func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -147,7 +147,7 @@ def _run_erfc[
     assert_true(cpu_worst <= max_ulp, cpu_msg)
 
 
-def test_erfc_f64_hard_cases() raises:
+fn test_erfc_f64_hard_cases() raises:
     """Checks inputs that once had more than 1.5 ulp of error against their
     correctly rounded erfc (mpmath), to within 1 ulp on GPU and host."""
     comptime if default_accelerator().is_apple_gpu():
@@ -179,7 +179,7 @@ def test_erfc_f64_hard_cases() raises:
         var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=padded)
 
         @inline(.always)
-        def func[
+        fn func[
             simd_width: Int, alignment: Int = 1
         ](idx0: Coord) {var out_buffer, var in_buffer}:
             var idx = Int(idx0[0].value())
@@ -203,7 +203,7 @@ def test_erfc_f64_hard_cases() raises:
                 )
 
 
-def test_erfc_gpu() raises:
+fn test_erfc_gpu() raises:
     with DeviceContext() as ctx:
         _run_erfc[.float32](ctx, lo=-12.0, hi=12.0, max_ulp=max_ulp_wide)
         _run_erfc[.float16](ctx, lo=-6.0, hi=6.0, max_ulp=max_ulp_narrow)
@@ -212,5 +212,5 @@ def test_erfc_gpu() raises:
             _run_erfc[.float64](ctx, lo=-8.0, hi=29.0, max_ulp=max_ulp_f64)
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

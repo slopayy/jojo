@@ -34,7 +34,7 @@ from linalg.fp6_utils import (
 )
 
 
-def _assert_bit_identical[
+fn _assert_bit_identical[
     fmt: FP6Format
 ](code: Int, got: Float32, expected: Float32) raises:
     """Compares as raw bits so `+0.0` and `-0.0` do not compare equal."""
@@ -45,22 +45,22 @@ def _assert_bit_identical[
     )
 
 
-def _check_decode_matches_table[fmt: FP6Format]() raises:
+fn _check_decode_matches_table[fmt: FP6Format]() raises:
     comptime table = fp6_reference_table[fmt]()
     for code in range(64):
         var got = decode_fp6_to_f32[fmt](UInt8(UInt8(code)))
         _assert_bit_identical[fmt](code, got[0], table[code])
 
 
-def test_decode_e2m3_matches_table() raises:
+fn test_decode_e2m3_matches_table() raises:
     _check_decode_matches_table[FP6Format.E2M3]()
 
 
-def test_decode_e3m2_matches_table() raises:
+fn test_decode_e3m2_matches_table() raises:
     _check_decode_matches_table[FP6Format.E3M2]()
 
 
-def _check_decode_vectorized[fmt: FP6Format]() raises:
+fn _check_decode_vectorized[fmt: FP6Format]() raises:
     """The width-16 path must agree with the width-1 path lane for lane."""
     comptime table = fp6_reference_table[fmt]()
     for base in range(0, 64, 16):
@@ -74,15 +74,15 @@ def _check_decode_vectorized[fmt: FP6Format]() raises:
             )
 
 
-def test_decode_e2m3_vectorized() raises:
+fn test_decode_e2m3_vectorized() raises:
     _check_decode_vectorized[FP6Format.E2M3]()
 
 
-def test_decode_e3m2_vectorized() raises:
+fn test_decode_e3m2_vectorized() raises:
     _check_decode_vectorized[FP6Format.E3M2]()
 
 
-def _check_decode_bf16_exact[fmt: FP6Format]() raises:
+fn _check_decode_bf16_exact[fmt: FP6Format]() raises:
     """Every FP6 value fits bfloat16 exactly, so the cast must not round."""
     for code in range(64):
         var as_f32 = decode_fp6_to_f32[fmt](UInt8(UInt8(code)))
@@ -94,15 +94,15 @@ def _check_decode_bf16_exact[fmt: FP6Format]() raises:
         )
 
 
-def test_decode_e2m3_bf16_exact() raises:
+fn test_decode_e2m3_bf16_exact() raises:
     _check_decode_bf16_exact[FP6Format.E2M3]()
 
 
-def test_decode_e3m2_bf16_exact() raises:
+fn test_decode_e3m2_bf16_exact() raises:
     _check_decode_bf16_exact[FP6Format.E3M2]()
 
 
-def _check_encode_round_trip[fmt: FP6Format]() raises:
+fn _check_encode_round_trip[fmt: FP6Format]() raises:
     """Decode then encode must return the original code for all 64 codes."""
     for code in range(64):
         var value = decode_fp6_to_f32[fmt](UInt8(UInt8(code)))
@@ -114,15 +114,15 @@ def _check_encode_round_trip[fmt: FP6Format]() raises:
         )
 
 
-def test_encode_e2m3_round_trip() raises:
+fn test_encode_e2m3_round_trip() raises:
     _check_encode_round_trip[FP6Format.E2M3]()
 
 
-def test_encode_e3m2_round_trip() raises:
+fn test_encode_e3m2_round_trip() raises:
     _check_encode_round_trip[FP6Format.E3M2]()
 
 
-def test_encode_e2m3_ties_to_even() raises:
+fn test_encode_e2m3_ties_to_even() raises:
     """Midpoints must resolve toward the even mantissa, in both regimes."""
     comptime fmt = FP6Format.E2M3
 
@@ -137,7 +137,7 @@ def test_encode_e2m3_ties_to_even() raises:
     assert_equal(Int(encode_f32_to_fp6[fmt](Float32(3.375))[0]), 22)
 
 
-def test_encode_e3m2_ties_to_even() raises:
+fn test_encode_e3m2_ties_to_even() raises:
     comptime fmt = FP6Format.E3M2
 
     # Subnormal grid (step 0.0625): 0.03125 -> code 0, 0.09375 -> code 2.
@@ -148,7 +148,7 @@ def test_encode_e3m2_ties_to_even() raises:
     assert_equal(Int(encode_f32_to_fp6[fmt](Float32(1.125))[0]), 12)
 
 
-def _check_encode_saturates[fmt: FP6Format]() raises:
+fn _check_encode_saturates[fmt: FP6Format]() raises:
     """FP6 has no Inf, so out-of-range magnitudes clamp to the extreme code."""
     comptime max_magnitude_code = 31
     var big = encode_f32_to_fp6[fmt](Float32(1.0e30))
@@ -163,28 +163,28 @@ def _check_encode_saturates[fmt: FP6Format]() raises:
     assert_equal(Int(at_max[0]), max_magnitude_code)
 
 
-def test_encode_e2m3_saturates() raises:
+fn test_encode_e2m3_saturates() raises:
     _check_encode_saturates[FP6Format.E2M3]()
 
 
-def test_encode_e3m2_saturates() raises:
+fn test_encode_e3m2_saturates() raises:
     _check_encode_saturates[FP6Format.E3M2]()
 
 
-def _check_encode_preserves_signed_zero[fmt: FP6Format]() raises:
+fn _check_encode_preserves_signed_zero[fmt: FP6Format]() raises:
     assert_equal(Int(encode_f32_to_fp6[fmt](Float32(0.0))[0]), 0)
     assert_equal(Int(encode_f32_to_fp6[fmt](Float32(-0.0))[0]), 0x20)
 
 
-def test_encode_e2m3_signed_zero() raises:
+fn test_encode_e2m3_signed_zero() raises:
     _check_encode_preserves_signed_zero[FP6Format.E2M3]()
 
 
-def test_encode_e3m2_signed_zero() raises:
+fn test_encode_e3m2_signed_zero() raises:
     _check_encode_preserves_signed_zero[FP6Format.E3M2]()
 
 
-def test_pack_unpack_round_trip() raises:
+fn test_pack_unpack_round_trip() raises:
     """Every 4-code group must survive pack -> unpack unchanged."""
     # Sweeping all 64^4 groups is wasteful; stride the space instead so each
     # element position sees every code and the byte-straddling positions (1 and
@@ -205,7 +205,7 @@ def test_pack_unpack_round_trip() raises:
                         )
 
 
-def test_pack_uses_all_24_bits() raises:
+fn test_pack_uses_all_24_bits() raises:
     """No packed bit may be dropped, and none may spill past bit 23."""
     assert_equal(
         Int(pack_fp6_x4(SIMD[.uint8, 4](0, 0, 0, 0))),
@@ -229,7 +229,7 @@ def test_pack_uses_all_24_bits() raises:
         )
 
 
-def test_unpack_x32_matches_scalar_path() raises:
+fn test_unpack_x32_matches_scalar_path() raises:
     """The 32-element bulk unpack must agree with eight `unpack_fp6_x4` calls.
     """
     var fragment = SIMD[.uint8, 32](0)
@@ -262,7 +262,7 @@ def test_unpack_x32_matches_scalar_path() raises:
         )
 
 
-def _check_even_scale_round_trip[fmt: FP6Format]() raises:
+fn _check_even_scale_round_trip[fmt: FP6Format]() raises:
     """The scale must let the block maximum survive a quantize/dequantize.
 
     Note the contract deliberately being tested. Even-mode rounding does NOT
@@ -298,13 +298,13 @@ def _check_even_scale_round_trip[fmt: FP6Format]() raises:
         )
 
 
-def test_compute_even_scale_e2m3() raises:
+fn test_compute_even_scale_e2m3() raises:
     _check_even_scale_round_trip[FP6Format.E2M3]()
 
 
-def test_compute_even_scale_e3m2() raises:
+fn test_compute_even_scale_e3m2() raises:
     _check_even_scale_round_trip[FP6Format.E3M2]()
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

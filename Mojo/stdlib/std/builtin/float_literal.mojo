@@ -40,13 +40,13 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
     # ===------------------------------------------------------------------===#
 
     @always_inline("builtin")
-    def __init__(out self):
+    fn __init__(out self):
         """Create a FloatLiteral for any parameter value."""
         pass
 
     @always_inline("builtin")
     @implicit
-    def __init__(
+    fn __init__(
         _value: IntLiteral[_],
     ) -> FloatLiteral[
         __mlir_attr[
@@ -79,7 +79,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
     """Negative zero value."""
 
     @always_inline("builtin")
-    def is_nan(self) -> Bool:
+    fn is_nan(self) -> Bool:
         """Return whether the FloatLiteral is nan.
 
         Since `nan == nan` is False, this provides a way to check for nan-ness.
@@ -90,7 +90,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         return __mlir_attr[`#pop<float_literal_isa<nan `, self.value, `>> : i1`]
 
     @always_inline("builtin")
-    def is_neg_zero(self) -> Bool:
+    fn is_neg_zero(self) -> Bool:
         """Return whether the FloatLiteral is negative zero.
 
         Since `FloatLiteral.negative_zero == 0.0` is True, this provides a way
@@ -104,7 +104,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         ]
 
     @always_inline("builtin")
-    def _is_normal(self) -> Bool:
+    fn _is_normal(self) -> Bool:
         """Return whether the FloatLiteral is a normal (i.e. not special) value.
 
         Returns:
@@ -119,7 +119,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
     # ===------------------------------------------------------------------===#
 
     @always_inline("builtin")
-    def __int_literal__(
+    fn __int_literal__(
         self,
     ) -> IntLiteral[
         __mlir_attr[
@@ -140,7 +140,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         return {}
 
     @always_inline("builtin")
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         """Converts the FloatLiteral value to an Int. If there is a fractional
         component, then the value is truncated towards zero.
 
@@ -152,7 +152,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         return self.__int_literal__().__int__()
 
     @inline(.nodebug)
-    def __float__(self) -> Float64:
+    fn __float__(self) -> Float64:
         """Converts the FloatLiteral to a concrete Float64.
 
         Returns:
@@ -161,7 +161,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         return Float64(self)
 
     @inline(.never)
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         """Writes the FloatLiteral in string form.
 
         Args:
@@ -170,7 +170,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         Float64(self).write_to(writer)
 
     @inline(.never)
-    def write_repr_to(self, mut writer: Some[Writer]):
+    fn write_repr_to(self, mut writer: Some[Writer]):
         """Writes the FloatLiteral in repr form.
 
         Args:
@@ -183,7 +183,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
     # ===------------------------------------------------------------------===#
 
     @always_inline("builtin")
-    def __bool__(self) -> Bool:
+    fn __bool__(self) -> Bool:
         """A FloatLiteral value is true if it is non-zero.
 
         Returns:
@@ -192,7 +192,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         return self != 0.0
 
     @always_inline("builtin")
-    def __neg__(self) -> type_of(self * -1):
+    fn __neg__(self) -> type_of(self * -1):
         """Return the negation of the FloatLiteral value.
 
         Returns:
@@ -205,7 +205,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
     # ===------------------------------------------------------------------===#
 
     @always_inline("builtin")
-    def __add__(
+    fn __add__(
         self, rhs: FloatLiteral
     ) -> FloatLiteral[
         __mlir_attr[
@@ -227,7 +227,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         return {}
 
     @always_inline("builtin")
-    def __sub__(
+    fn __sub__(
         self, rhs: FloatLiteral
     ) -> FloatLiteral[
         __mlir_attr[
@@ -249,7 +249,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         return {}
 
     @always_inline("builtin")
-    def __mul__(
+    fn __mul__(
         self, rhs: FloatLiteral
     ) -> FloatLiteral[
         __mlir_attr[
@@ -271,7 +271,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         return {}
 
     @always_inline("builtin")
-    def __truediv__(
+    fn __truediv__(
         self, rhs: FloatLiteral
     ) -> FloatLiteral[
         __mlir_attr[
@@ -294,7 +294,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         return {}
 
     @always_inline("builtin")
-    def __floordiv__(
+    fn __floordiv__(
         self, rhs: FloatLiteral
     ) -> FloatLiteral[
         __mlir_attr[
@@ -317,7 +317,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         return {}
 
     @always_inline("builtin")
-    def __mod__(
+    fn __mod__(
         self, rhs: FloatLiteral
     ) -> type_of(self - (self.__floordiv__(rhs) * rhs)):
         """Return the remainder of self divided by rhs.
@@ -331,7 +331,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         return {}
 
     @always_inline("builtin")
-    def __ceildiv__(
+    fn __ceildiv__(
         self, denominator: FloatLiteral
     ) -> type_of(-(self // -denominator)):
         """Return the rounded-up result of dividing self by denominator.
@@ -351,7 +351,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
     # ===------------------------------------------------------------------===#
 
     @always_inline("builtin")
-    def __radd__(self, rhs: FloatLiteral) -> type_of(rhs + self):
+    fn __radd__(self, rhs: FloatLiteral) -> type_of(rhs + self):
         """Reversed addition operator.
 
         Args:
@@ -363,7 +363,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         return {}
 
     @always_inline("builtin")
-    def __rsub__(self, rhs: FloatLiteral) -> type_of(rhs - self):
+    fn __rsub__(self, rhs: FloatLiteral) -> type_of(rhs - self):
         """Reversed subtraction operator.
 
         Args:
@@ -375,7 +375,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         return {}
 
     @always_inline("builtin")
-    def __rmul__(self, rhs: FloatLiteral) -> type_of(rhs * self):
+    fn __rmul__(self, rhs: FloatLiteral) -> type_of(rhs * self):
         """Reversed multiplication operator.
 
         Args:
@@ -387,7 +387,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         return {}
 
     @always_inline("builtin")
-    def __rmod__(self, rhs: FloatLiteral) -> type_of(rhs.__mod__(self)):
+    fn __rmod__(self, rhs: FloatLiteral) -> type_of(rhs.__mod__(self)):
         """Return the remainder of rhs divided by self.
 
         Args:
@@ -399,7 +399,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         return {}
 
     @always_inline("builtin")
-    def __rfloordiv__(self, rhs: FloatLiteral) -> type_of(rhs // self):
+    fn __rfloordiv__(self, rhs: FloatLiteral) -> type_of(rhs // self):
         """Returns rhs divided by self, rounded down to the nearest integer.
 
         Args:
@@ -411,7 +411,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         return {}
 
     @always_inline("builtin")
-    def __rtruediv__(self, rhs: FloatLiteral) -> type_of(rhs / self):
+    fn __rtruediv__(self, rhs: FloatLiteral) -> type_of(rhs / self):
         """Reversed division.
 
         Args:
@@ -427,7 +427,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
     # ===------------------------------------------------------------------===#
 
     @always_inline("builtin")
-    def __eq__(self, rhs: FloatLiteral) -> Bool:
+    fn __eq__(self, rhs: FloatLiteral) -> Bool:
         """Compare for equality.
 
         Args:
@@ -447,7 +447,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         )
 
     @always_inline("builtin")
-    def __ne__(self, rhs: FloatLiteral) -> Bool:
+    fn __ne__(self, rhs: FloatLiteral) -> Bool:
         """Compare for inequality.
 
         Args:
@@ -467,7 +467,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         )
 
     @always_inline("builtin")
-    def __lt__(self, rhs: FloatLiteral) -> Bool:
+    fn __lt__(self, rhs: FloatLiteral) -> Bool:
         """Less than comparison.
 
         Args:
@@ -487,7 +487,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         )
 
     @always_inline("builtin")
-    def __le__(self, rhs: FloatLiteral) -> Bool:
+    fn __le__(self, rhs: FloatLiteral) -> Bool:
         """Less than or equal to comparison.
 
         Args:
@@ -507,7 +507,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         )
 
     @always_inline("builtin")
-    def __gt__(self, rhs: FloatLiteral) -> Bool:
+    fn __gt__(self, rhs: FloatLiteral) -> Bool:
         """Greater than comparison.
 
         Args:
@@ -527,7 +527,7 @@ struct FloatLiteral[value: __mlir_type.`!pop.float_literal`](
         )
 
     @always_inline("builtin")
-    def __ge__(self, rhs: FloatLiteral) -> Bool:
+    fn __ge__(self, rhs: FloatLiteral) -> Bool:
         """Greater than or equal to comparison.
 
         Args:

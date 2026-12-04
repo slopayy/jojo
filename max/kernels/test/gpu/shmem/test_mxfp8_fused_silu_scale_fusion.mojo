@@ -42,7 +42,7 @@ from linalg.matmul.gpu.amd import Shuffler
 from shmem.ep_comm import fused_silu_mx_kernel
 
 
-def _fill_random_bf16(
+fn _fill_random_bf16(
     mut buf: HostBuffer[.bfloat16],
     n: Int,
     lo: Float64 = -4.0,
@@ -52,7 +52,7 @@ def _fill_random_bf16(
         buf[i] = BFloat16(random_float64(lo, hi))
 
 
-def _build_routing(
+fn _build_routing(
     mut a_off: HostBuffer[.uint32], num_tokens_by_expert: List[Int]
 ):
     a_off[0] = UInt32(0)
@@ -60,7 +60,7 @@ def _build_routing(
         a_off[i + 1] = a_off[i] + UInt32(num_tokens_by_expert[i])
 
 
-def _run_check[
+fn _run_check[
     hidden_size: Int,
     NUM_ACTIVE: Int,
     clamp_activation: Bool = False,
@@ -282,7 +282,7 @@ def _run_check[
     print("    OK: ", slot_bytes, " scale bytes match; dequant verified")
 
 
-def main() raises:
+fn main() raises:
     seed(0)
     var ctx = DeviceContext()
     comptime assert (

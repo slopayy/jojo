@@ -24,7 +24,7 @@ from layout import Coord
 from layout.tensor_engine import DefaultEngine
 
 
-def test_unsafe_ptr_load_store_scalar() raises:
+fn test_unsafe_ptr_load_store_scalar() raises:
     var buf = Array[Float32, 4](fill=0.0)
     var storage = buf.unsafe_ptr()
 
@@ -37,7 +37,7 @@ def test_unsafe_ptr_load_store_scalar() raises:
     assert_equal(buf[0], Float32(3.5))
 
 
-def test_unsafe_ptr_load_store_simd() raises:
+fn test_unsafe_ptr_load_store_simd() raises:
     var buf = Array[Float32, 8](fill=0.0)
     var storage = buf.unsafe_ptr()
 
@@ -50,7 +50,7 @@ def test_unsafe_ptr_load_store_simd() raises:
     )
 
 
-def test_unsafe_ptr_load_store_non_float_dtype() raises:
+fn test_unsafe_ptr_load_store_non_float_dtype() raises:
     var buf = Array[Int32, 4](fill=0)
     var storage = buf.unsafe_ptr()
 
@@ -63,7 +63,7 @@ def test_unsafe_ptr_load_store_non_float_dtype() raises:
     )
 
 
-def test_offset() raises:
+fn test_offset() raises:
     var buf = Array[Float32, 4](fill=0.0)
     var storage: MutPointer[Float32, origin_of(buf)] = buf.unsafe_ptr()
 
@@ -86,7 +86,7 @@ def test_offset() raises:
     )
 
 
-def test_unsafe_ptr_offset_load_store() raises:
+fn test_unsafe_ptr_offset_load_store() raises:
     var buf = Array[Float32, 4](fill=0.0)
     var storage = buf.unsafe_ptr()
 
@@ -103,7 +103,7 @@ def test_unsafe_ptr_offset_load_store() raises:
     )
 
 
-def test_unsafe_cast() raises:
+fn test_unsafe_cast() raises:
     var buf = Array[Float32, 2](fill=0.0)
     var storage: MutPointer[Float32, origin_of(buf)] = buf.unsafe_ptr()
     storage.unsafe_store(Float32(1.5))
@@ -123,7 +123,7 @@ def test_unsafe_cast() raises:
     )
 
 
-def test_unsafe_ptr() raises:
+fn test_unsafe_ptr() raises:
     var buf = Array[Float32, 4](fill=0.0)
     var storage: MutPointer[Float32, origin_of(buf)] = buf.unsafe_ptr()
     storage.store(SIMD[.float32, 4](1.0, 2.0, 3.0, 4.0))
@@ -136,7 +136,7 @@ def test_unsafe_ptr() raises:
     assert_equal(raw.load[width=4](), expected.load[width=4]())
 
 
-def test_unsafe_ptr_vectorized() raises:
+fn test_unsafe_ptr_vectorized() raises:
     var buf = Array[Float32, 4](fill=0.0)
     # A vectorized (element_width=2) storage handle over the same buffer.
     var buf_ptr: MutPointer[Float32, origin_of(buf)] = buf.unsafe_ptr()
@@ -148,5 +148,5 @@ def test_unsafe_ptr_vectorized() raises:
     assert_equal(Int(raw), Int(buf.unsafe_ptr()))
 
 
-def main() raises:
+fn main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

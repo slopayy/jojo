@@ -44,7 +44,7 @@ from nn.resize import (
 from std.utils.index import IndexList
 
 
-def bench_resize_gpu[
+fn bench_resize_gpu[
     in_rank: Int,
     out_rank: Int,
     //,
@@ -67,9 +67,9 @@ def bench_resize_gpu[
     var output = TileTensor(out_device, row_major(Coord(out_shape)))
 
     @inline(.always)
-    def bench_fn(mut b: Bencher) raises {mut output, imm input, imm ctx}:
+    fn bench_fn(mut b: Bencher) raises {mut output, imm input, imm ctx}:
         @inline(.always)
-        def kernel_launch(ctx: DeviceContext) raises {mut output, imm input}:
+        fn kernel_launch(ctx: DeviceContext) raises {mut output, imm input}:
             comptime if op == "nearest":
                 resize_nearest_neighbor[
                     CoordinateTransformationMode.HalfPixel,
@@ -104,7 +104,7 @@ def bench_resize_gpu[
     _ = out_device
 
 
-def main() raises:
+fn main() raises:
     comptime dtype = get_defined_dtype["dtype", .float32]()
     comptime op = get_defined_string["op", "nearest"]()
     comptime in_shape = int_list_to_tuple[

@@ -37,7 +37,7 @@ from .grouped_1d1d_matmul_kernel import RealSwiGLUOutput
 from linalg.swiglu_activation import swiglu, swiglu_activation_type
 
 
-def grouped_matmul_swiglu_mxfp8_dispatch[
+fn grouped_matmul_swiglu_mxfp8_dispatch[
     transpose_b: Bool = True,
     target: StaticString = "cpu",
     pdl_level: PDLLevel = PDLLevel.ON,

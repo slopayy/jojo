@@ -64,7 +64,7 @@ comptime DISPATCH_HIT = 1
 comptime logger = Logger()
 
 
-def matmul_dispatch_sm90[
+fn matmul_dispatch_sm90[
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
     ComputeFnType: ElementwiseComputeFn = type_of(no_compute_fn),
     //,
@@ -150,7 +150,7 @@ def matmul_dispatch_sm90[
     )
 
     @inline(.always)
-    def _dispatch() raises {var c, var a, var b, imm} -> Int:
+    fn _dispatch() raises {var c, var a, var b, imm} -> Int:
         # General constraints for H100 matmul
         # fmt: off
         comptime if not (
@@ -549,7 +549,7 @@ comptime llama_8b_fp8_list: List[TuningConfigSM90] = [
 comptime llama_8b_fp8_table = Table(llama_8b_fp8_list, "llama_8b_fp8")
 
 
-def matmul_dispatch_sm90_fp8[
+fn matmul_dispatch_sm90_fp8[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -654,7 +654,7 @@ def matmul_dispatch_sm90_fp8[
         return DISPATCH_HIT
 
     @inline(.nodebug)
-    def _dispatch[entry: TuningConfigSM90]() raises {imm}:
+    fn _dispatch[entry: TuningConfigSM90]() raises {imm}:
         comptime config = MatmulConfig[a_type, b_type, c_type, transpose_b](
             block_tile_shape=entry.block_tile_shape,
             mma_shape=entry.mma_shape,
@@ -674,7 +674,7 @@ def matmul_dispatch_sm90_fp8[
         ](c, a, b, ctx, epilogue_fn=epilogue_fn, compute_fn=compute_fn)
 
     @inline(.nodebug)
-    def _search[
+    fn _search[
         T: Table[TuningConfigSM90], domain: List[Int] = List[Int]()
     ]() raises {imm} -> Int:
         comptime m_values = T.query_values[Int, domain=domain](
@@ -805,7 +805,7 @@ def matmul_dispatch_sm90_fp8[
 # ===----------------------------------------------------------------------=== #
 
 
-def matmul_dispatch_sm90_bf16_fp32[
+fn matmul_dispatch_sm90_bf16_fp32[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1009,7 +1009,7 @@ def matmul_dispatch_sm90_bf16_fp32[
     comptime tuning_table = Table(tuning_list, "tuning_table_bf16")
 
     @inline(.nodebug)
-    def _dispatch[entry: TuningConfigSM90]() raises {imm}:
+    fn _dispatch[entry: TuningConfigSM90]() raises {imm}:
         comptime config = MatmulConfig[a_type, b_type, c_type, transpose_b](
             block_tile_shape=entry.block_tile_shape,
             mma_shape=entry.mma_shape,
@@ -1042,7 +1042,7 @@ def matmul_dispatch_sm90_bf16_fp32[
             ](c, a, b, ctx, epilogue_fn=epilogue_fn, compute_fn=compute_fn)
 
     @inline(.nodebug)
-    def _search[
+    fn _search[
         T: Table[TuningConfigSM90],
         domain: List[Int] = List[Int](),
     ]() raises {imm} -> Int:
@@ -1067,11 +1067,11 @@ def matmul_dispatch_sm90_bf16_fp32[
         return DISPATCH_MISS
 
     @inline(.always)
-    def rule_eq_nk(x: TuningConfigSM90) {} -> Bool:
+    fn rule_eq_nk(x: TuningConfigSM90) {} -> Bool:
         return x.K == static_K and x.N == static_N
 
     @inline(.always)
-    def rule_eq_nk_group[
+    fn rule_eq_nk_group[
         group: TuningGroup
     ](x: TuningConfigSM90,) {} -> Bool:
         return rule_eq_nk(x) and x.dispatch_group == group
@@ -1133,7 +1133,7 @@ def matmul_dispatch_sm90_bf16_fp32[
                     16,
                 )
 
-                def config_fn(
+                fn config_fn(
                     m: Int,
                 ) {} -> MatmulConfigSM90[a_type, b_type, c_type, transpose_b]:
                     return swapAB_smallM[
@@ -1812,7 +1812,7 @@ def matmul_dispatch_sm90_bf16_fp32[
                     a_type, b_type, c_type, transpose_b
                 ](m, pdl_level)
 
-                def config_fn_small(
+                fn config_fn_small(
                     m_val: Int,
                 ) {} -> MatmulConfigSM90[a_type, b_type, c_type, transpose_b]:
                     return swapAB_smallM_ceildiv[
@@ -1858,7 +1858,7 @@ def matmul_dispatch_sm90_bf16_fp32[
                     a_type, b_type, c_type, transpose_b
                 ](m, pdl_level)
 
-                def config_fn_mid(
+                fn config_fn_mid(
                     m_val: Int,
                 ) {} -> MatmulConfigSM90[a_type, b_type, c_type, transpose_b]:
                     return swapAB_midM_linear[
@@ -1901,7 +1901,7 @@ def matmul_dispatch_sm90_bf16_fp32[
                     a_type, b_type, c_type, transpose_b
                 ](m, pdl_level)
 
-                def config_fn_large(
+                fn config_fn_large(
                     m_val: Int,
                 ) {} -> MatmulConfigSM90[a_type, b_type, c_type, transpose_b]:
                     return swapAB_largeM_clustered[
@@ -1938,13 +1938,13 @@ def matmul_dispatch_sm90_bf16_fp32[
                         )
                         return DISPATCH_HIT
 
-        def get_k_groups[N: Int]() -> Optional[Int]:
+        fn get_k_groups[N: Int]() -> Optional[Int]:
             comptime if N == 1536:
                 return None
             else:
                 return 1
 
-        def get_consumer_groups[N: Int]() -> Optional[Int]:
+        fn get_consumer_groups[N: Int]() -> Optional[Int]:
             comptime if N == 1536:
                 return 1
             else:
@@ -2020,11 +2020,11 @@ def matmul_dispatch_sm90_bf16_fp32[
     return DISPATCH_MISS
 
 
-def _find_largest_bn_for_sm90_matmul[dtype: DType, N: Int]() -> Int:
+fn _find_largest_bn_for_sm90_matmul[dtype: DType, N: Int]() -> Int:
     comptime if N % 8 != 0:
         return -1
 
-    def _get_max_bn() -> Int:
+    fn _get_max_bn() -> Int:
         # For float8_e4m3fn maximum BN that will not result in register spilling is 160
         var BN = 160 if dtype == DType.float8_e4m3fn else 256
         while BN >= 8:

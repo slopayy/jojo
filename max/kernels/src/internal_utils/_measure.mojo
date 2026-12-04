@@ -28,7 +28,7 @@ from std.utils.coord import Coord
 # ===----------------------------------------------------------------------=== #
 
 
-def kl_div(
+fn kl_div(
     x: SIMD, y: type_of(x)
 ) -> type_of(x) where x.dtype.is_floating_point():
     """Elementwise function for computing Kullback-Leibler divergence.
@@ -51,7 +51,7 @@ def kl_div(
     )
 
 
-def kl_div[
+fn kl_div[
     dtype: DType, //
 ](
     output: UnsafePointer[mut=True, Scalar[dtype], _],
@@ -60,7 +60,7 @@ def kl_div[
     len: Int,
     ctx: DeviceContext,
 ) raises where dtype.is_floating_point():
-    def kl_div_elementwise[
+    fn kl_div_elementwise[
         simd_width: Int, alignment: Int = 1
     ](idx: Coord) {var}:
         output.store(
@@ -74,7 +74,7 @@ def kl_div[
     elementwise[simd_width_of[dtype]()](kl_div_elementwise, Coord(len), ctx)
 
 
-def kl_div[
+fn kl_div[
     dtype: DType, //, out_type: DType = .float64
 ](
     x: UnsafePointer[mut=False, Scalar[dtype], _],
@@ -87,7 +87,7 @@ def kl_div[
     var accum_simd = SIMD[out_type, simd_width](0)
     var accum_scalar = Scalar[out_type](0)
 
-    def kl_div_elementwise[simd_width: Int](idx: Int) {x, y, mut}:
+    fn kl_div_elementwise[simd_width: Int](idx: Int) {x, y, mut}:
         var xi = x.load[width=simd_width](idx).cast[out_type]()
         var yi = y.load[width=simd_width](idx).cast[out_type]()
         var kl = kl_div(xi, yi)
@@ -109,7 +109,7 @@ def kl_div[
 # ===----------------------------------------------------------------------=== #
 
 
-def correlation[
+fn correlation[
     dtype: DType, //, out_type: DType = dtype
 ](
     u: UnsafePointer[mut=False, Scalar[dtype], _],
@@ -160,8 +160,8 @@ def correlation[
 
     var w_val: UnsafePointer[w_list.T, origin_of(w_list)] = w_list.unsafe_ptr()
 
-    def accumulate[weighted: Bool]() {u, v, len, mut}:
-        def apply_wfn[simd_width: Int](idx: Int) {u, v, mut}:
+    fn accumulate[weighted: Bool]() {u, v, len, mut}:
+        fn apply_wfn[simd_width: Int](idx: Int) {u, v, mut}:
             var ui = u.load[width=simd_width](idx).cast[out_type]() - umu
             var vi = v.load[width=simd_width](idx).cast[out_type]() - vmu
             var uw = ui
@@ -196,7 +196,7 @@ def correlation[
     return (uv / sqrt(uu * vv)).clamp(-1, 1)
 
 
-def uncentered_unweighted_correlation[
+fn uncentered_unweighted_correlation[
     dtype: DType, //, out_type: DType = dtype
 ](
     u: UnsafePointer[mut=False, Scalar[dtype], _],
@@ -230,7 +230,7 @@ def uncentered_unweighted_correlation[
 # ===----------------------------------------------------------------------=== #
 
 
-def cosine[
+fn cosine[
     dtype: DType,
     //,
 ](
@@ -256,7 +256,7 @@ def cosine[
     )
 
 
-def relative_difference[
+fn relative_difference[
     dtype: DType,
     //,
 ](
@@ -288,7 +288,7 @@ def relative_difference[
 # ===----------------------------------------------------------------------=== #
 
 
-def _sqrt[
+fn _sqrt[
     dtype: DType, //
 ](
     output: UnsafePointer[mut=True, Scalar[dtype], _],
@@ -296,7 +296,7 @@ def _sqrt[
     len: Int,
     ctx: DeviceContext,
 ) raises:
-    def apply_fn[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
+    fn apply_fn[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
         output.store(
             idx[0].value(),
             rebind[SIMD[dtype, simd_width]](
@@ -307,7 +307,7 @@ def _sqrt[
     elementwise[simd_width_of[dtype]()](apply_fn, Coord(len), ctx)
 
 
-def _mul[
+fn _mul[
     dtype: DType, //
 ](
     output: UnsafePointer[mut=True, Scalar[dtype], _],
@@ -316,7 +316,7 @@ def _mul[
     len: Int,
     ctx: DeviceContext,
 ) raises:
-    def apply_fn[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
+    fn apply_fn[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
         output.store(
             idx[0].value(),
             rebind[SIMD[dtype, simd_width]](
@@ -328,7 +328,7 @@ def _mul[
     elementwise[simd_width_of[dtype]()](apply_fn, Coord(len), ctx)
 
 
-def _div[
+fn _div[
     dtype: DType, //
 ](
     output: UnsafePointer[mut=True, Scalar[dtype], _],
@@ -337,7 +337,7 @@ def _div[
     len: Int,
     ctx: DeviceContext,
 ) raises:
-    def apply_fn[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
+    fn apply_fn[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
         output.store(
             idx[0].value(),
             rebind[SIMD[dtype, simd_width]](
@@ -349,7 +349,7 @@ def _div[
     elementwise[simd_width_of[dtype]()](apply_fn, Coord(len), ctx)
 
 
-def _sum[
+fn _sum[
     dtype: DType, //
 ](src: UnsafePointer[mut=False, Scalar[dtype], _], len: Int) raises -> Scalar[
     dtype
@@ -357,7 +357,7 @@ def _sum[
     return sum(Span[Scalar[dtype]](unsafe_ptr=src, length=len))
 
 
-def _mean[
+fn _mean[
     dtype: DType, //
 ](src: UnsafePointer[mut=False, Scalar[dtype], _], len: Int) raises -> Scalar[
     dtype
@@ -365,7 +365,7 @@ def _mean[
     return mean(Span[Scalar[dtype]](unsafe_ptr=src, length=len))
 
 
-def _dot[
+fn _dot[
     dtype: DType, //, out_type: DType = dtype
 ](
     x: UnsafePointer[mut=False, Scalar[dtype], _],
@@ -378,7 +378,7 @@ def _dot[
     var accum_simd = SIMD[out_type, simd_width](0)
     var accum_scalar = Scalar[out_type](0)
 
-    def apply_fn[simd_width: Int](idx: Int) {x, y, mut}:
+    fn apply_fn[simd_width: Int](idx: Int) {x, y, mut}:
         var xi = x.load[width=simd_width](idx).cast[out_type]()
         var yi = y.load[width=simd_width](idx).cast[out_type]()
 

@@ -81,7 +81,7 @@ comptime NEG_INF = Float32(-3.0e38)
 
 
 @inline(.always)
-def _threadgroup_barrier_mem_none():
+fn _threadgroup_barrier_mem_none():
     """Threadgroup execution barrier with no memory fence.
 
     `max.gpu.barrier()` hardcodes `mem_threadgroup` (a full LDS fence); this
@@ -96,7 +96,7 @@ def _threadgroup_barrier_mem_none():
 
 
 @inline(.always)
-def _prevent_inst_reorder[warp_scope: Bool = False](opaque_len: Int):
+fn _prevent_inst_reorder[warp_scope: Bool = False](opaque_len: Int):
     """Never-executing scheduler fence -- no runtime cost, no kernel arg.
 
     Emits a barrier inside an always-false branch (`opaque_len < 0`) so it stays
@@ -146,7 +146,7 @@ comptime _SOFTMAX_FRAG_ROWS = 2  # M5 lane owns rows {rb, rb+8} of each 16x16 su
 
 
 @inline(.always)
-def _softmax_seed_sink(
+fn _softmax_seed_sink(
     mut sm_m: Array[Float32, _SOFTMAX_FRAG_ROWS],
     mut sm_l: Array[Float32, _SOFTMAX_FRAG_ROWS],
     sink_weight: Float32,
@@ -166,7 +166,7 @@ def _softmax_seed_sink(
 
 
 @inline(.always)
-def _softmax_row_max[
+fn _softmax_row_max[
     num_n_mmas: Int
 ](
     scores: MmaOpApple[.float32, DType.float32, 1, num_n_mmas].AccumType,
@@ -193,7 +193,7 @@ def _softmax_row_max[
 
 
 @inline(.always)
-def _softmax_update[
+fn _softmax_update[
     num_n_mmas: Int, out_num_n_mmas: Int
 ](
     mut sm_m: Array[Float32, _SOFTMAX_FRAG_ROWS],
@@ -261,7 +261,7 @@ def _softmax_update[
 
 
 @inline(.always)
-def _softmax_normalize[
+fn _softmax_normalize[
     out_num_n_mmas: Int
 ](
     sm_l: Array[Float32, _SOFTMAX_FRAG_ROWS],
@@ -295,7 +295,7 @@ def _softmax_normalize[
 # Prefill kernel: one simdgroup per (q_tile, head, batch).
 # Grid (num_q_tiles, num_heads, batch); block = WARP_SIZE.
 # ===-------------------------------------------------------------------=== #
-def fa_prefill_apple_core[
+fn fa_prefill_apple_core[
     q_type: DType,
     output_type: DType,
     p_type: DType,
@@ -881,7 +881,7 @@ def fa_prefill_apple_core[
 # overload) signature; enqueues the prefill kernel. Dispatches the runtime
 # `_depth` to a compile-time `Depth` specialization over multiples of 16.
 # ===-------------------------------------------------------------------=== #
-def fa_prefill_apple[
+fn fa_prefill_apple[
     output_type: DType,
     k_t: MHAOperand,
     v_t: MHAOperand,
@@ -996,7 +996,7 @@ def fa_prefill_apple[
         comptime D = di * MMA_DIM
         if depth == D:
 
-            def _enqueue[sg: Int]() raises {var}:
+            fn _enqueue[sg: Int]() raises {var}:
                 comptime core_kernel = fa_prefill_apple_core[
                     q_type,
                     output_type,
@@ -1040,7 +1040,7 @@ def fa_prefill_apple[
                     block_dim=sg * WARP_SIZE,
                 )
 
-            def _dispatch[sg: Int]() raises {var}:
+            fn _dispatch[sg: Int]() raises {var}:
                 _enqueue[sg]()
 
             match sg_env:

@@ -18,7 +18,7 @@ from std.reflection.type_info import _unqualified_type_name
 
 
 @inline(.nodebug)
-def _constrained_conforms_to[
+fn _constrained_conforms_to[
     cond: Bool,
     *,
     Parent: AnyType,
@@ -51,7 +51,7 @@ def _constrained_conforms_to[
 
 
 @inline(.nodebug)
-def _field_conforms_to_error[
+fn _field_conforms_to_error[
     *,
     Parent: AnyType,
     FieldIndex: Int,

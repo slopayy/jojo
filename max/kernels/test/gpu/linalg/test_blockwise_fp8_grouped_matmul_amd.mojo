@@ -47,7 +47,7 @@ from linalg.grouped_matmul_sm100_blockwise_fp8 import (
 from std.utils.index import Index
 
 
-def test_grouped_blockwise_fp8_matmul_amd[
+fn test_grouped_blockwise_fp8_matmul_amd[
     c_type: DType,
     num_experts: Int,
     N: Int,
@@ -335,7 +335,7 @@ def test_grouped_blockwise_fp8_matmul_amd[
     print("   PASSED")
 
 
-def test_grouped_static_grid_z[
+fn test_grouped_static_grid_z[
     c_type: DType,
     num_experts: Int,
     N: Int,
@@ -503,7 +503,7 @@ def test_grouped_static_grid_z[
     print("   PASSED")
 
 
-def test_grouped_decode_grid_m_cap_capture_safety[
+fn test_grouped_decode_grid_m_cap_capture_safety[
     c_type: DType,
     num_experts: Int,
     N: Int,
@@ -729,7 +729,7 @@ def test_grouped_decode_grid_m_cap_capture_safety[
     print("   PASSED")
 
 
-def test_grouped_grid_y_decode_bounded_bitidentity[
+fn test_grouped_grid_y_decode_bounded_bitidentity[
     c_type: DType,
     num_experts: Int,
     N: Int,
@@ -952,7 +952,7 @@ def test_grouped_grid_y_decode_bounded_bitidentity[
     print("   PASSED")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         # Small shape vs CPU fp32 oracle: uneven rows, a zero-row expert, a
         # skipped -1 slot, and partial-tile counts (37, 63).

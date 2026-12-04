@@ -39,7 +39,7 @@ comptime max_y = 1.12
 
 
 @inline(.always)
-def mandelbrot_kernel[
+fn mandelbrot_kernel[
     simd_width: SIMDLength
 ](c: ComplexSIMD[float_type, simd_width]) -> SIMD[int_type, simd_width]:
     """A vectorized implementation of the inner mandelbrot computation."""
@@ -57,7 +57,7 @@ def mandelbrot_kernel[
     return iters
 
 
-def mandelbrot(out_ptr: MutPointer[Scalar[int_type], MutAnyOrigin]):
+fn mandelbrot(out_ptr: MutPointer[Scalar[int_type], MutAnyOrigin]):
     # Each task gets a row.
     var row = global_idx.x
     if row >= height:
@@ -69,7 +69,7 @@ def mandelbrot(out_ptr: MutPointer[Scalar[int_type], MutAnyOrigin]):
     comptime scale_y = (max_y - min_y) / height
 
     @inline(.always)
-    def compute_vector[simd_width: Int](col: Int) {mut}:
+    fn compute_vector[simd_width: Int](col: Int) {mut}:
         """Each time we operate on a `simd_width` vector of pixels."""
         if col >= width:
             return
@@ -91,13 +91,13 @@ def mandelbrot(out_ptr: MutPointer[Scalar[int_type], MutAnyOrigin]):
     vectorize[simd_width_of[float_type]()](width, compute_vector)
 
 
-def run_mandelbrot(ctx: DeviceContext) raises:
+fn run_mandelbrot(ctx: DeviceContext) raises:
     var out_host = alloc[Scalar[int_type]](width * height)
 
     var out_device = ctx.enqueue_create_buffer[int_type](width * height)
 
     @inline(.always)
-    def run_mandelbrot(ctx: DeviceContext) raises {imm}:
+    fn run_mandelbrot(ctx: DeviceContext) raises {imm}:
         ctx.enqueue_function[mandelbrot](
             out_device,
             grid_dim=(ceildiv(height, BLOCK_SIZE),),
@@ -123,6 +123,6 @@ def run_mandelbrot(ctx: DeviceContext) raises:
     assert_equal(Scalar[int_type](ref_result), accum)
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         run_mandelbrot(ctx)

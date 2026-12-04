@@ -78,7 +78,7 @@ from shmem.ep_comm import fused_silu_nvfp4_interleaved_kernel
 from structured_kernels.trace_buf import GmemTrace, NullTrace
 
 
-def _string_to_int_list(s: String) raises -> List[Int]:
+fn _string_to_int_list(s: String) raises -> List[Int]:
     """Parse `[a, b, c]`, `a,b,c` or `a;b;c` into a `List[Int]`.
 
     kbench splits a swept value on commas, so a per-group list that is
@@ -94,7 +94,7 @@ def _string_to_int_list(s: String) raises -> List[Int]:
     return out^
 
 
-def main() raises:
+fn main() raises:
     comptime N = get_defined_int["N", 4096]()
     comptime K = get_defined_int["K", 7168]()
     comptime num_experts = get_defined_int["num_experts", 8]()
@@ -407,7 +407,7 @@ def main() raises:
 
         ctx.synchronize()
 
-        def _ri(v: Int) -> Int64:
+        fn _ri(v: Int) -> Int64:
             return Int64(v)
 
         comptime b_shape = row_major(Idx[num_experts], Idx[N], Idx[packed_K])
@@ -486,7 +486,7 @@ def main() raises:
         )
 
         @inline(.always)
-        def kernel_launch(
+        fn kernel_launch(
             ctx: DeviceContext, iteration: Int
         ) raises {
             mut cb_a,
@@ -734,7 +734,7 @@ def main() raises:
                         )
 
         @inline(.always)
-        def bench_func(mut b: Bencher) raises {imm}:
+        fn bench_func(mut b: Bencher) raises {imm}:
             bencher_iter_custom(b, kernel_launch, ctx)
 
         var m = Bench()

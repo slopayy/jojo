@@ -16,7 +16,7 @@ from nn.broadcast import broadcast
 
 
 # CHECK-LABEL: test_broadcast_empty_shape
-def test_broadcast_empty_shape():
+fn test_broadcast_empty_shape():
     print("== test_broadcast_empty_shape")
 
     # parameters
@@ -44,7 +44,7 @@ def test_broadcast_empty_shape():
 
 
 # CHECK-LABEL: test_broadcast_same_shape
-def test_broadcast_same_shape():
+fn test_broadcast_same_shape():
     print("== test_broadcast_same_shape")
 
     # parameters
@@ -78,7 +78,7 @@ def test_broadcast_same_shape():
 
 
 # CHECK-LABEL: test_broadcast_single_axis
-def test_broadcast_single_axis():
+fn test_broadcast_single_axis():
     print("== test_broadcast_single_axis")
 
     # parameters
@@ -120,7 +120,7 @@ def test_broadcast_single_axis():
 
 
 # CHECK-LABEL: test_broadcast_multi_axes
-def test_broadcast_multi_axes():
+fn test_broadcast_multi_axes():
     print("== test_broadcast_multi_axes")
 
     # parameters
@@ -174,7 +174,7 @@ def test_broadcast_multi_axes():
     print(output[1, 1, 2])
 
 
-def test_broadcast_multi_axes_nested():
+fn test_broadcast_multi_axes_nested():
     # parameters
     comptime input_layout = row_major[2, 1, 2, 1, 2]()
     comptime output_layout = row_major[2, 2, 2, 2, 2]()
@@ -261,7 +261,7 @@ def test_broadcast_multi_axes_nested():
     print(output[1, 1, 1, 1, 1])
 
 
-def main():
+fn main():
     test_broadcast_empty_shape()
     test_broadcast_same_shape()
     test_broadcast_single_axis()

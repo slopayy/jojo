@@ -22,12 +22,12 @@ from std.utils import IndexList
 from std.utils.numerics import min_or_neg_inf
 
 
-def fill_buffer[dtype: DType](buf: TileTensor[mut=True, dtype, ...]):
+fn fill_buffer[dtype: DType](buf: TileTensor[mut=True, dtype, ...]):
     for j in range(buf.num_elements()):
         buf.raw_store(j, Scalar[dtype](j) + 1)
 
 
-def assert_allclose[
+fn assert_allclose[
     dtype: DType
 ](
     h_output_ref: TileTensor[dtype, ...],
@@ -37,7 +37,7 @@ def assert_allclose[
         assert_almost_equal(h_output_ref.raw_load(i), h_output_gpu.raw_load(i))
 
 
-def test_stencil_avg_pool(ctx: DeviceContext) raises:
+fn test_stencil_avg_pool(ctx: DeviceContext) raises:
     print("== test_stencil_avg_pool")
     comptime rank = 4
     comptime stencil_rank = 2
@@ -79,7 +79,7 @@ def test_stencil_avg_pool(ctx: DeviceContext) raises:
     var d_input = d_input_managed.device_tensor()
     var d_output = d_output_managed.device_tensor()
 
-    def map_fn_gpu(
+    fn map_fn_gpu(
         point: IndexList[stencil_rank, ...],
     ) {} -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](point[0], point[1])
@@ -88,23 +88,23 @@ def test_stencil_avg_pool(ctx: DeviceContext) raises:
         )
         return lower_bound, upper_bound
 
-    def dilation_fn_gpu(dim: Int) {} -> Int:
+    fn dilation_fn_gpu(dim: Int) {} -> Int:
         return 1
 
     @inline(.always)
-    def load_fn_gpu[
+    fn load_fn_gpu[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {var d_input,} -> SIMD[dtype, simd_width]:
         return rebind[SIMD[dtype, simd_width]](
             d_input.load_linear[width=simd_width](point)
         )
 
-    def avg_pool_compute_init_gpu[
+    fn avg_pool_compute_init_gpu[
         simd_width: Int
     ]() {} -> SIMD[dtype, simd_width]:
         return SIMD[dtype, simd_width](0)
 
-    def avg_pool_compute_gpu[
+    fn avg_pool_compute_gpu[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -114,7 +114,7 @@ def test_stencil_avg_pool(ctx: DeviceContext) raises:
         return val + result
 
     @inline(.always)
-    def avg_pool_compute_finalize_gpu[
+    fn avg_pool_compute_finalize_gpu[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var d_output,
@@ -147,7 +147,7 @@ def test_stencil_avg_pool(ctx: DeviceContext) raises:
 
     d_output_managed.to_host()
 
-    def map_fn_cpu(
+    fn map_fn_cpu(
         point: IndexList[stencil_rank, ...],
     ) {} -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](point[0], point[1])
@@ -156,23 +156,23 @@ def test_stencil_avg_pool(ctx: DeviceContext) raises:
         )
         return lower_bound, upper_bound
 
-    def dilation_fn_cpu(dim: Int) {} -> Int:
+    fn dilation_fn_cpu(dim: Int) {} -> Int:
         return 1
 
     @inline(.always)
-    def load_fn_ref[
+    fn load_fn_ref[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {var h_input,} -> SIMD[dtype, simd_width]:
         return rebind[SIMD[dtype, simd_width]](
             h_input.load_linear[width=simd_width](point)
         )
 
-    def avg_pool_compute_init_cpu[
+    fn avg_pool_compute_init_cpu[
         simd_width: Int
     ]() {} -> SIMD[dtype, simd_width]:
         return SIMD[dtype, simd_width](0)
 
-    def avg_pool_compute_cpu[
+    fn avg_pool_compute_cpu[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -182,7 +182,7 @@ def test_stencil_avg_pool(ctx: DeviceContext) raises:
         return val + result
 
     @inline(.always)
-    def avg_pool_compute_finalize_ref[
+    fn avg_pool_compute_finalize_ref[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var h_output_ref,
@@ -215,7 +215,7 @@ def test_stencil_avg_pool(ctx: DeviceContext) raises:
         print("")
 
 
-def test_stencil_avg_pool_padded(ctx: DeviceContext) raises:
+fn test_stencil_avg_pool_padded(ctx: DeviceContext) raises:
     print("== test_stencil_avg_pool_padded")
     comptime rank = 4
     comptime stencil_rank = 2
@@ -259,7 +259,7 @@ def test_stencil_avg_pool_padded(ctx: DeviceContext) raises:
     var d_input = d_input_managed.device_tensor()
     var d_output = d_output_managed.device_tensor()
 
-    def map_fn_gpu(
+    fn map_fn_gpu(
         point: IndexList[stencil_rank, ...],
     ) {} -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](
@@ -270,23 +270,23 @@ def test_stencil_avg_pool_padded(ctx: DeviceContext) raises:
         )
         return lower_bound, upper_bound
 
-    def dilation_fn_gpu(dim: Int) {} -> Int:
+    fn dilation_fn_gpu(dim: Int) {} -> Int:
         return 1
 
     @inline(.always)
-    def load_fn_gpu[
+    fn load_fn_gpu[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {var d_input,} -> SIMD[dtype, simd_width]:
         return rebind[SIMD[dtype, simd_width]](
             d_input.load_linear[width=simd_width](point)
         )
 
-    def avg_pool_compute_init_gpu[
+    fn avg_pool_compute_init_gpu[
         simd_width: Int
     ]() {} -> SIMD[dtype, simd_width]:
         return SIMD[dtype, simd_width](0)
 
-    def avg_pool_compute_gpu[
+    fn avg_pool_compute_gpu[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -296,7 +296,7 @@ def test_stencil_avg_pool_padded(ctx: DeviceContext) raises:
         return val + result
 
     @inline(.always)
-    def avg_pool_compute_finalize_gpu[
+    fn avg_pool_compute_finalize_gpu[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var d_output,
@@ -329,7 +329,7 @@ def test_stencil_avg_pool_padded(ctx: DeviceContext) raises:
 
     d_output_managed.to_host()
 
-    def map_fn_cpu(
+    fn map_fn_cpu(
         point: IndexList[stencil_rank, ...],
     ) {} -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](
@@ -340,23 +340,23 @@ def test_stencil_avg_pool_padded(ctx: DeviceContext) raises:
         )
         return lower_bound, upper_bound
 
-    def dilation_fn_cpu(dim: Int) {} -> Int:
+    fn dilation_fn_cpu(dim: Int) {} -> Int:
         return 1
 
     @inline(.always)
-    def load_fn_ref[
+    fn load_fn_ref[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {var h_input,} -> SIMD[dtype, simd_width]:
         return rebind[SIMD[dtype, simd_width]](
             h_input.load_linear[width=simd_width](point)
         )
 
-    def avg_pool_compute_init_cpu[
+    fn avg_pool_compute_init_cpu[
         simd_width: Int
     ]() {} -> SIMD[dtype, simd_width]:
         return SIMD[dtype, simd_width](0)
 
-    def avg_pool_compute_cpu[
+    fn avg_pool_compute_cpu[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -366,7 +366,7 @@ def test_stencil_avg_pool_padded(ctx: DeviceContext) raises:
         return val + result
 
     @inline(.always)
-    def avg_pool_compute_finalize_ref[
+    fn avg_pool_compute_finalize_ref[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var h_output_ref,
@@ -400,7 +400,7 @@ def test_stencil_avg_pool_padded(ctx: DeviceContext) raises:
         print("")
 
 
-def test_stencil_avg_pool_stride_2(ctx: DeviceContext) raises:
+fn test_stencil_avg_pool_stride_2(ctx: DeviceContext) raises:
     print("== test_stencil_avg_pool_stride_2")
     comptime rank = 4
     comptime stencil_rank = 2
@@ -442,7 +442,7 @@ def test_stencil_avg_pool_stride_2(ctx: DeviceContext) raises:
     var d_input = d_input_managed.device_tensor()
     var d_output = d_output_managed.device_tensor()
 
-    def map_fn_gpu(
+    fn map_fn_gpu(
         point: IndexList[stencil_rank, ...],
     ) {} -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](
@@ -454,23 +454,23 @@ def test_stencil_avg_pool_stride_2(ctx: DeviceContext) raises:
         )
         return lower_bound, upper_bound
 
-    def dilation_fn_gpu(dim: Int) {} -> Int:
+    fn dilation_fn_gpu(dim: Int) {} -> Int:
         return 1
 
     @inline(.always)
-    def load_fn_gpu[
+    fn load_fn_gpu[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {var d_input,} -> SIMD[dtype, simd_width]:
         return rebind[SIMD[dtype, simd_width]](
             d_input.load_linear[width=simd_width](point)
         )
 
-    def avg_pool_compute_init_gpu[
+    fn avg_pool_compute_init_gpu[
         simd_width: Int
     ]() {} -> SIMD[dtype, simd_width]:
         return SIMD[dtype, simd_width](0)
 
-    def avg_pool_compute_gpu[
+    fn avg_pool_compute_gpu[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -480,7 +480,7 @@ def test_stencil_avg_pool_stride_2(ctx: DeviceContext) raises:
         return val + result
 
     @inline(.always)
-    def avg_pool_compute_finalize_gpu[
+    fn avg_pool_compute_finalize_gpu[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var d_output,
@@ -513,7 +513,7 @@ def test_stencil_avg_pool_stride_2(ctx: DeviceContext) raises:
 
     d_output_managed.to_host()
 
-    def map_fn_cpu(
+    fn map_fn_cpu(
         point: IndexList[stencil_rank, ...],
     ) {} -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](
@@ -525,23 +525,23 @@ def test_stencil_avg_pool_stride_2(ctx: DeviceContext) raises:
         )
         return lower_bound, upper_bound
 
-    def dilation_fn_cpu(dim: Int) {} -> Int:
+    fn dilation_fn_cpu(dim: Int) {} -> Int:
         return 1
 
     @inline(.always)
-    def load_fn_ref[
+    fn load_fn_ref[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {var h_input,} -> SIMD[dtype, simd_width]:
         return rebind[SIMD[dtype, simd_width]](
             h_input.load_linear[width=simd_width](point)
         )
 
-    def avg_pool_compute_init_cpu[
+    fn avg_pool_compute_init_cpu[
         simd_width: Int
     ]() {} -> SIMD[dtype, simd_width]:
         return SIMD[dtype, simd_width](0)
 
-    def avg_pool_compute_cpu[
+    fn avg_pool_compute_cpu[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -551,7 +551,7 @@ def test_stencil_avg_pool_stride_2(ctx: DeviceContext) raises:
         return val + result
 
     @inline(.always)
-    def avg_pool_compute_finalize_ref[
+    fn avg_pool_compute_finalize_ref[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var h_output_ref,
@@ -585,7 +585,7 @@ def test_stencil_avg_pool_stride_2(ctx: DeviceContext) raises:
         print("")
 
 
-def test_stencil_gpu_max_pool(ctx: DeviceContext) raises:
+fn test_stencil_gpu_max_pool(ctx: DeviceContext) raises:
     print("== test_stencil_gpu_max_pool")
     comptime rank = 4
     comptime stencil_rank = 2
@@ -632,7 +632,7 @@ def test_stencil_gpu_max_pool(ctx: DeviceContext) raises:
     var d_input = d_input_managed.device_tensor()
     var d_output = d_output_managed.device_tensor()
 
-    def map_fn_gpu(
+    fn map_fn_gpu(
         point: IndexList[stencil_rank, ...],
     ) {} -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](
@@ -644,23 +644,23 @@ def test_stencil_gpu_max_pool(ctx: DeviceContext) raises:
         )
         return lower_bound, upper_bound
 
-    def dilation_fn_gpu(dim: Int) {} -> Int:
+    fn dilation_fn_gpu(dim: Int) {} -> Int:
         return dilation
 
     @inline(.always)
-    def load_fn_gpu[
+    fn load_fn_gpu[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {var d_input,} -> SIMD[dtype, simd_width]:
         return rebind[SIMD[dtype, simd_width]](
             d_input.load_linear[width=simd_width](point)
         )
 
-    def max_pool_compute_init_gpu[
+    fn max_pool_compute_init_gpu[
         simd_width: Int
     ]() {} -> SIMD[dtype, simd_width]:
         return min_or_neg_inf[dtype]()
 
-    def max_pool_compute_gpu[
+    fn max_pool_compute_gpu[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -670,7 +670,7 @@ def test_stencil_gpu_max_pool(ctx: DeviceContext) raises:
         return max(val, result)
 
     @inline(.always)
-    def max_pool_compute_finalize_gpu[
+    fn max_pool_compute_finalize_gpu[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var d_output,
@@ -702,7 +702,7 @@ def test_stencil_gpu_max_pool(ctx: DeviceContext) raises:
 
     d_output_managed.to_host()
 
-    def map_fn_cpu(
+    fn map_fn_cpu(
         point: IndexList[stencil_rank, ...],
     ) {} -> Tuple[IndexList[stencil_rank], IndexList[stencil_rank]]:
         var lower_bound = IndexList[stencil_rank](
@@ -714,23 +714,23 @@ def test_stencil_gpu_max_pool(ctx: DeviceContext) raises:
         )
         return lower_bound, upper_bound
 
-    def dilation_fn_cpu(dim: Int) {} -> Int:
+    fn dilation_fn_cpu(dim: Int) {} -> Int:
         return dilation
 
     @inline(.always)
-    def load_fn_ref[
+    fn load_fn_ref[
         simd_width: Int, dtype: DType
     ](point: IndexList[rank, ...]) {var h_input,} -> SIMD[dtype, simd_width]:
         return rebind[SIMD[dtype, simd_width]](
             h_input.load_linear[width=simd_width](point)
         )
 
-    def max_pool_compute_init_cpu[
+    fn max_pool_compute_init_cpu[
         simd_width: Int
     ]() {} -> SIMD[dtype, simd_width]:
         return min_or_neg_inf[dtype]()
 
-    def max_pool_compute_cpu[
+    fn max_pool_compute_cpu[
         simd_width: SIMDLength
     ](
         point: IndexList[rank, ...],
@@ -740,7 +740,7 @@ def test_stencil_gpu_max_pool(ctx: DeviceContext) raises:
         return max(val, result)
 
     @inline(.always)
-    def max_pool_compute_finalize_ref[
+    fn max_pool_compute_finalize_ref[
         simd_width: SIMDLength
     ](point: IndexList[rank, ...], val: SIMD[dtype, simd_width]) {
         var h_output_ref,
@@ -773,7 +773,7 @@ def test_stencil_gpu_max_pool(ctx: DeviceContext) raises:
         print("")
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         test_stencil_avg_pool(ctx)
         test_stencil_avg_pool_padded(ctx)

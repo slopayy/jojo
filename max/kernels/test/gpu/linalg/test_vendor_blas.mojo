@@ -22,7 +22,7 @@ from linalg.matmul.gpu import matmul_kernel_naive
 from std.testing import assert_almost_equal
 
 
-def test_vendor_blas[
+fn test_vendor_blas[
     dtype: DType, transpose_b: Bool
 ](*, M: Int, N: Int, K: Int, ctx: DeviceContext) raises:
     var a_host = ctx.enqueue_create_host_buffer[dtype](M * K)
@@ -126,7 +126,7 @@ def test_vendor_blas[
     _ = c_device_ref
 
 
-def dispatch_test_vendor_blas[
+fn dispatch_test_vendor_blas[
     transpose_b: Bool
 ](*, M: Int, N: Int, K: Int, ctx: DeviceContext) raises:
     test_vendor_blas[dtype=.bfloat16, transpose_b=transpose_b](
@@ -137,7 +137,7 @@ def dispatch_test_vendor_blas[
     )
 
 
-def test_vendor_blas_multi_gpu() raises:
+fn test_vendor_blas_multi_gpu() raises:
     """Test vendor BLAS on multiple GPUs to ensure device contexts work correctly.
     """
 
@@ -186,7 +186,7 @@ def test_vendor_blas_multi_gpu() raises:
             )
 
 
-def main() raises:
+fn main() raises:
     with DeviceContext() as ctx:
         dispatch_test_vendor_blas[transpose_b=True](M=550, N=2048, K=8, ctx=ctx)
         dispatch_test_vendor_blas[transpose_b=False](M=63, N=65, K=66, ctx=ctx)

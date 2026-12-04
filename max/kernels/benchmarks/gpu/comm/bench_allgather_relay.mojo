@@ -75,7 +75,7 @@ comptime dtype = DType.bfloat16
 
 
 @inline(.always)
-def _pattern(gpu_rank: Int, j: Int) -> Scalar[dtype]:
+fn _pattern(gpu_rank: Int, j: Int) -> Scalar[dtype]:
     # 251 is the largest prime < 256; using a prime avoids power-of-two
     # aliasing between the rank term and the index term.
     return Scalar[dtype](Scalar[dtype](gpu_rank + 1) + Scalar[dtype](j % 251))
@@ -84,7 +84,7 @@ def _pattern(gpu_rank: Int, j: Int) -> Scalar[dtype]:
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(256))
 )
-def _check_kernel(
+fn _check_kernel(
     out_ptr: MutPointer[Scalar[dtype], MutAnyOrigin],
     length: Int32,
     src_rank: Int32,
@@ -101,7 +101,7 @@ def _check_kernel(
             first_bad[] = Int32(i) + 1
 
 
-def main() raises:
+fn main() raises:
     var mode = arg_parse("mode", String("compare"))
     var iters = arg_parse("iters", 20)
     var warmup = arg_parse("warmup", 5)
@@ -188,15 +188,15 @@ def main() raises:
     ]
 
     @inline(.always)
-    def in_tile(rank: Int, length: Int) {imm} -> InTileType:
+    fn in_tile(rank: Int, length: Int) {imm} -> InTileType:
         return TileTensor(in_ptrs[rank], row_major(length)).as_imm()
 
     @inline(.always)
-    def out_tile(rank: Int, src: Int, length: Int) {imm} -> OutTileType:
+    fn out_tile(rank: Int, src: Int, length: Int) {imm} -> OutTileType:
         return TileTensor(out_ptrs[rank * GROUP + src], row_major(length))
 
     @inline(.always)
-    def launch_baseline(
+    fn launch_baseline(
         rank: Int,
         ctx: DeviceContext,
         length: Int,
@@ -236,14 +236,14 @@ def main() raises:
     comptime sm_version = DeviceContext.default_device_info.version
 
     @inline(.always)
-    def table_recipe(length: Int) {imm} -> RelayTuningConfig:
+    fn table_recipe(length: Int) {imm} -> RelayTuningConfig:
         """The recipe `allgather` would pick for a shard of this size."""
         return dispatch_select_comm_config[
             GROUP, sm_version, allgather_relay_tuning_table
         ](length * size_of[dtype]())
 
     @inline(.always)
-    def launch_relay(
+    fn launch_relay(
         rank: Int,
         ctx: DeviceContext,
         length: Int,
@@ -308,7 +308,7 @@ def main() raises:
         )
 
     @inline(.always)
-    def verify(label: String, length: Int) raises {imm}:
+    fn verify(label: String, length: Int) raises {imm}:
         for gpu_idx in range(WORLD):
             var ctx = list_of_ctx[gpu_idx]
             var group_base = ualign_down(gpu_idx, GROUP)
@@ -341,7 +341,7 @@ def main() raises:
     var times_ms = List[Float64](length=WORLD, fill=0.0)
 
     @inline(.always)
-    def measure[
+    fn measure[
         LaunchType: def(Int, DeviceContext) raises -> None
     ](launch: LaunchType, length: Int) raises {mut times_ms, imm} -> Float64:
         # Zero the outputs so verification cannot pass on stale results.
@@ -352,10 +352,10 @@ def main() raises:
                 )
             list_of_ctx[gpu_idx].synchronize()
 
-        def per_gpu(rank: Int) raises {mut times_ms, imm}:
+        fn per_gpu(rank: Int) raises {mut times_ms, imm}:
             var ctx = list_of_ctx[rank]
 
-            def one_iter(c: DeviceContext) raises {imm}:
+            fn one_iter(c: DeviceContext) raises {imm}:
                 launch(rank, c)
 
             for _ in range(warmup):
@@ -372,10 +372,10 @@ def main() raises:
         return slowest
 
     @inline(.always)
-    def run_baseline(
+    fn run_baseline(
         length: Int, max_num_blocks: Optional[Int], label: String
     ) raises {mut times_ms, imm} -> Float64:
-        def launch(rank: Int, ctx: DeviceContext) raises {imm}:
+        fn launch(rank: Int, ctx: DeviceContext) raises {imm}:
             launch_baseline(rank, ctx, length, max_num_blocks)
 
         var ms = measure(launch, length)
@@ -383,12 +383,12 @@ def main() raises:
         return ms
 
     @inline(.always)
-    def run_relay(
+    fn run_relay(
         length: Int,
         override: Optional[RelayTuningConfig],
         label: String,
     ) raises {mut times_ms, imm} -> Float64:
-        def launch(rank: Int, ctx: DeviceContext) raises {imm}:
+        fn launch(rank: Int, ctx: DeviceContext) raises {imm}:
             launch_relay(rank, ctx, length, override)
 
         var ms = measure(launch, length)
@@ -396,7 +396,7 @@ def main() raises:
         return ms
 
     @inline(.always)
-    def gbps(length: Int, ms: Float64) {imm} -> Float64:
+    fn gbps(length: Int, ms: Float64) {imm} -> Float64:
         return Float64(GROUP * length * size_of[dtype]()) / (ms * 1.0e6)
 
     comptime simd_width = simd_width_of[dtype, target=get_gpu_target()]()

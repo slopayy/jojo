@@ -78,7 +78,7 @@ struct Conv2dProblemShape(Copyable, Movable):
     var groups: Int
 
     @inline(.always)
-    def __init__(
+    fn __init__(
         out self,
         batch: Int,
         in_height: Int,
@@ -113,7 +113,7 @@ struct Conv2dProblemShape(Copyable, Movable):
     # ========== Derived Dimensions ==========
 
     @inline(.always)
-    def out_height(self) -> Int:
+    fn out_height(self) -> Int:
         """Compute output height."""
         var effective_filter_h = (self.filter_h - 1) * self.dilation_h + 1
         return (
@@ -121,7 +121,7 @@ struct Conv2dProblemShape(Copyable, Movable):
         ) // self.stride_h + 1
 
     @inline(.always)
-    def out_width(self) -> Int:
+    fn out_width(self) -> Int:
         """Compute output width."""
         var effective_filter_w = (self.filter_w - 1) * self.dilation_w + 1
         return (
@@ -131,24 +131,24 @@ struct Conv2dProblemShape(Copyable, Movable):
     # ========== GEMM Dimension Mapping ==========
 
     @inline(.always)
-    def gemm_m(self) -> Int:
+    fn gemm_m(self) -> Int:
         """GEMM M dimension = batch * output_height * output_width."""
         return self.batch * self.out_height() * self.out_width()
 
     @inline(.always)
-    def gemm_n(self) -> Int:
+    fn gemm_n(self) -> Int:
         """GEMM N dimension = output_channels."""
         return self.out_channels
 
     @inline(.always)
-    def gemm_k(self) -> Int:
+    fn gemm_k(self) -> Int:
         """GEMM K dimension = input_channels * filter_height * filter_width."""
         return self.in_channels * self.filter_h * self.filter_w
 
     # ========== Tile Count Helpers ==========
 
     @inline(.always)
-    def num_m_tiles(self, tile_m: Int) -> Int:
+    fn num_m_tiles(self, tile_m: Int) -> Int:
         """Number of tiles in M dimension.
 
         Args:
@@ -158,7 +158,7 @@ struct Conv2dProblemShape(Copyable, Movable):
         return ceildiv(self.gemm_m(), tile_m)
 
     @inline(.always)
-    def num_n_tiles(self, tile_n: Int) -> Int:
+    fn num_n_tiles(self, tile_n: Int) -> Int:
         """Number of tiles in N dimension.
 
         Args:
@@ -168,7 +168,7 @@ struct Conv2dProblemShape(Copyable, Movable):
         return ceildiv(self.gemm_n(), tile_n)
 
     @inline(.always)
-    def num_k_tiles(self, tile_k: Int) -> Int:
+    fn num_k_tiles(self, tile_k: Int) -> Int:
         """Number of tiles in K dimension.
 
         Args:
@@ -235,13 +235,13 @@ struct Conv2dConfig[
 
     @staticmethod
     @inline(.always)
-    def accum_type() -> DType:
+    fn accum_type() -> DType:
         """Accumulator type derived from output type."""
         return get_accum_type[Self.out_type]()
 
     @staticmethod
     @inline(.always)
-    def default_bf16[
+    fn default_bf16[
         swizzle: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_128B,
     ]() -> Self:
         """Default configuration for BF16 conv2d (VAE-optimized).
@@ -308,7 +308,7 @@ struct Conv2dConfig[
 
     @staticmethod
     @inline(.always)
-    def default_bf16_1sm[
+    fn default_bf16_1sm[
         swizzle: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_128B,
         num_pipeline_stages_override: Int = 0,
     ]() -> Self:
@@ -379,7 +379,7 @@ struct Conv2dConfig[
 
     @staticmethod
     @inline(.always)
-    def default_fp16[
+    fn default_fp16[
         swizzle: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_128B,
     ]() -> Self:
         """Default configuration for FP16 conv2d.
@@ -390,7 +390,7 @@ struct Conv2dConfig[
         # Same as BF16 for now - inherits dynamic pipeline stages
         return Self.default_bf16[swizzle=swizzle]()
 
-    def _maximize_pipeline_stages_by_default(mut self):
+    fn _maximize_pipeline_stages_by_default(mut self):
         """Dynamically compute optimal pipeline stages based on SMEM budget.
 
         This mirrors MatmulConfig._maximize_pipeline_stages_by_default() with

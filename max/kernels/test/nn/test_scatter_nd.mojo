@@ -18,7 +18,7 @@ from std.testing import assert_equal
 
 
 @inline(.always)
-def use_update[
+fn use_update[
     dtype: DType, width: SIMDLength, //
 ](input_val: SIMD[dtype, width], update_val: SIMD[dtype, width]) -> SIMD[
     dtype, width
@@ -26,8 +26,8 @@ def use_update[
     return update_val
 
 
-def main() raises:
-    def test_scatternd() raises:
+fn main() raises:
+    fn test_scatternd() raises:
         print("== test_scatternd")
         # data: 4x4x4 = 64 elements
         var data_ptr = List(length=64, fill=Float32(0))
@@ -234,7 +234,7 @@ def main() raises:
 
     test_scatternd()
 
-    def test_scatternd_add() raises:
+    fn test_scatternd_add() raises:
         print("== test_scatternd_add")
         # data: 4x4x4 = 64 elements
         var data_ptr = List(length=64, fill=Float32(0))
@@ -428,7 +428,7 @@ def main() raises:
         ]
 
         @inline(.always)
-        def _add[
+        fn _add[
             ty: DType, width: SIMDLength
         ](v1: SIMD[ty, width], v2: SIMD[ty, width]) -> SIMD[ty, width]:
             return v1 + v2
@@ -446,7 +446,7 @@ def main() raises:
 
     test_scatternd_add()
 
-    def test_scatternd_max() raises:
+    fn test_scatternd_max() raises:
         print("== test_scatternd_max")
         # data: 4x4x4 = 64 elements
         var data_ptr = List(length=64, fill=Float32(0))
@@ -640,7 +640,7 @@ def main() raises:
         ]
 
         @inline(.always)
-        def _max[
+        fn _max[
             ty: DType, width: SIMDLength
         ](v1: SIMD[ty, width], v2: SIMD[ty, width]) -> SIMD[ty, width]:
             return max(v1, v2)
@@ -658,7 +658,7 @@ def main() raises:
 
     test_scatternd_max()
 
-    def test_scatternd_min() raises:
+    fn test_scatternd_min() raises:
         print("== test_scatternd_min")
         # data: 4x4x4 = 64 elements
         var data_ptr = List(length=64, fill=Float32(0))
@@ -852,7 +852,7 @@ def main() raises:
         ]
 
         @inline(.always)
-        def _min[
+        fn _min[
             ty: DType, width: SIMDLength
         ](v1: SIMD[ty, width], v2: SIMD[ty, width]) -> SIMD[ty, width]:
             return min(v1, v2)
@@ -870,7 +870,7 @@ def main() raises:
 
     test_scatternd_min()
 
-    def test_scatternd_multiply() raises:
+    fn test_scatternd_multiply() raises:
         print("== test_scatternd_multiply")
         # data: 4x4x4 = 64 elements
         var data_ptr = List(length=64, fill=Float32(0))
@@ -1064,7 +1064,7 @@ def main() raises:
         ]
 
         @inline(.always)
-        def _mul[
+        fn _mul[
             ty: DType, width: SIMDLength
         ](v1: SIMD[ty, width], v2: SIMD[ty, width]) -> SIMD[ty, width]:
             return v1 * v2
@@ -1082,7 +1082,7 @@ def main() raises:
 
     test_scatternd_multiply()
 
-    def test_scatternd_add_parallel_duplicates() raises:
+    fn test_scatternd_add_parallel_duplicates() raises:
         print("== test_scatternd_add_parallel_duplicates")
         # More index rows than the CPU elementwise grain size (32768), so
         # the reduce runs on several workers concurrently. Duplicate index
@@ -1110,7 +1110,7 @@ def main() raises:
         var output = TileTensor(output_ptr, row_major[rows, cols]())
 
         @inline(.always)
-        def _add[
+        fn _add[
             ty: DType, width: SIMDLength
         ](v1: SIMD[ty, width], v2: SIMD[ty, width]) -> SIMD[ty, width]:
             return v1 + v2
