@@ -111,7 +111,10 @@ Call the function by adding this to the end of `main()`:
 
 ### Takeaways
 
-- Mojo's `def` functions don't raise by default.
+- Mojo's `.mojo` `def` functions don't raise by default. (In `.jojo` files run
+  with `jojo`, `fn` is non-raising by default and `def` defaults untyped
+  arguments to `PythonObject` and raises by default; see
+  [Jojo (`.jojo`) mode](/docs/manual/jojo/).)
 - `round()` returns `avg` rounded to two decimal places.
 
 ## Conditionals
