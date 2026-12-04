@@ -1,0 +1,63 @@
+from std.testing import assert_equal, assert_true
+from math_helpers import fast_square
+
+
+fn clamp_int(x: Int, lo: Int, hi: Int) -> Int:
+    if x < lo:
+        return lo
+    if x > hi:
+        return hi
+    return x
+
+
+def scale_and_offset(x, scale, offset=0):
+    return x * scale + offset
+
+
+def maybe_label(active):
+    if active:
+        return "ready"
+
+
+def collect_all(*args, **kwargs):
+    return len(args) + len(kwargs)
+
+
+def dynamic_hypotenuse_sq(a, b):
+    return a * a + b * b
+
+
+@fieldwise_init
+struct Tag(Copyable, Writable):
+    var name: String
+
+    fn write_to(self, mut writer: Some[Writer]):
+        writer.write("[", self.name, "]")
+
+
+def foo(var x, y, z):
+    from std.python import Python
+
+    x[y] = Python.int(z)
+    x = y + z
+    return x
+
+
+def main():
+    assert_equal(clamp_int(15, 0, 10), 10)
+    assert_equal(clamp_int(-3, 0, 10), 0)
+    assert_equal(Int(py=scale_and_offset(3, 4, offset=2)), 14)
+    assert_equal(String(maybe_label(True)), "ready")
+    assert_true(maybe_label(False) is None)
+    assert_equal(Int(py=collect_all(1, "two", key="three")), 3)
+    assert_equal(fast_square(9), 81)
+    assert_equal(Int(py=dynamic_hypotenuse_sq(3, 4)), 25)
+    assert_equal(String(Tag("jojo")), "[jojo]")
+
+    from std.python import Python
+
+    var d = Python.dict()
+    var res = foo(d, "k", "7")
+    assert_equal(Int(py=d["k"]), 7)
+    assert_equal(String(res), "k7")
+    print("jojo manual examples ok")
