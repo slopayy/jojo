@@ -20,6 +20,7 @@ def RunDescription : MojoCommandDescription<
   "For example:\n"
   "\n"
   "    mojo hello.mojo\n"
+  "    jojo hello.jojo\n"
   "\n"
   "Options for this command itself, such as the ones listed below, must appear "
   "before the input file `path` argument. Any command line arguments that "
