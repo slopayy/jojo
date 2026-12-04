@@ -6,7 +6,17 @@ description: Introduction to Mojo functions.
 
 <!-- markdownlint-disable MD033 -->
 
-Mojo uses the `def` keyword to define functions.
+Mojo uses the `def` keyword to define functions in `.mojo` files.
+
+:::tip Jojo (`.jojo`) files
+When writing `.jojo` files compiled or run with the `jojo` CLI, Mojo restores
+both `fn` and Pythonic `def`: `fn` enforces explicit argument types, `None`
+default returns, and non-raising behavior by default, while `def` defaults
+omitted argument types and value-returning bodies to
+[`PythonObject`](/docs/std/python/python_object/PythonObject/) and implicitly
+behaves as `raises`. See [Jojo (`.jojo`) mode](/docs/manual/jojo/) for a full
+guide.
+:::
 
 ## Anatomy of a function
 
@@ -136,7 +146,9 @@ A function has the following requirements:
   ```
 
   For more information, see the [Return values](#return-values) section of this
-  page.
+  page. (In `.jojo` files, `fn` follows these exact rules, whereas `def`
+  defaults omitted argument types and value-returning bodies without `->` to
+  `PythonObject`.)
 
 ## Function arguments
 
@@ -383,10 +395,12 @@ an instance of
 
 There are currently a few limitations:
 
-- Variadic keyword arguments must be declared with the `var` [argument
+- Variadic keyword arguments in `.mojo` files (and on `fn` or typed `def` in
+  `.jojo` files) must be declared with the `var` [argument
   convention](/docs/manual/values/ownership#argument-conventions) (the
-  function owns the argument dictionary and may mutate it); no other
-  convention is supported:
+  function owns the argument dictionary and may mutate it); in `.jojo` files,
+  an untyped `def f(**kwargs):` automatically infers `var` and
+  `StringDict[PythonObject]`. No other convention is supported:
 
   ```mojo no-test
   # Not supported.
@@ -723,7 +737,9 @@ def raises_error() raises:
     raise Error("There was an error.")
 ```
 
-Mojo functions are _non-raising_ by default. To declare that a function can
+In `.mojo` files, `def` functions are _non-raising_ by default (in `.jojo`
+files, `fn` functions are non-raising by default while `def` functions
+implicitly behave as `raises`). To declare that a non-raising function can
 propagate an error to its caller, add the `raises` keyword to the function
 signature. A non-raising function that calls a raising function **must handle
 any possible errors**.
