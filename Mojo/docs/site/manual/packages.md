@@ -69,9 +69,16 @@ def main():
 ```
 
 In this example, it only works when `mymodule.mojo` is in the same directory as
-`main.mojo`. Currently, you can't import `.mojo` files as modules if they
-reside in other directories. That is, unless you treat the directory as a Mojo
-package, as described in the next section.
+`main.mojo`. Currently, you can't import `.mojo` (or `.jojo`) files as modules
+if they reside in other directories. That is, unless you treat the directory as
+a Mojo package, as described in the next section.
+
+:::tip Mixing `.mojo` and `.jojo` modules
+Source modules can use either the `.mojo` or `.jojo` extension, and `.mojo` and
+`.jojo` files in the same directory or package can import one another directly
+with `import` or `from ... import`. Each file is parsed using the rules for its
+own file extension—see [Jojo (`.jojo`) mode](/docs/manual/jojo/).
+:::
 
 :::note
 
