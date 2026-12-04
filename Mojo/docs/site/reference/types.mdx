@@ -234,8 +234,9 @@ def fatal() -> Never:
 
 ### None
 
-`None` is the only value of type `NoneType`. A function with no
-declared return type returns `None`:
+`None` is the only value of type `NoneType`. In `.mojo` files (and on `fn` or
+non-value-returning `def` in `.jojo` files), a function with no declared return
+type returns `None`:
 
 ```mojo
 def implicit_greet(name: String):
