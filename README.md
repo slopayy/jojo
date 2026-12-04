@@ -9,6 +9,14 @@
 
 ---
 
+# JoJo
+
+It is extremely saddening to me, that the best path forward for me to reclaim the usability of the old mojo, which freed me from the shackles of jank compilers and python hell, is to again use python, but it is a far superior outcome that me attempting to maintain the built-in object from 25.2.0 that I frankly don't understand.
+
+Jojo reintroduces the split between def/fn as you would expect, in under 200 lines, allowing you to opt in to this behavior with the jojo file extension. With the caveat that using def relies on CPython (yes, it just uses PythonObject), and it is slower but who really cares in a def.
+
+---
+
 # Modular Platform
 
 This repo hosts open-source components of the Modular Platform,
