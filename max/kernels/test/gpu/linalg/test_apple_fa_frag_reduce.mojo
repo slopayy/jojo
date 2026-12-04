@@ -45,7 +45,7 @@ comptime MMA_DIM = 16  # one 16x16 score sub-tile
 
 
 @inline(.always)
-fn _frag_row_max(frag: SIMD[.float32, 8]) -> SIMD[.float32, 2]:
+def _frag_row_max(frag: SIMD[.float32, 8]) -> SIMD[.float32, 2]:
     """Full-row max over a 16x16 score fragment, for the lane's two rows.
 
     Returns `(max over row_lo, max over row_lo+8)`; after the butterfly every
@@ -62,7 +62,7 @@ fn _frag_row_max(frag: SIMD[.float32, 8]) -> SIMD[.float32, 2]:
 
 
 @inline(.always)
-fn _frag_row_sum(frag: SIMD[.float32, 8]) -> SIMD[.float32, 2]:
+def _frag_row_sum(frag: SIMD[.float32, 8]) -> SIMD[.float32, 2]:
     """Full-row sum over a 16x16 score fragment, for the lane's two rows."""
     var r0 = frag[0] + frag[1] + frag[2] + frag[3]
     var r1 = frag[4] + frag[5] + frag[6] + frag[7]
@@ -73,7 +73,7 @@ fn _frag_row_sum(frag: SIMD[.float32, 8]) -> SIMD[.float32, 2]:
     return SIMD[.float32, 2](r0, r1)
 
 
-fn _frag_reduce_kernel(
+def _frag_reduce_kernel(
     d_ptr: MutPointer[Float32, MutAnyOrigin],
     out_max: MutPointer[Float32, MutAnyOrigin],
     out_sum: MutPointer[Float32, MutAnyOrigin],
@@ -103,7 +103,7 @@ fn _frag_reduce_kernel(
         out_sum[row_lo + 8] = rsum[1]
 
 
-fn test_frag_row_reduce(ctx: DeviceContext) raises:
+def test_frag_row_reduce(ctx: DeviceContext) raises:
     print("== test_frag_row_reduce (16x16 score-fragment row max/sum)")
     comptime N = MMA_DIM * MMA_DIM
 
@@ -158,7 +158,7 @@ fn test_frag_row_reduce(ctx: DeviceContext) raises:
     print("PASS")
 
 
-fn main() raises:
+def main() raises:
     comptime if "metal" not in _accelerator_arch():
         print("SKIP: Apple GPU required")
         return

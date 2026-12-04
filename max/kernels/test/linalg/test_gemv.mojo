@@ -25,13 +25,13 @@ from std.testing import assert_false
 comptime alignment = 64
 
 
-fn bench_run(
+def bench_run(
     func: Some[ImplicitlyCopyable & (def() raises)],
 ) raises -> std.benchmark.Report:
     return std.benchmark.run(func, 2, 1_000_000, 1, 3)
 
 
-fn test_gemv() raises:
+def test_gemv() raises:
     print("== test_gemv")
     comptime type = DType.float32
     comptime absolute_tolerance = 1e-08
@@ -105,7 +105,7 @@ fn test_gemv() raises:
 
     # Serial Gemv
     @inline(.always)
-    fn bench_fn_serial() raises {var}:
+    def bench_fn_serial() raises {var}:
         gemv[parallelize=False](out, lhs, rhs)
 
     var serial_perf = bench_run(bench_fn_serial)
@@ -124,7 +124,7 @@ fn test_gemv() raises:
 
     # Parallel Gemv
     @inline(.always)
-    fn bench_fn_parallel() raises {var}:
+    def bench_fn_parallel() raises {var}:
         gemv[parallelize=True](out, lhs, rhs)
 
     var par_perf = bench_run(bench_fn_parallel)
@@ -157,7 +157,7 @@ fn test_gemv() raises:
     print("--> Mean Runtime Speedup: ", speedup)
 
     @inline(.always)
-    fn bench_fn_matmul() raises {var}:
+    def bench_fn_matmul() raises {var}:
         matmul(out_mat, lhs, rhs_mat)
 
     bench_fn_matmul()
@@ -173,5 +173,5 @@ fn test_gemv() raises:
     ref_out_storage.free()
 
 
-fn main() raises:
+def main() raises:
     test_gemv()

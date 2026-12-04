@@ -55,7 +55,7 @@ comptime test_lengths = (8 * 1024, 8 * 1024 + 7, 1024 * 1024 + 8)
 comptime test_gpu_counts = (2, 4)
 
 
-fn _source_of(
+def _source_of(
     mut buf: DeviceBuffer[dtype],
 ) -> Pointer[NoneType, MutUntrackedOrigin]:
     return (
@@ -65,7 +65,7 @@ fn _source_of(
     )
 
 
-fn _check_outputs[
+def _check_outputs[
     ngpus: Int
 ](
     ctxs: Array[DeviceContext, ngpus],
@@ -86,7 +86,7 @@ fn _check_outputs[
                 raise e^
 
 
-fn device_graph_allreduce_test[
+def device_graph_allreduce_test[
     ngpus: Int, length: Int
 ](ctxs: Array[DeviceContext, ngpus]) raises:
     var in_dev = List[DeviceBuffer[dtype]](capacity=ngpus)
@@ -127,7 +127,7 @@ fn device_graph_allreduce_test[
     comptime StableIn = StableTensor[io_spec=IOSpec.Input, static_spec=spec]
     comptime InType = StableTileTensor[dtype, StableIn.RuntimeLayout]
 
-    fn build_for[n: Int](mut builder: DeviceGraphBuilder[_]) raises {mut}:
+    def build_for[n: Int](mut builder: DeviceGraphBuilder[_]) raises {mut}:
         _ = builder.place_stable(
             n,
             _source_of(in_dev_alt[n]) if publish_alt else _source_of(in_dev[n]),
@@ -154,10 +154,10 @@ fn device_graph_allreduce_test[
             my_rank=n,
         )
 
-    fn key_for[n: Int]() {imm} -> String:
+    def key_for[n: Int]() {imm} -> String:
         return String(t"stable_allreduce_{length}_{n}")
 
-    fn key_for_rebuilt_rank0[n: Int]() {imm} -> String:
+    def key_for_rebuilt_rank0[n: Int]() {imm} -> String:
         comptime if n == 0:
             return String(t"stable_allreduce_{length}_{n}_alt")
         else:
@@ -168,7 +168,7 @@ fn device_graph_allreduce_test[
         length=ngpus, fill_with=lambda (i: Int) -> Int: i
     )
 
-    fn reset_outputs() raises {imm}:
+    def reset_outputs() raises {imm}:
         for i in range(ngpus):
             out_dev[i].enqueue_fill(Float32(-1))
             ctxs[i].synchronize()
@@ -226,7 +226,7 @@ fn device_graph_allreduce_test[
     _ = stable_devices^
 
 
-fn main() raises:
+def main() raises:
     assert_true(
         DeviceContext.number_of_devices() > 1, "must have multiple GPUs"
     )

@@ -27,17 +27,17 @@ comptime ADDRESS_SPACE_STRINGS = [
 ]
 
 
-fn test_address_space_write_to() raises:
+def test_address_space_write_to() raises:
     for address_space, expected in materialize[ADDRESS_SPACE_STRINGS]():
         check_write_to(address_space, expected=expected, is_repr=False)
 
 
-fn test_address_space_write_repr_to() raises:
+def test_address_space_write_repr_to() raises:
     for address_space, expected in materialize[ADDRESS_SPACE_STRINGS]():
         check_write_to(address_space, expected=expected, is_repr=True)
 
 
-fn test_address_space_named_values() raises:
+def test_address_space_named_values() raises:
     # The built-in GPU address spaces resolve to their fixed ABI values and are
     # not shadowed by the target-extensible `__getattr_param__` lookup that
     # backs target-specific names.
@@ -50,5 +50,5 @@ fn test_address_space_named_values() raises:
     assert_equal(Int(AddressSpace.BUFFER_RESOURCE), 8)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

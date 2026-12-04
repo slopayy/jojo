@@ -53,7 +53,7 @@ from linalg.matmul.gpu.sm100_structured.grouped_block_scaled.grouped_block_scale
 )
 
 
-fn test_grouped_gemm_epilogue[
+def test_grouped_gemm_epilogue[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -162,7 +162,7 @@ fn test_grouped_gemm_epilogue[
 
     # Define epilogue lambda that adds original C value to matmul result
     @inline(.always)
-    fn epilogue_add_c[
+    def epilogue_add_c[
         _dtype: DType,
         width: SIMDLength,
         *,
@@ -334,7 +334,7 @@ fn test_grouped_gemm_epilogue[
     # Apply epilogue lambda on CPU to reference
 
     @inline(.always)
-    fn epilogue_add_c_host[
+    def epilogue_add_c_host[
         _dtype: DType,
         width: SIMDLength,
         *,
@@ -366,7 +366,7 @@ fn test_grouped_gemm_epilogue[
     print("  PASSED!")
 
 
-fn main() raises:
+def main() raises:
     comptime a_type = DType.float8_e4m3fn
     comptime b_type = DType.float8_e4m3fn
     comptime c_type = DType.bfloat16

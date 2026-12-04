@@ -43,7 +43,7 @@ from shmem.ep_comm import (
 
 
 @inline(.always)
-fn global_cache_insert(key: String, value: OpaquePointer[mut=True, _]):
+def global_cache_insert(key: String, value: OpaquePointer[mut=True, _]):
     """Inserts a pointer into the process-wide compiler runtime global cache.
 
     Stores `value` under `key` in the KGEN compiler runtime's global
@@ -63,7 +63,7 @@ fn global_cache_insert(key: String, value: OpaquePointer[mut=True, _]):
 
 
 @inline(.always)
-fn _ep_dispatch_wait_grid_dim(
+def _ep_dispatch_wait_grid_dim(
     num_tokens: Int,
     n_local_experts: Int,
     sm_count: Int,
@@ -80,7 +80,7 @@ fn _ep_dispatch_wait_grid_dim(
 
 
 @inline(.always)
-fn _ep_combine_wait_grid_dim(
+def _ep_combine_wait_grid_dim(
     num_tokens: Int,
     n_chunks_per_tok: Int,
     n_warps_per_block: Int,
@@ -99,7 +99,7 @@ fn _ep_combine_wait_grid_dim(
 
 
 @inline(.always)
-fn pack_ptrs_array[
+def pack_ptrs_array[
     ptrs_layout: TensorLayout,
     //,
     ptr_type: DType,
@@ -137,7 +137,7 @@ fn pack_ptrs_array[
     comptime assert _ptrs.flat_rank == 1, "Pointers must be a 1D tensor."
 
     @inline(.always)
-    fn ptr_arr_init(
+    def ptr_arr_init(
         i: Int,
     ) {imm} -> UnsafePointer[Scalar[ptr_type], MutUntrackedOrigin]:
         comptime if local_rank_only:
@@ -160,7 +160,7 @@ fn pack_ptrs_array[
 
 
 @inline(.always)
-fn ep_dispatch_async_kernel_api[
+def ep_dispatch_async_kernel_api[
     token_fmt_type: TokenFormat,
     n_experts: Int,
     max_token_per_rank: Int,
@@ -251,7 +251,7 @@ fn ep_dispatch_async_kernel_api[
     ]
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         # fmt: off
         return String(
             "input_dtype=", input_tokens.dtype,
@@ -317,7 +317,7 @@ fn ep_dispatch_async_kernel_api[
 
 
 @inline(.always)
-fn ep_dispatch_wait_kernel_api[
+def ep_dispatch_wait_kernel_api[
     token_fmt_type: TokenFormat,
     //,
     n_experts: Int,
@@ -401,7 +401,7 @@ fn ep_dispatch_wait_kernel_api[
     ]
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         # fmt: off
         return String(
             "token_fmt_type=", token_fmt_type.get_type_name(),
@@ -465,7 +465,7 @@ fn ep_dispatch_wait_kernel_api[
 
 
 @inline(.always)
-fn ep_fused_dispatch_kernel_api[
+def ep_fused_dispatch_kernel_api[
     token_fmt_type: TokenFormat,
     dispatch_dtype: DType,
     //,
@@ -589,7 +589,7 @@ fn ep_fused_dispatch_kernel_api[
     ]
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         # fmt: off
         return String(
             "token_fmt_type=", token_fmt_type.get_type_name(),
@@ -682,7 +682,7 @@ fn ep_fused_dispatch_kernel_api[
 
 
 @inline(.always)
-fn ep_combine_async_kernel_api[
+def ep_combine_async_kernel_api[
     combine_dtype: DType,
     hidden_size: Int,
     top_k: Int,
@@ -771,7 +771,7 @@ fn ep_combine_async_kernel_api[
     ]
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         # fmt: off
         return String(
             "combine_dtype=", combine_dtype,
@@ -839,7 +839,7 @@ fn ep_combine_async_kernel_api[
 
 
 @inline(.always)
-fn ep_combine_wait_kernel_api[
+def ep_combine_wait_kernel_api[
     combine_dtype: DType,
     hidden_size: Int,
     top_k: Int,
@@ -921,7 +921,7 @@ fn ep_combine_wait_kernel_api[
     ]
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         # fmt: off
         return String(
             "combine_dtype=", combine_dtype,
@@ -984,7 +984,7 @@ fn ep_combine_wait_kernel_api[
 
 
 @inline(.always)
-fn ep_fused_combine_kernel_api[
+def ep_fused_combine_kernel_api[
     combine_dtype: DType,
     //,
     hidden_size: Int,
@@ -1104,7 +1104,7 @@ fn ep_fused_combine_kernel_api[
     ]
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         # fmt: off
         return String(
             "combine_dtype=", combine_dtype,

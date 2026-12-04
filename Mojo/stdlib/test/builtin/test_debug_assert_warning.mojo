@@ -17,7 +17,7 @@
 
 
 # CHECK-LABEL: test_ok
-fn main():
+def main():
     print("== test_ok")
     # CHECK: test_debug_assert_warning.mojo:23:17: Assert Error: failed, but we don't terminate
     debug_assert(False, "failed, but we don't terminate")
@@ -27,7 +27,7 @@ fn main():
     # A no-message assertion must report the caller's location.
     var zero = 0
 
-    fn is_positive() {zero} -> Bool:
+    def is_positive() {zero} -> Bool:
         return zero > 0
 
     # CHECK: test_debug_assert_warning.mojo:[[@LINE+1]]:17: Assert Error: assertion failed

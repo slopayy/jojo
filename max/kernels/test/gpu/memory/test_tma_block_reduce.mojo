@@ -47,7 +47,7 @@ from layout import TileTensor, Coord, row_major
 
 
 @inline(.always)
-fn block_reduce[
+def block_reduce[
     dtype: DType, max_warps_per_block: Int = 32
 ](val: Scalar[dtype]) -> Scalar[dtype]:
     var m2_shared = unsafe_stack_allocation[
@@ -85,7 +85,7 @@ fn block_reduce[
     return m2_broadcast[0]
 
 
-fn global_reduction_kernel[
+def global_reduction_kernel[
     dtype: DType,
     accum_type: DType,
     simd_width: Int,
@@ -115,7 +115,7 @@ fn global_reduction_kernel[
 
 
 @__llvm_arg_metadata(descriptor, `nvvm.grid_constant`)
-fn tma_reduction_kernel[
+def tma_reduction_kernel[
     dtype: DType,
     accum_type: DType,
     simd_width: Int,
@@ -170,7 +170,7 @@ fn tma_reduction_kernel[
         d_out[block_idx.x] = local_sum.cast[accum_type]()
 
 
-fn test_tma_block_reduce[
+def test_tma_block_reduce[
     dtype: DType, use_tma: Bool
 ](ctx: DeviceContext, rows: Int, cols: Int, benchmark: Bool = False,) raises:
     var n = rows * cols
@@ -199,7 +199,7 @@ fn test_tma_block_reduce[
 
     # Define the kernel launch function for benchmarking
     @inline(.always)
-    fn kernel_launch(ctx: DeviceContext) raises {imm} -> None:
+    def kernel_launch(ctx: DeviceContext) raises {imm} -> None:
         comptime if use_tma:
             var tma_desc = create_tma_descriptor[dtype, 2](
                 d_data,
@@ -229,7 +229,7 @@ fn test_tma_block_reduce[
             @__copy_capture(data_buf)
             @inline(.always)
             @__parameter
-            fn input_fn_2d[
+            def input_fn_2d[
                 width: Int, _rank: Int
             ](idx: IndexList[_rank]) -> SIMD[dtype, width]:
                 var coord = Coord(idx)
@@ -297,7 +297,7 @@ fn test_tma_block_reduce[
     _ = d_out
 
 
-fn main() raises:
+def main() raises:
     var test_sizes = [128, 256, 512, 1024]
     var depths = [64, 128, 256]
     comptime dtype = DType.bfloat16

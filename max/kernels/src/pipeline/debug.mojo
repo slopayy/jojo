@@ -44,7 +44,7 @@ from .types import KOffsetKind, _Ops
 # =============================================================================
 
 
-fn default_op_name(tag: Int) -> StaticString:
+def default_op_name(tag: Int) -> StaticString:
     """Returns the default name for a framework op tag.
 
     Kernels can override by writing their own `def(Int) -> StaticString`
@@ -78,7 +78,7 @@ fn default_op_name(tag: Int) -> StaticString:
             return "?              "
 
 
-fn _koff_name(k: KOffsetKind) -> StaticString:
+def _koff_name(k: KOffsetKind) -> StaticString:
     match k:
         case .K0:
             return "K0   "
@@ -97,7 +97,7 @@ fn _koff_name(k: KOffsetKind) -> StaticString:
 # =============================================================================
 
 
-fn print_entry(
+def print_entry(
     prefix: StaticString, idx: Int, name: StaticString, e: ScheduleEntry
 ):
     """Prints one `ScheduleEntry` on a single line, with the caller's
@@ -153,7 +153,7 @@ fn print_entry(
 # =============================================================================
 
 
-fn print_phase_header(label: StaticString, n_entries: Int):
+def print_phase_header(label: StaticString, n_entries: Int):
     """Prints a phase section header with separator rule.
 
     Args:
@@ -192,7 +192,7 @@ struct WaitCounts(Copyable, Movable):
     """Number of `s_sched_group_barrier` hints in the phase."""
 
     @staticmethod
-    fn empty() -> Self:
+    def empty() -> Self:
         """Returns a `WaitCounts` with every counter set to zero.
 
         Returns:
@@ -203,7 +203,7 @@ struct WaitCounts(Copyable, Movable):
         )
 
 
-fn update_wait_counts(mut counts: WaitCounts, e: ScheduleEntry, next_tag: Int):
+def update_wait_counts(mut counts: WaitCounts, e: ScheduleEntry, next_tag: Int):
     """Updates counts for one entry; `next_tag` is the next entry's tag
     (or `_Ops.NONE.value` for the last entry).
 
@@ -227,7 +227,7 @@ fn update_wait_counts(mut counts: WaitCounts, e: ScheduleEntry, next_tag: Int):
             counts.n_sched_barrier += 1
 
 
-fn print_wait_counts(label: StaticString, c: WaitCounts):
+def print_wait_counts(label: StaticString, c: WaitCounts):
     """Prints a one-line summary of a `WaitCounts` value.
 
     Args:

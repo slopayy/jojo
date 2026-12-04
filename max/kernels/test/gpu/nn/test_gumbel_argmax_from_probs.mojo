@@ -35,7 +35,7 @@ from std.testing import assert_equal, assert_true
 from nn.topk import _gumbel_argmax_fused_kernel, gumbel_sampling_fused_gpu
 
 
-fn _draw(
+def _draw(
     ctx: DeviceContext,
     rows: Int,
     d: Int,
@@ -79,7 +79,7 @@ fn _draw(
     return out^
 
 
-fn test_frequencies_match_distribution(ctx: DeviceContext) raises:
+def test_frequencies_match_distribution(ctx: DeviceContext) raises:
     """Pooled draw frequencies over distinct seeds match the distribution.
 
     Every row carries the same 8-way distribution (deliberately unnormalized)
@@ -126,7 +126,7 @@ fn test_frequencies_match_distribution(ctx: DeviceContext) raises:
         )
 
 
-fn test_zero_mass_never_wins(ctx: DeviceContext, d: Int) raises:
+def test_zero_mass_never_wins(ctx: DeviceContext, d: Int) raises:
     """Tokens with zero probability are never drawn.
 
     Rows carry mass on exactly one token (a different one per row), so the
@@ -152,7 +152,7 @@ fn test_zero_mass_never_wins(ctx: DeviceContext, d: Int) raises:
         )
 
 
-fn test_equal_seeds_share_noise(ctx: DeviceContext) raises:
+def test_equal_seeds_share_noise(ctx: DeviceContext) raises:
     """Rows with equal probabilities and equal seeds draw the same token.
 
     Speculative decoding passes one seed per request, repeated across its
@@ -185,7 +185,7 @@ fn test_equal_seeds_share_noise(ctx: DeviceContext) raises:
     )
 
 
-fn test_empty_batch(ctx: DeviceContext) raises:
+def test_empty_batch(ctx: DeviceContext) raises:
     """Zero rows must be a no-op, not a zero-sized grid launch.
 
     The rejection sampler runs with no rows on every step that has no drafts
@@ -204,7 +204,7 @@ fn test_empty_batch(ctx: DeviceContext) raises:
     _ = out_dev^
 
 
-fn test_amd_split_matches_single(ctx: DeviceContext, rows: Int, d: Int) raises:
+def test_amd_split_matches_single(ctx: DeviceContext, rows: Int, d: Int) raises:
     comptime hw_info = ctx.default_device_info
     comptime block_size = hw_info.max_thread_block_size
     var blocks_per_row = Int32(hw_info.sm_count // rows)
@@ -316,7 +316,7 @@ fn test_amd_split_matches_single(ctx: DeviceContext, rows: Int, d: Int) raises:
     _ = counters_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_empty_batch(ctx)
         test_frequencies_match_distribution(ctx)

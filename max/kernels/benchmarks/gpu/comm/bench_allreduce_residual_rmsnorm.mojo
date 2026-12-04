@@ -59,7 +59,7 @@ from std.utils import IndexList
 from std.utils.numerics import max_finite
 
 
-fn _verify_results[
+def _verify_results[
     in_dtype: DType,
     out_dtype: DType,
     ngpus: Int,
@@ -140,7 +140,7 @@ fn _verify_results[
     @__copy_capture(ar_ptr_v)
     @inline(.always)
     @__parameter
-    fn v_fused_in[
+    def v_fused_in[
         width: Int, _rank: Int
     ](idx: IndexList[_rank]) -> SIMD[in_dtype, width]:
         var li = idx[0] * num_cols + idx[1]
@@ -294,7 +294,7 @@ fn _verify_results[
     _ = ff_scales_h^
 
 
-fn _verify_add_results[
+def _verify_add_results[
     in_dtype: DType,
     out_dtype: DType,
     ngpus: Int,
@@ -371,7 +371,7 @@ fn _verify_add_results[
         @__copy_capture(ar_ptr_i, residual_ptr)
         @inline(.always)
         @__parameter
-        fn add_epilogue_v[
+        def add_epilogue_v[
             _dtype: DType,
             _width: SIMDLength,
             *,
@@ -404,7 +404,7 @@ fn _verify_add_results[
     @__copy_capture(ar_ptr_v)
     @inline(.always)
     @__parameter
-    fn v_ep_fused_in[
+    def v_ep_fused_in[
         width: Int, _rank: Int
     ](idx: IndexList[_rank]) -> SIMD[in_dtype, width]:
         var li = idx[0] * num_cols + idx[1]
@@ -561,7 +561,7 @@ fn _verify_add_results[
     _ = ep_scales_h^
 
 
-fn bench_allreduce_rmsnorm_fp8[
+def bench_allreduce_rmsnorm_fp8[
     in_dtype: DType,
     out_dtype: DType,
     ngpus: Int,
@@ -731,7 +731,7 @@ fn bench_allreduce_rmsnorm_fp8[
     comptime ScalePtrType = MutPointer[Float32, MutAnyOrigin]
     comptime ResPtrType = MutPointer[Scalar[in_dtype], MutAnyOrigin]
 
-    fn dbuffer_ptr(
+    def dbuffer_ptr(
         mut buffer: DeviceBuffer[_],
     ) -> Pointer[Scalar[buffer.dtype], MutUnsafeAnyOrigin]:
         return buffer.unsafe_ptr().as_unsafe_any_origin()
@@ -775,11 +775,11 @@ fn bench_allreduce_rmsnorm_fp8[
     # ===== Benchmark 1: allreduce only =====
 
     @inline(.always)
-    fn bench_allreduce_iter(
+    def bench_allreduce_iter(
         mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {mut in_tensors, imm}:
         @inline(.always)
-        fn call_fn(
+        def call_fn(
             ctx_inner: DeviceContext, cache_iter: Int
         ) raises {mut in_tensors, imm}:
             comptime for _j in range(ngpus):
@@ -810,11 +810,11 @@ fn bench_allreduce_rmsnorm_fp8[
     comptime if quantize:
 
         @inline(.always)
-        fn bench_ar_fused_iter(
+        def bench_ar_fused_iter(
             mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
         ) raises {mut in_tensors, imm}:
             @inline(.always)
-            fn call_fn(
+            def call_fn(
                 ctx_inner: DeviceContext, cache_iter: Int
             ) raises {mut in_tensors, imm}:
                 comptime for _j in range(ngpus):
@@ -839,7 +839,7 @@ fn bench_allreduce_rmsnorm_fp8[
                 @__copy_capture(ar_ptr)
                 @inline(.always)
                 @__parameter
-                fn fused_in[
+                def fused_in[
                     width: Int, _rank: Int
                 ](idx: IndexList[_rank]) -> SIMD[in_dtype, width]:
                     var li = idx[0] * num_cols + idx[1]
@@ -884,11 +884,11 @@ fn bench_allreduce_rmsnorm_fp8[
     # ===== Benchmark 3: fully fused allreduce+RMSNorm (single kernel) =====
 
     @inline(.always)
-    fn bench_fully_fused_iter(
+    def bench_fully_fused_iter(
         mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {mut in_tensors, imm}:
         @inline(.always)
-        fn call_fn(
+        def call_fn(
             ctx_inner: DeviceContext, cache_iter: Int
         ) raises {mut in_tensors, imm}:
             comptime for _j in range(ngpus):
@@ -933,11 +933,11 @@ fn bench_allreduce_rmsnorm_fp8[
     comptime if quantize:
 
         @inline(.always)
-        fn bench_ar_add_fused_iter(
+        def bench_ar_add_fused_iter(
             mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
         ) raises {mut in_tensors, mut ar_out_dev, imm}:
             @inline(.always)
-            fn call_fn(
+            def call_fn(
                 ctx_inner: DeviceContext, cache_iter: Int
             ) raises {mut in_tensors, mut ar_out_dev, imm}:
                 comptime for _j in range(ngpus):
@@ -954,7 +954,7 @@ fn bench_allreduce_rmsnorm_fp8[
                 @__copy_capture(ar_ptr, residual_ptr_base)
                 @inline(.always)
                 @__parameter
-                fn add_epilogue[
+                def add_epilogue[
                     _dtype: DType,
                     _width: SIMDLength,
                     *,
@@ -984,7 +984,7 @@ fn bench_allreduce_rmsnorm_fp8[
                 @__copy_capture(ar_ptr)
                 @inline(.always)
                 @__parameter
-                fn add_fused_in[
+                def add_fused_in[
                     width: Int, _rank: Int
                 ](idx: IndexList[_rank]) -> SIMD[in_dtype, width]:
                     var li = idx[0] * num_cols + idx[1]
@@ -1029,11 +1029,11 @@ fn bench_allreduce_rmsnorm_fp8[
     # ===== Benchmark 5: fused allreduce+add+RMSNorm (single kernel) =====
 
     @inline(.always)
-    fn bench_fused_add_iter(
+    def bench_fused_add_iter(
         mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {mut in_tensors, imm}:
         @inline(.always)
-        fn call_fn(
+        def call_fn(
             ctx_inner: DeviceContext, cache_iter: Int
         ) raises {mut in_tensors, imm}:
             comptime for _j in range(ngpus):
@@ -1139,7 +1139,7 @@ fn bench_allreduce_rmsnorm_fp8[
     _ = residual_host^
 
 
-fn main() raises:
+def main() raises:
     comptime in_dtype = get_defined_dtype["in_dtype", .bfloat16]()
     # `quantize` selects the mode portably across platforms (the FP8 type is
     # platform-dependent, so it can't be named directly in the benchmark YAML):

@@ -23,7 +23,7 @@ from std.utils.coord import Coord
 comptime type = DType.float32
 
 
-fn run_elementwise(exponent: BFloat16, ctx: DeviceContext) raises:
+def run_elementwise(exponent: BFloat16, ctx: DeviceContext) raises:
     comptime length = 256
 
     comptime pack_size = simd_width_of[type, target=ctx.target]()
@@ -41,7 +41,7 @@ fn run_elementwise(exponent: BFloat16, ctx: DeviceContext) raises:
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=length)
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer, var exponent}:
         var idx = Int(idx0[0].value())
@@ -69,12 +69,12 @@ fn run_elementwise(exponent: BFloat16, ctx: DeviceContext) raises:
             )
 
 
-fn test_powf_bf16() raises:
+def test_powf_bf16() raises:
     # NOTE: This is expected to fail. Keeping this around as a negative test
     # so we know when its fixed.
     with DeviceContext() as ctx:
         run_elementwise(0.375, ctx)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

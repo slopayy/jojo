@@ -38,7 +38,7 @@ from max.runtime.async_value import AnyAsyncValueRef
 # as a host function value.
 struct Kernels:
     @staticmethod
-    fn vec_add(
+    def vec_add(
         output: Pointer[Float32, MutAnyOrigin],
         in0: Pointer[Float32, ImmutAnyOrigin],
         in1: Pointer[Float32, ImmutAnyOrigin],
@@ -53,7 +53,7 @@ struct Kernels:
         )
 
     @staticmethod
-    fn scaled_vec_add(
+    def scaled_vec_add(
         output: Pointer[Float32, MutAnyOrigin],
         in0: Pointer[Float32, ImmutAnyOrigin],
         in1: Pointer[Float32, ImmutAnyOrigin],
@@ -69,7 +69,7 @@ struct Kernels:
         ) * scale
 
     @staticmethod
-    fn fill_constant(
+    def fill_constant(
         output: Pointer[Float32, MutAnyOrigin],
         val_dev: Int32,
         length_dev: Int32,
@@ -82,7 +82,7 @@ struct Kernels:
         output[unsafe_offset=tid] = Float32(val)
 
     @staticmethod
-    fn add_in_place(
+    def add_in_place(
         buf: Pointer[Float32, MutAnyOrigin],
         delta_dev: Int32,
         length_dev: Int32,
@@ -95,7 +95,7 @@ struct Kernels:
         buf[unsafe_offset=tid] += Float32(delta)
 
 
-fn test_vec_add_kernel_node(ctx: DeviceContext) raises:
+def test_vec_add_kernel_node(ctx: DeviceContext) raises:
     print("Test capturing and replaying a vec_add kernel in a device graph.")
     comptime length = 1024
     comptime block_dim = 256
@@ -111,7 +111,7 @@ fn test_vec_add_kernel_node(ctx: DeviceContext) raises:
 
     var func = ctx.compile_function[Kernels.vec_add]()
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         _ = builder.add_function(
             func,
             out_dev,
@@ -138,7 +138,7 @@ fn test_vec_add_kernel_node(ctx: DeviceContext) raises:
             assert_equal(out_host[i], Float32(length))
 
 
-fn test_parameterized_kernel_node(ctx: DeviceContext) raises:
+def test_parameterized_kernel_node(ctx: DeviceContext) raises:
     print("Test add_function compiling a kernel without compile_function.")
     comptime length = 1024
     comptime block_dim = 256
@@ -152,7 +152,7 @@ fn test_parameterized_kernel_node(ctx: DeviceContext) raises:
             in0_host[i] = Float32(i)
             in1_host[i] = Float32(length - i)
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         _ = builder.add_function[Kernels.vec_add](
             out_dev,
             in0_dev,
@@ -170,7 +170,7 @@ fn test_parameterized_kernel_node(ctx: DeviceContext) raises:
             assert_equal(out_host[i], Float32(length))
 
 
-fn test_scaled_kernel_node(ctx: DeviceContext) raises:
+def test_scaled_kernel_node(ctx: DeviceContext) raises:
     print("Test add_function compiling a thin kernel with a scale argument.")
     comptime length = 1024
     comptime block_dim = 256
@@ -185,7 +185,7 @@ fn test_scaled_kernel_node(ctx: DeviceContext) raises:
             in0_host[i] = Float32(i)
             in1_host[i] = Float32(length - i)
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         _ = builder.add_function[Kernels.scaled_vec_add](
             out_dev,
             in0_dev,
@@ -204,7 +204,7 @@ fn test_scaled_kernel_node(ctx: DeviceContext) raises:
             assert_equal(out_host[i], Float32(length) * scale)
 
 
-fn test_closure_node(ctx: DeviceContext) raises:
+def test_closure_node(ctx: DeviceContext) raises:
     print("Test using a closure as a device graph node.")
     comptime length = 1024
     comptime block_dim = 256
@@ -227,7 +227,7 @@ fn test_closure_node(ctx: DeviceContext) raises:
     # Dispatches to the `DevicePassable` capturing-closure `add_function`
     # overload, which encodes the closure so the captured `DevicePointer`s
     # become device addresses at the launch boundary.
-    fn scaled_vec_add() {var scale, var out_ptr, var in0_ptr, var in1_ptr}:
+    def scaled_vec_add() {var scale, var out_ptr, var in0_ptr, var in1_ptr}:
         var tid = global_idx.x
         if tid >= length:
             return
@@ -235,7 +235,7 @@ fn test_closure_node(ctx: DeviceContext) raises:
             in0_ptr[unsafe_offset=tid] + in1_ptr[unsafe_offset=tid]
         ) * scale
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         _ = builder.add_function(
             scaled_vec_add,
             grid_dim=ceildiv(length, block_dim),
@@ -253,7 +253,7 @@ fn test_closure_node(ctx: DeviceContext) raises:
             assert_equal(out_host[i], Float32(length) * scale)
 
 
-fn test_add_copy_to_device(ctx: DeviceContext) raises:
+def test_add_copy_to_device(ctx: DeviceContext) raises:
     print("Test capturing a host-to-device memcpy node.")
     comptime length = 1024
 
@@ -262,7 +262,7 @@ fn test_add_copy_to_device(ctx: DeviceContext) raises:
         host_src[i] = Float32(i) * 3.0
     var dev_buf = ctx.enqueue_create_buffer[.float32](length)
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         _ = builder.add_copy(dev_buf, host_src)
 
     var graph = DeviceGraph.create(ctx, build)
@@ -274,7 +274,7 @@ fn test_add_copy_to_device(ctx: DeviceContext) raises:
             assert_equal(host_view[i], Float32(i) * 3.0)
 
 
-fn test_add_copy_from_device(ctx: DeviceContext) raises:
+def test_add_copy_from_device(ctx: DeviceContext) raises:
     print("Test capturing a device-to-host memcpy node.")
     comptime length = 1024
 
@@ -288,7 +288,7 @@ fn test_add_copy_from_device(ctx: DeviceContext) raises:
     for i in range(length):
         host_dst[i] = 0.0
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         _ = builder.add_copy(host_dst, dev_buf)
 
     var graph = DeviceGraph.create(ctx, build)
@@ -299,7 +299,7 @@ fn test_add_copy_from_device(ctx: DeviceContext) raises:
         assert_equal(host_dst[i], Float32(2 * i + 1))
 
 
-fn test_add_copy_device_to_device(ctx: DeviceContext) raises:
+def test_add_copy_device_to_device(ctx: DeviceContext) raises:
     print("Test capturing a device-to-device memcpy node.")
     comptime length = 1024
 
@@ -310,7 +310,7 @@ fn test_add_copy_device_to_device(ctx: DeviceContext) raises:
         for i in range(length):
             src_host[i] = Float32(i * i)
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         _ = builder.add_copy(dst_dev, src_dev)
 
     var graph = DeviceGraph.create(ctx, build)
@@ -322,7 +322,7 @@ fn test_add_copy_device_to_device(ctx: DeviceContext) raises:
             assert_equal(dst_host[i], Float32(i * i))
 
 
-fn test_add_memset(ctx: DeviceContext) raises:
+def test_add_memset(ctx: DeviceContext) raises:
     print("Test capturing memset nodes for 8/16/32/64-bit dtypes.")
     comptime length = 64
 
@@ -331,7 +331,7 @@ fn test_add_memset(ctx: DeviceContext) raises:
     var buf_u32 = ctx.enqueue_create_buffer[.uint32](length)
     var buf_u64 = ctx.enqueue_create_buffer[.uint64](length)
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         # The four memsets target disjoint buffers, so each can be an
         # independent graph root.
         _ = builder.add_memset(buf_u8, UInt8(123))
@@ -362,7 +362,7 @@ fn test_add_memset(ctx: DeviceContext) raises:
             assert_equal(host_u64[i], UInt64(0x0101010101010101))
 
 
-fn test_add_output(ctx: DeviceContext) raises:
+def test_add_output(ctx: DeviceContext) raises:
     print("Test registering a graph output alongside a kernel node.")
     comptime length = 1024
     comptime block_dim = 256
@@ -376,7 +376,7 @@ fn test_add_output(ctx: DeviceContext) raises:
             in0_host[i] = Float32(i)
             in1_host[i] = Float32(length - i)
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         _ = builder.add_function[Kernels.vec_add](
             out_dev,
             in0_dev,
@@ -401,7 +401,7 @@ fn test_add_output(ctx: DeviceContext) raises:
             assert_equal(out_host[i], Float32(length))
 
 
-fn test_add_function_with_dependencies(ctx: DeviceContext) raises:
+def test_add_function_with_dependencies(ctx: DeviceContext) raises:
     print(
         "Test add_function with explicit dependencies for two independent"
         " kernel chains."
@@ -415,7 +415,7 @@ fn test_add_function_with_dependencies(ctx: DeviceContext) raises:
 
     var func = ctx.compile_function[Kernels.fill_constant]()
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         # Sequence A on `buf_a`: write 1, then 2, then 3, internally chained
         # via explicit dependencies. The first node is rooted with an empty
         # deps list; downstream nodes name their predecessor explicitly.
@@ -487,7 +487,7 @@ fn test_add_function_with_dependencies(ctx: DeviceContext) raises:
             assert_equal(host_b[i], Float32(6))
 
 
-fn test_add_memset_with_dependencies(ctx: DeviceContext) raises:
+def test_add_memset_with_dependencies(ctx: DeviceContext) raises:
     print(
         "Test add_memset with explicit dependencies for two independent"
         " memset chains."
@@ -497,7 +497,7 @@ fn test_add_memset_with_dependencies(ctx: DeviceContext) raises:
     var buf_a = ctx.enqueue_create_buffer[.uint8](length)
     var buf_b = ctx.enqueue_create_buffer[.uint8](length)
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         # Sequence A on `buf_a`: 0x11 -> 0x22 -> 0x33, internally chained.
         # First node is rooted with an empty deps list; sequences A and B are
         # independent because neither names a predecessor in the other chain.
@@ -522,7 +522,7 @@ fn test_add_memset_with_dependencies(ctx: DeviceContext) raises:
             assert_equal(host_b[i], UInt8(0xCC))
 
 
-fn test_add_copy_with_dependencies(ctx: DeviceContext) raises:
+def test_add_copy_with_dependencies(ctx: DeviceContext) raises:
     print(
         "Test add_copy with explicit dependencies for two independent copy"
         " chains."
@@ -545,7 +545,7 @@ fn test_add_copy_with_dependencies(ctx: DeviceContext) raises:
         host_b1[i] = UInt32(0xAAAAAAAA)
         host_b2[i] = UInt32(0xBBBBBBBB)
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         # Sequence A: HtoD(host_a1) -> HtoD(host_a2). Final state of `buf_a`
         # is the second copy's payload (host_a2). First node rooted
         # explicitly.
@@ -571,7 +571,7 @@ fn test_add_copy_with_dependencies(ctx: DeviceContext) raises:
     _ = Pointer(to=host_a1).as_unsafe_any_origin()[]
 
 
-fn test_region(ctx: DeviceContext) raises:
+def test_region(ctx: DeviceContext) raises:
     print(
         "Test region returns its last node, usable as a downstream node's"
         " sole dependency covering everything the scope added."
@@ -582,7 +582,7 @@ fn test_region(ctx: DeviceContext) raises:
     var buf_b = ctx.enqueue_create_buffer[.uint8](length)
     var buf_c = ctx.enqueue_create_buffer[.uint8](length)
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         # Pre-existing root node added before the scope. The scope's
         # `dependencies=` names it, so the scope runs after it.
         var pre_scope = builder.add_memset(buf_a, UInt8(0x01), dependencies=[])
@@ -593,7 +593,7 @@ fn test_region(ctx: DeviceContext) raises:
         # callback because the callback is generic over the scope origin, so
         # it is injected as a scope-level predecessor via `dependencies=`
         # instead; every node the callback adds runs after it.
-        fn add_producers(mut b: DeviceGraphBuilder) raises {imm}:
+        def add_producers(mut b: DeviceGraphBuilder) raises {imm}:
             _ = b.add_memset(buf_a, UInt8(0xAA), dependencies=[])
             _ = b.add_memset(buf_b, UInt8(0xBB), dependencies=[])
 
@@ -624,7 +624,7 @@ fn test_region(ctx: DeviceContext) raises:
             assert_equal(host_c[i], UInt8(0xCC))
 
 
-fn test_region_empty(ctx: DeviceContext) raises:
+def test_region_empty(ctx: DeviceContext) raises:
     print(
         "Test region still returns a usable node"
         " when the scope adds no nodes (empty node becomes a graph root)."
@@ -632,8 +632,8 @@ fn test_region_empty(ctx: DeviceContext) raises:
     comptime length = 64
     var buf = ctx.enqueue_create_buffer[.uint8](length)
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
-        fn add_nothing(mut b: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
+        def add_nothing(mut b: DeviceGraphBuilder) raises {imm}:
             return
 
         var join = builder.region(add_nothing)
@@ -651,7 +651,7 @@ fn test_region_empty(ctx: DeviceContext) raises:
             assert_equal(host[i], UInt8(0xEE))
 
 
-fn test_region_with_dependencies(ctx: DeviceContext) raises:
+def test_region_with_dependencies(ctx: DeviceContext) raises:
     print(
         "Test region(dependencies=...) injects predecessors so"
         " a consumer scope runs after a producer scope (RAW on one buffer)."
@@ -665,9 +665,9 @@ fn test_region_with_dependencies(ctx: DeviceContext) raises:
     var fill = ctx.compile_function[Kernels.fill_constant]()
     var incr = ctx.compile_function[Kernels.add_in_place]()
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         # Producer scope: fill `buf` with 5 (single kernel node, a graph root).
-        fn producer(mut b: DeviceGraphBuilder) raises {imm}:
+        def producer(mut b: DeviceGraphBuilder) raises {imm}:
             _ = b.add_function(
                 fill,
                 buf,
@@ -683,7 +683,7 @@ fn test_region_with_dependencies(ctx: DeviceContext) raises:
         # Consumer scope: increment `buf` by 10. Passing dependencies=[join_a]
         # makes join_a a predecessor of the scope's first node, so it runs
         # strictly after the producer. Final value must be 15, not 10.
-        fn consumer(mut b: DeviceGraphBuilder) raises {imm}:
+        def consumer(mut b: DeviceGraphBuilder) raises {imm}:
             _ = b.add_function(
                 incr,
                 buf,
@@ -705,7 +705,7 @@ fn test_region_with_dependencies(ctx: DeviceContext) raises:
             assert_equal(host[i], Float32(15))
 
 
-fn test_region_passthrough_dependencies(
+def test_region_passthrough_dependencies(
     ctx: DeviceContext,
 ) raises:
     print(
@@ -721,9 +721,9 @@ fn test_region_passthrough_dependencies(
     var fill = ctx.compile_function[Kernels.fill_constant]()
     var incr = ctx.compile_function[Kernels.add_in_place]()
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         # Producer scope: fill `buf` with 5.
-        fn producer(mut b: DeviceGraphBuilder) raises {imm}:
+        def producer(mut b: DeviceGraphBuilder) raises {imm}:
             _ = b.add_function(
                 fill,
                 buf,
@@ -738,7 +738,7 @@ fn test_region_passthrough_dependencies(
 
         # Empty scope depending on join_a: adds no nodes, so its returned
         # handle falls back to an empty node depending on join_a directly.
-        fn add_nothing(mut b: DeviceGraphBuilder) raises {imm}:
+        def add_nothing(mut b: DeviceGraphBuilder) raises {imm}:
             return
 
         var passthrough = builder.region(add_nothing, dependencies=[join_a])
@@ -765,7 +765,7 @@ fn test_region_passthrough_dependencies(
             assert_equal(host[i], Float32(15))
 
 
-fn test_region_node_structure(ctx: DeviceContext) raises:
+def test_region_node_structure(ctx: DeviceContext) raises:
     print(
         "Test region chains its nodes, returns the last one, and adds no"
         " join node."
@@ -778,8 +778,8 @@ fn test_region_node_structure(ctx: DeviceContext) raises:
     # a chain edge is not observable through replay (an unordered pair of root
     # nodes still runs in insertion order in practice), but the node count and
     # the returned handle are exact.
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
-        fn two_nodes(mut b: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
+        def two_nodes(mut b: DeviceGraphBuilder) raises {imm}:
             _ = b.add_memset(buf, UInt8(0x11))
             _ = b.add_memset(buf, UInt8(0x22))
 
@@ -793,10 +793,10 @@ fn test_region_node_structure(ctx: DeviceContext) raises:
 
         # An outer scope spanning a nested scope adds one node per `add_*` and
         # nothing more, which is what proves the floor bookkeeping nests.
-        fn outer(mut b: DeviceGraphBuilder) raises {imm}:
+        def outer(mut b: DeviceGraphBuilder) raises {imm}:
             _ = b.add_memset(buf, UInt8(0x33))
 
-            fn inner(mut inner_b: DeviceGraphBuilder) raises {imm}:
+            def inner(mut inner_b: DeviceGraphBuilder) raises {imm}:
                 _ = inner_b.add_memset(buf, UInt8(0x44))
 
             var inner_sink = b.region(inner)
@@ -809,7 +809,7 @@ fn test_region_node_structure(ctx: DeviceContext) raises:
         assert_equal(Int(outer_sink.id), 4)
 
         # A scope that adds nothing still materializes its fallback empty node.
-        fn nothing(mut b: DeviceGraphBuilder) raises {imm}:
+        def nothing(mut b: DeviceGraphBuilder) raises {imm}:
             return
 
         var empty_sink = builder.region(nothing)
@@ -825,7 +825,7 @@ fn test_region_node_structure(ctx: DeviceContext) raises:
             assert_equal(host[i], UInt8(0x55))
 
 
-fn test_region_chain_edges(ctx: DeviceContext) raises:
+def test_region_chain_edges(ctx: DeviceContext) raises:
     print(
         "Test the predecessor set a region hands each node: incoming"
         " predecessors for the first, the previous node for the rest."
@@ -837,7 +837,7 @@ fn test_region_chain_edges(ctx: DeviceContext) raises:
     # the builder's state, so probing it asserts the edges directly. Replay
     # cannot: two unordered root nodes still run in insertion order in
     # practice, so a missing edge is invisible end to end.
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         var pre = builder.add_memset(buf, UInt8(0x01))
 
         # Outside a region there is no implicit predecessor at all.
@@ -845,7 +845,7 @@ fn test_region_chain_edges(ctx: DeviceContext) raises:
             len(builder._merge_implicit(List[type_of(builder).Node]())), 0
         )
 
-        fn probe(mut b: DeviceGraphBuilder) raises {imm}:
+        def probe(mut b: DeviceGraphBuilder) raises {imm}:
             # First node of the scope: gated on the scope's incoming
             # predecessors.
             var first = b._merge_implicit(List[type_of(b).Node]())
@@ -891,7 +891,7 @@ fn test_region_chain_edges(ctx: DeviceContext) raises:
             assert_equal(host[i], UInt8(0x03))
 
 
-fn test_region_serializes_nodes(ctx: DeviceContext) raises:
+def test_region_serializes_nodes(ctx: DeviceContext) raises:
     print(
         "Test a region whose nodes have a RAW dependency on one buffer"
         " replays to the chained result."
@@ -905,11 +905,11 @@ fn test_region_serializes_nodes(ctx: DeviceContext) raises:
     var fill = ctx.compile_function[Kernels.fill_constant]()
     var incr = ctx.compile_function[Kernels.add_in_place]()
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         # Neither node names a dependency and both write `buf`, so only the
         # region's chaining orders them. See `test_region_node_structure` for
         # the assertion that actually pins the edge.
-        fn stage(mut b: DeviceGraphBuilder) raises {imm}:
+        def stage(mut b: DeviceGraphBuilder) raises {imm}:
             _ = b.add_function(
                 fill,
                 buf,
@@ -938,7 +938,7 @@ fn test_region_serializes_nodes(ctx: DeviceContext) raises:
             assert_equal(host[i], Float32(15))
 
 
-fn test_region_chains_after_recording_context(ctx: DeviceContext) raises:
+def test_region_chains_after_recording_context(ctx: DeviceContext) raises:
     print(
         "Test a region's chain picks up nodes recorded through"
         " recording_context(), which the C++ builder adds directly."
@@ -952,14 +952,14 @@ fn test_region_chains_after_recording_context(ctx: DeviceContext) raises:
     var fill = ctx.compile_function[Kernels.fill_constant]()
     var incr = ctx.compile_function[Kernels.add_in_place]()
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         # The fill is recorded through the recording context, so it never
         # passes through `_merge_implicit`. The following `add_function` must
         # still chain after it, which it does because the chain predecessor is
         # read from the builder's node ids rather than tracked on the Mojo
         # side: the seed plus the recorded launch are node 0 and 1, so the
         # increment lands on node 2 depending on node 1.
-        fn stage(mut b: DeviceGraphBuilder) raises {imm}:
+        def stage(mut b: DeviceGraphBuilder) raises {imm}:
             with b.recording_context() as rec:
                 rec.enqueue_function(
                     fill,
@@ -991,7 +991,7 @@ fn test_region_chains_after_recording_context(ctx: DeviceContext) raises:
             assert_equal(host[i], Float32(15))
 
 
-fn test_as_context_kernel_chain(ctx: DeviceContext) raises:
+def test_as_context_kernel_chain(ctx: DeviceContext) raises:
     print(
         "Test recording a two-kernel chain through DeviceGraphBuilder"
         ".recording_context() using the ordinary enqueue_function API."
@@ -1010,7 +1010,7 @@ fn test_as_context_kernel_chain(ctx: DeviceContext) raises:
     # correct final value of 15 proves the launches recorded AND stayed ordered
     # (incr must observe fill's write, which on CUDA/HIP relies on the recorded
     # dependency edge rather than any implicit stream FIFO).
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         with builder.recording_context() as rec:
             rec.enqueue_function(
                 fill,
@@ -1046,7 +1046,7 @@ fn test_as_context_kernel_chain(ctx: DeviceContext) raises:
             assert_equal(host[i], Float32(15))
 
 
-fn test_create_buffer(ctx: DeviceContext) raises:
+def test_create_buffer(ctx: DeviceContext) raises:
     print("Test allocating graph-owned device and host buffers.")
     comptime length = 1024
 
@@ -1054,7 +1054,7 @@ fn test_create_buffer(ctx: DeviceContext) raises:
     for i in range(length):
         host_dst[i] = 0
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         # A device allocation is graph-scoped, so the graph copies it out to
         # storage the test owns rather than handing back the buffer itself.
         var dev_buf = builder.create_buffer[.uint8](length, is_host=False)
@@ -1091,10 +1091,10 @@ struct _TaggedInput(DeviceGraphInput, ImplicitlyCopyable, Movable):
 
     var tag: Int
 
-    fn write_graph_key(self, mut writer: Some[Writer]):
+    def write_graph_key(self, mut writer: Some[Writer]):
         writer.write(self.tag)
 
-    fn allocate_stable(self, mut builder: DeviceGraphBuilder) raises -> Self:
+    def allocate_stable(self, mut builder: DeviceGraphBuilder) raises -> Self:
         # Backed by no memory, so there is nothing to give a stable location.
         return Self(copy=self)
 
@@ -1105,10 +1105,10 @@ struct _BufferInput(DeviceGraphInput, ImplicitlyCopyable, Movable):
 
     var buf: DeviceBuffer[.uint8]
 
-    fn write_graph_key(self, mut writer: Some[Writer]):
+    def write_graph_key(self, mut writer: Some[Writer]):
         writer.write(t"BufferInput({len(self.buf)})")
 
-    fn allocate_stable(self, mut builder: DeviceGraphBuilder) raises -> Self:
+    def allocate_stable(self, mut builder: DeviceGraphBuilder) raises -> Self:
         return Self(
             builder.create_input_buffer[.uint8](len(self.buf), is_host=False)
         )
@@ -1126,17 +1126,17 @@ struct _InPlaceBufferInput(DeviceGraphInput, ImplicitlyCopyable, Movable):
 
     var buf: DeviceBuffer[.uint8]
 
-    fn write_graph_key(self, mut writer: Some[Writer]):
+    def write_graph_key(self, mut writer: Some[Writer]):
         writer.write(
             t"InPlaceBufferInput({len(self.buf)}, {Int(self.buf.unsafe_ptr())})"
         )
 
-    fn allocate_stable(self, mut builder: DeviceGraphBuilder) raises -> Self:
+    def allocate_stable(self, mut builder: DeviceGraphBuilder) raises -> Self:
         builder.register_in_place_input()
         return Self(copy=self)
 
 
-fn test_add_input(ctx: DeviceContext) raises:
+def test_add_input(ctx: DeviceContext) raises:
     print("Test add_input gives the graph a stable location to record against.")
     comptime length = 64
 
@@ -1146,7 +1146,7 @@ fn test_add_input(ctx: DeviceContext) raises:
 
     var caller_buf = ctx.enqueue_create_buffer[.uint8](length)
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         assert_equal(builder.num_inputs(), 0)
         var stable = builder.add_input(_BufferInput(caller_buf.copy()))
         assert_equal(builder.num_inputs(), 1)
@@ -1167,7 +1167,7 @@ fn test_add_input(ctx: DeviceContext) raises:
         assert_equal(host_dst[i], UInt8(0x7E))
 
 
-fn test_add_in_place_input(ctx: DeviceContext) raises:
+def test_add_in_place_input(ctx: DeviceContext) raises:
     print("Test in-place inputs alias the caller's buffer with no stable twin.")
     comptime length = 64
 
@@ -1180,7 +1180,7 @@ fn test_add_in_place_input(ctx: DeviceContext) raises:
         for i in range(length):
             host_view[i] = 0x7E
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         assert_equal(builder.num_inputs(), 0)
         var in_place = builder.add_input(_InPlaceBufferInput(caller_buf.copy()))
         # The marker occupies an input position like a stable buffer would,
@@ -1229,13 +1229,13 @@ struct _HostValueInput(DeviceGraphInput, ImplicitlyCopyable, Movable):
     var data: Pointer[Scalar[DType.uint8], MutUntrackedOrigin]
     var size: Int
 
-    fn write_graph_key(self, mut writer: Some[Writer]):
+    def write_graph_key(self, mut writer: Some[Writer]):
         writer.write(t"HostValueInput({self.size}, ")
         for i in range(self.size):
             writer.write(Int(self.data[i]), ",")
         writer.write(")")
 
-    fn allocate_stable(self, mut builder: DeviceGraphBuilder) raises -> Self:
+    def allocate_stable(self, mut builder: DeviceGraphBuilder) raises -> Self:
         var stable = builder.create_input_buffer[DType.uint8](
             self.size, is_host=True
         )
@@ -1247,7 +1247,7 @@ struct _HostValueInput(DeviceGraphInput, ImplicitlyCopyable, Movable):
         return Self(dst, self.size)
 
 
-fn test_add_host_input(ctx: DeviceContext) raises:
+def test_add_host_input(ctx: DeviceContext) raises:
     print("Test host inputs get a stable host twin whose value bakes in.")
     comptime length = 64
 
@@ -1266,7 +1266,7 @@ fn test_add_host_input(ctx: DeviceContext) raises:
     var build_count = 0
     var count = Pointer(to=build_count)
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         count[] += 1
         var stable = builder.add_input(caller_input)
         assert_equal(builder.num_inputs(), 1)
@@ -1308,10 +1308,10 @@ fn test_add_host_input(ctx: DeviceContext) raises:
         assert_equal(host_dst[i], UInt8(0x71))
 
 
-fn test_host_input_key_bakes_contents(ctx: DeviceContext) raises:
+def test_host_input_key_bakes_contents(ctx: DeviceContext) raises:
     print("Test host-input cache keys separate by contents.")
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         return
 
     var a = ctx.enqueue_create_host_buffer[DType.uint8](2)
@@ -1339,10 +1339,10 @@ fn test_host_input_key_bakes_contents(ctx: DeviceContext) raises:
     )
 
 
-fn test_cache_key_separates_inputs() raises:
+def test_cache_key_separates_inputs() raises:
     print("Test cache keys keep adjacent input contributions apart.")
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         return
 
     # Undelimited, these two would both spell "...123".
@@ -1359,7 +1359,7 @@ fn test_cache_key_separates_inputs() raises:
     assert_not_equal(a, DeviceGraphCache.make_key(build, _TaggedInput(1)))
 
     # A different work function keys a different graph even with equal inputs.
-    fn other_build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def other_build(mut builder: DeviceGraphBuilder) raises {imm}:
         return
 
     assert_not_equal(
@@ -1370,7 +1370,7 @@ fn test_cache_key_separates_inputs() raises:
     )
 
 
-fn test_cache_reuses_graph(ctx: DeviceContext) raises:
+def test_cache_reuses_graph(ctx: DeviceContext) raises:
     print("Test a cache hit returns the prior graph without rebuilding it.")
     comptime length = 64
 
@@ -1381,7 +1381,7 @@ fn test_cache_reuses_graph(ctx: DeviceContext) raises:
     var build_count = 0
     var count = Pointer(to=build_count)
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         count[] += 1
         _ = builder.add_memset(buf, UInt8(0x5A))
 
@@ -1402,7 +1402,7 @@ fn test_cache_reuses_graph(ctx: DeviceContext) raises:
             assert_equal(host[i], UInt8(0x5A))
 
 
-fn test_cache_distinguishes_inputs(ctx: DeviceContext) raises:
+def test_cache_distinguishes_inputs(ctx: DeviceContext) raises:
     print("Test inputs writing different cache keys do not share a graph.")
     comptime length = 64
 
@@ -1412,7 +1412,7 @@ fn test_cache_distinguishes_inputs(ctx: DeviceContext) raises:
     var build_count = 0
     var count = Pointer(to=build_count)
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         count[] += 1
         _ = builder.add_memset(buf, UInt8(0x11))
 
@@ -1428,7 +1428,7 @@ fn test_cache_distinguishes_inputs(ctx: DeviceContext) raises:
     assert_equal(build_count, 2)
 
 
-fn test_cache_without_cache_always_builds(ctx: DeviceContext) raises:
+def test_cache_without_cache_always_builds(ctx: DeviceContext) raises:
     print("Test omitting the cache rebuilds the graph on every call.")
     comptime length = 64
 
@@ -1437,7 +1437,7 @@ fn test_cache_without_cache_always_builds(ctx: DeviceContext) raises:
     var build_count = 0
     var count = Pointer(to=build_count)
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         count[] += 1
         _ = builder.add_memset(buf, UInt8(0x22))
 
@@ -1446,7 +1446,7 @@ fn test_cache_without_cache_always_builds(ctx: DeviceContext) raises:
     assert_equal(build_count, 2)
 
 
-fn test_cache_lookup_and_add(ctx: DeviceContext) raises:
+def test_cache_lookup_and_add(ctx: DeviceContext) raises:
     print("Test DeviceGraphCache lookup/add semantics directly.")
     comptime length = 64
 
@@ -1455,7 +1455,7 @@ fn test_cache_lookup_and_add(ctx: DeviceContext) raises:
 
     assert_false(Bool(cache.lookup("absent")))
 
-    fn build(mut builder: DeviceGraphBuilder) raises {imm}:
+    def build(mut builder: DeviceGraphBuilder) raises {imm}:
         _ = builder.add_memset(buf, UInt8(0x33))
 
     _ = cache.cache("key", DeviceGraph.create(ctx, build))
@@ -1478,7 +1478,7 @@ fn test_cache_lookup_and_add(ctx: DeviceContext) raises:
     assert_false(Bool(cache.lookup("other")))
 
 
-fn test_cache_shares_memory_pool(ctx: DeviceContext) raises:
+def test_cache_shares_memory_pool(ctx: DeviceContext) raises:
     print("Test cached graph creations share one memory pool per context.")
     comptime length = 64
 
@@ -1503,7 +1503,7 @@ fn test_cache_shares_memory_pool(ctx: DeviceContext) raises:
     var scratch_addr_a = 0
     var scratch_addr_b = 0
 
-    fn build_a(
+    def build_a(
         mut builder: DeviceGraphBuilder,
     ) raises {imm, mut scratch_addr_a}:
         var scratch = builder.create_buffer[.uint8](length, is_host=False)
@@ -1511,7 +1511,7 @@ fn test_cache_shares_memory_pool(ctx: DeviceContext) raises:
         var filled = builder.add_memset(scratch, UInt8(0x11))
         _ = builder.add_copy(buf_a, scratch, dependencies=[filled])
 
-    fn build_b(
+    def build_b(
         mut builder: DeviceGraphBuilder,
     ) raises {imm, mut scratch_addr_b}:
         var scratch = builder.create_buffer[.uint8](length, is_host=False)
@@ -1541,7 +1541,7 @@ fn test_cache_shares_memory_pool(ctx: DeviceContext) raises:
             assert_equal(host[i], UInt8(0x22))
 
 
-fn test_create_collective_two_graphs(ctx: DeviceContext) raises:
+def test_create_collective_two_graphs(ctx: DeviceContext) raises:
     print(
         "Test DeviceGraph.create_collective building and replaying two"
         " device graphs through the parametric-index interface."
@@ -1563,7 +1563,7 @@ fn test_create_collective_two_graphs(ctx: DeviceContext) raises:
     var scale_fn = ctx.compile_function[Kernels.scaled_vec_add]()
     var scale = Float32(3.0)
 
-    fn build_for[n: Int](mut builder: DeviceGraphBuilder[_]) raises {imm}:
+    def build_for[n: Int](mut builder: DeviceGraphBuilder[_]) raises {imm}:
         comptime if n == 0:
             _ = builder.add_function(
                 add_fn,
@@ -1586,7 +1586,7 @@ fn test_create_collective_two_graphs(ctx: DeviceContext) raises:
                 block_dim=block_dim,
             )
 
-    fn key_for[n: Int]() {imm} -> String:
+    def key_for[n: Int]() {imm} -> String:
         comptime if n == 0:
             return "collective_vec_add"
         else:
@@ -1612,7 +1612,7 @@ fn test_create_collective_two_graphs(ctx: DeviceContext) raises:
             assert_equal(host[i], Float32(length) * scale)
 
 
-fn test_create_collective_stable_slots(ctx: DeviceContext) raises:
+def test_create_collective_stable_slots(ctx: DeviceContext) raises:
     print(
         "Test DeviceGraph.create_collective installs one cache-owned stable"
         " slot table on every builder, shared across the collective's graphs"
@@ -1640,7 +1640,7 @@ fn test_create_collective_stable_slots(ctx: DeviceContext) raises:
     # into it while the test also reads it between collectives.
     var seen: List[Int] = [0, 0, 0, 0]
 
-    fn build_for[n: Int](mut builder: DeviceGraphBuilder[_]) raises {mut}:
+    def build_for[n: Int](mut builder: DeviceGraphBuilder[_]) raises {mut}:
         var slot0 = builder.get_stable(0)
         var slot1 = builder.get_stable(1)
         seen[2 * n] = Int(slot0.ptr)
@@ -1658,10 +1658,10 @@ fn test_create_collective_stable_slots(ctx: DeviceContext) raises:
         with assert_raises(contains="out of range"):
             _ = builder.get_stable(2)
 
-    fn key_for[n: Int]() {imm} -> String:
+    def key_for[n: Int]() {imm} -> String:
         return String(t"collective_stable_slots_{n}")
 
-    fn key_for_variant[n: Int]() {imm} -> String:
+    def key_for_variant[n: Int]() {imm} -> String:
         return String(t"collective_stable_slots_{n}_variant")
 
     var cache = DeviceGraphCache()
@@ -1679,7 +1679,7 @@ fn test_create_collective_stable_slots(ctx: DeviceContext) raises:
     DeviceGraph.replay_collective(graphs, ctxs)
 
     # Each graph published its source pointer into the slot it placed.
-    fn slot_contents(address: Int) raises {imm} -> Int:
+    def slot_contents(address: Int) raises {imm} -> Int:
         var view = DeviceBuffer[DType.uint64](
             ctx,
             Pointer[Scalar[DType.uint64], MutUntrackedOrigin](
@@ -1724,7 +1724,7 @@ comptime TestFunc = def(DeviceContext) thin raises -> None
 comptime TestFuncNoArgs = def() thin raises -> None
 
 
-fn main() raises:
+def main() raises:
     comptime funcs = __functions_in_module()
 
     with DeviceContext() as ctx:

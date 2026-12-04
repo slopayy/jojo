@@ -55,7 +55,7 @@ comptime K_BATCH_SIZE = 512
 """Defines the batch size of K used to pack A and unpack B weights."""
 
 
-fn matmul_qint4_pack_b[
+def matmul_qint4_pack_b[
     Engine: TensorEngine,
     //,
     group_size: Int,
@@ -128,7 +128,7 @@ fn matmul_qint4_pack_b[
         )
 
 
-fn _quantize_a_block[
+def _quantize_a_block[
     group_size: Int, aq_type: DType, dtype: DType
 ](a_ptr: ImmPointer[Scalar[dtype], _]) -> Tuple[
     SIMD[aq_type, group_size], Float32
@@ -148,7 +148,7 @@ fn _quantize_a_block[
     return (quant_data, scale)
 
 
-fn _quantize_a_buffer[
+def _quantize_a_buffer[
     group_size: Int,
     dtype: DType,
     aq_type: DType,
@@ -183,7 +183,7 @@ fn _quantize_a_buffer[
         var am_ptr = a.ptr.unsafe_offset(ko)
 
         @inline(.always)
-        fn process_rows[
+        def process_rows[
             tile_m: Int
         ](m: Int) {mut am_ptr, mut a_quant_ptr, mut a_scale_ptr, imm}:
             for row in range(tile_m):
@@ -232,7 +232,7 @@ fn _quantize_a_buffer[
         tile[[4, 2, 1]](0, M, process_rows)
 
 
-fn _unpack_weights[
+def _unpack_weights[
     group_size: Int,
     tile_n: Int,
     simd_width: Int,
@@ -347,7 +347,7 @@ fn _unpack_weights[
 
 
 @inline(.always)
-fn _scale_and_accumulate[
+def _scale_and_accumulate[
     group_size: Int,
     b_scale_type: DType,
     tile_m: Int,
@@ -368,7 +368,7 @@ fn _scale_and_accumulate[
     )
 
     @inline(.always)
-    fn apply_a_scale[row: Int](a_scale: Float32) {mut c_float, imm}:
+    def apply_a_scale[row: Int](a_scale: Float32) {mut c_float, imm}:
         comptime for col in range(tile_n):
             var dot = c_int32[row, col]
 
@@ -406,18 +406,18 @@ fn _scale_and_accumulate[
 
 trait _MatmulQInt4Kernel:
     @staticmethod
-    fn aq_type() -> DType:
+    def aq_type() -> DType:
         """Returns the type to use for representing quantized A data."""
         ...
 
     @staticmethod
-    fn aq_tuple_type() -> DType:
+    def aq_tuple_type() -> DType:
         """Returns the type to use for representing tuples of quantized A data.
         """
         ...
 
     @staticmethod
-    fn quantize_a_buffer[
+    def quantize_a_buffer[
         group_size: Int, dtype: DType, aq_type: DType
     ](
         a: TileTensor[mut=False, dtype, address_space=.GENERIC, ...],
@@ -427,7 +427,7 @@ trait _MatmulQInt4Kernel:
         ...
 
     @staticmethod
-    fn process_group_packed[
+    def process_group_packed[
         group_size: Int, tile_n: Int, simd_width: Int
     ](
         a_ptr: ImmPointer[Int8, _],
@@ -438,7 +438,7 @@ trait _MatmulQInt4Kernel:
         ...
 
     @staticmethod
-    fn process_group_unpacked[
+    def process_group_unpacked[
         group_size: Int, tile_m: Int, tile_n: Int, simd_width: Int
     ](
         a_ptr: ImmPointer[Int8, _],
@@ -454,17 +454,17 @@ trait _MatmulQInt4Kernel:
 struct _MatmulQInt4Kernel_x86_vnni(_MatmulQInt4Kernel):
     @inline(.always)
     @staticmethod
-    fn aq_type() -> DType:
+    def aq_type() -> DType:
         return .uint8
 
     @inline(.always)
     @staticmethod
-    fn aq_tuple_type() -> DType:
+    def aq_tuple_type() -> DType:
         return .int32
 
     @inline(.always)
     @staticmethod
-    fn quantize_a_buffer[
+    def quantize_a_buffer[
         group_size: Int, dtype: DType, aq_type: DType
     ](
         a: TileTensor[mut=False, dtype, address_space=.GENERIC, ...],
@@ -477,7 +477,7 @@ struct _MatmulQInt4Kernel_x86_vnni(_MatmulQInt4Kernel):
         return _quantize_a_buffer[group_size](a, a_quant, a_scale)
 
     @staticmethod
-    fn process_group_packed[
+    def process_group_packed[
         group_size: Int, tile_n: Int, simd_width: Int
     ](
         a_ptr: ImmPointer[Int8, _],
@@ -542,7 +542,7 @@ struct _MatmulQInt4Kernel_x86_vnni(_MatmulQInt4Kernel):
 
     @inline(.always)
     @staticmethod
-    fn process_group_unpacked[
+    def process_group_unpacked[
         group_size: Int, tile_m: Int, tile_n: Int, simd_width: Int
     ](
         a_ptr: ImmPointer[Int8, _],
@@ -590,17 +590,17 @@ struct _MatmulQInt4Kernel_x86_vnni(_MatmulQInt4Kernel):
 struct _MatmulQInt4Kernel_x86_avx(_MatmulQInt4Kernel):
     @inline(.always)
     @staticmethod
-    fn aq_type() -> DType:
+    def aq_type() -> DType:
         return .uint8
 
     @inline(.always)
     @staticmethod
-    fn aq_tuple_type() -> DType:
+    def aq_tuple_type() -> DType:
         return .int32
 
     @inline(.always)
     @staticmethod
-    fn quantize_a_buffer[
+    def quantize_a_buffer[
         group_size: Int, dtype: DType, aq_type: DType
     ](
         a: TileTensor[mut=False, dtype, address_space=.GENERIC, ...],
@@ -613,7 +613,7 @@ struct _MatmulQInt4Kernel_x86_avx(_MatmulQInt4Kernel):
         return _quantize_a_buffer[group_size](a, a_quant, a_scale)
 
     @staticmethod
-    fn process_group_packed[
+    def process_group_packed[
         group_size: Int, tile_n: Int, simd_width: Int
     ](
         a_ptr: ImmPointer[Int8, _],
@@ -698,7 +698,7 @@ struct _MatmulQInt4Kernel_x86_avx(_MatmulQInt4Kernel):
 
     @inline(.always)
     @staticmethod
-    fn process_group_unpacked[
+    def process_group_unpacked[
         group_size: Int, tile_m: Int, tile_n: Int, simd_width: Int
     ](
         a_ptr: ImmPointer[Int8, _],
@@ -751,17 +751,17 @@ struct _MatmulQInt4Kernel_x86_avx(_MatmulQInt4Kernel):
 struct _MatmulQInt4Kernel_neon_dotprod(_MatmulQInt4Kernel):
     @inline(.always)
     @staticmethod
-    fn aq_type() -> DType:
+    def aq_type() -> DType:
         return .int8
 
     @inline(.always)
     @staticmethod
-    fn aq_tuple_type() -> DType:
+    def aq_tuple_type() -> DType:
         return .int32
 
     @inline(.always)
     @staticmethod
-    fn quantize_a_buffer[
+    def quantize_a_buffer[
         group_size: Int, dtype: DType, aq_type: DType
     ](
         a: TileTensor[mut=False, dtype, address_space=.GENERIC, ...],
@@ -774,7 +774,7 @@ struct _MatmulQInt4Kernel_neon_dotprod(_MatmulQInt4Kernel):
         return _quantize_a_buffer[group_size](a, a_quant, a_scale)
 
     @staticmethod
-    fn process_group_packed[
+    def process_group_packed[
         group_size: Int, tile_n: Int, simd_width: Int
     ](
         a_ptr: ImmPointer[Int8, _],
@@ -817,7 +817,7 @@ struct _MatmulQInt4Kernel_neon_dotprod(_MatmulQInt4Kernel):
 
     @inline(.always)
     @staticmethod
-    fn process_group_unpacked[
+    def process_group_unpacked[
         group_size: Int, tile_m: Int, tile_n: Int, simd_width: Int
     ](
         a_ptr: ImmPointer[Int8, _],
@@ -861,16 +861,16 @@ struct _MatmulQInt4Kernel_neon_dotprod(_MatmulQInt4Kernel):
 struct _MatmulQInt4Kernel_neon_i8mm(_MatmulQInt4Kernel):
     @inline(.always)
     @staticmethod
-    fn aq_type() -> DType:
+    def aq_type() -> DType:
         return .int8
 
     @inline(.always)
     @staticmethod
-    fn aq_tuple_type() -> DType:
+    def aq_tuple_type() -> DType:
         return .int64
 
     @staticmethod
-    fn quantize_a_buffer[
+    def quantize_a_buffer[
         group_size: Int, dtype: DType, aq_type: DType
     ](
         a: TileTensor[mut=False, dtype, address_space=.GENERIC, ...],
@@ -888,7 +888,7 @@ struct _MatmulQInt4Kernel_neon_i8mm(_MatmulQInt4Kernel):
         )
 
     @staticmethod
-    fn process_group_packed[
+    def process_group_packed[
         group_size: Int, tile_n: Int, simd_width: Int
     ](
         a_ptr: ImmPointer[Int8, _],
@@ -904,7 +904,7 @@ struct _MatmulQInt4Kernel_neon_i8mm(_MatmulQInt4Kernel):
 
     @inline(.always)
     @staticmethod
-    fn process_group_unpacked[
+    def process_group_unpacked[
         group_size: Int, tile_m: Int, tile_n: Int, simd_width: Int
     ](
         a_ptr: ImmPointer[Int8, _],
@@ -976,7 +976,7 @@ struct _MatmulQInt4Kernel_neon_i8mm(_MatmulQInt4Kernel):
         )
 
 
-fn _matmul_qint4_m_1[
+def _matmul_qint4_m_1[
     kernel: _MatmulQInt4Kernel,
     group_size: Int,
     aq_type: DType,
@@ -1012,7 +1012,7 @@ fn _matmul_qint4_m_1[
     var work_count = ceildiv(N, grain_size)
     var num_workers = min(work_count, parallelism_level(ctx))
 
-    fn task_func(
+    def task_func(
         task_id: Int,
     ) {var N, var K, var k_groups, var work_count, var num_workers, imm}:
         var block_range = partition_work(task_id, num_workers, work_count, 1)
@@ -1022,7 +1022,7 @@ fn _matmul_qint4_m_1[
         var b_ptr = b.ptr.unsafe_bitcast[Int8]()
 
         @inline(.always)
-        fn process_cols[tile_n: Int](n_idx: Int) {imm}:
+        def process_cols[tile_n: Int](n_idx: Int) {imm}:
             var n = task_n_start + n_idx * simd_width
 
             var c_float = _Accumulator[.float32, 1, tile_n, simd_width]()
@@ -1058,7 +1058,7 @@ fn _matmul_qint4_m_1[
     sync_parallelize(task_func, num_workers, ctx)
 
 
-fn _matmul_qint4_m_any[
+def _matmul_qint4_m_any[
     kernel: _MatmulQInt4Kernel,
     group_size: Int,
     aq_type: DType,
@@ -1091,7 +1091,7 @@ fn _matmul_qint4_m_any[
     var work_count = ceildiv(N, grain_size)
     var num_workers = min(work_count, parallelism_level(ctx))
 
-    fn task_func(
+    def task_func(
         task_id: Int,
     ) {var M, var N, var K, var k_groups, var work_count, var num_workers, imm}:
         var block_range = partition_work(task_id, num_workers, work_count, 1)
@@ -1108,7 +1108,7 @@ fn _matmul_qint4_m_any[
             # around the wrong debug-info scope emitted for implicit
             # nested-scope captures, which breaks --debug-level=full builds.
             @inline(.always)
-            fn process_cols[
+            def process_cols[
                 tile_n: Int
             ](n_idx: Int) {var ko, var ko_count, var ko_group, imm}:
                 var n = task_n_start + n_idx * simd_width
@@ -1160,7 +1160,7 @@ fn _matmul_qint4_m_any[
                 var ak_scale_ptr = a_scale.ptr.unsafe_offset(ko_group * M)
 
                 @inline(.always)
-                fn process_rows[
+                def process_rows[
                     tile_m: Int
                 ](m: Int) {mut ak_scale_ptr, mut ak_ptr, imm}:
                     var c_ptr = c.ptr.unsafe_offset(c.layout(Coord(m, n)))
@@ -1220,7 +1220,7 @@ fn _matmul_qint4_m_any[
     sync_parallelize(task_func, num_workers, ctx)
 
 
-fn _matmul_qint4[
+def _matmul_qint4[
     kernel: _MatmulQInt4Kernel,
     group_size: Int,
     b_layout: TensorLayout = RowMajorLayout[ComptimeInt[2]],
@@ -1275,7 +1275,7 @@ fn _matmul_qint4[
     dealloc(a_scale_base^)
 
 
-fn matmul_qint4[
+def matmul_qint4[
     group_size: Int,
     elementwise_lambda_fn: Optional[elementwise_epilogue_type] = None,
 ](
@@ -1301,7 +1301,7 @@ fn matmul_qint4[
         ctx: Optional device context for parallel execution.
     """
 
-    fn kernel_dispatch[kernel: _MatmulQInt4Kernel]() {imm}:
+    def kernel_dispatch[kernel: _MatmulQInt4Kernel]() {imm}:
         return _matmul_qint4[
             kernel,
             group_size=group_size,

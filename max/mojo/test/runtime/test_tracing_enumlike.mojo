@@ -21,7 +21,7 @@ from std.testing import TestSuite, assert_equal
 from max.runtime.tracing import TraceCategory, TraceLevel
 
 
-fn _category_rank(category: TraceCategory) -> Int:
+def _category_rank(category: TraceCategory) -> Int:
     match category:
         case .OTHER:
             return 0
@@ -35,7 +35,7 @@ fn _category_rank(category: TraceCategory) -> Int:
             return 4
 
 
-fn _level_rank(level: TraceLevel) -> Int:
+def _level_rank(level: TraceLevel) -> Int:
     match level:
         case .ALWAYS:
             return 0
@@ -45,7 +45,7 @@ fn _level_rank(level: TraceLevel) -> Int:
             return 2
 
 
-fn test_category_match() raises:
+def test_category_match() raises:
     var categories = List[TraceCategory]()
     categories.append(TraceCategory.OTHER)
     categories.append(TraceCategory.ASYNCRT)
@@ -59,7 +59,7 @@ fn test_category_match() raises:
         )
 
 
-fn test_level_match() raises:
+def test_level_match() raises:
     var levels = List[TraceLevel]()
     levels.append(TraceLevel.ALWAYS)
     levels.append(TraceLevel.OP)
@@ -69,5 +69,5 @@ fn test_level_match() raises:
         assert_equal(_level_rank(levels[i]), i, "wrong TraceLevel case matched")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

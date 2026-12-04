@@ -23,7 +23,7 @@ from std.testing import assert_equal
 from structured_kernels.amd_tile_io import _load_from_lds, _load_to_lds
 
 
-fn _copy_through_lds[
+def _copy_through_lds[
     dtype: DType,
     width: Int,
 ](
@@ -51,11 +51,11 @@ fn _copy_through_lds[
         dst[offset + i] = values[i]
 
 
-fn _value[dtype: DType](index: Int) -> Scalar[dtype]:
+def _value[dtype: DType](index: Int) -> Scalar[dtype]:
     return Scalar[dtype](index % 8)
 
 
-fn _run_case[dtype: DType, width: Int](ctx: DeviceContext) raises:
+def _run_case[dtype: DType, width: Int](ctx: DeviceContext) raises:
     comptime count = WARP_SIZE * width
     var host_in = ctx.enqueue_create_host_buffer[dtype](count)
     var host_out = ctx.enqueue_create_host_buffer[dtype](count)
@@ -105,7 +105,7 @@ fn _run_case[dtype: DType, width: Int](ctx: DeviceContext) raises:
     _ = dev_out^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         _run_case[.bfloat16, 8](ctx)
         _run_case[.float8_e4m3fn, 16](ctx)

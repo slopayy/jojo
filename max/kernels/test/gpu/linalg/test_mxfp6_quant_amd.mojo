@@ -61,18 +61,18 @@ comptime BLOCK = MXFP6_SF_VECTOR_SIZE  # 32
 comptime POISON = UInt8(0xEE)
 
 
-fn _fmt_name[fmt: FP6Format]() -> StaticString:
+def _fmt_name[fmt: FP6Format]() -> StaticString:
     return "E2M3" if fmt == FP6Format.E2M3 else "E3M2"
 
 
-fn _fmt_max[fmt: FP6Format]() -> Float32:
+def _fmt_max[fmt: FP6Format]() -> Float32:
     """Largest finite magnitude this encoding represents."""
     comptime if fmt == FP6Format.E2M3:
         return Float32(7.5)
     return Float32(28.0)
 
 
-fn _fmt_min_normal[fmt: FP6Format]() -> Float32:
+def _fmt_min_normal[fmt: FP6Format]() -> Float32:
     """Smallest positive normal: 2^(1-bias) with bias 1 (E2M3) or 3 (E3M2)."""
     comptime if fmt == FP6Format.E2M3:
         return Float32(1.0)
@@ -84,7 +84,7 @@ fn _fmt_min_normal[fmt: FP6Format]() -> Float32:
 # ===----------------------------------------------------------------------=== #
 
 
-fn _reference_block[
+def _reference_block[
     fmt: FP6Format
 ](values: SIMD[.float32, BLOCK], mut out_bytes: SIMD[.uint8, 32],) -> UInt8:
     """Fills the block's 24 packed bytes and returns its E8M0 scale byte."""
@@ -122,12 +122,12 @@ struct QuantResult(Copyable, Movable):
     var data: List[UInt8]
     var scales: List[UInt8]
 
-    fn __init__(out self, var data: List[UInt8], var scales: List[UInt8]):
+    def __init__(out self, var data: List[UInt8], var scales: List[UInt8]):
         self.data = data^
         self.scales = scales^
 
 
-fn _quantize[
+def _quantize[
     fmt: FP6Format, M: Int, K: Int
 ](ctx: DeviceContext, values: List[Float32]) raises -> QuantResult:
     """Quantizes `[M, K]` float32 host values (via bfloat16) on the device."""
@@ -176,7 +176,7 @@ fn _quantize[
     return QuantResult(data^, scales^)
 
 
-fn _decode_block[
+def _decode_block[
     fmt: FP6Format
 ](block_bytes: SIMD[.uint8, 32], scale_byte: UInt8) -> SIMD[.float32, BLOCK]:
     """Decodes 24 packed bytes back to 32 scaled float32 values."""
@@ -189,7 +189,7 @@ fn _decode_block[
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_bitwise_vs_reference[
+def test_bitwise_vs_reference[
     fmt: FP6Format, M: Int, K: Int
 ](name: String, ctx: DeviceContext) raises -> Bool:
     """Every packed byte and every scale must match the host reference exactly.
@@ -254,7 +254,7 @@ fn test_bitwise_vs_reference[
     return True
 
 
-fn test_roundtrip[
+def test_roundtrip[
     fmt: FP6Format, M: Int, K: Int
 ](ctx: DeviceContext) raises -> Bool:
     """Quantize then decode must land within one representable step.
@@ -332,7 +332,7 @@ fn test_roundtrip[
     return True
 
 
-fn test_all_zeros[fmt: FP6Format](ctx: DeviceContext) raises -> Bool:
+def test_all_zeros[fmt: FP6Format](ctx: DeviceContext) raises -> Bool:
     """An all-zero block must yield a zero scale and zero codes, never NaN."""
     comptime M = 4
     comptime K = 128
@@ -353,7 +353,7 @@ fn test_all_zeros[fmt: FP6Format](ctx: DeviceContext) raises -> Bool:
     return True
 
 
-fn test_sign_preserved[fmt: FP6Format](ctx: DeviceContext) raises -> Bool:
+def test_sign_preserved[fmt: FP6Format](ctx: DeviceContext) raises -> Bool:
     """Every nonzero input keeps its sign through the round trip."""
     comptime M = 2
     comptime K = 64
@@ -382,7 +382,7 @@ fn test_sign_preserved[fmt: FP6Format](ctx: DeviceContext) raises -> Bool:
     return True
 
 
-fn test_outlier_dominates_block[
+def test_outlier_dominates_block[
     fmt: FP6Format
 ](ctx: DeviceContext) raises -> Bool:
     """One large value sets its own block's scale and no other block's.
@@ -436,7 +436,7 @@ fn test_outlier_dominates_block[
     return True
 
 
-fn test_saturation[fmt: FP6Format](ctx: DeviceContext) raises -> Bool:
+def test_saturation[fmt: FP6Format](ctx: DeviceContext) raises -> Bool:
     """Huge and tiny magnitudes must stay finite and ordered.
 
     E8M0 spans 2^-127..2^127, so a block whose max exceeds what the scale can
@@ -478,7 +478,7 @@ fn test_saturation[fmt: FP6Format](ctx: DeviceContext) raises -> Bool:
     return True
 
 
-fn test_no_poison_left[fmt: FP6Format](ctx: DeviceContext) raises -> Bool:
+def test_no_poison_left[fmt: FP6Format](ctx: DeviceContext) raises -> Bool:
     """A shape whose column count is not a multiple of the block stride still
     writes every byte: no poison may survive."""
     comptime M = 3
@@ -510,7 +510,7 @@ fn test_no_poison_left[fmt: FP6Format](ctx: DeviceContext) raises -> Bool:
     return True
 
 
-fn main() raises:
+def main() raises:
     seed(0)
     with DeviceContext() as ctx:
         print("===> MXFP6 activation quantization")

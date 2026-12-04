@@ -45,7 +45,7 @@ from nn.attention.mha_operand import KVCacheMHAOperand
 from std.testing import assert_almost_equal
 
 
-fn execute_decode_compare[
+def execute_decode_compare[
     num_q_heads: Int,
     kv_params: KVCacheStaticParams,
     dtype: DType = .bfloat16,
@@ -253,7 +253,7 @@ comptime kv_params_mha_d256 = KVCacheStaticParams(num_heads=8, head_size=256)
 comptime kv_params_gqa_d256 = KVCacheStaticParams(num_heads=2, head_size=256)
 
 
-fn run_all(ctx: DeviceContext) raises:
+def run_all(ctx: DeviceContext) raises:
     # Varied per-sequence cache lengths: include a non-multiple of SplitSize=32
     # (70, 96) and a short one (33). page/seq cache budget = 1024.
     var cache_lengths: List[Int] = [128, 96, 70, 33]
@@ -313,7 +313,7 @@ fn run_all(ctx: DeviceContext) raises:
     print("  PASS  max-abs-err:", e7)
 
 
-fn main() raises:
+def main() raises:
     comptime if not default_accelerator().is_apple_gpu():
         print("SKIP: naive_fa_decode_apple targets Apple silicon GPUs only")
         return

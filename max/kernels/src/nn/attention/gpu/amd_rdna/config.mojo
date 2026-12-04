@@ -55,7 +55,7 @@ struct MHAAttentionConfigRDNA[token_gen: Bool, config: MHAConfig, group: Int](
 
     @staticmethod
     @inline(.always)
-    fn q_head_idx() -> Int:
+    def q_head_idx() -> Int:
         comptime if Self.token_gen:
             var group_idx = umod(lane_id(), Self.group)
             return block_idx.y * Self.group + group_idx
@@ -64,24 +64,24 @@ struct MHAAttentionConfigRDNA[token_gen: Bool, config: MHAConfig, group: Int](
 
     @staticmethod
     @inline(.always)
-    fn q_tile_idx() -> Int:
+    def q_tile_idx() -> Int:
         return block_idx.y if not Self.token_gen else 0
 
     @staticmethod
     @inline(.always)
-    fn kv_head_idx() -> Int:
+    def kv_head_idx() -> Int:
         return block_idx.y if Self.token_gen else ufloordiv(
             Self.q_head_idx(), Self.group
         )
 
     @staticmethod
     @inline(.always)
-    fn get_mma_shape() -> IndexList[3]:
+    def get_mma_shape() -> IndexList[3]:
         return IndexList[3](RDNA_MMA_M, RDNA_MMA_N, RDNA_MMA_K)
 
     @staticmethod
     @inline(.always)
-    fn get_q_offset[q_depth: Int]() -> UInt32:
+    def get_q_offset[q_depth: Int]() -> UInt32:
         return UInt32(
             q_depth
             * (
@@ -97,5 +97,5 @@ struct MHAAttentionConfigRDNA[token_gen: Bool, config: MHAConfig, group: Int](
 
     @staticmethod
     @inline(.always)
-    fn get_output_offset[output_depth: Int]() -> UInt32:
+    def get_output_offset[output_depth: Int]() -> UInt32:
         return Self.get_q_offset[output_depth]()

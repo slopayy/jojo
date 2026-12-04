@@ -44,7 +44,7 @@ from max.gpu.host import DeviceContext
 from nn.conv.conv import CuDNNConvMeta, check_cudnn_error
 
 
-fn test_enum_sizes() raises:
+def test_enum_sizes() raises:
     # cuDNN enums are C ints.
     assert_equal(size_of[cudnnConvolutionFwdAlgo_t](), 4)
     assert_equal(size_of[cudnnConvolutionMode_t](), 4)
@@ -55,7 +55,7 @@ fn test_enum_sizes() raises:
     assert_equal(size_of[cudnnTensorFormat_t](), 4)
 
 
-fn test_perf_struct_layout() raises:
+def test_perf_struct_layout() raises:
     # Write a record at the offsets of the C struct and read it back.
     assert_equal(size_of[cudnnConvolutionFwdAlgoPerf_t](), 48)
     var raw_alloc = alloc[UInt8]({count = 48}).into_managed()
@@ -81,7 +81,7 @@ fn test_perf_struct_layout() raises:
     )
 
 
-fn test_algo_count_out_param() raises:
+def test_algo_count_out_param() raises:
     # cuDNN writes a C int through returned_algo_count. The word right after
     # it must survive the call.
     comptime guard = Int32(0x5A5A5A5A)
@@ -167,7 +167,7 @@ fn test_algo_count_out_param() raises:
             assert_true(algo >= 0 and algo < max_algos)
 
 
-fn test_status_names_match_library() raises:
+def test_status_names_match_library() raises:
     # cuDNN names its own status codes, so a wrong value prints a wrong name.
     var statuses = [
         cudnnStatus_t.CUDNN_STATUS_SUCCESS,
@@ -192,7 +192,7 @@ fn test_status_names_match_library() raises:
         )
 
 
-fn test_bad_param_status() raises:
+def test_bad_param_status() raises:
     with DeviceContext() as ctx:
         _ = ctx
         var meta = CuDNNConvMeta()
@@ -208,7 +208,7 @@ fn test_bad_param_status() raises:
         assert_equal(String(status), "CUDNN_STATUS_BAD_PARAM")
 
 
-fn test_backend_convolution_attributes() raises:
+def test_backend_convolution_attributes() raises:
     # cuDNN rejects an attribute name the descriptor does not have, so this
     # checks the attribute and descriptor values against the library.
     with DeviceContext() as ctx:
@@ -288,5 +288,5 @@ fn test_backend_convolution_attributes() raises:
         check_cudnn_error(cudnnBackendDestroyDescriptor(desc))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -53,7 +53,7 @@ comptime MODE_ALL_DEAD = 3  # all -inf/dead -> no selectable winner
 comptime MODE_ALL_NAN = 4  # all NaN -> no selectable winner
 
 
-fn _select_test_kernel[
+def _select_test_kernel[
     ScoresLT: TensorLayout,
     OutLT: TensorLayout,
 ](
@@ -71,7 +71,7 @@ fn _select_test_kernel[
     block_select_topk[.float32, DType.int32](scores_row, num_blocks, k, out_row)
 
 
-fn _host_topk_set(
+def _host_topk_set(
     scores: MutPointer[Float32, MutAnyOrigin],
     num_blocks: Int,
     k: Int,
@@ -94,7 +94,7 @@ fn _host_topk_set(
     return picked^
 
 
-fn _fill_row(
+def _fill_row(
     row_ptr: MutPointer[Float32, _],
     num_blocks: Int,
     k: Int,
@@ -118,7 +118,7 @@ fn _fill_row(
             row_ptr[j] = nan[.float32]()
 
 
-fn _run_case(
+def _run_case(
     num_rows: Int,
     num_blocks: Int,
     k: Int,
@@ -268,7 +268,7 @@ fn _run_case(
     _ = out_dev
 
 
-fn _launch_select(
+def _launch_select(
     num_rows: Int,
     num_blocks: Int,
     k: Int,
@@ -319,7 +319,7 @@ fn _launch_select(
     return out^
 
 
-fn _run_block_dim_invariance(
+def _run_block_dim_invariance(
     num_rows: Int,
     num_blocks: Int,
     k: Int,
@@ -391,7 +391,7 @@ fn _run_block_dim_invariance(
             )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Tie-free random (exact set cross-check). k <= num_blocks.
         _run_case(4, 64, 16, -1, MODE_RANDOM, ctx)

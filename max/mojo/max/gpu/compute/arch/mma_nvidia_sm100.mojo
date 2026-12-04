@@ -81,7 +81,7 @@ struct UMMAKind(
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         """Return the active case index.
 
         The raw backing values are not the case indices (there is no case 1
@@ -107,7 +107,7 @@ struct UMMAKind(
                 return -1
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -116,7 +116,7 @@ struct UMMAKind(
         comptime assert False, "UMMAKind has no payload"
 
     @inline(.nodebug)
-    fn __int__(self) -> Int:
+    def __int__(self) -> Int:
         """Convert UMMA kind to an integer value.
 
         Returns:
@@ -125,7 +125,7 @@ struct UMMAKind(
         return Int(self._value)
 
     @inline(.always)
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         """Check if two UMMA kinds are equal.
 
         Args:
@@ -137,7 +137,7 @@ struct UMMAKind(
         return self._value == other._value
 
     @inline(.always)
-    fn __ne__(self, other: Self) -> Bool:
+    def __ne__(self, other: Self) -> Bool:
         """Check if two UMMA kinds are not equal.
 
         Args:
@@ -149,7 +149,7 @@ struct UMMAKind(
         return self._value != other._value
 
     @inline(.always)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Write the UMMA kind to a writer.
 
         Args:
@@ -175,7 +175,7 @@ struct UMMAKind(
 
 
 @inline(.always)
-fn _constrained_mma_m[
+def _constrained_mma_m[
     mma_m: Int,
     mma_m_valid: Tuple[Int, Int],
     mma_kind: UMMAKind,
@@ -206,7 +206,7 @@ fn _constrained_mma_m[
 
 
 @inline(.always)
-fn _constrained_mma_n[
+def _constrained_mma_n[
     mma_n: Int,
     mma_n_range: Tuple[Int, Int],
     multiple_of: Int,
@@ -247,7 +247,7 @@ fn _constrained_mma_n[
 
 
 @inline(.always)
-fn _get_f16_mma_shape[
+def _get_f16_mma_shape[
     output_shape: IndexList[2, element_type=.uint32],
     /,
     *,
@@ -329,7 +329,7 @@ fn _get_f16_mma_shape[
 
 
 @inline(.always)
-fn _get_tf32_mma_shape[
+def _get_tf32_mma_shape[
     output_shape: IndexList[2, element_type=.uint32],
     /,
     *,
@@ -412,7 +412,7 @@ fn _get_tf32_mma_shape[
 
 
 @inline(.always)
-fn _get_f8f6f4_mma_shape[
+def _get_f8f6f4_mma_shape[
     output_shape: IndexList[2, element_type=.uint32],
     /,
     *,
@@ -497,7 +497,7 @@ fn _get_f8f6f4_mma_shape[
 
 
 @inline(.always)
-fn _get_mxf8f6f4_mma_shape[
+def _get_mxf8f6f4_mma_shape[
     output_shape: IndexList[2, element_type=.uint32],
     /,
     *,
@@ -569,7 +569,7 @@ fn _get_mxf8f6f4_mma_shape[
 
 
 @inline(.always)
-fn _mxf8f6f4_operand_format[dtype: DType]() -> UInt32:
+def _mxf8f6f4_operand_format[dtype: DType]() -> UInt32:
     """Encode one operand's format for the `kind::mxf8f6f4` descriptor.
 
     The A and B format fields are three bits each and independent, which is
@@ -640,7 +640,7 @@ struct UMMAInsDescriptor[
     - Bits 30-31: Maximum shift while attempting B matrix (2 bits)
     """
 
-    fn __init__(out self, value: UInt32):
+    def __init__(out self, value: UInt32):
         """Initialize descriptor with raw 32-bit value.
 
         This constructor allows creating a descriptor directly from a 32-bit integer
@@ -652,7 +652,7 @@ struct UMMAInsDescriptor[
         self.desc = value
 
     @staticmethod
-    fn _insert_bit[start_bit: Int](desc: UInt32, val: UInt32) -> UInt32:
+    def _insert_bit[start_bit: Int](desc: UInt32, val: UInt32) -> UInt32:
         """Insert bits at specified position in descriptor.
 
         Parameters:
@@ -669,7 +669,7 @@ struct UMMAInsDescriptor[
         return desc | (val << UInt32(start_bit))
 
     @staticmethod
-    fn _create_tf32_desc[
+    def _create_tf32_desc[
         d_type: DType, a_type: DType, b_type: DType
     ]() -> UInt32:
         """Create a descriptor for TF32 UMMA instructions.
@@ -703,7 +703,7 @@ struct UMMAInsDescriptor[
         return desc
 
     @staticmethod
-    fn _create_f16_desc[
+    def _create_f16_desc[
         d_type: DType, a_type: DType, b_type: DType
     ]() -> UInt32:
         """Create a descriptor for F16 UMMA instructions.
@@ -749,7 +749,7 @@ struct UMMAInsDescriptor[
         return desc
 
     @staticmethod
-    fn _create_f8f6f4_desc[
+    def _create_f8f6f4_desc[
         d_type: DType, a_type: DType, b_type: DType
     ]() -> UInt32:
         """Create a descriptor for F8F6F4 UMMA instructions.
@@ -797,7 +797,7 @@ struct UMMAInsDescriptor[
         return desc
 
     @staticmethod
-    fn _create_mxf8f6f4_desc[
+    def _create_mxf8f6f4_desc[
         d_type: DType, a_type: DType, b_type: DType, scale_type: DType
     ]() -> UInt32:
         """Create a descriptor for MXF8F6F4 UMMA instructions.
@@ -838,7 +838,7 @@ struct UMMAInsDescriptor[
         return desc
 
     @staticmethod
-    fn _create_mxf4_mxf4nvf4_desc[
+    def _create_mxf4_mxf4nvf4_desc[
         d_type: DType, a_type: DType, b_type: DType, scale_type: DType
     ]() -> UInt32:
         """Create a descriptor for MXF4/MXF4NVF4 UMMA instructions.
@@ -889,7 +889,7 @@ struct UMMAInsDescriptor[
         return desc
 
     @staticmethod
-    fn create[
+    def create[
         d_type: DType,
         a_type: DType,
         b_type: DType,
@@ -954,7 +954,7 @@ struct UMMAInsDescriptor[
                 )
 
     @staticmethod
-    fn create[
+    def create[
         d_type: DType,
         a_type: DType,
         b_type: DType,
@@ -1017,7 +1017,7 @@ struct UMMAInsDescriptor[
                 )
 
     @staticmethod
-    fn update_desc_with_sf_id[
+    def update_desc_with_sf_id[
         sf_id: UInt32
     ](inst_desc: UMMAInsDescriptor[Self.mma_kind],) -> Self:
         """Update the descriptor with the scale factor ID.
@@ -1077,7 +1077,7 @@ struct MMASmemDescriptor(MMAOperandDescriptor, TrivialRegisterPassable):
     """Mask with the lower 14 bits set."""
 
     @inline(.always)
-    fn __init__(out self, val: UInt64):
+    def __init__(out self, val: UInt64):
         """Initialize descriptor with raw 64-bit value.
 
         This constructor allows creating a descriptor directly from a 64-bit integer
@@ -1091,7 +1091,7 @@ struct MMASmemDescriptor(MMAOperandDescriptor, TrivialRegisterPassable):
         self.desc = val
 
     @inline(.always)
-    fn _insert_bit[start_bit: Int](self, val: UInt64) -> Self:
+    def _insert_bit[start_bit: Int](self, val: UInt64) -> Self:
         """Insert bits at specified position in descriptor.
 
         Parameters:
@@ -1107,7 +1107,7 @@ struct MMASmemDescriptor(MMAOperandDescriptor, TrivialRegisterPassable):
 
     @staticmethod
     @inline(.always)
-    fn create[
+    def create[
         stride_byte_offset: Int,
         leading_byte_offset: Int,
         swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,
@@ -1128,7 +1128,7 @@ struct MMASmemDescriptor(MMAOperandDescriptor, TrivialRegisterPassable):
 
         # TMA enumerates no swizzle, 32, 64, 128B as 0, 1, 2, 3.
         # WGMMA enumerates these as 0, 3, 2, 1.
-        fn _convert_swizzle_enum[mode: TensorMapSwizzle]() -> Int64:
+        def _convert_swizzle_enum[mode: TensorMapSwizzle]() -> Int64:
             comptime match mode:
                 case .SWIZZLE_NONE:
                     return 0
@@ -1174,7 +1174,7 @@ struct MMASmemDescriptor(MMAOperandDescriptor, TrivialRegisterPassable):
         return desc
 
     @inline(.always)
-    fn __iadd__(mut self, offset: Int):
+    def __iadd__(mut self, offset: Int):
         """Add offset to descriptor's base address in-place.
 
         Args:
@@ -1183,7 +1183,7 @@ struct MMASmemDescriptor(MMAOperandDescriptor, TrivialRegisterPassable):
         self = self + offset
 
     @inline(.always)
-    fn __add__(self, offset: Int) -> Self:
+    def __add__(self, offset: Int) -> Self:
         """Add offset to descriptor's base address.
 
         Args:
@@ -1231,7 +1231,7 @@ struct MMASmemDescriptorPair(TrivialRegisterPassable):
     """Mask with the lower 14 bits set."""
 
     @inline(.always)
-    fn __init__(out self, hi: UInt32, lo: UInt32):
+    def __init__(out self, hi: UInt32, lo: UInt32):
         """Initialize descriptor with raw 64-bit value.
 
         This constructor allows creating a descriptor directly from a 64-bit integer
@@ -1247,7 +1247,7 @@ struct MMASmemDescriptorPair(TrivialRegisterPassable):
         self.lo = lo
 
     @inline(.always)
-    fn _insert_bit[start_bit: Int](self, val: UInt32) -> Self:
+    def _insert_bit[start_bit: Int](self, val: UInt32) -> Self:
         """Insert bits at specified position in descriptor.
 
         Parameters:
@@ -1267,7 +1267,7 @@ struct MMASmemDescriptorPair(TrivialRegisterPassable):
 
     @staticmethod
     @inline(.always)
-    fn create[
+    def create[
         stride_byte_offset: Int,
         leading_byte_offset: Int,
         swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,
@@ -1288,7 +1288,7 @@ struct MMASmemDescriptorPair(TrivialRegisterPassable):
 
         # TMA enumerates no swizzle, 32, 64, 128B as 0, 1, 2, 3.
         # WGMMA enumerates these as 0, 3, 2, 1.
-        fn _convert_swizzle_enum[mode: TensorMapSwizzle]() -> Int64:
+        def _convert_swizzle_enum[mode: TensorMapSwizzle]() -> Int64:
             comptime match mode:
                 case .SWIZZLE_NONE:
                     return 0
@@ -1334,7 +1334,7 @@ struct MMASmemDescriptorPair(TrivialRegisterPassable):
         return desc
 
     @inline(.always)
-    fn __iadd__(mut self, offset: UInt32):
+    def __iadd__(mut self, offset: UInt32):
         """Add offset to descriptor's base address in-place.
 
         Args:
@@ -1343,7 +1343,7 @@ struct MMASmemDescriptorPair(TrivialRegisterPassable):
         self = self + offset
 
     @inline(.always)
-    fn __add__(self, offset: UInt32) -> Self:
+    def __add__(self, offset: UInt32) -> Self:
         """Add offset to descriptor's base address.
 
         Args:
@@ -1355,7 +1355,7 @@ struct MMASmemDescriptorPair(TrivialRegisterPassable):
         return Self(self.hi, self.lo + ((offset >> 4) & Self.mask_14_bits))
 
     @inline(.always)
-    fn descriptor(self) -> MMASmemDescriptor:
+    def descriptor(self) -> MMASmemDescriptor:
         """Get the descriptor for the shared memory operand.
 
         Returns:
@@ -1370,7 +1370,7 @@ struct MMASmemDescriptorPair(TrivialRegisterPassable):
 
 
 @inline(.always)
-fn mma[
+def mma[
     kind: UMMAKind,
     //,
     cta_group: Int = 1,
@@ -1462,7 +1462,7 @@ fn mma[
 
 
 @inline(.always)
-fn mma[
+def mma[
     kind: UMMAKind,
     //,
     cta_group: Int = 1,
@@ -1502,7 +1502,7 @@ fn mma[
     ), "Only MXF8F6F4, MXF4, or MXF4NVF4 MMA kind supports block scale factors"
 
     @inline(.always)
-    fn _get_scale_vector_size[kind: UMMAKind]() -> String:
+    def _get_scale_vector_size[kind: UMMAKind]() -> String:
         var scale_vector_size = String(".block_scale")
 
         comptime if kind == UMMAKind.KIND_MXF4NVF4:
@@ -1559,7 +1559,7 @@ fn mma[
 
 
 @inline(.always)
-fn mma[
+def mma[
     kind: UMMAKind,
     //,
     cta_group: Int = 1,
@@ -1647,7 +1647,7 @@ fn mma[
 
 
 @inline(.always)
-fn mma[
+def mma[
     kind: UMMAKind,
     //,
     cta_group: Int = 1,
@@ -1734,7 +1734,7 @@ fn mma[
 
 
 @inline(.always)
-fn mma[
+def mma[
     kind: UMMAKind,
     //,
     cta_group: Int = 1,
@@ -1831,7 +1831,7 @@ fn mma[
 
 
 @inline(.always)
-fn mma_arrive[
+def mma_arrive[
     cta_group: Int = 1,
 ](mbar_ptr: Pointer[_, _, address_space=.SHARED]):
     """Arrive at the mbar pointer for the MMA instruction.
@@ -1860,7 +1860,7 @@ fn mma_arrive[
 
 
 @inline(.always)
-fn mma_arrive_multicast[
+def mma_arrive_multicast[
     cta_group: Int = 1,
 ](mbar_ptr: Pointer[_, _, address_space=.SHARED], cta_mask: UInt16,):
     """Arrive at the mbar pointer for the MMA instruction for multiple ctas.

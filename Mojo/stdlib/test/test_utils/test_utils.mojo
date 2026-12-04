@@ -15,7 +15,7 @@
 from std.testing import assert_equal, assert_true
 
 
-fn check_write_to(
+def check_write_to(
     value: Some[Writable], *, expected: String, is_repr: Bool
 ) raises:
     """Check that the write_to or write_repr_to of the value is equal to the expected string.
@@ -37,7 +37,7 @@ fn check_write_to(
     assert_equal(string, expected)
 
 
-fn check_write_to(
+def check_write_to(
     value: Some[Writable], *, contains: String, is_repr: Bool
 ) raises:
     """Check that the write_to or write_repr_to of the value contains the expected string.

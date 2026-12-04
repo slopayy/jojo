@@ -25,7 +25,7 @@ struct SIMDLength(
     var _mlir_value: __mlir_type.index
 
     @always_inline("builtin")
-    fn __mlir_index__(self) -> __mlir_type.index:
+    def __mlir_index__(self) -> __mlir_type.index:
         """Convert to index.
 
         Returns:
@@ -35,7 +35,7 @@ struct SIMDLength(
 
     @doc_hidden
     @always_inline("builtin")
-    fn __init__(out self, *, mlir_value: __mlir_type.index):
+    def __init__(out self, *, mlir_value: __mlir_type.index):
         """Construct SIMDLength from the given index value.
 
         Args:
@@ -45,7 +45,7 @@ struct SIMDLength(
 
     @implicit
     @always_inline("builtin")
-    fn __init__(out self, value: IntLiteral, /):
+    def __init__(out self, value: IntLiteral, /):
         """Construct SIMDLength from the given IntLiteral value.
 
         Args:
@@ -54,7 +54,7 @@ struct SIMDLength(
         self._mlir_value = value.__mlir_index__()
 
     @inline(.nodebug)
-    fn __init__[T: Indexer](out self, value: T):
+    def __init__[T: Indexer](out self, value: T):
         """Construct a SIMDLength from the given Indexer.
 
         Parameters:
@@ -67,7 +67,7 @@ struct SIMDLength(
 
     @implicit
     @always_inline("builtin")
-    fn __init__(out self, value: Int, /):
+    def __init__(out self, value: Int, /):
         """Construct a SIMDLength from the given Int.
 
         Args:
@@ -78,7 +78,7 @@ struct SIMDLength(
         ](value._mlir_value)
 
     @always_inline("builtin")
-    fn __eq__(self, rhs: Self) -> Bool:
+    def __eq__(self, rhs: Self) -> Bool:
         """Compare this SIMDLength to the RHS using EQ comparison.
 
         Args:
@@ -94,7 +94,7 @@ struct SIMDLength(
         )
 
     @always_inline("builtin")
-    fn __ne__(self, rhs: Self) -> Bool:
+    def __ne__(self, rhs: Self) -> Bool:
         """Compare this Int to the RHS using NE comparison.
 
         Args:
@@ -108,7 +108,7 @@ struct SIMDLength(
         ](self._mlir_value, rhs._mlir_value)
 
     @always_inline("builtin")
-    fn __add__(self, rhs: Self) -> Self:
+    def __add__(self, rhs: Self) -> Self:
         """Return `self + rhs`.
 
         Args:
@@ -122,7 +122,7 @@ struct SIMDLength(
         )
 
     @always_inline("builtin")
-    fn __sub__(self, rhs: Self) -> Self:
+    def __sub__(self, rhs: Self) -> Self:
         """Return `self - rhs`.
 
         Args:
@@ -136,7 +136,7 @@ struct SIMDLength(
         )
 
     @always_inline("builtin")
-    fn __le__(self, rhs: Self) -> Bool:
+    def __le__(self, rhs: Self) -> Bool:
         """Compare this SIMDLength to the RHS using LE comparison.
 
         Args:
@@ -153,7 +153,7 @@ struct SIMDLength(
         )
 
     @always_inline("builtin")
-    fn __gt__(self, rhs: Self) -> Bool:
+    def __gt__(self, rhs: Self) -> Bool:
         """Compare this SIMDLength to the RHS using GT comparison.
 
         Args:
@@ -167,7 +167,7 @@ struct SIMDLength(
         ](self._mlir_value, rhs._mlir_value)
 
     @always_inline("builtin")
-    fn __lt__(self, rhs: Self) -> Bool:
+    def __lt__(self, rhs: Self) -> Bool:
         """Compare this SIMDLength to the RHS using LT comparison.
 
         Args:
@@ -181,7 +181,7 @@ struct SIMDLength(
         ](self._mlir_value, rhs._mlir_value)
 
     @always_inline("builtin")
-    fn __ge__(self, rhs: Self) -> Bool:
+    def __ge__(self, rhs: Self) -> Bool:
         """Compare this SIMDLength to the RHS using GE comparison.
 
         Args:
@@ -196,7 +196,7 @@ struct SIMDLength(
         ](self._mlir_value, rhs._mlir_value)
 
     @always_inline("builtin")
-    fn __neg__(self) -> Self:
+    def __neg__(self) -> Self:
         """Return -self.
 
         Returns:
@@ -205,7 +205,7 @@ struct SIMDLength(
         return self * -1
 
     @always_inline("builtin")
-    fn __and__(self, rhs: Self) -> Self:
+    def __and__(self, rhs: Self) -> Self:
         """Return `self & rhs`.
 
         Args:
@@ -219,7 +219,7 @@ struct SIMDLength(
         )
 
     @always_inline("builtin")
-    fn __truediv__(self, rhs: Self) -> Self:
+    def __truediv__(self, rhs: Self) -> Self:
         """Return the result of the division of `self` and `rhs`.
 
         Performs truncating division (toward zero) for integers.
@@ -235,7 +235,7 @@ struct SIMDLength(
         )
 
     @always_inline("builtin")
-    fn __mul__(self, rhs: Self) -> Self:
+    def __mul__(self, rhs: Self) -> Self:
         """Return `self * rhs`.
 
         Args:
@@ -249,7 +249,7 @@ struct SIMDLength(
         )
 
     @inline(.nodebug)
-    fn __imul__(mut self, rhs: Self):
+    def __imul__(mut self, rhs: Self):
         """Compute self*rhs and save the result in self.
 
         Args:
@@ -258,7 +258,7 @@ struct SIMDLength(
         self = self * rhs
 
     @always_inline("builtin")
-    fn __rshift__(self, rhs: Self) -> Self:
+    def __rshift__(self, rhs: Self) -> Self:
         """Return `self >> rhs`.
 
         Args:
@@ -278,7 +278,7 @@ struct SIMDLength(
         )
 
     @inline(.nodebug)
-    fn __irshift__(mut self, rhs: Self):
+    def __irshift__(mut self, rhs: Self):
         """Compute `self >> rhs` and save the result in self.
 
         Args:
@@ -287,7 +287,7 @@ struct SIMDLength(
         self = self >> rhs
 
     @inline(.nodebug)
-    fn __pow__(self, exp: Self) -> Self:
+    def __pow__(self, exp: Self) -> Self:
         """Return the value raised to the power of the given exponent.
 
         Computes the power of an integer using the Russian Peasant Method.
@@ -313,7 +313,7 @@ struct SIMDLength(
         return res
 
     @always_inline("builtin")
-    fn is_power_of_two(self) -> Bool:
+    def is_power_of_two(self) -> Bool:
         """Check if the integer is a (non-zero) power of two.
 
         Returns:

@@ -17,7 +17,7 @@
 
 
 # CHECK-LABEL: test_negative_index_inline_array
-fn main():
+def main():
     print("== test_negative_index_inline_array")
     var arr: Array[Int, 3] = [1, 2, 3]
     var i = -1

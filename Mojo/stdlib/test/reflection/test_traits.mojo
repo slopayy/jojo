@@ -20,14 +20,14 @@ struct NoConformances(not Movable):
     pass
 
 
-fn test_all_conforms_to[Trait: type_of(AnyType)]() raises:
+def test_all_conforms_to[Trait: type_of(AnyType)]() raises:
     assert_true(TypeList.of[Int]().all_conforms_to[Trait]())
     assert_true(TypeList.of[Int, String, Float64]().all_conforms_to[Trait]())
     assert_false(TypeList.of[Int, NoConformances]().all_conforms_to[Trait]())
     assert_false(TypeList.of[NoConformances]().all_conforms_to[Trait]())
 
 
-fn main() raises:
+def main() raises:
     test_all_conforms_to[Writable]()
     test_all_conforms_to[Movable]()
     test_all_conforms_to[Copyable]()

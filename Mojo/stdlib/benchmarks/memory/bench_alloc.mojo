@@ -14,9 +14,9 @@
 from std.benchmark import Bench, BenchConfig, Bencher, BenchId, keep
 
 
-fn bench_allocation(mut b: Bencher) raises:
+def bench_allocation(mut b: Bencher) raises:
     @inline(.always)
-    fn call_fn():
+    def call_fn():
         for _ in range(10000):
             var allocation = alloc[Int]({count = 100}).into_managed()
             var a = allocation.unsafe_ptr()
@@ -25,7 +25,7 @@ fn bench_allocation(mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn main() raises:
+def main() raises:
     var m = Bench(BenchConfig())
     m.bench_function(bench_allocation, BenchId("bench_allocation"))
     m.dump_report()

@@ -62,7 +62,7 @@ from linalg.matmul.gpu.sm100_structured.blockwise_fp8_1d2d import (
 from std.utils.index import Index, IndexList
 
 
-fn bench_blockwise_fp8_1d2d[
+def bench_blockwise_fp8_1d2d[
     num_experts: Int,
     expert_shape: IndexList[2],  # (N, K)
 ](
@@ -195,7 +195,7 @@ fn bench_blockwise_fp8_1d2d[
     )
 
     @inline(.always)
-    fn bench_legacy(
+    def bench_legacy(
         mut bencher: Bencher,
     ) {
         var a_tt,
@@ -208,7 +208,7 @@ fn bench_blockwise_fp8_1d2d[
         imm,
     }:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             grouped_matmul_sm100_blockwise_scaled_fp8_persistent[
                 config=config,
             ](
@@ -234,7 +234,7 @@ fn bench_blockwise_fp8_1d2d[
 
     # ===== Benchmark Structured Kernel =====
     @inline(.always)
-    fn bench_structured(
+    def bench_structured(
         mut bencher: Bencher,
     ) {
         var a_tt,
@@ -248,7 +248,7 @@ fn bench_blockwise_fp8_1d2d[
         imm,
     }:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             grouped_matmul_dynamic_scaled_fp8_1d2d[
                 a_scales_type=DType.float32,
                 b_scales_type=DType.float32,
@@ -287,7 +287,7 @@ fn bench_blockwise_fp8_1d2d[
     _ = a_offsets_host_ptr^
 
 
-fn main() raises:
+def main() raises:
     """Benchmark blockwise FP8 1D2D: legacy vs structured.
 
     Default shapes match DeepSeek V3 MoE dimensions.

@@ -26,7 +26,7 @@ from max.gpu.primitives.warp import match_any
 from std.testing import assert_equal, TestSuite
 
 
-fn _match_any_probe[
+def _match_any_probe[
     dtype: DType,
 ](
     values: Pointer[Scalar[dtype], ImmutAnyOrigin],
@@ -38,7 +38,7 @@ fn _match_any_probe[
     ]()
 
 
-fn _check[
+def _check[
     dtype: DType
 ](ctx: DeviceContext, name: String, values: List[Scalar[dtype]]) raises:
     var n = len(values)
@@ -69,14 +69,14 @@ fn _check[
     _ = out_dev^
 
 
-fn test_match_any_all_same() raises:
+def test_match_any_all_same() raises:
     # One group spanning the whole warp.
     with DeviceContext() as ctx:
         comptime w = WARP_SIZE
         _check(ctx, "all_same", List[Int32](length=w, fill=Int32(7)))
 
 
-fn test_match_any_all_distinct() raises:
+def test_match_any_all_distinct() raises:
     # Every lane its own singleton group.
     with DeviceContext() as ctx:
         comptime w = WARP_SIZE
@@ -86,7 +86,7 @@ fn test_match_any_all_distinct() raises:
         _check(ctx, "all_distinct", vals)
 
 
-fn test_match_any_interleaved_groups() raises:
+def test_match_any_interleaved_groups() raises:
     # Three interleaved groups.
     with DeviceContext() as ctx:
         comptime w = WARP_SIZE
@@ -96,7 +96,7 @@ fn test_match_any_interleaved_groups() raises:
         _check(ctx, "mod3", vals)
 
 
-fn test_match_any_with_sentinel() raises:
+def test_match_any_with_sentinel() raises:
     # Five groups plus a `-1` sentinel group folding into itself.
     with DeviceContext() as ctx:
         comptime w = WARP_SIZE
@@ -106,7 +106,7 @@ fn test_match_any_with_sentinel() raises:
         _check(ctx, "mod5_with_neg", vals)
 
 
-fn test_match_any_64bit() raises:
+def test_match_any_64bit() raises:
     # 64-bit values that differ in the high 32 bits exercise the
     # `match.any.sync.b64` / 64-bit fold path.
     with DeviceContext() as ctx:
@@ -117,5 +117,5 @@ fn test_match_any_64bit() raises:
         _check(ctx, "int64_mod3", vals)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

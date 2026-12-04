@@ -19,7 +19,7 @@ from max.gpu.host import DeviceContext
 from std.memory import unsafe_stack_allocation
 
 
-fn copy_via_shared(
+def copy_via_shared(
     src: ImmPointer[Float32, ImmutAnyOrigin],
     dst: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -51,7 +51,7 @@ fn copy_via_shared(
 
 
 # CHECK-LABEL: run_copy_via_shared
-fn run_copy_via_shared(ctx: DeviceContext) raises:
+def run_copy_via_shared(ctx: DeviceContext) raises:
     print("== run_copy_via_shared")
     var in_data = alloc[Float32](16)
     var out_data = alloc[Float32](16)
@@ -104,6 +104,6 @@ fn run_copy_via_shared(ctx: DeviceContext) raises:
     _ = copy_via_shared_gpu^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         run_copy_via_shared(ctx)

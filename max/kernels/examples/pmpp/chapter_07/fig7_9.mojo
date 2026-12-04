@@ -25,7 +25,7 @@ from std.itertools import product
 # ========================== KERNEL CODE ==========================
 
 
-fn convolution_2D_const_mem_kernel(
+def convolution_2D_const_mem_kernel(
     N: UnsafePointer[Float32, ImmutAnyOrigin],
     F: UnsafePointer[Float32, ImmutAnyOrigin],
     P: UnsafePointer[Float32, MutAnyOrigin],
@@ -69,7 +69,7 @@ fn convolution_2D_const_mem_kernel(
     P[outRow * width + outCol] = Pvalue
 
 
-fn convolution_2d_const_mem(
+def convolution_2d_const_mem(
     h_in: UnsafePointer[mut=False, Float32, _],
     h_filter: UnsafePointer[mut=False, Float32, _],
     h_out: UnsafePointer[mut=True, Float32, _],
@@ -129,7 +129,7 @@ fn convolution_2d_const_mem(
 # ========================== TEST CODE ==========================
 
 
-fn cpu_2d_conv(
+def cpu_2d_conv(
     inarr: UnsafePointer[mut=False, Float32, _],
     outarr: UnsafePointer[mut=True, Float32, _],
     width: Int,
@@ -163,7 +163,7 @@ fn cpu_2d_conv(
                 )
 
 
-fn main() raises:
+def main() raises:
     comptime FILTER_RADIUS = 2
     var w = 128
     var h = 256

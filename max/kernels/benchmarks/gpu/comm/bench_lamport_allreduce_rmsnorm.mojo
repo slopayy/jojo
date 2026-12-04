@@ -75,7 +75,7 @@ from std.utils.index import Index
 comptime RMS_NORM_EPSILON = Float32(0.001)
 
 
-fn _run_rms_norm[
+def _run_rms_norm[
     dtype: DType, epsilon: Float32
 ](
     in_ptr: ImmPointer[Scalar[dtype], ImmutAnyOrigin],
@@ -93,14 +93,14 @@ fn _run_rms_norm[
     @inline(.always)
     @__copy_capture(in_view)
     @__parameter
-    fn input_fn[width: Int](coords: Coord) -> SIMD[dtype, width]:
+    def input_fn[width: Int](coords: Coord) -> SIMD[dtype, width]:
         var idx = in_view.layout(coords)
         return in_view.raw_load[width=width](idx)
 
     @inline(.always)
     @__copy_capture(out_view)
     @__parameter
-    fn output_fn[
+    def output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) -> None:
         var idx = out_view.layout(coords)
@@ -119,7 +119,7 @@ fn _run_rms_norm[
 # ---------------------------------------------------------------------------
 # Verification: compare fused vs unfused outputs on GPU 0 with bf16 tolerance.
 # ---------------------------------------------------------------------------
-fn _verify_results[
+def _verify_results[
     dtype: DType,
     ngpus: Int,
     num_cols: Int,
@@ -251,7 +251,7 @@ fn _verify_results[
     print("Verification PASSED")
 
 
-fn bench_fused_lamport_allreduce_rmsnorm[
+def bench_fused_lamport_allreduce_rmsnorm[
     dtype: DType,
     ngpus: Int,
     num_cols: Int,
@@ -406,11 +406,11 @@ fn bench_fused_lamport_allreduce_rmsnorm[
 
     # ===== Benchmark 1: fused `lamport_allreduce_rmsnorm` (1 kernel) =====
     @inline(.always)
-    fn bench_fused_iter(
+    def bench_fused_iter(
         mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {imm}:
         @inline(.always)
-        fn call_fn(ctx_inner: DeviceContext, cache_iter: Int) raises {imm}:
+        def call_fn(ctx_inner: DeviceContext, cache_iter: Int) raises {imm}:
             lamport_allreduce_rmsnorm[dtype, ngpus, pdl=False](
                 ctx_idx,
                 rebind[ImmPointer[Scalar[dtype], ImmutAnyOrigin]](
@@ -441,11 +441,11 @@ fn bench_fused_lamport_allreduce_rmsnorm[
 
     # ===== Benchmark 2: unfused `allreduce` + `rms_norm_gpu` (2 kernels) =====
     @inline(.always)
-    fn bench_unfused_iter(
+    def bench_unfused_iter(
         mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {mut in_tensors, imm}:
         @inline(.always)
-        fn call_fn(
+        def call_fn(
             ctx_inner: DeviceContext, cache_iter: Int
         ) raises {mut in_tensors, imm}:
             comptime for _j in range(ngpus):
@@ -509,7 +509,7 @@ fn bench_fused_lamport_allreduce_rmsnorm[
     _ = gamma_host^
 
 
-fn main() raises:
+def main() raises:
     comptime dtype = get_defined_dtype["in_dtype", .bfloat16]()
     comptime num_gpus = get_defined_int["num_gpus", 2]()
     var num_rows = Int(arg_parse("num_rows", 8))

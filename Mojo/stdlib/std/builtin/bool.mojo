@@ -49,7 +49,7 @@ trait Boolable:
     ```
     """
 
-    fn __bool__(self) -> Bool:
+    def __bool__(self) -> Bool:
         """Get the boolean representation of the value.
 
         Returns:
@@ -121,14 +121,14 @@ struct Bool(
     # ===-------------------------------------------------------------------===#
 
     @always_inline("builtin")
-    fn __init__(out self):
+    def __init__(out self):
         """Construct a default, `False` Bool."""
         self = False
 
     @doc_hidden
     @always_inline("builtin")
     @implicit
-    fn __init__(out self, value: __mlir_type.i1):
+    def __init__(out self, value: __mlir_type.i1):
         """Construct a Bool value given a __mlir_type.i1 value.
 
         Args:
@@ -141,7 +141,7 @@ struct Bool(
     @doc_hidden
     @always_inline("builtin")
     @implicit
-    fn __init__(out self, mlir_value: __mlir_type.`!kgen.scalar<bool>`):
+    def __init__(out self, mlir_value: __mlir_type.`!kgen.scalar<bool>`):
         """Construct a Bool value given a `!kgen.scalar<bool>` value.
 
         Args:
@@ -150,7 +150,7 @@ struct Bool(
         self._mlir_value = mlir_value
 
     @inline(.nodebug)
-    fn __init__[T: Boolable, //](out self, value: T):
+    def __init__[T: Boolable, //](out self, value: T):
         """Set the bool representation of the object.
 
         Parameters:
@@ -162,7 +162,7 @@ struct Bool(
         self = value.__bool__()
 
     @always_inline("builtin")
-    fn __init__(out self, value: None):
+    def __init__(out self, value: None):
         """Set the bool representation of the `None` type to `False`.
 
         Args:
@@ -172,7 +172,7 @@ struct Bool(
 
     @inline(.nodebug)
     @implicit
-    fn __init__(out self, value: Scalar[.bool]):
+    def __init__(out self, value: Scalar[.bool]):
         """Convert a scalar SIMD value to a Bool.
 
         Args:
@@ -181,7 +181,7 @@ struct Bool(
         self = value.__bool__()
 
     @always_inline("builtin")
-    fn __bool__(self) -> Bool:
+    def __bool__(self) -> Bool:
         """Convert to Bool.
 
         Returns:
@@ -191,7 +191,7 @@ struct Bool(
 
     @doc_hidden
     @always_inline("builtin")
-    fn __mlir_bool__(self) -> __mlir_type.`!kgen.scalar<bool>`:
+    def __mlir_bool__(self) -> __mlir_type.`!kgen.scalar<bool>`:
         """Convert this Bool to __mlir_type.`!kgen.scalar<bool>`.
 
         This method is a special hook used by the compiler to test boolean
@@ -206,7 +206,7 @@ struct Bool(
 
     @doc_hidden
     @always_inline("builtin")
-    fn __mlir_i1__(self) -> __mlir_type.i1:
+    def __mlir_i1__(self) -> __mlir_type.i1:
         """Convert this Bool to __mlir_type.i1.
 
         Returns:
@@ -217,7 +217,7 @@ struct Bool(
         )
 
     @inline(.never)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """
         Formats this boolean to the provided Writer.
 
@@ -234,7 +234,7 @@ struct Bool(
         )
 
     @inline(.never)
-    fn write_repr_to(self, mut writer: Some[Writer]):
+    def write_repr_to(self, mut writer: Some[Writer]):
         """Writes the repr of this boolean to a writer.
 
         The repr of a boolean is the same as its string representation:
@@ -246,7 +246,7 @@ struct Bool(
         self.write_to(writer)
 
     @always_inline("builtin")
-    fn __int__(self) -> Int:
+    def __int__(self) -> Int:
         """Convert this Bool to an integer.
 
         Returns:
@@ -255,12 +255,12 @@ struct Bool(
         return select[Int](self, 1, 0)
 
     @always_inline("builtin")
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         """Return 0 for `False` and 1 for `True`."""
         return self.__int__()
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -271,7 +271,7 @@ struct Bool(
             pass
 
     @inline(.nodebug)
-    fn __float__(self) -> Float64:
+    def __float__(self) -> Float64:
         """Convert this Bool to a float.
 
         Returns:
@@ -280,7 +280,7 @@ struct Bool(
         return select[Float64](self, 1, 0)
 
     @always_inline("builtin")
-    fn __eq__(self, rhs: Bool) -> Bool:
+    def __eq__(self, rhs: Bool) -> Bool:
         """Compare this Bool to RHS.
 
         Performs an equality comparison between the Bool value and the argument.
@@ -295,7 +295,7 @@ struct Bool(
         return ~(self != rhs)
 
     @always_inline("builtin")
-    fn __ne__(self, rhs: Bool) -> Bool:
+    def __ne__(self, rhs: Bool) -> Bool:
         """Compare this Bool to RHS.
 
         Performs a non-equality comparison between the Bool value and the
@@ -311,7 +311,7 @@ struct Bool(
         return self ^ rhs
 
     @always_inline("builtin")
-    fn __lt__(self, rhs: Self) -> Bool:
+    def __lt__(self, rhs: Self) -> Bool:
         """Compare this Bool to RHS using less-than comparison.
 
         Args:
@@ -324,7 +324,7 @@ struct Bool(
         return ~self & rhs
 
     @always_inline("builtin")
-    fn __le__(self, rhs: Self) -> Bool:
+    def __le__(self, rhs: Self) -> Bool:
         """Compare this Bool to RHS using less-than-or-equal comparison.
 
         Args:
@@ -337,7 +337,7 @@ struct Bool(
         return ~self | rhs
 
     @always_inline("builtin")
-    fn __gt__(self, rhs: Self) -> Bool:
+    def __gt__(self, rhs: Self) -> Bool:
         """Compare this Bool to RHS using greater-than comparison.
 
         Args:
@@ -350,7 +350,7 @@ struct Bool(
         return rhs < self
 
     @always_inline("builtin")
-    fn __ge__(self, rhs: Self) -> Bool:
+    def __ge__(self, rhs: Self) -> Bool:
         """Compare this Bool to RHS using greater-than-or-equal comparison.
 
         Args:
@@ -367,7 +367,7 @@ struct Bool(
     # ===-------------------------------------------------------------------===#
 
     @always_inline("builtin")
-    fn __invert__(self) -> Bool:
+    def __invert__(self) -> Bool:
         """Inverts the Bool value.
 
         Returns:
@@ -379,7 +379,7 @@ struct Bool(
         )
 
     @always_inline("builtin")
-    fn __and__(self, rhs: Bool) -> Bool:
+    def __and__(self, rhs: Bool) -> Bool:
         """Returns `self & rhs`.
 
         Bitwise and's the Bool value with the argument. This method gets invoked
@@ -394,7 +394,7 @@ struct Bool(
         return __mlir_op.`pop.simd.and`(self._mlir_value, rhs._mlir_value)
 
     @inline(.nodebug)
-    fn __iand__(mut self, rhs: Bool):
+    def __iand__(mut self, rhs: Bool):
         """Computes `self & rhs` and store the result in `self`.
 
         Args:
@@ -403,7 +403,7 @@ struct Bool(
         self = self & rhs
 
     @always_inline("builtin")
-    fn __rand__(self, lhs: Bool) -> Bool:
+    def __rand__(self, lhs: Bool) -> Bool:
         """Returns `lhs & self`.
 
         Args:
@@ -415,7 +415,7 @@ struct Bool(
         return lhs & self
 
     @always_inline("builtin")
-    fn __or__(self, rhs: Bool) -> Bool:
+    def __or__(self, rhs: Bool) -> Bool:
         """Returns `self | rhs`.
 
         Bitwise or's the Bool value with the argument. This method gets invoked
@@ -430,7 +430,7 @@ struct Bool(
         return __mlir_op.`pop.simd.or`(self._mlir_value, rhs._mlir_value)
 
     @inline(.nodebug)
-    fn __ior__(mut self, rhs: Bool):
+    def __ior__(mut self, rhs: Bool):
         """Computes `self | rhs` and store the result in `self`.
 
         Args:
@@ -439,7 +439,7 @@ struct Bool(
         self = self | rhs
 
     @always_inline("builtin")
-    fn __ror__(self, lhs: Bool) -> Bool:
+    def __ror__(self, lhs: Bool) -> Bool:
         """Returns `lhs | self`.
 
         Args:
@@ -451,7 +451,7 @@ struct Bool(
         return lhs | self
 
     @always_inline("builtin")
-    fn __xor__(self, rhs: Bool) -> Bool:
+    def __xor__(self, rhs: Bool) -> Bool:
         """Returns `self ^ rhs`.
 
         Bitwise Xor's the Bool value with the argument. This method gets invoked
@@ -466,7 +466,7 @@ struct Bool(
         return __mlir_op.`pop.simd.xor`(self._mlir_value, rhs._mlir_value)
 
     @inline(.nodebug)
-    fn __ixor__(mut self, rhs: Bool):
+    def __ixor__(mut self, rhs: Bool):
         """Computes `self ^ rhs` and stores the result in `self`.
 
         Args:
@@ -475,7 +475,7 @@ struct Bool(
         self = self ^ rhs
 
     @always_inline("builtin")
-    fn __rxor__(self, lhs: Bool) -> Bool:
+    def __rxor__(self, lhs: Bool) -> Bool:
         """Returns `lhs ^ self`.
 
         Args:
@@ -486,7 +486,7 @@ struct Bool(
         """
         return lhs ^ self
 
-    fn __hash__[H: Hasher](self, mut hasher: H):
+    def __hash__[H: Hasher](self, mut hasher: H):
         """Updates hasher with the underlying bytes.
 
         Parameters:
@@ -498,7 +498,7 @@ struct Bool(
         hasher._update_with_simd(Scalar[.bool](self))
 
     @doc_hidden
-    fn __init__(out self, *, py: PythonObject) raises:
+    def __init__(out self, *, py: PythonObject) raises:
         """Construct a `Bool` from a PythonObject.
 
         Args:
@@ -516,7 +516,7 @@ struct Bool(
 # ===----------------------------------------------------------------------=== #
 
 
-fn any[
+def any[
     IterableType: Iterable
 ](iterable: IterableType) -> Bool where conforms_to(
     IterableType.IteratorType[origin_of(iterable)].Element,
@@ -541,7 +541,7 @@ fn any[
     return False
 
 
-fn any(value: SIMD) -> Bool:
+def any(value: SIMD) -> Bool:
     """Checks if **any** element in the simd vector is truthy.
 
     Args:
@@ -559,7 +559,7 @@ fn any(value: SIMD) -> Bool:
 # ===----------------------------------------------------------------------=== #
 
 
-fn all[
+def all[
     IterableType: Iterable
 ](iterable: IterableType) -> Bool where conforms_to(
     IterableType.IteratorType[origin_of(iterable)].Element,
@@ -583,7 +583,7 @@ fn all[
     return True
 
 
-fn all(value: SIMD) -> Bool:
+def all(value: SIMD) -> Bool:
     """Checks if **all** elements in the simd vector are truthy.
 
     Args:

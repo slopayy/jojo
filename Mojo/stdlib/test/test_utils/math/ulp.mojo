@@ -18,7 +18,7 @@ from std.memory import bitcast
 from std.sys import bit_width_of
 
 
-fn ulp_distance[dtype: DType](a: Scalar[dtype], b: Scalar[dtype]) -> Int:
+def ulp_distance[dtype: DType](a: Scalar[dtype], b: Scalar[dtype]) -> Int:
     """Computes the distance between two values in ULPs.
 
     ULP (Unit in the Last Place) distance measures how many representable
@@ -57,7 +57,7 @@ fn ulp_distance[dtype: DType](a: Scalar[dtype], b: Scalar[dtype]) -> Int:
     return abs((a_int & magnitude_mask) - (b_int & magnitude_mask))
 
 
-fn ulp_diff[dtype: DType, //](a: Scalar[dtype], b: Scalar[dtype]) -> Int:
+def ulp_diff[dtype: DType, //](a: Scalar[dtype], b: Scalar[dtype]) -> Int:
     """Computes the ULP distance between `a` and `b` on their ordered bits.
 
     Bit-identical values (two NaNs, or a zero or infinity of the same sign)
@@ -92,7 +92,7 @@ fn ulp_diff[dtype: DType, //](a: Scalar[dtype], b: Scalar[dtype]) -> Int:
     return abs(a_mag - b_mag)
 
 
-fn within_two_ulp[
+def within_two_ulp[
     dtype: DType
 ](got: Scalar[dtype], want: Scalar[dtype]) -> Bool:
     """Returns whether `got` is a finite value within 2 ULP of `want`.

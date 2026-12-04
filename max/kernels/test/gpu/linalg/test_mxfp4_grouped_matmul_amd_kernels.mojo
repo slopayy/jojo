@@ -60,19 +60,19 @@ from linalg.matmul.gpu.amd import (
 # ===----------------------------------------------------------------------=== #
 
 
-fn _fill_random_bytes(buf: HostBuffer[.uint8], n: Int):
+def _fill_random_bytes(buf: HostBuffer[.uint8], n: Int):
     for i in range(n):
         buf[i] = UInt8(random_ui64(0, 255))
 
 
-fn _fill_random_e8m0(buf: HostBuffer[.float8_e8m0fnu], n: Int):
+def _fill_random_e8m0(buf: HostBuffer[.float8_e8m0fnu], n: Int):
     """Scales clamped to E8M0 byte range [125..129] = magnitudes [0.25..4],
     keeping f32 accumulators in range while still exercising scale-dequant."""
     for i in range(n):
         buf[i] = bitcast[.float8_e8m0fnu](UInt8(random_ui64(125, 129)))
 
 
-fn _build_routing(
+def _build_routing(
     a_offsets_host: HostBuffer[.uint32],
     expert_ids_host: HostBuffer[.int32],
     num_tokens_by_expert: List[Int],
@@ -93,7 +93,7 @@ fn _build_routing(
 # ===----------------------------------------------------------------------=== #
 
 
-fn _gpu_per_expert_reference[
+def _gpu_per_expert_reference[
     num_experts: Int, N: Int, K: Int
 ](
     ctx: DeviceContext,
@@ -150,7 +150,7 @@ fn _gpu_per_expert_reference[
 # ===----------------------------------------------------------------------=== #
 
 
-fn _run_preb[
+def _run_preb[
     num_experts: Int,
     N: Int,
     K: Int,
@@ -413,7 +413,7 @@ fn _run_preb[
     _ = c_ref_d^
 
 
-fn test_persistent[
+def test_persistent[
     num_experts: Int,
     N: Int,
     K: Int,
@@ -462,7 +462,7 @@ fn test_persistent[
     ](name, num_tokens_by_expert, expert_ids_list, ctx)
 
 
-fn test_direct[
+def test_direct[
     num_experts: Int,
     N: Int,
     K: Int,
@@ -525,7 +525,7 @@ fn test_direct[
 # ===----------------------------------------------------------------------=== #
 
 
-fn main() raises:
+def main() raises:
     seed(0)
     var ctx = DeviceContext()
     comptime assert (

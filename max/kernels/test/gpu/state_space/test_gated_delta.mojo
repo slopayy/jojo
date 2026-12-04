@@ -23,7 +23,7 @@ from std.testing import TestSuite, assert_almost_equal, assert_equal
 from std.utils.index import Index, IndexList
 
 
-fn run_slot_indexed_gpu[
+def run_slot_indexed_gpu[
     work_dtype: DType,
     state_dtype: DType,
     KEY_HEAD_DIM: Int,
@@ -339,7 +339,7 @@ fn run_slot_indexed_gpu[
         assert_almost_equal(pool_after_gpu_heap[i], pool_ref_heap[i], rtol=rtol)
 
 
-fn test_slot_indexed_single_sequence_targets_chosen_slot() raises:
+def test_slot_indexed_single_sequence_targets_chosen_slot() raises:
     """Single sequence, KD=VD=128: writes only to slot 1 of a 3-slot pool."""
     var ctx = DeviceContext()
     run_slot_indexed_gpu[.float32, DType.float32, 128, 128](
@@ -354,7 +354,7 @@ fn test_slot_indexed_single_sequence_targets_chosen_slot() raises:
     )
 
 
-fn test_slot_indexed_gqa_two_sequences() raises:
+def test_slot_indexed_gqa_two_sequences() raises:
     """GQA (nv=2 nk=1), two sequences hitting non-adjacent slots, bf16 pool."""
     var ctx = DeviceContext()
     run_slot_indexed_gpu[.float32, DType.bfloat16, 128, 128](
@@ -370,7 +370,7 @@ fn test_slot_indexed_gqa_two_sequences() raises:
     )
 
 
-fn test_decode_gqa_batch() raises:
+def test_decode_gqa_batch() raises:
     """Decode shape (seq_len 1 per request), GQA ratio 2, multi-request batch
     hitting distinct slots — mirrors Qwen3.5 decode."""
     var ctx = DeviceContext()
@@ -387,7 +387,7 @@ fn test_decode_gqa_batch() raises:
     )
 
 
-fn test_prefill_gqa_multi_seq() raises:
+def test_prefill_gqa_multi_seq() raises:
     """Prefill shape (longer seqs), GQA ratio 2, two requests in distinct slots.
     """
     var ctx = DeviceContext()
@@ -404,7 +404,7 @@ fn test_prefill_gqa_multi_seq() raises:
     )
 
 
-fn test_slot_indexed_batch1_single_token_production_shape() raises:
+def test_slot_indexed_batch1_single_token_production_shape() raises:
     """Checks batch 1 with a single token at 128-dim heads, 48 value heads."""
     var ctx = DeviceContext()
     run_slot_indexed_gpu[.float32, DType.bfloat16, 128, 128](
@@ -420,7 +420,7 @@ fn test_slot_indexed_batch1_single_token_production_shape() raises:
     )
 
 
-fn test_slot_indexed_mixed_ragged_batch_production_shape() raises:
+def test_slot_indexed_mixed_ragged_batch_production_shape() raises:
     """Checks one launch mixing multi-token and single-token rows."""
     var ctx = DeviceContext()
     run_slot_indexed_gpu[.float32, DType.bfloat16, 128, 128](
@@ -436,13 +436,13 @@ fn test_slot_indexed_mixed_ragged_batch_production_shape() raises:
     )
 
 
-fn _fill_random_signed[dtype: DType](mut data: List[Scalar[dtype]]) raises:
+def _fill_random_signed[dtype: DType](mut data: List[Scalar[dtype]]) raises:
     """Fills `data` with values in [-1, 1)."""
     for i in range(len(data)):
         data[i] = Scalar[dtype](Float32(random_float64(-1.0, 1.0)))
 
 
-fn _fill_random_unit_interval[
+def _fill_random_unit_interval[
     dtype: DType
 ](mut data: List[Scalar[dtype]]) raises:
     """Fills `data` with `|x| / (|x| + 1)` values in [0, 1)."""
@@ -451,7 +451,7 @@ fn _fill_random_unit_interval[
         data[i] = Scalar[dtype](v / (v + Float32(1.0)))
 
 
-fn _launch_gdn_ragged_batch[
+def _launch_gdn_ragged_batch[
     work_dtype: DType,
     state_dtype: DType,
     KEY_HEAD_DIM: Int,
@@ -615,7 +615,7 @@ fn _launch_gdn_ragged_batch[
     return out_h^
 
 
-fn test_gated_delta_chunk_invariance_and_self_consistency() raises:
+def test_gated_delta_chunk_invariance_and_self_consistency() raises:
     """Checks one sequence run whole, in chunks, and duplicated agrees.
 
       (a) One launch of 6 tokens into slot 0.
@@ -785,7 +785,7 @@ fn test_gated_delta_chunk_invariance_and_self_consistency() raises:
 # =============================================================================
 
 
-fn test_gated_delta_recurrence_gpu_deep_slot_no_alias() raises:
+def test_gated_delta_recurrence_gpu_deep_slot_no_alias() raises:
     """A `recurrent_state` slot past 2**32 elements must not alias onto the
     front of the pool.
 
@@ -947,5 +947,5 @@ fn test_gated_delta_recurrence_gpu_deep_slot_no_alias() raises:
     assert_equal(deep_readback_h.raw_load(0), Scalar[state_dtype](50))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

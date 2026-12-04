@@ -65,7 +65,7 @@ comptime test_lengths = (
 comptime test_gpu_counts = (2, 4)
 
 
-fn _slot_over(mut slot: DeviceBuffer[.uint64]) -> StableAddr:
+def _slot_over(mut slot: DeviceBuffer[.uint64]) -> StableAddr:
     return StableAddr(
         slot.unsafe_ptr()
         .unsafe_bitcast[Pointer[NoneType, MutUntrackedOrigin]]()
@@ -73,7 +73,7 @@ fn _slot_over(mut slot: DeviceBuffer[.uint64]) -> StableAddr:
     )
 
 
-fn _point_slot_at(
+def _point_slot_at(
     ctx: DeviceContext,
     slot: DeviceBuffer[.uint64],
     target: DeviceBuffer[dtype],
@@ -83,7 +83,7 @@ fn _point_slot_at(
     ctx.enqueue_copy(slot, value)
 
 
-fn _check_outputs(
+def _check_outputs(
     ctxs: List[DeviceContext],
     out_dev: List[DeviceBuffer[dtype]],
     length: Int,
@@ -102,7 +102,7 @@ fn _check_outputs(
                 raise e^
 
 
-fn stable_allreduce_test[
+def stable_allreduce_test[
     ngpus: Int, *, force_2stage: Bool
 ](ctxs: List[DeviceContext], length: Int) raises:
     var in_dev = List[DeviceBuffer[dtype]](capacity=ngpus)
@@ -163,7 +163,7 @@ fn stable_allreduce_test[
 
     @inline(.always)
     @__copy_capture(out_capture)
-    fn store_epilogue[
+    def store_epilogue[
         input_index: Int,
         _dtype: DType,
         _width: SIMDLength,
@@ -185,7 +185,7 @@ fn stable_allreduce_test[
         algorithm=AllReduceAlgorithm.TWO_STAGE,
     )
 
-    fn run_and_check(expected: Float32) raises {imm}:
+    def run_and_check(expected: Float32) raises {imm}:
         group_start()
         comptime for i in range(ngpus):
             comptime if force_2stage:
@@ -245,7 +245,7 @@ fn stable_allreduce_test[
     _ = out_capture
 
 
-fn main() raises:
+def main() raises:
     assert_true(
         DeviceContext.number_of_devices() > 1, "must have multiple GPUs"
     )

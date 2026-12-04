@@ -31,16 +31,16 @@ struct COOMatrix(DevicePassable, TrivialRegisterPassable):
     @__allow_legacy_any_origin_fields
     var value: UnsafePointer[Float32, MutAnyOrigin]
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode(self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "COOMatrix"
 
-    fn __init__(
+    def __init__(
         out self,
         nnz: Int,
         rows: Int,
@@ -72,16 +72,16 @@ struct CSRMatrix(DevicePassable, TrivialRegisterPassable):
     @__allow_legacy_any_origin_fields
     var value: UnsafePointer[Float32, MutAnyOrigin]
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode(self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "CSRMatrix"
 
-    fn __init__(
+    def __init__(
         out self,
         rows: Int,
         cols: Int,
@@ -110,16 +110,16 @@ struct ELLMatrix(DevicePassable, TrivialRegisterPassable):
     @__allow_legacy_any_origin_fields
     var value: UnsafePointer[Float32, MutAnyOrigin]
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode(self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "ELLMatrix"
 
-    fn __init__(
+    def __init__(
         out self,
         rows: Int,
         cols: Int,
@@ -149,16 +149,16 @@ struct CSCMatrix(DevicePassable, TrivialRegisterPassable):
     @__allow_legacy_any_origin_fields
     var values: UnsafePointer[Float32, MutAnyOrigin]
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode(self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "CSCMatrix"
 
-    fn __init__(
+    def __init__(
         out self,
         rows: Int,
         cols: Int,
@@ -175,7 +175,7 @@ struct CSCMatrix(DevicePassable, TrivialRegisterPassable):
         self.values = v
 
 
-fn spmv_cpu(
+def spmv_cpu(
     rows: Int,
     cols: Int,
     row_idx: List[UInt32],
@@ -192,7 +192,7 @@ fn spmv_cpu(
         y[r] += values[i] * x[c]
 
 
-fn generate_sparse_matrix(
+def generate_sparse_matrix(
     rows: Int,
     cols: Int,
     sparsity: Float32,
@@ -209,7 +209,7 @@ fn generate_sparse_matrix(
                 values.append(random_float64().cast[.float32]())
 
 
-fn verify(
+def verify(
     y_ref: List[Float32],
     d_y: UnsafePointer[mut=False, Float32, _],
     rows: Int,

@@ -18,12 +18,12 @@
 from std.testing import TestSuite
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()
 
 
 # CHECK-LABEL: test_debug_assert
-fn test_debug_assert() raises:
+def test_debug_assert() raises:
     print("== test_debug_assert")
     debug_assert(True, "ok")
     debug_assert(Bool(3), Error("also ok"))
@@ -32,7 +32,7 @@ fn test_debug_assert() raises:
 
 
 # CHECK-LABEL: test_debug_assert_multiple_args
-fn test_debug_assert_multiple_args() raises:
+def test_debug_assert_multiple_args() raises:
     print("== test_debug_assert_multiple_args")
     debug_assert(True, "passing multiple args: ", 42, ", ", 4.2)
     # CHECK: is reached
@@ -40,7 +40,7 @@ fn test_debug_assert_multiple_args() raises:
 
 
 # CHECK-LABEL: test_debug_assert_writable
-fn test_debug_assert_writable() raises:
+def test_debug_assert_writable() raises:
     print("== test_debug_assert_writable")
     debug_assert(True, WritableOnly("failed with Writable arg"))
     # CHECK: is reached
@@ -51,5 +51,5 @@ fn test_debug_assert_writable() raises:
 struct WritableOnly(Writable):
     var message: String
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(self.message)

@@ -33,7 +33,7 @@ from linalg.arch.amd.block_scaled_mma import (
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(WARP_SIZE))
 )
-fn _mixed_mma[
+def _mixed_mma[
     Layout: TensorLayout,
     accum_width: Int,
     reverse: Bool,
@@ -52,7 +52,7 @@ fn _mixed_mma[
     out_tt.store((lane_id(), 0), acc)
 
 
-fn _check[accum_width: Int, reverse: Bool](ctx: DeviceContext) raises:
+def _check[accum_width: Int, reverse: Bool](ctx: DeviceContext) raises:
     comptime count = WARP_SIZE * accum_width
     var device = ctx.enqueue_create_buffer[.float32](count)
     var host = ctx.enqueue_create_host_buffer[.float32](count)
@@ -73,7 +73,7 @@ fn _check[accum_width: Int, reverse: Bool](ctx: DeviceContext) raises:
     )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         _check[4, False](ctx)
         _check[4, True](ctx)

@@ -15,7 +15,7 @@ import std.sys
 from std.testing import TestSuite
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()
 
 
@@ -24,12 +24,12 @@ struct Point(Writable):
     var x: Int
     var y: Int
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write("Point(", self.x, ", ", self.y, ")")
 
 
 # CHECK-LABEL: test_write_to_stdout
-fn test_write_to_stdout() raises:
+def test_write_to_stdout() raises:
     print("== test_write_to_stdout")
 
     var stdout = std.sys.stdout

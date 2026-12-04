@@ -32,7 +32,7 @@ from std.testing import assert_equal, assert_true
 from std.utils.index import Index, IndexList
 
 
-fn test_causal_mask() raises:
+def test_causal_mask() raises:
     # Kernels instantiate `mask()` at the QK accumulator type, which is always
     # float32. MASK_VALUE does not fit a narrower dtype.
     comptime type = DType.float32
@@ -91,12 +91,12 @@ fn test_causal_mask() raises:
     )
 
 
-fn test_causal_mask_asm() raises:
+def test_causal_mask_asm() raises:
     """Verify mask comparison is not in 64 bits."""
 
     print("== test_causal_mask_asm")
 
-    fn kernel(
+    def kernel(
         q_idx: UInt32, k_idx: UInt32, x: MutPointer[Float32, MutAnyOrigin]
     ):
         var mask = CausalMask()
@@ -133,7 +133,7 @@ fn test_causal_mask_asm() raises:
         ]()
 
 
-fn test_and_mask() raises:
+def test_and_mask() raises:
     comptime type = DType.float32
     comptime mask_val = Scalar[type](MASK_VALUE)
 
@@ -188,13 +188,13 @@ fn test_and_mask() raises:
     )
 
 
-fn test_sliding_window_causal_mask() raises:
+def test_sliding_window_causal_mask() raises:
     print("test_sliding_window_causal_mask")
 
     comptime mask = SlidingWindowCausalMask[3]()
 
     @inline(.always)
-    fn check_status(
+    def check_status(
         offset: IndexList[2, ...],
         size: type_of(offset),
         expected: TileMaskStatus,
@@ -230,12 +230,12 @@ fn test_sliding_window_causal_mask() raises:
     check_status(Index(1, 4), Index(3, 2), TileMaskStatus.FULL_MASK)
 
 
-fn test_sliding_window_causal_mask_asm() raises:
+def test_sliding_window_causal_mask_asm() raises:
     """Verify mask comparison is not in 64 bits."""
 
     print("== test_sliding_window_causal_mask_asm")
 
-    fn kernel(
+    def kernel(
         q_idx: UInt32, k_idx: UInt32, x: MutPointer[Float32, MutAnyOrigin]
     ):
         var mask = SlidingWindowCausalMask[8]()
@@ -273,7 +273,7 @@ fn test_sliding_window_causal_mask_asm() raises:
         ]()
 
 
-fn test_sliding_window_noncausal_mask() raises:
+def test_sliding_window_noncausal_mask() raises:
     print("test_sliding_window_noncausal_mask")
 
     comptime type = DType.float32
@@ -302,7 +302,7 @@ fn test_sliding_window_noncausal_mask() raises:
     assert_equal(masked_vec, SIMD[type, 4](0, 1, 2, 3))
 
     @inline(.always)
-    fn check_status(
+    def check_status(
         offset: IndexList[2, ...],
         size: type_of(offset),
         expected: TileMaskStatus,
@@ -328,7 +328,7 @@ fn test_sliding_window_noncausal_mask() raises:
     check_status(Index(6, 2), Index(2, 2), TileMaskStatus.PARTIAL_MASK)
 
 
-fn test_sliding_window_noncausal_mask_dispatch() raises:
+def test_sliding_window_noncausal_mask_dispatch() raises:
     """The `"sliding_window_noncausal"` string (emitted by Python's
     `AttentionMaskVariant`) resolves through `dispatch_mask` to
     `SlidingWindowNonCausalMask`.
@@ -337,7 +337,7 @@ fn test_sliding_window_noncausal_mask_dispatch() raises:
 
     var dispatched_name = String("")
 
-    fn capture[mask_t: MHAMask](mask: mask_t) raises {mut}:
+    def capture[mask_t: MHAMask](mask: mask_t) raises {mut}:
         dispatched_name = mask_t.get_type_name()
 
     dispatch_mask[MaskName.SLIDING_WINDOW_NONCAUSAL.name, local_window_size=4](
@@ -346,7 +346,7 @@ fn test_sliding_window_noncausal_mask_dispatch() raises:
     assert_equal(dispatched_name, "SlidingWindowNonCausalMask")
 
 
-fn main() raises:
+def main() raises:
     test_causal_mask()
     test_causal_mask_asm()
     test_and_mask()

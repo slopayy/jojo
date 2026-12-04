@@ -45,7 +45,7 @@ comptime llama_num_q_heads = 32
 comptime block_scale = 128
 
 
-fn _initialize_ragged_inputs[
+def _initialize_ragged_inputs[
     dtype: DType, hidden_size: Int
 ](
     input_row_offsets_host_ptr: MutPointer[UInt32, _],
@@ -134,7 +134,7 @@ fn _initialize_ragged_inputs[
     )
 
 
-fn execute_matmul_k_cache_ragged_scale[
+def execute_matmul_k_cache_ragged_scale[
     num_q_heads: Int,
     dtype: DType,
     weight_dtype: DType,
@@ -361,7 +361,7 @@ fn execute_matmul_k_cache_ragged_scale[
     _ = paged_lut^
 
 
-fn execute_fused_matmul_suite_float8_e4m3fn(ctx: DeviceContext) raises:
+def execute_fused_matmul_suite_float8_e4m3fn(ctx: DeviceContext) raises:
     """Test suite specifically for FP8 scaled matmul operations."""
     comptime dtype = DType.float8_e4m3fn
     comptime rtol = 1e-2
@@ -401,7 +401,7 @@ fn execute_fused_matmul_suite_float8_e4m3fn(ctx: DeviceContext) raises:
         ](tg_seq_lens, 1024, tg_cache_sizes, 4, 3, ctx)
 
 
-fn main() raises:
+def main() raises:
     seed(42)
     with DeviceContext() as ctx:
         execute_fused_matmul_suite_float8_e4m3fn(ctx)

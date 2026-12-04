@@ -24,7 +24,7 @@ from comm.sync import enable_p2p, init_signal_buffer
 
 
 @inline(.always)
-fn _input_value[dtype: DType](root: Int, j: Int) -> Scalar[dtype]:
+def _input_value[dtype: DType](root: Int, j: Int) -> Scalar[dtype]:
     """Generate position-based input value that includes root rank.
 
     Each element has a unique value based on position, and includes the root
@@ -62,7 +62,7 @@ comptime test_dtypes = (DType.bfloat16, DType.float32, DType.uint8)
 comptime test_gpu_counts = (2, 4, 8)
 
 
-fn _get_test_str[
+def _get_test_str[
     dtype: DType,
     in_place: Bool,
 ](ngpus: Int, length: Int, root: Int) -> String:
@@ -80,7 +80,7 @@ fn _get_test_str[
     )
 
 
-fn broadcast_test[
+def broadcast_test[
     dtype: DType,
     rank: Int,
     ngpus: Int,
@@ -182,7 +182,7 @@ fn broadcast_test[
                 )
 
 
-fn run_broadcast_sweep[]() raises:
+def run_broadcast_sweep[]() raises:
     # Run tests for each configuration.
     comptime for gpu_idx, dtype_idx, length_idx, root_self_copy in product(
         range(len(test_gpu_counts)),
@@ -217,7 +217,7 @@ fn run_broadcast_sweep[]() raises:
                 raise e^
 
 
-fn main() raises:
+def main() raises:
     assert_true(
         DeviceContext.number_of_devices() > 1, "must have multiple GPUs"
     )

@@ -51,7 +51,7 @@ from .topk_fi_cluster import (
 )
 
 
-fn topk_topp_masked_probs[
+def topk_topp_masked_probs[
     dtype: DType,
     block_size: Int = 1024,
     TopKArrLayoutType: TensorLayout = Layout[
@@ -152,7 +152,7 @@ fn topk_topp_masked_probs[
         )
 
 
-fn topk_topp_sampling_from_prob[
+def topk_topp_sampling_from_prob[
     dtype: DType,
     out_idx_type: DType,
     block_size: Int = 1024,

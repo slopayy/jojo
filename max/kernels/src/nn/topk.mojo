@@ -81,7 +81,7 @@ comptime _APPLE_STATIC_SHMEM_USABLE_COUNT[T: AnyType] = (
 
 
 @inline(.always)
-fn top_k_shape_impl[
+def top_k_shape_impl[
     dtype: DType
 ](
     input: TileTensor[mut=False, dtype, ...], max_k: Int, axis: Int
@@ -120,7 +120,7 @@ fn top_k_shape_impl[
 
 
 @inline(.always)
-fn _adjust_top_p[
+def _adjust_top_p[
     T: DType,
     address_space: AddressSpace = .GENERIC,
 ](
@@ -144,7 +144,7 @@ fn _adjust_top_p[
     return _top_p
 
 
-fn top_k[
+def top_k[
     dtype: DType,
     out_idx_type: DType,
     //,
@@ -197,7 +197,7 @@ fn top_k[
         coord_to_index_list(input.layout.shape_coord())
     )
 
-    fn trace_information() {imm} -> String:
+    def trace_information() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -254,7 +254,7 @@ fn top_k[
             )
 
 
-fn _top_k_cpu[
+def _top_k_cpu[
     dtype: DType,
     out_idx_type: DType,
     largest: Bool,
@@ -282,7 +282,7 @@ fn _top_k_cpu[
     comptime assert k.T.flat_rank == 1
     var shape = coord_to_index_list(input.layout.shape_coord())
 
-    fn process_rows(start_row: Int, end_row: Int) {var shape, imm}:
+    def process_rows(start_row: Int, end_row: Int) {var shape, imm}:
         # Allocate the index list without initializing its elements.
         var idxs = List[Int64](unsafe_uninit_length=shape[axis])
 
@@ -303,7 +303,7 @@ fn _top_k_cpu[
             comptime if largest:
 
                 @inline(.always)
-                fn _val_greater_than(
+                def _val_greater_than(
                     lhs: Int64, rhs: Int64
                 ) {mut indices, input, axis} -> Bool:
                     indices[axis] = Int(lhs)
@@ -319,7 +319,7 @@ fn _top_k_cpu[
             else:
 
                 @inline(.always)
-                fn _val_less_than(
+                def _val_less_than(
                     lhs: Int64, rhs: Int64
                 ) {mut indices, input, axis} -> Bool:
                     indices[axis] = Int(lhs)
@@ -395,7 +395,7 @@ fn _top_k_cpu[
 
 
 @inline(.always)
-fn fused_token_sampling_cpu[
+def fused_token_sampling_cpu[
     dtype: DType,
     out_idx_type: DType,
     KLayoutType: TensorLayout = RowMajorLayout[Int64],
@@ -480,7 +480,7 @@ fn fused_token_sampling_cpu[
         coord_to_index_list(input.layout.shape_coord())
     )
 
-    fn trace_information() {imm} -> String:
+    def trace_information() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -554,7 +554,7 @@ fn fused_token_sampling_cpu[
         dealloc(out_vals_alloc^)
 
 
-fn _top_k_sampling[
+def _top_k_sampling[
     dtype: DType,
     KLayoutType: TensorLayout = RowMajorLayout[Int64],
     TemperatureLayoutType: TensorLayout = RowMajorLayout[Int64],
@@ -760,7 +760,7 @@ fn _top_k_sampling[
 
 
 @inline(.nodebug)
-fn _topk_dead_val[T: DType, largest: Bool = True]() -> Scalar[T]:
+def _topk_dead_val[T: DType, largest: Bool = True]() -> Scalar[T]:
     comptime if largest:
         return min_or_neg_inf[T]()
     else:
@@ -786,12 +786,12 @@ struct TopK_2[T: DType, largest: Bool = True](
     var p: Int  # flattened index of the element
     var u: Scalar[Self.T]  # value of the element
 
-    fn __init__(out self):
+    def __init__(out self):
         """Initializes the tracker with a dead value and a zero index."""
         self.p = 0  # 0 to solve OOB
         self.u = _topk_dead_val[Self.T, Self.largest]()
 
-    fn insert(mut self, elem: Scalar[Self.T], elem_id: Int):
+    def insert(mut self, elem: Scalar[Self.T], elem_id: Int):
         """Replaces the tracked element when the candidate beats the current best.
         """
         comptime if Self.largest:
@@ -819,7 +819,7 @@ struct TopKHeap[T: DType, largest: Bool, M: Int]:
     var threshold: Scalar[Self.T]
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         self.vals = Array[Scalar[Self.T], Self.M](
             fill=_topk_dead_val[Self.T, Self.largest]()
         )
@@ -827,7 +827,7 @@ struct TopKHeap[T: DType, largest: Bool, M: Int]:
         self.threshold = _topk_dead_val[Self.T, Self.largest]()
 
     @inline(.always)
-    fn insert(mut self, val: Scalar[Self.T], idx: Int):
+    def insert(mut self, val: Scalar[Self.T], idx: Int):
         """Insert an element, evicting the worst if full."""
         # Fast reject against threshold. When the heap has empty slots
         # the threshold equals dead_val, so the check naturally fails
@@ -863,7 +863,7 @@ struct TopKHeap[T: DType, largest: Bool, M: Int]:
         self._update_threshold()
 
     @inline(.always)
-    fn _update_threshold(mut self):
+    def _update_threshold(mut self):
         """Recompute eviction threshold (worst value in the heap)."""
         self.threshold = self.vals[0]
         comptime for i in range(1, Self.M):
@@ -875,7 +875,7 @@ struct TopKHeap[T: DType, largest: Bool, M: Int]:
                     self.threshold = self.vals[i]
 
     @inline(.always)
-    fn best(self) -> TopK_2[Self.T, Self.largest]:
+    def best(self) -> TopK_2[Self.T, Self.largest]:
         """Return the best element, ties broken by smallest index.
 
         Returns a dead TopK_2 (p=-1) when all entries are exhausted.
@@ -898,7 +898,7 @@ struct TopKHeap[T: DType, largest: Bool, M: Int]:
         return TopK_2[Self.T, Self.largest](p=Int(best_p), u=best_u)
 
     @inline(.always)
-    fn remove(mut self, idx: Int):
+    def remove(mut self, idx: Int):
         """Remove element by global index, replacing with dead value."""
         var idx32 = Int32(idx)
         comptime for i in range(Self.M):
@@ -909,7 +909,7 @@ struct TopKHeap[T: DType, largest: Bool, M: Int]:
 
 # Function to perform warp-level reduction to find the maximum TopK_2
 @inline(.always)
-fn _warp_reduce_topk[
+def _warp_reduce_topk[
     T: DType,
     largest: Bool,
     num_lanes: Int = WARP_SIZE,
@@ -939,7 +939,7 @@ fn _warp_reduce_topk[
     var res = val
 
     # Shuffle function for TopK_2 structure
-    fn shuffle_topk2(v: TopK_2[T, largest], offset: Int) -> TopK_2[T, largest]:
+    def shuffle_topk2(v: TopK_2[T, largest], offset: Int) -> TopK_2[T, largest]:
         comptime fn_type = def[dtype: DType, simd_width: SIMDLength](
             val: SIMD[dtype, simd_width], offset: UInt32
         ) thin -> SIMD[dtype, simd_width]
@@ -953,7 +953,7 @@ fn _warp_reduce_topk[
             p=Int(shuffle_fn(Int32(v.p), UInt32(offset))),  # p is the index
         )
 
-    fn reduce_fn(
+    def reduce_fn(
         a: TopK_2[T, largest], b: TopK_2[T, largest]
     ) -> TopK_2[T, largest]:
         comptime if largest:
@@ -981,7 +981,7 @@ fn _warp_reduce_topk[
 
 # Function to perform block-level reduction to find the maximum TopK_2
 @inline(.always)
-fn _block_reduce_topk[
+def _block_reduce_topk[
     T: DType,
     //,
     ascending: Bool,
@@ -1063,7 +1063,7 @@ fn _block_reduce_topk[
 
 
 @__name(t"topk_stage1_{T}_{out_idx_type}_{largest}")
-fn _topk_stage1[
+def _topk_stage1[
     T: DType,
     out_idx_type: DType,
     largest: Bool = True,
@@ -1220,7 +1220,7 @@ fn _topk_stage1[
 
 
 @__name(t"topk_stage2_{T}_{out_idx_type}_{sampling}_{largest}")
-fn _topk_stage2[
+def _topk_stage2[
     T: DType,
     out_idx_type: DType,
     sampling: Bool = True,
@@ -1510,7 +1510,7 @@ comptime _TOPK_WARP_MAX_K = 64
 
 
 @__name(t"topk_warp_{T}_{out_idx_type}_{largest}")
-fn _topk_warp[
+def _topk_warp[
     T: DType,
     out_idx_type: DType,
     largest: Bool = True,
@@ -1616,7 +1616,7 @@ fn _topk_warp[
             row_idxs[j] = Scalar[out_idx_type](-1)
 
 
-fn _topk_gpu[
+def _topk_gpu[
     dtype: DType,
     out_idx_type: DType,
     //,
@@ -1858,7 +1858,7 @@ fn _topk_gpu[
 
 
 @inline(.always)
-fn topk_gpu[
+def topk_gpu[
     dtype: DType,
     out_idx_type: DType,
     //,
@@ -1959,7 +1959,7 @@ fn topk_gpu[
         coord_to_index_list(input.layout.shape_coord())
     )
 
-    fn trace_information() {imm} -> String:
+    def trace_information() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -2198,7 +2198,7 @@ fn topk_gpu[
         _ = internal_idxs_buf^
 
 
-fn _topk_topp_sampling_fi[
+def _topk_topp_sampling_fi[
     dtype: DType,
     out_idx_type: DType,
     KLayoutType: TensorLayout = RowMajorLayout[Int64],
@@ -2266,7 +2266,7 @@ fn _topk_topp_sampling_fi[
 
 
 @inline(.always)
-fn fused_token_sampling_gpu[
+def fused_token_sampling_gpu[
     dtype: DType,
     out_idx_type: DType,
     //,
@@ -2319,7 +2319,7 @@ fn fused_token_sampling_gpu[
         coord_to_index_list(input.layout.shape_coord())
     )
 
-    fn trace_information() {imm} -> String:
+    def trace_information() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -2378,7 +2378,7 @@ fn fused_token_sampling_gpu[
 
 
 @__name(t"apply_gumbel_noise_{dtype}")
-fn apply_gumbel_noise_kernel[
+def apply_gumbel_noise_kernel[
     dtype: DType,
     OutputLayoutType: TensorLayout,
     InputLayoutType: TensorLayout,
@@ -2534,7 +2534,7 @@ comptime _GUMBEL_PARTIAL_BYTES = 16
 @__name(
     t"gumbel_argmax_fused_{dtype}_{out_idx_type}_{from_probs}_{multi_block}"
 )
-fn _gumbel_argmax_fused_kernel[
+def _gumbel_argmax_fused_kernel[
     dtype: DType,
     out_idx_type: DType,
     InputLayoutType: TensorLayout,
@@ -2754,7 +2754,7 @@ fn _gumbel_argmax_fused_kernel[
 
 
 @inline(.always)
-fn gumbel_sampling_fused_gpu[
+def gumbel_sampling_fused_gpu[
     dtype: DType,
     out_idx_type: DType,
     //,
@@ -2806,7 +2806,7 @@ fn gumbel_sampling_fused_gpu[
         coord_to_index_list(input.layout.shape_coord())
     )
 
-    fn trace_information() {imm} -> String:
+    def trace_information() {imm} -> String:
         return trace_arg("input", input_shape, dtype)
 
     with Trace[TraceLevel.OP, target=StaticString("gpu")](
@@ -2901,7 +2901,7 @@ fn gumbel_sampling_fused_gpu[
 
 
 @inline(.always)
-fn gumbel_sampling_gpu[
+def gumbel_sampling_gpu[
     dtype: DType,
     out_idx_type: DType,
     //,
@@ -2944,7 +2944,7 @@ fn gumbel_sampling_gpu[
         coord_to_index_list(input.layout.shape_coord())
     )
 
-    fn trace_information() {imm} -> String:
+    def trace_information() {imm} -> String:
         return trace_arg("input", input_shape, dtype)
 
     with Trace[TraceLevel.OP, target=StaticString("gpu")](

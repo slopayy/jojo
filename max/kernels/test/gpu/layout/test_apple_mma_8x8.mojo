@@ -36,15 +36,15 @@ comptime _NUM_ELEMENTS = _N * _N
 
 # Non-symmetric, non-commuting fills: a transposed or row-col-confused fragment
 # layout passes A @ I = A (I is transpose-symmetric) but fails A @ B here.
-fn _a_val(i: Int, j: Int) -> Int:
+def _a_val(i: Int, j: Int) -> Int:
     return (i * 2 + j * 3) % 7 - 3
 
 
-fn _b_val(i: Int, j: Int) -> Int:
+def _b_val(i: Int, j: Int) -> Int:
     return (i * 5 + j + 2) % 7 - 3
 
 
-fn mma_kernel[
+def mma_kernel[
     a_dtype: DType, b_dtype: DType
 ](
     a_ptr: MutPointer[Scalar[a_dtype], MutAnyOrigin],
@@ -59,7 +59,7 @@ fn mma_kernel[
     apple_mma_store_8x8[.float32](d_ptr, _N, d_frag)
 
 
-fn run_mma_test[
+def run_mma_test[
     a_dtype: DType, b_dtype: DType
 ](name: String, ctx: DeviceContext, tol: Float32 = 0.00001) raises:
     print("==", name)
@@ -102,7 +102,7 @@ fn run_mma_test[
         print("PASS")
 
 
-fn mma_strided_kernel(
+def mma_strided_kernel(
     a_ptr: MutPointer[Float32, MutAnyOrigin],
     b_ptr: MutPointer[Float32, MutAnyOrigin],
     d_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -115,7 +115,7 @@ fn mma_strided_kernel(
     apple_mma_store_8x8[.float32](d_ptr, _N, d_frag)
 
 
-fn run_mma_test_strided(ctx: DeviceContext) raises:
+def run_mma_test_strided(ctx: DeviceContext) raises:
     print("== test_strided")
 
     comptime _STRIDE = 2
@@ -167,7 +167,7 @@ fn run_mma_test_strided(ctx: DeviceContext) raises:
         print("PASS")
 
 
-fn run_mma_matmul_test[
+def run_mma_matmul_test[
     a_dtype: DType, b_dtype: DType
 ](name: String, ctx: DeviceContext, tol: Float32 = 0.001) raises:
     print("==", name)
@@ -254,12 +254,12 @@ fn run_mma_matmul_test[
 # CHECK: {{PASS|SKIP}}
 
 
-fn _skip(name: String):
+def _skip(name: String):
     print("==", name)
     print("SKIP: requires Apple GPU + Metal")
 
 
-fn _skip_all():
+def _skip_all():
     _skip("test_f16_f16")
     _skip("test_f16_bf16")
     _skip("test_f16_f32")
@@ -281,7 +281,7 @@ fn _skip_all():
     _skip("test_matmul_f32_f32")
 
 
-fn main() raises:
+def main() raises:
     # No M5 runtime gate (unlike the 16x16 path): the 8x8 intrinsic exists on
     # all Apple GPU generations (M1-M5).
     comptime if "metal" not in _accelerator_arch():

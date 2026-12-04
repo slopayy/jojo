@@ -77,35 +77,35 @@ struct AMDIGLPStrategy(EnumLike, Equatable, Intable, TrivialRegisterPassable):
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
     ]:
         comptime assert False, "AMDIGLPStrategy has no payload"
 
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    fn __ne__(self, other: Self) -> Bool:
+    def __ne__(self, other: Self) -> Bool:
         return self._value != other._value
 
-    fn __int__(self) -> Int:
+    def __int__(self) -> Int:
         return Int(self._value)
 
 
 @inline(.always)
-fn _iglp_opt[strategy: AMDIGLPStrategy]() -> None:
+def _iglp_opt[strategy: AMDIGLPStrategy]() -> None:
     """Emits `llvm.amdgcn.iglp.opt(strategy)`: IGroupLP preset hint."""
     llvm_intrinsic["llvm.amdgcn.iglp.opt", NoneType](Int32(Int(strategy)))
 
 
 @inline(.always)
-fn sched_barrier_pairs[pairs: Int, valu_cnt: Int, group: Int]() -> None:
+def sched_barrier_pairs[pairs: Int, valu_cnt: Int, group: Int]() -> None:
     """Emits `pairs` schedule groups of shape `[1 MFMA, valu_cnt VALU]`.
 
     Each call expands to two `schedule_group_barrier` invocations under
@@ -139,7 +139,7 @@ fn sched_barrier_pairs[pairs: Int, valu_cnt: Int, group: Int]() -> None:
 
 
 @inline(.always)
-fn sched_dsread_valu_pairs[pairs: Int, valu_cnt: Int, group: Int]() -> None:
+def sched_dsread_valu_pairs[pairs: Int, valu_cnt: Int, group: Int]() -> None:
     """Emits `pairs` schedule groups of shape `[1 DS_READ, valu_cnt VALU]`.
 
     DS_READ variant of `sched_barrier_pairs` for clusters that have NO
@@ -168,7 +168,7 @@ fn sched_dsread_valu_pairs[pairs: Int, valu_cnt: Int, group: Int]() -> None:
 
 
 @inline(.always)
-fn sched_barrier_exp_pairs[pairs: Int, exp_cnt: Int, group: Int]() -> None:
+def sched_barrier_exp_pairs[pairs: Int, exp_cnt: Int, group: Int]() -> None:
     """Emits `pairs` schedule groups of shape `[1 MFMA, exp_cnt TRANS]`.
 
     TRANS variant of `sched_barrier_pairs` for `exp2` / softmax

@@ -34,7 +34,7 @@
 from std.sys import CompilationTarget
 
 
-fn main() raises:
+def main() raises:
     # CHECK-DAG: warning: 'RDRAND' is not a recognized target feature name
     # CHECK-DAG: warning: 'AMX' is not a recognized target feature name
     print(CompilationTarget._has_feature["RDRAND"]())

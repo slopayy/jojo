@@ -20,8 +20,8 @@ comptime ptxas_path = Path("/usr/local/cuda/bin/ptxas")
 comptime nvdisasm_path = Path("/usr/local/cuda/bin/nvdisasm")
 
 
-fn test__dump_sass() raises:
-    fn kernel_inlined_assembly():
+def test__dump_sass() raises:
+    def kernel_inlined_assembly():
         inlined_assembly["nanosleep.u32 $0;", NoneType, constraints="r"](
             UInt32(100)
         )
@@ -30,6 +30,6 @@ fn test__dump_sass() raises:
         _ = ctx.compile_function[kernel_inlined_assembly, _dump_sass=True]()
 
 
-fn main() raises:
+def main() raises:
     if ptxas_path.exists() and nvdisasm_path.exists():
         test__dump_sass()

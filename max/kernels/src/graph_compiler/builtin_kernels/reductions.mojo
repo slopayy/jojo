@@ -89,7 +89,7 @@ struct ArgMax:
     """Registers the `mo.reduce.arg_max` graph op with the graph compiler."""
 
     @staticmethod
-    fn execute[
+    def execute[
         target: StaticString,
         rank: Int,
         axis: Int,
@@ -120,7 +120,7 @@ struct ArgMax:
         comptime reduce_dim = axis if axis >= 0 else axis + rank
 
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var input} -> SIMD[input.dtype, width]:
             return input._lambda_load[width=width, element_alignment=alignment](
@@ -128,7 +128,7 @@ struct ArgMax:
             )
 
         @inline(.always)
-        fn output_fn[
+        def output_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[.int64, width]) {var output}:
             output._lambda_store[width=width](
@@ -148,7 +148,7 @@ struct ArgMin:
     """Registers the `mo.reduce.arg_min` graph op with the graph compiler."""
 
     @staticmethod
-    fn execute[
+    def execute[
         target: StaticString,
         rank: Int,
         axis: Int,
@@ -179,7 +179,7 @@ struct ArgMin:
         comptime reduce_dim = axis if axis >= 0 else axis + rank
 
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var input} -> SIMD[input.dtype, width]:
             return input._lambda_load[width=width, element_alignment=alignment](
@@ -187,7 +187,7 @@ struct ArgMin:
             )
 
         @inline(.always)
-        fn output_fn[
+        def output_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[.int64, width]) {var output}:
             output._lambda_store[width=width](
@@ -207,7 +207,7 @@ struct ArgNonZero:
     """Registers the `mo.arg_nonzero` graph op with the graph compiler."""
 
     @staticmethod
-    fn execute[
+    def execute[
         target: StaticString,
     ](
         output_buffer: OutputTensor[rank=2, ...],
@@ -232,7 +232,7 @@ struct ArgNonZero:
 
 
 @extensibility.register_shape_function("mo.arg_nonzero")
-fn arg_nonzero_shape(input_buffer: Some[TileTensorable]) -> IndexList[2]:
+def arg_nonzero_shape(input_buffer: Some[TileTensorable]) -> IndexList[2]:
     """Computes the output shape for the `mo.arg_nonzero` graph op.
 
     Args:
@@ -249,7 +249,7 @@ struct Mean:
     """Registers the `mo.reduce.mean` graph op with the graph compiler."""
 
     @staticmethod
-    fn execute[
+    def execute[
         target: StaticString,
         axis: Int,
     ](
@@ -273,7 +273,7 @@ struct Mean:
         """
 
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var input} -> SIMD[input.dtype, width]:
             return input._lambda_load[width=width, element_alignment=alignment](
@@ -281,7 +281,7 @@ struct Mean:
             )
 
         @inline(.always)
-        fn output_fn[
+        def output_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[output.dtype, width]) {var output}:
             output._lambda_store[width=width](
@@ -297,7 +297,7 @@ struct Mean:
 
 
 @extensibility.register_shape_function("mo.reduce.mean")
-fn reduce_mean_shape[
+def reduce_mean_shape[
     axis: Int,
 ](input: Some[Tensor]) raises -> IndexList[type_of(input).rank]:
     """Computes the output shape for the `mo.reduce.mean` graph op.
@@ -325,7 +325,7 @@ struct RowMeanOfSquares:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         target: StaticString,
     ](
         output: OutputTensor[rank=2, ...],
@@ -350,13 +350,13 @@ struct RowMeanOfSquares:
             raise Error("output must have shape [input_rows, 1]")
 
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int
         ](coords: Coord) {var input} -> SIMD[input.dtype, width]:
             return input._lambda_load[width=width](coords)
 
         @inline(.always)
-        fn output_fn[
+        def output_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[output.dtype, width]) {var output}:
             # `output` is `[M, 1]`, so `width` adjacent rows (tiled tier) at
@@ -369,7 +369,7 @@ struct RowMeanOfSquares:
 
 
 @extensibility.register_shape_function("mo.reduce.row_mean_of_squares")
-fn reduce_row_mean_of_squares_shape(input: Some[Tensor]) -> IndexList[2]:
+def reduce_row_mean_of_squares_shape(input: Some[Tensor]) -> IndexList[2]:
     """Computes the output shape for the `mo.reduce.row_mean_of_squares` graph op.
 
     Args:
@@ -398,7 +398,7 @@ struct RowMeanOfSquaresQK:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         target: StaticString,
     ](
         output: OutputTensor[rank=2, ...],
@@ -440,7 +440,7 @@ struct RowMeanOfSquaresQK:
 
 
 @extensibility.register_shape_function("mo.reduce.row_mean_of_squares_qk")
-fn reduce_row_mean_of_squares_qk_shape(
+def reduce_row_mean_of_squares_qk_shape(
     q: Some[Tensor], k: Some[Tensor]
 ) -> IndexList[2]:
     """Computes the output shape for the `mo.reduce.row_mean_of_squares_qk` graph op.
@@ -483,7 +483,7 @@ struct ApplyQKRMSNorm:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         target: StaticString,
     ](
         q_out: OutputTensor[rank=2, ...],
@@ -559,7 +559,7 @@ struct ReduceAdd:
     """Registers the `mo.reduce.add` graph op with the graph compiler."""
 
     @staticmethod
-    fn execute[
+    def execute[
         target: StaticString,
         axis: Int,
         _trace_name: StaticString,
@@ -585,7 +585,7 @@ struct ReduceAdd:
         """
 
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var input} -> SIMD[input.dtype, width]:
             return input._lambda_load[width=width, element_alignment=alignment](
@@ -593,7 +593,7 @@ struct ReduceAdd:
             )
 
         @inline(.always)
-        fn output_fn[
+        def output_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[output.dtype, width]) {var output}:
             output._lambda_store[width=width](
@@ -609,7 +609,7 @@ struct ReduceAdd:
 
 
 @extensibility.register_shape_function("mo.reduce.add")
-fn reduce_add_shape[
+def reduce_add_shape[
     axis: Int,
 ](input: Some[Tensor]) raises -> IndexList[type_of(input).rank]:
     """Computes the output shape for the `mo.reduce.add` graph op.
@@ -631,7 +631,7 @@ struct ReduceMul:
     """Registers the `mo.reduce.mul` graph op with the graph compiler."""
 
     @staticmethod
-    fn execute[
+    def execute[
         target: StaticString,
         axis: Int,
         _trace_name: StaticString,
@@ -657,7 +657,7 @@ struct ReduceMul:
         """
 
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var input} -> SIMD[input.dtype, width]:
             return input._lambda_load[width=width, element_alignment=alignment](
@@ -665,7 +665,7 @@ struct ReduceMul:
             )
 
         @inline(.always)
-        fn output_fn[
+        def output_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[output.dtype, width]) {var output}:
             output._lambda_store[width=width](
@@ -681,7 +681,7 @@ struct ReduceMul:
 
 
 @extensibility.register_shape_function("mo.reduce.mul")
-fn reduce_mul_shape[
+def reduce_mul_shape[
     axis: Int,
 ](input: Some[Tensor]) raises -> IndexList[type_of(input).rank]:
     """Computes the output shape for the `mo.reduce.mul` graph op.
@@ -704,7 +704,7 @@ struct ReduceMax:
     """Registers the `mo.reduce.max` graph op with the graph compiler."""
 
     @staticmethod
-    fn execute[
+    def execute[
         target: StaticString,
         axis: Int,
         _trace_name: StaticString,
@@ -730,7 +730,7 @@ struct ReduceMax:
         """
 
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var input} -> SIMD[input.dtype, width]:
             return input._lambda_load[width=width, element_alignment=alignment](
@@ -738,7 +738,7 @@ struct ReduceMax:
             )
 
         @inline(.always)
-        fn output_fn[
+        def output_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[output.dtype, width]) {var output}:
             output._lambda_store[width=width](
@@ -754,7 +754,7 @@ struct ReduceMax:
 
 
 @extensibility.register_shape_function("mo.reduce.max")
-fn reduce_max_shape[
+def reduce_max_shape[
     axis: Int,
 ](input: Some[Tensor]) raises -> IndexList[type_of(input).rank]:
     """Computes the output shape for the `mo.reduce.max` graph op.
@@ -776,7 +776,7 @@ struct ReduceMin:
     """Registers the `mo.reduce.min` graph op with the graph compiler."""
 
     @staticmethod
-    fn execute[
+    def execute[
         target: StaticString,
         axis: Int,
         _trace_name: StaticString,
@@ -802,7 +802,7 @@ struct ReduceMin:
         """
 
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var input} -> SIMD[input.dtype, width]:
             return input._lambda_load[width=width, element_alignment=alignment](
@@ -810,7 +810,7 @@ struct ReduceMin:
             )
 
         @inline(.always)
-        fn output_fn[
+        def output_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[output.dtype, width]) {var output}:
             output._lambda_store[width=width](
@@ -826,7 +826,7 @@ struct ReduceMin:
 
 
 @extensibility.register_shape_function("mo.reduce.min")
-fn reduce_min_shape[
+def reduce_min_shape[
     axis: Int,
 ](input: Some[Tensor]) raises -> IndexList[type_of(input).rank]:
     """Computes the output shape for the `mo.reduce.min` graph op.
@@ -848,7 +848,7 @@ struct LayerNorm:
     """Registers the `mo.reduce.layer_norm` graph op with the graph compiler."""
 
     @staticmethod
-    fn execute[
+    def execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -886,7 +886,7 @@ struct LayerNorm:
             raise Error("Beta size does not match dimension of reduction.")
 
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var input} -> SIMD[dtype, width]:
             return input._lambda_load[width=width, element_alignment=alignment](
@@ -894,7 +894,7 @@ struct LayerNorm:
             )
 
         @inline(.always)
-        fn output_fn[
+        def output_fn[
             width: SIMDLength, alignment: Int
         ](coords: Coord, val: SIMD[dtype, width]) {var output}:
             output._lambda_store[width=width, element_alignment=alignment](
@@ -935,7 +935,7 @@ struct LayerNorm:
 
 
 @extensibility.register_shape_function("mo.reduce.layer_norm")
-fn reduce_layer_norm_shape(
+def reduce_layer_norm_shape(
     input: Some[Tensor],
     gamma: Some[Tensor],
     beta: Some[Tensor],
@@ -971,7 +971,7 @@ struct ReduceRMSNorm:
     """Registers the `mo.reduce.rms_norm` graph op with the graph compiler."""
 
     @staticmethod
-    fn execute[
+    def execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -1009,7 +1009,7 @@ struct ReduceRMSNorm:
         # Shape passed via `input.shape_coord()` to preserve statically-known
         # dims in the `Coord` type.
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var input} -> SIMD[dtype, width]:
             return input._lambda_load[width=width, element_alignment=alignment](
@@ -1017,7 +1017,7 @@ struct ReduceRMSNorm:
             )
 
         @inline(.always)
-        fn output_fn[
+        def output_fn[
             width: SIMDLength, alignment: Int
         ](coords: Coord, val: SIMD[dtype, width]) {var output}:
             output._lambda_store[width=width, element_alignment=alignment](
@@ -1065,7 +1065,7 @@ struct ReduceRMSNorm:
 
 
 @extensibility.register_shape_function("mo.reduce.rms_norm")
-fn reduce_rms_norm_shape(
+def reduce_rms_norm_shape(
     input: Some[Tensor],
     gamma: Some[Tensor],
 ) -> IndexList[type_of(input).rank]:
@@ -1097,7 +1097,7 @@ struct ReduceRMSNormRoPE:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         dtype: DType,
         output_dtype: DType,
         cos_sin_dtype: DType,
@@ -1118,7 +1118,7 @@ struct ReduceRMSNormRoPE:
             raise Error("Input and output buffers are not same shape")
 
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var input} -> SIMD[dtype, width]:
             return input._lambda_load[width=width, element_alignment=alignment](
@@ -1126,7 +1126,7 @@ struct ReduceRMSNormRoPE:
             )
 
         @inline(.always)
-        fn cos_fn[
+        def cos_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var cos_vals} -> SIMD[cos_sin_dtype, width]:
             return cos_vals._fused_load[
@@ -1134,7 +1134,7 @@ struct ReduceRMSNormRoPE:
             ](coords)
 
         @inline(.always)
-        fn sin_fn[
+        def sin_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var sin_vals} -> SIMD[cos_sin_dtype, width]:
             return sin_vals._fused_load[
@@ -1142,7 +1142,7 @@ struct ReduceRMSNormRoPE:
             ](coords)
 
         @inline(.always)
-        fn output_fn[
+        def output_fn[
             width: SIMDLength, alignment: Int
         ](coords: Coord, val: SIMD[output_dtype, width]) {var output}:
             output._lambda_store[width=width, element_alignment=alignment](
@@ -1198,7 +1198,7 @@ struct ReduceRMSNormRoPE:
 
 
 @extensibility.register_shape_function("mo.composite.rms_norm_rope")
-fn composite_rms_norm_rope_shape(
+def composite_rms_norm_rope_shape(
     input: Some[Tensor],
     weight: Some[Tensor],
     cos_vals: Some[Tensor],
@@ -1246,7 +1246,7 @@ struct LayerNormRopeRagged:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         input_dtype: DType,
         output_dtype: DType,
         freq_dtype: DType,
@@ -1272,7 +1272,7 @@ struct LayerNormRopeRagged:
             raise Error("Beta size does not match dimension of reduction.")
 
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var input} -> SIMD[input_dtype, width]:
             return input._lambda_load[width=width, element_alignment=alignment](
@@ -1280,7 +1280,7 @@ struct LayerNormRopeRagged:
             )
 
         @inline(.always)
-        fn output_fn[
+        def output_fn[
             width: SIMDLength, alignment: Int
         ](coords: Coord, val: SIMD[output_dtype, width]) {var output}:
             output._lambda_store[width=width, element_alignment=alignment](
@@ -1335,7 +1335,7 @@ struct LayerNormRopeRagged:
 
 
 @extensibility.register_shape_function("mo.composite.layer_norm_rope_ragged")
-fn composite_layer_norm_rope_ragged_shape(
+def composite_layer_norm_rope_ragged_shape(
     input: Some[Tensor],
     gamma: Some[Tensor],
     beta: Some[Tensor],
@@ -1390,7 +1390,7 @@ struct ReduceGroupNorm:
     """Registers the `mo.reduce.group_norm` graph op with the graph compiler."""
 
     @staticmethod
-    fn execute[
+    def execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -1424,19 +1424,19 @@ struct ReduceGroupNorm:
         """
 
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int
         ](coords: Coord) {var input} -> SIMD[dtype, width]:
             return input._lambda_load[width=width](coords)
 
         @inline(.always)
-        fn gamma_fn[
+        def gamma_fn[
             width: Int
         ](coords: Coord) {var gamma} -> SIMD[dtype, width]:
             return gamma._lambda_load[width=width](coords)
 
         @inline(.always)
-        fn beta_fn[width: Int](coords: Coord) {var beta} -> SIMD[dtype, width]:
+        def beta_fn[width: Int](coords: Coord) {var beta} -> SIMD[dtype, width]:
             return beta._lambda_load[width=width](coords)
 
         group_norm[dtype, rank, target=target](
@@ -1452,7 +1452,7 @@ struct ReduceGroupNorm:
 
 
 @extensibility.register_shape_function("mo.reduce.group_norm")
-fn reduce_group_norm_shape(
+def reduce_group_norm_shape(
     input: Some[Tensor],
     gamma: Some[Tensor],
     beta: Some[Tensor],
@@ -1492,7 +1492,7 @@ struct ReduceMinAndMax:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         target: StaticString,
         _trace_name: StaticString,
         dtype: DType,
@@ -1514,7 +1514,7 @@ struct ReduceMinAndMax:
         ), "axis must be between [0, <input rank>)"
 
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var input} -> SIMD[dtype, width]:
             return input._fused_load[width=width, element_alignment=alignment](
@@ -1526,7 +1526,7 @@ struct ReduceMinAndMax:
         # elements are immutable and typed per position, so the retarget goes
         # through `RowCoord`, whose axis element is dynamic and writable.
         @inline(.always)
-        fn output_min_fn[
+        def output_min_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[dtype, width]) {var output}:
             output._fused_store[width=width](
@@ -1534,7 +1534,7 @@ struct ReduceMinAndMax:
             )
 
         @inline(.always)
-        fn output_max_fn[
+        def output_max_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[dtype, width]) {var output}:
             output._fused_store[width=width](
@@ -1549,7 +1549,7 @@ struct ReduceMinAndMax:
 
 
 @extensibility.register_shape_function("mo.reduce.reduce_min_and_max")
-fn reduce_reduce_min_and_max_shape[
+def reduce_reduce_min_and_max_shape[
     axis: Int,
 ](input: Some[Tensor]) -> IndexList[type_of(input).rank]:
     """Computes the output shape for the `mo.reduce.reduce_min_and_max` graph op.
@@ -1577,7 +1577,7 @@ struct ReduceRMSNormFusedResidualAdd:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -1626,7 +1626,7 @@ struct ReduceRMSNormFusedResidualAdd:
             raise Error("Input and residual input buffers are not same shape")
 
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int
         ](coords: Coord) {var input} -> SIMD[dtype, width]:
             return input._lambda_load[width=width, element_alignment=width](
@@ -1634,13 +1634,13 @@ struct ReduceRMSNormFusedResidualAdd:
             )
 
         @inline(.always)
-        fn residual_input_fn[
+        def residual_input_fn[
             width: Int
         ](coords: Coord) {var residual_input} -> SIMD[dtype, width]:
             return residual_input._lambda_load[width=width](coords)
 
         @inline(.always)
-        fn output_fn[
+        def output_fn[
             width: SIMDLength, alignment: Int
         ](coords: Coord, val: SIMD[dtype, width]) {var output}:
             output._fused_store[width=width, element_alignment=alignment](
@@ -1649,7 +1649,7 @@ struct ReduceRMSNormFusedResidualAdd:
             )
 
         @inline(.always)
-        fn residual_output_fn[
+        def residual_output_fn[
             width: SIMDLength, alignment: Int
         ](coords: Coord, val: SIMD[dtype, width]) {var residual_output}:
             residual_output._fused_store[
@@ -1710,7 +1710,7 @@ struct ReduceRMSNormFusedResidualAdd:
 @extensibility.register_shape_function(
     "mo.composite.rms_norm_fused_residual_add"
 )
-fn composite_rms_norm_fused_residual_add_shape(
+def composite_rms_norm_fused_residual_add_shape(
     input: Some[Tensor],
     residual_input: Some[Tensor],
     gamma1: Some[Tensor],
@@ -1762,7 +1762,7 @@ struct RMSNormResidualAdd:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -1788,7 +1788,7 @@ struct RMSNormResidualAdd:
             var residual_input_fusion = residual_input.in_fusion
 
             @inline(.always)
-            fn input_fn[
+            def input_fn[
                 width: Int
             ](coords: Coord) {var input_fusion} -> SIMD[dtype, width]:
                 return input_fusion.load[dtype, rank, width, width](
@@ -1796,7 +1796,7 @@ struct RMSNormResidualAdd:
                 )
 
             @inline(.always)
-            fn residual_input_fn[
+            def residual_input_fn[
                 width: Int
             ](coords: Coord) {var residual_input_fusion} -> SIMD[dtype, width]:
                 return residual_input_fusion.load[dtype, rank, width](
@@ -1804,7 +1804,7 @@ struct RMSNormResidualAdd:
                 )
 
             @inline(.always)
-            fn output_fn[
+            def output_fn[
                 width: SIMDLength, alignment: Int
             ](coords: Coord, val: SIMD[dtype, width]) {var output} -> None:
                 output._fused_store[width=width, element_alignment=alignment](
@@ -1813,7 +1813,7 @@ struct RMSNormResidualAdd:
                 )
 
             @inline(.always)
-            fn residual_output_fn[
+            def residual_output_fn[
                 width: SIMDLength, alignment: Int
             ](coords: Coord, val: SIMD[dtype, width]) {
                 var residual_output
@@ -1846,19 +1846,19 @@ struct RMSNormResidualAdd:
             # whether or not a producer fused in, unlike the encoded fusion the
             # GPU path captures above.
             @inline(.always)
-            fn input_fn_cpu[
+            def input_fn_cpu[
                 width: Int
             ](coords: Coord) {var input} -> SIMD[dtype, width]:
                 return input._fused_load[width=width](coords)
 
             @inline(.always)
-            fn residual_input_fn_cpu[
+            def residual_input_fn_cpu[
                 width: Int
             ](coords: Coord) {var residual_input} -> SIMD[dtype, width]:
                 return residual_input._fused_load[width=width](coords)
 
             @inline(.always)
-            fn output_fn_cpu[
+            def output_fn_cpu[
                 width: SIMDLength, alignment: Int
             ](coords: Coord, val: SIMD[dtype, width]) {var output} -> None:
                 output._fused_store[width=width, element_alignment=alignment](
@@ -1867,7 +1867,7 @@ struct RMSNormResidualAdd:
                 )
 
             @inline(.always)
-            fn residual_output_fn_cpu[
+            def residual_output_fn_cpu[
                 width: SIMDLength, alignment: Int
             ](coords: Coord, val: SIMD[dtype, width]) {
                 var residual_output
@@ -1894,7 +1894,7 @@ struct RMSNormResidualAdd:
 
 
 @extensibility.register_shape_function("mo.composite.rms_norm_residual_add")
-fn composite_rms_norm_residual_add_shape(
+def composite_rms_norm_residual_add_shape(
     input: Some[Tensor],
     residual_input: Some[Tensor],
     gamma: Some[Tensor],
@@ -1919,7 +1919,7 @@ struct BottomK:
     """Registers the `mo.bottom_k` graph op with the graph compiler."""
 
     @staticmethod
-    fn execute[
+    def execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -1967,7 +1967,7 @@ struct BottomK:
 
 
 @extensibility.register_shape_function("mo.bottom_k")
-fn bottom_k_shape(
+def bottom_k_shape(
     input: Some[TileTensorable],
     k: Scalar,
     axis: Scalar,
@@ -1998,7 +1998,7 @@ struct TopK:
     """Registers the `mo.top_k` graph op with the graph compiler."""
 
     @staticmethod
-    fn execute[
+    def execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -2048,7 +2048,7 @@ struct TopK:
 
 
 @extensibility.register_shape_function("mo.top_k")
-fn top_k_shape(
+def top_k_shape(
     input: Some[TileTensorable],
     k: Scalar,
     axis: Scalar,
@@ -2089,7 +2089,7 @@ struct TopKPerRow:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         dtype: DType,
         //,
         max_k: Int,
@@ -2164,7 +2164,7 @@ struct Softmax:
     """Registers the `mo.reduce.softmax` graph op with the graph compiler."""
 
     @staticmethod
-    fn execute[
+    def execute[
         target: StaticString,
         axis: Int,
         has_prologue_fusion: Bool,
@@ -2190,7 +2190,7 @@ struct Softmax:
         """
 
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var input} -> SIMD[output.dtype, width]:
             return input._lambda_load[width=width, element_alignment=alignment](
@@ -2228,7 +2228,7 @@ struct LogSoftmax:
     """Registers the `mo.reduce.logsoftmax` graph op with the graph compiler."""
 
     @staticmethod
-    fn execute[
+    def execute[
         target: StaticString,
         axis: Int,
         has_prologue_fusion: Bool,
@@ -2254,7 +2254,7 @@ struct LogSoftmax:
         """
 
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var input} -> SIMD[output.dtype, width]:
             return input._lambda_load[width=width, element_alignment=alignment](
@@ -2304,7 +2304,7 @@ struct CumSum:
     """Registers the `mo.cumsum` graph op with the graph compiler."""
 
     @staticmethod
-    fn execute[
+    def execute[
         target: StaticString,
         dtype: DType,
         rank: Int,
@@ -2346,7 +2346,7 @@ struct ArgSort[*, ascending: Bool]:
     """Registers the `mx.argsort` graph op with the graph compiler."""
 
     @staticmethod
-    fn execute[
+    def execute[
         target: StaticString
     ](
         indices: OutputTensor[rank=1, ...],

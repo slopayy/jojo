@@ -33,14 +33,14 @@ from linalg.mxfp4_dequant import dequant_mxfp4
 from linalg.matmul.gpu.amd.mxfp4_dequant_matmul_amd import _cast_bf16_to_fp8
 
 
-fn _e8m0_to_float32(bits: UInt8) -> Float32:
+def _e8m0_to_float32(bits: UInt8) -> Float32:
     if bits == UInt8(0):
         return Float32(0.0)
     var f32_bits = UInt32(bits) << UInt32(23)
     return bitcast[.float32](f32_bits)
 
 
-fn test_mxfp4_matmul[
+def test_mxfp4_matmul[
     M: Int, N: Int, K: Int
 ](ctx: DeviceContext,) raises:
     """Tests the MXFP4 matmul pipeline against vendor BLAS on shared FP8 data.
@@ -173,7 +173,7 @@ fn test_mxfp4_matmul[
     print("    PASS max_rel_err=", max_rel_err)
 
 
-fn test_mxfp4_matmul_e2e[
+def test_mxfp4_matmul_e2e[
     M: Int, N: Int, K: Int
 ](ctx: DeviceContext,) raises:
     """End-to-end test of mxfp4_dequant_matmul_amd against vendor BLAS reference.
@@ -310,7 +310,7 @@ fn test_mxfp4_matmul_e2e[
     print("    PASS max_rel_err=", max_rel_err)
 
 
-fn test_dequant_only[N: Int, K: Int](ctx: DeviceContext) raises:
+def test_dequant_only[N: Int, K: Int](ctx: DeviceContext) raises:
     """Isolate the dequant step: verify GPU dequant matches CPU reference."""
     comptime packed_K = K // 2
     comptime scale_K = ceildiv(K, 32)
@@ -386,7 +386,7 @@ fn test_dequant_only[N: Int, K: Int](ctx: DeviceContext) raises:
     print("    DEQUANT PASS")
 
 
-fn test_fp8_kernel_vs_blas[
+def test_fp8_kernel_vs_blas[
     M: Int, N: Int, K: Int
 ](ctx: DeviceContext,) raises:
     """Compare FP8 kernel vs vendor BLAS using MXFP4-dequanted B weights."""
@@ -500,7 +500,7 @@ fn test_fp8_kernel_vs_blas[
     print("    PASS max_rel_err=", max_rel_err)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         print("MXFP4 Matmul Smoke Tests")
         print("arch:", _accelerator_arch())

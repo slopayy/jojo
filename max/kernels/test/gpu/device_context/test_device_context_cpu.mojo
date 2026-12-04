@@ -16,19 +16,19 @@ from std.memory import alloc
 from std.testing import assert_equal, assert_false, assert_true
 
 
-fn test_empty_func(ctx: DeviceContext) raises:
-    fn empty() {} -> None:
+def test_empty_func(ctx: DeviceContext) raises:
+    def empty() {} -> None:
         pass
 
     ctx.enqueue_cpu_function(empty)
     ctx.synchronize()
 
 
-fn test_func_writes_to_memory(ctx: DeviceContext) raises:
+def test_func_writes_to_memory(ctx: DeviceContext) raises:
     var ptr = alloc[Int](1)
     ptr[] = 0
 
-    fn write_42() {imm} -> None:
+    def write_42() {imm} -> None:
         ptr[] = 42
 
     ctx.enqueue_cpu_function(write_42)
@@ -37,12 +37,12 @@ fn test_func_writes_to_memory(ctx: DeviceContext) raises:
     ptr.free()
 
 
-fn test_func_closure_writes_to_memory(ctx: DeviceContext) raises:
+def test_func_closure_writes_to_memory(ctx: DeviceContext) raises:
     var ptr = alloc[Int](1)
     ptr[] = 0
     var expected = 42
 
-    fn write_val() {imm}:
+    def write_val() {imm}:
         ptr[] = expected
 
     ctx.enqueue_cpu_function(write_val)
@@ -51,17 +51,17 @@ fn test_func_closure_writes_to_memory(ctx: DeviceContext) raises:
     ptr.free()
 
 
-fn test_multiple_funcs_execute_in_order(ctx: DeviceContext) raises:
+def test_multiple_funcs_execute_in_order(ctx: DeviceContext) raises:
     var ptr = alloc[Int](1)
     ptr[] = 0
 
-    fn write_1() {imm} -> None:
+    def write_1() {imm} -> None:
         ptr[] = 1
 
-    fn write_2() {imm} -> None:
+    def write_2() {imm} -> None:
         ptr[] = 2
 
-    fn write_3() {imm} -> None:
+    def write_3() {imm} -> None:
         ptr[] = 3
 
     ctx.enqueue_cpu_function(write_1)
@@ -73,11 +73,11 @@ fn test_multiple_funcs_execute_in_order(ctx: DeviceContext) raises:
     ptr.free()
 
 
-fn test_func_accumulates(ctx: DeviceContext) raises:
+def test_func_accumulates(ctx: DeviceContext) raises:
     var ptr = alloc[Int](1)
     ptr[] = 0
 
-    fn increment() {imm} -> None:
+    def increment() {imm} -> None:
         ptr[] += 1
 
     ctx.enqueue_cpu_function(increment)
@@ -88,13 +88,13 @@ fn test_func_accumulates(ctx: DeviceContext) raises:
     ptr.free()
 
 
-fn test_range_writes_indices(ctx: DeviceContext) raises:
+def test_range_writes_indices(ctx: DeviceContext) raises:
     comptime count = 16
     var ptr = alloc[Int](count)
     for i in range(count):
         ptr[i] = -1
 
-    fn write_index(i: Int) {mut} -> None:
+    def write_index(i: Int) {mut} -> None:
         ptr[i] = i
 
     ctx.enqueue_cpu_range(write_index, count=count)
@@ -104,13 +104,13 @@ fn test_range_writes_indices(ctx: DeviceContext) raises:
     ptr.free()
 
 
-fn test_range_large(ctx: DeviceContext) raises:
+def test_range_large(ctx: DeviceContext) raises:
     comptime count = 1024
     var ptr = alloc[Int](count)
     for i in range(count):
         ptr[i] = 0
 
-    fn write_squared(i: Int) {mut} -> None:
+    def write_squared(i: Int) {mut} -> None:
         ptr[i] = i * i
 
     ctx.enqueue_cpu_range(write_squared, count=count)
@@ -120,17 +120,17 @@ fn test_range_large(ctx: DeviceContext) raises:
     ptr.free()
 
 
-fn test_func_then_range(ctx: DeviceContext) raises:
+def test_func_then_range(ctx: DeviceContext) raises:
     comptime count = 8
     var ptr = alloc[Int](count)
     for i in range(count):
         ptr[i] = 0
 
-    fn set_all_to_one() {imm} -> None:
+    def set_all_to_one() {imm} -> None:
         for j in range(count):
             ptr[j] = 1
 
-    fn add_index(i: Int) {mut} -> None:
+    def add_index(i: Int) {mut} -> None:
         ptr[i] += i
 
     # First fill with 1s, then add the index.
@@ -142,16 +142,16 @@ fn test_func_then_range(ctx: DeviceContext) raises:
     ptr.free()
 
 
-fn test_two_ranges_sequential(ctx: DeviceContext) raises:
+def test_two_ranges_sequential(ctx: DeviceContext) raises:
     comptime count = 8
     var ptr = alloc[Int](count)
     for i in range(count):
         ptr[i] = 0
 
-    fn write_index(i: Int) {mut} -> None:
+    def write_index(i: Int) {mut} -> None:
         ptr[i] = i
 
-    fn double_value(i: Int) {mut} -> None:
+    def double_value(i: Int) {mut} -> None:
         ptr[i] *= 2
 
     ctx.enqueue_cpu_range(write_index, count=count)
@@ -162,7 +162,7 @@ fn test_two_ranges_sequential(ctx: DeviceContext) raises:
     ptr.free()
 
 
-fn test_device_context_array(ctx: DeviceContext) raises:
+def test_device_context_array(ctx: DeviceContext) raises:
     var arr: DeviceContextArray[2] = [ctx, ctx]
     assert_equal(len(arr), 2)
     assert_equal(arr[0].api(), ctx.api())
@@ -180,7 +180,7 @@ fn test_device_context_array(ctx: DeviceContext) raises:
     assert_equal(direct[0].api(), ctx.api())
 
 
-fn test_context_equality(ctx: DeviceContext) raises:
+def test_context_equality(ctx: DeviceContext) raises:
     # A copy of the same context refers to the same underlying runtime
     # context, so it compares equal.
     var copy = ctx
@@ -198,7 +198,7 @@ fn test_context_equality(ctx: DeviceContext) raises:
     assert_true(fresh_copy == fresh)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext(api="cpu") as ctx:
         test_empty_func(ctx)
         test_func_writes_to_memory(ctx)

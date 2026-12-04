@@ -36,7 +36,7 @@ from nn.concat import (
 from std.utils import IndexList, StaticTuple
 
 
-fn bench_concat[
+def bench_concat[
     num_inputs: Int, rank: Int
 ](
     mut b: Bench,
@@ -135,11 +135,11 @@ fn bench_concat[
     )
 
     @inline(.always)
-    fn bench_func(
+    def bench_func(
         mut b: Bencher, shape: IndexList[rank]
     ) raises {mut output_device, imm}:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext) raises {mut output_device, imm}:
+        def kernel_launch(ctx: DeviceContext) raises {mut output_device, imm}:
             _concat_gpu_elementwise[has_epilogue=False](
                 output_device.as_unsafe_any_origin(),
                 axis,
@@ -171,7 +171,7 @@ fn bench_concat[
         var input = inputs_host[i]
         var input_shape = shapes[i]
 
-        fn check[width: Int, alignment: Int = 1](coords: Coord) {var}:
+        def check[width: Int, alignment: Int = 1](coords: Coord) {var}:
             var out_coords = coord_to_index_list(coords)
             out_coords[axis] += offset
             var out_coord = Coord(out_coords)
@@ -197,7 +197,7 @@ fn bench_concat[
 # so a single function measures both and isolates the fold's perf delta. The
 # dims are explicit comptime params (rank-5; dims 1..rank-2 must be non-trivial
 # so they actually decompose -- rank-2 would hit the no-divide fast path).
-fn bench_concat_inner_most_single_dim[
+def bench_concat_inner_most_single_dim[
     dtype: DType,
     d0: Int,
     d1: Int,
@@ -220,9 +220,9 @@ fn bench_concat_inner_most_single_dim[
     ctx.synchronize()
 
     @inline(.always)
-    fn bench_fn(mut b: Bencher) raises {mut out_dev, imm}:
+    def bench_fn(mut b: Bencher) raises {mut out_dev, imm}:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext) raises {mut out_dev, imm}:
+        def kernel_launch(ctx: DeviceContext) raises {mut out_dev, imm}:
             comptime if static_shape:
                 # Fully static layouts -> the row -> n-D divisors fold.
                 comptime input_layout = row_major[d0, d1, d2, d3, d4]()
@@ -326,7 +326,7 @@ fn bench_concat_inner_most_single_dim[
     _ = out_dev
 
 
-fn main() raises:
+def main() raises:
     comptime num_inputs = get_defined_int["num_inputs", 2]()
     comptime axis = get_defined_int["axis", 0]()
     comptime W0 = get_defined_int["W0", 1]()

@@ -23,9 +23,9 @@ comptime OP_LOOP_SIZE = 1000
 """Bench loop size for BitSet operation tests."""
 
 
-fn bench_empty_bitset_init[size: Int](mut b: Bencher) raises:
+def bench_empty_bitset_init[size: Int](mut b: Bencher) raises:
     @inline(.always)
-    fn call_fn():
+    def call_fn():
         for _ in range(0, INIT_LOOP_SIZE):
             var b = BitSet[size]()
             keep(len(b))
@@ -33,11 +33,11 @@ fn bench_empty_bitset_init[size: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn bench_bitset_init_from[width: Int](mut b: Bencher) raises:
+def bench_bitset_init_from[width: Int](mut b: Bencher) raises:
     var initial = SIMD[.bool, width](fill=True)
 
     @inline(.always)
-    fn call_fn() {var initial}:
+    def call_fn() {var initial}:
         for _ in range(0, INIT_LOOP_SIZE):
             var b = BitSet(initial)
             keep(len(b))
@@ -45,9 +45,9 @@ fn bench_bitset_init_from[width: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn bench_bitset_set[size: Int](mut b: Bencher) raises:
+def bench_bitset_set[size: Int](mut b: Bencher) raises:
     @inline(.always)
-    fn call_fn():
+    def call_fn():
         var bitset = BitSet[size]()
         for _ in range(0, OP_LOOP_SIZE):
             comptime for i in range(0, bitset.size):
@@ -57,11 +57,11 @@ fn bench_bitset_set[size: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn bench_bitset_clear[width: Int](mut b: Bencher) raises:
+def bench_bitset_clear[width: Int](mut b: Bencher) raises:
     var initial = SIMD[.bool, width](fill=True)
 
     @inline(.always)
-    fn call_fn() {var initial}:
+    def call_fn() {var initial}:
         var bitset = BitSet[width](initial)
         for _ in range(0, OP_LOOP_SIZE):
             comptime for i in range(0, bitset.size):
@@ -72,11 +72,11 @@ fn bench_bitset_clear[width: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn bench_bitset_toggle[width: Int](mut b: Bencher) raises:
+def bench_bitset_toggle[width: Int](mut b: Bencher) raises:
     var initial = SIMD[.bool, width](fill=True)
 
     @inline(.always)
-    fn call_fn() {var initial}:
+    def call_fn() {var initial}:
         var bitset = BitSet[width](initial)
         for _ in range(0, OP_LOOP_SIZE):
             comptime for i in range(0, bitset.size):
@@ -87,11 +87,11 @@ fn bench_bitset_toggle[width: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn bench_bitset_test[width: Int](mut b: Bencher) raises:
+def bench_bitset_test[width: Int](mut b: Bencher) raises:
     var initial = SIMD[.bool, width](fill=True)
 
     @inline(.always)
-    fn call_fn() {var initial}:
+    def call_fn() {var initial}:
         var bitset = BitSet[width](initial)
         for _ in range(0, OP_LOOP_SIZE):
             comptime for i in range(0, bitset.size):
@@ -100,12 +100,12 @@ fn bench_bitset_test[width: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn bench_bitset_union[width: Int](mut b: Bencher) raises:
+def bench_bitset_union[width: Int](mut b: Bencher) raises:
     var lhs_init = SIMD[.bool, width](fill=True)
     var rhs_init = SIMD[.bool, width](fill=False)
 
     @inline(.always)
-    fn call_fn() {var lhs_init, var rhs_init}:
+    def call_fn() {var lhs_init, var rhs_init}:
         var lhs = BitSet[width](lhs_init)
         var rhs = BitSet[width](rhs_init)
 
@@ -116,12 +116,12 @@ fn bench_bitset_union[width: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn bench_bitset_intersection[width: Int](mut b: Bencher) raises:
+def bench_bitset_intersection[width: Int](mut b: Bencher) raises:
     var lhs_init = SIMD[.bool, width](fill=True)
     var rhs_init = SIMD[.bool, width](fill=False)
 
     @inline(.always)
-    fn call_fn() {var lhs_init, var rhs_init}:
+    def call_fn() {var lhs_init, var rhs_init}:
         var lhs = BitSet[width](lhs_init)
         var rhs = BitSet[width](rhs_init)
 
@@ -132,12 +132,12 @@ fn bench_bitset_intersection[width: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn bench_bitset_difference[width: Int](mut b: Bencher) raises:
+def bench_bitset_difference[width: Int](mut b: Bencher) raises:
     var lhs_init = SIMD[.bool, width](fill=True)
     var rhs_init = SIMD[.bool, width](fill=False)
 
     @inline(.always)
-    fn call_fn() {var lhs_init, var rhs_init}:
+    def call_fn() {var lhs_init, var rhs_init}:
         var lhs = BitSet[width](lhs_init)
         var rhs = BitSet[width](rhs_init)
 
@@ -148,7 +148,7 @@ fn bench_bitset_difference[width: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn main() raises:
+def main() raises:
     seed()
     comptime widths = (1, 2, 4, 8, 16)
     comptime sizes = (10, 30, 50, 100, 1000)

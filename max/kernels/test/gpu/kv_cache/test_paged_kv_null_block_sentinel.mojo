@@ -41,7 +41,7 @@ from kv_cache.types import (
 from kv_cache_test_utils import padded_lut_cols
 
 
-fn _null_block_populate_kernel[
+def _null_block_populate_kernel[
     cache_t: KVCacheT,
     BN: Int,
     base_alignment: Int,
@@ -61,7 +61,7 @@ fn _null_block_populate_kernel[
         output_ptr[i] = rows.rows[i]
 
 
-fn run_null_block_test[
+def run_null_block_test[
     dtype: DType,
     kv_params: KVCacheStaticParams,
     page_size: Int,
@@ -194,7 +194,7 @@ fn run_null_block_test[
             )
 
 
-fn main() raises:
+def main() raises:
     comptime kv_params = KVCacheStaticParams(num_heads=1, head_size=64)
     comptime dtype = DType.bfloat16
 

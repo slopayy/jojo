@@ -24,7 +24,7 @@ from nn.attention.mha_mask import CausalMask
 from std.testing import assert_almost_equal, assert_not_equal
 
 
-fn execute_ragged_flash_attention() raises:
+def execute_ragged_flash_attention() raises:
     comptime num_q_heads = 32
     comptime kv_params = KVCacheStaticParams(num_heads=8, head_size=128)
     comptime type = DType.float32
@@ -314,5 +314,5 @@ fn execute_ragged_flash_attention() raises:
                         raise e^
 
 
-fn main() raises:
+def main() raises:
     execute_ragged_flash_attention()

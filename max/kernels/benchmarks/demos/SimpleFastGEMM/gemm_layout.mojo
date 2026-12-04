@@ -29,7 +29,7 @@ comptime simd_size = simd_width_of[dtype]()
 comptime alignment = align_of[SIMD[dtype, simd_size]]()
 
 
-fn gemm_naive(
+def gemm_naive(
     c: TileTensor[
         mut=True, dtype, Engine=DefaultEngine[element_width=1], ...
     ],  # M x N
@@ -53,7 +53,7 @@ fn gemm_naive(
                 c[mm, nn] += a[mm, kk] * b[kk, nn]
 
 
-fn kernel(
+def kernel(
     c: TileTensor[
         mut=True, dtype, Engine=DefaultEngine[element_width=1], ...
     ],  # MR, NR
@@ -101,7 +101,7 @@ fn kernel(
         c.store((m, 0), c_cache.load[width=NR, alignment=alignment]((m, 0)))
 
 
-fn pack_b(
+def pack_b(
     b: TileTensor[
         mut=False, dtype, Engine=DefaultEngine[element_width=1], ...
     ],  # K x N
@@ -126,7 +126,7 @@ fn pack_b(
                     packed_tile[0, n] = b_tile[k, n]
 
 
-fn gemm[
+def gemm[
     N: Int, K: Int
 ](
     c: TileTensor[
@@ -156,7 +156,7 @@ fn gemm[
 
 # kgen --emit=asm max/kernels/benchmarks/demos/SimpleFastGEMM/gemm_layout.mojo >out.S
 @export
-fn gemm_export_dynamic(
+def gemm_export_dynamic(
     a_ptr: ImmPointer[Scalar[dtype], _],
     b_packed_ptr: ImmPointer[Scalar[dtype], _],
     c_ptr: MutPointer[Scalar[dtype], _],
@@ -170,7 +170,7 @@ fn gemm_export_dynamic(
     gemm[N, K](c, a, b_packed)
 
 
-fn main() raises:
+def main() raises:
     comptime M = align_up(1024, MR)
     comptime N = align_up(1024, NR)
     comptime K: Int = 1024
@@ -242,7 +242,7 @@ fn main() raises:
     print(M * N, end="")
     print(" errors")
 
-    fn bench_gemm() {var}:
+    def bench_gemm() {var}:
         gemm[N, K](c2, a.as_imm(), b_packed.as_imm())
 
     var num_warmup: Int = 1

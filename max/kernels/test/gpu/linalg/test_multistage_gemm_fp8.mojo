@@ -22,7 +22,7 @@ from linalg.utils_gpu import MatmulKernels
 from layout import TileTensor, row_major
 
 
-fn test_fp8_multistage_gemm[
+def test_fp8_multistage_gemm[
     dtype: DType,
     M: Int,
     N: Int,
@@ -170,7 +170,7 @@ fn test_fp8_multistage_gemm[
     )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_fp8_multistage_gemm[
             .float8_e4m3fn, 128, 128, 64, transpose_b=True

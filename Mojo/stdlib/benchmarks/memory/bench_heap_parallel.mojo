@@ -44,9 +44,9 @@ comptime ELEMENTS_PER_ALLOC = 4096
 comptime ALLOCS_PER_ITER = 2048
 
 
-fn bench_heap_alloc_parallel(mut b: Bencher) raises:
+def bench_heap_alloc_parallel(mut b: Bencher) raises:
     @inline(.always)
-    fn call_fn():
+    def call_fn():
         var num_tasks = num_physical_cores()
         if num_tasks < 1:
             num_tasks = 1
@@ -55,7 +55,7 @@ fn bench_heap_alloc_parallel(mut b: Bencher) raises:
         var checksum = Atomic[Int64](0)
 
         @inline(.always)
-        fn task_body(
+        def task_body(
             task_id: Int,
         ) {mut checksum, imm per_task,}:
             var acc = Int64(0)
@@ -91,7 +91,7 @@ fn bench_heap_alloc_parallel(mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn main() raises:
+def main() raises:
     var m = Bench(BenchConfig())
     m.bench_function(
         bench_heap_alloc_parallel, BenchId("bench_heap_alloc_parallel")

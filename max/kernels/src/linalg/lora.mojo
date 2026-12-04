@@ -28,7 +28,7 @@ from layout import (
 
 
 @inline(.always)
-fn shrink_qkv_permute_3mn_sm100(
+def shrink_qkv_permute_3mn_sm100(
     c_lora: TileTensor[mut=True, address_space=.GENERIC, ...],
     a: TileTensor[mut=False, address_space=.GENERIC, ...],
     b: TileTensor[mut=False, address_space=.GENERIC, ...],
@@ -100,7 +100,7 @@ fn shrink_qkv_permute_3mn_sm100(
     )
 
     @inline(.always)
-    fn permute_dim_lora_bmn[
+    def permute_dim_lora_bmn[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var c_lora} -> None:
         """Epilogue: permute flat (M, 3N) columns to planar (3, M, N) tiles.
@@ -179,7 +179,7 @@ fn shrink_qkv_permute_3mn_sm100(
 
 
 @inline(.always)
-fn expand_qkv_sm100(
+def expand_qkv_sm100(
     q_out: TileTensor[mut=True, address_space=.GENERIC, ...],
     kv_out: TileTensor[mut=True, address_space=.GENERIC, ...],
     p: TileTensor[mut=False, address_space=.GENERIC, ...],
@@ -320,7 +320,7 @@ fn expand_qkv_sm100(
     comptime a_plane_splits = Index(q_dim, q_dim + kv_dim)
 
     @inline(.always)
-    fn route_qkv[
+    def route_qkv[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {
         var q_out, var kv_out, var M

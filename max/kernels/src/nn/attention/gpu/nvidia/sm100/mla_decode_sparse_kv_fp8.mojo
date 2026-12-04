@@ -333,7 +333,7 @@ struct MLA_SM100_Decode_Sparse_KV_FP8[
         )
     )
     @__llvm_metadata(`nvvm.minctasm`=SIMDLength(1))
-    fn kernel(
+    def kernel(
         q_tma: QOTMATile[
             dtype=Self.q_type,
             BM=Self.config.BM,  # tile_m =64
@@ -492,7 +492,7 @@ struct MLA_SM100_Decode_Sparse_KV_FP8[
         # fold_shared_index=False this is byte-identical to the prior inline
         # call (verified kernel-scoped in Phase 6).
         @inline(.always)
-        fn _pdl_early_exit_all_q() {imm}:
+        def _pdl_early_exit_all_q() {imm}:
             comptime if Self.fold_shared_index:
                 comptime for q_local in range(Self.q_len_fold):
                     Self.Common_MLA_Op.pdl_early_exit[fold_q=True](
@@ -906,7 +906,7 @@ struct MLA_SM100_Decode_Sparse_KV_FP8[
 
     @staticmethod
     @inline(.always)
-    fn _transform_indices_to_smem(
+    def _transform_indices_to_smem(
         d_indices: OptionalReg[UnsafePointer[Int32, MutAnyOrigin]],
         idx_smem: SharedMemPointer[Int32],
         indices_base: Int,
@@ -937,7 +937,7 @@ struct MLA_SM100_Decode_Sparse_KV_FP8[
     # ------------------------------------------------------------------
     @staticmethod
     @inline(.always)
-    fn idx_producer(
+    def idx_producer(
         idx_bars: DecodeSM100MiscMBars[
             num_stages=2,
             num_producer=32,
@@ -1123,7 +1123,7 @@ struct MLA_SM100_Decode_Sparse_KV_FP8[
     # ------------------------------------------------------------------
     @staticmethod
     @inline(.always)
-    fn load(
+    def load(
         q_tma: QOTMATile[
             dtype=Self.q_type,
             BM=Self.config.BM,  # tile_m =64
@@ -1265,7 +1265,7 @@ struct MLA_SM100_Decode_Sparse_KV_FP8[
 
     @staticmethod
     @inline(.always)
-    fn _load_scales_for_tile(
+    def _load_scales_for_tile(
         scale_smem_base: SharedMemPointer[UInt8],
         scales_ptr: UnsafePointer[Float32, origin=MutAnyOrigin],
         kv_lut: Self.KVLUTType,
@@ -1311,7 +1311,7 @@ struct MLA_SM100_Decode_Sparse_KV_FP8[
 
     @staticmethod
     @inline(.always)
-    fn _load_one_tile(
+    def _load_one_tile(
         mut kv_load_prod: KVLoad2CvtProducer[Self.fp8_type, Self.config],
         is_leader: Bool,
         cur_k_tma: TMATensorTile[
@@ -1363,7 +1363,7 @@ struct MLA_SM100_Decode_Sparse_KV_FP8[
 
     @staticmethod
     @inline(.always)
-    fn _load_tile_range(
+    def _load_tile_range(
         mut kv_load_prod: KVLoad2CvtProducer[Self.fp8_type, Self.config],
         is_leader: Bool,
         cur_k_tma: TMATensorTile[
@@ -1418,7 +1418,7 @@ struct MLA_SM100_Decode_Sparse_KV_FP8[
 
     @staticmethod
     @inline(.always)
-    fn _load_scales_for_tile_sparse(
+    def _load_scales_for_tile_sparse(
         scale_smem_base: SharedMemPointer[UInt8],
         scales_ptr: OptionalReg[UnsafePointer[Float32, origin=MutAnyOrigin]],
         stage_idx: UInt32,
@@ -1455,7 +1455,7 @@ struct MLA_SM100_Decode_Sparse_KV_FP8[
 
     @staticmethod
     @inline(.always)
-    fn _cvt_block[
+    def _cvt_block[
         c: Int
     ](
         src_u8: SharedMemPointer[UInt8],
@@ -1512,7 +1512,7 @@ struct MLA_SM100_Decode_Sparse_KV_FP8[
 
     @staticmethod
     @inline(.always)
-    fn convertFP8ToBF16(
+    def convertFP8ToBF16(
         kv_smem_fp8: SharedMemPointer[Scalar[Self.fp8_type]],
         kv_smem_bf16: SharedMemPointer[Scalar[Self.q_type]],
         kv_load2cvt_pipe: KVPipelineGeneric[
@@ -1772,7 +1772,7 @@ struct MLA_SM100_Decode_Sparse_KV_FP8[
 
     @staticmethod
     @inline(.always)
-    fn mmaQK(
+    def mmaQK(
         tmem_addr: UInt32,
         q_smem: SharedMemPointer[Scalar[Self.q_type]],
         kv_smem: SharedMemPointer[Scalar[Self.q_type]],
@@ -1871,7 +1871,7 @@ struct MLA_SM100_Decode_Sparse_KV_FP8[
 
     @staticmethod
     @inline(.always)
-    fn mmaPV(
+    def mmaPV(
         tmem_addr: UInt32,
         kv_smem: SharedMemPointer[Scalar[Self.q_type]],
         p_bars: DecodeSM100MiscMBars[

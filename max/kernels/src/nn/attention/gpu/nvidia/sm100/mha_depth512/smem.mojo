@@ -128,7 +128,7 @@ struct Depth512AttentionSMem[
     # ---- construction --------------------------------------------------------
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         """Obtain the base pointer from the kernel's dynamic shared memory."""
         # K slot (BN//2 × BK0) and V half-tile (BK1 × v_cols_per_cta) must
         # have equal element count — each occupies one KV pipeline slot.
@@ -148,14 +148,14 @@ struct Depth512AttentionSMem[
     # ---- accessors -----------------------------------------------------------
 
     @inline(.always)
-    fn q_smem(self) -> SharedMemPointer[Scalar[Self.qkv_dtype]]:
+    def q_smem(self) -> SharedMemPointer[Scalar[Self.qkv_dtype]]:
         """Base of the Q region (offset 0)."""
         return (self.base + Self.q_byte_offset).bitcast[
             Scalar[Self.qkv_dtype]
         ]()
 
     @inline(.always)
-    fn o_smem[
+    def o_smem[
         output_type: DType,
     ](self) -> SharedMemPointer[Scalar[output_type]]:
         """Same physical memory as Q, bitcast to the output element type.
@@ -167,14 +167,14 @@ struct Depth512AttentionSMem[
         return (self.base + Self.q_byte_offset).bitcast[Scalar[output_type]]()
 
     @inline(.always)
-    fn p_smem(self) -> SharedMemPointer[Scalar[Self.qkv_dtype]]:
+    def p_smem(self) -> SharedMemPointer[Scalar[Self.qkv_dtype]]:
         """Base of the P buffer region for SS MMA P@V."""
         return (self.base + Self.p_byte_offset).bitcast[
             Scalar[Self.qkv_dtype]
         ]()
 
     @inline(.always)
-    fn kv_smem_base(self) -> SharedMemPointer[Scalar[Self.qkv_dtype]]:
+    def kv_smem_base(self) -> SharedMemPointer[Scalar[Self.qkv_dtype]]:
         """Base of the KV pipeline region (stage 0).
 
         Each stage holds (BN//2)*BK0 elements of qkv_dtype per SM.
@@ -186,12 +186,12 @@ struct Depth512AttentionSMem[
         ]()
 
     @inline(.always)
-    fn correction_smem(self) -> SharedMemPointer[Float32]:
+    def correction_smem(self) -> SharedMemPointer[Float32]:
         """Base of the correction region (BM Float32 elements)."""
         return (self.base + Self.correction_byte_offset).bitcast[Float32]()
 
     @inline(.always)
-    fn mbar_base(self) -> MBarType:
+    def mbar_base(self) -> MBarType:
         """Base of the barrier region.
 
         Layout: num_fixed_mbars fixed barriers (10 when split_o, 8 otherwise)
@@ -202,6 +202,6 @@ struct Depth512AttentionSMem[
 
     @staticmethod
     @inline(.always)
-    fn smem_size() -> Int:
+    def smem_size() -> Int:
         """Total dynamic shared memory bytes required."""
         return Self.mbar_byte_offset + Self.mbar_bytes

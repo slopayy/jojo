@@ -34,7 +34,7 @@ from linalg.matmul.gpu import _matmul_gpu
 from std.testing import assert_true
 
 
-fn test_dispatch_dynamic_m[
+def test_dispatch_dynamic_m[
     a_type: DType,
     c_type: DType,
     N: Int,
@@ -140,7 +140,7 @@ fn test_dispatch_dynamic_m[
     ctx.synchronize()
 
 
-fn test_dispatch_compute_fn[
+def test_dispatch_compute_fn[
     a_type: DType,
     c_type: DType,
     N: Int,
@@ -175,7 +175,7 @@ fn test_dispatch_compute_fn[
 
     var scale: Int = 2
 
-    fn scale_odd_rows_negated[
+    def scale_odd_rows_negated[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var scale} -> SIMD[dtype, width]:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -214,7 +214,7 @@ fn test_dispatch_compute_fn[
     assert_true(errors == 0, msg=String("COMPUTE_FN FAILED:", errors))
 
 
-fn test_oob_diagnostic[
+def test_oob_diagnostic[
     a_type: DType,
     c_type: DType,
     M: Int,
@@ -398,7 +398,7 @@ fn test_oob_diagnostic[
     ctx.synchronize()
 
 
-fn test_oob_epilogue[
+def test_oob_epilogue[
     a_type: DType,
     c_type: DType,
     M: Int,
@@ -483,7 +483,7 @@ fn test_oob_epilogue[
     @__parameter
     @inline(.always)
     @__copy_capture(out_tensor)
-    fn epilogue_fn[
+    def epilogue_fn[
         _dtype: DType,
         width: SIMDLength,
         *,
@@ -613,7 +613,7 @@ fn test_oob_epilogue[
     ctx.synchronize()
 
 
-fn test_oob_epilogue_dynamic_m[
+def test_oob_epilogue_dynamic_m[
     a_type: DType,
     c_type: DType,
     N: Int,
@@ -681,7 +681,7 @@ fn test_oob_epilogue_dynamic_m[
     @__parameter
     @inline(.always)
     @__copy_capture(out_tensor)
-    fn epilogue_fn[
+    def epilogue_fn[
         _dtype: DType,
         width: SIMDLength,
         *,
@@ -779,7 +779,7 @@ fn test_oob_epilogue_dynamic_m[
     ctx.synchronize()
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         print("Testing _matmul_gpu AMD dispatch paths")
         print("=" * 60)

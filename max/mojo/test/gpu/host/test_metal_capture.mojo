@@ -22,7 +22,7 @@ from std.tempfile import gettempdir
 from std.testing import assert_true
 
 
-fn test_end_without_start_raises(ctx: DeviceContext) raises:
+def test_end_without_start_raises(ctx: DeviceContext) raises:
     var raised = False
     var msg = String("")
     try:
@@ -37,7 +37,7 @@ fn test_end_without_start_raises(ctx: DeviceContext) raises:
     assert_true(msg.byte_length() > 0, "raised error must carry a message")
 
 
-fn test_print_lever_toggles(ctx: DeviceContext) raises:
+def test_print_lever_toggles(ctx: DeviceContext) raises:
     # Track disable and re-enable independently so a failure localizes to the
     # specific call rather than a conflated boolean.
     var disable_raised = False
@@ -62,7 +62,7 @@ fn test_print_lever_toggles(ctx: DeviceContext) raises:
         assert_true(enable_raised, "re-enabling print must raise off Metal")
 
 
-fn test_capture_roundtrip(ctx: DeviceContext) raises:
+def test_capture_roundtrip(ctx: DeviceContext) raises:
     var tmp = gettempdir().value()
     var trace = tmp + "/modular_mojo_capture.gputrace"
     var started = True
@@ -78,7 +78,7 @@ fn test_capture_roundtrip(ctx: DeviceContext) raises:
     assert_true(Path(trace).exists(), "capture must produce a .gputrace file")
 
 
-fn main() raises:
+def main() raises:
     var ctx = DeviceContext()
     test_end_without_start_raises(ctx)
     test_print_lever_toggles(ctx)

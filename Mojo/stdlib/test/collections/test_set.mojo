@@ -29,7 +29,7 @@ from std.testing import (
 )
 
 
-fn test_set_construction() raises:
+def test_set_construction() raises:
     # Constructors.
     _ = Set[Int]()
     _ = Set[String]()
@@ -44,19 +44,19 @@ fn test_set_construction() raises:
     assert_equal(s2, {"1", "2"})
 
 
-fn test_set_move() raises:
+def test_set_move() raises:
     var s1 = {1, 2, 3}
     var s2 = s1^
     assert_equal(s2, {1, 2, 3})
 
 
-fn test_set_copy() raises:
+def test_set_copy() raises:
     var s1 = {1, 2, 3}
     var s2 = s1.copy()
     assert_equal(s1, s2)
 
 
-fn test_len() raises:
+def test_len() raises:
     var s1 = Set[Int]()
     assert_equal(0, len(s1))
 
@@ -64,7 +64,7 @@ fn test_len() raises:
     assert_equal(3, len(s2))
 
 
-fn test_in() raises:
+def test_in() raises:
     var s1 = Set[Int]()
     assert_false(0 in s1)
     assert_false(1 in s1)
@@ -77,7 +77,7 @@ fn test_in() raises:
     assert_false(4 in s2)
 
 
-fn test_equal() raises:
+def test_equal() raises:
     var s1 = Set[Int]()
     var s2 = {1, 2, 3}
 
@@ -94,14 +94,14 @@ fn test_equal() raises:
     assert_true(s2 != {1, 2, 4})
 
 
-fn test_bool() raises:
+def test_bool() raises:
     assert_false(Set[Int]())
     assert_false(Set[Int](List[Int]()))
     assert_true(Set[Int](1))
     assert_true(Set[Int](1, 2, 3))
 
 
-fn test_intersection() raises:
+def test_intersection() raises:
     assert_equal(Set[Int]() & {}, {})
     assert_equal(Set[Int]() & {1, 2, 3}, {})
     assert_equal({1, 2, 3} & {1, 2, 3}, {1, 2, 3})
@@ -135,7 +135,7 @@ fn test_intersection() raises:
     assert_equal(x, {2})
 
 
-fn test_union() raises:
+def test_union() raises:
     assert_equal(Set[Int]() | {}, {})
     assert_equal(Set[Int]() | {1, 2, 3}, {1, 2, 3})
     assert_equal({1, 2, 3} | {1, 2, 3}, {1, 2, 3})
@@ -169,7 +169,7 @@ fn test_union() raises:
     assert_equal(x, {1, 2, 3})
 
 
-fn test_subtract() raises:
+def test_subtract() raises:
     var s1 = Set[Int]()
     var s2 = {1, 2, 3}
 
@@ -180,7 +180,7 @@ fn test_subtract() raises:
     assert_equal(s2 - {3, 4}, {1, 2})
 
 
-fn test_difference_update() raises:
+def test_difference_update() raises:
     var x = Set[Int]()
     x.difference_update({})
     assert_equal(x, {})
@@ -214,7 +214,7 @@ fn test_difference_update() raises:
     assert_equal(x, {1, 2})
 
 
-fn test_iter() raises:
+def test_iter() raises:
     var sum = 0
     for e in Set[Int]():
         sum += e
@@ -241,7 +241,7 @@ fn test_iter() raises:
         _ = it.__next__()  # raises StopIteration
 
 
-fn test_add() raises:
+def test_add() raises:
     var s = Set[Int]()
     s.add(1)
     assert_equal(s, {1})
@@ -257,7 +257,7 @@ fn test_add() raises:
     assert_equal(s, {1, 2, 3})
 
 
-fn test_remove() raises:
+def test_remove() raises:
     var s = {1, 2, 3}
     s.remove(1)
     assert_equal(s, {2, 3})
@@ -273,7 +273,7 @@ fn test_remove() raises:
         s.remove(1)
 
 
-fn test_pop_insertion_order() raises:
+def test_pop_insertion_order() raises:
     var s = {1, 2, 3}
     assert_equal(s.pop(), 3)
     assert_equal(s, {1, 2})
@@ -293,7 +293,7 @@ fn test_pop_insertion_order() raises:
         _ = s.pop()  # pop from empty set raises
 
 
-fn test_issubset() raises:
+def test_issubset() raises:
     assert_true(Set[Int]().issubset({1, 2, 3}))
     assert_true(Set[Int]() <= {1, 2, 3})
 
@@ -316,7 +316,7 @@ fn test_issubset() raises:
     assert_false({1, 2, 3} <= {4, 5, 6})
 
 
-fn test_disjoint() raises:
+def test_disjoint() raises:
     assert_true(Set[Int]().isdisjoint({}))
     assert_false({1, 2, 3}.isdisjoint({1, 2, 3}))
     assert_true({1, 2, 3}.isdisjoint({4, 5, 6}))
@@ -327,7 +327,7 @@ fn test_disjoint() raises:
     assert_true({1, 2, 3}.isdisjoint({4}))
 
 
-fn test_issuperset() raises:
+def test_issuperset() raises:
     assert_true({1, 2, 3}.issuperset({}))
     assert_true({1, 2, 3} >= {})
 
@@ -353,7 +353,7 @@ fn test_issuperset() raises:
     assert_true(Set[Int]() >= {})
 
 
-fn test_greaterthan() raises:
+def test_greaterthan() raises:
     assert_true({1, 2, 3, 4} > {2, 3})
     assert_false({2, 3} > {1, 2, 3, 4})
     assert_false({1, 2, 3} > {1, 2, 3})
@@ -361,7 +361,7 @@ fn test_greaterthan() raises:
     assert_true({1, 2, 3} > {})
 
 
-fn test_lessthan() raises:
+def test_lessthan() raises:
     assert_true({2, 3} < {1, 2, 3, 4})
     assert_false({1, 2, 3, 4} < {2, 3})
     assert_false({1, 2, 3} < {1, 2, 3})
@@ -369,7 +369,7 @@ fn test_lessthan() raises:
     assert_true(Set[Int]() < {1, 2, 3})
 
 
-fn test_symmetric_difference() raises:
+def test_symmetric_difference() raises:
     assert_true({1, 4} == {1, 2, 3}.symmetric_difference({2, 3, 4}))
     assert_true({1, 4} == {1, 2, 3} ^ {2, 3, 4})
 
@@ -389,7 +389,7 @@ fn test_symmetric_difference() raises:
     assert_true(Set[Int]() == {1, 2, 3} ^ {1, 2, 3})
 
 
-fn test_symmetric_difference_update() raises:
+def test_symmetric_difference_update() raises:
     # Test case 1
     var set1 = {1, 2, 3}
     var set2 = {2, 3, 4}
@@ -457,7 +457,7 @@ fn test_symmetric_difference_update() raises:
     assert_true(set11 == {})
 
 
-fn test_discard() raises:
+def test_discard() raises:
     var set1 = {1, 2, 3}
     set1.discard(2)
     assert_true(set1 == {1, 3})
@@ -482,7 +482,7 @@ fn test_discard() raises:
     assert_true(set5 == {})
 
 
-fn test_clear() raises:
+def test_clear() raises:
     # Shouldn't fail when clearing a 0 length set
     var set0 = Set[Int]()
     set0.clear()
@@ -513,7 +513,7 @@ fn test_clear() raises:
     assert_true(len(set5) == 0)
 
 
-fn test_set_comprehension() raises:
+def test_set_comprehension() raises:
     var s1 = {x * x for x in range(10) if x & 1}
     assert_equal(s1, {1, 9, 25, 49, 81})
 
@@ -521,7 +521,7 @@ fn test_set_comprehension() raises:
     assert_equal(s2, {0, 0, 0, 0, 0, 1, 9, 25, 49, 81, 2, 18, 50, 98, 162})
 
 
-fn test_set_write_to() raises:
+def test_set_write_to() raises:
     check_write_to(Set[Int](10, 20, 30), expected="{10, 20, 30}", is_repr=False)
     check_write_to(
         Set[String]("hello", "world"), expected="{hello, world}", is_repr=False
@@ -531,7 +531,7 @@ fn test_set_write_to() raises:
     check_write_to({1, 2, 3}, expected="{1, 2, 3}", is_repr=False)
 
 
-fn test_set_write_repr_to() raises:
+def test_set_write_repr_to() raises:
     # Test set with elements
     var s = {1, 2, 3}
     var output = String()
@@ -547,7 +547,7 @@ fn test_set_write_repr_to() raises:
     assert_true(empty_output.endswith("]({})"), empty_output)
 
 
-fn test_set_hash() raises:
+def test_set_hash() raises:
     var s1 = {1, 2, 3}
     var s2 = {1, 2, 3}
     var s3 = {3, 2, 1}
@@ -558,7 +558,7 @@ fn test_set_hash() raises:
     assert_true(hash(s1) != hash({4, 5, 6}))
 
 
-fn test_set_conditional_conformances() raises:
+def test_set_conditional_conformances() raises:
     assert_true(conforms_to(Set[Int], Copyable))
     assert_true(conforms_to(Set[Int], Equatable))
     assert_true(conforms_to(Set[Int], Comparable))
@@ -581,7 +581,7 @@ fn test_set_conditional_conformances() raises:
     assert_false(conforms_to(Set[ExplicitDestroyKey], Deinitable))
 
 
-fn test_set_iter_owned() raises:
+def test_set_iter_owned() raises:
     # Test that owned iteration works, for non-Copyable types
     var s = Set[MoveOnly[Int]]()
     s.add(MoveOnly(1))
@@ -598,13 +598,13 @@ fn test_set_iter_owned() raises:
     assert_true(3 in elems)
 
 
-fn test_set_iter_copyable_linear_element() raises:
+def test_set_iter_copyable_linear_element() raises:
     # Borrowing iteration only reads elements, so it requires `Copyable` but
     # not `Deinitable` -- a linear element type still iterates.
     var s = Set[CopyableExplicitDestroyKey]()
     var disposed = List[Int]()
 
-    fn dispose(var key: CopyableExplicitDestroyKey) {mut}:
+    def dispose(var key: CopyableExplicitDestroyKey) {mut}:
         disposed.append(key.value)
         key^.destroy()
 
@@ -622,7 +622,7 @@ fn test_set_iter_copyable_linear_element() raises:
     assert_true(2 in seen)
 
 
-fn test_set_iter_owned_bounds() raises:
+def test_set_iter_owned_bounds() raises:
     var s = Set[Int](1, 2, 3)
     var it = s^.__iter__()
     assert_equal(it.bounds()[0], 3)
@@ -634,7 +634,7 @@ fn test_set_iter_owned_bounds() raises:
     assert_equal(it.bounds()[0], 0)
 
 
-fn test_set_move_only_element() raises:
+def test_set_move_only_element() raises:
     # `MoveOnly[Int]` is not `Copyable`; this exercises the conditional
     # conformance path of `Set[T: KeyElement & Deinitable, H]`
     # where the element type is move-only. Copy-requiring ops (`union`,
@@ -675,7 +675,7 @@ fn test_set_move_only_element() raises:
     assert_false(s.__bool__())
 
 
-fn test_set_insert_linear() raises:
+def test_set_insert_linear() raises:
     # `insert` on a linear (non-`Deinitable`) element type moves any
     # displaced equal element out and returns it instead of destroying it in
     # place. The returned `Optional[T]` is itself linear and is consumed via
@@ -684,7 +684,7 @@ fn test_set_insert_linear() raises:
     var s = Set[ExplicitDestroyKey]()
     var disposed = List[Int]()
 
-    fn dispose(var key: ExplicitDestroyKey) {mut}:
+    def dispose(var key: ExplicitDestroyKey) {mut}:
         disposed.append(key.value)
         key^.destroy()
 
@@ -712,13 +712,13 @@ fn test_set_insert_linear() raises:
     assert_true(2 in disposed)
 
 
-fn test_set_clear_with_linear() raises:
+def test_set_clear_with_linear() raises:
     # `clear_with` on a populated linear `Set`: every element reaches the
     # closure once, the set empties, and its capacity is reused.
     var s = Set[ExplicitDestroyKey]()
     var disposed = List[Int]()
 
-    fn dispose(var key: ExplicitDestroyKey) {mut}:
+    def dispose(var key: ExplicitDestroyKey) {mut}:
         disposed.append(key.value)
         key^.destroy()
 
@@ -751,5 +751,5 @@ fn test_set_clear_with_linear() raises:
     assert_true(4 in disposed)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

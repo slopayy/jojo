@@ -18,14 +18,14 @@ from std.testing import assert_equal
 comptime width = 8
 
 
-fn run_insert[
+def run_insert[
     dtype: DType, input_width: Int, offset: Int
 ](ctx: DeviceContext) raises:
     var output_host = ctx.enqueue_create_host_buffer[dtype](width)
     var output_buffer = ctx.enqueue_create_buffer[dtype](width)
     output_buffer.enqueue_fill(0)
 
-    fn kernel(output: MutPointer[Scalar[dtype], MutAnyOrigin]):
+    def kernel(output: MutPointer[Scalar[dtype], MutAnyOrigin]):
         if global_idx.x != 0:
             return
         var vec = SIMD[dtype, width]()
@@ -45,7 +45,7 @@ fn run_insert[
             assert_equal(output_host[i], Scalar[dtype](i))
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         run_insert[.float32, 1, 3](ctx)
         run_insert[.int32, 1, 0](ctx)

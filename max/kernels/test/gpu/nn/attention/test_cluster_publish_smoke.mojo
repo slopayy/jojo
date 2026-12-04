@@ -71,7 +71,7 @@ comptime BM = 128  # WG0 rows that each arrive (the production combine warpgroup
 
 
 @__llvm_metadata(`nvvm.cluster_dim`=cluster_shape)
-fn publish_smoke_kernel[
+def publish_smoke_kernel[
     P: Int, cluster_shape: StaticTuple[Int32, 3]
 ](output: MutPointer[UInt32, MutAnyOrigin]):
     # Static shared scratch, identically offset in every CTA — `mapa` rebases it
@@ -133,7 +133,7 @@ fn publish_smoke_kernel[
     cluster_sync()
 
 
-fn run_publish_test[P: Int](ctx: DeviceContext) raises:
+def run_publish_test[P: Int](ctx: DeviceContext) raises:
     var n = P * P * W
     var out_dev = ctx.enqueue_create_buffer[.uint32](n)
 
@@ -175,7 +175,7 @@ fn run_publish_test[P: Int](ctx: DeviceContext) raises:
     print("== cluster publish smoke P=", P, " OK")
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         run_publish_test[2](ctx)
         run_publish_test[4](ctx)

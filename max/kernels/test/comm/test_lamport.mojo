@@ -32,7 +32,7 @@ from std.testing import assert_equal, assert_false, assert_true
 
 
 @inline(.always)
-fn _bits[
+def _bits[
     dtype: DType, width: Int
 ](v: SIMD[dtype, width]) -> SIMD[_unsigned_integral_type_of[dtype](), width]:
     """Raw unsigned-integer bits of a float pack, for bit-exact comparison."""
@@ -40,14 +40,14 @@ fn _bits[
 
 
 @inline(.always)
-fn _neg_zero[dtype: DType]() -> Scalar[dtype]:
+def _neg_zero[dtype: DType]() -> Scalar[dtype]:
     """A single `-0.0` scalar of `dtype`, built from raw bits."""
     comptime uint = _unsigned_integral_type_of[dtype]()
     var sentinel = Scalar[uint](1) << Scalar[uint](bit_width_of[uint]() - 1)
     return bitcast[dtype, 1](SIMD[uint, 1](sentinel))[0]
 
 
-fn _assert_bits_equal[
+def _assert_bits_equal[
     dtype: DType, width: Int
 ](a: SIMD[dtype, width], b: SIMD[dtype, width]) raises:
     """Asserts two packs are bit-for-bit identical (NaN-safe, signed-zero-aware).
@@ -60,7 +60,7 @@ fn _assert_bits_equal[
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_set_neg_zero[dtype: DType, width: Int]() raises:
+def test_set_neg_zero[dtype: DType, width: Int]() raises:
     var pack = set_neg_zero[dtype, width]()
 
     assert_true(has_neg_zero(pack))
@@ -72,7 +72,7 @@ fn test_set_neg_zero[dtype: DType, width: Int]() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_remove_neg_zero_maps_to_plus_zero[dtype: DType, width: Int]() raises:
+def test_remove_neg_zero_maps_to_plus_zero[dtype: DType, width: Int]() raises:
     var pack = set_neg_zero[dtype, width]()
     var sanitized = remove_neg_zero(pack)
 
@@ -91,7 +91,7 @@ fn test_remove_neg_zero_maps_to_plus_zero[dtype: DType, width: Int]() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_remove_neg_zero_noop[dtype: DType, width: Int]() raises:
+def test_remove_neg_zero_noop[dtype: DType, width: Int]() raises:
     # A pack with +0.0, NaN, Inf, and normal values, but no -0.0.
     var data = SIMD[dtype, width](Scalar[dtype](0))  # start at +0.0
     # Seed a few distinctive lanes; pattern repeats harmlessly for small width.
@@ -113,7 +113,7 @@ fn test_remove_neg_zero_noop[dtype: DType, width: Int]() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_remove_neg_zero_idempotent[dtype: DType, width: Int]() raises:
+def test_remove_neg_zero_idempotent[dtype: DType, width: Int]() raises:
     var pack = set_neg_zero[dtype, width]()
     var once = remove_neg_zero(pack)
     var twice = remove_neg_zero(once)
@@ -125,7 +125,7 @@ fn test_remove_neg_zero_idempotent[dtype: DType, width: Int]() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_remove_neg_zero_mixed[dtype: DType, width: Int]() raises:
+def test_remove_neg_zero_mixed[dtype: DType, width: Int]() raises:
     comptime assert width >= 2, "mixed test needs at least 2 lanes"
 
     var neg_zero = _neg_zero[dtype]()
@@ -152,7 +152,7 @@ fn test_remove_neg_zero_mixed[dtype: DType, width: Int]() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_lamport_generation() raises:
+def test_lamport_generation() raises:
     # For flag = 0..7: data = flag%3, clear = (flag+2)%3, and data != clear.
     for flag in range(8):
         assert_equal(LamportGeneration.data_index(flag), flag % 3)
@@ -170,7 +170,7 @@ fn test_lamport_generation() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn run_all_for[dtype: DType, width: Int]() raises:
+def run_all_for[dtype: DType, width: Int]() raises:
     test_set_neg_zero[dtype, width]()
     test_remove_neg_zero_maps_to_plus_zero[dtype, width]()
     test_remove_neg_zero_noop[dtype, width]()
@@ -178,7 +178,7 @@ fn run_all_for[dtype: DType, width: Int]() raises:
     test_remove_neg_zero_mixed[dtype, width]()
 
 
-fn main() raises:
+def main() raises:
     # 16-bit dtypes: 128-bit pack == 8 lanes; also exercise width 4.
     run_all_for[.bfloat16, 4]()
     run_all_for[.bfloat16, 8]()

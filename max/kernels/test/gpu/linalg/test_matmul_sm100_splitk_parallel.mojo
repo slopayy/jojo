@@ -39,7 +39,7 @@ from std.utils.index import Index
 comptime dtype = DType.bfloat16
 
 
-fn _run[
+def _run[
     N: Int,
     K: Int,
     config: MatmulConfig[dtype, dtype, dtype, True],
@@ -63,7 +63,7 @@ fn _run[
     )
 
 
-fn _vendor[
+def _vendor[
     N: Int, K: Int
 ](
     ctx: DeviceContext,
@@ -82,7 +82,7 @@ fn _vendor[
     )
 
 
-fn _untracked(
+def _untracked(
     buf: DeviceBuffer[dtype],
 ) -> UnsafePointer[Scalar[dtype], MutUntrackedOrigin]:
     # vendor BLAS takes a mutable output tensor; the caller keeps every
@@ -94,7 +94,7 @@ fn _untracked(
     )
 
 
-fn parallel_config[
+def parallel_config[
     mma_n: Int, num_split_k: Int, swap_ab: Bool, stages: Int
 ]() -> MatmulConfig[dtype, dtype, dtype, True]:
     return MatmulConfig[dtype, dtype, dtype, True](
@@ -110,7 +110,7 @@ fn parallel_config[
     )
 
 
-fn test_parallel_exact[
+def test_parallel_exact[
     N: Int,
     K: Int,
     config: MatmulConfig[dtype, dtype, dtype, True],
@@ -157,7 +157,7 @@ fn test_parallel_exact[
     )
 
 
-fn test_parallel_repeatable[
+def test_parallel_repeatable[
     N: Int,
     K: Int,
     config: MatmulConfig[dtype, dtype, dtype, True],
@@ -208,7 +208,7 @@ fn test_parallel_repeatable[
     )
 
 
-fn _exact_inputs[
+def _exact_inputs[
     N: Int, K: Int
 ](ctx: DeviceContext, m: Int, seed: Int) raises -> Tuple[
     DeviceBuffer[dtype], DeviceBuffer[dtype]
@@ -229,7 +229,7 @@ fn _exact_inputs[
     return (a^, b^)
 
 
-fn _expect_equal[
+def _expect_equal[
     N: Int
 ](
     ctx: DeviceContext,
@@ -251,7 +251,7 @@ fn _expect_equal[
             )
 
 
-fn test_back_to_back[
+def test_back_to_back[
     N: Int,
     K: Int,
     config: MatmulConfig[dtype, dtype, dtype, True],
@@ -284,7 +284,7 @@ fn test_back_to_back[
     )
 
 
-fn test_two_streams[
+def test_two_streams[
     N: Int,
     K: Int,
     config: MatmulConfig[dtype, dtype, dtype, True],
@@ -315,7 +315,7 @@ fn test_two_streams[
     )
 
 
-fn test_past_last_slot[
+def test_past_last_slot[
     N: Int,
     K: Int,
     config: MatmulConfig[dtype, dtype, dtype, True],
@@ -343,7 +343,7 @@ fn test_past_last_slot[
     print(t"past last slot OK: {fallback} context(s) on per-call counters")
 
 
-fn test_dispatch_exact[N: Int, K: Int](ctx: DeviceContext, m: Int) raises:
+def test_dispatch_exact[N: Int, K: Int](ctx: DeviceContext, m: Int) raises:
     # The production entry point (PDL on), whichever tuned row, heuristic
     # config or split-K reduction it takes for this M.
     var ab = _exact_inputs[N, K](ctx, m, 0)
@@ -365,7 +365,7 @@ fn test_dispatch_exact[N: Int, K: Int](ctx: DeviceContext, m: Int) raises:
     print(t"dispatch exact OK: M={m} N={N} K={K}")
 
 
-fn test_k_group_tail[
+def test_k_group_tail[
     N: Int, K: Int, num_split_k: Int, k_group_size: Int
 ](ctx: DeviceContext) raises:
     # A is all ones and B[n, k] is 1 only inside K tile (n % num_k_tiles), so
@@ -412,7 +412,7 @@ fn test_k_group_tail[
     print(t"k-group tail OK: N={N} K={K} S={num_split_k} kg={k_group_size}")
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # KERN-2796: N=2112, K=14336 at the M bands the tuned split-K rows
         # serve, ragged M included (2112 = 16.5 weight tiles of 128).

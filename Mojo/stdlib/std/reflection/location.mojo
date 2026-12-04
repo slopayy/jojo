@@ -93,7 +93,7 @@ struct SourceLocation(TrivialRegisterPassable, UnsafeSingleNicheable, Writable):
 
     @inline(.always)
     @doc_hidden
-    fn __init__(out self, line: Int, col: Int, file_name: StaticString):
+    def __init__(out self, line: Int, col: Int, file_name: StaticString):
         """Constructs a `SourceLocation` from line, column, and file name.
 
         `line` and `col` must be >= 1.
@@ -111,7 +111,7 @@ struct SourceLocation(TrivialRegisterPassable, UnsafeSingleNicheable, Writable):
         self._file_name = file_name
 
     @inline(.always)
-    fn line(self) -> Int:
+    def line(self) -> Int:
         """Returns the 1-indexed line number.
 
         Returns:
@@ -120,7 +120,7 @@ struct SourceLocation(TrivialRegisterPassable, UnsafeSingleNicheable, Writable):
         return self._line
 
     @inline(.always)
-    fn column(self) -> Int:
+    def column(self) -> Int:
         """Returns the 1-indexed column number.
 
         Returns:
@@ -129,7 +129,7 @@ struct SourceLocation(TrivialRegisterPassable, UnsafeSingleNicheable, Writable):
         return self._col
 
     @inline(.always)
-    fn file_name(self) -> StaticString:
+    def file_name(self) -> StaticString:
         """Returns the file name.
 
         Returns:
@@ -138,7 +138,7 @@ struct SourceLocation(TrivialRegisterPassable, UnsafeSingleNicheable, Writable):
         return self._file_name
 
     @inline(.never)
-    fn prefix[T: Writable](self, msg: T) -> String:
+    def prefix[T: Writable](self, msg: T) -> String:
         """Returns the given message prefixed with the source location.
 
         Parameters:
@@ -152,7 +152,7 @@ struct SourceLocation(TrivialRegisterPassable, UnsafeSingleNicheable, Writable):
         """
         return String(t"At {self}: {msg}")
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """
         Formats the source location to the provided Writer.
 
@@ -167,7 +167,7 @@ struct SourceLocation(TrivialRegisterPassable, UnsafeSingleNicheable, Writable):
     @staticmethod
     @inline(.always)
     @doc_hidden
-    fn write_niche(memory: MutPointer[MaybeUninit[Self], _]):
+    def write_niche(memory: MutPointer[MaybeUninit[Self], _]):
         memory.unsafe_bitcast[Byte]().unsafe_offset(
             Self._LineByteOffset
         ).unsafe_bitcast[Int]().write(Self._LineNiche)
@@ -175,7 +175,7 @@ struct SourceLocation(TrivialRegisterPassable, UnsafeSingleNicheable, Writable):
     @staticmethod
     @inline(.always)
     @doc_hidden
-    fn isa_niche(memory: ImmPointer[MaybeUninit[Self], _]) -> Bool:
+    def isa_niche(memory: ImmPointer[MaybeUninit[Self], _]) -> Bool:
         return (
             memory.unsafe_bitcast[Byte]()
             .unsafe_offset(Self._LineByteOffset)
@@ -185,7 +185,7 @@ struct SourceLocation(TrivialRegisterPassable, UnsafeSingleNicheable, Writable):
 
 
 @inline(.nodebug)
-fn source_location() -> SourceLocation:
+def source_location() -> SourceLocation:
     """Returns the location for where this function is called.
 
     This currently doesn't work when called in a parameter expression.
@@ -223,7 +223,7 @@ fn source_location() -> SourceLocation:
 
 
 @inline(.nodebug)
-fn call_location[*, inline_count: Int = 1]() -> SourceLocation:
+def call_location[*, inline_count: Int = 1]() -> SourceLocation:
     """Returns the location for where the caller of this function is called.
 
     An optional `inline_count` parameter can be specified to skip over that many

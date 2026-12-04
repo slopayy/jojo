@@ -71,7 +71,9 @@ auto getCompilationOptions(llvm::opt::InputArgList &parsedArgs) {
                              options::OPT_LinkOptionGroup);
 }
 
-static bool isMojoFile(StringRef file) { return file.ends_with(".mojo"); }
+static bool isMojoFile(StringRef file) {
+  return file.ends_with(".mojo") || file.ends_with(".jojo");
+}
 
 // Given a path, resolve it to an actual full path without dots. If the input is
 // a program name, it will be searched in the PATH.

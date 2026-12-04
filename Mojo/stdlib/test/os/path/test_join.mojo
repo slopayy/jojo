@@ -17,7 +17,7 @@ from std.pathlib import Path
 from std.testing import TestSuite, assert_equal
 
 
-fn test_join() raises:
+def test_join() raises:
     # TODO uncomment lines using Path when unpacking is supported
     assert_equal("path/to/file", join("path", "to", "file"))
     # assert_equal("path/to/file", join(Path("path"), Path("to"), Path("file")))
@@ -54,5 +54,5 @@ fn test_join() raises:
     # )
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

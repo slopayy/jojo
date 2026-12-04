@@ -502,7 +502,7 @@ The compiler checks every requirement and errors on unmet ones.
 
 ```mojo
 trait Sized:
-    fn __len__(self) -> Int: ...
+    def __len__(self) -> Int: ...
 
 @fieldwise_init
 struct SizedStruct[T: Copyable](Sized):

@@ -22,7 +22,7 @@ from std.memory import unsafe_memcpy
 # ===-----------------------------------------------------------------------===#
 
 
-fn _get_rightmost_broadcast_axis[
+def _get_rightmost_broadcast_axis[
     dtype: DType,
 ](
     input: TileTensor[mut=False, dtype, ...],
@@ -51,7 +51,7 @@ fn _get_rightmost_broadcast_axis[
 # ===-----------------------------------------------------------------------===#
 
 
-fn broadcast[
+def broadcast[
     dtype: DType,
 ](
     output: TileTensor[mut=True, dtype, address_space=.GENERIC, ...],
@@ -101,7 +101,7 @@ fn broadcast[
     )
 
 
-fn broadcast_impl[
+def broadcast_impl[
     dtype: DType,
 ](
     axis: Int,
@@ -181,7 +181,7 @@ fn broadcast_impl[
         )
 
 
-fn _tile_1d[
+def _tile_1d[
     dtype: DType,
 ](
     init_dst_ptr: MutPointer[

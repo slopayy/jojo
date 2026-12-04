@@ -46,7 +46,7 @@ from nn.conv.conv_utils import elementwise_simd_epilogue_type
 
 
 @__name(t"conv3d_im2col_ndhwc_{input_dtype}")
-fn _im2col_ndhwc_kernel[
+def _im2col_ndhwc_kernel[
     input_dtype: DType,
     filter_dtype: DType,
     output_dtype: DType,
@@ -173,7 +173,7 @@ fn _im2col_ndhwc_kernel[
 
 
 @__name(t"conv3d_transpose_qrscf_to_nk_{dtype}")
-fn _transpose_qrscf_to_nk[
+def _transpose_qrscf_to_nk[
     dtype: DType,
     filter_layout_type: TensorLayout,
     filter_engine: TensorEngine,
@@ -211,7 +211,7 @@ fn _transpose_qrscf_to_nk[
 
 
 @__name(t"conv3d_transpose_fcqrs_to_nk_{dtype}")
-fn _transpose_fcqrs_to_nk[
+def _transpose_fcqrs_to_nk[
     dtype: DType,
     filter_layout_type: TensorLayout,
     filter_engine: TensorEngine,
@@ -256,7 +256,7 @@ comptime _DEFAULT_M_TILE_BYTE_BUDGET = 256 * 1024 * 1024
 comptime _MIN_M_TILE = 1024
 
 
-fn dispatch_im2col_matmul_conv3d[
+def dispatch_im2col_matmul_conv3d[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -457,7 +457,7 @@ fn dispatch_im2col_matmul_conv3d[
             @__parameter
             @inline(.always)
             @__copy_capture(DHW_out, HW_out, H_out, W_out, _m_offset)
-            fn _gemm_epilogue[
+            def _gemm_epilogue[
                 _dtype: DType,
                 _width: SIMDLength,
                 *,

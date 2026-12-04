@@ -266,7 +266,7 @@ comptime error_message_macos: List[Tuple[ErrNo, String]] = [
 ]
 
 
-fn _test_errno_message[error_message: List[Tuple[ErrNo, String]]]() raises:
+def _test_errno_message[error_message: List[Tuple[ErrNo, String]]]() raises:
     # Loop at runtime. A `comptime for` unrolls both asserts once per entry,
     # which made this one of the slowest stdlib tests to compile.
     var messages = materialize[error_message]()
@@ -278,7 +278,7 @@ fn _test_errno_message[error_message: List[Tuple[ErrNo, String]]]() raises:
     set_errno(ErrNo.SUCCESS)
 
 
-fn test_errno_message() raises:
+def test_errno_message() raises:
     comptime if CompilationTarget.is_linux():
         _test_errno_message[error_message_linux]()
     elif CompilationTarget.is_macos():
@@ -287,7 +287,7 @@ fn test_errno_message() raises:
         comptime assert False, "test not implemented for the platform"
 
 
-fn test_errno() raises:
+def test_errno() raises:
     # test it raises the correct libc error
     with assert_raises(contains=String(ErrNo.ENOENT)):
         _ = realpath("does/not/exist")
@@ -306,7 +306,7 @@ fn test_errno() raises:
         raise Error("Failed to set errno to EPERM")
 
 
-fn test_rtld_flags() raises:
+def test_rtld_flags() raises:
     assert_equal(RTLD.LAZY, 1)
     assert_equal(RTLD.NOW, 2)
     comptime if CompilationTarget.is_linux():
@@ -319,5 +319,5 @@ fn test_rtld_flags() raises:
         assert_equal(RTLD.NODELETE, 128)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

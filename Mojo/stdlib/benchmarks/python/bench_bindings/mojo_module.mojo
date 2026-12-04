@@ -34,7 +34,7 @@ from std.python.bindings import PythonModuleBuilder
 
 
 @export
-fn PyInit_mojo_module() abi("C") -> PythonObject:
+def PyInit_mojo_module() abi("C") -> PythonObject:
     try:
         var b = PythonModuleBuilder("mojo_module")
 
@@ -64,11 +64,11 @@ fn PyInit_mojo_module() abi("C") -> PythonObject:
 # ===-----------------------------------------------------------------------===#
 
 
-fn noop_def(x: PythonObject) raises -> PythonObject:
+def noop_def(x: PythonObject) raises -> PythonObject:
     return x
 
 
-fn add_def(a: PythonObject, b: PythonObject) raises -> PythonObject:
+def add_def(a: PythonObject, b: PythonObject) raises -> PythonObject:
     var ai = Int(py=a)
     var bi = Int(py=b)
     return PythonObject(ai + bi)
@@ -80,7 +80,7 @@ fn add_def(a: PythonObject, b: PythonObject) raises -> PythonObject:
 
 
 @export
-fn noop_raw(py_self: PyObjectPtr, args: PyObjectPtr) abi("C") -> PyObjectPtr:
+def noop_raw(py_self: PyObjectPtr, args: PyObjectPtr) abi("C") -> PyObjectPtr:
     ref cpy = Python().cpython()
     # PyTuple_GetItem returns a borrowed reference; we must IncRef before
     # returning, since the caller expects a new (owned) reference.
@@ -89,7 +89,7 @@ fn noop_raw(py_self: PyObjectPtr, args: PyObjectPtr) abi("C") -> PyObjectPtr:
 
 
 @export
-fn add_raw(py_self: PyObjectPtr, args: PyObjectPtr) abi("C") -> PyObjectPtr:
+def add_raw(py_self: PyObjectPtr, args: PyObjectPtr) abi("C") -> PyObjectPtr:
     ref cpy = Python().cpython()
     var a = cpy.PyTuple_GetItem(args, 0)
     var b = cpy.PyTuple_GetItem(args, 1)
@@ -104,7 +104,7 @@ fn add_raw(py_self: PyObjectPtr, args: PyObjectPtr) abi("C") -> PyObjectPtr:
 
 
 @export
-fn noop_raw_fastcall(
+def noop_raw_fastcall(
     py_self: PyObjectPtr,
     args: Pointer[PyObjectPtr, MutUntrackedOrigin],
     nargs: Py_ssize_t,
@@ -114,7 +114,7 @@ fn noop_raw_fastcall(
 
 
 @export
-fn add_raw_fastcall(
+def add_raw_fastcall(
     py_self: PyObjectPtr,
     args: Pointer[PyObjectPtr, MutUntrackedOrigin],
     nargs: Py_ssize_t,

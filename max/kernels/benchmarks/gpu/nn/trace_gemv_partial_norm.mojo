@@ -40,7 +40,7 @@ from nn.gemv_partial_norm import (
 )
 
 
-fn main() raises:
+def main() raises:
     comptime a_type = DType.bfloat16
     comptime c_type = DType.bfloat16
 

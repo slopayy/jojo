@@ -135,7 +135,7 @@ struct Softmax[
     var correction: Self.ScoreFragTensorType
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         self.rowmax_tensor = stack_allocation[
             dtype=Self.dtype, address_space=.LOCAL
         ](Self.row_layout)
@@ -153,7 +153,7 @@ struct Softmax[
         ](Self.score_frag_layout).fill(1)
 
     @inline(.always)
-    fn _score_row_idx[col_tile: Int, row: Int](self, lane_row: Int) -> UInt32:
+    def _score_row_idx[col_tile: Int, row: Int](self, lane_row: Int) -> UInt32:
         """Map (col_tile, lane_row, row) to a linear score matrix row index."""
         return (
             UInt32(col_tile)
@@ -164,7 +164,7 @@ struct Softmax[
         )
 
     @inline(.always)
-    fn _reduce_rows[
+    def _reduce_rows[
         is_max: Bool, unscale_seed: Bool = False
     ](
         self,
@@ -326,7 +326,7 @@ struct Softmax[
                         )
 
     @inline(.always)
-    fn calculate_qk_max[
+    def calculate_qk_max[
         unscale_seed: Bool = False
     ](
         self,
@@ -339,7 +339,7 @@ struct Softmax[
         )
 
     @inline(.always)
-    fn calculate_qk_sum(
+    def calculate_qk_sum(
         self,
         score: TileTensor[Self.dtype, ...],
         warp_scratch: TileTensor[mut=True, Self.dtype, ...],
@@ -347,7 +347,7 @@ struct Softmax[
         self._reduce_rows[is_max=False](score, warp_scratch)
 
     @inline(.always)
-    fn exp[
+    def exp[
         start: Int = 0, stride: Int = 1
     ](self, score: TileTensor[mut=True, Self.dtype, ...]):
         # gfx950 MFMA fragments are always row-vectors (shape[0]=1).
@@ -371,7 +371,7 @@ struct Softmax[
                 )
 
     @inline(.always)
-    fn scale_rowmax(self, scale: Scalar[Self.dtype]):
+    def scale_rowmax(self, scale: Scalar[Self.dtype]):
         """Scale score_frag_rowmax by scale factor (e.g. scale * log2e).
 
         Must be called after exp_scaled so that score_frag_rowmax is in the
@@ -386,7 +386,7 @@ struct Softmax[
                 self.score_frag_rowmax[col_tile, row] *= scale
 
     @inline(.always)
-    fn exp_scaled[
+    def exp_scaled[
         start: Int = 0, stride: Int = 1
     ](
         self,
@@ -433,7 +433,7 @@ struct Softmax[
                 )
 
     @inline(.always)
-    fn exp_pkfma[
+    def exp_pkfma[
         start: Int = 0, stride: Int = 1
     ](
         self,
@@ -486,7 +486,7 @@ struct Softmax[
                 )
 
     @inline(.always)
-    fn calculate_correction(self):
+    def calculate_correction(self):
         comptime for col_tile in range(Self.num_colwise_tiles):
             # Correction since previous max may be updated.
             comptime for row in range(Self.frag_num_rows):
@@ -496,7 +496,7 @@ struct Softmax[
                 )
 
     @inline(.always)
-    fn update_output(self, output: TileTensor[mut=True, Self.dtype, ...]):
+    def update_output(self, output: TileTensor[mut=True, Self.dtype, ...]):
         # gfx950 MFMA fragments are always row-vectors (shape[0]=1).
         comptime assert output.flat_rank == 2
         comptime assert Self.frag_is_row_vector
@@ -517,7 +517,7 @@ struct Softmax[
             ](self.correction[col_tile, 0][0])
 
     @inline(.always)
-    fn update_sum(self):
+    def update_sum(self):
         # Save current rowmax and rowsum
         comptime for col_tile in range(Self.num_colwise_tiles):
             comptime for row in range(Self.frag_num_rows):
@@ -528,7 +528,7 @@ struct Softmax[
                 )
 
     @inline(.always)
-    fn apply_sum_correction(self):
+    def apply_sum_correction(self):
         """Apply rowsum *= correction (deferred sum rescale pattern)."""
         comptime for col_tile in range(Self.num_colwise_tiles):
             comptime for row in range(Self.frag_num_rows):
@@ -538,7 +538,7 @@ struct Softmax[
                 )
 
     @inline(.always)
-    fn update_sum_additive(self):
+    def update_sum_additive(self):
         """Additive rowsum update: rowsum += new_sum (no correction)."""
         comptime for col_tile in range(Self.num_colwise_tiles):
             comptime for row in range(Self.frag_num_rows):
@@ -548,14 +548,14 @@ struct Softmax[
                 )
 
     @inline(.always)
-    fn update_max(self):
+    def update_max(self):
         # Save current rowmax and rowsum
         comptime for i in range(Self.num_colwise_tiles):
             comptime for j in range(Self.frag_num_rows):
                 self.rowmax_tensor[i, j] = self.score_frag_rowmax[i, j]
 
     @inline(.always)
-    fn full(
+    def full(
         self,
         output: TileTensor[mut=True, Self.dtype, ...],
         score: TileTensor[mut=True, Self.dtype, ...],

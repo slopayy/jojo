@@ -19,18 +19,18 @@ from std.testing import assert_true, assert_false, TestSuite
 struct OldImpl(Defaultable, Equatable):
     var n: Int
 
-    fn __init__(out self):
+    def __init__(out self):
         self.n = 0
 
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return True
 
 
-fn param[e: Equatable](lhs: e, rhs: e) -> Bool:
+def param[e: Equatable](lhs: e, rhs: e) -> Bool:
     return lhs.__eq__(rhs)
 
 
-fn test_old_impl() raises:
+def test_old_impl() raises:
     """Test that non-positional only implementations are handled correctly."""
     var p1 = OldImpl(n=1)
     var p2 = OldImpl()
@@ -40,7 +40,7 @@ fn test_old_impl() raises:
     assert_true(param[OldImpl](p1, p2))
 
 
-fn test_default_eq_simple() raises:
+def test_default_eq_simple() raises:
     """Test the reflection-based default __eq__ with a simple struct."""
     var p1 = SimplePoint(1, 2)
     var p2 = SimplePoint(1, 2)
@@ -54,7 +54,7 @@ fn test_default_eq_simple() raises:
     assert_false(p1 == p4)
 
 
-fn test_default_eq_nested() raises:
+def test_default_eq_nested() raises:
     """Test the reflection-based default __eq__ with nested structs."""
     var s1 = NestedStruct(SimplePoint(1, 2), "hello")
     var s2 = NestedStruct(SimplePoint(1, 2), "hello")
@@ -66,7 +66,7 @@ fn test_default_eq_nested() raises:
     assert_false(s1 == s4)
 
 
-fn test_default_eq_empty() raises:
+def test_default_eq_empty() raises:
     """Test the reflection-based default __eq__ with an empty struct."""
     var e1 = EmptyStruct()
     var e2 = EmptyStruct()
@@ -74,5 +74,5 @@ fn test_default_eq_empty() raises:
     assert_true(e1 == e2)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

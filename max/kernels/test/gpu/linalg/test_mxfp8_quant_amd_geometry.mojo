@@ -34,7 +34,7 @@ from linalg.fp4_utils import MXFP4_SF_VECTOR_SIZE, MXFP8_SF_VECTOR_SIZE
 comptime SEED = 0xC0FFEE
 
 
-fn _block_magnitude(block_idx: Int) -> Float64:
+def _block_magnitude(block_idx: Int) -> Float64:
     """Returns a power of two in [2^-10, 2^10], cycling over the block index.
 
     Every test here needs the ladder: at a flat magnitude a straddling lane
@@ -43,7 +43,7 @@ fn _block_magnitude(block_idx: Int) -> Float64:
     return Float64(1 << (block_idx % 21)) / 1024.0
 
 
-fn _fill_input(mut values: List[Float32], M: Int, K: Int):
+def _fill_input(mut values: List[Float32], M: Int, K: Int):
     """Builds the deterministic BF16 input, widened to f32 for the oracle."""
     seed(SEED)
     values.clear()
@@ -54,7 +54,7 @@ fn _fill_input(mut values: List[Float32], M: Int, K: Int):
             values.append(v.cast[.float32]())
 
 
-fn _quantize_mxfp8[
+def _quantize_mxfp8[
     M: Int, K: Int, num_max_threads: Int
 ](
     ctx: DeviceContext,
@@ -94,7 +94,7 @@ fn _quantize_mxfp8[
         scales.append(bitcast[.uint8](scales_host[i]))
 
 
-fn test_mxfp8_matches_host_oracle[M: Int, K: Int](ctx: DeviceContext) raises:
+def test_mxfp8_matches_host_oracle[M: Int, K: Int](ctx: DeviceContext) raises:
     comptime scale_K = ceildiv(K, MXFP8_SF_VECTOR_SIZE)
     print("  host oracle M=", M, " K=", K)
 
@@ -174,7 +174,7 @@ fn test_mxfp8_matches_host_oracle[M: Int, K: Int](ctx: DeviceContext) raises:
     assert_true(nonzero_bytes > M * K // 2, "most output bytes are zero")
 
 
-fn test_mxfp8_geometry_invariant[M: Int, K: Int](ctx: DeviceContext) raises:
+def test_mxfp8_geometry_invariant[M: Int, K: Int](ctx: DeviceContext) raises:
     comptime scale_K = ceildiv(K, MXFP8_SF_VECTOR_SIZE)
     print("  geometry invariance M=", M, " K=", K)
 
@@ -209,7 +209,7 @@ fn test_mxfp8_geometry_invariant[M: Int, K: Int](ctx: DeviceContext) raises:
             )
 
 
-fn test_mxfp4_geometry_invariant[M: Int, K: Int](ctx: DeviceContext) raises:
+def test_mxfp4_geometry_invariant[M: Int, K: Int](ctx: DeviceContext) raises:
     """The launcher is shared, so MXFP4 must not move either."""
     comptime packed_K = K // 2
     comptime scale_K = ceildiv(K, MXFP4_SF_VECTOR_SIZE)
@@ -264,7 +264,7 @@ fn test_mxfp4_geometry_invariant[M: Int, K: Int](ctx: DeviceContext) raises:
                 )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         print("test_mxfp8_geometry_invariant:")
         test_mxfp8_geometry_invariant[144, 6144](ctx)

@@ -20,12 +20,12 @@ from nn.arange import arange, arange_shape
 from std.utils.index import IndexList
 
 
-fn print_elements(tensor: TileTensor) raises:
+def print_elements(tensor: TileTensor) raises:
     print("New shape:", tensor.layout.shape_coord())
     print("New strides:", tensor.layout.stride_coord())
 
     @inline(.always)
-    fn print_elements_lambda[
+    def print_elements_lambda[
         simd_width: Int, alignment: Int = 1
     ](idx: Coord) {var}:
         print(tensor[idx])
@@ -38,7 +38,7 @@ fn print_elements(tensor: TileTensor) raises:
 
 
 # slice_dim
-fn test_arange[
+def test_arange[
     dtype: DType,
 ](start: Scalar[dtype], stop: Scalar[dtype], step: Scalar[dtype]) raises:
     var outshape: IndexList[1]
@@ -60,7 +60,7 @@ fn test_arange[
     var out_tensor = TileTensor(memory4, row_major(Coord(outshape)))
 
     @inline(.always)
-    fn arange_lambda[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
+    def arange_lambda[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
         var index = IndexList[1](Int(idx[0].value()))
         var range_val = arange[dtype, simd_width](start, stop, step, index)
         # Extract first element only: idx may have rank > 1 from elementwise,
@@ -77,7 +77,7 @@ fn test_arange[
 
 
 # CHECK-LABEL: == test_arrange_basic
-fn test_arrange_basic() raises:
+def test_arrange_basic() raises:
     print("== test_arrange_basic")
 
     # CHECK-NEXT: Expected output shape:
@@ -106,5 +106,5 @@ fn test_arrange_basic() raises:
     test_arange[.int32](38, -13, -23)
 
 
-fn main() raises:
+def main() raises:
     test_arrange_basic()

@@ -88,15 +88,15 @@ comptime WARP_SIZE = 64  # gfx950
 # are mutually distinguishable. The modulus is prime and coprime to both
 # multipliers, so a permutation hides only at displacements that are multiples
 # of 127 — never at the power-of-two stride a `scale_4d` tiling bug takes.
-fn _quant_byte(token: Int, j: Int) -> UInt8:
+def _quant_byte(token: Int, j: Int) -> UInt8:
     return UInt8((token * 131 + j * 37) % 127 + 1)
 
 
-fn _scale_byte(token: Int, k: Int) -> UInt8:
+def _scale_byte(token: Int, k: Int) -> UInt8:
     return UInt8((token * 97 + k * 37) % 127 + 128)
 
 
-fn _build_routing(
+def _build_routing(
     a_offsets_host: HostBuffer[.uint32],
     num_tokens_by_expert: List[Int],
 ):
@@ -114,7 +114,7 @@ fn _build_routing(
 # ===----------------------------------------------------------------------=== #
 
 
-fn _ep_wait_copy_kernel[
+def _ep_wait_copy_kernel[
     quant_dtype: DType,
     scales_dtype: DType,
     out_layout: TensorLayout,
@@ -165,7 +165,7 @@ fn _ep_wait_copy_kernel[
 # ===----------------------------------------------------------------------=== #
 
 
-fn _run_fusion_check[
+def _run_fusion_check[
     quant_dtype: DType,
     hidden_size: Int,
     NUM_ACTIVE: Int,
@@ -397,7 +397,7 @@ fn _run_fusion_check[
     )
 
 
-fn main() raises:
+def main() raises:
     var ctx = DeviceContext()
     comptime assert (
         ctx.default_device_info == MI355X

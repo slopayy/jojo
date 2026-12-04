@@ -32,7 +32,7 @@ from std.testing import (
 )
 
 
-fn _test_very_high_level_api(cpy: CPython) raises:
+def _test_very_high_level_api(cpy: CPython) raises:
     assert_equal(cpy.PyRun_SimpleString("None"), 0)
 
     var d = cpy.PyDict_New()
@@ -44,7 +44,7 @@ fn _test_very_high_level_api(cpy: CPython) raises:
     assert_true(cpy.PyEval_EvalCode(co, d, d))
 
 
-fn _test_reference_counting_api(cpy: CPython) raises:
+def _test_reference_counting_api(cpy: CPython) raises:
     # this is the smallest integer that's GC'd by the Python interpreter
     var n = cpy.PyLong_FromSsize_t(257)
     assert_equal(cpy._Py_REFCNT(n), 1)
@@ -59,7 +59,7 @@ fn _test_reference_counting_api(cpy: CPython) raises:
     assert_equal(cpy._Py_REFCNT(m), 2)
 
 
-fn _test_exception_handling_api(cpy: CPython) raises:
+def _test_exception_handling_api(cpy: CPython) raises:
     var ValueError = cpy.get_error_global("PyExc_ValueError")
     var msg = "some error message"
 
@@ -87,19 +87,19 @@ fn _test_exception_handling_api(cpy: CPython) raises:
     _ = msg
 
 
-fn _test_threading_api(cpy: CPython) raises:
+def _test_threading_api(cpy: CPython) raises:
     var gstate = cpy.PyGILState_Ensure()
     var save = cpy.PyEval_SaveThread()
     cpy.PyEval_RestoreThread(save)
     cpy.PyGILState_Release(gstate)
 
 
-fn _test_importing_module_api(cpy: CPython) raises:
+def _test_importing_module_api(cpy: CPython) raises:
     assert_true(cpy.PyImport_ImportModule("builtins"))
     assert_true(cpy.PyImport_AddModule("test"))
 
 
-fn _test_object_protocol_api(cpy: CPython) raises:
+def _test_object_protocol_api(cpy: CPython) raises:
     var n = cpy.PyLong_FromSsize_t(42)
     var z = cpy.PyLong_FromSsize_t(0)
     var l = cpy.PyList_New(1)
@@ -129,7 +129,7 @@ fn _test_object_protocol_api(cpy: CPython) raises:
     assert_equal(cpy.PyObject_GetIter(it), it)
 
 
-fn _test_call_protocol_api(cpy: CPython) raises:
+def _test_call_protocol_api(cpy: CPython) raises:
     var dict_func = PyObjectPtr(upcast_from=cpy.PyDict_Type())
     var t = cpy.PyTuple_New(0)
     var d = cpy.PyDict_New()
@@ -138,7 +138,7 @@ fn _test_call_protocol_api(cpy: CPython) raises:
     assert_true(cpy.PyObject_Call(dict_func, t, d))
 
 
-fn _test_number_protocol_api(cpy: CPython) raises:
+def _test_number_protocol_api(cpy: CPython) raises:
     var n = cpy.PyLong_FromSsize_t(42)
 
     var long_value = cpy.PyNumber_Long(n)
@@ -150,7 +150,7 @@ fn _test_number_protocol_api(cpy: CPython) raises:
     assert_equal(cpy.PyFloat_AsDouble(float_value), 42.0)
 
 
-fn _test_iterator_protocol_api(cpy: CPython) raises:
+def _test_iterator_protocol_api(cpy: CPython) raises:
     var n = cpy.PyLong_FromSsize_t(42)
     var l = cpy.PyList_New(1)
     _ = cpy.PyList_SetItem(l, 0, cpy.Py_NewRef(n))
@@ -162,12 +162,12 @@ fn _test_iterator_protocol_api(cpy: CPython) raises:
     assert_true(cpy.PyIter_Next(it))
 
 
-fn _test_type_object_api(cpy: CPython) raises:
+def _test_type_object_api(cpy: CPython) raises:
     var dict_type = cpy.PyDict_Type()
     assert_true(cpy.PyType_GetName(dict_type))
 
 
-fn _helper_instantiate_derived_class(
+def _helper_instantiate_derived_class(
     base_class: String, cpy: CPython
 ) raises -> PyObjectPtr:
     """Create a derived class from one of the basic types and
@@ -194,7 +194,7 @@ fn _helper_instantiate_derived_class(
     return cpy.PyObject_CallObject(constructor, args)
 
 
-fn _test_integer_object_api(cpy: CPython) raises:
+def _test_integer_object_api(cpy: CPython) raises:
     var n = cpy.PyLong_FromSsize_t(-42)
     assert_true(n)
     assert_equal(cpy.PyLong_AsSsize_t(n), -42)
@@ -216,7 +216,7 @@ fn _test_integer_object_api(cpy: CPython) raises:
     assert_false(cpy.PyLong_CheckExact(instantiated))
 
 
-fn _test_boolean_object_api(cpy: CPython) raises:
+def _test_boolean_object_api(cpy: CPython) raises:
     var t = cpy.PyBool_FromLong(1)
     assert_true(t)
     assert_equal(cpy.PyObject_IsTrue(t), 1)
@@ -233,7 +233,7 @@ fn _test_boolean_object_api(cpy: CPython) raises:
     assert_false(cpy.PyBool_Check(none))
 
 
-fn _test_floating_point_object_api(cpy: CPython) raises:
+def _test_floating_point_object_api(cpy: CPython) raises:
     var f = cpy.PyFloat_FromDouble(3.14)
     assert_true(f)
     assert_equal(cpy.PyFloat_AsDouble(f), 3.14)
@@ -250,7 +250,7 @@ fn _test_floating_point_object_api(cpy: CPython) raises:
     assert_false(cpy.PyFloat_CheckExact(instantiated))
 
 
-fn _test_unicode_object_api(cpy: CPython) raises:
+def _test_unicode_object_api(cpy: CPython) raises:
     var str = "Hello, World!"
 
     var py_str = cpy.PyUnicode_DecodeUTF8(str)
@@ -260,7 +260,7 @@ fn _test_unicode_object_api(cpy: CPython) raises:
     assert_equal(res[], str)
 
 
-fn _test_tuple_object_api(cpy: CPython) raises:
+def _test_tuple_object_api(cpy: CPython) raises:
     var n = cpy.PyLong_FromSsize_t(42)
     var t = cpy.PyTuple_New(1)
     assert_true(t)
@@ -271,7 +271,7 @@ fn _test_tuple_object_api(cpy: CPython) raises:
     assert_equal(cpy.PyTuple_GetItem(t, 0), n)
 
 
-fn _test_list_object_api(cpy: CPython) raises:
+def _test_list_object_api(cpy: CPython) raises:
     var n = cpy.PyLong_FromSsize_t(42)
     var l = cpy.PyList_New(1)
     assert_true(l)
@@ -282,7 +282,7 @@ fn _test_list_object_api(cpy: CPython) raises:
     assert_equal(cpy.PyList_GetItem(l, 0), n)
 
 
-fn _test_dictionary_object_api(cpy: CPython) raises:
+def _test_dictionary_object_api(cpy: CPython) raises:
     var d = cpy.PyDict_New()
     var b = cpy.PyBool_FromLong(0)
 
@@ -313,7 +313,7 @@ fn _test_dictionary_object_api(cpy: CPython) raises:
     assert_false(succ)
 
 
-fn _test_set_object_api(cpy: CPython) raises:
+def _test_set_object_api(cpy: CPython) raises:
     var s = cpy.PySet_New({})
     assert_true(s)
 
@@ -321,7 +321,7 @@ fn _test_set_object_api(cpy: CPython) raises:
     assert_equal(cpy.PySet_Add(s, n), 0)
 
 
-fn _test_module_object_api(cpy: CPython) raises:
+def _test_module_object_api(cpy: CPython) raises:
     var mod = cpy.PyModule_Create("module")
 
     assert_true(mod)
@@ -349,19 +349,19 @@ fn _test_module_object_api(cpy: CPython) raises:
     _ = name
 
 
-fn _test_slice_object_api(cpy: CPython) raises:
+def _test_slice_object_api(cpy: CPython) raises:
     var n = cpy.PyLong_FromSsize_t(42)
     assert_true(cpy.PySlice_New(n, n, n))
 
 
-fn _test_capsule_api(cpy: CPython) raises:
+def _test_capsule_api(cpy: CPython) raises:
     var o = PyObjectPtr()
     with assert_raises(contains="called with invalid PyCapsule object"):
         _ = cpy.PyCapsule_GetPointer(o, "some_name")
 
     var capsule_impl = alloc(Layout[UInt64].single()).into_managed()
 
-    fn empty_dtor(capsule: PyObjectPtr) abi("C"):
+    def empty_dtor(capsule: PyObjectPtr) abi("C"):
         pass
 
     # The capsule stores the `name` pointer directly (CPython does not copy it),
@@ -385,7 +385,7 @@ fn _test_capsule_api(cpy: CPython) raises:
         _ = cpy.PyCapsule_GetPointer(capsule, "some_other_name")
 
 
-fn _test_memory_management_api(cpy: CPython) raises:
+def _test_memory_management_api(cpy: CPython) raises:
     var ptr = cpy.lib.call[
         "PyObject_Malloc", OptionalPointer[NoneType, MutUntrackedOrigin]
     ](64)
@@ -394,7 +394,7 @@ fn _test_memory_management_api(cpy: CPython) raises:
     cpy.PyObject_Free(ptr)
 
 
-fn _test_common_object_structure_api(cpy: CPython) raises:
+def _test_common_object_structure_api(cpy: CPython) raises:
     var n = cpy.PyLong_FromSsize_t(42)
     assert_true(cpy.Py_Is(n, n))
 
@@ -408,145 +408,145 @@ fn _test_common_object_structure_api(cpy: CPython) raises:
     )
 
 
-fn test_with_cpython_very_high_level_api() raises:
+def test_with_cpython_very_high_level_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_very_high_level_api(cpython)
 
 
-fn test_with_cpython_reference_counting_api() raises:
+def test_with_cpython_reference_counting_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_reference_counting_api(cpython)
 
 
-fn test_with_cpython_exception_handling_api() raises:
+def test_with_cpython_exception_handling_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_exception_handling_api(cpython)
 
 
-fn test_with_cpython_threading_api() raises:
+def test_with_cpython_threading_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_threading_api(cpython)
 
 
-fn test_with_cpython_importing_module_api() raises:
+def test_with_cpython_importing_module_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_importing_module_api(cpython)
 
 
-fn test_with_cpython_object_protocol_api() raises:
+def test_with_cpython_object_protocol_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_object_protocol_api(cpython)
 
 
-fn test_with_cpython_call_protocol_api() raises:
+def test_with_cpython_call_protocol_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_call_protocol_api(cpython)
 
 
-fn test_with_cpython_number_protocol_api() raises:
+def test_with_cpython_number_protocol_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_number_protocol_api(cpython)
 
 
-fn test_with_cpython_iterator_protocol_api() raises:
+def test_with_cpython_iterator_protocol_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_iterator_protocol_api(cpython)
 
 
-fn test_with_cpython_type_object_api() raises:
+def test_with_cpython_type_object_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_type_object_api(cpython)
 
 
-fn test_with_cpython_integer_object_api() raises:
+def test_with_cpython_integer_object_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_integer_object_api(cpython)
 
 
-fn test_with_cpython_boolean_object_api() raises:
+def test_with_cpython_boolean_object_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_boolean_object_api(cpython)
 
 
-fn test_with_cpython_floating_point_object_api() raises:
+def test_with_cpython_floating_point_object_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_floating_point_object_api(cpython)
 
 
-fn test_with_cpython_unicode_object_api() raises:
+def test_with_cpython_unicode_object_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_unicode_object_api(cpython)
 
 
-fn test_with_cpython_tuple_object_api() raises:
+def test_with_cpython_tuple_object_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_tuple_object_api(cpython)
 
 
-fn test_with_cpython_list_object_api() raises:
+def test_with_cpython_list_object_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_list_object_api(cpython)
 
 
-fn test_with_cpython_dictionary_object_api() raises:
+def test_with_cpython_dictionary_object_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_dictionary_object_api(cpython)
 
 
-fn test_with_cpython_set_object_api() raises:
+def test_with_cpython_set_object_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_set_object_api(cpython)
 
 
-fn test_with_cpython_module_object_api() raises:
+def test_with_cpython_module_object_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_module_object_api(cpython)
 
 
-fn test_with_cpython_slice_object_api() raises:
+def test_with_cpython_slice_object_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_slice_object_api(cpython)
 
 
-fn test_with_cpython_capsule_api() raises:
+def test_with_cpython_capsule_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_capsule_api(cpython)
 
 
-fn test_with_cpython_memory_management_api() raises:
+def test_with_cpython_memory_management_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_memory_management_api(cpython)
 
 
-fn test_with_cpython_common_object_structure_api() raises:
+def test_with_cpython_common_object_structure_api() raises:
     var python = Python()
     ref cpython = python.cpython()
     _test_common_object_structure_api(cpython)
 
 
-fn test_pyobjectptr_write_repr_to() raises:
+def test_pyobjectptr_write_repr_to() raises:
     var ptr = PyObjectPtr()
     var s = String()
     ptr.write_repr_to(s)
@@ -554,7 +554,7 @@ fn test_pyobjectptr_write_repr_to() raises:
     assert_true(s.endswith(")"))
 
 
-fn test_pyobject_write_repr_to() raises:
+def test_pyobject_write_repr_to() raises:
     var obj = PyObject()
     var s = String()
     obj.write_repr_to(s)
@@ -563,7 +563,7 @@ fn test_pyobject_write_repr_to() raises:
     assert_true("object_type=" in s)
 
 
-fn test_pymoduledef_write_repr_to() raises:
+def test_pymoduledef_write_repr_to() raises:
     var mod = PyModuleDef("test_module")
     var s = String()
     mod.write_repr_to(s)
@@ -572,12 +572,12 @@ fn test_pymoduledef_write_repr_to() raises:
     assert_true("size=" in s)
 
 
-fn test_cpython_init_populates_version() raises:
+def test_cpython_init_populates_version() raises:
     # Successful CPython initialization records a real interpreter version.
     var python = Python()
     ref cpython = python.cpython()
     assert_true(cpython.version.major >= 3)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

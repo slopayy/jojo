@@ -226,7 +226,7 @@ comptime QK_STAGE0 = 9  # multi-stage split point (variant 4).
 # ---------------------------------------------------------------------------
 @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
-fn ss_qk_partial_kernel[
+def ss_qk_partial_kernel[
     NUM_K_MMAS: Int,
     USE_PARTIAL: Bool,
     a_tile_shape: Coord,
@@ -431,7 +431,7 @@ fn ss_qk_partial_kernel[
 # ---------------------------------------------------------------------------
 @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
-fn ss_qk_multistage_kernel[
+def ss_qk_multistage_kernel[
     S: Int,
     a_tile_shape: Coord,
     a_desc_shape: Coord,
@@ -598,7 +598,7 @@ fn ss_qk_multistage_kernel[
 # ---------------------------------------------------------------------------
 # SS helpers
 # ---------------------------------------------------------------------------
-fn fill_random_fp8[dtype: DType](ptr: MutPointer[Scalar[dtype], _], n: Int):
+def fill_random_fp8[dtype: DType](ptr: MutPointer[Scalar[dtype], _], n: Int):
     """Generates random FP8 values via float32 RNG -> cast (matches the
     model smoke test)."""
     var f32_buf = alloc[Float32](n)
@@ -613,7 +613,7 @@ fn fill_random_fp8[dtype: DType](ptr: MutPointer[Scalar[dtype], _], n: Int):
     f32_buf.free()
 
 
-fn dequant_fp8_to_bf16[
+def dequant_fp8_to_bf16[
     src_dtype: DType, dst_dtype: DType
 ](
     src: ImmPointer[Scalar[src_dtype], _],
@@ -624,7 +624,7 @@ fn dequant_fp8_to_bf16[
         dst[i] = src[i].cast[dst_dtype]()
 
 
-fn fp8_nan() -> Scalar[FP8_TYPE]:
+def fp8_nan() -> Scalar[FP8_TYPE]:
     """Returns a genuine FP8 e4m3fn NaN.
 
     e4m3fn ("fn" = finite) has NO infinities but DOES have a NaN encoding:
@@ -635,7 +635,7 @@ fn fp8_nan() -> Scalar[FP8_TYPE]:
     return bitcast[FP8_TYPE](UInt8(0xFF))
 
 
-fn _ss_naive_ref[
+def _ss_naive_ref[
     k_valid: Int, M: Int = QK_M
 ](
     ctx: DeviceContext,
@@ -691,7 +691,7 @@ fn _ss_naive_ref[
     return c_ref_dev
 
 
-fn _ss_compare[
+def _ss_compare[
     M: Int = QK_M
 ](
     label: String,
@@ -770,7 +770,7 @@ fn _ss_compare[
     )
 
 
-fn test_ss_partial(ctx: DeviceContext) raises:
+def test_ss_partial(ctx: DeviceContext) raises:
     print("=" * 70)
     print(
         "test_ss_partial: bulk_mma_ws_partial (SS .ws) M=32 N=64 K=576 FP8 e4m3"
@@ -1245,7 +1245,7 @@ comptime NW_B_LAYOUT = tile_layout_k_major[FP8_TYPE, QK_N, QK_K, QK_SWIZZLE]()
 
 @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
-fn ss_nonws_partial_kernel[
+def ss_nonws_partial_kernel[
     NUM_K_MMAS: Int,
     USE_PARTIAL: Bool,
     a_tile_shape: Coord,
@@ -1420,7 +1420,7 @@ fn ss_nonws_partial_kernel[
         tcgen05_dealloc[1](tmem_addr, MAX_TMEM_COLS)
 
 
-fn test_ss_nonws_partial(ctx: DeviceContext) raises:
+def test_ss_nonws_partial(ctx: DeviceContext) raises:
     print("=" * 70)
     print(
         "test_ss_nonws_partial: bulk_mma_ss_partial (SS non-ws)"
@@ -1830,7 +1830,7 @@ comptime TS_VALID = 10  # loaded folded MMA_K blocks (variant 3).
 # ---------------------------------------------------------------------------
 @__llvm_arg_metadata(q_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(k_tma_op, `nvvm.grid_constant`)
-fn ts_partial_kernel[
+def ts_partial_kernel[
     NUM_K_MMAS_MMA: Int,
     USE_PARTIAL: Bool,
     q_tile_shape: Coord,
@@ -2035,7 +2035,7 @@ fn ts_partial_kernel[
 # ---------------------------------------------------------------------------
 # TS helpers
 # ---------------------------------------------------------------------------
-fn _ts_launch[
+def _ts_launch[
     NUM_K_MMAS_MMA: Int,
     USE_PARTIAL: Bool,
     USE_STRUCT: Bool = False,
@@ -2083,7 +2083,7 @@ fn _ts_launch[
     p_out_buf.to_host()
 
 
-fn _ts_foldsum_compare(
+def _ts_foldsum_compare(
     label: String,
     p_ptr: ImmPointer[Scalar[TS_ACCUM_TYPE], _],
     ref_ptr: ImmPointer[Float32, _],
@@ -2103,7 +2103,7 @@ fn _ts_foldsum_compare(
     print("  [" + label + "] fold-sum max rel err=" + String(max_err))
 
 
-fn test_ts_partial(ctx: DeviceContext) raises:
+def test_ts_partial(ctx: DeviceContext) raises:
     print("=" * 70)
     print(
         "test_ts_partial: bulk_mma_ws_ts_partial (TS .ws)"
@@ -2380,7 +2380,7 @@ fn test_ts_partial(ctx: DeviceContext) raises:
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime if not _is_sm10x_gpu(ctx.default_device_info):
             print("Skipping: this test requires B200 (SM100)")

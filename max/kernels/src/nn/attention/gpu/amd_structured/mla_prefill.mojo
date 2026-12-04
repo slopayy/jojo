@@ -39,7 +39,7 @@ from .mma import TiledMmaOp
 
 __extension Attention:
     @inline(.always)
-    fn mla_prefill[
+    def mla_prefill[
         k_rope_t: MHAOperand,
         //,
     ](mut self, k_rope: k_rope_t):
@@ -178,7 +178,7 @@ __extension Attention:
 
         # Phase 1: Q_nope @ K^T (depth // BK iterations)
         @inline(.always)
-        fn mma_qk_nope() {imm}:
+        def mma_qk_nope() {imm}:
             comptime MmaOp = TiledMmaOp[
                 accum_type,
                 Self.q_type,
@@ -197,7 +197,7 @@ __extension Attention:
 
         # Phase 2: Q_rope @ K_rope^T (rope_depth // BK iterations)
         @inline(.always)
-        fn mma_qk_rope() {imm}:
+        def mma_qk_rope() {imm}:
             comptime MmaOp = TiledMmaOp[
                 accum_type,
                 Self.q_type,
@@ -215,7 +215,7 @@ __extension Attention:
                     )
 
         @inline(.always)
-        fn mma_pv() {imm}:
+        def mma_pv() {imm}:
             comptime PVMmaOp = TiledMmaOp[
                 accum_type,
                 Self.q_type,
@@ -263,7 +263,7 @@ __extension Attention:
         comptime has_interior_full_mask = Self.mask_t != CausalMask
 
         @inline(.always)
-        fn prefetch_next_tile[
+        def prefetch_next_tile[
             next_slot: Int
         ](
             mut k_buffer: KBufT,
@@ -294,7 +294,7 @@ __extension Attention:
             _ = v_buffer.load_from_dram[next_slot]()
 
         @inline(.always)
-        fn process_tile[
+        def process_tile[
             slot: Int, has_next: Bool
         ]() {mut k_buffer, mut k_rope_buffer, mut self, mut v_buffer, imm}:
             comptime next_slot = 1 - slot

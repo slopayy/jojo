@@ -41,18 +41,18 @@
 from std.sys.arg import argv
 
 
-fn bool_overload(x: Int):
+def bool_overload(x: Int):
     assert x == 0
 
 
-fn closure_overload(x: Int):
-    fn cond() {x} -> Bool:
+def closure_overload(x: Int):
+    def cond() {x} -> Bool:
         return x == 0
 
     debug_assert(cond)
 
 
-fn main():
+def main():
     var opaque = len(argv())
     bool_overload(opaque)
     closure_overload(opaque)

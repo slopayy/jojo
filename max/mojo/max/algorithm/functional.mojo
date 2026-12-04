@@ -53,7 +53,7 @@ from .backend.gpu import (
 
 
 @inline(.always)
-fn _get_start_indices_of_nth_subvolume[
+def _get_start_indices_of_nth_subvolume[
     rank: Int, //, subvolume_rank: Int = 1
 ](n: Int, shape: IndexList[rank, element_type=_], out res: type_of(shape)):
     """Converts a flat index into the starting ND indices of the nth subvolume
@@ -122,7 +122,7 @@ fn _get_start_indices_of_nth_subvolume[
 
 
 @inline(.always)
-fn elementwise[
+def elementwise[
     func: def[width: Int, alignment: Int = 1](Coord) capturing[_] -> None,
     simd_width: Int,
     *,
@@ -156,7 +156,7 @@ fn elementwise[
 
 
 @inline(.always)
-fn elementwise[
+def elementwise[
     func: def[width: Int, alignment: Int = 1](Coord) capturing[_] -> None,
     simd_width: Int,
     *,
@@ -181,7 +181,7 @@ fn elementwise[
         If the operation fails.
     """
 
-    fn func_unified[width: Int, alignment: Int = 1](indices: Coord) {}:
+    def func_unified[width: Int, alignment: Int = 1](indices: Coord) {}:
         func[width, alignment](indices)
 
     _elementwise_impl[
@@ -192,7 +192,7 @@ fn elementwise[
 
 
 @inline(.always)
-fn elementwise[
+def elementwise[
     FuncType: ImplicitlyCopyable
     & RegisterPassable
     & def[width: Int, alignment: Int = 1](Coord) -> None,
@@ -262,7 +262,7 @@ struct _IndexListToCoordAdapter[
     var func: Self.FuncType
 
     @inline(.always)
-    fn __call__[width: Int, alignment: Int = 1](self, coords: Coord):
+    def __call__[width: Int, alignment: Int = 1](self, coords: Coord):
         self.func[width, Self.rank, alignment](
             rebind[IndexList[Self.rank]](coord_to_index_list(coords))
         )
@@ -297,7 +297,7 @@ struct _CoordToIndexListAdapter[
     var func: Self.FuncType
 
     @inline(.always)
-    fn __call__[
+    def __call__[
         width: Int, call_rank: Int, alignment: Int = 1
     ](self, indices: IndexList[call_rank]):
         comptime assert call_rank == Self.rank
@@ -305,7 +305,7 @@ struct _CoordToIndexListAdapter[
 
 
 @inline(.always)
-fn _elementwise_impl[
+def _elementwise_impl[
     simd_width: Int,
     FuncType: ImplicitlyCopyable
     & RegisterPassable
@@ -316,7 +316,7 @@ fn _elementwise_impl[
     trace_description: StaticString,
 ](func: FuncType, shape: Coord, context: DeviceContext) raises:
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         var shape_str = trace_arg("shape", coord_to_index_list(shape))
         var vector_width_str = String(t"vector_width={simd_width}")
         return ";".join([shape_str^, vector_width_str^])
@@ -340,7 +340,7 @@ fn _elementwise_impl[
         comptime if is_cpu[target]():
 
             @inline(.always)
-            fn func_wrap_cpu[
+            def func_wrap_cpu[
                 width: Int, alignment: Int = 1
             ](coords: Coord) {imm}:
                 func[width, alignment](coords)
@@ -383,7 +383,7 @@ fn _elementwise_impl[
 
 
 @inline(.always)
-fn dual_elementwise[
+def dual_elementwise[
     simd_width: Int,
     *,
     target: StaticString = "gpu",
@@ -431,7 +431,7 @@ fn dual_elementwise[
 
 
 @inline(.always)
-fn _dual_elementwise_impl[
+def _dual_elementwise_impl[
     simd_width: Int,
     Func0Type: ImplicitlyCopyable
     & RegisterPassable
@@ -451,7 +451,7 @@ fn _dual_elementwise_impl[
     context: DeviceContext,
 ) raises:
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         var s0 = trace_arg("shape_0", coord_to_index_list(shape_0))
         var s1 = trace_arg("shape_1", coord_to_index_list(shape_1))
         var vw = String(t"vector_width={simd_width}")

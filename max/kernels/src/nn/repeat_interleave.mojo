@@ -37,7 +37,7 @@ from std.utils import IndexList
 from std.utils import StaticTuple
 
 
-fn _collapse_dims_around_axis(
+def _collapse_dims_around_axis(
     shape: IndexList, axis: Int, out result: IndexList[3]
 ) raises:
     if axis >= shape.size:
@@ -60,7 +60,7 @@ fn _collapse_dims_around_axis(
 
 
 @inline(.always)
-fn _repeat_interleave_cpu[
+def _repeat_interleave_cpu[
     dtype: DType,
     type_repeats: DType,
 ](
@@ -141,7 +141,7 @@ fn _repeat_interleave_cpu[
     var offset_mapping_view = Span(offset_mapping)
 
     @inline(.always)
-    fn func[
+    def func[
         width: Int, alignment: Int = 1
     ](idx: Coord) {var offset_mapping_view, mut}:
         var output_index = rebind[IndexList[3]](coord_to_index_list(idx))
@@ -163,7 +163,7 @@ fn _repeat_interleave_cpu[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
 @__name(t"repeat_interleave_offset_map_{BLOCK_SIZE}")
-fn _repeat_offset_map_kernel[
+def _repeat_offset_map_kernel[
     type_repeats: DType,
     BLOCK_SIZE: Int,
     RepeatsLayout: TensorLayout,
@@ -224,7 +224,7 @@ fn _repeat_offset_map_kernel[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
 @__name(t"repeat_interleave_emit_{dtype}_{BLOCK_SIZE}")
-fn _repeat_interleave_emit_kernel[
+def _repeat_interleave_emit_kernel[
     dtype: DType,
     BLOCK_SIZE: Int,
     InputLayout: TensorLayout,
@@ -274,7 +274,7 @@ fn _repeat_interleave_emit_kernel[
     output_buffer.raw_store(flat, value)
 
 
-fn _repeat_interleave_gpu[
+def _repeat_interleave_gpu[
     dtype: DType,
     type_repeats: DType,
     target: StaticString,
@@ -342,7 +342,7 @@ fn _repeat_interleave_gpu[
             raise Error("all repeat values must be non-negative")
 
         @inline(.always)
-        fn scalar_func[width: Int, alignment: Int = 1](idx: Coord) {var}:
+        def scalar_func[width: Int, alignment: Int = 1](idx: Coord) {var}:
             var output_index = rebind[IndexList[3]](coord_to_index_list(idx))
             var input_index = output_index
             input_index[1] = output_index[1] // repeat_count
@@ -426,7 +426,7 @@ fn _repeat_interleave_gpu[
 
 
 @inline(.always)
-fn repeat_interleave[
+def repeat_interleave[
     dtype: DType,
     type_repeats: DType,
     //,
@@ -452,7 +452,7 @@ fn repeat_interleave[
 
 
 @inline(.always)
-fn repeat_interleave_shape[
+def repeat_interleave_shape[
     type_repeats: DType,
 ](
     input: TileTensor,

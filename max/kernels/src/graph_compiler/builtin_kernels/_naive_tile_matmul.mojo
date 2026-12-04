@@ -77,7 +77,7 @@ struct _ComputeFusionTileOp[
     var fusion: Self.FusionType
 
     @inline(.always)
-    fn __call__[
+    def __call__[
         dtype: DType,
         LayoutType: TensorLayout,
     ](
@@ -169,7 +169,7 @@ struct _NaiveMatmulTileAdapter[
     var tile_consumer: Self.TileConsumerType
 
     @inline(.always)
-    fn __call__(self) capturing:
+    def __call__(self) capturing:
         comptime TM = Self.tile_shape[0]
         comptime TN = Self.tile_shape[1]
 
@@ -252,7 +252,7 @@ struct _NaiveMatmulTileAdapter[
 @extensibility.register("mo.matmul", type="gpu", api="cuda", arch="sm_100a")
 struct MatmulTileSM100:
     @staticmethod
-    fn execute[
+    def execute[
         transpose_b: Bool,
         packed_b: Bool,
         has_epilogue_fusion: Bool,

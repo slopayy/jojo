@@ -46,7 +46,7 @@ from .smem import Depth512AttentionSMem
 
 
 @inline(.always)
-fn depth512_correction[
+def depth512_correction[
     MaskType: MHAMask,
     qkv_dtype: DType,
     config: Depth512SM100Config[qkv_dtype],
@@ -133,7 +133,7 @@ fn depth512_correction[
     # ---- Rescale helper (inlined for O_lo and O_hi) --------------------------
 
     @inline(.always)
-    fn rescale_o(o_tmem: TmemAddress, c_pair: SIMD[.float32, 2]):
+    def rescale_o(o_tmem: TmemAddress, c_pair: SIMD[.float32, 2]):
         """Double-buffered TMEM load/scale/store over o_cols columns."""
         var o_b0: Array[Scalar[accum_type], batch_size]
         var o_b1: Array[Scalar[accum_type], batch_size]

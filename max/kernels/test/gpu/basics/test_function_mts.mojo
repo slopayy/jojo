@@ -31,7 +31,7 @@ comptime gray_spec = StaticTensorSpec[int_dtype, 2, ...].get_unknown()
 comptime gray_layout = OutputTensor[static_spec=gray_spec].RuntimeLayout
 
 
-fn color_to_grayscale(
+def color_to_grayscale(
     rgb_tensor: TileTensor[int_dtype, rgb_layout, ImmutAnyOrigin],
     gray_tensor: TileTensor[int_dtype, gray_layout, MutAnyOrigin],
 ):
@@ -48,7 +48,7 @@ fn color_to_grayscale(
         gray_tensor[row, col] = gray.cast[int_dtype]()
 
 
-fn print_image(gray_tensor: TileTensor[int_dtype, ...]) raises:
+def print_image(gray_tensor: TileTensor[int_dtype, ...]) raises:
     """Prints the grayscale channel intensities."""
     comptime assert gray_tensor.flat_rank == 2
     for row in range(HEIGHT):
@@ -62,7 +62,7 @@ fn print_image(gray_tensor: TileTensor[int_dtype, ...]) raises:
         print("")
 
 
-fn test_color_to_grayscale() raises:
+def test_color_to_grayscale() raises:
     with DeviceContext() as ctx:
         var rgb_buffer = ctx.enqueue_create_buffer[int_dtype](
             HEIGHT * WIDTH * NUM_CHANNELS
@@ -120,7 +120,7 @@ fn test_color_to_grayscale() raises:
         _ = gray_buffer
 
 
-fn main() raises:
+def main() raises:
     # TODO(MOCO-2556): Use automatic discovery when it can handle global_idx.
     # TestSuite.discover_tests[__functions_in_module()]().run()
     var suite = TestSuite()

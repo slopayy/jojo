@@ -29,7 +29,7 @@ comptime NUM_CHUNKS = NUM_ROWS * CHUNKS_PER_ROW
 comptime NUM_SRC_ROWS = 1000
 
 
-fn _gather_rows_through_lds(
+def _gather_rows_through_lds(
     src: MutPointer[UInt8, MutAnyOrigin],
     indices: MutPointer[Int32, MutAnyOrigin],
     dst: MutPointer[UInt8, MutAnyOrigin],
@@ -61,11 +61,11 @@ fn _gather_rows_through_lds(
             dst[offset + i] = smem[offset + i]
 
 
-fn _value(row: Int, byte: Int) -> UInt8:
+def _value(row: Int, byte: Int) -> UInt8:
     return UInt8((row * 7 + byte) % 251)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime src_count = NUM_SRC_ROWS * ROW_BYTES
         comptime dst_count = NUM_ROWS * ROW_BYTES

@@ -30,11 +30,11 @@ from .mma import rdna_mma
 
 __extension AttentionRDNA:
     @inline(.always)
-    fn mha_prefill(mut self):
+    def mha_prefill(mut self):
         comptime assert Self.BK == 32, "BK must be 32 for RDNA"
 
         @inline(.always)
-        fn loop_over_kvcache[
+        def loop_over_kvcache[
             tile_size: Int
         ](kv_tile_start_row: Int, end: Int, not_last_iter: Bool) {mut self}:
             if self.mask_skip_and_advance(UInt32(kv_tile_start_row)):

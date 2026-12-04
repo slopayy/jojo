@@ -102,13 +102,13 @@ comptime DEPTH = 128
 
 
 @inline(.always)
-fn _V_fp32(key: Int, depth: Int) -> Float32:
+def _V_fp32(key: Int, depth: Int) -> Float32:
     # Smooth, distinct per (key, depth). Range ~[-0.3, 1.4].
     return (Float32(key) * 0.05 + Float32(depth) * 0.03 - 0.3) / 16.0
 
 
 @inline(.always)
-fn _P_fp32(key: Int, q: Int) -> Float32:
+def _P_fp32(key: Int, q: Int) -> Float32:
     # Post-softmax-like: small positives. Range ~[0.005, 0.1].
     return (Float32(key) * 0.001 + Float32(q) * 0.003 + 0.005) / 1.0
 
@@ -121,7 +121,7 @@ fn _P_fp32(key: Int, q: Int) -> Float32:
 
 
 @inline(.always)
-fn _quantize[T: DType](v: Float32) -> Scalar[T]:
+def _quantize[T: DType](v: Float32) -> Scalar[T]:
     comptime if T == .bfloat16:
         return rebind[Scalar[T]](BFloat16(v))
     else:
@@ -129,7 +129,7 @@ fn _quantize[T: DType](v: Float32) -> Scalar[T]:
 
 
 @inline(.always)
-fn _dequant_to_f32[T: DType](v: Scalar[T]) -> Float32:
+def _dequant_to_f32[T: DType](v: Scalar[T]) -> Float32:
     return v.cast[.float32]()
 
 
@@ -155,7 +155,7 @@ fn _dequant_to_f32[T: DType](v: Scalar[T]) -> Float32:
 # --------------------------------------------------------------------------- #
 
 
-fn kernel_pv_chain[
+def kernel_pv_chain[
     cfg: MhaConfigV2,
     T: DType,
 ](
@@ -253,7 +253,7 @@ fn kernel_pv_chain[
 # --------------------------------------------------------------------------- #
 
 
-fn test_pv_chain[T: DType](ctx: DeviceContext) raises -> Bool:
+def test_pv_chain[T: DType](ctx: DeviceContext) raises -> Bool:
     var dtype_name = "BF16" if T == DType.bfloat16 else "FP8"
     print("--- test_pv_chain[", dtype_name, "] ---")
 
@@ -497,7 +497,7 @@ fn test_pv_chain[T: DType](ctx: DeviceContext) raises -> Bool:
 # --------------------------------------------------------------------------- #
 
 
-fn main() raises:
+def main() raises:
     print("=" * 60)
     print("Phase 14e: load_V + mma_PV chain pure-FP32 reference test")
     print("=" * 60)

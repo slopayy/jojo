@@ -47,7 +47,7 @@ struct ParameterizedArray[T: Copyable & Deinitable](
         else:
             raise Error("Out of bounds")
 
-    fn write_to(
+    def write_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.T, Writable):
         writer.write("[")

@@ -37,14 +37,14 @@ from std.utils.index import Index
 from std.utils.numerics import nan
 
 
-fn _argmax_index(values: List[Float32]) -> Int:
+def _argmax_index(values: List[Float32]) -> Int:
     var acc = ArgMax[.float32, 1]()
     for i in range(len(values)):
         acc.accumulate[.float32, 1](Float32(values[i]), Int64(i))
     return Int(acc.reduce().acc_indices[0])
 
 
-fn _argmin_index(values: List[Float32]) -> Int:
+def _argmin_index(values: List[Float32]) -> Int:
     var acc = ArgMin[.float32, 1]()
     for i in range(len(values)):
         acc.accumulate[.float32, 1](Float32(values[i]), Int64(i))
@@ -66,7 +66,7 @@ qualifying worker pool. This index always lands past the first stripe,
 regardless of how many workers the host actually has."""
 
 
-fn _assert_reaches_splitk_tier() raises:
+def _assert_reaches_splitk_tier() raises:
     """Fails loudly instead of silently exercising the cooperative tier
     when the host's worker pool is too small to reach split-K."""
     comptime assert (
@@ -81,7 +81,7 @@ fn _assert_reaches_splitk_tier() raises:
     )
 
 
-fn _run_splitk_arg[
+def _run_splitk_arg[
     is_max: Bool, dtype: DType = DType.float32
 ](mut row: List[Scalar[dtype]]) raises -> Int:
     """Drives `reduce_argmax` (`is_max`) or `reduce_argmin` over `row` as a
@@ -93,13 +93,13 @@ fn _run_splitk_arg[
     var output_ptr = output_row.unsafe_ptr()
 
     @inline(.always)
-    fn input_fn[
+    def input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {input_ptr} -> SIMD[dtype, width]:
         return input_ptr.unsafe_load[width=width](Int(coords[1].value()))
 
     @inline(.always)
-    fn output_fn[
+    def output_fn[
         width: SIMDLength
     ](coords: Coord, val: SIMD[.int64, width]) {output_ptr}:
         output_ptr.unsafe_store[width=width](val)
@@ -115,15 +115,15 @@ fn _run_splitk_arg[
     return Int(output_row[0])
 
 
-fn test_argmax_plain() raises:
+def test_argmax_plain() raises:
     assert_equal(_argmax_index([1.0, 3.0, 2.0]), 1)
 
 
-fn test_argmax_ties_keep_lowest_index() raises:
+def test_argmax_ties_keep_lowest_index() raises:
     assert_equal(_argmax_index([2.0, 2.0, 1.0]), 0)
 
 
-fn test_argmax_skips_trailing_nan() raises:
+def test_argmax_skips_trailing_nan() raises:
     # The NaN arrives after the winner, so it must not displace it. Before the
     # fix the `le` compare took the NaN, and the `eq` in `reduce` then matched
     # no lane, emitting the `Int64.MAX` identity.
@@ -131,26 +131,26 @@ fn test_argmax_skips_trailing_nan() raises:
     assert_equal(_argmax_index([1.0, 2.0, nan_f32]), 1)
 
 
-fn test_argmax_all_nan_reports_zero() raises:
+def test_argmax_all_nan_reports_zero() raises:
     var nan_f32 = nan[.float32]()
     assert_equal(_argmax_index([nan_f32, nan_f32, nan_f32]), 0)
 
 
-fn test_argmin_plain() raises:
+def test_argmin_plain() raises:
     assert_equal(_argmin_index([3.0, 1.0, 2.0]), 1)
 
 
-fn test_argmin_skips_trailing_nan() raises:
+def test_argmin_skips_trailing_nan() raises:
     var nan_f32 = nan[.float32]()
     assert_equal(_argmin_index([2.0, 1.0, nan_f32]), 1)
 
 
-fn test_argmin_all_nan_reports_zero() raises:
+def test_argmin_all_nan_reports_zero() raises:
     var nan_f32 = nan[.float32]()
     assert_equal(_argmin_index([nan_f32, nan_f32, nan_f32]), 0)
 
 
-fn test_argmax_splitk_winner_in_non_first_split() raises:
+def test_argmax_splitk_winner_in_non_first_split() raises:
     """Places the winner outside the first split, so a cross-worker merge
     that finalizes partials too early or corrupts a partial slot reports
     a per-split index instead of the true one."""
@@ -160,7 +160,7 @@ fn test_argmax_splitk_winner_in_non_first_split() raises:
     assert_equal(_run_splitk_arg[is_max=True](row), _SPLITK_WINNER_IDX)
 
 
-fn test_argmin_splitk_winner_in_non_first_split() raises:
+def test_argmin_splitk_winner_in_non_first_split() raises:
     """See `test_argmax_splitk_winner_in_non_first_split`."""
     _assert_reaches_splitk_tier()
     var row = List(length=_SPLITK_AXIS_SIZE, fill=Float32(0))
@@ -168,5 +168,5 @@ fn test_argmin_splitk_winner_in_non_first_split() raises:
     assert_equal(_run_splitk_arg[is_max=False](row), _SPLITK_WINNER_IDX)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -38,7 +38,7 @@ from linalg.arch.amd.block_scaled_mma import (
 
 
 @inline(.always)
-fn _pack_e8m0_scale_word(value: Float32) -> Int32:
+def _pack_e8m0_scale_word(value: Float32) -> Int32:
     """Packs one exact E8M0 scale into all four bytes of the MFMA scale word.
 
     The CDNA4 block-scaled MFMA consumes its A-scale and B-scale operands as
@@ -61,7 +61,7 @@ fn _pack_e8m0_scale_word(value: Float32) -> Int32:
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(WARP_SIZE))
 )
-fn _mfma_32x32x64_kernel[
+def _mfma_32x32x64_kernel[
     BaselineLayout: TensorLayout,
     ScaledLayout: TensorLayout,
 ](
@@ -101,7 +101,7 @@ fn _mfma_32x32x64_kernel[
     scaled_out.store[width=16](Coord(lane, Idx[0]), scaled_acc)
 
 
-fn _run_mfma_32x32x64_smoke(ctx: DeviceContext) raises:
+def _run_mfma_32x32x64_smoke(ctx: DeviceContext) raises:
     """Launches the 32x32x64 MFMA kernel and asserts numeric correctness.
 
     Per-lane expectation: every accumulator element should be 64.0 in the
@@ -156,7 +156,7 @@ fn _run_mfma_32x32x64_smoke(ctx: DeviceContext) raises:
         )
 
 
-fn main() raises:
+def main() raises:
     var ctx = DeviceContext()
     comptime assert (
         ctx.default_device_info == MI355X

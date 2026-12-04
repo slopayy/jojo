@@ -48,16 +48,16 @@ comptime LOADER_DELAY_SEC = 0.1
 comptime TIMEOUT_NS = 10_000_000_000
 
 
-fn _unrelated[tag: Int]():
+def _unrelated[tag: Int]():
     """A distinct kernel per scenario, so each load is a first-time load."""
     pass
 
 
-fn _mark(start_ns: Int, label: String):
+def _mark(start_ns: Int, label: String):
     print("[", Float64(monotonic() - start_ns) / 1.0e6, "ms ] ", label, sep="")
 
 
-fn _abort_hung(name: StaticString) -> Never:
+def _abort_hung(name: StaticString) -> Never:
     abort(
         String(
             "scenario '",
@@ -73,7 +73,7 @@ fn _abort_hung(name: StaticString) -> Never:
 
 
 @inline(.never)
-fn _open_collective[
+def _open_collective[
     *, hold_window: Bool
 ](
     ctx0: DeviceContext,
@@ -89,7 +89,7 @@ fn _open_collective[
     """
 
     @inline(.always)
-    fn launch[index: Int]() raises {imm start_ns, imm label}:
+    def launch[index: Int]() raises {imm start_ns, imm label}:
         comptime if hold_window and index == 1:
             sleep(HOLD_WINDOW_SEC)
         _mark(start_ns, String(label, ": device ", index, " enqueued"))
@@ -97,7 +97,7 @@ fn _open_collective[
     _launch_device_collective[2](launch, [ctx0, ctx1])
 
 
-fn _run_scenario[
+def _run_scenario[
     tag: Int, *, inner_collective: Bool = False
 ](
     ctx0: DeviceContext,
@@ -118,7 +118,7 @@ fn _run_scenario[
 
     @inline(.always)
     @__parameter
-    __async fn opener() -> None:
+    __async def opener() -> None:
         _mark(start_ns, "opener: opening collective")
         try:
             _open_collective[hold_window=True](
@@ -130,7 +130,7 @@ fn _run_scenario[
 
     @inline(.always)
     @__parameter
-    __async fn loader() -> None:
+    __async def loader() -> None:
         comptime if inner_collective:
             _mark(start_ns, "loader: opening inner collective")
             try:
@@ -167,7 +167,7 @@ fn _run_scenario[
         raise collective_error.take()
 
 
-fn main() raises:
+def main() raises:
     assert_true(
         DeviceContext.number_of_devices() > 1, "must have multiple GPUs"
     )

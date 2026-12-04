@@ -30,7 +30,7 @@ from max.gpu.host import DeviceContext
 from std.io.io import _printf
 
 
-fn _kernel():
+def _kernel():
     # `print()` path: "test 12" + "\n" == 8 bytes.
     # CHECK: {{^}}test 12{{$}}
     print("test", 12)
@@ -45,7 +45,7 @@ fn _kernel():
     _printf["0123456789abcde\n"]()
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         ctx.enqueue_function[_kernel](grid_dim=1, block_dim=1)
         ctx.synchronize()

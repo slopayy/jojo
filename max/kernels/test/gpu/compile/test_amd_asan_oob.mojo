@@ -33,14 +33,14 @@ from std.sys import argv
 from max.gpu.host import DeviceContext
 
 
-fn bad_func(ptr: MutPointer[Int32, MutAnyOrigin], i_dev: Int32):
+def bad_func(ptr: MutPointer[Int32, MutAnyOrigin], i_dev: Int32):
     # `Int` is not device-passable; widen the fixed-width arg.
     var i = Int(i_dev)
     # Potential out of bounds access
     ptr[i] = 42
 
 
-fn test(ctx: DeviceContext, i: Int) raises:
+def test(ctx: DeviceContext, i: Int) raises:
     comptime n = 4
     var buf = ctx.enqueue_create_buffer[.int32](n)
 
@@ -49,7 +49,7 @@ fn test(ctx: DeviceContext, i: Int) raises:
     ctx.synchronize()
 
 
-fn main() raises:
+def main() raises:
     var i = atol(argv()[1])
     with DeviceContext() as ctx:
         test(ctx, i)

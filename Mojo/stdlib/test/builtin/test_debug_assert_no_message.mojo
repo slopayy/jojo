@@ -21,7 +21,7 @@ from std.reflection import SourceLocation, call_location
 
 
 # CHECK-LABEL: test_no_message
-fn main():
+def main():
     print("== test_no_message")
     # CHECK: test_debug_assert_no_message.mojo:27:10: Assert Error: assertion failed
     outer()
@@ -30,10 +30,10 @@ fn main():
 
 
 @inline(.always)
-fn outer():
+def outer():
     inner(call_location())
 
 
 @inline(.always)
-fn inner(location: SourceLocation):
+def inner(location: SourceLocation):
     debug_assert(False, location=location)

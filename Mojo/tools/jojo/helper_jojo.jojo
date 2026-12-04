@@ -1,0 +1,6 @@
+def jojo_dynamic_mul(a, b):
+    return a * b
+
+
+fn jojo_strict_inc(x: Int) -> Int:
+    return x + 1

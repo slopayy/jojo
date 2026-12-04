@@ -16,7 +16,7 @@
 from layout import TileTensor, row_major
 
 
-fn main():
+def main():
     var data = Array[Int32, 9](fill=0)
     var tensor = TileTensor(data, row_major[3, 3]())
 

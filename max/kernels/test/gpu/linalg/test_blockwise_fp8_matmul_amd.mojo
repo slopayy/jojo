@@ -40,7 +40,7 @@ from linalg.matmul.gpu.amd.blockwise_scaled_fp8_matmul_amd import (
 from std.utils.index import Index
 
 
-fn test_blockwise_fp8_matmul_amd[
+def test_blockwise_fp8_matmul_amd[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -266,7 +266,7 @@ fn test_blockwise_fp8_matmul_amd[
     print("   PASSED")
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Small shape: independent CPU fp32 oracle + tight fp32 band.
         test_blockwise_fp8_matmul_amd[.float32, check_cpu=True](

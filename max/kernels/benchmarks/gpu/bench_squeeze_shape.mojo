@@ -46,14 +46,14 @@ comptime NSYS_LAUNCHES = 200
 comptime shape_dtype = DType.int64
 
 
-fn _case_name[
+def _case_name[
     squeeze: Bool, rank: Int, num_indices: Int, indices_type: DType
 ]() -> String:
     var op = String("squeeze") if squeeze else String("unsqueeze")
     return String(t"{op}/rank={rank}/n={num_indices}/idx={indices_type}")
 
 
-fn _shape_indices(index_rank: Int, num_indices: Int) -> List[Int]:
+def _shape_indices(index_rank: Int, num_indices: Int) -> List[Int]:
     """Returns distinct, unsorted shape indices, every other one negative."""
     var step = max(index_rank // num_indices, 1)
     var dims = List[Int]()
@@ -68,7 +68,7 @@ fn _shape_indices(index_rank: Int, num_indices: Int) -> List[Int]:
     return dims^
 
 
-fn _reference(
+def _reference(
     squeeze: Bool, shape: List[Int], indices: List[Int], index_rank: Int
 ) -> List[Int]:
     var listed = List[Bool](length=index_rank, fill=False)
@@ -90,7 +90,7 @@ fn _reference(
     return out^
 
 
-fn run_case[
+def run_case[
     squeeze: Bool, rank: Int, num_indices: Int, indices_type: DType
 ](mut m: Bench, ctx: DeviceContext, nsys: Bool) raises:
     comptime out_rank = rank - num_indices if squeeze else rank + num_indices
@@ -137,7 +137,7 @@ fn run_case[
     ](out_dev.unsafe_ptr(), IndexList[1](out_rank))
 
     @inline(.always)
-    fn launch(ctx: DeviceContext) raises {imm}:
+    def launch(ctx: DeviceContext) raises {imm}:
         comptime if squeeze:
             SqueezeShape.execute[
                 target="gpu", dtype=shape_dtype, indices_type=indices_type
@@ -163,12 +163,12 @@ fn run_case[
         return
 
     @inline(.always)
-    fn bench_gpu(mut b: Bencher) raises {imm}:
+    def bench_gpu(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, launch, ctx)
 
     @inline(.always)
-    fn bench_e2e(mut b: Bencher) raises {imm}:
-        fn launch_and_sync() raises {imm}:
+    def bench_e2e(mut b: Bencher) raises {imm}:
+        def launch_and_sync() raises {imm}:
             launch(ctx)
             ctx.synchronize()
 
@@ -178,7 +178,7 @@ fn run_case[
     m.bench_function(bench_e2e, BenchId(name, "e2e"))
 
 
-fn run_op[
+def run_op[
     squeeze: Bool, indices_type: DType
 ](mut m: Bench, ctx: DeviceContext, nsys: Bool) raises:
     run_case[squeeze, 2, 1, indices_type](m, ctx, nsys)
@@ -191,7 +191,7 @@ fn run_op[
     run_case[squeeze, 64, 8, indices_type](m, ctx, nsys)
 
 
-fn main() raises:
+def main() raises:
     var nsys = False
     for arg in argv():
         if arg == "--nsys":

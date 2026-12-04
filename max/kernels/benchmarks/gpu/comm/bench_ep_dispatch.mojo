@@ -54,11 +54,11 @@ from std.sys import get_defined_int, default_accelerator
 #   EP_SKEW_S            Zipf exponent in thousandths (default 1000 = 1.0),
 #                        which reproduces the imbalance of routing captured
 #                        from a served MoE at 128 experts
-fn skew_enabled() -> Bool:
+def skew_enabled() -> Bool:
     return getenv("EP_SKEW") == "1"
 
 
-fn skew_exponent() raises -> Float64:
+def skew_exponent() raises -> Float64:
     var raw = getenv("EP_SKEW_S")
     if raw.byte_length() == 0:
         return 1.0
@@ -115,7 +115,7 @@ from linalg.fp4_utils import (
 )
 
 
-fn zipf_expert_weights[
+def zipf_expert_weights[
     n_experts: Int, n_ranks: Int
 ](s: Float64, out result: List[Float64]):
     """Per-expert sampling weight: Zipf popularity, balanced across GPUs.
@@ -162,7 +162,7 @@ fn zipf_expert_weights[
         filled[best] += 1
 
 
-fn fill_topk_ids[
+def fill_topk_ids[
     n_experts: Int, top_k: Int
 ](
     topk_ids: UnsafePointer[Int32, MutUntrackedOrigin],
@@ -178,7 +178,7 @@ fn fill_topk_ids[
     var uniform = len(cdf) == 0
 
     @inline(.always)
-    fn draw() {imm} -> Int32:
+    def draw() {imm} -> Int32:
         if uniform:
             return Int32(Int(random_float64(0.0, Float64(n_experts))))
         var u = random_float64(0.0, 1.0)
@@ -208,7 +208,7 @@ fn fill_topk_ids[
             row[k] = pick
 
 
-fn routing_cdf[n_experts: Int, n_ranks: Int](out result: List[Float64]) raises:
+def routing_cdf[n_experts: Int, n_ranks: Int](out result: List[Float64]) raises:
     """Cumulative sampling distribution, empty for the uniform mode."""
     result = List[Float64]()
     if not skew_enabled():
@@ -224,7 +224,7 @@ fn routing_cdf[n_experts: Int, n_ranks: Int](out result: List[Float64]) raises:
         result.append(acc)
 
 
-fn report_routing[
+def report_routing[
     n_experts: Int, n_ranks: Int, top_k: Int
 ](topk_ids: UnsafePointer[Int32, MutUntrackedOrigin], n_tokens: Int) -> None:
     """Prints the imbalance this run will actually see.
@@ -279,11 +279,11 @@ trait DispatchTestT(Deinitable):
     comptime n_tokens_per_rank: Int
     comptime TokenFormatType: TokenFormat
 
-    fn __init__(out self, list_of_ctx: List[DeviceContext]) raises:
+    def __init__(out self, list_of_ctx: List[DeviceContext]) raises:
         ...
 
     @inline(.always)
-    fn get_token_handler(
+    def get_token_handler(
         self,
         dev_idx: Int,
         slot_idx: Int,
@@ -346,7 +346,7 @@ struct NVFP4DispatchTest[
     var device_output_scales_bufs_list: List[DeviceBuffer[Self.scales_dtype]]
     var device_output_scales_offset_bufs_list: List[DeviceBuffer[.uint32]]
 
-    fn __init__(out self, list_of_ctx: List[DeviceContext]) raises:
+    def __init__(out self, list_of_ctx: List[DeviceContext]) raises:
         self.device_output_bufs_list = List[DeviceBuffer[Self.fp4_dtype]](
             capacity=Self.n_ranks
         )
@@ -379,7 +379,7 @@ struct NVFP4DispatchTest[
             )
 
     @inline(.always)
-    fn get_token_handler(
+    def get_token_handler(
         self,
         dev_idx: Int,
         slot_idx: Int,
@@ -444,7 +444,7 @@ struct BF16DispatchTest[
 
     var device_output_bufs_list: List[DeviceBuffer[.bfloat16]]
 
-    fn __init__(out self, list_of_ctx: List[DeviceContext]) raises:
+    def __init__(out self, list_of_ctx: List[DeviceContext]) raises:
         self.device_output_bufs_list = List[DeviceBuffer[.bfloat16]](
             capacity=Self.n_ranks
         )
@@ -456,7 +456,7 @@ struct BF16DispatchTest[
             )
 
     @inline(.always)
-    fn get_token_handler(
+    def get_token_handler(
         self,
         dev_idx: Int,
         slot_idx: Int,
@@ -524,7 +524,7 @@ struct MXDispatchTest[
     var device_output_bufs_list: List[DeviceBuffer[Self.quant_dtype]]
     var device_output_scales_bufs_list: List[DeviceBuffer[Self.scales_dtype]]
 
-    fn __init__(out self, list_of_ctx: List[DeviceContext]) raises:
+    def __init__(out self, list_of_ctx: List[DeviceContext]) raises:
         self.device_output_bufs_list = List[DeviceBuffer[Self.quant_dtype]](
             capacity=Self.n_ranks
         )
@@ -546,7 +546,7 @@ struct MXDispatchTest[
             )
 
     @inline(.always)
-    fn get_token_handler(
+    def get_token_handler(
         self,
         dev_idx: Int,
         slot_idx: Int,
@@ -569,7 +569,7 @@ struct MXDispatchTest[
         )
 
 
-fn bench_dispatch_common[
+def bench_dispatch_common[
     DispatchTestType: DispatchTestT,
     bench_e2e: Bool = False,
 ](list_of_ctx: List[DeviceContext]) raises:
@@ -697,46 +697,46 @@ fn bench_dispatch_common[
             )
 
     @inline(.always)
-    fn get_send_ptrs_tensor(slot_idx: Int, out result: TileTensor[.uint64, type_of(ptrs_layout), ImmutAnyOrigin]) raises {imm}:
+    def get_send_ptrs_tensor(slot_idx: Int, out result: TileTensor[.uint64, type_of(ptrs_layout), ImmutAnyOrigin]) raises {imm}:
         return type_of(result)(ptr=(send_ptrs_inputs + slot_idx * n_ranks).as_unsafe_any_origin(), layout=ptrs_layout)
 
     @inline(.always)
-    fn get_recv_ptrs_tensor(slot_idx: Int, out result: TileTensor[.uint64, type_of(ptrs_layout), ImmutAnyOrigin]) raises {imm}:
+    def get_recv_ptrs_tensor(slot_idx: Int, out result: TileTensor[.uint64, type_of(ptrs_layout), ImmutAnyOrigin]) raises {imm}:
         return type_of(result)( ptr=(recv_ptrs_inputs + slot_idx * n_ranks).as_unsafe_any_origin(), layout=ptrs_layout)
 
     @inline(.always)
-    fn get_recv_count_ptrs_tensor(slot_idx: Int, out result: TileTensor[.uint64, type_of(ptrs_layout), ImmutAnyOrigin]) raises {imm}:
+    def get_recv_count_ptrs_tensor(slot_idx: Int, out result: TileTensor[.uint64, type_of(ptrs_layout), ImmutAnyOrigin]) raises {imm}:
         return type_of(result)(ptr=(recv_count_ptrs_inputs + slot_idx * n_ranks).as_unsafe_any_origin(), layout=ptrs_layout)
 
     @inline(.always)
-    fn get_atomic_counters_tensor( dev_idx: Int, slot_idx: Int, out result: TileTensor[.int32, type_of(counters_layout), MutAnyOrigin]) raises {mut atomic_counters_list, imm}:
+    def get_atomic_counters_tensor( dev_idx: Int, slot_idx: Int, out result: TileTensor[.int32, type_of(counters_layout), MutAnyOrigin]) raises {mut atomic_counters_list, imm}:
         return type_of(result)(
             ptr=(atomic_counters_list[dev_idx].unsafe_ptr() + slot_idx * counters_size).as_unsafe_any_origin(), layout=counters_layout
         )
 
     @inline(.always)
-    fn get_topk_ids_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[.int32, type_of(topk_ids_layout), ImmutAnyOrigin]) raises {imm}:
+    def get_topk_ids_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[.int32, type_of(topk_ids_layout), ImmutAnyOrigin]) raises {imm}:
         return type_of(result)(ptr=(device_topk_bufs_list[dev_idx].unsafe_ptr() + slot_idx * n_tokens_per_rank * top_k).as_unsafe_any_origin(), layout=topk_ids_layout)
 
     @inline(.always)
-    fn get_input_tokens_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[input_type, type_of(input_tokens_layout), ImmutAnyOrigin]) raises {imm}:
+    def get_input_tokens_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[input_type, type_of(input_tokens_layout), ImmutAnyOrigin]) raises {imm}:
         return type_of(result)(ptr=(device_input_bufs_list[dev_idx].unsafe_ptr() + slot_idx * n_tokens_per_rank * hidden_size).as_unsafe_any_origin(), layout=input_tokens_layout)
 
     @inline(.always)
-    fn get_row_offsets_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[.uint32, type_of(row_offsets_layout), MutAnyOrigin]) raises {mut device_row_offsets_bufs_list, imm}:
+    def get_row_offsets_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[.uint32, type_of(row_offsets_layout), MutAnyOrigin]) raises {mut device_row_offsets_bufs_list, imm}:
         return type_of(result)(ptr=(device_row_offsets_bufs_list[dev_idx].unsafe_ptr() + slot_idx * (n_local_experts + 1)).as_unsafe_any_origin(), layout=row_offsets_layout)
 
     @inline(.always)
-    fn get_expert_ids_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[.int32, type_of(expert_ids_layout), MutAnyOrigin]) raises {mut device_expert_ids_bufs_list, imm}:
+    def get_expert_ids_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[.int32, type_of(expert_ids_layout), MutAnyOrigin]) raises {mut device_expert_ids_bufs_list, imm}:
         return type_of(result)(ptr=(device_expert_ids_bufs_list[dev_idx].unsafe_ptr() + slot_idx * n_local_experts).as_unsafe_any_origin(), layout=expert_ids_layout)
 
     @inline(.always)
-    fn get_src_token_info_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[.int32, type_of(src_token_info_layout), MutAnyOrigin]) raises {mut device_src_token_info_bufs_list, imm}:
+    def get_src_token_info_tensor(dev_idx: Int, slot_idx: Int, out result: TileTensor[.int32, type_of(src_token_info_layout), MutAnyOrigin]) raises {mut device_src_token_info_bufs_list, imm}:
         return type_of(result)(ptr=(device_src_token_info_bufs_list[dev_idx].unsafe_ptr() + slot_idx * max_recv_num_tokens * 2).as_unsafe_any_origin(), layout=src_token_info_layout)
     # fmt: on
 
     @inline(.always)
-    fn run_dispatch_async(dev_idx: Int, slot_idx: Int) raises {imm}:
+    def run_dispatch_async(dev_idx: Int, slot_idx: Int) raises {imm}:
         var ctx = list_of_ctx[dev_idx]
         ep_dispatch_async_kernel_api[
             token_fmt_type,
@@ -757,7 +757,7 @@ fn bench_dispatch_common[
         )
 
     @inline(.always)
-    fn run_dispatch_async_wait(dev_idx: Int, slot_idx: Int) raises {imm}:
+    def run_dispatch_async_wait(dev_idx: Int, slot_idx: Int) raises {imm}:
         var ctx = list_of_ctx[dev_idx]
         var format_handler = dispatch_test.get_token_handler(
             dev_idx, slot_idx, ctx
@@ -780,12 +780,12 @@ fn bench_dispatch_common[
         )
 
     @inline(.always)
-    fn run_e2e(dev_idx: Int, slot_idx: Int) raises {imm}:
+    def run_e2e(dev_idx: Int, slot_idx: Int) raises {imm}:
         run_dispatch_async(dev_idx, slot_idx)
         run_dispatch_async_wait(dev_idx, slot_idx)
 
     @inline(.always)
-    fn run_fused_dispatch(dev_idx: Int, slot_idx: Int) raises {imm}:
+    def run_fused_dispatch(dev_idx: Int, slot_idx: Int) raises {imm}:
         var ctx = list_of_ctx[dev_idx]
         var format_handler = dispatch_test.get_token_handler(
             dev_idx, slot_idx, ctx
@@ -813,7 +813,7 @@ fn bench_dispatch_common[
         )
 
     @inline(.always)
-    fn clean_up(dev_idx: Int) raises {imm}:
+    def clean_up(dev_idx: Int) raises {imm}:
         var ctx = list_of_ctx[dev_idx]
         ctx.enqueue_memset(atomic_counters_list[dev_idx], Int32(0))
         ctx.enqueue_memset(recv_count_bufs_list[dev_idx], UInt64.MAX_FINITE)
@@ -839,13 +839,13 @@ fn bench_dispatch_common[
     # First, bench the dispatch kernel overhead
 
     @inline(.always)
-    fn call_fn_dispatch(ctx: DeviceContext, cache_iter: Int) raises {imm}:
+    def call_fn_dispatch(ctx: DeviceContext, cache_iter: Int) raises {imm}:
         var dev_id = Int(ctx.id())
         run_dispatch_async(dev_id, cache_iter)
 
-    fn per_gpu_dispatch(i: Int) raises {mut results_b, imm}:
+    def per_gpu_dispatch(i: Int) raises {mut results_b, imm}:
         @inline(.always)
-        fn bench_iter(mut b: Bencher) raises {imm}:
+        def bench_iter(mut b: Bencher) raises {imm}:
             bencher_iter_custom(b, call_fn_dispatch, list_of_ctx[i])
 
         var bench_config = BenchConfig()
@@ -879,13 +879,13 @@ fn bench_dispatch_common[
         list_of_ctx[dev_i].synchronize()
 
     @inline(.always)
-    fn call_fn_dispatch_wait(ctx: DeviceContext, cache_iter: Int) raises {imm}:
+    def call_fn_dispatch_wait(ctx: DeviceContext, cache_iter: Int) raises {imm}:
         var dev_id = Int(ctx.id())
         run_dispatch_async_wait(dev_id, cache_iter)
 
-    fn per_gpu_dispatch_wait(i: Int) raises {mut results_b, imm}:
+    def per_gpu_dispatch_wait(i: Int) raises {mut results_b, imm}:
         @inline(.always)
-        fn bench_iter(mut b: Bencher) raises {imm}:
+        def bench_iter(mut b: Bencher) raises {imm}:
             bencher_iter_custom(b, call_fn_dispatch_wait, list_of_ctx[i])
 
         var bench_config = BenchConfig()
@@ -928,13 +928,13 @@ fn bench_dispatch_common[
         list_of_ctx[dev_i].synchronize()
 
     @inline(.always)
-    fn call_fn_e2e_split(ctx: DeviceContext, cache_iter: Int) raises {imm}:
+    def call_fn_e2e_split(ctx: DeviceContext, cache_iter: Int) raises {imm}:
         var dev_id = Int(ctx.id())
         run_e2e(dev_id, cache_iter + 1)
 
-    fn per_gpu_e2e_split(i: Int) raises {mut results_b, imm}:
+    def per_gpu_e2e_split(i: Int) raises {mut results_b, imm}:
         @inline(.always)
-        fn bench_iter(mut b: Bencher) raises {imm}:
+        def bench_iter(mut b: Bencher) raises {imm}:
             bencher_iter_custom(b, call_fn_e2e_split, list_of_ctx[i])
 
         # Slot 0 warms this rank up; the timed batch takes the rest, one
@@ -973,13 +973,13 @@ fn bench_dispatch_common[
         list_of_ctx[dev_i].synchronize()
 
     @inline(.always)
-    fn call_fn_e2e_fused(ctx: DeviceContext, cache_iter: Int) raises {imm}:
+    def call_fn_e2e_fused(ctx: DeviceContext, cache_iter: Int) raises {imm}:
         var dev_id = Int(ctx.id())
         run_fused_dispatch(dev_id, cache_iter + 1)
 
-    fn per_gpu_e2e_fused(i: Int) raises {mut results_b, imm}:
+    def per_gpu_e2e_fused(i: Int) raises {mut results_b, imm}:
         @inline(.always)
-        fn bench_iter(mut b: Bencher) raises {imm}:
+        def bench_iter(mut b: Bencher) raises {imm}:
             bencher_iter_custom(b, call_fn_e2e_fused, list_of_ctx[i])
 
         run_fused_dispatch(i, 0)
@@ -1015,7 +1015,7 @@ fn bench_dispatch_common[
         host_topk_ids_list[dev_idx].free()
 
 
-fn bench_dispatch_nvfp4[
+def bench_dispatch_nvfp4[
     hidden_size: Int,
     top_k: Int,
     n_experts: Int,
@@ -1039,7 +1039,7 @@ fn bench_dispatch_nvfp4[
     ](list_of_ctx)
 
 
-fn bench_dispatch_bf16[
+def bench_dispatch_bf16[
     hidden_size: Int,
     top_k: Int,
     n_experts: Int,
@@ -1061,7 +1061,7 @@ fn bench_dispatch_bf16[
     ](list_of_ctx)
 
 
-fn bench_dispatch_mxfp4[
+def bench_dispatch_mxfp4[
     hidden_size: Int,
     top_k: Int,
     n_experts: Int,
@@ -1085,7 +1085,7 @@ fn bench_dispatch_mxfp4[
     ](list_of_ctx)
 
 
-fn bench_dispatch_mxfp8[
+def bench_dispatch_mxfp8[
     hidden_size: Int,
     top_k: Int,
     n_experts: Int,
@@ -1112,7 +1112,7 @@ fn bench_dispatch_mxfp8[
     ](list_of_ctx)
 
 
-fn bench_all_formats[
+def bench_all_formats[
     n_ranks: Int, n_tokens_per_rank: Int, n_slots: Int
 ](list_of_ctx: List[DeviceContext]) raises:
     """Runs every token format this vendor dispatches with, at one shape."""
@@ -1170,7 +1170,7 @@ fn bench_all_formats[
         ](list_of_ctx)
 
 
-fn main() raises:
+def main() raises:
     comptime n_ranks = 8
 
     if enable_p2p():

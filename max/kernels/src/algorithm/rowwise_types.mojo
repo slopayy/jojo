@@ -38,7 +38,7 @@ from std.utils.coord import Coord, DynamicCoord
 
 
 @inline(.always)
-fn tile_alignment[dtype: DType, ws: Int, target: StaticString]() -> Int:
+def tile_alignment[dtype: DType, ws: Int, target: StaticString]() -> Int:
     """Alignment, **in elements**, a row-wise body's store — or its
     `input_fn`'s load — may assume for a width-`ws` tile of `dtype` on
     `target`.
@@ -163,7 +163,7 @@ struct ContextParams(TrivialRegisterPassable):
     the tier picker, never read by a body."""
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         axis: Int,
         emit_tile_width: Int,
@@ -259,7 +259,7 @@ struct Context[params: ContextParams](TrivialRegisterPassable):
 
     @staticmethod
     @inline(.always)
-    fn element_alignment[dtype: DType, ws: Int]() -> Int:
+    def element_alignment[dtype: DType, ws: Int]() -> Int:
         """Store/load alignment for a width-`ws` tile of `dtype` on this
         `Context`'s target — element-natural on CPU, SIMD-natural on GPU.
 
@@ -316,7 +316,7 @@ struct Context[params: ContextParams](TrivialRegisterPassable):
     `_PointwiseSplitkKernel` from the K+1-launch loop."""
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         partials_base: UnsafePointer[UInt8, MutUntrackedOrigin],
         counters_base: UnsafePointer[Int32, MutUntrackedOrigin],
@@ -348,7 +348,7 @@ struct Context[params: ContextParams](TrivialRegisterPassable):
 
     @staticmethod
     @inline(.always)
-    fn empty() -> Self:
+    def empty() -> Self:
         """Returns a `Context` with zeroed runtime fields. Used by CPU
         bodies and non-split-K GPU kernels.
 
@@ -369,7 +369,7 @@ struct Context[params: ContextParams](TrivialRegisterPassable):
         )
 
     @inline(.always)
-    fn partial_slot[
+    def partial_slot[
         S: AnyType
     ](self, slot: Int) -> UnsafePointer[S, MutUntrackedOrigin]:
         """Returns split-K partials slot `slot`, typed as `S`.
@@ -390,7 +390,7 @@ struct Context[params: ContextParams](TrivialRegisterPassable):
         return (self._partials_base + slot * _SPLITK_STATE_BYTES).bitcast[S]()
 
     @inline(.always)
-    fn row_partial[
+    def row_partial[
         S: AnyType
     ](self, split: Int) -> UnsafePointer[S, MutUntrackedOrigin]:
         """Returns split `split`'s partial for this row in the reduce-shaped
@@ -410,7 +410,7 @@ struct Context[params: ContextParams](TrivialRegisterPassable):
         )
 
     @inline(.always)
-    fn phase_partial[
+    def phase_partial[
         S: AnyType
     ](self, reduce_index: Int, split: Int) -> UnsafePointer[
         S, MutUntrackedOrigin
@@ -479,7 +479,7 @@ struct RowCoord[rank: Int](
 
     @inline(.always)
     @implicit
-    fn __init__(out self, row_coords: Coord):
+    def __init__(out self, row_coords: Coord):
         """Builds a handle from any `Coord`, dropping static dims.
 
         Args:
@@ -490,7 +490,7 @@ struct RowCoord[rank: Int](
         )
 
     @inline(.always)
-    fn write_axis[axis: Int](mut self, pos: Int):
+    def write_axis[axis: Int](mut self, pos: Int):
         """Sets the reduce axis to `pos`, in place.
 
         Parameters:
@@ -504,7 +504,7 @@ struct RowCoord[rank: Int](
         )
 
     @inline(.always)
-    fn at_axis[axis: Int](self, pos: Int) -> Self:
+    def at_axis[axis: Int](self, pos: Int) -> Self:
         """A copy with the reduce axis set to `pos`.
 
         Parameters:
@@ -522,7 +522,7 @@ struct RowCoord[rank: Int](
 
 
 @inline(.always)
-fn _num_outputs_excluding_axis[axis: Int](shape: Coord) -> Int:
+def _num_outputs_excluding_axis[axis: Int](shape: Coord) -> Int:
     """Product of `shape`'s dims other than `axis`.
 
     `total_size // axis_size` cannot supply that count when the reduce

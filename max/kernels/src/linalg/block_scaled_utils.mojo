@@ -20,7 +20,7 @@ from .fp4_utils import E4M3_MAXABS_RECIP
 
 
 @inline(.always)
-fn compute_mxfp8_block_scale[
+def compute_mxfp8_block_scale[
     scales_dtype: DType
 ](group_max: Float32) -> Tuple[Scalar[scales_dtype], Float32, Bool]:
     """Derives an MXFP8 E8M0 block scale and the reciprocal the data path applies.

@@ -32,7 +32,7 @@ from std.testing import assert_equal
 from std.testing import TestSuite
 
 
-fn test_count_leading_zeros() raises:
+def test_count_leading_zeros() raises:
     assert_equal(count_leading_zeros(-(2**59)), 0)
     assert_equal(count_leading_zeros(-(2**20)), 0)
     assert_equal(count_leading_zeros(-1), 0)
@@ -46,7 +46,7 @@ fn test_count_leading_zeros() raises:
     assert_equal(count_leading_zeros(2**59), 4)
 
 
-fn test_count_leading_zeros_simd() raises:
+def test_count_leading_zeros_simd() raises:
     comptime simd_width = 4
     comptime int8_t = DType.int8
     comptime int16_t = DType.int16
@@ -87,7 +87,7 @@ fn test_count_leading_zeros_simd() raises:
     assert_equal(alias7, SIMD[.uint8, 4](8, 8, 8, 8))
 
 
-fn test_count_trailing_zeros() raises:
+def test_count_trailing_zeros() raises:
     assert_equal(count_trailing_zeros(-(2**59)), 59)
     assert_equal(count_trailing_zeros(-(2**20)), 20)
     assert_equal(count_trailing_zeros(-1), 0)
@@ -100,7 +100,7 @@ fn test_count_trailing_zeros() raises:
     assert_equal(count_trailing_zeros(2**59), 59)
 
 
-fn test_count_trailing_zeros_simd() raises:
+def test_count_trailing_zeros_simd() raises:
     comptime simd_width = 4
     comptime int8_t = DType.int8
     comptime int16_t = DType.int16
@@ -138,7 +138,7 @@ fn test_count_trailing_zeros_simd() raises:
     )
 
 
-fn test_bit_reverse() raises:
+def test_bit_reverse() raises:
     assert_equal(bit_reverse(-(2**32)), 4294967295)
     assert_equal(bit_reverse(-1), -1)
     assert_equal(bit_reverse(0), 0)
@@ -148,7 +148,7 @@ fn test_bit_reverse() raises:
     assert_equal(bit_reverse(2**63), 1)
 
 
-fn test_bit_reverse_simd() raises:
+def test_bit_reverse_simd() raises:
     comptime simd_width = 4
     comptime int8_t = DType.int8
     comptime int16_t = DType.int16
@@ -178,7 +178,7 @@ fn test_bit_reverse_simd() raises:
     )
 
 
-fn test_byte_swap() raises:
+def test_byte_swap() raises:
     assert_equal(byte_swap(0x0000), 0x0000000000000000)
     assert_equal(byte_swap(0x0102), 0x0201000000000000)
     assert_equal(byte_swap(0x0201), 0x0102000000000000)
@@ -188,7 +188,7 @@ fn test_byte_swap() raises:
     assert_equal(byte_swap(0x23456789ABCDEF01), 0x01EFCDAB89674523)
 
 
-fn test_byte_swap_simd() raises:
+def test_byte_swap_simd() raises:
     comptime simd_width = 4
     comptime int8_t = DType.int8
     comptime int16_t = DType.int16
@@ -231,7 +231,7 @@ fn test_byte_swap_simd() raises:
     )
 
 
-fn test_pop_count() raises:
+def test_pop_count() raises:
     assert_equal(pop_count(-111444444), 51)
     assert_equal(pop_count(0), 0)
     assert_equal(pop_count(1), 1)
@@ -242,7 +242,7 @@ fn test_pop_count() raises:
     assert_equal(pop_count(3000000), 10)
 
 
-fn test_pop_count_simd() raises:
+def test_pop_count_simd() raises:
     comptime simd_width = 4
     comptime int8_t = DType.int8
     comptime int16_t = DType.int16
@@ -266,7 +266,7 @@ fn test_pop_count_simd() raises:
     assert_equal(pop_count(var4), SIMD[int64_t, simd_width](51, 0, 10, 1))
 
 
-fn test_bit_not_simd() raises:
+def test_bit_not_simd() raises:
     comptime simd_width = 4
     comptime int8_t = DType.int8
     comptime int16_t = DType.int16
@@ -299,7 +299,7 @@ fn test_bit_not_simd() raises:
     )
 
 
-fn test_bit_width() raises:
+def test_bit_width() raises:
     assert_equal(bit_width(-(2**59)), 59)
     assert_equal(bit_width(-2), 1)
     assert_equal(bit_width(-1), 0)
@@ -311,7 +311,7 @@ fn test_bit_width() raises:
     assert_equal(bit_width(2**59), 60)
 
 
-fn test_bit_width_simd() raises:
+def test_bit_width_simd() raises:
     comptime simd_width = 4
     comptime int8_t = DType.int8
     comptime int16_t = DType.int16
@@ -335,7 +335,7 @@ fn test_bit_width_simd() raises:
     assert_equal(bit_width(var4), SIMD[int64_t, simd_width](27, 0, 22, 60))
 
 
-fn test_next_power_of_two() raises:
+def test_next_power_of_two() raises:
     # test for Int
     assert_equal(next_power_of_two(Int(-(2**59))), 1)
     assert_equal(next_power_of_two(Int(-2)), 1)
@@ -359,7 +359,7 @@ fn test_next_power_of_two() raises:
     )
 
 
-fn test_next_power_of_two_simd() raises:
+def test_next_power_of_two_simd() raises:
     comptime simd_width = 4
     comptime int8_t = DType.int8
     comptime int16_t = DType.int16
@@ -401,7 +401,7 @@ fn test_next_power_of_two_simd() raises:
     )
 
 
-fn test_prev_power_of_two() raises:
+def test_prev_power_of_two() raises:
     assert_equal(prev_power_of_two(-(2**59)), 0)
     assert_equal(prev_power_of_two(-2), 0)
     assert_equal(prev_power_of_two(1), 1)
@@ -411,7 +411,7 @@ fn test_prev_power_of_two() raises:
     assert_equal(prev_power_of_two(2**59), 2**59)
 
 
-fn test_prev_power_of_two_simd() raises:
+def test_prev_power_of_two_simd() raises:
     comptime simd_width = 4
     comptime int8_t = DType.int8
     comptime int16_t = DType.int16
@@ -453,7 +453,7 @@ fn test_prev_power_of_two_simd() raises:
     )
 
 
-fn test_rotate_bits_int() raises:
+def test_rotate_bits_int() raises:
     assert_equal(rotate_bits_left[0](104), 104)
     assert_equal(rotate_bits_left[2](104), 416)
     assert_equal(rotate_bits_left[-2](104), 26)
@@ -467,7 +467,7 @@ fn test_rotate_bits_int() raises:
     assert_equal(rotate_bits_right[-8](104), 26624)
 
 
-fn test_rotate_bits_simd() raises:
+def test_rotate_bits_simd() raises:
     comptime simd_width = 1
     comptime dtype = DType.uint8
 
@@ -503,16 +503,16 @@ fn test_rotate_bits_simd() raises:
     assert_equal(rotate_bits_right[6](Scalar[dtype](96)), 129)
 
 
-fn _log2_floor(n: Int) -> Int:
+def _log2_floor(n: Int) -> Int:
     return Int(floor(log2(Float64(n))))
 
 
 @inline(.always)
-fn _log2_ceil(n: Scalar) -> type_of(n):
+def _log2_ceil(n: Scalar) -> type_of(n):
     return {ceil(log2(Float64(n)))}
 
 
-fn test_log2_floor() raises:
+def test_log2_floor() raises:
     for i in range(1, 100):
         assert_equal(
             log2_floor(i),
@@ -570,7 +570,7 @@ fn test_log2_floor() raises:
                 msg=String("mismatching value for the input value of ", i),
             )
 
-    fn _check_alias[n: Int](expected: Int) raises:
+    def _check_alias[n: Int](expected: Int) raises:
         comptime res = log2_floor(n)
         assert_equal(
             res,
@@ -591,7 +591,7 @@ fn test_log2_floor() raises:
     _check_alias[32](5)
 
 
-fn test_log2_ceil() raises:
+def test_log2_ceil() raises:
     assert_equal(log2_ceil(0), 0)
     for i in range(1, 100):
         assert_equal(
@@ -607,7 +607,7 @@ fn test_log2_ceil() raises:
             ),
         )
 
-    fn _check_alias[n: Int](expected: Int) raises:
+    def _check_alias[n: Int](expected: Int) raises:
         comptime res = log2_ceil(n)
         assert_equal(
             res,
@@ -629,7 +629,7 @@ fn test_log2_ceil() raises:
     _check_alias[32](5)
 
 
-fn test_log2_ceil32() raises:
+def test_log2_ceil32() raises:
     assert_equal(log2_ceil(Int32(0)), 0)
     for i in range(Int32(1), Int32(100)):
         assert_equal(
@@ -645,7 +645,7 @@ fn test_log2_ceil32() raises:
             ),
         )
 
-    fn _check_alias[n: Int32](expected: Int32) raises:
+    def _check_alias[n: Int32](expected: Int32) raises:
         comptime res = log2_ceil(n)
         assert_equal(
             res,
@@ -667,5 +667,5 @@ fn test_log2_ceil32() raises:
     _check_alias[32](5)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

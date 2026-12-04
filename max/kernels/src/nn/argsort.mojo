@@ -41,7 +41,7 @@ from std.utils.coord import Coord
 from std.utils.index import StaticTuple
 
 
-fn _argsort_cpu[
+def _argsort_cpu[
     *,
     ascending: Bool = True,
     IndicesEngine: TensorEngine = DefaultEngine[element_width=1],
@@ -66,7 +66,7 @@ fn _argsort_cpu[
     """
     comptime assert input.flat_rank == 1
 
-    fn fill_indices_iota[width: Int, alignment: Int = 1](offset: Coord) {var}:
+    def fill_indices_iota[width: Int, alignment: Int = 1](offset: Coord) {var}:
         indices.store(
             offset,
             iota[indices.dtype, width](
@@ -80,7 +80,7 @@ fn _argsort_cpu[
         DeviceContext(api="cpu"),
     )
 
-    fn cmp_fn(
+    def cmp_fn(
         a: Scalar[indices.dtype], b: Scalar[indices.dtype]
     ) {input} -> Bool:
         comptime assert a.dtype.is_integral()
@@ -100,7 +100,7 @@ fn _argsort_cpu[
 
 
 @inline(.always)
-fn _sentinel_val[dtype: DType, ascending: Bool]() -> Scalar[dtype]:
+def _sentinel_val[dtype: DType, ascending: Bool]() -> Scalar[dtype]:
     """
     Returns a sentinel value based on sort direction.
 
@@ -120,7 +120,7 @@ fn _sentinel_val[dtype: DType, ascending: Bool]() -> Scalar[dtype]:
 
 @__llvm_metadata(MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](256))
 @__name(t"bitonic_local_sort_{input_dtype}_{indices_dtype}_{ascending}")
-fn _bitonic_local_sort_kernel[
+def _bitonic_local_sort_kernel[
     input_dtype: DType,
     indices_dtype: DType,
     ascending: Bool,
@@ -214,7 +214,7 @@ fn _bitonic_local_sort_kernel[
 @__name(
     t"bitonic_merge_local_{input_dtype}_{indices_dtype}_{ascending}",
 )
-fn _bitonic_merge_local_kernel[
+def _bitonic_merge_local_kernel[
     input_dtype: DType,
     indices_dtype: DType,
     ascending: Bool,
@@ -295,7 +295,7 @@ fn _bitonic_merge_local_kernel[
     idxs.unsafe_store(gid, shared_idxs.unsafe_load(tid))
 
 
-fn _argsort_gpu_impl[
+def _argsort_gpu_impl[
     *,
     ascending: Bool = True,
     IndicesEngine: TensorEngine = DefaultEngine[element_width=1],
@@ -340,7 +340,7 @@ fn _argsort_gpu_impl[
         MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](BLOCK_SIZE)
     )
     @__name(t"bitonic_global_step_{ascending}")
-    fn bitonic_global_step(
+    def bitonic_global_step(
         indices_arg: TileTensor[
             indices.dtype,
             indices.LayoutType,
@@ -437,7 +437,7 @@ fn _argsort_gpu_impl[
         k *= 2
 
 
-fn _argsort_gpu[
+def _argsort_gpu[
     *,
     ascending: Bool = True,
     IndicesEngine: TensorEngine = DefaultEngine[element_width=1],
@@ -470,7 +470,7 @@ fn _argsort_gpu[
         var input_copy = TileTensor(input_copy_buffer, row_major(n))
 
         # Initialize indices with iota.
-        fn fill_indices_iota_no_padding[
+        def fill_indices_iota_no_padding[
             width: Int, alignment: Int = 1
         ](offset: Coord) {var}:
             var i = offset[0].value()
@@ -514,7 +514,7 @@ fn _argsort_gpu[
     )
 
     # Initialize indices with sequential values and copy input data to device
-    fn fill_indices_iota[width: Int, alignment: Int = 1](offset: Coord) {var}:
+    def fill_indices_iota[width: Int, alignment: Int = 1](offset: Coord) {var}:
         var i = Int(offset[0].value())
         if i < n:
             padded_indices.raw_store(
@@ -549,7 +549,7 @@ fn _argsort_gpu[
     _argsort_gpu_impl[ascending=ascending](padded_indices, padded_input, ctx)
 
     # Extract the unpadded indices from the padded indices.
-    fn extract_indices[width: Int, alignment: Int = 1](offset: Coord) {var}:
+    def extract_indices[width: Int, alignment: Int = 1](offset: Coord) {var}:
         indices.store(offset, padded_indices.load[width=width](offset))
 
     # Extract the unpadded indices from the padded indices.
@@ -564,7 +564,7 @@ fn _argsort_gpu[
     _ = padded_indices_buffer^
 
 
-fn _validate_argsort[
+def _validate_argsort[
     IndicesEngine: TensorEngine = DefaultEngine[element_width=1],
     InputEngine: TensorEngine = DefaultEngine[element_width=1],
 ](
@@ -586,7 +586,7 @@ fn _validate_argsort[
         raise "output and input must have the same length"
 
 
-fn argsort[
+def argsort[
     *,
     ascending: Bool = True,
     target: StaticString = "cpu",
@@ -627,7 +627,7 @@ fn argsort[
             return _argsort_gpu[ascending=ascending](output, input, ctx)
 
 
-fn argsort[
+def argsort[
     ascending: Bool = True,
     IndicesEngine: TensorEngine = DefaultEngine[element_width=1],
     InputEngine: TensorEngine = DefaultEngine[element_width=1],

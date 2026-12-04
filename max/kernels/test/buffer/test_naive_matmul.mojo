@@ -66,7 +66,7 @@
 from std.testing import TestSuite
 
 
-fn _test_my_naive_matmul[
+def _test_my_naive_matmul[
     size: Int, dtype: DType
 ](
     c: MutPointer[Scalar[dtype], _],
@@ -88,7 +88,7 @@ fn _test_my_naive_matmul[
             c[m * size + n] = c_val
 
 
-fn fill_a[size: Int](buf: MutPointer[Float32, _]):
+def fill_a[size: Int](buf: MutPointer[Float32, _]):
     """Fills the matrix with the values `row + 2*col`."""
 
     for i in range(size):
@@ -96,7 +96,7 @@ fn fill_a[size: Int](buf: MutPointer[Float32, _]):
             buf[i * size + j] = Float32(i + 2 * j)
 
 
-fn fill_b[size: Int](buf: MutPointer[Float32, _]):
+def fill_b[size: Int](buf: MutPointer[Float32, _]):
     """Fills the matrix with the values `row/(col + 1) + col`."""
 
     for i in range(size):
@@ -104,7 +104,7 @@ fn fill_b[size: Int](buf: MutPointer[Float32, _]):
             buf[i * size + j] = Float32(i // (j + 1) + j)
 
 
-fn print_matrix[size: Int](buf: ImmPointer[Float32, _]):
+def print_matrix[size: Int](buf: ImmPointer[Float32, _]):
     """Prints each element of the input matrix, element-wise."""
     for i in range(size):
         for j in range(size):
@@ -112,7 +112,7 @@ fn print_matrix[size: Int](buf: ImmPointer[Float32, _]):
 
 
 # CHECK-LABEL: _test_naive_matmul
-fn _test_naive_matmul[size: Int]():
+def _test_naive_matmul[size: Int]():
     print("== _test_naive_matmul")
     var c_stack = Array[Float32, size * size](fill=0)
     var c = c_stack.unsafe_ptr()
@@ -130,25 +130,25 @@ fn _test_naive_matmul[size: Int]():
     print_matrix[size](c)
 
 
-fn test_naive_matmul_2() raises:
+def test_naive_matmul_2() raises:
     # CHECK: 4.0
     _test_naive_matmul[2]()
 
 
-fn test_naive_matmul_4() raises:
+def test_naive_matmul_4() raises:
     # CHECK: 72.0
     _test_naive_matmul[4]()
 
 
-fn test_naive_matmul_8() raises:
+def test_naive_matmul_8() raises:
     # CHECK: 784.0
     _test_naive_matmul[8]()
 
 
-fn test_naive_matmul_16() raises:
+def test_naive_matmul_16() raises:
     # CHECK: 7200.0
     _test_naive_matmul[16]()
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

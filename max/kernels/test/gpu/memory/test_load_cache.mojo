@@ -17,7 +17,7 @@ from max.gpu.memory import CacheEviction, CacheOperation, load
 from std.testing import assert_equal, assert_true
 
 
-fn load_value[
+def load_value[
     *,
     dtype: DType = .uint32,
     width: Int = 1,
@@ -35,7 +35,7 @@ fn load_value[
     ](ptr)
 
 
-fn test_load() raises:
+def test_load() raises:
     assert_true(
         "ld.global "
         in _compile_code[
@@ -95,5 +95,5 @@ fn test_load() raises:
     )
 
 
-fn main() raises:
+def main() raises:
     test_load()

@@ -23,7 +23,7 @@ from std.utils.coord import Coord, coord_to_index_list
 from std.utils.index import IndexList, Index
 
 
-fn _linear_index[
+def _linear_index[
     rank: Int
 ](coords: IndexList[rank], shape: IndexList[rank]) -> Int:
     """Convert multi-dimensional coordinates to linear index (row-major)."""
@@ -36,10 +36,10 @@ fn _linear_index[
     return linear_idx
 
 
-fn test_elementwise() raises:
+def test_elementwise() raises:
     var ctx = DeviceContext(api="cpu")
 
-    fn run_elementwise[
+    def run_elementwise[
         numelems: Int,
         outer_rank: Int,
         shape: IndexList[outer_rank],
@@ -61,7 +61,7 @@ fn test_elementwise() raises:
             x += 1.0
 
         @inline(.always)
-        fn func[
+        def func[
             simd_width: Int, alignment: Int = 1
         ](idx: Coord) {var buffer1, var buffer2, var out_buffer}:
             var index = rebind[IndexList[outer_rank]](coord_to_index_list(idx))
@@ -96,7 +96,7 @@ fn test_elementwise() raises:
     run_elementwise[131072, 2, Index(1024, 128)](ctx)
 
 
-fn test_elementwise_implicit_runtime() raises:
+def test_elementwise_implicit_runtime() raises:
     var ctx = DeviceContext(api="cpu")
     var vector_stack = Array[Int, 20](fill={})
     var vector = Span(vector_stack)
@@ -105,7 +105,7 @@ fn test_elementwise_implicit_runtime() raises:
         vector.unsafe_ptr()[unsafe_offset=i] = Int(i)
 
     @inline(.always)
-    fn func[simd_width: Int, alignment: Int = 1](idx: Coord) {var vector}:
+    def func[simd_width: Int, alignment: Int = 1](idx: Coord) {var vector}:
         vector.unsafe_ptr()[unsafe_offset=idx[0].value()] = 42
 
     elementwise[simd_width=1](func, Coord(20), ctx)
@@ -114,7 +114,7 @@ fn test_elementwise_implicit_runtime() raises:
         assert_equal(vector.unsafe_ptr()[unsafe_offset=i], 42)
 
 
-fn test_indices_conversion() raises:
+def test_indices_conversion() raises:
     var shape = IndexList[4](3, 4, 5, 6)
     assert_equal(
         _get_start_indices_of_nth_subvolume[0](10, shape),
@@ -138,5 +138,5 @@ fn test_indices_conversion() raises:
     )
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

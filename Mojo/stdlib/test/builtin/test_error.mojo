@@ -15,18 +15,18 @@ from std.testing import assert_equal, TestSuite
 from test_utils import check_write_to
 
 
-fn raise_an_error() raises:
+def raise_an_error() raises:
     raise Error("MojoError: This is an error!")
 
 
-fn test_error_raising() raises:
+def test_error_raising() raises:
     try:
         raise_an_error()
     except e:
         assert_equal(String(e), "MojoError: This is an error!")
 
 
-fn test_from_and_to_string() raises:
+def test_from_and_to_string() raises:
     var my_string: String = "FOO"
     var error = Error(my_string)
     assert_equal(String(error), "FOO")
@@ -35,7 +35,7 @@ fn test_from_and_to_string() raises:
     assert_equal(repr(Error("err")), "Error('err')")
 
 
-fn test_error_reraise() raises:
+def test_error_reraise() raises:
     # `Error` is implicitly copyable, so re-raising doesn't need `raise e^`.
     try:
         try:
@@ -46,7 +46,7 @@ fn test_error_reraise() raises:
         assert_equal(String(e), "MojoError: This is an error!")
 
 
-fn test_error_implicit_copy() raises:
+def test_error_implicit_copy() raises:
     comptime consume = lambda (var error: Error) -> String: String(error)
 
     var error = Error("copy me")
@@ -54,10 +54,10 @@ fn test_error_implicit_copy() raises:
     assert_equal(String(error), "copy me")
 
 
-fn test_error_write_to() raises:
+def test_error_write_to() raises:
     check_write_to(Error("err"), expected="err", is_repr=False)
     check_write_to(Error("err"), expected="Error('err')", is_repr=True)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -22,7 +22,7 @@ from std.testing import *
 from std.utils.coord import Coord
 
 
-fn run_elementwise[
+def run_elementwise[
     dtype: DType,
     kernel_fn: def[dtype: DType, width: SIMDLength](
         SIMD[dtype, width]
@@ -45,7 +45,7 @@ fn run_elementwise[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=length)
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx: Coord) {var out_buffer, var in_buffer}:
         out_buffer.unsafe_ptr().unsafe_store[width=simd_width](
@@ -83,7 +83,7 @@ fn run_elementwise[
                 )
 
 
-fn test_rsqrt() raises:
+def test_rsqrt() raises:
     with DeviceContext() as ctx:
         run_elementwise[.float16, sqrt](ctx)
         run_elementwise[.float32, sqrt](ctx)
@@ -93,5 +93,5 @@ fn test_rsqrt() raises:
         run_elementwise[.float64, rsqrt](ctx)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

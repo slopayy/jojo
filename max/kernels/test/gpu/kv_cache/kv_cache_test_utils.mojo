@@ -36,7 +36,7 @@ from std.utils.coord import DynamicCoord
 comptime _LUT_TAIL_PAD = 16
 
 
-fn padded_lut_cols(cols: Int) -> Int:
+def padded_lut_cols(cols: Int) -> Int:
     """Mirror of `_padded_lut_cols` in
     `max/python/max/kv_cache/paged_kv_cache/cache_manager.py`.
 
@@ -49,7 +49,7 @@ fn padded_lut_cols(cols: Int) -> Int:
     return ((cols + 7) // 8) * 8 + _LUT_TAIL_PAD
 
 
-fn randperm(n: Int) -> List[Int]:
+def randperm(n: Int) -> List[Int]:
     """Return a uniformly random permutation of `[0, n)`.
 
     Builds the identity permutation `[0, n)` and shuffles it in place with the
@@ -73,7 +73,7 @@ fn randperm(n: Int) -> List[Int]:
     return perm^
 
 
-fn random_distinct(n: Int, k: Int) -> List[Int]:
+def random_distinct(n: Int, k: Int) -> List[Int]:
     """Sample `k` distinct integers uniformly without replacement from `[0, n)`.
 
     The first `k` elements of a uniform random permutation are themselves a
@@ -101,7 +101,7 @@ fn random_distinct(n: Int, k: Int) -> List[Int]:
     return perm^
 
 
-fn assert_no_nan_inf[
+def assert_no_nan_inf[
     dtype: DType, LayoutType: TensorLayout
 ](
     mut output: HostDeviceTileTensor[dtype, LayoutType],
@@ -156,33 +156,33 @@ struct _KVCacheTestTensor[dtype: DType, rank: Int](Copyable):
     var host_ptr: MutPointer[Scalar[Self.dtype], MutUntrackedOrigin]
     var device_buf: Optional[DeviceBuffer[Self.dtype]]
 
-    fn __init__(out self, shape: IndexList[Self.rank]):
+    def __init__(out self, shape: IndexList[Self.rank]):
         self.shape = shape
         self.host_ptr = alloc[Scalar[Self.dtype]](shape.flattened_length())
         self.device_buf = None
 
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         self.host_ptr.free()
 
-    fn copy_to_device(mut self, ctx: DeviceContext) raises:
+    def copy_to_device(mut self, ctx: DeviceContext) raises:
         self.device_buf = ctx.enqueue_create_buffer[Self.dtype](
             self.shape.flattened_length()
         )
         ctx.enqueue_copy(self.device_buf.value(), self.host_ptr)
 
-    fn host_tensor(self) -> Self.tensor_type:
+    def host_tensor(self) -> Self.tensor_type:
         return self._tensor(self.host_ptr)
 
-    fn device_tensor(self) -> Self.tensor_type:
+    def device_tensor(self) -> Self.tensor_type:
         return self._tensor(self.device_buf.value().unsafe_ptr())
 
-    fn host_tile_tensor(self) -> Self.tile_tensor_type:
+    def host_tile_tensor(self) -> Self.tile_tensor_type:
         return self.host_tensor()
 
-    fn device_tile_tensor(self) -> Self.tile_tensor_type:
+    def device_tile_tensor(self) -> Self.tile_tensor_type:
         return self.device_tensor()
 
-    fn _tensor(self, ptr: Pointer[Scalar[Self.dtype], _]) -> Self.tensor_type:
+    def _tensor(self, ptr: Pointer[Scalar[Self.dtype], _]) -> Self.tensor_type:
         return Self.tensor_type(
             ptr=ptr.as_imm().as_unsafe_any_origin(),
             layout=row_major(Coord(self.shape)),
@@ -198,7 +198,7 @@ struct CacheLengthsTable(Copyable):
     var max_seq_length_batch: Int
     var total_length: Int
 
-    fn __init__(out self, batch_size: Int):
+    def __init__(out self, batch_size: Int):
         self.batch_size = batch_size
         self.cache_lengths = type_of(self.cache_lengths)(Index(batch_size))
         self.input_row_offsets = type_of(self.input_row_offsets)(
@@ -208,7 +208,7 @@ struct CacheLengthsTable(Copyable):
         self.max_seq_length_batch = 0
         self.total_length = 0
 
-    fn _build(
+    def _build(
         mut self,
         prompt_lens: List[Int],
         cache_lens: List[Int],
@@ -244,7 +244,7 @@ struct CacheLengthsTable(Copyable):
             self.input_row_offsets.copy_to_device(ctx)
 
     @staticmethod
-    fn build(
+    def build(
         prompt_lens: List[Int],
         cache_lens: List[Int],
         ctx: Optional[DeviceContext],
@@ -258,7 +258,7 @@ struct CacheLengthsTable(Copyable):
 struct PagedLookupTable[page_size: Int](Copyable):
     var paged_lut: _KVCacheTestTensor[.uint32, 2]
 
-    fn __init__(
+    def __init__(
         out self, batch_size: Int, max_full_context_length: Int
     ) raises:
         # Pad the LUT inner dim to honor `PagedKVCache.populate`'s SIMD
@@ -272,7 +272,7 @@ struct PagedLookupTable[page_size: Int](Copyable):
             )
         )
 
-    fn _build(
+    def _build(
         mut self,
         prompt_lens: List[Int],
         cache_lens: List[Int],
@@ -306,7 +306,7 @@ struct PagedLookupTable[page_size: Int](Copyable):
             self.paged_lut.copy_to_device(ctx)
 
     @staticmethod
-    fn build(
+    def build(
         prompt_lens: List[Int],
         cache_lens: List[Int],
         max_full_context_length: Int,
@@ -319,7 +319,7 @@ struct PagedLookupTable[page_size: Int](Copyable):
         return paged_lut^
 
     @staticmethod
-    fn build[
+    def build[
         batch_size: Int
     ](
         prompt_lens: IndexList[batch_size],
@@ -328,7 +328,7 @@ struct PagedLookupTable[page_size: Int](Copyable):
         num_paged_blocks: Int,
         ctx: DeviceContext,
     ) raises -> Self:
-        fn _to_list(idx_list: IndexList) -> List[Int]:
+        def _to_list(idx_list: IndexList) -> List[Int]:
             var list = List[Int](capacity=idx_list.size)
             for i in range(idx_list.size):
                 list.append(idx_list[i])
@@ -342,14 +342,14 @@ struct PagedLookupTable[page_size: Int](Copyable):
             ctx,
         )
 
-    fn host_tensor(self) -> type_of(self.paged_lut).tensor_type:
+    def host_tensor(self) -> type_of(self.paged_lut).tensor_type:
         return self.paged_lut.host_tensor()
 
-    fn device_tensor(self) -> type_of(self.paged_lut).tensor_type:
+    def device_tensor(self) -> type_of(self.paged_lut).tensor_type:
         return self.paged_lut.device_tensor()
 
-    fn host_tile_tensor(self) -> type_of(self.paged_lut).tile_tensor_type:
+    def host_tile_tensor(self) -> type_of(self.paged_lut).tile_tensor_type:
         return self.paged_lut.host_tile_tensor()
 
-    fn device_tile_tensor(self) -> type_of(self.paged_lut).tile_tensor_type:
+    def device_tile_tensor(self) -> type_of(self.paged_lut).tile_tensor_type:
         return self.paged_lut.device_tile_tensor()

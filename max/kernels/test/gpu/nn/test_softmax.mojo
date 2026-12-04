@@ -38,7 +38,7 @@ from std.testing import assert_almost_equal, assert_true
 from std.utils import IndexList
 
 
-fn test_gpu_softmax(ctx: DeviceContext) raises:
+def test_gpu_softmax(ctx: DeviceContext) raises:
     print("== test_gpu_softmax")
 
     comptime type = DType.float32
@@ -68,12 +68,12 @@ fn test_gpu_softmax(ctx: DeviceContext) raises:
 
     @__parameter
     @__copy_capture(in_device)
-    fn input_fn_device[
+    def input_fn_device[
         _simd_width: Int
     ](coords: Coord) -> SIMD[type, _simd_width]:
         return in_device.load[width=_simd_width](coords)
 
-    fn input_fn_host[
+    def input_fn_host[
         _simd_width: Int
     ](coords: Coord) {var in_host} -> SIMD[type, _simd_width]:
         return in_host.load[width=_simd_width](coords)
@@ -112,7 +112,7 @@ fn test_gpu_softmax(ctx: DeviceContext) raises:
     _ = out_device_ptr
 
 
-fn test_gpu_softmax_half[test_type: DType](ctx: DeviceContext) raises:
+def test_gpu_softmax_half[test_type: DType](ctx: DeviceContext) raises:
     print("== test_gpu_softmax_half")
     comptime seed_val = 42
     seed(seed_val)
@@ -154,14 +154,14 @@ fn test_gpu_softmax_half[test_type: DType](ctx: DeviceContext) raises:
 
     @__parameter
     @__copy_capture(in_device_ref)
-    fn input_fn_ref[
+    def input_fn_ref[
         _simd_width: Int
     ](coords: Coord) -> SIMD[ref_type, _simd_width]:
         return in_device_ref.load[width=_simd_width](coords)
 
     @__parameter
     @__copy_capture(in_device_test)
-    fn input_fn_test[
+    def input_fn_test[
         _simd_width: Int
     ](coords: Coord) -> SIMD[test_type, _simd_width]:
         return in_device_test.load[width=_simd_width](coords)
@@ -196,7 +196,7 @@ fn test_gpu_softmax_half[test_type: DType](ctx: DeviceContext) raises:
     _ = in_device_ref
 
 
-fn test_gpu_softmax_warp_short_axis[
+def test_gpu_softmax_warp_short_axis[
     rank: Int,
     //,
     test_type: DType,
@@ -242,12 +242,12 @@ fn test_gpu_softmax_warp_short_axis[
 
     @__parameter
     @__copy_capture(in_device_test)
-    fn input_fn_device[
+    def input_fn_device[
         _simd_width: Int
     ](coords: Coord) -> SIMD[test_type, _simd_width]:
         return in_device_test.load[width=_simd_width](coords)
 
-    fn input_fn_host[
+    def input_fn_host[
         _simd_width: Int
     ](coords: Coord) {var in_host_test} -> SIMD[ref_type, _simd_width]:
         return in_host_test.load[width=_simd_width](coords).cast[ref_type]()
@@ -298,7 +298,7 @@ fn test_gpu_softmax_warp_short_axis[
     _ = out_device_test_ptr
 
 
-fn test_gpu_softmax_verify_shapes[test_type: DType](ctx: DeviceContext) raises:
+def test_gpu_softmax_verify_shapes[test_type: DType](ctx: DeviceContext) raises:
     """Ported from `verify_softmax.py`: drives `test_gpu_softmax_warp_short_axis`
     over shapes that cross the `WARP_SIZE` boundary -- the warp-per-row fast
     path (inner axis <= WARP_SIZE) and the block-per-row path (> WARP_SIZE) --
@@ -330,7 +330,7 @@ fn test_gpu_softmax_verify_shapes[test_type: DType](ctx: DeviceContext) raises:
     test_gpu_softmax_warp_short_axis[test_type, IndexList[4](2, 4, 8, 128)](ctx)
 
 
-fn test_gpu_softmax_large_vocab[test_type: DType](ctx: DeviceContext) raises:
+def test_gpu_softmax_large_vocab[test_type: DType](ctx: DeviceContext) raises:
     """Exercises the vectorized path of the online op-level softmax, using a
     vocab-sized inner dimension (the case the Eagle/sampler softmax hits).
     """
@@ -363,14 +363,14 @@ fn test_gpu_softmax_large_vocab[test_type: DType](ctx: DeviceContext) raises:
 
     @__parameter
     @__copy_capture(in_device_ref)
-    fn input_fn_ref[
+    def input_fn_ref[
         _simd_width: Int
     ](coords: Coord) -> SIMD[ref_type, _simd_width]:
         return in_device_ref.load[width=_simd_width](coords)
 
     @__parameter
     @__copy_capture(in_device_test)
-    fn input_fn_test[
+    def input_fn_test[
         _simd_width: Int
     ](coords: Coord) -> SIMD[test_type, _simd_width]:
         return in_device_test.load[width=_simd_width](coords)
@@ -409,7 +409,7 @@ fn test_gpu_softmax_large_vocab[test_type: DType](ctx: DeviceContext) raises:
         assert_almost_equal(ref_val, test_val, atol=1e-2)
 
 
-fn test_gpu_softmax_masked_split[test_type: DType](ctx: DeviceContext) raises:
+def test_gpu_softmax_masked_split[test_type: DType](ctx: DeviceContext) raises:
     """Drives a `-inf`-masked large-vocab input through the split-K path of
     `_softmax_gpu` and checks it against `_softmax_cpu`.
 
@@ -462,12 +462,12 @@ fn test_gpu_softmax_masked_split[test_type: DType](ctx: DeviceContext) raises:
 
     @__parameter
     @__copy_capture(in_device)
-    fn input_fn_device[
+    def input_fn_device[
         _simd_width: Int
     ](coords: Coord) -> SIMD[test_type, _simd_width]:
         return in_device.load[width=_simd_width](coords)
 
-    fn input_fn_host[
+    def input_fn_host[
         _simd_width: Int
     ](coords: Coord) {var in_host} -> SIMD[ref_type, _simd_width]:
         return in_host.load[width=_simd_width](coords).cast[ref_type]()
@@ -521,13 +521,13 @@ fn test_gpu_softmax_masked_split[test_type: DType](ctx: DeviceContext) raises:
     _ = in_device
 
 
-fn test_gpu_logsoftmax(ctx: DeviceContext) raises:
+def test_gpu_logsoftmax(ctx: DeviceContext) raises:
     print("== test_gpu_logsoftmax")
 
     comptime type = DType.float32
     comptime rank = 3
 
-    fn _test_shape(shape: IndexList[rank]) raises {imm}:
+    def _test_shape(shape: IndexList[rank]) raises {imm}:
         var in_host_ptr = ctx.enqueue_create_host_buffer[type](
             shape.flattened_length()
         )
@@ -552,12 +552,12 @@ fn test_gpu_logsoftmax(ctx: DeviceContext) raises:
 
         @__parameter
         @__copy_capture(in_device)
-        fn input_fn_device[
+        def input_fn_device[
             _simd_width: Int
         ](coords: Coord) -> SIMD[type, _simd_width]:
             return in_device.load[width=_simd_width](coords)
 
-        fn input_fn_host[
+        def input_fn_host[
             _simd_width: Int
         ](coords: Coord) {var in_host} -> SIMD[type, _simd_width]:
             return in_host.load[width=_simd_width](coords)
@@ -605,7 +605,7 @@ fn test_gpu_logsoftmax(ctx: DeviceContext) raises:
     _test_shape(IndexList[rank](1, 1, 4))
 
 
-fn test_gpu_softmax_temperature[per_row: Bool](ctx: DeviceContext) raises:
+def test_gpu_softmax_temperature[per_row: Bool](ctx: DeviceContext) raises:
     """Test GPU softmax_with_temperature against CPU reference.
 
     Parameters:
@@ -671,7 +671,7 @@ fn test_gpu_softmax_temperature[per_row: Bool](ctx: DeviceContext) raises:
             scaled_host[row, col] = in_host[row, col] / temp_host_ptr[row]
     var ref_host_ptr = ctx.enqueue_create_host_buffer[type](length)
 
-    fn input_fn_cpu[
+    def input_fn_cpu[
         _simd_width: Int
     ](coords: Coord) {var scaled_host} -> SIMD[type, _simd_width]:
         return scaled_host.load[width=_simd_width](coords)
@@ -706,7 +706,7 @@ fn test_gpu_softmax_temperature[per_row: Bool](ctx: DeviceContext) raises:
     _ = scaled_host
 
 
-fn _online_softmax_scratch_kernel[
+def _online_softmax_scratch_kernel[
     OutputLayout: TensorLayout
 ](output: TileTensor[.float32, OutputLayout, MutAnyOrigin]) where (
     output.flat_rank == 2
@@ -751,7 +751,7 @@ fn _online_softmax_scratch_kernel[
         output[thread_idx.x, 4 * row + 3] = scores[0, row * frag_cols]
 
 
-fn test_online_softmax_scratch(ctx: DeviceContext) raises:
+def test_online_softmax_scratch(ctx: DeviceContext) raises:
     comptime frag_rows = 1 if WARP_SIZE == 32 else 4
     comptime frag_cols = 2 if WARP_SIZE == 32 else 1
     comptime count = 2 * WARP_SIZE * 4 * frag_rows
@@ -781,7 +781,7 @@ fn test_online_softmax_scratch(ctx: DeviceContext) raises:
             )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_online_softmax_scratch(ctx)
         test_gpu_softmax(ctx)

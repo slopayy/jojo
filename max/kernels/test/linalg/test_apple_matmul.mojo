@@ -42,13 +42,13 @@ comptime some_constant = 20
 comptime do_benchmarking = False
 
 
-fn bench_run(
+def bench_run(
     func: Some[ImplicitlyCopyable & (def() raises)],
 ) raises -> std.benchmark.Report:
     return std.benchmark.run(func, 2, 1_000_000, 1, 3)
 
 
-fn gemm_naive[
+def gemm_naive[
     transpose_b: Bool
 ](
     a: TileTensor[Engine=DefaultEngine[element_width=1], ...],
@@ -71,7 +71,7 @@ fn gemm_naive[
                 c[i, j] += a_val * b_val
 
 
-fn gemm_naive_elementwise[
+def gemm_naive_elementwise[
     transpose_b: Bool
 ](
     a: TileTensor[Engine=DefaultEngine[element_width=1], ...],
@@ -99,7 +99,7 @@ fn gemm_naive_elementwise[
             c[i, j] += Scalar[c.dtype](val)
 
 
-fn test_matmul[
+def test_matmul[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -168,7 +168,7 @@ fn test_matmul[
                 pack_transposed_b_ndbuffer[a_type, c_type](b, bp)
 
     @inline(.always)
-    fn bench_fn_matmul() raises {var}:
+    def bench_fn_matmul() raises {var}:
         if kernel_type_m != 0:
             _matmul_cpu[
                 transpose_b=transpose_b,
@@ -236,7 +236,7 @@ fn test_matmul[
     return errors
 
 
-fn test_matmul[
+def test_matmul[
     has_epilogue_fusion: Bool,
     *,
     a_type: DType,
@@ -303,7 +303,7 @@ fn test_matmul[
     @__parameter
     @inline(.always)
     @__copy_capture(c)
-    fn epilogue_fn[
+    def epilogue_fn[
         _type: DType, width: SIMDLength, *, alignment: Int = 1
     ](idx: Coord, val: SIMD[_type, width]) -> None:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -355,14 +355,14 @@ fn test_matmul[
     c0_ptr.free()
 
 
-fn test_shapes[
+def test_shapes[
     a_type: DType,
     b_type: DType,
     c_type: DType,
     b_packed: Bool,
     mixed_kernels: Bool,
 ]() raises:
-    fn test_shapes_helper[
+    def test_shapes_helper[
         transpose_b: Bool = False
     ](m: Int, n: Int, k: Int) raises:
         # Test without output fusion.
@@ -423,7 +423,7 @@ fn test_shapes[
     test_shapes_helper[True](1, 32768, 3072)
 
 
-fn test_types[b_packed: Bool, mixed_kernels: Bool]() raises:
+def test_types[b_packed: Bool, mixed_kernels: Bool]() raises:
     test_shapes[
         DType.float32,
         DType.float32,
@@ -433,7 +433,7 @@ fn test_types[b_packed: Bool, mixed_kernels: Bool]() raises:
     ]()
 
 
-fn bmm_naive(
+def bmm_naive(
     c: TileTensor[mut=True, Engine=DefaultEngine[element_width=1], ...],
     a: TileTensor[Engine=DefaultEngine[element_width=1], ...],
     b: TileTensor[Engine=DefaultEngine[element_width=1], ...],
@@ -465,7 +465,7 @@ fn bmm_naive(
                 c[batch, i, j] += Scalar[c.dtype](val)
 
 
-fn test_batched_matmul[
+def test_batched_matmul[
     has_lambda: Bool
 ](
     c: TileTensor[
@@ -519,7 +519,7 @@ fn test_batched_matmul[
     @__parameter
     @inline(.always)
     @__copy_capture(c)
-    fn epilogue_fn[
+    def epilogue_fn[
         _type: DType,
         width: SIMDLength,
         *,
@@ -529,7 +529,7 @@ fn test_batched_matmul[
         c.store(coords, rebind[SIMD[c.dtype, width]](val + some_constant))
 
     @inline(.always)
-    fn bench_fn_batched_matmul() raises {var}:
+    def bench_fn_batched_matmul() raises {var}:
         comptime if has_lambda:
             batched_matmul[
                 transpose_a=False,
@@ -599,7 +599,7 @@ fn test_batched_matmul[
     golden_ptr.free()
 
 
-fn test_batched_matmul(batch: Int, m: Int, n: Int, k: Int) raises:
+def test_batched_matmul(batch: Int, m: Int, n: Int, k: Int) raises:
     comptime c_type = DType.float32
     comptime a_type = DType.float32
     comptime b_type = DType.float32
@@ -623,7 +623,7 @@ fn test_batched_matmul(batch: Int, m: Int, n: Int, k: Int) raises:
     a_ptr.free()
 
 
-fn test_batched_matmul() raises:
+def test_batched_matmul() raises:
     for batch in [1, 2, 4, 9, 12]:
         test_batched_matmul(batch, 256, 1024, 4096)
         test_batched_matmul(batch, 4, 5, 6)
@@ -635,7 +635,7 @@ fn test_batched_matmul() raises:
         test_batched_matmul(batch, 2, 65, 1200)
 
 
-fn main() raises:
+def main() raises:
     test_types[b_packed=True, mixed_kernels=False]()
     test_types[b_packed=True, mixed_kernels=True]()
     test_types[b_packed=False, mixed_kernels=False]()

@@ -25,7 +25,7 @@ comptime ROT = 23
 
 
 @inline(.always)
-fn _folded_multiply(lhs: UInt64, rhs: UInt64) -> UInt64:
+def _folded_multiply(lhs: UInt64, rhs: UInt64) -> UInt64:
     """A fast function to emulate a folded multiply of two 64 bit uints.
 
     Args:
@@ -43,7 +43,7 @@ fn _folded_multiply(lhs: UInt64, rhs: UInt64) -> UInt64:
 
 
 @inline(.always)
-fn _read_small(data: ImmPointer[UInt8, _], length: Int) -> U128:
+def _read_small(data: ImmPointer[UInt8, _], length: Int) -> U128:
     """Produce a `SIMD[DType.uint64, 2]` value from data which is smaller than or equal to `8` bytes.
 
     Args:
@@ -91,7 +91,7 @@ struct AHasher[key: U256](Defaultable, Hasher):
     var pad: UInt64
     var extra_keys: U128
 
-    fn __init__(out self):
+    def __init__(out self):
         """Initialize the hasher."""
         comptime pi_key = Self.key ^ U256(
             0x243F_6A88_85A3_08D3,
@@ -103,7 +103,7 @@ struct AHasher[key: U256](Defaultable, Hasher):
         self.pad = pi_key[1]
         self.extra_keys = U128(pi_key[2], pi_key[3])
 
-    fn __init__(out self, seed: U256):
+    def __init__(out self, seed: U256):
         """Initializes the hasher with a runtime seed mixed into its keyed state.
 
         Same derivation as the zero-argument initializer, but XORs in
@@ -128,7 +128,7 @@ struct AHasher[key: U256](Defaultable, Hasher):
         self.extra_keys = U128(pi_key[2], pi_key[3])
 
     @inline(.always)
-    fn _update(mut self, new_data: UInt64):
+    def _update(mut self, new_data: UInt64):
         """Update the buffer value with new data.
 
         Args:
@@ -137,7 +137,7 @@ struct AHasher[key: U256](Defaultable, Hasher):
         self.buffer = _folded_multiply(new_data ^ self.buffer, MULTIPLE)
 
     @inline(.always)
-    fn _large_update(mut self, new_data: U128):
+    def _large_update(mut self, new_data: U128):
         """Update the buffer value with new data.
 
         Args:
@@ -147,7 +147,7 @@ struct AHasher[key: U256](Defaultable, Hasher):
         var combined = _folded_multiply(xored[0], xored[1])
         self.buffer = rotate_bits_left[ROT]((self.buffer + self.pad) ^ combined)
 
-    fn update(mut self, data: ImmSpan[Byte, _]):
+    def update(mut self, data: ImmSpan[Byte, _]):
         """Consume provided data to update the internal buffer.
 
         Args:
@@ -185,7 +185,7 @@ struct AHasher[key: U256](Defaultable, Hasher):
             var value = _read_small(ptr, length)
             self._large_update(value)
 
-    fn _update_with_simd(mut self, new_data: SIMD[_, _]):
+    def _update_with_simd(mut self, new_data: SIMD[_, _]):
         """Update the buffer value with new data.
 
         Args:
@@ -223,7 +223,7 @@ struct AHasher[key: U256](Defaultable, Hasher):
                     self._large_update(U128(u64_1, u64_2))
 
     @inline(.always)
-    fn finish(self) -> UInt64:
+    def finish(self) -> UInt64:
         """Computes the hash value based on all the previously provided data.
 
         Returns:
@@ -234,7 +234,7 @@ struct AHasher[key: U256](Defaultable, Hasher):
         return (folded << rot) | (folded >> ((UInt64(64) - rot) & UInt64(63)))
 
 
-fn hash_seeded_bytes(data: ImmSpan[Byte, _], seed: U256) -> UInt64:
+def hash_seeded_bytes(data: ImmSpan[Byte, _], seed: U256) -> UInt64:
     """Hashes a sequence of bytes with a runtime seed mixed into AHash's keyed state.
 
     Seeded analogue of `hash_bytes()`. An all-zero `seed` reproduces
@@ -255,7 +255,7 @@ fn hash_seeded_bytes(data: ImmSpan[Byte, _], seed: U256) -> UInt64:
 
 
 @deprecated("Use the `Span` based `hash_seeded_bytes()` overload instead")
-fn hash_seeded_bytes(data: ImmPointer[UInt8, _], n: Int, seed: U256) -> UInt64:
+def hash_seeded_bytes(data: ImmPointer[UInt8, _], n: Int, seed: U256) -> UInt64:
     """Hashes a sequence of bytes with a runtime seed mixed into AHash's keyed state.
 
     Seeded analogue of `hash_bytes()`. An all-zero `seed` reproduces
@@ -273,7 +273,7 @@ fn hash_seeded_bytes(data: ImmPointer[UInt8, _], n: Int, seed: U256) -> UInt64:
     return hash_seeded_bytes(Span(unsafe_ptr=data, length=n), seed)
 
 
-fn hash_seeded[T: Hashable](value: T, seed: U256) -> UInt64:
+def hash_seeded[T: Hashable](value: T, seed: U256) -> UInt64:
     """Hashes a `Hashable` value with a runtime seed mixed into AHash's keyed state.
 
     Seeded analogue of `hash(hashable)`. An all-zero `seed` reproduces

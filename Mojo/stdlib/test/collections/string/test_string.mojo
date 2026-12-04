@@ -30,7 +30,7 @@ from std.testing import (
 from std.testing import TestSuite
 
 
-fn test_constructors() raises:
+def test_constructors() raises:
     # Default construction
     assert_equal(0, String().byte_length())
     assert_true(not String())
@@ -60,7 +60,7 @@ fn test_constructors() raises:
     assert_equal(s5, "A")
 
 
-fn test_copy() raises:
+def test_copy() raises:
     var s0 = "find"
     var s1 = String(s0)
     s1.unsafe_as_bytes_mut().unsafe_ptr()[unsafe_offset=3] = Byte(ord("e"))
@@ -68,7 +68,7 @@ fn test_copy() raises:
     assert_equal("fine", s1)
 
 
-fn test_len() raises:
+def test_len() raises:
     # String length is in bytes, not codepoints.
     var s0 = "ನಮಸ್ಕಾರ"
 
@@ -82,7 +82,7 @@ fn test_len() raises:
     assert_equal(len(s1.codepoints()), 3)
 
 
-fn test_equality_operators() raises:
+def test_equality_operators() raises:
     var s0 = "abc"
     var s1 = "def"
     assert_equal(s0, s0)
@@ -103,7 +103,7 @@ fn test_equality_operators() raises:
     assert_not_equal(s0, "notabc")
 
 
-fn test_comparison_operators() raises:
+def test_comparison_operators() raises:
     var abc = "abc"
     var de = "de"
     var ABC = "ABC"
@@ -143,7 +143,7 @@ fn test_comparison_operators() raises:
     assert_true(String.__ge__("", ""))
 
 
-fn test_add() raises:
+def test_add() raises:
     var s1 = "123"
     var s2 = "abc"
     var s3 = s1 + s2
@@ -163,7 +163,7 @@ fn test_add() raises:
     assert_equal("123abc", "123" + s2)
 
 
-fn test_add_string_slice() raises:
+def test_add_string_slice() raises:
     var s1 = "123"
     var s2 = StringSlice("abc")
     var s3 = "abc"
@@ -176,7 +176,7 @@ fn test_add_string_slice() raises:
     assert_equal("123abcabc", s1)
 
 
-fn test_string_join() raises:
+def test_string_join() raises:
     var sep = ","
     var s0 = "abc"
     var s1 = sep.join([s0, s0, s0, s0])
@@ -204,7 +204,7 @@ fn test_string_join() raises:
     assert_equal(s6, "1,2,3")
 
 
-fn test_ord() raises:
+def test_ord() raises:
     # Regular ASCII
     assert_equal(ord("A"), 65)
     assert_equal(ord("Z"), 90)
@@ -252,7 +252,7 @@ fn test_ord() raises:
     assert_equal(ord("\377"), 0xFF)  # octal form of U+00FF
 
 
-fn test_chr() raises:
+def test_chr() raises:
     assert_equal("\0", chr(0))
     assert_equal("A", chr(65))
     assert_equal("a", chr(97))
@@ -262,7 +262,7 @@ fn test_chr() raises:
     assert_equal("🔥", chr(128293))
 
 
-fn test_string_indexing() raises:
+def test_string_indexing() raises:
     var str = "Hello Mojo!!"
 
     assert_equal("H", str[byte=0])
@@ -283,7 +283,7 @@ fn test_string_indexing() raises:
     assert_equal("😃🥰", str3[byte=4:12])
 
 
-fn test_atol() raises:
+def test_atol() raises:
     # base 10
     assert_equal(375, atol("375"))
     assert_equal(1, atol("001"))
@@ -422,7 +422,7 @@ fn test_atol() raises:
     assert_equal(Int.MIN, atol("-0x8000_0000_0000_0000", 16))
 
 
-fn test_atol_base_0() raises:
+def test_atol_base_0() raises:
     assert_equal(155, atol(" 155", base=0))
     assert_equal(155_155, atol("155_155 ", base=0))
 
@@ -479,7 +479,7 @@ fn test_atol_base_0() raises:
         _ = atol("0of_", base=0)
 
 
-fn test_atof() raises:
+def test_atof() raises:
     assert_equal(375.0, atof("375.f"))
     assert_equal(1.0, atof("001."))
     assert_equal(+5.0, atof(" +005."))
@@ -598,7 +598,7 @@ fn test_atof() raises:
         _ = atof("e5")  # Exponent with no mantissa
 
 
-fn test_calc_initial_buffer_size_int32() raises:
+def test_calc_initial_buffer_size_int32() raises:
     assert_equal(1, _calc_initial_buffer_size_int32(0))
     assert_equal(1, _calc_initial_buffer_size_int32(9))
     assert_equal(2, _calc_initial_buffer_size_int32(10))
@@ -610,7 +610,7 @@ fn test_calc_initial_buffer_size_int32() raises:
     assert_equal(10, _calc_initial_buffer_size_int32(4294967295))
 
 
-fn test_calc_initial_buffer_size_int64() raises:
+def test_calc_initial_buffer_size_int64() raises:
     assert_equal(1, _calc_initial_buffer_size_int64(0))
     assert_equal(1, _calc_initial_buffer_size_int64(9))
     assert_equal(2, _calc_initial_buffer_size_int64(10))
@@ -622,7 +622,7 @@ fn test_calc_initial_buffer_size_int64() raises:
     assert_equal(20, _calc_initial_buffer_size_int64(18446744073709551615))
 
 
-fn test_contains() raises:
+def test_contains() raises:
     var str = "Hello world"
 
     assert_true(str.__contains__(""))
@@ -635,7 +635,7 @@ fn test_contains() raises:
     assert_true("below" not in str)
 
 
-fn test_find() raises:
+def test_find() raises:
     var str = "Hello world"
 
     assert_equal(0, str.find(""))
@@ -658,7 +658,7 @@ fn test_find() raises:
     assert_equal(-1, String("abc").find("abcd"))
 
 
-fn test_replace() raises:
+def test_replace() raises:
     # Replace empty
     var s1 = "abc"
     assert_equal("xaxbxc", s1.replace("", "x"))
@@ -678,7 +678,7 @@ fn test_replace() raises:
     assert_equal("a  complex test case with some spaces", s3.replace("  ", " "))
 
 
-fn test_rfind() raises:
+def test_rfind() raises:
     var s1 = "hello world"
     # Basic usage.
     assert_equal(s1.rfind("world"), 6)
@@ -706,7 +706,7 @@ fn test_rfind() raises:
     # assert_equal(String("🔥🔥").rfind("🔥"), 1)
 
 
-fn test_split() raises:
+def test_split() raises:
     comptime S = StaticString
 
     # Should add all whitespace-like chars as one
@@ -787,7 +787,7 @@ fn test_split() raises:
     assert_equal(S(",").join(S("123").split("")), ",1,2,3,")
 
 
-fn test_splitlines() raises:
+def test_splitlines() raises:
     comptime S = String
     comptime L = List[StaticString]
 
@@ -850,7 +850,7 @@ fn test_splitlines() raises:
         )
 
 
-fn test_isspace() raises:
+def test_isspace() raises:
     assert_false(String().is_ascii_whitespace())
 
     # test all utf8 and unicode separators
@@ -889,7 +889,7 @@ fn test_isspace() raises:
         _ = sep
 
 
-fn test_ascii_aliases() raises:
+def test_ascii_aliases() raises:
     assert_true("a" in String.ASCII_LOWERCASE)
     assert_true("b" in String.ASCII_LOWERCASE)
     assert_true("y" in String.ASCII_LOWERCASE)
@@ -932,7 +932,7 @@ fn test_ascii_aliases() raises:
         assert_true(cp in String.PRINTABLE)
 
 
-fn test_rstrip() raises:
+def test_rstrip() raises:
     # with default rstrip chars
     var empty_string = String()
     assert_true(empty_string.rstrip() == "")
@@ -966,7 +966,7 @@ fn test_rstrip() raises:
     assert_true(str6.rstrip("Ò") == "eeeeÑ")
 
 
-fn test_lstrip() raises:
+def test_lstrip() raises:
     # with default lstrip chars
     var empty_string = String()
     assert_true(empty_string.lstrip() == "")
@@ -1000,7 +1000,7 @@ fn test_lstrip() raises:
     assert_true(str6.lstrip("Ò") == "Ñeeee")
 
 
-fn test_strip() raises:
+def test_strip() raises:
     # with default strip chars
     var empty_string = String()
     assert_true(empty_string.strip() == "")
@@ -1054,7 +1054,7 @@ fn test_strip() raises:
     assert_true(str6.strip("Ò") == "ÑeeeeÑ")
 
 
-fn test_strip_mutable_chars() raises:
+def test_strip_mutable_chars() raises:
     # `chars` is read-only, so a mutable argument must not be borrowed mutably;
     # otherwise it can't alias `self`, which is an interior slice of the string.
     var chars = String("hi")
@@ -1068,8 +1068,8 @@ fn test_strip_mutable_chars() raises:
     assert_equal(self_aliasing.strip(self_aliasing), "")
 
 
-fn test_hash() raises:
-    fn assert_hash_equals_literal_hash[s: StaticString]() raises:
+def test_hash() raises:
+    def assert_hash_equals_literal_hash[s: StaticString]() raises:
         assert_equal(hash(s), hash(String(s)))
 
     assert_hash_equals_literal_hash["a"]()
@@ -1087,7 +1087,7 @@ Pink: No! Darkness! (Pink is floating in the air)"""
     ]()
 
 
-fn test_startswith() raises:
+def test_startswith() raises:
     var str = "Hello world"
 
     assert_true(str.startswith("Hello"))
@@ -1098,7 +1098,7 @@ fn test_startswith() raises:
     assert_false(str.startswith("llo", 2, 3))
 
 
-fn test_endswith() raises:
+def test_endswith() raises:
     var str = "Hello world"
 
     assert_true(str.endswith(""))
@@ -1111,7 +1111,7 @@ fn test_endswith() raises:
     assert_false(str.endswith("llo", 2, 3))
 
 
-fn test_removeprefix() raises:
+def test_removeprefix() raises:
     assert_equal(StaticString("hello world").removeprefix(""), "hello world")
     assert_equal(StaticString("hello world").removeprefix("hello"), " world")
     assert_equal(
@@ -1123,7 +1123,7 @@ fn test_removeprefix() raises:
     )
 
 
-fn test_removesuffix() raises:
+def test_removesuffix() raises:
     assert_equal(StaticString("hello world").removesuffix(""), "hello world")
     assert_equal(StaticString("hello world").removesuffix("world"), "hello ")
     assert_equal(
@@ -1135,27 +1135,27 @@ fn test_removesuffix() raises:
     )
 
 
-fn test_intable() raises:
+def test_intable() raises:
     assert_equal(Int("123"), 123)
 
     with assert_raises():
         _ = Int("hi")
 
 
-fn test_string_mul() raises:
+def test_string_mul() raises:
     assert_equal("*" * 0, "")
     assert_equal("!" * 10, "!!!!!!!!!!")
     assert_equal("ab" * 5, "ababababab")
 
 
-fn test_indexing() raises:
+def test_indexing() raises:
     var a = "abc"
     assert_equal(a[byte=0], "a")
     assert_equal(a[byte=Int(1)], "b")
     assert_equal(a[byte=2], "c")
 
 
-fn test_string_codepoints_iter() raises:
+def test_string_codepoints_iter() raises:
     var s = "abc"
     var iter = s.codepoints()
     assert_equal(iter.__next__(), Codepoint.ord("a"))
@@ -1165,7 +1165,7 @@ fn test_string_codepoints_iter() raises:
         _ = iter.__next__()  # raises StopIteration
 
 
-fn test_string_char_slices_iter() raises:
+def test_string_char_slices_iter() raises:
     var s0 = "abc"
     var s0_iter = s0.codepoint_slices()
     assert_true(s0_iter.__next__() == "a")
@@ -1177,7 +1177,7 @@ fn test_string_char_slices_iter() raises:
     var vs = "123"
 
     # Borrow immutably
-    fn conc(vs: String) -> String:
+    def conc(vs: String) -> String:
         var c = String()
         for v in vs.codepoint_slices():
             c += v
@@ -1264,7 +1264,7 @@ fn test_string_char_slices_iter() raises:
         assert_equal(rev[item_idx], concat)
 
 
-fn test_format_args() raises:
+def test_format_args() raises:
     with assert_raises(contains="Index -1 not in *args"):
         _ = String("{-1} {0}").format("First")
 
@@ -1362,7 +1362,7 @@ fn test_format_args() raises:
     assert_equal("{0} {1} {0} {1}".format("{1}", "Mojo"), "{1} Mojo {1} Mojo")
 
 
-fn test_format_conversion_flags() raises:
+def test_format_conversion_flags() raises:
     assert_equal("{!r}".format(""), "''")
     var special_str = "a\nb\tc"
     assert_equal(
@@ -1445,7 +1445,7 @@ fn test_format_conversion_flags() raises:
         _ = String("{!r:d}").format(1)
 
 
-fn test_float_conversion() raises:
+def test_float_conversion() raises:
     # This is basically just a wrapper around atof which is
     # more throughouly tested above
     assert_equal(String("4.5").__float__(), 4.5)
@@ -1454,19 +1454,19 @@ fn test_float_conversion() raises:
         _ = Float64("not a float")
 
 
-fn test_slice_contains() raises:
+def test_slice_contains() raises:
     assert_true(StringSlice("hello world").__contains__("world"))
     assert_false(StringSlice("hello world").__contains__("not-found"))
 
 
-fn test_reserve() raises:
+def test_reserve() raises:
     var s = String()
     assert_equal(s.capacity_bytes(), 23)
     s.reserve_bytes(61)
     assert_equal(s.capacity_bytes(), 64)
 
 
-fn test_resize() raises:
+def test_resize() raises:
     var s = String()
     s.resize(100, 0)
     for c in s.codepoints():
@@ -1476,7 +1476,7 @@ fn test_resize() raises:
     assert_equal(s2, "😀")
 
 
-fn test_uninit_ctor() raises:
+def test_uninit_ctor() raises:
     var hello_len = "hello".byte_length()
     var s = String(unsafe_uninit_length=hello_len)
     unsafe_memcpy(
@@ -1509,7 +1509,7 @@ fn test_uninit_ctor() raises:
     assert_equal(s3._is_inline(), False)
 
 
-fn test_as_c_string_span_empty() raises:
+def test_as_c_string_span_empty() raises:
     var string = String()
     var cslice = string.as_c_string_span()
     assert_equal(string.byte_length(), 0)
@@ -1521,7 +1521,7 @@ fn test_as_c_string_span_empty() raises:
     assert_true(string.as_bytes() == cslice.as_bytes())
 
 
-fn test_as_c_string_span_inlined() raises:
+def test_as_c_string_span_inlined() raises:
     var string = String("a")
     var cslice = string.as_c_string_span()
     # Safe to index `string.byte_length()` as this has a nul terminator
@@ -1531,7 +1531,7 @@ fn test_as_c_string_span_inlined() raises:
     assert_true(string.as_bytes() == cslice.as_bytes())
 
 
-fn test_as_c_string_span_heap() raises:
+def test_as_c_string_span_heap() raises:
     var string = String("abcdefghijlmnopqrstuvwxyz")
     var cslice = string.as_c_string_span()
     # Safe to index `string.byte_length()` as this has a nul terminator
@@ -1541,11 +1541,11 @@ fn test_as_c_string_span_heap() raises:
     assert_true(string.as_bytes() == cslice.as_bytes())
 
 
-fn test_variadic_ctors() raises:
+def test_variadic_ctors() raises:
     var s = String("message", 42, 42.2, True, sep=", ")
     assert_equal(s, "message, 42, 42.2, True")
 
-    fn forward_variadic_pack[
+    def forward_variadic_pack[
         *Ts: Writable,
     ](*args: *Ts) -> String:
         return String(*args)
@@ -1554,7 +1554,7 @@ fn test_variadic_ctors() raises:
     assert_equal(s3, "1, 2.0, three")
 
 
-fn test_sso() raises:
+def test_sso() raises:
     # String literals are initially stored as indirect regardless of length
     var s = "hello"
     assert_equal(s.capacity_bytes(), 5)
@@ -1624,7 +1624,7 @@ fn test_sso() raises:
     assert_equal(s._is_inline(), True)
 
 
-fn test_copyinit() raises:
+def test_copyinit() raises:
     comptime sizes = (1, 2, 4, 8, 16, 32, 64, 128, 256, 512)
     assert_equal(len(sizes), 10)
     var test_current_size = 1
@@ -1642,7 +1642,7 @@ fn test_copyinit() raises:
     assert_equal(test_current_size, 1024)
 
 
-fn test_from_utf8_lossy() raises:
+def test_from_utf8_lossy() raises:
     # Test empty byte span
     var empty = String(from_utf8_lossy=List[Byte]())
     assert_equal(empty, "")
@@ -1665,7 +1665,7 @@ fn test_from_utf8_lossy() raises:
     var four_byte = String(from_utf8_lossy=[Byte(0xF0), 0x9F, 0x94, 0xA5])
     assert_equal(four_byte, "🔥")
 
-    fn replacement_bytes() -> List[Byte]:
+    def replacement_bytes() -> List[Byte]:
         # The byte sequence for the replacement character '�'
         return [Byte(0xEF), 0xBF, 0xBD]
 
@@ -1789,7 +1789,7 @@ fn test_from_utf8_lossy() raises:
     )
 
 
-fn test_from_utf8() raises:
+def test_from_utf8() raises:
     # Test empty byte span
     var empty = String(from_utf8=List[Byte]())
     assert_equal(empty, "")
@@ -1824,7 +1824,7 @@ fn test_from_utf8() raises:
             _ = String(from_utf8=Span(sequence))
 
 
-fn test_append_codepoint() raises:
+def test_append_codepoint() raises:
     var s = String()
     s.append(Codepoint.ord("a"))
     assert_equal(s, "a")
@@ -1839,12 +1839,12 @@ fn test_append_codepoint() raises:
     assert_equal(s.byte_length(), 8)
 
 
-fn test_string_zero_init() raises:
+def test_string_zero_init() raises:
     var s = String()
     assert_equal(Int(s._ptr_or_data), 0)
     assert_equal(s._len_or_data, 0)
     assert_equal(s._capacity_or_data, String.FLAG_IS_INLINE)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

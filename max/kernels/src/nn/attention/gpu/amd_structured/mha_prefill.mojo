@@ -49,14 +49,14 @@ from .mma import TiledMmaOp
 
 
 @inline(.always)
-fn barrier():
+def barrier():
     """Emits the AMD GPU `s.barrier` instruction to synchronize all waves in the workgroup.
     """
     llvm_intrinsic["llvm.amdgcn.s.barrier", NoneType]()
 
 
 @inline(.always)
-fn block_sync_lds_direct_load[*, vmcnt: UInt32 = 0]():
+def block_sync_lds_direct_load[*, vmcnt: UInt32 = 0]():
     """Waits for outstanding vector-memory instructions to complete before a direct LDS load.
 
     Parameters:
@@ -71,7 +71,7 @@ fn block_sync_lds_direct_load[*, vmcnt: UInt32 = 0]():
 
 
 __extension Attention:
-    fn mha_prefill(mut self):
+    def mha_prefill(mut self):
         """Unified gfx950 MHA prefill: BF16+FP8, any mask, depth∈{64,80,128,256,512}.
 
         See module docstring for the recipe.
@@ -189,7 +189,7 @@ __extension Attention:
         # =============================================================
 
         @inline(.always)
-        fn mma_qk() {imm}:
+        def mma_qk() {imm}:
             """All QK MMAs for the tile, reading K regs from SMEM."""
             self.zero_p_buffer[0]()
             comptime for strip in range(num_qk_strips):
@@ -212,7 +212,7 @@ __extension Attention:
                         )
 
         @inline(.always)
-        fn mma_pv() {imm}:
+        def mma_pv() {imm}:
             """All PV MMAs for the tile, reading V regs from SMEM."""
             comptime for strip in range(Self.BN // Self.BK):
                 comptime for k_mma in range(v_buffer.num_k_mmas2):
@@ -267,7 +267,7 @@ __extension Attention:
         # =============================================================
 
         @inline(.always)
-        fn process_tile[
+        def process_tile[
             slot: Int, has_next: Bool
         ]() {mut k_buffer, mut self, mut v_buffer, imm}:
             comptime next_slot = 1 - slot

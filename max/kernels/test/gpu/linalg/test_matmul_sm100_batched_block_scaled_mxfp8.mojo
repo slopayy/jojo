@@ -44,14 +44,14 @@ from layout import (
 from max.gpu.compute.arch.mma_nvidia_sm100 import UMMAKind
 
 
-fn simple_init() -> Bool:
+def simple_init() -> Bool:
     for arg in argv():
         if arg == "--simple-init":
             return True
     return False
 
 
-fn test_blackwell_block_scaled_matmul_tma_umma_warp_specialized[
+def test_blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     BatchType: CoordLike,
     MType: CoordLike,
     NType: CoordLike,
@@ -345,7 +345,7 @@ fn test_blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     _ = b_scales_device^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime dtype = DType.float8_e4m3fn
         comptime out_dtype = DType.bfloat16

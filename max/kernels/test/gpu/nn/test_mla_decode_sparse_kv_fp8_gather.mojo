@@ -86,7 +86,7 @@ comptime ATOL = Float64(0.2)
 comptime RTOL = Float64(0.2)
 
 
-fn _mismatch(got: Float64, expected: Float64) -> Bool:
+def _mismatch(got: Float64, expected: Float64) -> Bool:
     """Returns whether `got` is outside tolerance of `expected`.
 
     NaN compares false against every bound, so it is checked explicitly;
@@ -101,7 +101,7 @@ fn _mismatch(got: Float64, expected: Float64) -> Bool:
 comptime POISON_SCALE = Float32(1000.0)
 
 
-fn _gcd(a: Int, b: Int) -> Int:
+def _gcd(a: Int, b: Int) -> Int:
     var x = a
     var y = b
     while y != 0:
@@ -111,7 +111,7 @@ fn _gcd(a: Int, b: Int) -> Int:
     return x
 
 
-fn _coprime_multiplier(n: Int) -> Int:
+def _coprime_multiplier(n: Int) -> Int:
     """Returns a stride coprime with `n`, so a length-`n` ring is visited
     without repeats."""
     if n <= 1:
@@ -123,19 +123,19 @@ fn _coprime_multiplier(n: Int) -> Int:
 
 
 @always_inline
-fn _real_k_pattern(bi: Int, t: Int, d: Int) -> Float32:
+def _real_k_pattern(bi: Int, t: Int, d: Int) -> Float32:
     """Deterministic, bounded (well within fp8 e4m3 range) per-(batch, key
     position, dim) value used for every real (non-poisoned) KV cache row."""
     return Float32(((bi * 131 + t * 17 + d * 7) % 37) - 18) * 0.125
 
 
 @always_inline
-fn _q_pattern(bi: Int, h: Int, d: Int, num_heads: Int) -> Float32:
+def _q_pattern(bi: Int, h: Int, d: Int, num_heads: Int) -> Float32:
     var i = (bi * num_heads + h) * K_CACHE_DIM + d
     return Float32((i % 97) - 48) * 0.05
 
 
-fn _run_case[
+def _run_case[
     num_heads: Int,
     sparse_mla: Bool,
     use_derived_valid_lengths: Bool = False,
@@ -470,7 +470,7 @@ fn _run_case[
     _ = scalar_args_dev
 
 
-fn _oracle[
+def _oracle[
     num_heads: Int
 ](
     batch_size: Int,
@@ -527,7 +527,7 @@ fn _oracle[
             _ = toks
 
 
-fn _check[
+def _check[
     num_heads: Int,
     sparse_mla: Bool,
 ](
@@ -641,7 +641,7 @@ fn _check[
         print("  RED CONTROL FIRED AS EXPECTED (dense diverges from oracle)")
 
 
-fn _check_s_gt_1_guard(ctx: DeviceContext) raises:
+def _check_s_gt_1_guard(ctx: DeviceContext) raises:
     """Exercises the AMD sparse decode arm's S=1-only guard directly
     through `mla_decode_branch_fp8`: a ragged batch where every sequence
     has 2 query tokens (S=2, as MTP / speculative-decode verify would
@@ -835,7 +835,7 @@ fn _check_s_gt_1_guard(ctx: DeviceContext) raises:
 
     @__parameter
     @always_inline
-    fn kv_input_fn[width: Int](coords: IndexList[2]) -> SIMD[dtype, width]:
+    def kv_input_fn[width: Int](coords: IndexList[2]) -> SIMD[dtype, width]:
         comptime assert type_of(kv_in_tt).flat_rank == 2
         return kv_in_tt.load[width=width](Coord(coords))
 
@@ -889,7 +889,7 @@ fn _check_s_gt_1_guard(ctx: DeviceContext) raises:
     _ = scalar_args_dev
 
 
-fn _run_sentinel_case[
+def _run_sentinel_case[
     num_heads: Int,
     use_derived_valid_lengths: Bool = True,
     mask_ignores_topk: Bool = False,
@@ -1236,7 +1236,7 @@ fn _run_sentinel_case[
     _ = scratch_buf
 
 
-fn _oracle_sentinel[
+def _oracle_sentinel[
     num_heads: Int,
 ](
     batch_size: Int,
@@ -1298,7 +1298,7 @@ fn _oracle_sentinel[
             _ = toks
 
 
-fn _check_sentinel[
+def _check_sentinel[
     num_heads: Int,
     use_derived_valid_lengths: Bool = True,
     mask_ignores_topk: Bool = False,
@@ -1413,7 +1413,7 @@ fn _check_sentinel[
         print("  RED CONTROL FIRED AS EXPECTED (PaddingMask diverges)")
 
 
-fn _check_fused_matches_gather[
+def _check_fused_matches_gather[
     num_heads: Int
 ](
     batch_size: Int,
@@ -1455,7 +1455,7 @@ fn _check_fused_matches_gather[
     assert_true(mismatches == 0, "fused sparse rows differ from the gather")
 
 
-fn main() raises:
+def main() raises:
     # `PaddingMask` is AMD-only by design (mirrors mla_decode_branch_fp8's
     # own `default_accelerator().is_amd_gpu() and sparse_mla` gate): the SM100 native
     # decode kernel this file's `flare_mla_decoding` calls into on NVIDIA

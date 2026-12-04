@@ -23,7 +23,7 @@
 from std.sys.arg import argv
 
 
-fn main() raises:
+def main() raises:
     if len(argv()) <= 1:
         return
     var test = argv()[1]

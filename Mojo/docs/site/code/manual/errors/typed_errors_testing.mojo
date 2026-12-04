@@ -35,7 +35,7 @@ struct ValidationError(Copyable, Writable):
     var field: String
     var reason: String
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "ValidationError: ", self.reason, " (field: ", self.field, ")"
         )
@@ -48,7 +48,7 @@ struct ConfigError(Copyable, Writable):
     var key: String
     var message: String
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write("ConfigError[", self.key, "]: ", self.message)
 
 

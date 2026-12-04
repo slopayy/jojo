@@ -21,7 +21,7 @@ from max.gpu.host import DeviceContext
 # ========================== KERNEL CODE ==========================
 
 
-fn vec_add_kernel(
+def vec_add_kernel(
     a: UnsafePointer[Float32, MutUntrackedOrigin],
     b: UnsafePointer[Float32, MutUntrackedOrigin],
     c: UnsafePointer[Float32, MutUntrackedOrigin],
@@ -43,7 +43,7 @@ fn vec_add_kernel(
 # ========================== TEST CODE ==========================
 
 
-fn vec_add(
+def vec_add(
     a: UnsafePointer[Float32, MutUntrackedOrigin],
     b: UnsafePointer[Float32, MutUntrackedOrigin],
     c: UnsafePointer[Float32, MutUntrackedOrigin],

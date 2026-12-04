@@ -14,13 +14,13 @@
 # RUN: not %mojo %s 2>&1 | FileCheck %s
 
 
-fn test_cannot_cast_from_immutable_any_to_named[
+def test_cannot_cast_from_immutable_any_to_named[
     T: AnyType, mut: Bool, //, origin: Origin[mut=mut]
 ](p: Pointer[T, origin]):
     pass
 
 
-fn main() raises:
+def main() raises:
     var x = 42
 
     var p = Pointer(to=x).as_imm().as_unsafe_any_origin()

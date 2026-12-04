@@ -28,7 +28,7 @@ from std.memory import alloc
 # char*, size_t and const char* are the fixed arguments; the two arguments
 # after them are variadic.
 # CHECK-DAG: declare i32 @snprintf(ptr, i64, ptr, ...)
-fn format_into(buf: Pointer[c_char, _], size: Int) -> c_int:
+def format_into(buf: Pointer[c_char, _], size: Int) -> c_int:
     var fmt = "%d/%d".as_c_string_span()
     return external_call["snprintf", c_int, num_fixed_args=3](
         buf, size, fmt.ptr(), c_int(6), c_int(7)
@@ -37,18 +37,18 @@ fn format_into(buf: Pointer[c_char, _], size: Int) -> c_int:
 
 # A `None` count leaves the callee non-variadic.
 # CHECK-DAG: declare i64 @strlen(ptr)
-fn length_of(buf: Pointer[c_char, _]) -> Int:
+def length_of(buf: Pointer[c_char, _]) -> Int:
     return external_call["strlen", Int](buf)
 
 
 # A count of `0` declares a callee whose every argument is variadic, which a
 # `None` count cannot express.
 # CHECK-DAG: declare void @mojo_test_all_variadic(...)
-fn all_variadic(value: c_int):
+def all_variadic(value: c_int):
     external_call["mojo_test_all_variadic", NoneType, num_fixed_args=0](value)
 
 
-fn main():
+def main():
     var allocation = alloc[c_char]({count = 16}).into_managed()
     var buf = allocation.unsafe_ptr()
     print(Int(format_into(buf, 16)), length_of(buf))

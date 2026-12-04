@@ -18,11 +18,11 @@ from std.io.io import _fdopen
 from std.testing import testing, TestSuite
 
 
-fn test_read_until_delimiter_raises_eof() raises:
+def test_read_until_delimiter_raises_eof() raises:
     var stdin = _fdopen["r"](std.sys.stdin)
     with testing.assert_raises(contains="EOF"):
         _ = stdin.read_until_delimiter("\n")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -33,7 +33,7 @@ from std.sys import CompilationTarget
 
 
 @inline(.always)
-fn free(ptr: MutPointer[NoneType, ...]):
+def free(ptr: MutPointer[NoneType, ...]):
     # manually construct the call to free and attach the
     # correct attributes
     __mlir_op.`pop.external_call`[
@@ -45,7 +45,7 @@ fn free(ptr: MutPointer[NoneType, ...]):
 
 
 @inline(.always)
-fn free(ptr: OptionalPointer[mut=True, NoneType, MutAnyOrigin]):
+def free(ptr: OptionalPointer[mut=True, NoneType, MutAnyOrigin]):
     """Frees memory previously allocated by `malloc`, `calloc`, or `realloc`.
 
     This overload accepts an `Optional[Pointer]` because it is valid in
@@ -62,7 +62,7 @@ fn free(ptr: OptionalPointer[mut=True, NoneType, MutAnyOrigin]):
 
 
 @inline(.always)
-fn exit(status: c_int):
+def exit(status: c_int):
     external_call["exit", NoneType](status)
 
 
@@ -74,22 +74,22 @@ comptime FILE_ptr = OptionalPointer[NoneType, UntrackedOrigin[mut=True]]
 
 
 @inline(.always)
-fn fdopen(fd: c_int, mode: CStringSpan[_]) -> FILE_ptr:
+def fdopen(fd: c_int, mode: CStringSpan[_]) -> FILE_ptr:
     return external_call["fdopen", FILE_ptr](fd, mode)
 
 
 @inline(.always)
-fn fclose(stream: FILE_ptr) -> c_int:
+def fclose(stream: FILE_ptr) -> c_int:
     return external_call["fclose", c_int](stream)
 
 
 @inline(.always)
-fn fflush(stream: FILE_ptr) -> c_int:
+def fflush(stream: FILE_ptr) -> c_int:
     return external_call["fflush", c_int](stream)
 
 
 @inline(.always)
-fn popen(
+def popen(
     command: CStringSpan[_],
     type: CStringSpan[_],
 ) -> FILE_ptr:
@@ -97,12 +97,12 @@ fn popen(
 
 
 @inline(.always)
-fn pclose(stream: FILE_ptr) -> c_int:
+def pclose(stream: FILE_ptr) -> c_int:
     return external_call["pclose", c_int](stream)
 
 
 @inline(.always)
-fn setvbuf(
+def setvbuf(
     stream: FILE_ptr,
     buffer: MutPointer[c_char, _],
     mode: c_int,
@@ -130,7 +130,7 @@ struct BufferMode:
 
 
 @inline(.always)
-fn posix_spawnp[
+def posix_spawnp[
     argv_origin: ImmOrigin,
     //,
 ](
@@ -163,7 +163,7 @@ fn posix_spawnp[
 
 
 @inline(.always)
-fn _get_environ() -> (
+def _get_environ() -> (
     OptionalPointer[Optional[CStringSpan[ImmutAnyOrigin]], ImmutAnyOrigin]
 ):
     """Returns the process environment pointer (POSIX `environ`).
@@ -199,17 +199,17 @@ fn _get_environ() -> (
 
 
 @inline(.always)
-fn dup(oldfd: c_int) -> c_int:
+def dup(oldfd: c_int) -> c_int:
     return external_call["dup", c_int](oldfd)
 
 
 @inline(.always)
-fn dup2(oldfd: c_int, newfd: c_int) -> c_int:
+def dup2(oldfd: c_int, newfd: c_int) -> c_int:
     return external_call["dup2", c_int](oldfd, newfd)
 
 
 @inline(.always)
-fn execvp[
+def execvp[
     origin: ImmOrigin,
     //,
 ](
@@ -227,7 +227,7 @@ fn execvp[
 
 
 @inline(.always)
-fn vfork() -> c_int:
+def vfork() -> c_int:
     """[`vfork()`](https://pubs.opengroup.org/onlinepubs/009696799/functions/vfork.html).
     """
     return external_call["vfork", c_int]()
@@ -244,21 +244,21 @@ struct SignalCodes:
 
 
 @inline(.always)
-fn kill(pid: c_int, sig: c_int) -> c_int:
+def kill(pid: c_int, sig: c_int) -> c_int:
     """[`kill()`](https://pubs.opengroup.org/onlinepubs/9799919799/functions/kill.html)
     — send a signal to a process or group of processes."""
     return external_call["kill", c_int](pid, sig)
 
 
 @inline(.always)
-fn pipe(fildes: MutPointer[c_int, _]) -> c_int:
+def pipe(fildes: MutPointer[c_int, _]) -> c_int:
     """[`pipe()`](https://pubs.opengroup.org/onlinepubs/9799919799/functions/pipe.html) — create an interprocess channel.
     """
     return external_call["pipe", c_int](fildes)
 
 
 @inline(.always)
-fn close(fd: c_int) -> c_int:
+def close(fd: c_int) -> c_int:
     """[`close()`](https://pubs.opengroup.org/onlinepubs/9799919799/functions/close.html)
     — close a file descriptor.
     """
@@ -266,7 +266,7 @@ fn close(fd: c_int) -> c_int:
 
 
 @inline(.always)
-fn write(fd: c_int, buf: ImmOpaquePointer[_], nbyte: c_size_t) -> c_int:
+def write(fd: c_int, buf: ImmOpaquePointer[_], nbyte: c_size_t) -> c_int:
     """[`write()`](https://pubs.opengroup.org/onlinepubs/9799919799/functions/write.html)
     — write to a file descriptor.
     """
@@ -286,7 +286,7 @@ struct WaitFlags:
 
 # pid_t waitpid(pid_t pid, int *wstatus, int options);
 @inline(.always)
-fn waitpid(
+def waitpid(
     pid: c_pid_t,
     status: MutPointer[c_int, _],
     options: c_int,
@@ -312,7 +312,7 @@ struct FcntlFDFlags:
 
 
 @inline(.always)
-fn fcntl[*types: Intable](fd: c_int, cmd: c_int, *args: *types) -> c_int:
+def fcntl[*types: Intable](fd: c_int, cmd: c_int, *args: *types) -> c_int:
     """[`fcntl()`](https://pubs.opengroup.org/onlinepubs/9799919799/functions/fcntl.html)
     — file control.
     """
@@ -329,12 +329,12 @@ fn fcntl[*types: Intable](fd: c_int, cmd: c_int, *args: *types) -> c_int:
 
 
 @inline(.always)
-fn dlerror(out result: OptionalPointer[c_char, MutUntrackedOrigin]):
+def dlerror(out result: OptionalPointer[c_char, MutUntrackedOrigin]):
     result = external_call["dlerror", type_of(result)]()
 
 
 @inline(.always)
-fn dlopen(
+def dlopen(
     filename: OptionalPointer[mut=False, c_char, ImmUntrackedOrigin],
     flags: c_int,
 ) -> OptionalPointer[NoneType, MutUntrackedOrigin]:
@@ -344,12 +344,12 @@ fn dlopen(
 
 
 @inline(.always)
-fn dlclose(handle: OptionalPointer[mut=True, NoneType, _]) -> c_int:
+def dlclose(handle: OptionalPointer[mut=True, NoneType, _]) -> c_int:
     return external_call["dlclose", c_int](handle)
 
 
 @inline(.always)
-fn dlsym[
+def dlsym[
     # Default `dlsym` result is an OpaquePointer.
     result_type: AnyType = NoneType
 ](
@@ -360,7 +360,7 @@ fn dlsym[
     result = external_call["dlsym", type_of(result)](handle, name)
 
 
-fn realpath(
+def realpath(
     path: CStringSpan[_],
     resolved_path: MutPointer[c_char, _],
     out result: OptionalPointer[c_char, MutUntrackedOrigin],

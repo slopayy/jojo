@@ -59,7 +59,7 @@ comptime SENTINEL = UInt32(0xFFFFFFFF)
 
 
 @__llvm_metadata(`nvvm.cluster_dim`=cluster_shape)
-fn dsmem_smoke_kernel[
+def dsmem_smoke_kernel[
     P: Int, cluster_shape: StaticTuple[Int32, 3]
 ](output: MutPointer[UInt32, MutAnyOrigin]):
     # Static shared scratch, identically offset in every CTA — `mapa` rebases it
@@ -90,7 +90,7 @@ fn dsmem_smoke_kernel[
     cluster_sync()
 
 
-fn run_dsmem_test[P: Int](ctx: DeviceContext) raises:
+def run_dsmem_test[P: Int](ctx: DeviceContext) raises:
     var n = P * P * W
     var out_dev = ctx.enqueue_create_buffer[.uint32](n)
 
@@ -133,7 +133,7 @@ fn run_dsmem_test[P: Int](ctx: DeviceContext) raises:
     print("== dsmem cluster smoke P=", P, " OK")
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         run_dsmem_test[2](ctx)
         run_dsmem_test[4](ctx)

@@ -57,7 +57,7 @@ struct NoConvEpilogue(
     epilogue."""
 
     @inline(.always)
-    fn __call__(self, coords: Coord, f_size: Int):
+    def __call__(self, coords: Coord, f_size: Int):
         """Does nothing.
 
         Args:
@@ -129,7 +129,7 @@ struct ConvShape[rank: Int](TrivialRegisterPassable):
     var num_groups: Int
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         n: Int,
         input_dims: DynamicCoord[.int64, Self.rank],
@@ -158,7 +158,7 @@ struct ConvShape[rank: Int](TrivialRegisterPassable):
         self.num_groups = num_groups
 
     @inline(.always)
-    fn d(self) -> Int:
+    def d(self) -> Int:
         """Input depth."""
 
         comptime if Self.rank >= 3:
@@ -167,7 +167,7 @@ struct ConvShape[rank: Int](TrivialRegisterPassable):
             return 1
 
     @inline(.always)
-    fn h(self) -> Int:
+    def h(self) -> Int:
         """Input height."""
 
         comptime if Self.rank >= 2:
@@ -176,12 +176,12 @@ struct ConvShape[rank: Int](TrivialRegisterPassable):
             return 1
 
     @inline(.always)
-    fn w(self) -> Int:
+    def w(self) -> Int:
         """Input width."""
         return Int(self.input_dims[Self.rank - 1].value())
 
     @inline(.always)
-    fn do(self) -> Int:
+    def do(self) -> Int:
         """Output depth."""
 
         comptime if Self.rank >= 3:
@@ -190,7 +190,7 @@ struct ConvShape[rank: Int](TrivialRegisterPassable):
             return 1
 
     @inline(.always)
-    fn ho(self) -> Int:
+    def ho(self) -> Int:
         """Output height."""
 
         comptime if Self.rank >= 2:
@@ -199,12 +199,12 @@ struct ConvShape[rank: Int](TrivialRegisterPassable):
             return 1
 
     @inline(.always)
-    fn wo(self) -> Int:
+    def wo(self) -> Int:
         """Output width."""
         return Int(self.output_dims[Self.rank - 1].value())
 
     @inline(.always)
-    fn q(self) -> Int:
+    def q(self) -> Int:
         """Filter window depth."""
 
         comptime if Self.rank >= 3:
@@ -213,7 +213,7 @@ struct ConvShape[rank: Int](TrivialRegisterPassable):
             return 1
 
     @inline(.always)
-    fn r(self) -> Int:
+    def r(self) -> Int:
         """Filter window height."""
 
         comptime if Self.rank >= 2:
@@ -222,12 +222,12 @@ struct ConvShape[rank: Int](TrivialRegisterPassable):
             return 1
 
     @inline(.always)
-    fn s(self) -> Int:
+    def s(self) -> Int:
         """Filter window width."""
         return Int(self.filter_dims[Self.rank - 1].value())
 
     @inline(.always)
-    fn stride_at[axis: Int](self) -> Int:
+    def stride_at[axis: Int](self) -> Int:
         """Stride along `axis`.
 
         Parameters:
@@ -236,7 +236,7 @@ struct ConvShape[rank: Int](TrivialRegisterPassable):
         return Int(self.stride[axis].value())
 
     @inline(.always)
-    fn dilation_at[axis: Int](self) -> Int:
+    def dilation_at[axis: Int](self) -> Int:
         """Dilation along `axis`.
 
         Parameters:
@@ -245,34 +245,34 @@ struct ConvShape[rank: Int](TrivialRegisterPassable):
         return Int(self.dilation[axis].value())
 
     @inline(.always)
-    fn pad_d_lower(self) -> Int:
+    def pad_d_lower(self) -> Int:
         """Depth padding before the first input point."""
         return Int(self.pad_d[0].value())
 
     @inline(.always)
-    fn pad_h_lower(self) -> Int:
+    def pad_h_lower(self) -> Int:
         """Height padding above the first input row."""
         return Int(self.pad_h[0].value())
 
     @inline(.always)
-    fn pad_w_lower(self) -> Int:
+    def pad_w_lower(self) -> Int:
         """Width padding left of the first input column."""
         return Int(self.pad_w[0].value())
 
     @inline(.always)
-    fn filter_window_flat_size(self) -> Int:
+    def filter_window_flat_size(self) -> Int:
         return Int(self.filter_dims.product())
 
     @inline(.always)
-    fn input_image_flat_size(self) -> Int:
+    def input_image_flat_size(self) -> Int:
         return Int(self.input_dims.product())
 
     @inline(.always)
-    fn output_image_flat_size(self) -> Int:
+    def output_image_flat_size(self) -> Int:
         return Int(self.output_dims.product())
 
     @inline(.always)
-    fn output_space_dims(self) -> IndexList[Self.rank]:
+    def output_space_dims(self) -> IndexList[Self.rank]:
         # The compiler types the result as `IndexList[Int(len(tabulate(rank)))]`
         # and cannot prove that length equals `rank`, so reconcile the two.
         return rebind[IndexList[Self.rank]](
@@ -280,7 +280,7 @@ struct ConvShape[rank: Int](TrivialRegisterPassable):
         )
 
     @inline(.always)
-    fn output_flat_coord_to_input_offset(
+    def output_flat_coord_to_input_offset(
         self, n: Int, output_flat_coord: Int
     ) -> Int:
         comptime assert (
@@ -324,19 +324,19 @@ struct ConvShape[rank: Int](TrivialRegisterPassable):
                 return -1
 
     @inline(.always)
-    fn matmul_M(self) -> Int:
+    def matmul_M(self) -> Int:
         return self.n * self.output_image_flat_size() * self.num_groups
 
     @inline(.always)
-    fn matmul_N(self) -> Int:
+    def matmul_N(self) -> Int:
         return self.f // self.num_groups
 
     @inline(.always)
-    fn matmul_K(self) -> Int:
+    def matmul_K(self) -> Int:
         return self.c * self.filter_window_flat_size() // self.num_groups
 
     @inline(.always)
-    fn padded(self) -> Bool:
+    def padded(self) -> Bool:
         return (
             self.pad_w != coord[0, 0]
             or self.pad_h != coord[0, 0]
@@ -344,19 +344,19 @@ struct ConvShape[rank: Int](TrivialRegisterPassable):
         )
 
     @inline(.always)
-    fn c_per_group(self) -> Int:
+    def c_per_group(self) -> Int:
         """Returns the number of channels per group. Channel count must be divisible by group size.
         """
         return self.c // self.num_groups
 
     @inline(.always)
-    fn f_per_group(self) -> Int:
+    def f_per_group(self) -> Int:
         """Returns the number of filters per group. Filter count must be divisible by group size.
         """
         return self.f // self.num_groups
 
     @inline(.always)
-    fn f_to_group(self, f_idx: Int) -> Int:
+    def f_to_group(self, f_idx: Int) -> Int:
         """Given a global filter idx, returns the group idx of the group the filter belongs to.
 
         Args:
@@ -365,7 +365,7 @@ struct ConvShape[rank: Int](TrivialRegisterPassable):
         return f_idx // self.f_per_group()
 
     @inline(.always)
-    fn c_to_group(self, c_idx: Int) -> Int:
+    def c_to_group(self, c_idx: Int) -> Int:
         """Given a global channel idx, returns the group idx of the group the channel belongs to.
 
         Args:
@@ -374,7 +374,7 @@ struct ConvShape[rank: Int](TrivialRegisterPassable):
         return c_idx // self.c_per_group()
 
     @inline(.always)
-    fn f_in_group(self, f_idx: Int) -> Int:
+    def f_in_group(self, f_idx: Int) -> Int:
         """Given a global filter idx, returns the offset of the filter in its group.
 
         Args:
@@ -383,7 +383,7 @@ struct ConvShape[rank: Int](TrivialRegisterPassable):
         return f_idx % self.f_per_group()
 
     @inline(.always)
-    fn c_in_group(self, c_idx: Int) -> Int:
+    def c_in_group(self, c_idx: Int) -> Int:
         """Given a global channel idx, returns the offset of the channel in its group.
 
         Args:
@@ -393,7 +393,7 @@ struct ConvShape[rank: Int](TrivialRegisterPassable):
 
 
 @inline(.always)
-fn get_conv_shape[
+def get_conv_shape[
     rank: Int,
     filter_packed: Bool,
 ](
@@ -466,7 +466,7 @@ fn get_conv_shape[
 
 
 @inline(.always)
-fn get_conv_tile_size[dtype: DType]() -> Int:
+def get_conv_tile_size[dtype: DType]() -> Int:
     """Returns the convolution L2 cache tile size in elements for the target.
 
     The rule-of-thumb is one half of the L2 cache size, rounded up to a
@@ -495,7 +495,7 @@ fn get_conv_tile_size[dtype: DType]() -> Int:
 
 
 @inline(.always)
-fn get_conv_tile_shape[
+def get_conv_tile_shape[
     dtype: DType,
 ](c: Int, filter_window_size: Int, micro_kernel_width: Int,) -> IndexList[2]:
     """Compute the (c, f) tile shape in L2.
@@ -540,7 +540,7 @@ fn get_conv_tile_shape[
 
 
 @inline(.always)
-fn extend_shape[
+def extend_shape[
     rank: Int
 ](in_shape: IndexList[rank], first: Int, last: Int) -> IndexList[rank + 2]:
     """Extend input shape by inserting `first` and `last` at both ends.
@@ -564,7 +564,7 @@ fn extend_shape[
 
 
 @inline(.always)
-fn append_shape[
+def append_shape[
     rank: Int
 ](in_shape: IndexList[rank], last2nd: Int, last: Int) -> IndexList[rank + 2]:
     """Append input shape by inserting `last2nd` and `last` at the end.
@@ -588,7 +588,7 @@ fn append_shape[
 
 
 @inline(.always)
-fn reorder_padding[rank: Int](pad: IntTuple) -> IntTuple:
+def reorder_padding[rank: Int](pad: IntTuple) -> IntTuple:
     """Reorders padding entries into `(lower, upper)` pairs per dimension.
 
     Parameters:
@@ -625,7 +625,7 @@ struct ConvInfoStatic[rank: Int](Defaultable):
     var dilation: IntTuple
     var num_groups: Int
 
-    fn __init__(
+    def __init__(
         out self,
         pad: IntTuple,
         stride: IntTuple,
@@ -638,7 +638,7 @@ struct ConvInfoStatic[rank: Int](Defaultable):
         self.num_groups = num_groups
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         self.pad = IntTuple(num_elems=Self.rank * 2)
         _ = self.pad._fill(UNKNOWN_VALUE)
         self.stride = IntTuple(num_elems=Self.rank)
@@ -648,7 +648,7 @@ struct ConvInfoStatic[rank: Int](Defaultable):
         self.num_groups = UNKNOWN_VALUE
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         pad: IntTuple,
         stride: IntTuple,
@@ -670,7 +670,7 @@ struct ConvInfoStatic[rank: Int](Defaultable):
         self.num_groups = num_groups
 
     @inline(.always)
-    fn all_known(self) -> Bool:
+    def all_known(self) -> Bool:
         return (
             self.pad.all_known()
             and self.stride.all_known()
@@ -679,25 +679,25 @@ struct ConvInfoStatic[rank: Int](Defaultable):
         )
 
     @inline(.always)
-    fn pad_left(self) -> Int:
+    def pad_left(self) -> Int:
         # TODO: extend to 1d/3d.
         return Int(self.pad[1])
 
     @inline(.always)
-    fn pad_bottom(self) -> Int:
+    def pad_bottom(self) -> Int:
         # TODO: extend to 1d/3d.
         return Int(self.pad[0])
 
     @inline(.always)
-    fn strides(self) -> IndexList[2]:
+    def strides(self) -> IndexList[2]:
         return Index(self.stride[0], self.stride[1])
 
     @inline(.always)
-    fn dilations(self) -> IndexList[2]:
+    def dilations(self) -> IndexList[2]:
         return Index(self.dilation[0], self.dilation[1])
 
 
-fn get_direct_conv_micro_kernel_height() -> Int:
+def get_direct_conv_micro_kernel_height() -> Int:
     """Returns the micro-kernel height for direct convolution on the target CPU.
     """
     comptime if CompilationTarget.has_avx512f():
@@ -709,7 +709,7 @@ fn get_direct_conv_micro_kernel_height() -> Int:
     return 4
 
 
-fn get_direct_conv_micro_kernel_width() -> Int:
+def get_direct_conv_micro_kernel_width() -> Int:
     """Returns the micro-kernel width for direct convolution on the target CPU.
     """
     comptime if CompilationTarget.has_avx512f():
@@ -721,7 +721,7 @@ fn get_direct_conv_micro_kernel_width() -> Int:
     return 3
 
 
-fn get_micro_kernel_shape[
+def get_micro_kernel_shape[
     rank: Int, WO: Int, F: Int, conv_attr: ConvInfoStatic[rank], simd_size: Int
 ]() -> IndexList[2]:
     """Selects the `(height, width)` micro-kernel tile shape for the target.
@@ -853,7 +853,7 @@ struct ConvPartition(TrivialRegisterPassable):
     var c_size: Int
 
     @inline(.always)
-    fn empty(self) -> Bool:
+    def empty(self) -> Bool:
         # fmt: off
         return self.ng_size <= 0 or \
                self.f_size <= 0 or \
@@ -863,7 +863,7 @@ struct ConvPartition(TrivialRegisterPassable):
 
 
 @inline(.always)
-fn get_conv_num_tasks(num_threads: Int, conv_shape: ConvShape) -> Int:
+def get_conv_num_tasks(num_threads: Int, conv_shape: ConvShape) -> Int:
     """Returns the number of tasks to partition the convolution into.
 
     Scales the matmul-equivalent complexity by a minimum task size and clamps
@@ -887,7 +887,7 @@ fn get_conv_num_tasks(num_threads: Int, conv_shape: ConvShape) -> Int:
     return min(ceildiv(complexity, min_task_size), num_threads)
 
 
-fn get_conv_num_partitions[
+def get_conv_num_partitions[
     micro_kernel_w: Int, micro_kernel_f: Int
 ](num_threads: Int, conv_shape: ConvShape) -> IndexList[4]:
     """Partition the workload in (batch, C, F, HOWO) dimensions.
@@ -990,7 +990,7 @@ fn get_conv_num_partitions[
 
 
 @inline(.always)
-fn get_partition(
+def get_partition(
     task_id: Int,
     num_partitions: IndexList[4],
     conv_shape: ConvShape,
@@ -1074,11 +1074,11 @@ struct ConvAlgorithm(TrivialRegisterPassable):
     )  # TF filter layout for channels last input.
 
     @inline(.nodebug)
-    fn __eq__(self, rhs: ConvAlgorithm) -> Bool:
+    def __eq__(self, rhs: ConvAlgorithm) -> Bool:
         return self.value == rhs.value
 
     @inline(.nodebug)
-    fn __ne__(self, rhs: ConvAlgorithm) -> Bool:
+    def __ne__(self, rhs: ConvAlgorithm) -> Bool:
         return self.value != rhs.value
 
 
@@ -1088,7 +1088,7 @@ struct ConvAlgorithm(TrivialRegisterPassable):
 
 
 @inline(.always)
-fn align_down_residual(value: Int, alignment: Int) -> Int:
+def align_down_residual(value: Int, alignment: Int) -> Int:
     """Returns the remainder after aligning down value to alignment.
 
     Args:

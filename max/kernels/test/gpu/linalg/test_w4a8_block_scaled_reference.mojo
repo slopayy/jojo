@@ -43,7 +43,7 @@ from w4a8_block_scaled_matmul_harness import (
 )
 
 
-fn check_reference_against_grouped_kernel[
+def check_reference_against_grouped_kernel[
     N: Int, K: Int, realistic: Bool
 ](ctx: DeviceContext, M: Int) raises:
     """Runs one single-expert grouped W4A8 matmul and checks the reference."""
@@ -169,7 +169,7 @@ fn check_reference_against_grouped_kernel[
     _ = escale_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         check_reference_against_grouped_kernel[N=256, K=512, realistic=False](
             ctx, 128

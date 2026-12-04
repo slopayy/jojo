@@ -20,7 +20,7 @@ from std.testing import assert_almost_equal, assert_equal
 from nn.sampling import topk_topp_masked_probs, topk_topp_sampling_from_prob
 
 
-fn _u01(col: Int) -> Float64:
+def _u01(col: Int) -> Float64:
     var h = UInt64(col) * 0x9E3779B97F4A7C15 + 0xBF58476D1CE4E5B9
     h ^= h >> 30
     h *= 0xBF58476D1CE4E5B9
@@ -33,13 +33,13 @@ fn _u01(col: Int) -> Float64:
 comptime _HEAD = 5
 
 
-fn ulp_thin_tail_logit(row: Int, col: Int) -> Float64:
+def ulp_thin_tail_logit(row: Int, col: Int) -> Float64:
     if col < _HEAD:
         return -Float64(col + row) / Float64(_HEAD)
     return -30.0 - 0.5 * _u01(col + 7919 * row)
 
 
-fn expected_survivors(
+def expected_survivors(
     d: Int, k: Int, logits: List[Float64], min_p: Float64
 ) -> List[Bool]:
     var row_max = logits[0]
@@ -53,7 +53,7 @@ fn expected_survivors(
 
     var sorted_e = e.copy()
 
-    fn _greater_than(lhs: Float64, rhs: Float64) -> Bool:
+    def _greater_than(lhs: Float64, rhs: Float64) -> Bool:
         return lhs > rhs
 
     sort(sorted_e, _greater_than)
@@ -65,7 +65,7 @@ fn expected_survivors(
     return keep^
 
 
-fn check_row(
+def check_row(
     d: Int,
     k: Int,
     row: Int,
@@ -106,7 +106,7 @@ fn check_row(
     )
 
 
-fn make_logits(ctx: DeviceContext, rows: Int, d: Int) raises -> List[Float64]:
+def make_logits(ctx: DeviceContext, rows: Int, d: Int) raises -> List[Float64]:
     var out = List[Float64]()
     for row in range(rows):
         for col in range(d):
@@ -114,7 +114,7 @@ fn make_logits(ctx: DeviceContext, rows: Int, d: Int) raises -> List[Float64]:
     return out^
 
 
-fn run_masked_probs(
+def run_masked_probs(
     ctx: DeviceContext, rows: Int, d: Int, k: Int, top_p: Float32 = 1.0
 ) raises:
     var logits = make_logits(ctx, rows, d)
@@ -169,7 +169,7 @@ fn run_masked_probs(
     _ = top_k_dev^
 
 
-fn run_sampling_dist(
+def run_sampling_dist(
     ctx: DeviceContext, rows: Int, d: Int, k: Int, min_p: Float64 = 0.0
 ) raises:
     var logits = make_logits(ctx, rows, d)
@@ -259,7 +259,7 @@ fn run_sampling_dist(
     _ = min_p_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         for d in [4096, 8192, 32768]:
             for k in [1, _HEAD, 50, d - 1]:

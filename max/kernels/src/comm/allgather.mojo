@@ -166,7 +166,7 @@ comptime allgather_relay_tuning_table = Table(
 
 
 @inline(.always)
-fn _allgather_naive[
+def _allgather_naive[
     dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,
@@ -225,7 +225,7 @@ fn _allgather_naive[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
 @__name(t"allgather_p2p_{dtype}")
-fn _allgather_p2p_kernel[
+def _allgather_p2p_kernel[
     dtype: DType,
     rank: Int,
     ngpus: Int,
@@ -334,7 +334,7 @@ fn _allgather_p2p_kernel[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
 @__name(t"allgather_p2p_tma_{dtype}")
-fn _allgather_tma_kernel[
+def _allgather_tma_kernel[
     dtype: DType,
     ngpus: Int,
     *,
@@ -430,7 +430,7 @@ fn _allgather_tma_kernel[
 
 
 @inline(.always)
-fn _allgather_p2p_tma[
+def _allgather_p2p_tma[
     dtype: DType,
     ngpus: Int,
     domain_id: Int = 0,
@@ -495,7 +495,7 @@ fn _allgather_p2p_tma[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
 @__name(t"allgather_relay_{dtype}")
-fn _allgather_relay_kernel[
+def _allgather_relay_kernel[
     dtype: DType,
     ngpus: Int,
     *,
@@ -674,7 +674,7 @@ fn _allgather_relay_kernel[
 
 
 @inline(.always)
-fn _allgather_p2p_relay[
+def _allgather_p2p_relay[
     dtype: DType,
     ngpus: Int,
 ](
@@ -789,7 +789,7 @@ fn _allgather_p2p_relay[
 
 
 @inline(.always)
-fn _allgather_p2p[
+def _allgather_p2p[
     dtype: DType,
     rank: Int,
     ngpus: Int,
@@ -1003,7 +1003,7 @@ fn _allgather_p2p[
 
 
 @inline(.always)
-fn allgather[
+def allgather[
     dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,

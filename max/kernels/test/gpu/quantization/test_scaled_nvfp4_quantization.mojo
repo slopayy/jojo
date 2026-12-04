@@ -29,7 +29,7 @@ from linalg.fp4_utils import (
 )
 
 
-fn test_dynamic_fp4_quant[
+def test_dynamic_fp4_quant[
     in_dtype: DType,
     scales_dtype: DType,
     SF_VECTOR_SIZE: Int,
@@ -190,7 +190,7 @@ fn test_dynamic_fp4_quant[
                             )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Zero-row inputs should not launch kernels.
         test_dynamic_fp4_quant[

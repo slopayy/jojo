@@ -29,7 +29,7 @@ from linalg.matmul.gpu._multistage_gemm_gpu import multistage_gemm_kernel
 from linalg.utils_gpu import MatmulKernels
 
 
-fn multistage_gemm_simple[
+def multistage_gemm_simple[
     M: Int,
     N: Int,
     K: Int,
@@ -74,7 +74,7 @@ fn multistage_gemm_simple[
     )
 
 
-fn multistage_gemm_fp32_run[
+def multistage_gemm_fp32_run[
     M: Int, N: Int, K: Int, *, use_epilogue: Bool = False
 ](ctx: DeviceContext) raises:
     """Runs the fp32 multistage GEMM and checks it against the naive kernel.
@@ -122,7 +122,7 @@ fn multistage_gemm_fp32_run[
     ctx.enqueue_copy(c_device, c_host_ptr)
     ctx.enqueue_copy(c_device_ref, c_host_ref_ptr)
 
-    fn compute_fn[
+    def compute_fn[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) -> SIMD[_dtype, width]:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -184,7 +184,7 @@ fn multistage_gemm_fp32_run[
     _ = c_device_ref^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         multistage_gemm_simple[
             1024,

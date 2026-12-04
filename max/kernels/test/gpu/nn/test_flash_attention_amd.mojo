@@ -24,14 +24,14 @@ from nn.attention.mha_mask import NullMask
 from std.testing import assert_almost_equal
 
 
-fn is_benchmark() -> Bool:
+def is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark" or arg == "-benchmark":
             return True
     return False
 
 
-fn test[
+def test[
     mask_rank: Int,
     qkv_type: DType,
     mask_type: DType,
@@ -199,7 +199,7 @@ fn test[
     )
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext,
     ) raises {var q_device, var k_device, var v_device, var output_device, imm}:
         comptime if mask_rank == 3:
@@ -319,7 +319,7 @@ fn test[
     _ = output_device_ptr
 
 
-fn test_context_encoding[
+def test_context_encoding[
     batch_size: Int, depth: Int
 ](ctx: DeviceContext) raises:
     # # fp32 arbitrary depth and num_heads, baseline impl.
@@ -469,7 +469,7 @@ fn test_context_encoding[
         ](4096, 4096, ctx)
 
 
-fn test_decoding[
+def test_decoding[
     batch_size: Int,
     depth: Int,
     num_partitions: Optional[Int] = None,
@@ -583,7 +583,7 @@ fn test_decoding[
             ](1, 256, ctx, use_adversarial_softmax_input=True)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime depths = [64, 80, 128, 256, 512]
 

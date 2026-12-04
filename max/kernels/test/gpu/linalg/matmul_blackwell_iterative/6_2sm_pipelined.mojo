@@ -74,7 +74,7 @@ from std.utils.numerics import get_accum_type
 from std.utils.static_tuple import StaticTuple
 
 
-fn is_benchmark() -> Bool:
+def is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark":
             return True
@@ -90,39 +90,39 @@ struct WarpRole(TrivialRegisterPassable):
     comptime Epilogue = Self(3)
 
     @inline(.always)
-    fn __eq__(self, other: Int) -> Bool:
+    def __eq__(self, other: Int) -> Bool:
         return self._role == Int32(other)
 
     @inline(.always)
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self._role == other._role
 
     @inline(.always)
-    fn __ne__(self, other: Self) -> Bool:
+    def __ne__(self, other: Self) -> Bool:
         return self._role != other._role
 
     @inline(.always)
-    fn __ge__(self, other: Int) -> Bool:
+    def __ge__(self, other: Int) -> Bool:
         return self._role >= Int32(other)
 
     @staticmethod
     @inline(.always)
-    fn is_main_load() -> Bool:
+    def is_main_load() -> Bool:
         return Self.MainLoad == get_warp_id()
 
     @staticmethod
     @inline(.always)
-    fn is_mma() -> Bool:
+    def is_mma() -> Bool:
         return Self.Mma == get_warp_id()
 
     @staticmethod
     @inline(.always)
-    fn is_epilogue() -> Bool:
+    def is_epilogue() -> Bool:
         return Self.Epilogue >= get_warp_id()
 
 
 @inline(.always)
-fn load_AB[
+def load_AB[
     a_type: DType,
     b_type: DType,
     a_tile_shape: Coord,
@@ -211,7 +211,7 @@ fn load_AB[
 
 
 @inline(.always)
-fn consumer_main_loop[
+def consumer_main_loop[
     accum_type: DType,
     c_type: DType,
     a_type: DType,
@@ -269,7 +269,7 @@ fn consumer_main_loop[
 
 
 @inline(.always)
-fn store_C[
+def store_C[
     c_type: DType,
     c_tile_shape: Coord,
     c_desc_shape: Coord,
@@ -563,7 +563,7 @@ fn store_C[
 @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(c_tma_op, `nvvm.grid_constant`)
-fn kernel_6[
+def kernel_6[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -818,7 +818,7 @@ fn kernel_6[
         )
 
 
-fn blackwell_kernel_6[
+def blackwell_kernel_6[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -932,7 +932,7 @@ fn blackwell_kernel_6[
     )
 
 
-fn test_blackwell_kernel_6[
+def test_blackwell_kernel_6[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -1012,7 +1012,7 @@ fn test_blackwell_kernel_6[
         comptime num_warmup = 20
 
         @inline(.always)
-        fn run_kernel(ctx: DeviceContext) raises {mut c, imm}:
+        def run_kernel(ctx: DeviceContext) raises {mut c, imm}:
             blackwell_kernel_6[
                 transpose_b=transpose_b,
                 umma_shape=mma_shape,
@@ -1072,7 +1072,7 @@ fn test_blackwell_kernel_6[
         print("\n=== TEST PASSED ===\n")
 
 
-fn get_dic_of_shapes(
+def get_dic_of_shapes(
     index: Int, dic_bro: Dict[Int, Tuple[Int, Int, Int], ...]
 ) -> Tuple[Int, Int, Int]:
     try:
@@ -1082,7 +1082,7 @@ fn get_dic_of_shapes(
         return (128, 128, 128)
 
 
-fn make_dic_of_shapes() -> (
+def make_dic_of_shapes() -> (
     Dict[Int, Tuple[Int, Int, Int], default_comp_time_hasher]
 ):
     var dic = Dict[Int, Tuple[Int, Int, Int], default_comp_time_hasher]()
@@ -1090,7 +1090,7 @@ fn make_dic_of_shapes() -> (
     return dic^
 
 
-fn benchmark_blackwell_matmul(ctx: DeviceContext) raises:
+def benchmark_blackwell_matmul(ctx: DeviceContext) raises:
     comptime a_type = DType.bfloat16
     comptime b_type = DType.bfloat16
     comptime c_type = DType.bfloat16
@@ -1127,7 +1127,7 @@ fn benchmark_blackwell_matmul(ctx: DeviceContext) raises:
             print("error")
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         if is_benchmark():
             # Run the benchmark

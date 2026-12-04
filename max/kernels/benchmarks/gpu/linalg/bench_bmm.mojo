@@ -38,11 +38,11 @@ from internal_utils._utils import (
 from linalg.bmm import _batched_matmul_gpu
 
 
-fn _ri(v: Int) -> Int64:
+def _ri(v: Int) -> Int64:
     return Int64(v)
 
 
-fn _get_run_name[
+def _get_run_name[
     c_type: DType,
     a_type: DType,
     *,
@@ -85,7 +85,7 @@ comptime epilogue_func_type = def[
 
 
 @inline(.always)
-fn elementwise_epilogue_fn[
+def elementwise_epilogue_fn[
     dtype: DType,
     width: SIMDLength,
     *,
@@ -94,7 +94,7 @@ fn elementwise_epilogue_fn[
     return val + 2
 
 
-fn bench_bmm[
+def bench_bmm[
     BType: CoordLike,
     MType: CoordLike,
     NType: CoordLike,
@@ -155,7 +155,7 @@ fn bench_bmm[
     @__parameter
     @inline(.always)
     @__copy_capture(c_device)
-    fn epilogue_fn[
+    def epilogue_fn[
         dtype: DType,
         width: SIMDLength,
         *,
@@ -168,7 +168,7 @@ fn bench_bmm[
     comptime pack_size = simd_width_of[c_type, target=ctx.target]()
 
     @inline(.always)
-    fn func[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
+    def func[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
         var val = c_device.load[width=simd_width](idx)
         comptime element_lambda = lambda_fn.value()
         var update_val = element_lambda(val)
@@ -179,11 +179,11 @@ fn bench_bmm[
         )
 
     @inline(.always)
-    fn bench_func(
+    def bench_func(
         mut bench: Bencher,
     ) {var a_device, var b_device, var c_device, imm}:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             comptime if use_vendor_blas:
                 comptime if ctx.target.is_amd_gpu():
                     var c_buffer = TileTensor(c_device.ptr, row_major(m, n))
@@ -304,7 +304,7 @@ fn bench_bmm[
     _ = c_device_buffer^
 
 
-fn create_bmm_bench[
+def create_bmm_bench[
     BType: CoordLike,
     MType: CoordLike,
     NType: CoordLike,
@@ -342,7 +342,7 @@ fn create_bmm_bench[
     )
 
 
-fn main() raises:
+def main() raises:
     comptime a_type = get_defined_dtype["atype", .bfloat16]()
     comptime c_type = get_defined_dtype["ctype", .bfloat16]()
 

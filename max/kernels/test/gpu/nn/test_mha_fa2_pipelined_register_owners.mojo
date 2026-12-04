@@ -26,7 +26,7 @@ from nn.attention.mha_operand import TileTensorMHAOperand, MHAOperand
 from nn.attention.mha_utils import FlashAttentionAlgorithm, MHAConfig
 
 
-fn _fa2_pipelined_kernel[
+def _fa2_pipelined_kernel[
     dtype: DType,
     k_t: MHAOperand,
     v_t: MHAOperand,
@@ -58,7 +58,7 @@ fn _fa2_pipelined_kernel[
     )
 
 
-fn _check_fa2_pipelined[
+def _check_fa2_pipelined[
     dtype: DType, queries: Int, keys: Int
 ](ctx: DeviceContext,) raises:
     comptime heads = 2
@@ -184,7 +184,7 @@ fn _check_fa2_pipelined[
         assert_equal(out_host[i], Scalar[dtype](42))
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         _check_fa2_pipelined[.bfloat16, 32, 128](ctx)
         _check_fa2_pipelined[.float16, 33, 129](ctx)

@@ -38,7 +38,7 @@ from std.utils import StaticTuple
 from std.utils.numerics import isfinite, isinf, isnan, nan
 
 
-fn test_cast() raises:
+def test_cast() raises:
     assert_equal(
         SIMD[.bool, 4](False, True, False, True).cast[.bool](),
         SIMD[.bool, 4](False, True, False, True),
@@ -104,7 +104,7 @@ fn test_cast() raises:
         assert_equal(ic3, i3)
 
 
-fn test_list_literal_ctor() raises:
+def test_list_literal_ctor() raises:
     var s: SIMD[.uint8, 8] = [1, 2, 3, 4, 5, 6, 7, 8]
     assert_equal(s[0], 1)
     assert_equal(s[4], 5)
@@ -115,7 +115,7 @@ fn test_list_literal_ctor() raises:
     assert_false(s2[1])
 
 
-fn test_cast_init() raises:
+def test_cast_init() raises:
     # Basic casting preserves value within range
     assert_equal(Int8(UInt8(127)), Int8(127))
 
@@ -149,7 +149,7 @@ fn test_cast_init() raises:
     assert_equal(SIMD[.float64, 4](Float32(21.5)), SIMD[.float64, 4](21.5))
 
 
-fn test_init_from_index() raises:
+def test_init_from_index() raises:
     comptime a = UInt.MAX
     comptime a_str = String(a)
     assert_equal(a_str, String(UInt128(a)))
@@ -162,11 +162,11 @@ fn test_init_from_index() raises:
 struct MyIntable(Intable):
     var value: Int
 
-    fn __int__(self) -> Int:
+    def __int__(self) -> Int:
         return self.value
 
 
-fn test_init_from_intable() raises:
+def test_init_from_intable() raises:
     var v = MyIntable(42)
     assert_equal(Int(v), 42)
     assert_equal(UInt(v), 42)
@@ -183,7 +183,7 @@ fn test_init_from_intable() raises:
     assert_equal(Float64(Int(3)), 3.0)
 
 
-fn test_from_bits() raises:
+def test_from_bits() raises:
     assert_true(Scalar[.bool](from_bits=UInt8(0x01)))
     assert_false(Scalar[.bool](from_bits=UInt8(0x00)))
 
@@ -218,7 +218,7 @@ fn test_from_bits() raises:
     assert_equal(int32_from_bits, int32_bits)
 
 
-fn test_to_bits() raises:
+def test_to_bits() raises:
     assert_equal(Scalar[.bool](True).to_bits(), 0x01)
     assert_equal(Scalar[.bool](False).to_bits(), 0x00)
     assert_equal(Scalar[.bool](True).to_bits[.uint8](), UInt8(0x01))
@@ -246,8 +246,8 @@ fn test_to_bits() raises:
 
 
 # TODO: Use property testing framework to test this.
-fn test_from_to_bits_roundtrip_property_test() raises:
-    fn properties[dtype: DType, size: Int](simd: SIMD[dtype, size]) raises:
+def test_from_to_bits_roundtrip_property_test() raises:
+    def properties[dtype: DType, size: Int](simd: SIMD[dtype, size]) raises:
         var bits = simd.to_bits()
         var reconstructed = SIMD[dtype, size](from_bits=bits)
         assert_equal(reconstructed, simd)
@@ -282,12 +282,12 @@ fn test_from_to_bits_roundtrip_property_test() raises:
         prop_test.test[properties[dtype, size]](SIMD[dtype, size].strategy())
 
 
-fn test_simd_variadic() raises:
+def test_simd_variadic() raises:
     assert_equal(String(SIMD[.int, 4](52, 12, -43, 5)), "[52, 12, -43, 5]")
     assert_equal(String(SIMD[.uint, 4](52, 12, 43, 5)), "[52, 12, 43, 5]")
 
 
-fn test_convert_simd_to_string() raises:
+def test_convert_simd_to_string() raises:
     var a: SIMD[.float32, 2] = 5
     assert_equal(String(a), "[5.0, 5.0]")
 
@@ -332,14 +332,14 @@ fn test_convert_simd_to_string() raises:
     )
 
 
-fn _test_repr(value: SIMD, expected: String) raises:
+def _test_repr(value: SIMD, expected: String) raises:
     # Test write_repr_to
     var string = String()
     value.write_repr_to(string)
     assert_equal(string, expected)
 
 
-fn test_simd_repr_and_write_repr_to() raises:
+def test_simd_repr_and_write_repr_to() raises:
     # Basic integer vectors
     _test_repr(
         SIMD[.int32, 4](1, 2, 3, 4),
@@ -406,7 +406,7 @@ fn test_simd_repr_and_write_repr_to() raises:
     )
 
 
-fn test_issue_1625() raises:
+def test_issue_1625() raises:
     var size = 16
     comptime simd_width = 8
     var data = List(length=size, fill=Int64(0))
@@ -427,7 +427,7 @@ fn test_issue_1625() raises:
     )
 
 
-fn test_issue_20421() raises:
+def test_issue_20421() raises:
     var a_layout = Layout[UInt8, alignment=.of_bytes[64]()](count=16 * 64)
     var allocation = alloc(a_layout).into_managed()
     var ptr = allocation.unsafe_ptr()
@@ -444,7 +444,7 @@ fn test_issue_20421() raises:
     )
 
 
-fn test_issue_30237() raises:
+def test_issue_30237() raises:
     comptime dtype = DType.float32
     comptime simd_width = 1
     comptime coefficients_len = 7
@@ -459,7 +459,7 @@ fn test_issue_30237() raises:
     ]
 
     @inline(.always)
-    fn eval1(x: SIMD[dtype, simd_width]) {imm} -> SIMD[dtype, simd_width]:
+    def eval1(x: SIMD[dtype, simd_width]) {imm} -> SIMD[dtype, simd_width]:
         var c_last = coefficients[coefficients_len - 1]
         var c_second_from_last = coefficients[coefficients_len - 2]
 
@@ -472,7 +472,7 @@ fn test_issue_30237() raises:
         return result
 
     @inline(.always)
-    fn eval2(x: SIMD[dtype, simd_width]) {imm} -> SIMD[dtype, simd_width]:
+    def eval2(x: SIMD[dtype, simd_width]) {imm} -> SIMD[dtype, simd_width]:
         var c_last = coefficients[coefficients_len - 1]
         var c_second_from_last = coefficients[coefficients_len - 2]
 
@@ -493,7 +493,7 @@ fn test_issue_30237() raises:
     assert_equal(result1, result2)
 
 
-fn test_bool() raises:
+def test_bool() raises:
     assert_true(Scalar[.bool](True).__bool__())
     assert_false(Scalar[.bool](False).__bool__())
     assert_true(Int32(5).__bool__())
@@ -502,7 +502,7 @@ fn test_bool() raises:
     assert_false(Float32(0.0).__bool__())
 
 
-fn test_truthy() raises:
+def test_truthy() raises:
     comptime dtypes = (
         DType.bool,
         DType.int8,
@@ -520,7 +520,7 @@ fn test_truthy() raises:
         DType.uint,
     )
 
-    fn test_dtype[dtype: DType]() raises:
+    def test_dtype[dtype: DType]() raises:
         # Scalars of 0-values are false-y, 1-values are truth-y
         assert_false(Scalar[dtype](0))
         assert_true(Scalar[dtype](1))
@@ -532,7 +532,7 @@ fn test_truthy() raises:
     test_dtype[.bfloat16]()
 
 
-fn test_len() raises:
+def test_len() raises:
     var i1 = Int32(0)
     assert_equal(i1.__len__(), 1)
 
@@ -564,7 +564,7 @@ fn test_len() raises:
     assert_equal(8, f4.__len__())
 
 
-fn test_add() raises:
+def test_add() raises:
     comptime I = SIMD[.int32, 4]
     var i = I(-2, -4, 0, 1)
     assert_equal(i.__add__(0), I(-2, -4, 0, 1))
@@ -582,7 +582,7 @@ fn test_add() raises:
     assert_equal(f1.__add__(f2), F(0, 0, 0, 0, 0, 0, 0, 0))
 
 
-fn test_radd() raises:
+def test_radd() raises:
     comptime I = SIMD[.int32, 4]
     var i = I(-2, -4, 0, 1)
     assert_equal(i.__radd__(0), I(-2, -4, 0, 1))
@@ -600,7 +600,7 @@ fn test_radd() raises:
     assert_equal(f1.__radd__(f2), F(0, 0, 0, 0, 0, 0, 0, 0))
 
 
-fn test_iadd() raises:
+def test_iadd() raises:
     comptime I = SIMD[.int32, 4]
     var i = I(-2, -4, 0, 1)
     i.__iadd__(0)
@@ -624,7 +624,7 @@ fn test_iadd() raises:
     assert_equal(f1, F(0, 0, 0, 0, 0, 0, 0, 0))
 
 
-fn test_sub() raises:
+def test_sub() raises:
     comptime I = SIMD[.int32, 4]
     var i = I(-2, -4, 0, 1)
     assert_equal(i.__sub__(0), I(-2, -4, 0, 1))
@@ -642,7 +642,7 @@ fn test_sub() raises:
     assert_equal(f1.__sub__(f2), F(2, -2, 2, -2, 2, -2, 2, -2))
 
 
-fn test_rsub() raises:
+def test_rsub() raises:
     comptime I = SIMD[.int32, 4]
     var i = I(-2, -4, 0, 1)
     assert_equal(i.__rsub__(0), I(2, 4, 0, -1))
@@ -660,7 +660,7 @@ fn test_rsub() raises:
     assert_equal(f1.__rsub__(f2), F(-2, 2, -2, 2, -2, 2, -2, 2))
 
 
-fn test_isub() raises:
+def test_isub() raises:
     comptime I = SIMD[.int32, 4]
     var i = I(-2, -4, 0, 1)
     i.__isub__(0)
@@ -684,7 +684,7 @@ fn test_isub() raises:
     assert_equal(f1, F(2, -2, 2, -2, 2, -2, 2, -2))
 
 
-fn test_ceil() raises:
+def test_ceil() raises:
     assert_equal(Float32.__ceil__(Float32(1.5)), 2.0)
     assert_equal(Float32.__ceil__(Float32(-1.5)), -1.0)
     assert_equal(Float32.__ceil__(Float32(3.0)), 3.0)
@@ -709,7 +709,7 @@ fn test_ceil() raises:
     assert_equal(B.__ceil__(b), b)
 
 
-fn test_floor() raises:
+def test_floor() raises:
     assert_equal(Float32.__floor__(Float32(1.5)), 1.0)
     assert_equal(Float32.__floor__(Float32(-1.5)), -2.0)
     assert_equal(Float32.__floor__(Float32(3.0)), 3.0)
@@ -734,7 +734,7 @@ fn test_floor() raises:
     assert_equal(B.__floor__(b), b)
 
 
-fn test_trunc() raises:
+def test_trunc() raises:
     assert_equal(Float32.__trunc__(Float32(1.5)), 1.0)
     assert_equal(Float32.__trunc__(Float32(-1.5)), -1.0)
     assert_equal(Float32.__trunc__(Float32(3.0)), 3.0)
@@ -757,7 +757,7 @@ fn test_trunc() raises:
     assert_equal(B.__trunc__(b), b)
 
 
-fn test_round() raises:
+def test_round() raises:
     assert_equal(Float32.__round__(Float32(2.5)), 2.0)
     assert_equal(Float32.__round__(Float32(3.5)), 4.0)
     assert_equal(Float32.__round__(Float32(-3.5)), -4.0)
@@ -773,7 +773,7 @@ fn test_round() raises:
     assert_equal(Int32.__round__(1342, -5), 0)
 
 
-fn test_div() raises:
+def test_div() raises:
     assert_false(isfinite(Float32(33).__truediv__(0)))
     assert_false(isfinite(Float32(0).__truediv__(0)))
 
@@ -791,7 +791,7 @@ fn test_div() raises:
     assert_equal(isnan(res), B(False, True, False, False))
 
 
-fn test_floordiv() raises:
+def test_floordiv() raises:
     assert_equal(Int32(2).__floordiv__(2), 1)
     assert_equal(Int32(2).__floordiv__(Int32(2)), 1)
     assert_equal(Int32(2).__floordiv__(Int32(3)), 0)
@@ -835,7 +835,7 @@ fn test_floordiv() raises:
     assert_equal(a.__floordiv__(b), SIMD[.int32, 4](24, 0, -4, 0))
 
 
-fn test_rfloordiv() raises:
+def test_rfloordiv() raises:
     comptime I = SIMD[.int32, 4]
     var i = I(2, 4, -2, -4)
     assert_equal(i.__rfloordiv__(2), I(1, 0, -1, -1))
@@ -847,7 +847,7 @@ fn test_rfloordiv() raises:
     assert_equal(f.__rfloordiv__(Float32(3)), F(1, -1, 3, 0))
 
 
-fn test_mod() raises:
+def test_mod() raises:
     assert_equal(Int32(99) % Int32(1), 0)
     assert_equal(Int32(99) % Int32(3), 0)
     assert_equal(Int32(99) % Int32(-2), -1)
@@ -896,7 +896,7 @@ fn test_mod() raises:
     assert_equal(c % d, SIMD[.int32, 4](3, 1, 2, 0))
 
 
-fn test_divmod() raises:
+def test_divmod() raises:
     assert_equal(divmod(Int32(99), Int32(1)), (Int32(99), Int32(0)))
     assert_equal(divmod(Int32(99), Int32(3)), (Int32(33), Int32(0)))
     assert_equal(divmod(Int32(99), Int32(-2)), (Int32(-50), Int32(-1)))
@@ -950,7 +950,7 @@ fn test_divmod() raises:
     )
 
 
-fn test_rmod() raises:
+def test_rmod() raises:
     assert_equal(Int32(3).__rmod__(Int32(Int(4))), 1)
 
     comptime I = SIMD[.int32, 2]
@@ -963,7 +963,7 @@ fn test_rmod() raises:
     assert_equal(f.__rmod__(Float32(3)), F(0, -1, 0, 3))
 
 
-fn test_rotate() raises:
+def test_rotate() raises:
     # Test with larger vectors and different data types
     assert_equal(
         SIMD[.uint16, 8](1, 0, 1, 1, 0, 1, 0, 0).rotate_right[1](),
@@ -1045,7 +1045,7 @@ fn test_rotate() raises:
     assert_equal(rotate8_3, expected8_3)
 
 
-fn test_shift() raises:
+def test_shift() raises:
     comptime simd_width = 4
     comptime type = DType.uint32
 
@@ -1106,7 +1106,7 @@ fn test_shift() raises:
     )
 
 
-fn test_shuffle() raises:
+def test_shuffle() raises:
     comptime dtype = DType.int32
     comptime width = 4
 
@@ -1148,7 +1148,7 @@ fn test_shuffle() raises:
     )
 
 
-fn test_shuffle_dynamic_size_4_uint8() raises:
+def test_shuffle_dynamic_size_4_uint8() raises:
     var lookup_table = SIMD[.uint8, 16](
         0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150
     )
@@ -1160,7 +1160,7 @@ fn test_shuffle_dynamic_size_4_uint8() raises:
     assert_equal(result, expected_result)
 
 
-fn test_shuffle_dynamic_size_8_uint8() raises:
+def test_shuffle_dynamic_size_8_uint8() raises:
     var lookup_table = SIMD[.uint8, 16](
         0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150
     )
@@ -1173,7 +1173,7 @@ fn test_shuffle_dynamic_size_8_uint8() raises:
     assert_equal(result, expected_result)
 
 
-fn test_shuffle_dynamic_size_16_uint8() raises:
+def test_shuffle_dynamic_size_16_uint8() raises:
     var lookup_table = SIMD[.uint8, 16](
         0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150
     )
@@ -1187,7 +1187,7 @@ fn test_shuffle_dynamic_size_16_uint8() raises:
     assert_equal(result, expected_result)
 
 
-fn test_shuffle_dynamic_size_32_uint8() raises:
+def test_shuffle_dynamic_size_32_uint8() raises:
     var table_lookup = SIMD[.uint8, 16](
         0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150
     )
@@ -1210,7 +1210,7 @@ fn test_shuffle_dynamic_size_32_uint8() raises:
     assert_equal(result, expected_result)
 
 
-fn test_shuffle_dynamic_size_64_uint8() raises:
+def test_shuffle_dynamic_size_64_uint8() raises:
     var table_lookup = SIMD[.uint8, 16](
         0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150
     )
@@ -1233,7 +1233,7 @@ fn test_shuffle_dynamic_size_64_uint8() raises:
     assert_equal(result, expected_result.join(expected_result))
 
 
-fn test_shuffle_dynamic_size_32_float() raises:
+def test_shuffle_dynamic_size_32_float() raises:
     # fmt: off
     var table_lookup = SIMD[.float64, 16](
         0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0,
@@ -1257,7 +1257,7 @@ fn test_shuffle_dynamic_size_32_float() raises:
     assert_equal(result, expected_result)
 
 
-fn test_insert() raises:
+def test_insert() raises:
     assert_equal(Int32(3).insert(Int32(4)), 4)
 
     assert_equal(
@@ -1300,7 +1300,7 @@ fn test_insert() raises:
     )
 
 
-fn test_join() raises:
+def test_join() raises:
     comptime I2 = SIMD[.int32, 2]
     assert_equal(Int32(3).join(Int32(4)), I2(3, 4))
 
@@ -1314,7 +1314,7 @@ fn test_join() raises:
     )
 
 
-fn test_interleave() raises:
+def test_interleave() raises:
     assert_equal(
         String(Int32(0).interleave(Int32(1))),
         String(SIMD[.int32, 2](0, 1)),
@@ -1331,7 +1331,7 @@ fn test_interleave() raises:
     )
 
 
-fn test_deinterleave() raises:
+def test_deinterleave() raises:
     var tup2 = SIMD[.float32, 2](1, 2).deinterleave()
     assert_equal(tup2, (Float32(1), Float32(2)))
 
@@ -1344,7 +1344,7 @@ fn test_deinterleave() raises:
     )
 
 
-fn test_extract() raises:
+def test_extract() raises:
     comptime s1 = Int64(99).slice[1]()  # test compile time
     comptime s2 = Int64(99).slice[1, offset=0]()
     assert_equal(s1, 99)
@@ -1371,8 +1371,8 @@ fn test_extract() raises:
     )
 
 
-fn test_limits() raises:
-    fn test_integral_overflow[dtype: DType]() raises:
+def test_limits() raises:
+    def test_integral_overflow[dtype: DType]() raises:
         var max_value = Scalar[dtype].MAX
         var min_value = Scalar[dtype].MIN
         assert_equal(max_value + 1, min_value)
@@ -1389,7 +1389,7 @@ fn test_limits() raises:
     test_integral_overflow[.uint64]()
 
 
-fn test_abs() raises:
+def test_abs() raises:
     assert_equal(abs(Float32(1.0)), 1)
     assert_equal(abs(Float32(-1.0)), 1)
     assert_equal(abs(Float32(0.0)), 0)
@@ -1418,7 +1418,7 @@ fn test_abs() raises:
     assert_equal(abs(Int256.MIN), Int256.MIN)
 
 
-fn test_clamp() raises:
+def test_clamp() raises:
     # Basic clamp tests
     comptime F = SIMD[.float32, 4]
     var f = F(-10.5, -5.0, 5.0, 10.0)
@@ -1458,15 +1458,15 @@ fn test_clamp() raises:
     assert_equal(const_clamped, const_expected)
 
 
-fn test_indexing() raises:
+def test_indexing() raises:
     var s = SIMD[.int32, 4](1, 2, 3, 4)
     assert_equal(s[Int(False)], 1)
     assert_equal(s[Int(2)], 3)
     assert_equal(s[3], 4)
 
 
-fn test_reduce() raises:
-    fn test_dtype[dtype: DType]() raises:
+def test_reduce() raises:
+    def test_dtype[dtype: DType]() raises:
         comptime X8 = SIMD[dtype, 8]
         comptime X4 = SIMD[dtype, 4]
         comptime X2 = SIMD[dtype, 2]
@@ -1706,7 +1706,7 @@ fn test_reduce() raises:
     test_dtype[.bfloat16]()
 
 
-fn test_reduce_bit_count() raises:
+def test_reduce_bit_count() raises:
     var int_0xFFFF = Int32(0xFFFF)
     assert_equal(int_0xFFFF.reduce_bit_count(), 16)
 
@@ -1723,7 +1723,7 @@ fn test_reduce_bit_count() raises:
     assert_equal(bool_true16.reduce_bit_count(), 16)
 
 
-fn test_pow() raises:
+def test_pow() raises:
     comptime nan = FloatLiteral.nan
     comptime neg_zero = FloatLiteral.negative_zero
     comptime inf = FloatLiteral.infinity
@@ -1902,7 +1902,7 @@ fn test_pow() raises:
     assert_equal(Int64(0), Int64.__pow__(Int64(3), Int64(-2)))
 
 
-fn test_powf() raises:
+def test_powf() raises:
     assert_almost_equal(Float32(2.0) ** Float32(0.5), 1.4142135)
     assert_almost_equal(Float32(2.0) ** Float32(-0.5), 0.707107)
     assert_almost_equal(Float32(50.0) ** Float32(2.5), 17677.6695297)
@@ -1928,7 +1928,7 @@ fn test_powf() raises:
     )
 
 
-fn test_rpow() raises:
+def test_rpow() raises:
     comptime F32x4 = SIMD[.float32, 4]
     comptime I32x4 = SIMD[.int32, 4]
 
@@ -1948,7 +1948,7 @@ fn test_rpow() raises:
     assert_almost_equal(F32x4(3.0) ** f32x4_val, F32x4(1.0, 3.0, 9.0, 27.0))
 
 
-fn test_modf() raises:
+def test_modf() raises:
     var f32 = _modf(Float32(123.5))
     assert_almost_equal(f32[0], 123)
     assert_almost_equal(f32[1], 0.5)
@@ -1974,7 +1974,7 @@ fn test_modf() raises:
     assert_almost_equal(f64[1], -0.5)
 
 
-fn test_split() raises:
+def test_split() raises:
     var tup4 = SIMD[.int, 4](1, 2, -3, -4).split()
     assert_equal(tup4[0], type_of(tup4[0])(1, 2))
     assert_equal(tup4[1], type_of(tup4[1])(-3, -4))
@@ -1984,7 +1984,7 @@ fn test_split() raises:
     assert_equal(tup8[1], type_of(tup8[1])(5, 6, 7, 8))
 
 
-fn test_contains() raises:
+def test_contains() raises:
     var x = SIMD[.int8, 4](1, 2, 3, 4)
     assert_true(1 in x and 2 in x and 3 in x and 4 in x)
     assert_false(0 in x or 5 in x)
@@ -1993,7 +1993,7 @@ fn test_contains() raises:
     assert_false(0 in y or 5 in y)
 
 
-fn test_comparison() raises:
+def test_comparison() raises:
     comptime dtypes = (
         DType.bool,
         DType.int8,
@@ -2011,7 +2011,7 @@ fn test_comparison() raises:
         DType.uint,
     )
 
-    fn test_dtype[dtype: DType]() raises:
+    def test_dtype[dtype: DType]() raises:
         comptime X4 = SIMD[dtype, 4]
 
         comptime if dtype.is_signed():
@@ -2207,13 +2207,13 @@ fn test_comparison() raises:
     test_dtype[.bfloat16]()
 
 
-fn test_float_conversion() raises:
+def test_float_conversion() raises:
     assert_almost_equal(Float64(Int32(45)), 45.0)
     assert_almost_equal(Float64(Float32(34.32)), 34.32)
     assert_almost_equal(Float64(UInt64(36)), 36.0)
 
 
-fn test_from_bytes_as_bytes() raises:
+def test_from_bytes_as_bytes() raises:
     # Test scalar types with specific byte patterns
 
     assert_equal(Int16.from_bytes[endian=.big]([0, 16]), 16)
@@ -2244,7 +2244,7 @@ fn test_from_bytes_as_bytes() raises:
     )
 
     # Test scalar roundtrip conversions
-    fn roundtrip[endian: Endian](x: Int16) raises:
+    def roundtrip[endian: Endian](x: Int16) raises:
         assert_equal(
             Int16.from_bytes[endian=endian](x.as_bytes[endian=endian]()), x
         )
@@ -2301,7 +2301,7 @@ fn test_from_bytes_as_bytes() raises:
     assert_equal(reconstructed_be, int32_vals)
 
 
-fn test_vector_from_bytes_as_bytes() raises:
+def test_vector_from_bytes_as_bytes() raises:
     # Test various SIMD vector types with comprehensive byte conversions
     var v8_u8 = SIMD[.uint8, 8](1, 2, 3, 4, 5, 6, 7, 8)
     assert_equal(v8_u8, SIMD[.uint8, 8].from_bytes(v8_u8.as_bytes()))
@@ -2345,7 +2345,7 @@ fn test_vector_from_bytes_as_bytes() raises:
     assert_equal(v8_bool, SIMD[.bool, 8].from_bytes(v8_bool.as_bytes()))
 
 
-fn test_to_endian() raises:
+def test_to_endian() raises:
     # Literal expected bytes, so the checks hold on a target of either order.
     var big = UInt16(0x1234).to_endian[.big]().as_bytes()
     assert_equal(big[0], 0x12)
@@ -2364,13 +2364,13 @@ fn test_to_endian() raises:
     assert_equal(UInt8(0xAB).to_endian[.big](), 0xAB)
     assert_equal(UInt8(0xAB).to_endian[.little](), 0xAB)
 
-    fn matches_as_bytes[endian: Endian, dtype: DType](x: Scalar[dtype]) raises:
+    def matches_as_bytes[endian: Endian, dtype: DType](x: Scalar[dtype]) raises:
         var via_to_endian = x.to_endian[endian]().as_bytes()
         var via_as_bytes = x.as_bytes[endian=endian]()
         for i in range(size_of[Scalar[dtype]]()):
             assert_equal(via_to_endian[i], via_as_bytes[i])
 
-    fn matches_as_bytes_in_every_order[dtype: DType](x: Scalar[dtype]) raises:
+    def matches_as_bytes_in_every_order[dtype: DType](x: Scalar[dtype]) raises:
         matches_as_bytes[.native()](x)
         matches_as_bytes[.big](x)
         matches_as_bytes[.little](x)
@@ -2383,7 +2383,7 @@ fn test_to_endian() raises:
     matches_as_bytes_in_every_order(UInt64(0x0102030405060708))
 
 
-fn test_from_endian() raises:
+def test_from_endian() raises:
     # Bytes as they arrive off the wire, read into a native value first.
     assert_equal(
         UInt16.from_endian[.big](UInt16.from_bytes([0x1F, 0x90])), 8080
@@ -2396,12 +2396,12 @@ fn test_from_endian() raises:
         -2,
     )
 
-    fn roundtrip[endian: Endian, dtype: DType](x: Scalar[dtype]) raises:
+    def roundtrip[endian: Endian, dtype: DType](x: Scalar[dtype]) raises:
         assert_equal(
             Scalar[dtype].from_endian[endian](x.to_endian[endian]()), x
         )
 
-    fn roundtrip_in_every_order[dtype: DType](x: Scalar[dtype]) raises:
+    def roundtrip_in_every_order[dtype: DType](x: Scalar[dtype]) raises:
         roundtrip[.native()](x)
         roundtrip[.big](x)
         roundtrip[.little](x)
@@ -2421,7 +2421,7 @@ fn test_from_endian() raises:
     )
 
 
-fn test_native_endian_is_target_order() raises:
+def test_native_endian_is_target_order() raises:
     comptime target_order = Endian.native()
     var x = UInt32(0x12345678)
     var native = x.as_bytes()
@@ -2431,8 +2431,8 @@ fn test_native_endian_is_target_order() raises:
     assert_equal(UInt32.from_bytes(explicit), x)
 
 
-fn test_reversed() raises:
-    fn test[dtype: DType]() raises:
+def test_reversed() raises:
+    def test[dtype: DType]() raises:
         assert_equal(
             SIMD[dtype, 4](1, 2, 3, 4).reversed(), SIMD[dtype, 4](4, 3, 2, 1)
         )
@@ -2450,7 +2450,7 @@ fn test_reversed() raises:
     test[.float64]()
 
 
-fn test_large_int_types() raises:
+def test_large_int_types() raises:
     var x = Int128(1234567890)
     var y = UInt128(1234567890)
     var z = Int256(1234567890)
@@ -2481,7 +2481,7 @@ fn test_large_int_types() raises:
     assert_equal(x.cast[.int256]() + z, z + z)
 
 
-fn test_is_power_of_two() raises:
+def test_is_power_of_two() raises:
     # Test comprehensive cases with known powers of two
     var powers = SIMD[.uint32, 8](1, 2, 4, 8, 16, 32, 64, 128)
     var power_results = powers.is_power_of_two()
@@ -2541,14 +2541,14 @@ fn test_is_power_of_two() raises:
     assert_equal(Int64.MIN.is_power_of_two(), False)
 
 
-fn test_comptime() raises:
+def test_comptime() raises:
     comptime v = Int32(0b1111_1111)
     comptime n = count_leading_zeros(v)
     # Verify that count_leading_zeros works at comptime.
     assert_equal(n, 24)
 
 
-fn test_fma() raises:
+def test_fma() raises:
     # Test fused multiply-add operation: self * multiplier + accumulator
     var simd = SIMD[.float32, 4](1.0, 2.0, 3.0, 4.0)
     var multiplier = SIMD[.float32, 4](2.0, 3.0, 4.0, 5.0)
@@ -2572,7 +2572,7 @@ fn test_fma() raises:
     assert_equal(int_result, int_expected)
 
 
-fn test_slice() raises:
+def test_slice() raises:
     # Test slicing SIMD vectors
     var simd8 = SIMD[.int32, 8](1, 2, 3, 4, 5, 6, 7, 8)
 
@@ -2597,7 +2597,7 @@ fn test_slice() raises:
     assert_equal(slice1_5, expected1_5)
 
 
-fn test_hash() raises:
+def test_hash() raises:
     # Test hash function for SIMD values
     var simd1 = SIMD[.int32, 4](1, 2, 3, 4)
     var simd2 = SIMD[.int32, 4](1, 2, 3, 4)  # Same values
@@ -2616,7 +2616,7 @@ fn test_hash() raises:
     assert_equal(hash(float_simd), float_hash)
 
 
-fn test_reduce_bitwise_ops() raises:
+def test_reduce_bitwise_ops() raises:
     # Test reduce_and
     var all_ones = SIMD[.uint8, 4](0xFF, 0xFF, 0xFF, 0xFF)
     var mixed_bits = SIMD[.uint8, 4](0xFF, 0xF0, 0x0F, 0xFF)
@@ -2647,7 +2647,7 @@ fn test_reduce_bitwise_ops() raises:
     assert_equal(pattern_or.reduce_or(), UInt16(0x00FF))
 
 
-fn test_float_literal_init() raises:
+def test_float_literal_init() raises:
     # Test initialization from FloatLiteral
     var float_simd = SIMD[.float32, 4](3.14159)
     assert_almost_equal(float_simd[0], Float32(3.14159), atol=1e-5)
@@ -2670,7 +2670,7 @@ fn test_float_literal_init() raises:
     )
 
 
-fn test_int_literal_init() raises:
+def test_int_literal_init() raises:
     assert_equal(UInt8(255), UInt8(-1))
     assert_equal(UInt8(256), UInt8(0))
     assert_equal(UInt16(65535), UInt16(-1))
@@ -2718,7 +2718,7 @@ fn test_int_literal_init() raises:
         assert_equal(ui1, ui2)
 
 
-fn test_bool_init() raises:
+def test_bool_init() raises:
     # Test initialization from Bool for boolean SIMD types
     var bool_simd = SIMD[.bool, 4](fill=True)
     assert_equal(bool_simd, SIMD[.bool, 4](True, True, True, True))
@@ -2734,7 +2734,7 @@ fn test_bool_init() raises:
     assert_false(mixed_bool[3])
 
 
-fn _assert_half_float_writes_like_float32[
+def _assert_half_float_writes_like_float32[
     dtype: DType
 ]() raises where dtype.is_half_float() and dtype.is_floating_point():
     """Exhaustive over all 65536 bit patterns of a 16-bit float."""
@@ -2749,7 +2749,7 @@ fn _assert_half_float_writes_like_float32[
         assert_equal(String(value), reference)
 
 
-fn test_write_half_float_matches_float32() raises:
+def test_write_half_float_matches_float32() raises:
     # `_write_scalar` routes half floats through `Float32` so `float16` and
     # `bfloat16` share one `_write_float` instantiation instead of each getting a
     # private copy of the formatter. That is only sound because `_write_float`
@@ -2760,7 +2760,7 @@ fn test_write_half_float_matches_float32() raises:
     _assert_half_float_writes_like_float32[.bfloat16]()
 
 
-fn test_float8_e8m0fnu_type_alias() raises:
+def test_float8_e8m0fnu_type_alias() raises:
     # Test that the Float8_e8m0fnu type alias correctly maps to the expected DType.
     assert_equal(Float8_e8m0fnu.dtype, DType.float8_e8m0fnu)
 
@@ -2768,7 +2768,7 @@ fn test_float8_e8m0fnu_type_alias() raises:
     assert_equal(size_of[Float8_e8m0fnu](), 1)
 
 
-fn test_float8_e8m0fnu_cast_from_float32() raises:
+def test_float8_e8m0fnu_cast_from_float32() raises:
     # float8_e8m0fnu stores powers of 2 as biased exponent (bias=127).
     # Use Lists to ensure runtime values that can't be constant-folded.
 
@@ -2828,6 +2828,6 @@ fn test_float8_e8m0fnu_cast_from_float32() raises:
     _ = h_A[0].cast[.float8_e8m0fnu]()
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()
     # TODO: add tests for __and__, __or__, and comparison operators

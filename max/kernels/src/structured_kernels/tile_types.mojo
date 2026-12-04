@@ -295,7 +295,7 @@ Used for sub-tiles that are strided views into wider rows. Shape is
 """
 
 
-fn _strided_layout[
+def _strided_layout[
     dim0: Int, dim1: Int, stride0: Int
 ]() -> _StridedLayout[dim0, dim1, stride0]:
     return Layout(
@@ -309,7 +309,7 @@ fn _strided_layout[
 # ============================================================================
 
 
-fn _to_coord[L: TensorLayout](out res: Coord[*L._shape_types]):
+def _to_coord[L: TensorLayout](out res: Coord[*L._shape_types]):
     """Extract the static shape of a TensorLayout as a flat `Coord`.
 
     Works for any rank. TMA layouts are always fully static, so this is a
@@ -318,7 +318,7 @@ fn _to_coord[L: TensorLayout](out res: Coord[*L._shape_types]):
     res = Coord[*res.element_types]()
 
 
-fn _to_coord[
+def _to_coord[
     rank: Int, L: TensorLayout
 ](out res: Coord[*L._shape_types],):
     """Extract the static shape of a TensorLayout as a `Coord`, with an
@@ -466,7 +466,7 @@ Same as TmaOpType but for im2col TMA (used by conv2d activation loads).
 """
 
 
-fn create_tma_tile[
+def create_tma_tile[
     tma_tile_layout: TensorLayout,
     tma_desc_layout: TensorLayout,
     tile_shape: Coord,
@@ -622,7 +622,7 @@ struct SMemTileArrayWithLayout[
         Scalar[Self.dtype], MutUntrackedOrigin, address_space=.SHARED
     ]
 
-    fn __init__(ref[AddressSpace.SHARED] storage: Self.Storage) -> Self:
+    def __init__(ref[AddressSpace.SHARED] storage: Self.Storage) -> Self:
         """Initialize from inline storage.
 
         Args:
@@ -633,7 +633,7 @@ struct SMemTileArrayWithLayout[
         """
         return Self(storage.unsafe_ptr())
 
-    fn __init__(
+    def __init__(
         out self,
         # TODO: this should correctly propagate mutability.
         unsafe_ptr: UnsafePointer[Scalar[Self.dtype], _, address_space=.SHARED],
@@ -646,7 +646,7 @@ struct SMemTileArrayWithLayout[
         self.ptr = rebind[type_of(self.ptr)](unsafe_ptr)
 
     @inline(.always)
-    fn __getitem__[T: Intable](self, index: T) -> Self.Tile:
+    def __getitem__[T: Intable](self, index: T) -> Self.Tile:
         """Get tile at the given index.
 
         Parameters:
@@ -661,7 +661,7 @@ struct SMemTileArrayWithLayout[
         var tile_ptr = self.ptr + Self.tile_size * Int(index)
         return Self.Tile(tile_ptr.as_unsafe_any_origin(), Self.tile_layout)
 
-    fn slice[
+    def slice[
         length: Int
     ](
         self,
@@ -685,7 +685,7 @@ struct SMemTileArrayWithLayout[
 
     @inline(.always)
     @staticmethod
-    fn stack_allocation() -> Self:
+    def stack_allocation() -> Self:
         """Allocate the array on the stack (in shared memory).
 
         Returns:
@@ -769,7 +769,7 @@ struct SMemTileArray[
         Scalar[Self.dtype], MutUntrackedOrigin, address_space=.SHARED
     ]
 
-    fn __init__(ref[AddressSpace.SHARED] storage: Self.Storage) -> Self:
+    def __init__(ref[AddressSpace.SHARED] storage: Self.Storage) -> Self:
         """Initialize from inline storage.
 
         Args:
@@ -780,7 +780,7 @@ struct SMemTileArray[
         """
         return Self(storage.unsafe_ptr())
 
-    fn __init__(
+    def __init__(
         out self,
         # TODO: This should correctly propagate mutability
         unsafe_ptr: UnsafePointer[Scalar[Self.dtype], _, address_space=.SHARED],
@@ -793,7 +793,7 @@ struct SMemTileArray[
         self.ptr = rebind[type_of(self.ptr)](unsafe_ptr)
 
     @inline(.always)
-    fn __getitem__[T: Intable](self, index: T) -> Self.Tile:
+    def __getitem__[T: Intable](self, index: T) -> Self.Tile:
         """Get tile at the given index.
 
         Parameters:
@@ -813,7 +813,7 @@ struct SMemTileArray[
         )
         return Self.Tile(tile_ptr.as_unsafe_any_origin(), layout)
 
-    fn slice[
+    def slice[
         length: Int
     ](
         self,
@@ -841,7 +841,7 @@ struct SMemTileArray[
 
     @inline(.always)
     @staticmethod
-    fn stack_allocation() -> Self:
+    def stack_allocation() -> Self:
         """Allocate the array on the stack (in shared memory).
 
         Returns:
@@ -935,7 +935,7 @@ struct SMemTileArray2D[
         Scalar[Self.dtype], MutUntrackedOrigin, address_space=.SHARED
     ]
 
-    fn __init__(ref[AddressSpace.SHARED] storage: Self.Storage) -> Self:
+    def __init__(ref[AddressSpace.SHARED] storage: Self.Storage) -> Self:
         """Initialize from inline storage.
 
         Args:
@@ -946,7 +946,7 @@ struct SMemTileArray2D[
         """
         return Self(storage.unsafe_ptr())
 
-    fn __init__(
+    def __init__(
         out self,
         # TODO: This should correctly propagate mutability
         unsafe_ptr: UnsafePointer[Scalar[Self.dtype], _, address_space=.SHARED],
@@ -964,7 +964,7 @@ struct SMemTileArray2D[
     ]
 
     @inline(.always)
-    fn __getitem__[T: Intable](self, index: T) -> Self.Tile:
+    def __getitem__[T: Intable](self, index: T) -> Self.Tile:
         """Get tile at the given index.
 
         Parameters:
@@ -983,7 +983,7 @@ struct SMemTileArray2D[
         )
 
     @inline(.always)
-    fn get_with_layout[
+    def get_with_layout[
         tile_layout: Layout, T: Intable
     ](self, index: T) -> SMemTile[
         Self.dtype,
@@ -1013,7 +1013,7 @@ struct SMemTileArray2D[
             tile_ptr.as_unsafe_any_origin(), tile_layout
         )
 
-    fn slice[
+    def slice[
         length: Int
     ](
         self,
@@ -1037,7 +1037,7 @@ struct SMemTileArray2D[
 
     @inline(.always)
     @staticmethod
-    fn stack_allocation() -> Self:
+    def stack_allocation() -> Self:
         """Allocate the array on the stack (in shared memory).
 
         Returns:
@@ -1110,7 +1110,7 @@ struct SMemTileArray2DRowMajor[
         Scalar[Self.dtype], MutUntrackedOrigin, address_space=.SHARED
     ]
 
-    fn __init__(ref[AddressSpace.SHARED] storage: Self.Storage) -> Self:
+    def __init__(ref[AddressSpace.SHARED] storage: Self.Storage) -> Self:
         """Initialize from inline storage.
 
         Args:
@@ -1121,7 +1121,7 @@ struct SMemTileArray2DRowMajor[
         """
         return Self(storage.unsafe_ptr())
 
-    fn __init__(
+    def __init__(
         out self,
         # TODO: This should correctly propagate mutability
         unsafe_ptr: UnsafePointer[Scalar[Self.dtype], _, address_space=.SHARED],
@@ -1134,7 +1134,7 @@ struct SMemTileArray2DRowMajor[
         self.ptr = rebind[type_of(self.ptr)](unsafe_ptr)
 
     @inline(.always)
-    fn __getitem__[T: Intable](self, index: T) -> Self.Tile:
+    def __getitem__[T: Intable](self, index: T) -> Self.Tile:
         """Get tile at the given index.
 
         Parameters:
@@ -1152,7 +1152,7 @@ struct SMemTileArray2DRowMajor[
             Self.tile_layout,
         )
 
-    fn slice[
+    def slice[
         length: Int
     ](
         self,
@@ -1176,7 +1176,7 @@ struct SMemTileArray2DRowMajor[
 
     @inline(.always)
     @staticmethod
-    fn stack_allocation() -> Self:
+    def stack_allocation() -> Self:
         """Allocate the array on the stack (in shared memory).
 
         Returns:

@@ -65,7 +65,7 @@ from ..structured_kernels.row_scales import NullRowScales, RowScales
 from std.memory import UnsafePointer
 
 
-fn grouped_matmul_block_scaled[
+def grouped_matmul_block_scaled[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -472,7 +472,7 @@ fn grouped_matmul_block_scaled[
     # LayoutType (from _IntTupleToCoordLike) than the kernel's GMEMLayout1D.
     from structured_kernels.tile_types import GMEMLayout1D
 
-    fn _to_1d[
+    def _to_1d[
         target_type: DType,
     ](t: TileTensor) -> TileTensor[
         target_type,

@@ -38,7 +38,7 @@ from std.utils.index import Index, IndexList
 # divide. Same kernel either way; passing the `Coord` in lets one bench function
 # measure both arms and isolate the static-divisor folding. `shape` (comptime)
 # still drives host buffer sizing and the `BenchId`.
-fn bench_layer_norm_gpu[
+def bench_layer_norm_gpu[
     rank: Int,
     //,
     dtype: DType,
@@ -89,7 +89,7 @@ fn bench_layer_norm_gpu[
     # `gamma_fn`); `input_fn`/`output_fn` are unified closures matching its
     # (width, alignment) `Coord` signatures.
     @inline(.always)
-    fn input_fn[
+    def input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var data_buf} -> SIMD[dtype, width]:
         var idx = data_buf.layout(coords)
@@ -97,7 +97,7 @@ fn bench_layer_norm_gpu[
         return data_buf.raw_load[width=width, alignment=alignment](idx)
 
     @inline(.always)
-    fn output_fn[
+    def output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) {var out_buf} -> None:
         var idx = out_buf.layout(coords)
@@ -105,7 +105,7 @@ fn bench_layer_norm_gpu[
         out_buf.raw_store[width=width, alignment=alignment](idx, val)
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext,
     ) raises {imm}:
         comptime if static_shape:
@@ -132,7 +132,7 @@ fn bench_layer_norm_gpu[
             )
 
     @inline(.always)
-    fn bench_fn(mut b: Bencher) raises {imm}:
+    def bench_fn(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, kernel_launch, ctx)
 
     comptime shape_tag = "static" if static_shape else "dynamic"
@@ -155,7 +155,7 @@ fn bench_layer_norm_gpu[
     _ = beta_h^
 
 
-fn bench_rms_norm_gpu[
+def bench_rms_norm_gpu[
     rank: Int, //, dtype: DType, shape: IndexList[rank]
 ](ctx: DeviceContext, mut b: Bench, fn_name: String) raises:
     comptime cols = shape[rank - 1]
@@ -188,7 +188,7 @@ fn bench_rms_norm_gpu[
     @__copy_capture(data_buf)
     @inline(.always)
     @__parameter
-    fn input_fn[width: Int](coords: Coord) -> SIMD[dtype, width]:
+    def input_fn[width: Int](coords: Coord) -> SIMD[dtype, width]:
         var idx = data_buf.layout(coords)
 
         # Match the MOGG lambda contract (reductions.mojo passes
@@ -201,14 +201,14 @@ fn bench_rms_norm_gpu[
     @inline(.always)
     @__copy_capture(data_buf)
     @__parameter
-    fn identity_output_fn[
+    def identity_output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) -> None:
         var idx = data_buf.layout(coords)
         data_buf.raw_store[width=width, alignment=alignment](idx, val)
 
     @inline(.always)
-    fn kernel_launch(ctx: DeviceContext) raises {mut data_d, imm}:
+    def kernel_launch(ctx: DeviceContext) raises {mut data_d, imm}:
         rms_norm_gpu[
             rank,
             input_fn,
@@ -219,7 +219,7 @@ fn bench_rms_norm_gpu[
         ](Coord(shape), gamma, ctx)
 
     @inline(.always)
-    fn bench_fn(mut b: Bencher) raises {imm}:
+    def bench_fn(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, kernel_launch, ctx)
 
     b.bench_function(
@@ -235,7 +235,7 @@ fn bench_rms_norm_gpu[
     _ = gamma_h^
 
 
-fn main() raises:
+def main() raises:
     comptime dtype = get_defined_dtype["dtype", .bfloat16]()
     comptime shape = int_list_to_tuple[
         get_defined_shape["shape", "256x256"]()

@@ -63,20 +63,20 @@ struct in6_addr(Copyable):
 trait SockaddrIn(Deinitable, ImplicitlyCopyable):
     """A platform's C `struct sockaddr_in`."""
 
-    fn __init__(out self, *, port: in_port_t, addr: in_addr):
+    def __init__(out self, *, port: in_port_t, addr: in_addr):
         ...
 
-    fn port(self) -> in_port_t:
+    def port(self) -> in_port_t:
         ...
 
-    fn addr(self) -> in_addr:
+    def addr(self) -> in_addr:
         ...
 
 
 trait SockaddrIn6(Deinitable, ImplicitlyCopyable):
     """A platform's C `struct sockaddr_in6`."""
 
-    fn __init__(
+    def __init__(
         out self,
         *,
         port: in_port_t,
@@ -86,14 +86,14 @@ trait SockaddrIn6(Deinitable, ImplicitlyCopyable):
     ):
         ...
 
-    fn port(self) -> in_port_t:
+    def port(self) -> in_port_t:
         ...
 
-    fn addr(self) -> in6_addr:
+    def addr(self) -> in6_addr:
         ...
 
-    fn flowinfo(self) -> UInt32:
+    def flowinfo(self) -> UInt32:
         ...
 
-    fn scope_id(self) -> UInt32:
+    def scope_id(self) -> UInt32:
         ...

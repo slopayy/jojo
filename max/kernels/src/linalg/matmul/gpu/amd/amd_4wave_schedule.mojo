@@ -129,7 +129,7 @@ struct FourWaveOps(EnumLike, ScheduleOps):
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         match self.value:
             case Self.LOAD_A.value:
                 return 0
@@ -157,7 +157,7 @@ struct FourWaveOps(EnumLike, ScheduleOps):
                 return -1
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -311,7 +311,7 @@ this partition's last MMAs still issue.
 """
 
 
-fn _logical_k_partition[partition_idx: Int]() -> List[OpDesc]:
+def _logical_k_partition[partition_idx: Int]() -> List[OpDesc]:
     """Build one K-partition (12 ops: 4 mini-iters × LOAD+FRAG+MMA) by
     stamping out the `FOUR_WAVE_MINI_ITERS` table with the right SMEM
     stage and K-offset.
@@ -376,7 +376,7 @@ struct Pipeline4Wave[geometry: KernelGeometry](PipelineSchedule):
     var _target: TargetProfile
 
     @staticmethod
-    fn _default_schedule_config() -> ScheduleConfig:
+    def _default_schedule_config() -> ScheduleConfig:
         """4-wave default: minimal barriers + cross-stage rotation
         knobs. See `pipeline.strategies` for what each strategy contributes.
         """
@@ -399,7 +399,7 @@ struct Pipeline4Wave[geometry: KernelGeometry](PipelineSchedule):
             auto_waits=True,
         )
 
-    fn __init__(
+    def __init__(
         out self,
         config: ScheduleConfig = Self._default_schedule_config(),
         target: TargetProfile = mi355x_target(),
@@ -449,7 +449,7 @@ struct Pipeline4Wave[geometry: KernelGeometry](PipelineSchedule):
         self._schedule_config = sc
         self._target = tgt
 
-    fn config(self) -> PipelineConfig:
+    def config(self) -> PipelineConfig:
         """Returns the underlying target `PipelineConfig`.
 
         Returns:
@@ -457,7 +457,7 @@ struct Pipeline4Wave[geometry: KernelGeometry](PipelineSchedule):
         """
         return self._target.pipeline
 
-    fn declare_ops(self) -> List[OpDesc]:
+    def declare_ops(self) -> List[OpDesc]:
         """Declares the logical 24-op body across both K-partitions.
 
         Returns:
@@ -467,7 +467,7 @@ struct Pipeline4Wave[geometry: KernelGeometry](PipelineSchedule):
         ops.extend(_logical_k_partition[1]())
         return ops^
 
-    fn build_body(self) -> List[OpDesc]:
+    def build_body(self) -> List[OpDesc]:
         """Annotates logical ops with target cost model.
 
         Skips `double_buffer_reorder`: the body is already in mini-iter
@@ -482,7 +482,7 @@ struct Pipeline4Wave[geometry: KernelGeometry](PipelineSchedule):
         var logical = self.declare_ops()
         return annotate_ops(logical, self._target.cost_model)
 
-    fn bootstrap_frags(self) -> List[OpDesc]:
+    def bootstrap_frags(self) -> List[OpDesc]:
         """Bootstraps A_quad[0] + B_quad[0] for the first main-loop iter.
 
         The body's sub=0 frags read the *cross* stage as part of the
@@ -517,7 +517,7 @@ struct Pipeline4Wave[geometry: KernelGeometry](PipelineSchedule):
         )
         return ops^
 
-    fn derive_edges(self, body: List[OpDesc]) -> List[DepEdge]:
+    def derive_edges(self, body: List[OpDesc]) -> List[DepEdge]:
         """Derives dependency edges with cross-stage rotation fixups.
 
         Runs the framework's default edge derivation, filters out the
@@ -540,7 +540,7 @@ struct Pipeline4Wave[geometry: KernelGeometry](PipelineSchedule):
             edges.append(cross[i])
         return edges^
 
-    fn schedule_config(self) -> ScheduleConfig:
+    def schedule_config(self) -> ScheduleConfig:
         """Returns the schedule-level configuration for this pipeline.
 
         Returns:
@@ -552,7 +552,7 @@ struct Pipeline4Wave[geometry: KernelGeometry](PipelineSchedule):
         # from `KernelGeometry`.
         return self._schedule_config
 
-    fn build_explicit_blocks(
+    def build_explicit_blocks(
         self,
         body: List[OpDesc],
         program: PipelineProgram,
@@ -591,7 +591,7 @@ struct Pipeline4Wave[geometry: KernelGeometry](PipelineSchedule):
         return explicit^
 
 
-fn build_schedule[
+def build_schedule[
     geometry: KernelGeometry,
 ](
     config: ScheduleConfig = Pipeline4Wave[geometry]._default_schedule_config(),

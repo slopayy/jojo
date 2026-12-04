@@ -18,7 +18,7 @@ from nn.moe import moe_finalize
 from std.testing import assert_almost_equal
 
 
-fn test_moe_finalize[
+def test_moe_finalize[
     down_type: DType,
     weight_type: DType,
     out_type: DType,
@@ -90,7 +90,7 @@ fn test_moe_finalize[
             )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Decode-shaped: 64 tokens, top-6, hidden 4096 (a multiple of the
         # bf16 SIMD width, so the vectorized path runs).

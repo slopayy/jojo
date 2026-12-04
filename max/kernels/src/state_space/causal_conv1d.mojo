@@ -71,7 +71,7 @@ from nn.activations import silu
 # ===----------------------------------------------------------------------=== #
 
 
-fn causal_conv1d_channel_first_fwd_cpu[
+def causal_conv1d_channel_first_fwd_cpu[
     x_dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -116,7 +116,7 @@ fn causal_conv1d_channel_first_fwd_cpu[
     var total_bc = batch * dim
 
     # Parallelize across batch*channel combinations
-    fn process_bc(bc_idx: Int) {imm}:
+    def process_bc(bc_idx: Int) {imm}:
         var b, c = divmod(bc_idx, dim)
 
         # Bounds checking
@@ -180,7 +180,7 @@ fn causal_conv1d_channel_first_fwd_cpu[
     sync_parallelize(process_bc, total_bc, ctx)
 
 
-fn causal_conv1d_channel_first_fwd_cpu_no_bias[
+def causal_conv1d_channel_first_fwd_cpu_no_bias[
     x_dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -221,7 +221,7 @@ fn causal_conv1d_channel_first_fwd_cpu_no_bias[
     var total_bc = batch * dim
 
     # Parallelize across batch*channel combinations
-    fn process_bc(bc_idx: Int) {imm}:
+    def process_bc(bc_idx: Int) {imm}:
         var b, c = divmod(bc_idx, dim)
 
         # Pre-load weights for this channel to reduce memory access
@@ -269,7 +269,7 @@ fn causal_conv1d_channel_first_fwd_cpu_no_bias[
     sync_parallelize(process_bc, total_bc, ctx)
 
 
-fn causal_conv1d_channel_last_fwd_cpu[
+def causal_conv1d_channel_last_fwd_cpu[
     x_dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -324,7 +324,7 @@ fn causal_conv1d_channel_last_fwd_cpu[
                 output.store[width=1]((b, l, c), out_val)
 
 
-fn causal_conv1d_channel_last_fwd_cpu_no_bias[
+def causal_conv1d_channel_last_fwd_cpu_no_bias[
     x_dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -375,7 +375,7 @@ fn causal_conv1d_channel_last_fwd_cpu_no_bias[
                 output.store[width=1]((b, l, c), out_val)
 
 
-fn causal_conv1d_channel_last_fwd_cpu_with_seq_idx[
+def causal_conv1d_channel_last_fwd_cpu_with_seq_idx[
     x_dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -440,7 +440,7 @@ fn causal_conv1d_channel_last_fwd_cpu_with_seq_idx[
                 output.store[width=1]((b, l, c), out_val)
 
 
-fn causal_conv1d_channel_last_fwd_cpu_no_bias_with_seq_idx[
+def causal_conv1d_channel_last_fwd_cpu_no_bias_with_seq_idx[
     x_dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -506,7 +506,7 @@ fn causal_conv1d_channel_last_fwd_cpu_no_bias_with_seq_idx[
 # ===----------------------------------------------------------------------=== #
 
 
-fn causal_conv1d_channel_first_fwd_gpu[
+def causal_conv1d_channel_first_fwd_gpu[
     x_dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -723,7 +723,7 @@ fn causal_conv1d_channel_first_fwd_gpu[
 
 
 # Optimized GPU version without bias
-fn causal_conv1d_channel_first_fwd_gpu_no_bias[
+def causal_conv1d_channel_first_fwd_gpu_no_bias[
     x_dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -919,7 +919,7 @@ fn causal_conv1d_channel_first_fwd_gpu_no_bias[
         )
 
 
-fn causal_conv1d_channel_last_fwd_gpu[
+def causal_conv1d_channel_last_fwd_gpu[
     x_dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -1063,7 +1063,7 @@ fn causal_conv1d_channel_last_fwd_gpu[
 
 
 # Optimized GPU version without bias for channel last
-fn causal_conv1d_channel_last_fwd_gpu_no_bias[
+def causal_conv1d_channel_last_fwd_gpu_no_bias[
     x_dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -1190,7 +1190,7 @@ fn causal_conv1d_channel_last_fwd_gpu_no_bias[
 
 
 # Optimized GPU implementation for channel-last with bias and seq_idx as TileTensor
-fn causal_conv1d_channel_last_fwd_gpu_with_seq_idx[
+def causal_conv1d_channel_last_fwd_gpu_with_seq_idx[
     x_dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -1506,7 +1506,7 @@ fn causal_conv1d_channel_last_fwd_gpu_with_seq_idx[
 
 
 # Optimized GPU implementation for channel-last without bias but with seq_idx as TileTensor
-fn causal_conv1d_channel_last_fwd_gpu_no_bias_with_seq_idx[
+def causal_conv1d_channel_last_fwd_gpu_no_bias_with_seq_idx[
     x_dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -1769,7 +1769,7 @@ fn causal_conv1d_channel_last_fwd_gpu_no_bias_with_seq_idx[
 
 
 # Optimized GPU implementation for channel-first with bias and seq_idx as TileTensor
-fn causal_conv1d_channel_first_fwd_gpu_with_seq_idx[
+def causal_conv1d_channel_first_fwd_gpu_with_seq_idx[
     x_dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -2038,7 +2038,7 @@ fn causal_conv1d_channel_first_fwd_gpu_with_seq_idx[
 
 
 # Optimized GPU implementation for channel-first without bias but with seq_idx as TileTensor
-fn causal_conv1d_channel_first_fwd_gpu_no_bias_with_seq_idx[
+def causal_conv1d_channel_first_fwd_gpu_no_bias_with_seq_idx[
     x_dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -2294,7 +2294,7 @@ fn causal_conv1d_channel_first_fwd_gpu_no_bias_with_seq_idx[
 # maintaining a conv_state buffer that gets updated with each step.
 
 
-fn causal_conv1d_update_cpu[
+def causal_conv1d_update_cpu[
     x_dtype: DType,
     conv_state_dtype: DType,
     weight_dtype: DType,
@@ -2418,7 +2418,7 @@ fn causal_conv1d_update_cpu[
                     )
 
 
-fn causal_conv1d_update_cpu_no_bias[
+def causal_conv1d_update_cpu_no_bias[
     x_dtype: DType,
     conv_state_dtype: DType,
     weight_dtype: DType,
@@ -2523,7 +2523,7 @@ fn causal_conv1d_update_cpu_no_bias[
                     )
 
 
-fn causal_conv1d_update_gpu[
+def causal_conv1d_update_gpu[
     x_dtype: DType,
     conv_state_dtype: DType,
     weight_dtype: DType,
@@ -2673,7 +2673,7 @@ fn causal_conv1d_update_gpu[
             )
 
 
-fn causal_conv1d_update_gpu_no_bias[
+def causal_conv1d_update_gpu_no_bias[
     x_dtype: DType,
     conv_state_dtype: DType,
     weight_dtype: DType,

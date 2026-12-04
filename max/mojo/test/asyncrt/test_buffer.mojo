@@ -16,7 +16,7 @@ from max.gpu.host import DeviceBuffer, DeviceContext
 from std.testing import TestSuite
 
 
-fn _run_badbuf(ctx: DeviceContext) raises:
+def _run_badbuf(ctx: DeviceContext) raises:
     print("-")
     print("_run_badbuf()")
 
@@ -48,7 +48,7 @@ fn _run_badbuf(ctx: DeviceContext) raises:
     raise "Test failed: Should not reach here."
 
 
-fn test_buffer() raises:
+def test_buffer() raises:
     var ctx = create_test_device_context()
 
     print("-------")
@@ -59,5 +59,5 @@ fn test_buffer() raises:
     print("Done.")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -69,7 +69,7 @@ from nn.attention.gpu.amd_structured.mha_mma_op import (
 
 
 @inline(.always)
-fn _pattern_fp8(r: Int, c: Int) -> Float8_e4m3fn:
+def _pattern_fp8(r: Int, c: Int) -> Float8_e4m3fn:
     return Float8_e4m3fn(Float32((r + c) % 7))
 
 
@@ -78,7 +78,7 @@ fn _pattern_fp8(r: Int, c: Int) -> Float8_e4m3fn:
 # --------------------------------------------------------------------------- #
 
 
-fn test_comptime_constants[
+def test_comptime_constants[
     depth: Int,
 ]() raises:
     print("--- comptime constants (depth=", depth, ") ---")
@@ -187,7 +187,7 @@ fn test_comptime_constants[
 # --------------------------------------------------------------------------- #
 
 
-fn test_swizzle_round_trip_fp8() raises:
+def test_swizzle_round_trip_fp8() raises:
     print("--- _swizzle_K_sub round-trip (FP8, size=1) ---")
 
     comptime CFG = MhaConfigV2(
@@ -227,7 +227,7 @@ fn test_swizzle_round_trip_fp8() raises:
     print("  PASSED")
 
 
-fn test_swizzle_round_trip_bf16() raises:
+def test_swizzle_round_trip_bf16() raises:
     print("--- _swizzle_K_sub round-trip (BF16, size=2) ---")
 
     comptime CFG = MhaConfigV2(
@@ -279,7 +279,7 @@ fn test_swizzle_round_trip_bf16() raises:
 # --------------------------------------------------------------------------- #
 
 
-fn kernel_load_K_fp8[
+def kernel_load_K_fp8[
     cfg: MhaConfigV2,
     depth: Int,
 ](
@@ -340,7 +340,7 @@ fn kernel_load_K_fp8[
                 dump_ptr[idx] = rebind[Float8_e4m3fn](frag[f])
 
 
-fn test_load_K_fp8[
+def test_load_K_fp8[
     depth: Int,
 ](ctx: DeviceContext) raises:
     print("--- load_K FP8 round-trip (depth=", depth, ") ---")
@@ -503,7 +503,7 @@ fn test_load_K_fp8[
 # --------------------------------------------------------------------------- #
 
 
-fn kernel_load_V_fp8[
+def kernel_load_V_fp8[
     cfg: MhaConfigV2,
     depth: Int,
 ](
@@ -564,7 +564,7 @@ fn kernel_load_V_fp8[
                 dump_ptr[idx] = rebind[Float8_e4m3fn](frag[f])
 
 
-fn test_load_V_fp8[
+def test_load_V_fp8[
     depth: Int,
 ](ctx: DeviceContext) raises:
     print("--- load_V FP8 round-trip (depth=", depth, ") ---")
@@ -731,7 +731,7 @@ fn test_load_V_fp8[
 # --------------------------------------------------------------------------- #
 
 
-fn main() raises:
+def main() raises:
     print("=" * 60)
     print("MhaMmaOp FP8 component-isolation tests")
     print("=" * 60)

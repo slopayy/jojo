@@ -31,32 +31,32 @@ from std.testing import (
 )
 
 
-fn test_layout_with_default_alignment_uses_type_alignment() raises:
+def test_layout_with_default_alignment_uses_type_alignment() raises:
     var layout = Layout[Int32](count=4)
     assert_equal(layout.count(), 4)
     assert_equal(type_of(layout).alignment.bytes(), align_of[Int32]())
 
 
-fn test_layout_with_explicit_alignment() raises:
+def test_layout_with_explicit_alignment() raises:
     var layout = Layout[Int32, alignment=.of_bytes[128]()](count=4)
     assert_equal(layout.count(), 4)
     assert_equal(type_of(layout).alignment.bytes(), 128)
 
 
-fn test_layout_single_has_count_one_and_default_alignment() raises:
+def test_layout_single_has_count_one_and_default_alignment() raises:
     var layout = Layout[Int64].single()
     assert_equal(layout.count(), 1)
     assert_equal(type_of(layout).alignment.bytes(), align_of[Int64]())
 
 
-fn test_layout_as_byte_layout_scales_count_and_preserves_alignment() raises:
+def test_layout_as_byte_layout_scales_count_and_preserves_alignment() raises:
     var layout = Layout[Int32, alignment=.of_bytes[64]()](count=4)
     var byte_layout = layout.as_byte_layout()
     assert_equal(byte_layout.count(), 4 * size_of[Int32]())
     assert_equal(type_of(byte_layout).alignment.bytes(), 64)
 
 
-fn test_layout_write_to_and_repr() raises:
+def test_layout_write_to_and_repr() raises:
     var layout = Layout[Int, alignment=.of_bytes[64]()](count=8)
     check_write_to(
         layout,
@@ -70,7 +70,7 @@ fn test_layout_write_to_and_repr() raises:
     )
 
 
-fn test_alloc_and_free_round_trip_reads_and_writes_values() raises:
+def test_alloc_and_free_round_trip_reads_and_writes_values() raises:
     var layout = Layout[Int](count=5)
     var a = alloc(layout)
     var ptr = a.unsafe_ptr()
@@ -86,7 +86,7 @@ fn test_alloc_and_free_round_trip_reads_and_writes_values() raises:
     assert_true(all_match)
 
 
-fn test_alloc_returns_pointer_meeting_layout_alignment() raises:
+def test_alloc_returns_pointer_meeting_layout_alignment() raises:
     var layout = Layout[UInt8, alignment=.of_bytes[128]()](count=1)
     var a = alloc(layout)
     var addr = Int(a.unsafe_ptr())
@@ -94,7 +94,7 @@ fn test_alloc_returns_pointer_meeting_layout_alignment() raises:
     assert_equal(addr % 128, 0)
 
 
-fn test_alloc_with_layout_single_supports_one_element() raises:
+def test_alloc_with_layout_single_supports_one_element() raises:
     var layout = Layout[Int64].single()
     var a = alloc(layout)
     var ptr = a.unsafe_ptr()
@@ -104,7 +104,7 @@ fn test_alloc_with_layout_single_supports_one_element() raises:
     assert_equal(value, 42)
 
 
-fn test_allocation_unsafe_span_covers_layout_count() raises:
+def test_allocation_unsafe_span_covers_layout_count() raises:
     var a = alloc(Layout[Int](count=3))
     var ptr = a.unsafe_ptr()
     for i in range(3):
@@ -119,14 +119,14 @@ fn test_allocation_unsafe_span_covers_layout_count() raises:
     assert_equal(last, 20)
 
 
-fn test_allocation_count_matches_layout() raises:
+def test_allocation_count_matches_layout() raises:
     var a = alloc(Layout[Int32](count=7))
     var element_count = a.layout().count()
     dealloc(a^)
     assert_equal(element_count, 7)
 
 
-fn test_allocation_unsized_then_unsafe_with_layout_round_trip() raises:
+def test_allocation_unsized_then_unsafe_with_layout_round_trip() raises:
     var layout = Layout[Int](count=4)
     var a = alloc(layout)
     a.unsafe_ptr().write(99)
@@ -136,7 +136,7 @@ fn test_allocation_unsized_then_unsafe_with_layout_round_trip() raises:
     assert_equal(value, 99)
 
 
-fn test_allocation_unsafe_leak_then_reconstruct() raises:
+def test_allocation_unsafe_leak_then_reconstruct() raises:
     var layout = Layout[Int](count=2)
     var ptr = alloc(layout).unsafe_leak()
     ptr.write(5)
@@ -146,7 +146,7 @@ fn test_allocation_unsafe_leak_then_reconstruct() raises:
     assert_equal(total, 11)
 
 
-fn test_thin_allocation_unsafe_with_layout_and_unsafe_ptr() raises:
+def test_thin_allocation_unsafe_with_layout_and_unsafe_ptr() raises:
     var layout = Layout[Int](count=1)
     var thin = ThinAllocation(unsafe_owned_ptr=alloc(layout).unsafe_leak())
     thin.unsafe_ptr().write(7)
@@ -155,7 +155,7 @@ fn test_thin_allocation_unsafe_with_layout_and_unsafe_ptr() raises:
     assert_equal(value, 7)
 
 
-fn test_deletable_allocation_into_allocation_round_trip() raises:
+def test_deletable_allocation_into_allocation_round_trip() raises:
     var layout = Layout[Int](count=3)
     var allocation = alloc(layout)
     var alloc_addr = Int(allocation.unsafe_ptr())
@@ -175,7 +175,7 @@ fn test_deletable_allocation_into_allocation_round_trip() raises:
     assert_equal(recovered_addr, alloc_addr)
 
 
-fn test_deletable_allocation_layout_matches() raises:
+def test_deletable_allocation_layout_matches() raises:
     var deletable = ManagedAllocation(alloc(Layout[Int32](count=7)))
     assert_equal(deletable.layout().count(), 7)
     assert_equal(
@@ -183,7 +183,7 @@ fn test_deletable_allocation_layout_matches() raises:
     )
 
 
-fn test_deletable_allocation_auto_deallocs_at_last_use() raises:
+def test_deletable_allocation_auto_deallocs_at_last_use() raises:
     var total = 0
     for i in range(3):
         var deletable = alloc(Layout[Int](count=1)).into_managed()
@@ -192,7 +192,7 @@ fn test_deletable_allocation_auto_deallocs_at_last_use() raises:
     assert_equal(total, 0 + 1 + 2)
 
 
-fn test_dealloc_does_not_run_pointee_destructors() raises:
+def test_dealloc_does_not_run_pointee_destructors() raises:
     var deleted = False
     var obs = ObservableDel(Pointer(to=deleted).as_unsafe_any_origin())
     var a = alloc(Layout[type_of(obs)](count=1))
@@ -201,7 +201,7 @@ fn test_dealloc_does_not_run_pointee_destructors() raises:
     assert_false(deleted)
 
 
-fn test_destroy_n_runs_pointee_destructors_before_dealloc() raises:
+def test_destroy_n_runs_pointee_destructors_before_dealloc() raises:
     var deleted = False
     var obs = ObservableDel(Pointer(to=deleted).as_unsafe_any_origin())
     var a = alloc(Layout[type_of(obs)](count=1))
@@ -212,7 +212,7 @@ fn test_destroy_n_runs_pointee_destructors_before_dealloc() raises:
     assert_true(ran)
 
 
-fn test_alloc_count_0() raises:
+def test_alloc_count_0() raises:
     comptime ZST = Array[Int, 0]
     var zst_alloc = alloc(Layout[ZST](count=0)).into_managed()
     assert_equal(zst_alloc.layout().count(), 0)
@@ -223,7 +223,7 @@ fn test_alloc_count_0() raises:
     dealloc(int_alloc^)
 
 
-fn test_alloc_free_single_zst() raises:
+def test_alloc_free_single_zst() raises:
     comptime ZST = Array[Int, 0]
     comptime assert (
         size_of[ZST]() == 0
@@ -240,7 +240,7 @@ fn test_alloc_free_single_zst() raises:
     dealloc(ThinAllocation(unsafe_owned_ptr=ptr).unsafe_with_layout(layout))
 
 
-fn test_single_zst_lifecycle() raises:
+def test_single_zst_lifecycle() raises:
     comptime ZST = Array[Int, 0]
     comptime assert (
         size_of[ZST]() == 0
@@ -256,7 +256,7 @@ fn test_single_zst_lifecycle() raises:
     dealloc(ThinAllocation(unsafe_owned_ptr=ptr).unsafe_with_layout(layout))
 
 
-fn test_alloc_free_many_zst() raises:
+def test_alloc_free_many_zst() raises:
     comptime ZST = Array[Int, 0]
     comptime assert (
         size_of[ZST]() == 0
@@ -272,7 +272,7 @@ fn test_alloc_free_many_zst() raises:
     dealloc(ThinAllocation(unsafe_owned_ptr=ptr).unsafe_with_layout(layout))
 
 
-fn test_many_zst_lifecycle() raises:
+def test_many_zst_lifecycle() raises:
     comptime ZST = Array[Int, 0]
     comptime assert (
         size_of[ZST]() == 0
@@ -291,5 +291,5 @@ fn test_many_zst_lifecycle() raises:
     dealloc(ThinAllocation(unsafe_owned_ptr=ptr).unsafe_with_layout(layout))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

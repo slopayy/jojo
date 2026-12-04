@@ -35,7 +35,7 @@ from std.testing import TestSuite, assert_almost_equal
 from std.utils.index import Index, IndexList
 
 
-fn _scan_cpu[
+def _scan_cpu[
     dtype: DType, state_dtype: DType, //, DSTATE: Int
 ](
     x: TileTensor[mut=False, dtype, ...],
@@ -55,27 +55,27 @@ fn _scan_cpu[
     """Runs the CPU scan with operand functions that read these tensors."""
     comptime elt = size_of[dtype]()
 
-    fn x_fn[
+    def x_fn[
         width: Int, alignment: Int
     ](t: Int, h: Int, p: Int) {var x} -> SIMD[dtype, width]:
         return x.load[width=width, alignment=alignment * elt]((t, h, p))
 
-    fn dt_fn[
+    def dt_fn[
         width: Int, alignment: Int
     ](t: Int, h: Int) {var dt} -> SIMD[dtype, width]:
         return dt.load[width=width, alignment=alignment * elt]((t, h))
 
-    fn b_fn[
+    def b_fn[
         width: Int, alignment: Int
     ](t: Int, g: Int, n: Int) {var B} -> SIMD[dtype, width]:
         return B.load[width=width, alignment=alignment * elt]((t, g, n))
 
-    fn c_fn[
+    def c_fn[
         width: Int, alignment: Int
     ](t: Int, g: Int, n: Int) {var C} -> SIMD[dtype, width]:
         return C.load[width=width, alignment=alignment * elt]((t, g, n))
 
-    fn slot_fn[
+    def slot_fn[
         width: Int, alignment: Int
     ](b: Int) {var cache_indices} -> SIMD[.uint32, width]:
         return cache_indices.load[width=width]((b,))
@@ -98,7 +98,7 @@ fn _scan_cpu[
     )
 
 
-fn _reference_scan[
+def _reference_scan[
     dtype: DType
 ](
     nheads: Int,
@@ -157,7 +157,7 @@ fn _reference_scan[
         seq_start += seq_lengths[b]
 
 
-fn _check_outputs[
+def _check_outputs[
     out_dtype: DType, pool_dtype: DType
 ](
     y_ref: MutPointer[Float32, MutUntrackedOrigin],
@@ -199,17 +199,17 @@ fn _check_outputs[
             )
 
 
-fn _bf16_ulp_distance(a: BFloat16, b: BFloat16) -> Int:
+def _bf16_ulp_distance(a: BFloat16, b: BFloat16) -> Int:
     """Number of representable bf16 steps between `a` and `b`."""
 
-    fn ordered(v: BFloat16) -> Int:
+    def ordered(v: BFloat16) -> Int:
         var bits = Int(v.to_bits())
         return -(bits & 0x7FFF) if bits & 0x8000 else bits
 
     return abs(ordered(a) - ordered(b))
 
 
-fn _check_tile_parity[
+def _check_tile_parity[
     dtype: DType, state_dtype: DType
 ](
     y_base: MutPointer[Scalar[dtype], MutUntrackedOrigin],
@@ -246,7 +246,7 @@ fn _check_tile_parity[
             )
 
 
-fn _run_gpu[
+def _run_gpu[
     dtype: DType,
     state_dtype: DType,
     //,
@@ -339,27 +339,27 @@ fn _run_gpu[
 
     comptime elt = size_of[dtype]()
 
-    fn x_fn[
+    def x_fn[
         width: Int, alignment: Int
     ](t: Int, h: Int, p: Int) {var x_g} -> SIMD[dtype, width]:
         return x_g.load[width=width, alignment=alignment * elt]((t, h, p))
 
-    fn dt_fn[
+    def dt_fn[
         width: Int, alignment: Int
     ](t: Int, h: Int) {var dt_g} -> SIMD[dtype, width]:
         return dt_g.load[width=width, alignment=alignment * elt]((t, h))
 
-    fn b_fn[
+    def b_fn[
         width: Int, alignment: Int
     ](t: Int, g: Int, n: Int) {var B_g} -> SIMD[dtype, width]:
         return B_g.load[width=width, alignment=alignment * elt]((t, g, n))
 
-    fn c_fn[
+    def c_fn[
         width: Int, alignment: Int
     ](t: Int, g: Int, n: Int) {var C_g} -> SIMD[dtype, width]:
         return C_g.load[width=width, alignment=alignment * elt]((t, g, n))
 
-    fn slot_fn[
+    def slot_fn[
         width: Int, alignment: Int
     ](b: Int) {var slot_g} -> SIMD[.uint32, width]:
         return slot_g.load[width=width]((b,))
@@ -457,7 +457,7 @@ fn _run_gpu[
     ctx.synchronize()
 
 
-fn run_mamba2_ssd[
+def run_mamba2_ssd[
     dtype: DType,
     DSTATE: Int,
     # 0 runs the Apple vectorized kernel; otherwise the cooperative split.
@@ -753,7 +753,7 @@ fn run_mamba2_ssd[
     pool_gpu_h.free()
 
 
-fn test_mamba2_ssd_varlen_no_cross_sequence_bleed() raises:
+def test_mamba2_ssd_varlen_no_cross_sequence_bleed() raises:
     """A packed ragged batch equals independent per-sequence runs."""
     comptime dtype = DType.float32
     comptime dstate = 16
@@ -885,7 +885,7 @@ fn test_mamba2_ssd_varlen_no_cross_sequence_bleed() raises:
     slot_s_h.free()
 
 
-fn test_mamba2_ssd_dstate_split() raises:
+def test_mamba2_ssd_dstate_split() raises:
     """Cooperative DSTATE-split kernel, the production CUDA/HIP path.
 
     Sweeps DSTATE_SPLIT in {2, 4, 8} (8 is the production choice) over the
@@ -946,7 +946,7 @@ fn test_mamba2_ssd_dstate_split() raises:
         )
 
 
-fn test_mamba2_ssd_dstate_split_strided_with_initial_state() raises:
+def test_mamba2_ssd_dstate_split_strided_with_initial_state() raises:
     """Nemotron-3.5-Lightning shapes: a seeded initial state, and x/B/C as
     strided column slices, for batch-64 decode and a short ragged prefill."""
     with DeviceContext() as ctx:
@@ -972,7 +972,7 @@ fn test_mamba2_ssd_dstate_split_strided_with_initial_state() raises:
         )
 
 
-fn test_mamba2_ssd_dstate_split_chunk_boundaries() raises:
+def test_mamba2_ssd_dstate_split_chunk_boundaries() raises:
     """Sequences around the staged chunk size (8 tokens) that mix full chunks
     with a scalar tail, with and without an initial state."""
     with DeviceContext() as ctx:
@@ -1005,7 +1005,7 @@ fn test_mamba2_ssd_dstate_split_chunk_boundaries() raises:
         )
 
 
-fn _channel_blocked_decode_shapes[
+def _channel_blocked_decode_shapes[
     update_flags: Bool
 ](ctx: DeviceContext) raises:
     """Verify/replay rows 1 to 8 (one masked staged chunk) and a decode."""
@@ -1045,7 +1045,7 @@ fn _channel_blocked_decode_shapes[
     )
 
 
-fn test_mamba2_ssd_dstate_split_channel_blocked() raises:
+def test_mamba2_ssd_dstate_split_channel_blocked() raises:
     """Several channels per thread, the production tiling for dstate 128.
 
     Nemotron-3.5-Lightning per-device grouping (32 heads, 8 per group,
@@ -1112,7 +1112,7 @@ fn test_mamba2_ssd_dstate_split_channel_blocked() raises:
         )
 
 
-fn test_mamba2_ssd_no_D_no_bias() raises:
+def test_mamba2_ssd_no_D_no_bias() raises:
     """Empty D and dt_bias drop their terms."""
     with DeviceContext() as ctx:
         comptime if not (ctx.target.is_nvidia_gpu() or ctx.target.is_amd_gpu()):
@@ -1127,7 +1127,7 @@ fn test_mamba2_ssd_no_D_no_bias() raises:
         )
 
 
-fn test_mamba2_ssd_apple() raises:
+def test_mamba2_ssd_apple() raises:
     """Apple vectorized kernel. It is portable fp32 SIMD, so it runs on any
     GPU here for cross-hardware coverage."""
     with DeviceContext() as ctx:
@@ -1165,7 +1165,7 @@ fn test_mamba2_ssd_apple() raises:
         )
 
 
-fn test_mamba2_ssd_bf16_state() raises:
+def test_mamba2_ssd_bf16_state() raises:
     """Checks bf16 SSM-state storage against the fp32 reference.
 
     `init_state=True` runs both bf16 boundaries: the initial-state widen and
@@ -1203,7 +1203,7 @@ fn test_mamba2_ssd_bf16_state() raises:
             )
 
 
-fn test_mamba2_ssd_update_state_flag() raises:
+def test_mamba2_ssd_update_state_flag() raises:
     """A cleared `update_state` flag leaves that sequence's slot untouched.
 
     Odd sequences keep their seeded state while even ones advance it, on the
@@ -1242,5 +1242,5 @@ fn test_mamba2_ssd_update_state_flag() raises:
             )
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -31,7 +31,7 @@ struct AffineRead(InputFusion):
     var scale: Float32
     var bias: Float32
 
-    fn load[
+    def load[
         dtype: DType,
         rank: Int,
         simd_width: Int,
@@ -43,7 +43,7 @@ struct AffineRead(InputFusion):
 
 
 # Launched with `host_arg=`: `cb` is bit-copied in host layout.
-fn read_host_closure[
+def read_host_closure[
     CbType: ImplicitlyCopyable & RegisterPassable & def(Int) -> Float32
 ](dst: MutPointer[Float32, MutAnyOrigin], n: Int32, cb: CbType):
     var i = Int(global_idx.x)
@@ -53,7 +53,7 @@ fn read_host_closure[
 
 
 # Launched with the default overload: `cb` is encoded to its `device_type`.
-fn read_encoded_closure[
+def read_encoded_closure[
     CbType: (def(Int) -> Float32) & DevicePassable & ImplicitlyCopyable
 ](dst: MutPointer[Float32, MutAnyOrigin], n: Int32, cb: CbType):
     var i = Int(global_idx.x)
@@ -62,7 +62,7 @@ fn read_encoded_closure[
     dst[unsafe_offset=i] = cb(i)
 
 
-fn report(label: String, buf: DeviceBuffer[.float32]) raises:
+def report(label: String, buf: DeviceBuffer[.float32]) raises:
     var wrong = 0
     with buf.map_to_host() as h:
         for i in range(N):
@@ -72,7 +72,7 @@ fn report(label: String, buf: DeviceBuffer[.float32]) raises:
     print(label, ": ", wrong, "/", N, " elements wrong")
 
 
-fn make_source(ctx: DeviceContext) raises -> DeviceBuffer[.float32]:
+def make_source(ctx: DeviceContext) raises -> DeviceBuffer[.float32]:
     var src_buf = ctx.enqueue_create_buffer[.float32](N)
     with src_buf.map_to_host() as h:
         for i in range(N):
@@ -80,14 +80,14 @@ fn make_source(ctx: DeviceContext) raises -> DeviceBuffer[.float32]:
     return src_buf
 
 
-fn footgun_not_rewrite_when_should(ctx: DeviceContext) raises:
+def footgun_not_rewrite_when_should(ctx: DeviceContext) raises:
     var src_buf = make_source(ctx)
     var out = ctx.enqueue_create_buffer[.float32](N)
     out.enqueue_fill(Float32(-1))
 
     var tile = TileTensor(src_buf.device_ptr(), row_major[N]())
 
-    fn read_fn(i: Int) {var tile} -> Float32:
+    def read_fn(i: Int) {var tile} -> Float32:
         return tile[i][0]
 
     # WRONG: `tile`'s `DevicePointer` needed encoding; `host_arg=` bit-copies it.
@@ -98,7 +98,7 @@ fn footgun_not_rewrite_when_should(ctx: DeviceContext) raises:
     _ = src_buf
 
 
-fn footgun_rewrite_when_should_not(ctx: DeviceContext) raises:
+def footgun_rewrite_when_should_not(ctx: DeviceContext) raises:
     var src_buf = make_source(ctx)
     var out = ctx.enqueue_create_buffer[.float32](N)
     out.enqueue_fill(Float32(-1))
@@ -107,7 +107,7 @@ fn footgun_rewrite_when_should_not(ctx: DeviceContext) raises:
         src_buf.unsafe_ptr(), IndexList[1](N)
     )._bind_to_fused_input(AffineRead(scale=1.0, bias=0.0))
 
-    fn read_fn(i: Int) {var slice} -> Float32:
+    def read_fn(i: Int) {var slice} -> Float32:
         return slice._fused_load[width=1](IndexList[1](i))[0]
 
     # WRONG: `slice` was already device-valid; encoding rewrites it to
@@ -119,7 +119,7 @@ fn footgun_rewrite_when_should_not(ctx: DeviceContext) raises:
     _ = src_buf
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         footgun_not_rewrite_when_should(ctx)
         footgun_rewrite_when_should_not(ctx)

@@ -99,21 +99,21 @@ from linalg.matmul.gpu.sm100_structured.structured_kernels.row_scales import (
 from shmem.ep_comm import fused_silu_nvfp4_interleaved_kernel
 
 
-fn _make_uniform(value: Int, count: Int) -> List[Int]:
+def _make_uniform(value: Int, count: Int) -> List[Int]:
     var result = List[Int]()
     for _ in range(count):
         result.append(value)
     return result^
 
 
-fn _make_range(count: Int) -> List[Int]:
+def _make_range(count: Int) -> List[Int]:
     var result = List[Int]()
     for i in range(count):
         result.append(i)
     return result^
 
 
-fn _make_ragged(head: Int, tail_value: Int, tail_count: Int) -> List[Int]:
+def _make_ragged(head: Int, tail_value: Int, tail_count: Int) -> List[Int]:
     var result = List[Int]()
     result.append(head)
     for _ in range(tail_count):
@@ -134,7 +134,7 @@ struct _SharedB(Movable):
     var expert_scales: DeviceBuffer[.float32]
     var input_scales: DeviceBuffer[.float32]
 
-    fn __init__(
+    def __init__(
         out self,
         var b_perm: DeviceBuffer[.uint8],
         var b_scales_perm: DeviceBuffer[NVFP4_SF_DTYPE],
@@ -147,7 +147,7 @@ struct _SharedB(Movable):
         self.input_scales = input_scales^
 
 
-fn _build_shared_b[
+def _build_shared_b[
     num_experts: Int,
     N: Int,
     K: Int,
@@ -306,7 +306,7 @@ fn _build_shared_b[
     )
 
 
-fn _test_swiglu_dispatch[
+def _test_swiglu_dispatch[
     num_experts: Int,
     N: Int,
     K: Int,
@@ -957,11 +957,11 @@ fn _test_swiglu_dispatch[
 
 
 @inline(.always)
-fn _tokenwise_custom_activation(gate: Float32, up: Float32) -> Float32:
+def _tokenwise_custom_activation(gate: Float32, up: Float32) -> Float32:
     return Float32(2.0) * gate + Float32(0.5) * up + Float32(1.0)
 
 
-fn _test_token_per_lane_activations(ctx: DeviceContext) raises:
+def _test_token_per_lane_activations(ctx: DeviceContext) raises:
     var shared = _build_shared_b[2, 256, 512](ctx)
     comptime for mode in range(2):
         comptime token_per_lane = mode == 1
@@ -996,7 +996,7 @@ fn _test_token_per_lane_activations(ctx: DeviceContext) raises:
         ]([2, 3], [1, 0], shared, ctx)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         _test_token_per_lane_activations(ctx)
         # Kimi K2.5 gate-up-proj: N=4096, K=7168 → H=2048. All cases share

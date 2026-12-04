@@ -36,7 +36,7 @@ comptime dtype = DType.float32
 
 
 # CHECK-LABEL: test_conv_epilogue
-fn test[
+def test[
     rank: Int, dtype: DType, filter_packed: Bool
 ](
     N: Int,
@@ -147,7 +147,7 @@ fn test[
     comptime conv_attr = ConvInfoStatic[rank]()
 
     @inline(.always)
-    fn null_epilogue(coords: Coord, f_size: Int):
+    def null_epilogue(coords: Coord, f_size: Int):
         pass
 
     comptime if filter_packed:
@@ -182,7 +182,7 @@ fn test[
             )
 
             @inline(.always)
-            fn body0[width: Int](offset: Int) {var}:
+            def body0[width: Int](offset: Int) {var}:
                 output_ref_ptr.store(
                     offset,
                     10.0
@@ -196,9 +196,9 @@ fn test[
 
     # Test epilogue
     @inline(.always)
-    fn epilogue(coords: Coord, f_size: Int) {imm}:
+    def epilogue(coords: Coord, f_size: Int) {imm}:
         @inline(.always)
-        fn body1[width: Int](idx: Int) {imm}:
+        def body1[width: Int](idx: Int) {imm}:
             var f = Int(coords[rank + 1].value()) + idx
             var curr_coords = coords
             curr_coords.replace_dynamic[rank + 1](f)
@@ -272,7 +272,7 @@ fn test[
     _ = input_ptr^
 
 
-fn main() raises:
+def main() raises:
     # No packing or padding.
     test[2, .float32, False](
         1,  # N

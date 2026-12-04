@@ -137,7 +137,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var seed: Int
     var dist: Int  # value distribution (VD_*); ref-oracle only
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "batch_size=",
             self.batch_size,
@@ -163,7 +163,7 @@ struct CaseSpec(Copyable, Movable, Writable):
 # ===----------------------------------------------------------------------=== #
 
 
-fn derive_cache_lengths(spec: CaseSpec) -> List[Int]:
+def derive_cache_lengths(spec: CaseSpec) -> List[Int]:
     """Per-batch existing-cache lengths (== RoPE start positions)."""
     var out = List[Int]()
     var bs = spec.batch_size
@@ -184,7 +184,7 @@ fn derive_cache_lengths(spec: CaseSpec) -> List[Int]:
     return out^
 
 
-fn derive_seq_lens(spec: CaseSpec) -> List[Int]:
+def derive_seq_lens(spec: CaseSpec) -> List[Int]:
     """Per-batch new-token counts. ragged_q varies them in [1, seq_len]."""
     var out = List[Int]()
     var sl = max(1, spec.seq_len)
@@ -196,7 +196,7 @@ fn derive_seq_lens(spec: CaseSpec) -> List[Int]:
     return out^
 
 
-fn gen_specs(n: Int) -> List[CaseSpec]:
+def gen_specs(n: Int) -> List[CaseSpec]:
     """Generate `n` boundary-aware ragged RoPE+RMSNorm cases.
 
     The dominant axes are `max_cache_len` (the start position, boundary-biased
@@ -251,7 +251,7 @@ fn gen_specs(n: Int) -> List[CaseSpec]:
 # ===----------------------------------------------------------------------=== #
 
 
-fn fill_stable[
+def fill_stable[
     dtype: DType
 ](span: Span[mut=True, Scalar[dtype], _], dist: Int):
     """Fill with a finite, small-magnitude distribution (|x| ~ 0.5).
@@ -271,7 +271,7 @@ fn fill_stable[
         randn(span, mean=0.0, standard_deviation=0.5)
 
 
-fn fill_freqs(freqs: Span[mut=True, Scalar[freq_dtype], _], num_rows: Int):
+def fill_freqs(freqs: Span[mut=True, Scalar[freq_dtype], _], num_rows: Int):
     """Fill `freqs_cis` as interleaved magnitude-1 (cos, sin) pairs.
 
     Column `2j` = cos(pos * theta^(-2j/ROPE_DIM)), column `2j+1` = sin(...). The
@@ -292,7 +292,7 @@ fn fill_freqs(freqs: Span[mut=True, Scalar[freq_dtype], _], num_rows: Int):
 # ===----------------------------------------------------------------------=== #
 
 
-fn run_one_case(
+def run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False
 ) raises:
     seed(spec.seed)
@@ -479,7 +479,7 @@ fn run_one_case(
     @inline(.always)
     @__copy_capture(latent)
     @__parameter
-    fn kv_input_fn[width: Int](coords: IndexList[2]) -> SIMD[kv_type, width]:
+    def kv_input_fn[width: Int](coords: IndexList[2]) -> SIMD[kv_type, width]:
         return latent.load[width=width]((coords[0], coords[1]))
 
     # === Kernel under test ===================================================
@@ -528,7 +528,7 @@ fn run_one_case(
 # ===----------------------------------------------------------------------=== #
 
 
-fn _verify_ref(
+def _verify_ref(
     ctx: DeviceContext,
     cache_lengths: List[Int],
     seq_lens: List[Int],
@@ -658,7 +658,7 @@ fn _verify_ref(
 # ===----------------------------------------------------------------------=== #
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

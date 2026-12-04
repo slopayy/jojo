@@ -20,7 +20,7 @@ from std.memory import unsafe_memset_zero, unsafe_stack_allocation
 
 
 # CHECK-LABEL: test_prepack
-fn test_prepack():
+def test_prepack():
     print("== test_prepack")
 
     comptime k = 10
@@ -258,5 +258,5 @@ fn test_prepack():
             print(dst_ptr[i * n_padded + j])
 
 
-fn main():
+def main():
     test_prepack()

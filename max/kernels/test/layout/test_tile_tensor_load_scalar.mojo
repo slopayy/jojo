@@ -16,11 +16,11 @@ from layout import Coord, TileTensor, row_major
 from std.testing import TestSuite, assert_equal
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()
 
 
-fn test_scalar_load_static_layout() raises:
+def test_scalar_load_static_layout() raises:
     """Tests scalar loads with a static 2x3 row-major layout."""
     comptime layout = row_major[2, 3]()
     var storage: Array[Float32, 6] = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]
@@ -47,7 +47,7 @@ fn test_scalar_load_static_layout() raises:
     assert_equal(v12, 5.0)
 
 
-fn test_scalar_load_dynamic_layout() raises:
+def test_scalar_load_dynamic_layout() raises:
     """Tests scalar loads with a dynamic runtime layout."""
     var storage = Array[Float32, 12](
         fill_with=lambda (i: Int) -> Float32: Float32(i)
@@ -68,7 +68,7 @@ fn test_scalar_load_dynamic_layout() raises:
     assert_equal(v23, 11.0)  # row 2, col 3 = 2*4 + 3 = 11
 
 
-fn test_scalar_load_with_coord() raises:
+def test_scalar_load_with_coord() raises:
     """Tests scalar loads using 32-bit coordinates."""
     var storage = Array[Float32, 16](
         fill_with=lambda (i: Int) -> Float32: Float32(i)
@@ -83,7 +83,7 @@ fn test_scalar_load_with_coord() raises:
     assert_equal(val, 11.0)  # row 2, col 3 = 2*4 + 3 = 11
 
 
-fn test_scalar_load_matches_getitem_lane0() raises:
+def test_scalar_load_matches_getitem_lane0() raises:
     """Tests that scalar loads match the first lane of element indexing."""
     comptime layout = row_major[4, 4]()
     var storage = Array[Float32, 16](
@@ -100,7 +100,7 @@ fn test_scalar_load_matches_getitem_lane0() raises:
             assert_equal(scalar_val, simd_val[0])
 
 
-fn test_scalar_load_vectorized_element_size_gt_1() raises:
+def test_scalar_load_vectorized_element_size_gt_1() raises:
     """Tests scalar loads with a vectorized tensor where element_size > 1.
 
     Element indexing returns a SIMD vector; an explicit width of one loads

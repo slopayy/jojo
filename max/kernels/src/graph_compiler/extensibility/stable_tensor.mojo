@@ -76,13 +76,13 @@ struct StableTensor[
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return String(
             t"StableTensor[mut = {Self.mut}, dtype = {Self.dtype}, rank ="
             t" {Self.rank}]"
@@ -90,7 +90,7 @@ struct StableTensor[
 
     @staticmethod
     @inline(.always)
-    fn _make_runtime_layout(
+    def _make_runtime_layout(
         shape: IndexList[Self.rank], strides: IndexList[Self.rank]
     ) -> Self.RuntimeLayout:
         """Builds the runtime layout from a runtime shape and strides.
@@ -108,7 +108,7 @@ struct StableTensor[
         )
 
     @inline(.always)
-    fn shape(self) -> IndexList[Self.rank]:
+    def shape(self) -> IndexList[Self.rank]:
         """Gets the shape of this tensor, as an `IndexList`.
 
         Host-callable: the shape lives in the view, not behind the slot.
@@ -121,7 +121,7 @@ struct StableTensor[
         )
 
     @inline(.always)
-    fn size(self) -> Int:
+    def size(self) -> Int:
         """Computes the tensor's number of elements.
 
         Host-callable: the size lives in the view, not behind the slot.
@@ -132,7 +132,7 @@ struct StableTensor[
         return Int(self._runtime_layout.size())
 
     @inline(.always)
-    fn unsafe_ptr(self) -> Pointer[Scalar[Self.dtype], MutUntrackedOrigin]:
+    def unsafe_ptr(self) -> Pointer[Scalar[Self.dtype], MutUntrackedOrigin]:
         """Reads the data pointer the slot holds at the time of the call.
 
         Device only: the slot is device memory.
@@ -147,7 +147,7 @@ struct StableTensor[
         return self._addr.ptr[].unsafe_bitcast[Scalar[Self.dtype]]()
 
     @inline(.always)
-    fn to_tile_tensor(
+    def to_tile_tensor(
         self,
         out result: StableTileTensor[Self.dtype, Self.RuntimeLayout],
     ):
@@ -203,7 +203,7 @@ struct StableVariadicTensors[
     var _addrs: StaticTuple[StableAddr, Self.size]
     var _shapes: StaticTuple[IndexList[Self.rank], Self.size]
 
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         """Returns the number of variadic arguments in the pack.
 
         Returns:
@@ -211,7 +211,7 @@ struct StableVariadicTensors[
         """
         return Self.size
 
-    fn __getitem_param__[
+    def __getitem_param__[
         index: Int
     ](
         self,
@@ -237,7 +237,7 @@ struct StableVariadicTensors[
             ),
         )
 
-    fn to_tile_tensor(
+    def to_tile_tensor(
         self,
         out result: Array[type_of(self[0].to_tile_tensor()), Self.size],
     ):

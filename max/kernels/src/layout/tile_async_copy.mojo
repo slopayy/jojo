@@ -22,7 +22,7 @@ from .tile_tensor import TileTensor
 
 
 @always_inline
-fn copy_dram_to_sram_async_ldmatrix[
+def copy_dram_to_sram_async_ldmatrix[
     thread_layout: Layout,
     *,
     simd_size: Int,

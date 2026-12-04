@@ -49,7 +49,7 @@ from pipeline.pipeline_dsl import ScheduleEntry
 # =============================================================================
 
 
-fn mi355x_cost_model() -> TargetCostModel:
+def mi355x_cost_model() -> TargetCostModel:
     """MI355X cost model: production-tuned latencies.
 
     Global loads (LOAD_A, LOAD_B): GLOBAL_MEM, 200 cycles, GLOBAL_LOAD
@@ -100,7 +100,7 @@ fn mi355x_cost_model() -> TargetCostModel:
 # =============================================================================
 
 
-fn mi355x_double_buffer(
+def mi355x_double_buffer(
     vm_per_load_a: Int = 4,
     vm_per_load_b: Int = 4,
     max_globals: Int = 1,
@@ -134,7 +134,7 @@ fn mi355x_double_buffer(
     )
 
 
-fn mi355x_single_buffer() -> PipelineConfig:
+def mi355x_single_buffer() -> PipelineConfig:
     """MI355X default matmul: single buffer, barrier-gated."""
     return PipelineConfig(
         depth=1,
@@ -162,7 +162,7 @@ fn mi355x_single_buffer() -> PipelineConfig:
 # =============================================================================
 
 
-fn mi355x_target(
+def mi355x_target(
     vm_per_load_a: Int = 4,
     vm_per_load_b: Int = 4,
     max_globals: Int = 1,
@@ -189,7 +189,7 @@ fn mi355x_target(
     )
 
 
-fn mi355x_single_buffer_cost_model() -> TargetCostModel:
+def mi355x_single_buffer_cost_model() -> TargetCostModel:
     """MI355X cost model for single-buffer matmul (DefaultMatmulOps tags).
 
     Tag mapping (from DefaultMatmulOps):
@@ -218,7 +218,7 @@ fn mi355x_single_buffer_cost_model() -> TargetCostModel:
     return model^
 
 
-fn mi355x_single_buffer_target() -> TargetProfile:
+def mi355x_single_buffer_target() -> TargetProfile:
     """MI355X target: single-buffer with production-tuned costs."""
     return TargetProfile(
         cost_model=mi355x_single_buffer_cost_model(),
@@ -253,7 +253,7 @@ struct AMDScheduleHints(ImplicitlyCopyable, Movable):
     var b_loads_per_thread: Int  # DS_WRITE ops per STORE_SMEM (B tile)
 
 
-fn append_amd_hints(
+def append_amd_hints(
     mut ker: List[ScheduleEntry],
     body: List[OpDesc],
     config: PipelineConfig,
@@ -300,7 +300,7 @@ fn append_amd_hints(
         )
 
     @inline(.always)
-    fn _hint(mut ker: List[ScheduleEntry], mask: Int, count: Int):
+    def _hint(mut ker: List[ScheduleEntry], mask: Int, count: Int):
         var slot = len(ker)
         ker.append(
             ScheduleEntry(

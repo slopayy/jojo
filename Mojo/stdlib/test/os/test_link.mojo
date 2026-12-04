@@ -18,7 +18,7 @@ from std.tempfile import gettempdir
 from std.testing import TestSuite, assert_equal
 
 
-fn test_create_hardlink() raises:
+def test_create_hardlink() raises:
     var tempdir = Path(gettempdir().value())
     var src = tempdir / "test_create_link"
     var link = tempdir / "test_create_link_link"
@@ -45,5 +45,5 @@ fn test_create_hardlink() raises:
     assert_equal(newstat.st_nlink, 2)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

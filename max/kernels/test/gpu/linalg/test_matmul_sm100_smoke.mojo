@@ -55,7 +55,7 @@ from std.utils.index import Index, IndexList
 from std.utils.static_tuple import StaticTuple
 
 
-fn test_blackwell_matmul[
+def test_blackwell_matmul[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -204,7 +204,7 @@ fn test_blackwell_matmul[
     _ = b_device^
 
 
-fn main() raises:
+def main() raises:
     print("=" * 60)
     print("SM100 MATMUL SMOKE TEST")
     print("=" * 60)

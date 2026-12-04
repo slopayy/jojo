@@ -288,7 +288,7 @@ comptime _HARD_F64: List[Float64] = [
 ]
 
 
-fn _step[
+def _step[
     dtype: DType, //
 ](x: Scalar[dtype], n: Int) -> Scalar[dtype] where dtype.is_floating_point():
     """Moves a finite x by n representable values away from zero."""
@@ -296,7 +296,7 @@ fn _step[
     return bitcast[dtype](bitcast[int_dtype](x) + Scalar[int_dtype](n))
 
 
-fn _ulp_error[
+def _ulp_error[
     dtype: DType, //
 ](got: Scalar[dtype], want: Float64) -> Float64 where dtype.is_floating_point():
     """Measures error in output-dtype ULP against the float64 reference."""
@@ -312,7 +312,7 @@ fn _ulp_error[
     return abs(got64 - want) / ulp(want.cast[dtype]()).cast[.float64]()
 
 
-fn test_ulp_error() raises:
+def test_ulp_error() raises:
     var want = Float64(-2.133485385753704e18)
     var seven_ulp_error = Float64(-2.1334853857537021e18)
     assert_equal(_ulp_error(seven_ulp_error, want), Float64(7))
@@ -329,7 +329,7 @@ fn test_ulp_error() raises:
     )
 
 
-fn _check[
+def _check[
     dtype: DType, //
 ](
     ctx: DeviceContext,
@@ -353,7 +353,7 @@ fn _check[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=padded)
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -397,7 +397,7 @@ fn _check[
     )
 
 
-fn _with_neighbors[
+def _with_neighbors[
     dtype: DType
 ](xs: List[Float64], signed: Bool) -> List[
     Scalar[dtype]
@@ -415,7 +415,7 @@ fn _with_neighbors[
     return v^
 
 
-fn _near_multiples(k_lo: Int, k_hi: Int, k_step: Int) -> List[Float64]:
+def _near_multiples(k_lo: Int, k_hi: Int, k_step: Int) -> List[Float64]:
     """Returns k*pi/2 for k in range(k_lo, k_hi, k_step), from
     k * (pio2_hi + pio2_lo) in double-word arithmetic, so that the nearest
     float64 (and, rounded once more, float32) is within an ulp."""
@@ -428,7 +428,7 @@ fn _near_multiples(k_lo: Int, k_hi: Int, k_step: Int) -> List[Float64]:
     return v^
 
 
-fn _run_all[
+def _run_all[
     dtype: DType
 ](
     ctx: DeviceContext,
@@ -485,7 +485,7 @@ comptime f64_worst_x = 5.319372648326541e255  # 6381956970095103 * 2^797
 comptime f64_worst_tan = -2.133485385753704e18
 
 
-fn test_reduction_float32() raises:
+def test_reduction_float32() raises:
     with DeviceContext() as ctx:
         _run_all[.float32](
             ctx,
@@ -497,7 +497,7 @@ fn test_reduction_float32() raises:
         )
 
 
-fn test_reduction_float64() raises:
+def test_reduction_float64() raises:
     comptime if not default_accelerator().is_apple_gpu():
         with DeviceContext() as ctx:
             _run_all[.float64](
@@ -510,7 +510,7 @@ fn test_reduction_float64() raises:
             )
 
 
-fn main() raises:
+def main() raises:
     var suite = TestSuite.discover_tests[__functions_in_module()]()
     # Apple GPUs have no float64 support; the body is empty there, so report
     # the test as skipped rather than passed.

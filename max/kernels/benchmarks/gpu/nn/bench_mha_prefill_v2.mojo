@@ -54,7 +54,7 @@ comptime _NUM_WARPS = 8
 comptime _BM = _NUM_WARPS * _Q_BLOCK_SIZE  # 256
 
 
-fn run_mha_prefill_v2[
+def run_mha_prefill_v2[
     qkv_type: DType,
     mask_type: DType,
     depth: Int,
@@ -134,11 +134,11 @@ fn run_mha_prefill_v2[
     if bench:
 
         @inline(.always)
-        fn bench_func(
+        def bench_func(
             mut b: Bencher,
         ) raises {var cb_q, var cb_k, var cb_v, var cb_o, imm}:
             @inline(.always)
-            fn _kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+            def _kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
                 var q_ptr = (
                     cb_q.offset_ptr(iteration)
                     .bitcast[BFloat16]()
@@ -241,7 +241,7 @@ fn run_mha_prefill_v2[
 
             bencher_iter_custom(b, _kernel_launch, ctx)
 
-        fn compute_flops() {imm} -> Int:
+        def compute_flops() {imm} -> Int:
             # Causal-mask: half the tiles. Matches bench_hk_mha_exact's
             # formula (`2 * B * H * N * NK * D`).
             return 2 * batch_size * num_heads * seq_len * num_keys * depth
@@ -290,7 +290,7 @@ struct MhaPrefillV2Cfg(ImplicitlyCopyable, Writable):
     var cache_busting: Bool
 
 
-fn main() raises:
+def main() raises:
     # Fixed seed so random Q/K/V fills are reproducible across runs.
     seed(0)
 

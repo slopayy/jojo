@@ -62,7 +62,7 @@ from nn.attention.gpu.mha import flash_attention
 from nn.attention.mha_mask import CausalMask
 
 
-fn _run_d512_fuse_gqa[
+def _run_d512_fuse_gqa[
     *,
     qkv_type: DType,
     output_type: DType,
@@ -129,7 +129,7 @@ fn _run_d512_fuse_gqa[
     return out^
 
 
-fn test_d512_fuse_gqa_crossrow_canary[
+def test_d512_fuse_gqa_crossrow_canary[
     *,
     qkv_type: DType,
     output_type: DType,
@@ -246,7 +246,7 @@ fn test_d512_fuse_gqa_crossrow_canary[
     _ = v_rand
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         var failures = List[String]()
 

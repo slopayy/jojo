@@ -34,14 +34,14 @@ from std.testing import assert_almost_equal
 from max.gpu.host.info import _is_sm10x_gpu
 
 
-fn is_benchmark() -> Bool:
+def is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark" or arg == "-benchmark":
             return True
     return False
 
 
-fn test[
+def test[
     qkv_type: DType,
     depth: Int,
     num_heads: Int,
@@ -164,7 +164,7 @@ fn test[
     var scalar_args_buf_tt = mla_args.gpu_tile_tensor()
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext,
     ) raises {
         var q_device,
@@ -287,7 +287,7 @@ fn test[
     _ = output_device_ptr
 
 
-fn test_prefill[
+def test_prefill[
     qkv_type: DType,
     k_rope_type: DType,
     depth: Int,
@@ -455,7 +455,7 @@ fn test_prefill[
         )
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext,
     ) raises {
         var q_device,
@@ -666,7 +666,7 @@ fn test_prefill[
     _ = output_ref_device_ptr
 
 
-fn test_decoding[
+def test_decoding[
     batch_size: Int,
     num_partitions: Optional[Int],
     split_k: Bool,
@@ -885,7 +885,7 @@ fn test_decoding[
         ](1, 2048, ctx, use_index_input=use_index_input)
 
 
-fn test_decoding_partial_head_group[
+def test_decoding_partial_head_group[
     batch_size: Int,
     num_partitions: Optional[Int],
     split_k: Bool,
@@ -910,7 +910,7 @@ fn test_decoding_partial_head_group[
         ](1, 1024, ctx, use_index_input=use_index_input)
 
 
-fn test_decoding_k3_head_counts[
+def test_decoding_k3_head_counts[
     batch_size: Int,
     num_partitions: Optional[Int],
     split_k: Bool,
@@ -945,7 +945,7 @@ fn test_decoding_k3_head_counts[
         ](seq_len, num_keys, ctx)
 
 
-fn test_mla_prefill[
+def test_mla_prefill[
     batch_size: Int,
     qkv_type: DType,
     k_rope_type: DType,
@@ -1088,7 +1088,7 @@ fn test_mla_prefill[
     ](64, 768, ctx)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_decoding[1, 1, False](ctx, False)
         test_decoding[27, 1, False](ctx, False)

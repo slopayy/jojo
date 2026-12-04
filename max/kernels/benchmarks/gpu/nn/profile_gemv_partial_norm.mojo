@@ -57,7 +57,7 @@ from nn.gemv_partial_norm import (
 )
 
 
-fn _host_reference[
+def _host_reference[
     c_type: DType, a_type: DType
 ](
     y_ref_ptr: MutPointer[Scalar[c_type], MutAnyOrigin],
@@ -86,7 +86,7 @@ fn _host_reference[
         unnormed_ref[i] = y_ref_ptr[n_normed + i]
 
 
-fn main() raises:
+def main() raises:
     comptime fused = get_defined_bool["fused", False]()
     comptime cache_bust = get_defined_bool["cache_bust", True]()
     comptime tile_n = get_defined_int["tile_n", 4]()
@@ -209,7 +209,7 @@ fn main() raises:
         )
 
         @inline(.always)
-        fn kernel_launch(
+        def kernel_launch(
             ctx: DeviceContext, iteration: Int
         ) raises {
             mut cb_a,
@@ -263,7 +263,7 @@ fn main() raises:
                 )
 
         @inline(.always)
-        fn bench_func(mut b: Bencher) raises {imm}:
+        def bench_func(mut b: Bencher) raises {imm}:
             bencher_iter_custom(b, kernel_launch, ctx)
 
         var bw = ThroughputMeasure(BenchMetric.bytes, total_bytes)

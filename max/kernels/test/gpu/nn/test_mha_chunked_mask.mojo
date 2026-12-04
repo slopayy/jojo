@@ -17,7 +17,7 @@ from std.testing import assert_equal
 from std.utils.index import Index
 
 
-fn test_chunked_mask_status() raises:
+def test_chunked_mask_status() raises:
     var mask = ChunkedMask[local_window_size=4]()
 
     assert_equal(
@@ -74,7 +74,7 @@ fn test_chunked_mask_status() raises:
     )
 
 
-fn test_chunked_mask_apply() raises:
+def test_chunked_mask_apply() raises:
     var mask = ChunkedMask[local_window_size=4]()
 
     var score_vec = SIMD[.float32, 4](0.0)
@@ -102,7 +102,7 @@ fn test_chunked_mask_apply() raises:
     )
 
 
-fn test_chunked_mask_bits() raises:
+def test_chunked_mask_bits() raises:
     """Test the 32-bit bitmask `mask_bits` returns after the BITMASK migration.
 
     Each bit `i` (0..31) corresponds to column `col_start + i`. Bit is 1 iff
@@ -152,7 +152,7 @@ fn test_chunked_mask_bits() raises:
     )
 
 
-fn main() raises:
+def main() raises:
     test_chunked_mask_status()
     test_chunked_mask_apply()
     test_chunked_mask_bits()

@@ -41,7 +41,7 @@ from linalg.matmul.gpu.amd.block_scaled_matmul_amd import (
 # ===----------------------------------------------------------------------=== #
 
 
-fn block_scaled_matmul_ref(
+def block_scaled_matmul_ref(
     a_ptr: ImmPointer[UInt8, ImmutAnyOrigin],
     b_ptr: ImmPointer[UInt8, ImmutAnyOrigin],
     a_scales_ptr: ImmPointer[Float8_e8m0fnu, ImmutAnyOrigin],
@@ -62,7 +62,7 @@ fn block_scaled_matmul_ref(
     var K = Int(K_dev)
 
     @inline(.always)
-    fn cast_fp4x2_to_fp32x2[
+    def cast_fp4x2_to_fp32x2[
         byte_select: Int
     ](packed: Int32, scale: Float32) -> SIMD[.float32, 2]:
         return llvm_intrinsic[
@@ -110,7 +110,7 @@ fn block_scaled_matmul_ref(
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_mxfp4_matmul[
+def test_mxfp4_matmul[
     M_static: Int,
     N_static: Int,
     K_static: Int,
@@ -298,7 +298,7 @@ fn test_mxfp4_matmul[
     print("  PASSED")
 
 
-fn test_mxfp4_matmul_split_k[
+def test_mxfp4_matmul_split_k[
     M_static: Int,
     N_static: Int,
     K_static: Int,
@@ -432,7 +432,7 @@ fn test_mxfp4_matmul_split_k[
     print("  PASSED")
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         print("===> MXFP4 block-scaled matmul (native CDNA4 MFMA)")
 

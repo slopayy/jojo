@@ -20,7 +20,7 @@ from layout.int_tuple import IntTuple
 
 
 # CHECK-LABEL: test_negative_index_int_tuple
-fn main():
+def main():
     print("== test_negative_index_int_tuple")
     var t = IntTuple(1, 2, 3)
     var i = -1

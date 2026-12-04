@@ -75,7 +75,7 @@ comptime _V_COLS = 16
 comptime _V_WIDTH = 4
 
 
-fn dram_to_sram_to_dram_kernel(
+def dram_to_sram_to_dram_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -94,7 +94,7 @@ fn dram_to_sram_to_dram_kernel(
     copy_sram_to_dram[thread_layout](dst, smem)
 
 
-fn dram_to_local_to_dram_kernel(
+def dram_to_local_to_dram_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -114,7 +114,7 @@ fn dram_to_local_to_dram_kernel(
     copy_local_to_dram[thread_layout](dst, local)
 
 
-fn sram_local_sram_kernel(
+def sram_local_sram_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -146,7 +146,7 @@ fn sram_local_sram_kernel(
     copy_sram_to_dram[thread_layout](dst, smem_out)
 
 
-fn swizzled_local_to_shared_kernel(
+def swizzled_local_to_shared_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -175,7 +175,7 @@ fn swizzled_local_to_shared_kernel(
     copy_sram_to_dram[thread_layout, swizzle=swizzle](dst, smem)
 
 
-fn swizzled_vectorized_sram_to_dram_kernel(
+def swizzled_vectorized_sram_to_dram_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -201,7 +201,7 @@ fn swizzled_vectorized_sram_to_dram_kernel(
     )
 
 
-fn swizzled_vectorized_local_to_shared_kernel(
+def swizzled_vectorized_local_to_shared_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -242,7 +242,7 @@ fn swizzled_vectorized_local_to_shared_kernel(
             dst_ptr[i] = smem.ptr[swizzle(i)]
 
 
-fn async_dram_to_sram_to_dram_kernel(
+def async_dram_to_sram_to_dram_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -268,7 +268,7 @@ fn async_dram_to_sram_to_dram_kernel(
     copy_sram_to_dram[thread_layout](dst, smem)
 
 
-fn _run_roundtrip[
+def _run_roundtrip[
     kernel_fn: def(
         MutPointer[Float32, MutAnyOrigin],
         MutPointer[Float32, MutAnyOrigin],
@@ -302,31 +302,31 @@ fn _run_roundtrip[
         assert_equal(dst_host[i], src_host[i])
 
 
-fn test_dram_to_sram_to_dram(ctx: DeviceContext) raises:
+def test_dram_to_sram_to_dram(ctx: DeviceContext) raises:
     _run_roundtrip[dram_to_sram_to_dram_kernel](
         "test_dram_to_sram_to_dram", ctx
     )
 
 
-fn test_dram_to_local_to_dram(ctx: DeviceContext) raises:
+def test_dram_to_local_to_dram(ctx: DeviceContext) raises:
     _run_roundtrip[dram_to_local_to_dram_kernel](
         "test_dram_to_local_to_dram", ctx
     )
 
 
-fn test_sram_local_sram_roundtrip(ctx: DeviceContext) raises:
+def test_sram_local_sram_roundtrip(ctx: DeviceContext) raises:
     _run_roundtrip[sram_local_sram_kernel](
         "test_sram_local_sram_roundtrip", ctx
     )
 
 
-fn test_swizzled_local_to_shared(ctx: DeviceContext) raises:
+def test_swizzled_local_to_shared(ctx: DeviceContext) raises:
     _run_roundtrip[swizzled_local_to_shared_kernel](
         "test_swizzled_local_to_shared", ctx
     )
 
 
-fn test_swizzled_vectorized_sram_to_dram(ctx: DeviceContext) raises:
+def test_swizzled_vectorized_sram_to_dram(ctx: DeviceContext) raises:
     _run_roundtrip[
         swizzled_vectorized_sram_to_dram_kernel,
         num_elements=_V_ROWS * _V_COLS,
@@ -334,7 +334,7 @@ fn test_swizzled_vectorized_sram_to_dram(ctx: DeviceContext) raises:
     ]("test_swizzled_vectorized_sram_to_dram", ctx)
 
 
-fn test_swizzled_vectorized_local_to_shared(ctx: DeviceContext) raises:
+def test_swizzled_vectorized_local_to_shared(ctx: DeviceContext) raises:
     _run_roundtrip[
         swizzled_vectorized_local_to_shared_kernel,
         num_elements=_V_ROWS * _V_COLS,
@@ -342,13 +342,13 @@ fn test_swizzled_vectorized_local_to_shared(ctx: DeviceContext) raises:
     ]("test_swizzled_vectorized_local_to_shared", ctx)
 
 
-fn test_async_dram_to_sram_to_dram(ctx: DeviceContext) raises:
+def test_async_dram_to_sram_to_dram(ctx: DeviceContext) raises:
     _run_roundtrip[async_dram_to_sram_to_dram_kernel](
         "test_async_dram_to_sram_to_dram", ctx
     )
 
 
-fn _bounded_local_to_dram_kernel[
+def _bounded_local_to_dram_kernel[
     ROWS: Int,
     NUM_THREADS: Int = 32,
     SCOPE: ThreadScope = ThreadScope.BLOCK,
@@ -390,7 +390,7 @@ fn _bounded_local_to_dram_kernel[
         after_ptr[worker * (ROWS + 2) + i] = owner[i]
 
 
-fn _check_bounded_local_to_dram[
+def _check_bounded_local_to_dram[
     ROWS: Int,
     NUM_THREADS: Int = 32,
     SCOPE: ThreadScope = ThreadScope.BLOCK,
@@ -484,7 +484,7 @@ fn _check_bounded_local_to_dram[
     )
 
 
-fn test_bounded_local_to_dram(ctx: DeviceContext) raises:
+def test_bounded_local_to_dram(ctx: DeviceContext) raises:
     var bounds: List[Int] = [-1, 0, 1, 7, 8, 9, 16, 17, 31, 32, 33]
     for bound in bounds:
         _check_bounded_local_to_dram[32](
@@ -497,7 +497,7 @@ fn test_bounded_local_to_dram(ctx: DeviceContext) raises:
     _check_bounded_local_to_dram[32, 64, ThreadScope.WARP](ctx, 32, 32, 101)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_dram_to_sram_to_dram(ctx)
         test_dram_to_local_to_dram(ctx)

@@ -20,7 +20,7 @@ struct DefaultableNonMovable(Defaultable, not Movable):
 
     var value: Int
 
-    fn __init__(out self):
+    def __init__(out self):
         self.value = 5
 
 
@@ -54,7 +54,7 @@ struct Overridden(Defaultable):
 
     var field: NotDefaultable
 
-    fn __init__(out self):
+    def __init__(out self):
         self.field = NotDefaultable(7)
 
 
@@ -68,18 +68,18 @@ struct Parametrized[size: Int](Defaultable):
     var array: Array[SimplePoint, Self.size]
 
 
-fn default_init[T: Defaultable]() -> T:
+def default_init[T: Defaultable]() -> T:
     return T()
 
 
-fn test_defaultable_simple() raises:
+def test_defaultable_simple() raises:
     """Tests the reflection-based default `__init__()` with a simple struct."""
     var p = SimplePoint()
     assert_equal(p.x, 0)
     assert_equal(p.y, 0)
 
 
-fn test_defaultable_nested() raises:
+def test_defaultable_nested() raises:
     """Tests the reflection-based default `__init__()` with nested structs."""
     var s = NestedStruct()
     assert_equal(s.point.x, 0)
@@ -87,42 +87,42 @@ fn test_defaultable_nested() raises:
     assert_equal(s.name, "")
 
 
-fn test_defaultable_empty() raises:
+def test_defaultable_empty() raises:
     """Tests the reflection-based default `__init__()` with an empty struct."""
     var reflected = DefaultableEmpty()
     _ = reflected
 
 
-fn test_defaultable_override() raises:
+def test_defaultable_override() raises:
     """Tests that an explicit `__init__()` bypasses the reflective default."""
     var o = Overridden()
     assert_equal(o.field.value, 7)
 
 
-fn test_defaultable_non_movable_field() raises:
+def test_defaultable_non_movable_field() raises:
     """Tests default initialization of a field that is not `Movable`."""
     var h = HasNonMovableField()
     assert_equal(h.field.value, 5)
 
 
-fn test_defaultable_array_field() raises:
+def test_defaultable_array_field() raises:
     """Tests default initialization of a conditionally Defaultable field."""
     var h = HasArrayField()
     assert_equal(h.array[0].x, 0)
     assert_equal(h.array[1].y, 0)
 
 
-fn test_defaultable_parametrized() raises:
+def test_defaultable_parametrized() raises:
     """Tests the default `__init__()` with a parameterized struct."""
     var p = Parametrized[4]()
     assert_equal(p.array[3].x, 0)
 
 
-fn test_defaultable_generic() raises:
+def test_defaultable_generic() raises:
     """Tests default construction through a generic `Defaultable` bound."""
     var g = default_init[SimplePoint]()
     assert_equal(g.x, 0)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

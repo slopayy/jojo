@@ -15,7 +15,7 @@ from std.testing import TestSuite
 
 
 # CHECK-LABEL: test_fail_list_index
-fn test_fail_list_index() raises:
+def test_fail_list_index() raises:
     print("== test_fail_list_index")
     # CHECK: index 4 is out of bounds, valid range is 0 to 2
     var nums: List = [1, 2, 3]
@@ -25,5 +25,5 @@ fn test_fail_list_index() raises:
     print("is never reached")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

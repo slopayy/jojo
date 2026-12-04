@@ -21,15 +21,15 @@ from std.math.math import sin, cos
 from max.gpu.host.info import _h100_target
 
 
-fn sin_func(x: Float64) raises -> Float64:
+def sin_func(x: Float64) raises -> Float64:
     return sin(x)
 
 
-fn cos_func(x: Float64) raises -> Float64:
+def cos_func(x: Float64) raises -> Float64:
     return cos(x)
 
 
-fn main() raises:
+def main() raises:
     print(
         compile_info[
             sin_func,

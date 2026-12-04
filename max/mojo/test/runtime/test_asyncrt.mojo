@@ -18,7 +18,7 @@ from std.runtime._asyncrt import _create_task
 from max.runtime.asyncrt import task_id_for_device
 
 
-fn test_task_id_for_device_returns_int() raises:
+def test_task_id_for_device_returns_int() raises:
     """Verify task_id_for_device returns a non-negative or -1 integer.
 
     The function delegates to MLRT_TaskIdForDevice.  Without a
@@ -30,7 +30,7 @@ fn test_task_id_for_device_returns_int() raises:
     assert_true(result >= -1)
 
 
-fn test_create_task_with_affinity_runs_coroutine() raises:
+def test_create_task_with_affinity_runs_coroutine() raises:
     """Verify _create_task executes the coroutine to completion.
 
     The desired_worker_id hint is advisory; correctness must hold regardless
@@ -38,7 +38,7 @@ fn test_create_task_with_affinity_runs_coroutine() raises:
     """
     print("== test_create_task_with_affinity_runs_coroutine")
 
-    __async fn compute() -> Int:
+    __async def compute() -> Int:
         return 42
 
     var worker_id = task_id_for_device(0)
@@ -47,5 +47,5 @@ fn test_create_task_with_affinity_runs_coroutine() raises:
     assert_equal(task.wait(), 42)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

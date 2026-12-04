@@ -33,7 +33,7 @@ from linalg.utils_gpu import MatmulConfig
 from std.utils.index import Index, IndexList
 
 
-fn test_warp_specialize_gemm_with_multicasting[
+def test_warp_specialize_gemm_with_multicasting[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -215,7 +215,7 @@ fn test_warp_specialize_gemm_with_multicasting[
     _ = c_device_ref^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # NOTE: please note that cublaslt handle should be used for fp8-e4m3fn and cublas handle for bfloat16
         # because cublas does not support float8-e4m3fn. Also, fp8 tests should be run first and then bfloat16 tests

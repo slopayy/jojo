@@ -25,7 +25,7 @@ from layout.tile_layout import row_major
 from linalg.matmul.gpu.apple.matmul_kernel import enqueue_apple_matmul
 
 
-fn _fill_small_int[
+def _fill_small_int[
     dtype: DType
 ](buf: MutPointer[Scalar[dtype], _], count: Int, seed: UInt64):
     """Fill `buf` with deterministic uniform values in `{-2, -1, 0, 1, 2}`.
@@ -43,7 +43,7 @@ fn _fill_small_int[
         buf[i] = Scalar[dtype](v)
 
 
-fn _verify[
+def _verify[
     in_type: DType, transpose_b: Bool
 ](
     a_host: MutPointer[Scalar[in_type], MutAnyOrigin],
@@ -126,7 +126,7 @@ fn _verify[
         )
 
 
-fn _bench_shape[
+def _bench_shape[
     in_type: DType, transpose_b: Bool
 ](
     m: Int,
@@ -226,7 +226,7 @@ fn _bench_shape[
     return avg_sec
 
 
-fn _bench_split_compare[
+def _bench_split_compare[
     in_type: DType, transpose_b: Bool
 ](m: Int, n: Int, k: Int, ctx: DeviceContext) raises:
     """Forced single-pass vs forced split-K on one shape; report the speedup.
@@ -244,7 +244,7 @@ fn _bench_split_compare[
     print("    -> speedup (single / split):", single / split, "x")
 
 
-fn main() raises:
+def main() raises:
     comptime if "metal" not in _accelerator_arch():
         print("SKIP: Apple GPU required")
         return

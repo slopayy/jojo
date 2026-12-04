@@ -32,7 +32,7 @@ from _fuzz import (
 )
 
 
-fn test_boundary_int_in_range() raises:
+def test_boundary_int_in_range() raises:
     seed(1)
     for _ in range(2000):
         var v = boundary_int(4, 100, 16)
@@ -42,7 +42,7 @@ fn test_boundary_int_in_range() raises:
     assert_equal(boundary_int(9, 3, 16), 9)
 
 
-fn test_boundary_int_hits_boundaries() raises:
+def test_boundary_int_hits_boundaries() raises:
     seed(2)
     # Over many draws it must land on the size-1 edge and on tile multiples,
     # which a uniform generator over [1, 4096] essentially never would.
@@ -62,7 +62,7 @@ fn test_boundary_int_hits_boundaries() raises:
     assert_true(saw_2tile, "should hit 2*tile")
 
 
-fn test_fill_uniform_in_range() raises:
+def test_fill_uniform_in_range() raises:
     seed(3)
     var buf = Array[Float32, 512](fill=nan[.float32]())
     var span = Span(buf)
@@ -73,7 +73,7 @@ fn test_fill_uniform_in_range() raises:
         )
 
 
-fn test_fill_all_equal() raises:
+def test_fill_all_equal() raises:
     var buf = Array[Float32, 64](fill=nan[.float32]())
     var span = Span(buf)
     fill_all_equal(span, 3.5)
@@ -81,7 +81,7 @@ fn test_fill_all_equal() raises:
         assert_equal(span[i], Float32(3.5))
 
 
-fn test_fill_sparse_mostly_zero() raises:
+def test_fill_sparse_mostly_zero() raises:
     seed(4)
     var buf = Array[Float32, 4096](fill=nan[.float32]())
     var span = Span(buf)
@@ -95,7 +95,7 @@ fn test_fill_sparse_mostly_zero() raises:
     assert_true(nonzero < len(span) // 2, "sparse fill is not sparse")
 
 
-fn test_fill_specials_injects_nan_and_inf() raises:
+def test_fill_specials_injects_nan_and_inf() raises:
     seed(5)
     var buf = Array[Float32, 4096](fill=nan[.float32]())
     var span = Span(buf)
@@ -111,7 +111,7 @@ fn test_fill_specials_injects_nan_and_inf() raises:
     assert_true(has_inf, "specials fill must inject at least one Inf")
 
 
-fn test_fill_by_dist_all_compile_and_run() raises:
+def test_fill_by_dist_all_compile_and_run() raises:
     seed(6)
     for dist in range(NUM_VALUE_DISTS):
         var buf = Array[Float32, 128](fill=nan[.float32]())
@@ -121,7 +121,7 @@ fn test_fill_by_dist_all_compile_and_run() raises:
         assert_true(value_dist_name(dist).byte_length() > 0, "dist name empty")
 
 
-fn main() raises:
+def main() raises:
     test_boundary_int_in_range()
     test_boundary_int_hits_boundaries()
     test_fill_uniform_in_range()

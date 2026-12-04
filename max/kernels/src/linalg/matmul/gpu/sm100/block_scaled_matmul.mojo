@@ -202,7 +202,7 @@ struct B200BlockScaledMatmulSmem[
     var tmem_addr: Array[UInt32, 1]
 
 
-fn _tma_tile_gmem_bytes[
+def _tma_tile_gmem_bytes[
     dtype: DType, other_dtype: DType, smem_elems: Int
 ]() -> Int:
     """Returns the global-memory bytes one TMA load of an operand tile reads.
@@ -227,7 +227,7 @@ fn _tma_tile_gmem_bytes[
 
 
 @inline(.always)
-fn load_AB_SFA_SFB[
+def load_AB_SFA_SFB[
     a_type: DType,
     b_type: DType,
     sfa_dtype: DType,
@@ -476,7 +476,7 @@ fn load_AB_SFA_SFB[
 
 
 @inline(.always)
-fn _prefetch_weight_tiles[
+def _prefetch_weight_tiles[
     a_type: DType,
     b_type: DType,
     sfa_dtype: DType,
@@ -647,7 +647,7 @@ fn _prefetch_weight_tiles[
 
 
 @inline(.always)
-fn _complete_activation_tiles[
+def _complete_activation_tiles[
     a_type: DType,
     b_type: DType,
     sfa_dtype: DType,
@@ -788,7 +788,7 @@ fn _complete_activation_tiles[
 
 
 @inline(.always)
-fn consumer_main_loop[
+def consumer_main_loop[
     accum_type: DType,
     c_type: DType,
     a_type: DType,
@@ -908,7 +908,7 @@ fn consumer_main_loop[
     + StaticString("_epilogue_fn" if has_epilogue_fn else "")
     + StaticString("_compute_fn" if has_compute_fn else ""),
 )
-fn blackwell_block_scaled_tma_umma_warp_specialized_kernel[
+def blackwell_block_scaled_tma_umma_warp_specialized_kernel[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -1678,7 +1678,7 @@ fn blackwell_block_scaled_tma_umma_warp_specialized_kernel[
 # =============================================================================
 
 
-fn _check_operand_k_extent[
+def _check_operand_k_extent[
     operand_name: StaticString, K: Int, packed_fp4: Bool
 ](operand: TileTensor) raises:
     """Checks that a `(batch, rows, K)` operand spans `K` elements.
@@ -1726,7 +1726,7 @@ fn _check_operand_k_extent[
             )
 
 
-fn _create_tma_and_launch[
+def _create_tma_and_launch[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,
@@ -2054,7 +2054,7 @@ fn _create_tma_and_launch[
         ].dump_workspace_as_csv(ctx, workspace, "profile")
 
 
-fn _blackwell_block_scaled_matmul_tma_umma_warp_specialized[
+def _blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,
@@ -2193,7 +2193,7 @@ fn _blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     # TMA create_tensor_tile reads .layout.shape[i]() and .layout.stride[i]()
     # from the TileTensor, so we need a proper row_major 5D layout with the
     # right runtime/comptime dims.
-    fn _scales_5d_shape(
+    def _scales_5d_shape(
         scales: TileTensor,
     ) -> Coord[
         Int64,
@@ -2268,7 +2268,7 @@ fn _blackwell_block_scaled_matmul_tma_umma_warp_specialized[
         )
 
 
-fn blackwell_block_scaled_matmul_tma_umma_warp_specialized[
+def blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     sfa_dtype: DType,
     sfb_dtype: DType,
     transpose_b: Bool,
@@ -2329,7 +2329,7 @@ fn blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     )
 
 
-fn blackwell_block_scaled_matmul_tma_umma_warp_specialized[
+def blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     EpilogueFnType: ElementwiseEpilogueFn,
     //,
     sfa_dtype: DType,
@@ -2396,7 +2396,7 @@ fn blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     )
 
 
-fn blackwell_block_scaled_matmul_tma_umma_warp_specialized[
+def blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     ComputeFnType: ElementwiseComputeFn,
     //,
     sfa_dtype: DType,
@@ -2463,7 +2463,7 @@ fn blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     )
 
 
-fn _blackwell_block_scaled_matmul_impl[
+def _blackwell_block_scaled_matmul_impl[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,

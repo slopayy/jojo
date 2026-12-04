@@ -35,7 +35,7 @@ from linalg.fp8_quantization import quantize_dynamic_scaled_fp8
 from std.utils.index import Index, IndexList
 
 
-fn bench_rms_norm_fused_fp8[
+def bench_rms_norm_fused_fp8[
     rank: Int,
     //,
     in_dtype: DType,
@@ -103,11 +103,11 @@ fn bench_rms_norm_fused_fp8[
 
     # ===== Benchmark 1: RMS norm alone =====
     @inline(.always)
-    fn bench_rms_norm(
+    def bench_rms_norm(
         mut b: Bencher,
     ) raises {var gamma_tensor, var cb_data, var cb_rms_output, imm,}:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             # Construct buffers with offsets
             var data_ptr_offset = cb_data.offset_ptr(iteration)
             var rms_output_ptr_offset = cb_rms_output.offset_ptr(iteration)
@@ -123,7 +123,7 @@ fn bench_rms_norm_fused_fp8[
             @__copy_capture(data_buf_offset)
             @inline(.always)
             @__parameter
-            fn input_fn[width: Int](coords: Coord) -> SIMD[in_dtype, width]:
+            def input_fn[width: Int](coords: Coord) -> SIMD[in_dtype, width]:
                 var idx = data_buf_offset.layout(coords)
                 return data_buf_offset.raw_load[width=width, alignment=width](
                     idx
@@ -133,7 +133,7 @@ fn bench_rms_norm_fused_fp8[
             @inline(.always)
             @__copy_capture(rms_output_buf_offset)
             @__parameter
-            fn rms_output_fn[
+            def rms_output_fn[
                 width: SIMDLength, alignment: Int
             ](coords: Coord, val: SIMD[in_dtype, width]) -> None:
                 var idx = rms_output_buf_offset.layout(coords)
@@ -168,16 +168,16 @@ fn bench_rms_norm_fused_fp8[
     var scales_base_ptr = scales_d.unsafe_ptr()
 
     @inline(.always)
-    fn bench_fp8_quant(
+    def bench_fp8_quant(
         mut b: Bencher,
     ) raises {var cb_rms_output, var cb_fp8_output, var scales_base_ptr, imm,}:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             # Input function for FP8 quant (reads from RMS norm output)
             var rms_ptr_offset = cb_rms_output.offset_ptr(iteration)
 
             @inline(.always)
-            fn fp8_input_fn[
+            def fp8_input_fn[
                 width: Int, alignment: Int
             ](row: Int, col: Int) {var rms_ptr_offset} -> SIMD[in_dtype, width]:
                 var idx = row * cols + col
@@ -212,7 +212,7 @@ fn bench_rms_norm_fused_fp8[
     var scales_base_ptr_fused = scales_base_ptr
 
     @inline(.always)
-    fn bench_fused(
+    def bench_fused(
         mut b: Bencher,
     ) raises {
         var gamma_tensor,
@@ -224,14 +224,14 @@ fn bench_rms_norm_fused_fp8[
         imm,
     }:
         @inline(.always)
-        fn kernel_launch(ctx_: DeviceContext, iteration: Int) raises {imm}:
+        def kernel_launch(ctx_: DeviceContext, iteration: Int) raises {imm}:
             # Input function with offset
             var data_ptr_offset = cb_data.offset_ptr(iteration)
 
             @__copy_capture(data_ptr_offset)
             @inline(.always)
             @__parameter
-            fn input_fn_fused[
+            def input_fn_fused[
                 width: Int, _rank: Int
             ](coords: IndexList[_rank]) -> SIMD[in_dtype, width]:
                 var data_buf_offset = TileTensor(
@@ -309,7 +309,7 @@ fn bench_rms_norm_fused_fp8[
     @__copy_capture(data_buf_verify)
     @inline(.always)
     @__parameter
-    fn input_fn_verify[width: Int](coords: Coord) -> SIMD[in_dtype, width]:
+    def input_fn_verify[width: Int](coords: Coord) -> SIMD[in_dtype, width]:
         var idx = data_buf_verify.layout(coords)
         return data_buf_verify.raw_load[width=width](idx)
 
@@ -317,7 +317,7 @@ fn bench_rms_norm_fused_fp8[
     @inline(.always)
     @__copy_capture(rms_output_buf_verify)
     @__parameter
-    fn rms_output_fn_verify[
+    def rms_output_fn_verify[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[in_dtype, width]) -> None:
         var idx = rms_output_buf_verify.layout(coords)
@@ -341,7 +341,7 @@ fn bench_rms_norm_fused_fp8[
 
     # Run FP8 quantization on RMS norm output
     @inline(.always)
-    fn fp8_input_fn_verify[
+    def fp8_input_fn_verify[
         width: Int, alignment: Int
     ](row: Int, col: Int) {var rms_verify_base_ptr} -> SIMD[in_dtype, width]:
         var rms_ptr = rms_verify_base_ptr
@@ -376,7 +376,7 @@ fn bench_rms_norm_fused_fp8[
     @__copy_capture(data_base_ptr_verify)
     @inline(.always)
     @__parameter
-    fn input_fn_fused_verify[
+    def input_fn_fused_verify[
         width: Int, _rank: Int
     ](coords: IndexList[_rank]) -> SIMD[in_dtype, width]:
         var data_ptr = data_base_ptr_verify
@@ -528,7 +528,7 @@ fn bench_rms_norm_fused_fp8[
     _ = fused_output_h^
 
 
-fn main() raises:
+def main() raises:
     comptime in_dtype = get_defined_dtype["in_dtype", .bfloat16]()
     comptime out_dtype = get_defined_dtype["out_dtype", .float8_e4m3fn]()
     comptime shape = int_list_to_tuple[

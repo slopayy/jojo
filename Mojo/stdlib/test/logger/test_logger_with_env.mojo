@@ -15,7 +15,7 @@ from std.logger import Logger
 from std.testing import TestSuite
 
 
-fn test_log_with_env() raises:
+def test_log_with_env() raises:
     var log = Logger()
 
     # CHECK: {{.*}}DEBUG{{.*}}::: hello world
@@ -25,5 +25,5 @@ fn test_log_with_env() raises:
     log.info("hello")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

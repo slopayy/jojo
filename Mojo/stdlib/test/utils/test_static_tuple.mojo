@@ -16,7 +16,7 @@ from std.testing import TestSuite, assert_equal, assert_true, assert_false
 from std.utils import StaticTuple
 
 
-fn test_getitem() raises:
+def test_getitem() raises:
     # Should be constructible from a single element
     # as well as a variadic list of elements.
     var tup1 = StaticTuple[Int, 1](1)
@@ -34,7 +34,7 @@ fn test_getitem() raises:
     assert_equal(tup1[Int(0)], 1)
 
 
-fn test_setitem() raises:
+def test_setitem() raises:
     var t = StaticTuple[Int, 3](1, 2, 3)
 
     t[0] = 100
@@ -51,7 +51,7 @@ fn test_setitem() raises:
     assert_equal(t[0], 400)
 
 
-fn test_equality() raises:
+def test_equality() raises:
     var a = StaticTuple[Int, 3](1, 2, 3)
     var b = StaticTuple[Int, 3](1, 2, 3)
     var c = StaticTuple[Int, 3](1, 2, 4)
@@ -62,7 +62,7 @@ fn test_equality() raises:
     assert_true(a != c)
 
 
-fn test_comparison() raises:
+def test_comparison() raises:
     var a = StaticTuple[Int, 3](1, 2, 3)
     var b = StaticTuple[Int, 3](1, 2, 4)
     var c = StaticTuple[Int, 3](1, 2, 3)
@@ -101,5 +101,5 @@ fn test_comparison() raises:
     assert_true(e1 >= e2)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

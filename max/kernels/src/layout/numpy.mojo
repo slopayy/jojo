@@ -32,7 +32,7 @@ comptime _NumPyLayout[rank: Int] = RowMajorLayout[
 one runtime extent per axis."""
 
 
-fn from_numpy[
+def from_numpy[
     mut: Bool, //, dtype: DType, rank: Int, origin: Origin[mut=mut]
 ](ref[origin] array: PythonObject) raises -> TileTensor[
     # The view aliases the NumPy buffer through a raw pointer, so pin
@@ -83,7 +83,7 @@ fn from_numpy[
     return TileTensor(view.data, row_major(view.shape))
 
 
-fn _is_row_major_contiguous[
+def _is_row_major_contiguous[
     dtype: DType,
     LayoutType: TensorLayout,
     origin: Origin,
@@ -114,7 +114,7 @@ fn _is_row_major_contiguous[
     return True
 
 
-fn to_numpy[
+def to_numpy[
     dtype: DType,
     LayoutType: TensorLayout,
     origin: Origin,

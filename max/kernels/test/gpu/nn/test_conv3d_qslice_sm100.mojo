@@ -38,7 +38,7 @@ from std.testing import assert_almost_equal
 from std.utils.index import Index, IndexList
 
 
-fn test_conv3d_qslice_direct[
+def test_conv3d_qslice_direct[
     input_layout: Layout,
     filter_layout: Layout,
     dtype: DType,
@@ -142,7 +142,7 @@ fn test_conv3d_qslice_direct[
         @__parameter
         @inline(.always)
         @__copy_capture(output_tt)
-        fn scale_epilogue[
+        def scale_epilogue[
             _dtype: DType, _width: SIMDLength, _alignment: Int = 1
         ](coords: Coord, val: SIMD[_dtype, _width]):
             comptime assert coords.rank == 5
@@ -211,7 +211,7 @@ fn test_conv3d_qslice_direct[
         _ = output_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Q=2 mid_res shape (small D) via fp32 accumulator.
         test_conv3d_qslice_direct[

@@ -36,7 +36,7 @@ comptime dtype = DType.float32
 comptime itype = DType.int64
 
 
-fn test_row_scatter_2d[
+def test_row_scatter_2d[
     strategy: ScatterOobIndexStrategy
 ](ctx: DeviceContext) raises:
     """Data [64,16], indices [8,1] (with a negative index), updates [8,16]."""
@@ -102,7 +102,7 @@ fn test_row_scatter_2d[
     _ = idx_dev
 
 
-fn test_batched_indices[
+def test_batched_indices[
     strategy: ScatterOobIndexStrategy
 ](ctx: DeviceContext) raises:
     """Indices rank 3 [2,4,1], updates [2,4,16] — multi-dim row coords."""
@@ -163,7 +163,7 @@ fn test_batched_indices[
     _ = idx_dev
 
 
-fn test_sheet_scatter_3d[
+def test_sheet_scatter_3d[
     strategy: ScatterOobIndexStrategy
 ](ctx: DeviceContext) raises:
     """Data [16,8,12], indices [5,2], updates [5,12] — m=2, r_minus_m=1."""
@@ -233,7 +233,7 @@ fn test_sheet_scatter_3d[
     _ = idx_dev
 
 
-fn test_elem_scatter[
+def test_elem_scatter[
     strategy: ScatterOobIndexStrategy
 ](ctx: DeviceContext) raises:
     """Data [32,32], indices [32,2] unique pairs, updates [32] — r_minus_m=0."""
@@ -293,7 +293,7 @@ fn test_elem_scatter[
     _ = idx_dev
 
 
-fn test_skip_oob(ctx: DeviceContext) raises:
+def test_skip_oob(ctx: DeviceContext) raises:
     """SKIP strategy: rows with indices outside [-rows, rows) are skipped."""
     comptime rows = 64
     comptime cols = 16
@@ -358,7 +358,7 @@ fn test_skip_oob(ctx: DeviceContext) raises:
     _ = idx_dev
 
 
-fn test_skip_oob_multi_index(ctx: DeviceContext) raises:
+def test_skip_oob_multi_index(ctx: DeviceContext) raises:
     """SKIP strategy with m=2: a row is skipped if any index component is OOB.
     """
     comptime d0 = 16
@@ -433,7 +433,7 @@ fn test_skip_oob_multi_index(ctx: DeviceContext) raises:
     _ = idx_dev
 
 
-fn test_reduce_add[
+def test_reduce_add[
     strategy: ScatterOobIndexStrategy
 ](ctx: DeviceContext) raises:
     """Reduce add with unique indices: out[idx] = data[idx] + updates."""
@@ -471,7 +471,7 @@ fn test_reduce_add[
     var idx_tt = TileTensor(idx_dev, row_major[n_idx, 1]())
 
     @inline(.always)
-    fn reduce_fn[
+    def reduce_fn[
         dtype: DType, width: SIMDLength
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[dtype, width]:
         return lhs + rhs
@@ -502,7 +502,7 @@ fn test_reduce_add[
     _ = idx_dev
 
 
-fn test_unaligned_slice(ctx: DeviceContext) raises:
+def test_unaligned_slice(ctx: DeviceContext) raises:
     """Slice width not divisible by the vector pack (15 fp32 cols), so the
     launch must fall back to the scalar (simd_width=1) path. Verifies the
     fallback produces the same result as the vectorized path covered by the
@@ -561,49 +561,49 @@ fn test_unaligned_slice(ctx: DeviceContext) raises:
 
 
 @inline(.always)
-fn _add[
+def _add[
     ty: DType, width: SIMDLength
 ](lhs: SIMD[ty, width], rhs: SIMD[ty, width]) -> SIMD[ty, width]:
     return lhs + rhs
 
 
 @inline(.always)
-fn _mul[
+def _mul[
     ty: DType, width: SIMDLength
 ](lhs: SIMD[ty, width], rhs: SIMD[ty, width]) -> SIMD[ty, width]:
     return lhs * rhs
 
 
 @inline(.always)
-fn _max[
+def _max[
     ty: DType, width: SIMDLength
 ](lhs: SIMD[ty, width], rhs: SIMD[ty, width]) -> SIMD[ty, width]:
     return max(lhs, rhs)
 
 
 @inline(.always)
-fn _min[
+def _min[
     ty: DType, width: SIMDLength
 ](lhs: SIMD[ty, width], rhs: SIMD[ty, width]) -> SIMD[ty, width]:
     return min(lhs, rhs)
 
 
 @inline(.always)
-fn _upd_ones[dt: DType](k: Int) -> Scalar[dt]:
+def _upd_ones[dt: DType](k: Int) -> Scalar[dt]:
     return Scalar[dt](1)
 
 
 @inline(.always)
-fn _upd_twos_then_ones[dt: DType, n_twos: Int](k: Int) -> Scalar[dt]:
+def _upd_twos_then_ones[dt: DType, n_twos: Int](k: Int) -> Scalar[dt]:
     return Scalar[dt](2 if k < n_twos else 1)
 
 
 @inline(.always)
-fn _upd_modular[dt: DType, mod: Int](k: Int) -> Scalar[dt]:
+def _upd_modular[dt: DType, mod: Int](k: Int) -> Scalar[dt]:
     return Scalar[dt]((k * 37) % mod)
 
 
-fn test_reduce_duplicate_indices[
+def test_reduce_duplicate_indices[
     dt: DType,
     reduce_op: def[dtype: DType, width: SIMDLength](
         SIMD[dtype, width], SIMD[dtype, width]
@@ -682,7 +682,7 @@ fn test_reduce_duplicate_indices[
     _ = idx_dev
 
 
-fn test_elem_scatter_duplicate_indices(ctx: DeviceContext) raises:
+def test_elem_scatter_duplicate_indices(ctx: DeviceContext) raises:
     """Element scatter (r_minus_m == 0) with duplicate index vectors: 4096
     scalar updates collide on 8 output elements (512 adds each)."""
     comptime rows = 32
@@ -741,7 +741,7 @@ fn test_elem_scatter_duplicate_indices(ctx: DeviceContext) raises:
     _ = idx_dev
 
 
-fn main() raises:
+def main() raises:
     comptime UNDEFINED = ScatterOobIndexStrategy.UNDEFINED
     comptime SKIP = ScatterOobIndexStrategy.SKIP
     comptime f32 = DType.float32

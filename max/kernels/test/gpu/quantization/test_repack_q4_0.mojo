@@ -19,7 +19,7 @@ from max.gpu.host import DeviceContext
 from quantization.qmatmul_gpu import gpu_qint4_repack_Q4_0
 
 
-fn test_repack_q4_0[N: Int, K: Int](ctx: DeviceContext) raises:
+def test_repack_q4_0[N: Int, K: Int](ctx: DeviceContext) raises:
     comptime group_size = 32
     comptime group_bytes = 18
     comptime groups = K // group_size
@@ -122,7 +122,7 @@ fn test_repack_q4_0[N: Int, K: Int](ctx: DeviceContext) raises:
         assert_equal(output_tensor[i], UInt8(0xA5))
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_repack_q4_0[128, 1024](ctx)
         test_repack_q4_0[256, 2048](ctx)

@@ -17,7 +17,7 @@ from layout._host_device_tile_tensor import HostDeviceTileTensor
 from nn.slice import sliced_add
 
 
-fn test_sliced_add[
+def test_sliced_add[
     dtype: DType,
     rows: Int,
     cols: Int,
@@ -95,7 +95,7 @@ fn test_sliced_add[
                 )
 
 
-fn test_sliced_add_boundary_cases(ctx: DeviceContext) raises:
+def test_sliced_add_boundary_cases(ctx: DeviceContext) raises:
     # Test case 1: batch_end_idx = 0 (no addition, all copy)
     test_sliced_add[.float32, 4, 8, 0](ctx)
 
@@ -112,13 +112,13 @@ fn test_sliced_add_boundary_cases(ctx: DeviceContext) raises:
     test_sliced_add[.float32, 128, 64, 64](ctx)
 
 
-fn test_sliced_add_dtypes(ctx: DeviceContext) raises:
+def test_sliced_add_dtypes(ctx: DeviceContext) raises:
     test_sliced_add[.float32, 16, 32, 8](ctx)
     test_sliced_add[.float16, 16, 32, 8](ctx)
     test_sliced_add[.bfloat16, 16, 32, 8](ctx)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_sliced_add_boundary_cases(ctx)
         test_sliced_add_dtypes(ctx)

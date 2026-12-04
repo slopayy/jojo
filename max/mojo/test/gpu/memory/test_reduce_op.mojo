@@ -16,7 +16,7 @@ from std.testing import TestSuite, assert_equal
 from max.gpu import CacheEviction, Consistency, Fill, ReduceOp
 
 
-fn _matched_case(op: ReduceOp) -> Int:
+def _matched_case(op: ReduceOp) -> Int:
     """Returns the 1-based case index selected by `match` for `op`."""
     match op:
         case .ADD:
@@ -33,7 +33,7 @@ fn _matched_case(op: ReduceOp) -> Int:
             return 6
 
 
-fn test_match_selects_case() raises:
+def test_match_selects_case() raises:
     # Materialize each case into a runtime value so the `match` in
     # `_matched_case` is exercised on a runtime `ReduceOp`.
     var cases = List[ReduceOp]()
@@ -48,7 +48,7 @@ fn test_match_selects_case() raises:
         assert_equal(_matched_case(cases[i]), Int(i) + 1, "wrong case matched")
 
 
-fn test_enum_discriminants() raises:
+def test_enum_discriminants() raises:
     # `ADD` is the first case (discriminant 0) and `XOR` the last (5); the
     # backing `_value` is what `_get_enum_discriminant` reads, and it is
     # observable through equality with the case's comptime value.
@@ -60,7 +60,7 @@ fn test_enum_discriminants() raises:
     assert_equal(ReduceOp.XOR._value, 5)
 
 
-fn test_formatting_keeps_custom_mnemonics() raises:
+def test_formatting_keeps_custom_mnemonics() raises:
     # The EnumLike conformance must not change the custom `write_to`, which
     # prints the reduction mnemonic rather than the case name.
     assert_equal(String(ReduceOp.ADD), "add")
@@ -71,7 +71,7 @@ fn test_formatting_keeps_custom_mnemonics() raises:
     assert_equal(String(ReduceOp.XOR), "xor")
 
 
-fn _cache_eviction_rank(eviction: CacheEviction) -> Int:
+def _cache_eviction_rank(eviction: CacheEviction) -> Int:
     """Returns the 0-based case index selected by `match`."""
     match eviction:
         case .EVICT_NORMAL:
@@ -86,7 +86,7 @@ fn _cache_eviction_rank(eviction: CacheEviction) -> Int:
             return 4
 
 
-fn _fill_rank(fill: Fill) -> Int:
+def _fill_rank(fill: Fill) -> Int:
     """Returns the 0-based case index selected by `match`."""
     match fill:
         case .NONE:
@@ -97,7 +97,7 @@ fn _fill_rank(fill: Fill) -> Int:
             return 2
 
 
-fn _consistency_rank(consistency: Consistency) -> Int:
+def _consistency_rank(consistency: Consistency) -> Int:
     """Returns the 0-based case index selected by `match`."""
     match consistency:
         case .WEAK:
@@ -110,7 +110,7 @@ fn _consistency_rank(consistency: Consistency) -> Int:
             return 3
 
 
-fn test_cache_eviction_match() raises:
+def test_cache_eviction_match() raises:
     var evictions = List[CacheEviction]()
     evictions.append(CacheEviction.EVICT_NORMAL)
     evictions.append(CacheEviction.EVICT_FIRST)
@@ -123,7 +123,7 @@ fn test_cache_eviction_match() raises:
         )
 
 
-fn test_fill_match() raises:
+def test_fill_match() raises:
     var fills = List[Fill]()
     fills.append(Fill.NONE)
     fills.append(Fill.ZERO)
@@ -132,7 +132,7 @@ fn test_fill_match() raises:
         assert_equal(_fill_rank(fills[i]), i, "wrong Fill case")
 
 
-fn test_consistency_match() raises:
+def test_consistency_match() raises:
     var consistencies = List[Consistency]()
     consistencies.append(Consistency.WEAK)
     consistencies.append(Consistency.RELAXED)
@@ -144,5 +144,5 @@ fn test_consistency_match() raises:
         )
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

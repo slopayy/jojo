@@ -33,7 +33,7 @@ test assertions.
 """
 
 
-fn test_bicubic_kernel[
+def test_bicubic_kernel[
     dtype: DType,
 ](input_dim: Coord, output_dim: Coord, ctx: DeviceContext) raises where (
     input_dim.all_dims_known
@@ -631,7 +631,7 @@ fn test_bicubic_kernel[
     )
 
 
-fn test_large_image_gpu_launch[dtype: DType](ctx: DeviceContext) raises:
+def test_large_image_gpu_launch[dtype: DType](ctx: DeviceContext) raises:
     """Test that GPU kernel can handle large images without exceeding thread limits.
     """
     # Test with 64x64 output which would exceed 1024 threads/block limit.
@@ -718,7 +718,7 @@ fn test_large_image_gpu_launch[dtype: DType](ctx: DeviceContext) raises:
     _ = output_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_bicubic_kernel[.float32,](  # data_type
             coord[1, 3, 5, 5],  # input  (NCHW)

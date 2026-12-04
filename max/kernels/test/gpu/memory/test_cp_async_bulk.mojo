@@ -40,7 +40,7 @@ from layout.tma_async import SharedMemBarrier
 # ---------------------------------------------------------------------------
 
 
-fn kernel_bulk_g2s[
+def kernel_bulk_g2s[
     NUM_ELEMS: Int
 ](
     src: ImmPointer[Float32, ImmutAnyOrigin],
@@ -73,7 +73,7 @@ fn kernel_bulk_g2s[
     dst[tid] = smem[tid]
 
 
-fn test_bulk_g2s[NUM_ELEMS: Int](ctx: DeviceContext) raises:
+def test_bulk_g2s[NUM_ELEMS: Int](ctx: DeviceContext) raises:
     var in_host = alloc[Float32](NUM_ELEMS)
     var out_host = alloc[Float32](NUM_ELEMS)
 
@@ -109,7 +109,7 @@ fn test_bulk_g2s[NUM_ELEMS: Int](ctx: DeviceContext) raises:
 # ---------------------------------------------------------------------------
 
 
-fn kernel_bulk_s2g[
+def kernel_bulk_s2g[
     NUM_ELEMS: Int
 ](dst: MutPointer[Float32, MutAnyOrigin],):
     comptime BYTES = NUM_ELEMS * size_of[Float32]()
@@ -129,7 +129,7 @@ fn kernel_bulk_s2g[
         cp_async_bulk_wait_group[0]()
 
 
-fn test_bulk_s2g[NUM_ELEMS: Int](ctx: DeviceContext) raises:
+def test_bulk_s2g[NUM_ELEMS: Int](ctx: DeviceContext) raises:
     var out_host = alloc[Float32](NUM_ELEMS)
     for i in range(NUM_ELEMS):
         out_host[i] = 0
@@ -157,7 +157,7 @@ fn test_bulk_s2g[NUM_ELEMS: Int](ctx: DeviceContext) raises:
 # ---------------------------------------------------------------------------
 
 
-fn kernel_bulk_reduce_s2g[
+def kernel_bulk_reduce_s2g[
     NUM_ELEMS: Int
 ](dst: MutPointer[Float32, MutAnyOrigin],):
     comptime BYTES = NUM_ELEMS * size_of[Float32]()
@@ -179,7 +179,7 @@ fn kernel_bulk_reduce_s2g[
         cp_async_bulk_wait_group[0]()
 
 
-fn test_bulk_reduce_s2g[NUM_ELEMS: Int](ctx: DeviceContext) raises:
+def test_bulk_reduce_s2g[NUM_ELEMS: Int](ctx: DeviceContext) raises:
     # Fill dst with known values; expect dst[i] = init + (i + 1) after
     # reduce-add.
     comptime init = Float32(100.0)
@@ -211,7 +211,7 @@ fn test_bulk_reduce_s2g[NUM_ELEMS: Int](ctx: DeviceContext) raises:
 # ---------------------------------------------------------------------------
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_bulk_g2s[16](ctx)
         test_bulk_g2s[32](ctx)

@@ -12,15 +12,15 @@
 # ===----------------------------------------------------------------------=== #
 
 
-fn __closure_wrapper_noop_dtor(self: __mlir_type.`!kgen.pointer<none>`, /):
+def __closure_wrapper_noop_dtor(self: __mlir_type.`!kgen.pointer<none>`, /):
     pass
 
 
-fn __closure_wrapper_noop_copy(
+def __closure_wrapper_noop_copy(
     *, copy: __mlir_type.`!kgen.pointer<none>`
 ) -> __mlir_type.`!kgen.pointer<none>`:
     return copy
 
 
-fn __ownership_keepalive[*Ts: AnyType](*args: *Ts):
+def __ownership_keepalive[*Ts: AnyType](*args: *Ts):
     pass

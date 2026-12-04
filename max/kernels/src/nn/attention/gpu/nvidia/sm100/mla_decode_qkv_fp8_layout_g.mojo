@@ -252,7 +252,7 @@ struct MLA_SM100_Decode_QKV_FP8_Layout_G[
     #   tile_skip = local_lo // BN_QK
     @staticmethod
     @inline(.always)
-    fn sliding_window_tile_skip(
+    def sliding_window_tile_skip(
         offset_position: OffsetPosition[
             Self.config,
             Self.KVLUTType,
@@ -279,7 +279,7 @@ struct MLA_SM100_Decode_QKV_FP8_Layout_G[
     # max/sum reduces in registers, then cross-warp via SMEM exchange.
     @staticmethod
     @inline(.always)
-    fn Softmax_Layout_G[
+    def Softmax_Layout_G[
         num_sp_stages: Int,
     ](
         tmem_addr: UInt32,
@@ -760,7 +760,7 @@ struct MLA_SM100_Decode_QKV_FP8_Layout_G[
     # Layout G's per-warp stripes are contiguous (vs. interleaved in E).
     @staticmethod
     @inline(.always)
-    fn Output_Store_Layout_G(
+    def Output_Store_Layout_G(
         out_pipeline: OutPipeline[
             num_out_stages=DecodeOutProducer[
                 Self.output_type, Self.config
@@ -893,7 +893,7 @@ struct MLA_SM100_Decode_QKV_FP8_Layout_G[
     # the softmax 4-way SMEM exchange.
     @staticmethod
     @inline(.always)
-    fn Correction_Layout_G(
+    def Correction_Layout_G(
         tmem_addr: UInt32,
         o_bars: DecodeSM100MiscMBars[
             num_stages=2, num_producer=1, num_consumer=WARPGROUP_SIZE
@@ -1041,7 +1041,7 @@ struct MLA_SM100_Decode_QKV_FP8_Layout_G[
     @__name(
         t"sm100_mla_decode_qkv_fp8_layout_g_{Self.q_type}_{Self.kv_type}_{Self.output_type}_nqh{Self.config.num_q_heads}_nkvh{Self.config.num_kv_heads}",
     )
-    fn kernel(
+    def kernel(
         # Q/K/O TMA tile types must use the exact symbolic forms below —
         # Mojo type-checks comptime parameters by symbolic form, not value,
         # and the dispatcher constructs descriptors using these expressions.
@@ -1397,7 +1397,7 @@ struct MLA_SM100_Decode_QKV_FP8_Layout_G[
     # TMA descriptors are config-driven so the BM=32 shapes flow through.
     @staticmethod
     @inline(.always)
-    fn load(
+    def load(
         q_tma: QOTMATile[
             dtype=Self.kv_type,
             BM=Self.config.BM,
@@ -1533,7 +1533,7 @@ struct MLA_SM100_Decode_QKV_FP8_Layout_G[
     # MMA QK: Q(FP8) x K(FP8) -> S(TMEM). M=32, N=64, K=576 (18 K-mmas).
     @staticmethod
     @inline(.always)
-    fn mmaQK(
+    def mmaQK(
         tmem_addr: UInt32,
         q_smem: SharedMemPointer[Scalar[Self.fp8_type]],
         kv_smem: SharedMemPointer[Scalar[Self.fp8_type]],
@@ -1613,7 +1613,7 @@ struct MLA_SM100_Decode_QKV_FP8_Layout_G[
     # MMA PV: P(FP8) x V(FP8) -> O(TMEM). M=32, N=256, K=64 (2 K-mmas).
     @staticmethod
     @inline(.always)
-    fn mmaPV(
+    def mmaPV(
         tmem_addr: UInt32,
         kv_smem: SharedMemPointer[Scalar[Self.fp8_type]],
         p_smem: SharedMemPointer[Scalar[Self.fp8_type]],

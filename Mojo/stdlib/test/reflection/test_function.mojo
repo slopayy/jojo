@@ -21,11 +21,11 @@ from std.testing import TestSuite, assert_equal, assert_true
 # ===----------------------------------------------------------------------=== #
 
 
-fn _free_func(x: Int) -> Int:
+def _free_func(x: Int) -> Int:
     return x + 1
 
 
-fn _no_arg_func():
+def _no_arg_func():
     pass
 
 
@@ -34,7 +34,7 @@ fn _no_arg_func():
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_reflect_fn_alias_resolves_to_handle_type() raises:
+def test_reflect_fn_alias_resolves_to_handle_type() raises:
     """`reflect_fn[func]` is a comptime alias for the `ReflectedFn[func]`
     type, so the two spellings are interchangeable at type-position."""
     var direct = ReflectedFn[_free_func].display_name()
@@ -42,12 +42,12 @@ fn test_reflect_fn_alias_resolves_to_handle_type() raises:
     assert_equal(direct, via_alias)
 
 
-fn test_reflected_fn_display_name() raises:
+def test_reflected_fn_display_name() raises:
     assert_equal(reflect_fn[_free_func].display_name(), "_free_func")
     assert_equal(reflect_fn[_no_arg_func].display_name(), "_no_arg_func")
 
 
-fn test_reflected_fn_linkage_name_nonempty() raises:
+def test_reflected_fn_linkage_name_nonempty() raises:
     """Linkage name is target-mangled; we can't assert the exact value, but
     it must be non-empty and differ from the source name."""
     var linkage = reflect_fn[_free_func].linkage_name()
@@ -55,14 +55,14 @@ fn test_reflected_fn_linkage_name_nonempty() raises:
     assert_true(linkage != "_free_func")
 
 
-fn test_reflected_fn_linkage_name_distinct_per_function() raises:
+def test_reflected_fn_linkage_name_distinct_per_function() raises:
     """Distinct functions must produce distinct linkage names."""
     var lk_free = reflect_fn[_free_func].linkage_name()
     var lk_noarg = reflect_fn[_no_arg_func].linkage_name()
     assert_true(lk_free != lk_noarg)
 
 
-fn _reflect_in_generic[
+def _reflect_in_generic[
     func_type: AnyType, //, func: func_type
 ]() -> StaticString:
     """Generic helper that resolves `reflect_fn[func]` from a forwarded
@@ -71,10 +71,10 @@ fn _reflect_in_generic[
     return reflect_fn[func].display_name()
 
 
-fn test_reflect_fn_through_generic() raises:
+def test_reflect_fn_through_generic() raises:
     assert_equal(_reflect_in_generic[_free_func](), "_free_func")
     assert_equal(_reflect_in_generic[_no_arg_func](), "_no_arg_func")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

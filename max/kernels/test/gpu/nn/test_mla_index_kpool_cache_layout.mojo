@@ -49,7 +49,7 @@ comptime TOP_K = 64
 comptime MIN_MEAN_OVERLAP = 0.95
 
 
-fn run_case[
+def run_case[
     one_row_per_pool: Bool,
     page_size: Int = PAGE_SIZE,
     num_heads: Int = NUM_HEADS,
@@ -378,7 +378,7 @@ fn run_case[
     )
 
 
-fn main() raises:
+def main() raises:
     seed(0)
     with DeviceContext() as ctx:
         print("k-pooled indexer over the per-token pooled cache layout")

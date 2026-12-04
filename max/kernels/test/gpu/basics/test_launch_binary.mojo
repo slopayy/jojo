@@ -20,7 +20,7 @@ from max.gpu.host.device_context import DeviceExternalFunction
 from max.gpu.host.compile import _compile_code
 
 
-fn vec_func(
+def vec_func(
     in0: ImmPointer[Float32, ImmutAnyOrigin],
     in1: ImmPointer[Float32, ImmutAnyOrigin],
     output: MutPointer[Float32, MutAnyOrigin],
@@ -30,7 +30,7 @@ fn vec_func(
     output[tid] = in0[tid] + in1[tid]
 
 
-fn test_vec_add(ctx: DeviceContext) raises:
+def test_vec_add(ctx: DeviceContext) raises:
     comptime length = 1024
 
     var in0_device = ctx.enqueue_create_buffer[.float32](length)
@@ -68,6 +68,6 @@ fn test_vec_add(ctx: DeviceContext) raises:
             )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_vec_add(ctx)

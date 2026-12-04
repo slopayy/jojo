@@ -60,7 +60,7 @@ struct RMSNormFusedResidual:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -87,19 +87,19 @@ struct RMSNormFusedResidual:
         comptime if is_gpu[target]():
 
             @inline(.always)
-            fn input_fn[
+            def input_fn[
                 width: Int
             ](coords: Coord) {var input} -> SIMD[dtype, width]:
                 return input.load[width=width](coords)
 
             @inline(.always)
-            fn residual_input_fn[
+            def residual_input_fn[
                 width: Int
             ](coords: Coord) {var residual_input} -> SIMD[dtype, width]:
                 return residual_input.load[width=width](coords)
 
             @inline(.always)
-            fn output_fn[
+            def output_fn[
                 width: SIMDLength, alignment: Int
             ](coords: Coord, val: SIMD[dtype, width]) {var output} -> None:
                 output._fused_store[width=width, element_alignment=alignment](
@@ -108,7 +108,7 @@ struct RMSNormFusedResidual:
                 )
 
             @inline(.always)
-            fn residual_output_fn[
+            def residual_output_fn[
                 width: SIMDLength, alignment: Int
             ](coords: Coord, val: SIMD[dtype, width]) {
                 var residual_output
@@ -141,19 +141,19 @@ struct RMSNormFusedResidual:
             # They capture the tensors directly, which is what lets the migrated
             # CPU kernel take runtime closures end to end.
             @inline(.always)
-            fn input_fn_cpu[
+            def input_fn_cpu[
                 width: Int
             ](coords: Coord) {var input} -> SIMD[dtype, width]:
                 return input.load[width=width](coords)
 
             @inline(.always)
-            fn residual_input_fn_cpu[
+            def residual_input_fn_cpu[
                 width: Int
             ](coords: Coord) {var residual_input} -> SIMD[dtype, width]:
                 return residual_input.load[width=width](coords)
 
             @inline(.always)
-            fn output_fn_cpu[
+            def output_fn_cpu[
                 width: SIMDLength, alignment: Int
             ](coords: Coord, val: SIMD[dtype, width]) {var output} -> None:
                 output._fused_store[width=width, element_alignment=alignment](
@@ -162,7 +162,7 @@ struct RMSNormFusedResidual:
                 )
 
             @inline(.always)
-            fn residual_output_fn_cpu[
+            def residual_output_fn_cpu[
                 width: SIMDLength, alignment: Int
             ](coords: Coord, val: SIMD[dtype, width]) {
                 var residual_output
@@ -191,7 +191,7 @@ struct RMSNormFusedResidual:
 
 
 @extensibility.register_shape_function("rms_norm_fused_residual")
-fn rms_norm_fused_residual_shape[
+def rms_norm_fused_residual_shape[
     dtype: DType,
 ](
     input: Some[Tensor],

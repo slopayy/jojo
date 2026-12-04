@@ -68,12 +68,12 @@ comptime A_VALUES = SIMD[.float32, 8](0.0, 0.5, 1.0, 2.0, -0.5, -1.0, -2.0, 1.5)
 comptime BF16_RTOL = 1.0 / 256.0
 
 
-fn _e8m0_pow2(bits: Int) -> Scalar[MXFP8_SF_DTYPE]:
+def _e8m0_pow2(bits: Int) -> Scalar[MXFP8_SF_DTYPE]:
     """An E8M0 scale of 2**bits, exact for the small exponents used here."""
     return _convert_f32_to_float8_ue8m0[MXFP8_SF_DTYPE](Float32(1 << bits))
 
 
-fn _test_w4a8_grouped[
+def _test_w4a8_grouped[
     N: Int,
     K: Int,
     num_experts: Int,
@@ -364,7 +364,7 @@ fn _test_w4a8_grouped[
     _ = expert_scales_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Single expert, one full M group.
         _test_w4a8_grouped[N=256, K=512, num_experts=1]([128], [0], ctx)

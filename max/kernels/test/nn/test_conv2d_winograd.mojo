@@ -22,7 +22,7 @@ from std.utils.index import Index
 
 
 @inline(.always)
-fn matmul[
+def matmul[
     dtype: DType, //, N: Int, K: Int, M: Int, transpose_b: Bool
 ](
     C: TileTensor[mut=True, dtype, Engine=DefaultEngine[element_width=1], ...],
@@ -55,7 +55,7 @@ fn matmul[
 # TODO: Decide if B, G, and A matrices should be transposed
 # TODO: B,G,A can be static
 # 12-12-2024: Initial naive version
-fn winograd_2d_convolution_3x3[
+def winograd_2d_convolution_3x3[
     dtype: DType
 ](
     signal: TileTensor[dtype, Engine=DefaultEngine[element_width=1], ...],
@@ -146,7 +146,7 @@ fn winograd_2d_convolution_3x3[
                         output[i + di, j + dj] = y[di, dj]
 
 
-fn outputs_are_close[
+def outputs_are_close[
     dtype: DType
 ](
     output_naive: TileTensor[dtype, Engine=DefaultEngine[element_width=1], ...],
@@ -177,7 +177,7 @@ fn outputs_are_close[
 
 
 # CHECK-LABEL: test_conv2d_winograd
-fn test[dtype: DType, H: Int, W: Int]():  # Input Height/Width
+def test[dtype: DType, H: Int, W: Int]():  # Input Height/Width
     print("test_conv2d_winograd")
     comptime Kh: Int = 3  # Filter height
     comptime Kw: Int = 3  # Filter width
@@ -240,7 +240,7 @@ fn test[dtype: DType, H: Int, W: Int]():  # Input Height/Width
     _ = input_ptr^
 
 
-fn main() raises:
+def main() raises:
     comptime dtype = DType.float32
 
     # power of 2

@@ -18,7 +18,7 @@ from std.hash import default_comp_time_hasher
 from ....utils_gpu import MatmulConfig
 
 
-fn create_matmul_configs_ampere[
+def create_matmul_configs_ampere[
     key: String, a_type: DType, b_type: DType, c_type: DType, transpose_b: Bool
 ]() -> MatmulConfig[a_type, b_type, c_type, transpose_b]:
     """Returns the Ampere matmul config registered under the given key, falling back to a default config when the key is absent.
@@ -39,7 +39,7 @@ fn create_matmul_configs_ampere[
         )  # 128x128_4
 
 
-fn get_dispatch_table[
+def get_dispatch_table[
     a_type: DType, b_type: DType, c_type: DType, transpose_b: Bool
 ]() -> Dict[
     String,

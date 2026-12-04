@@ -31,7 +31,7 @@ from test_utils import CopyCounter
 from std.testing import assert_equal, assert_false, assert_true, TestSuite
 
 
-fn random_numbers[
+def random_numbers[
     dtype: DType
 ](size: Int, max: Int = 3000) -> List[Scalar[dtype]]:
     var result = List[Scalar[dtype]](capacity=size)
@@ -50,7 +50,7 @@ fn random_numbers[
     return result^
 
 
-fn assert_sorted_string(mut list: List[String]) raises:
+def assert_sorted_string(mut list: List[String]) raises:
     for i in range(1, len(list)):
         assert_true(
             list[i] >= list[i - 1],
@@ -58,12 +58,12 @@ fn assert_sorted_string(mut list: List[String]) raises:
         )
 
 
-fn assert_sorted[T: Copyable & Comparable](mut list: List[T]) raises:
+def assert_sorted[T: Copyable & Comparable](mut list: List[T]) raises:
     for i in range(1, len(list)):
         assert_true(list[i] >= list[i - 1], String("error at index: ", i))
 
 
-fn test_sort_small_3() raises:
+def test_sort_small_3() raises:
     comptime length = 3
 
     var list = List[Int]()
@@ -82,7 +82,7 @@ fn test_sort_small_3() raises:
         assert_equal(expected[i], list[i])
 
 
-fn test_sort_small_5() raises:
+def test_sort_small_5() raises:
     comptime length = 5
 
     var list = List[Int]()
@@ -93,7 +93,7 @@ fn test_sort_small_5() raises:
     list.append(3)
     list.append(4)
 
-    fn _less_than(lhs: Int, rhs: Int) -> Bool:
+    def _less_than(lhs: Int, rhs: Int) -> Bool:
         return lhs < rhs
 
     _small_sort[length](list, _less_than)
@@ -103,13 +103,13 @@ fn test_sort_small_5() raises:
         assert_equal(expected[i], list[i])
 
 
-fn test_sort0() raises:
+def test_sort0() raises:
     var list = List[Int]()
 
     sort(list)
 
 
-fn test_sort2() raises:
+def test_sort2() raises:
     comptime length = 2
     var list = List[Int]()
 
@@ -132,7 +132,7 @@ fn test_sort2() raises:
         assert_equal(expected[i], list[i])
 
 
-fn test_sort3() raises:
+def test_sort3() raises:
     comptime length = 3
     var list = List[Int]()
 
@@ -157,10 +157,10 @@ fn test_sort3() raises:
         assert_equal(expected[i], list[i])
 
 
-fn test_sort3_dupe_elements() raises:
+def test_sort3_dupe_elements() raises:
     comptime length = 3
 
-    fn test(cmp_fn: Some[def(Int, Int) -> Bool]) raises:
+    def test(cmp_fn: Some[def(Int, Int) -> Bool]) raises:
         var list = List[Int](capacity=3)
         list.append(5)
         list.append(3)
@@ -175,7 +175,7 @@ fn test_sort3_dupe_elements() raises:
     test(lambda (lhs: Int, rhs: Int) -> Bool: lhs < rhs)
 
 
-fn test_sort4() raises:
+def test_sort4() raises:
     comptime length = 4
     var list = List[Int]()
 
@@ -202,7 +202,7 @@ fn test_sort4() raises:
         assert_equal(expected[i], list[i])
 
 
-fn test_sort5() raises:
+def test_sort5() raises:
     comptime length = 5
     var list = List[Int]()
 
@@ -228,7 +228,7 @@ fn test_sort5() raises:
         assert_equal(expected[i], list[i])
 
 
-fn test_sort_reverse() raises:
+def test_sort_reverse() raises:
     comptime length = 5
     var list = List[Int](capacity=length)
 
@@ -242,7 +242,7 @@ fn test_sort_reverse() raises:
         assert_equal(expected[i], list[i])
 
 
-fn test_sort_semi_random() raises:
+def test_sort_semi_random() raises:
     comptime length = 8
     var list = List[Int](capacity=length)
 
@@ -259,7 +259,7 @@ fn test_sort_semi_random() raises:
         assert_equal(expected[i], list[i])
 
 
-fn test_sort9() raises:
+def test_sort9() raises:
     comptime length = 9
     var list = List[Int](capacity=length)
 
@@ -273,7 +273,7 @@ fn test_sort9() raises:
         assert_equal(expected[i], list[i])
 
 
-fn test_sort103() raises:
+def test_sort103() raises:
     comptime length = 103
     var list = List[Int](capacity=length)
 
@@ -296,7 +296,7 @@ fn test_sort103() raises:
         assert_false(list1[i - 1] > list1[i])
 
 
-fn test_sort_any_103() raises:
+def test_sort_any_103() raises:
     comptime length = 103
     var list = List[Float32](capacity=length)
 
@@ -309,7 +309,7 @@ fn test_sort_any_103() raises:
         assert_false(list[i - 1] > list[i])
 
 
-fn test_quick_sort_repeated_val() raises:
+def test_quick_sort_repeated_val() raises:
     comptime length = 36
     var list = List[Float32](capacity=length)
 
@@ -319,7 +319,7 @@ fn test_quick_sort_repeated_val() raises:
         list.append(Float32(i + 1))
         list.append(Float32(i + 1))
 
-    fn _greater_than(lhs: Float32, rhs: Float32) -> Bool:
+    def _greater_than(lhs: Float32, rhs: Float32) -> Bool:
         return lhs > rhs
 
     _quicksort(list, _greater_than)
@@ -365,7 +365,7 @@ fn test_quick_sort_repeated_val() raises:
     for i in range(0, length):
         assert_equal(expected[i], list[i])
 
-    fn _less_than(lhs: Float32, rhs: Float32) -> Bool:
+    def _less_than(lhs: Float32, rhs: Float32) -> Bool:
         return lhs < rhs
 
     expected: List[Float32] = [
@@ -411,13 +411,13 @@ fn test_quick_sort_repeated_val() raises:
         assert_equal(expected[i], list[i])
 
 
-fn _test_partition_top_k(length: Int, k: Int) raises:
+def _test_partition_top_k(length: Int, k: Int) raises:
     var list = List[Float32](capacity=length)
 
     for i in range(0, length):
         list.append(Float32(i))
 
-    fn _great_than(lhs: Float32, rhs: Float32) -> Bool:
+    def _great_than(lhs: Float32, rhs: Float32) -> Bool:
         return lhs > rhs
 
     _ = partition(list, k, _great_than)
@@ -426,12 +426,12 @@ fn _test_partition_top_k(length: Int, k: Int) raises:
         assert_false(list[i] < Float32(length - k))
 
 
-fn test_sort_stress() raises:
+def test_sort_stress() raises:
     var lens = [3, 100, 117, 223, 500, 1000, 1500, 2000, 3000]
     var random_seed = 0
     seed(random_seed)
 
-    fn test(
+    def test(
         length: Int,
         cmp_fn: Some[def(Int, Int) -> Bool],
         check_fn: Some[def(Int, Int) -> Bool],
@@ -446,19 +446,19 @@ fn test_sort_stress() raises:
             assert_true(check_fn(list[i], list[i + 1]))
 
     @inline(.always)
-    fn _gt(lhs: Int, rhs: Int) -> Bool:
+    def _gt(lhs: Int, rhs: Int) -> Bool:
         return lhs > rhs
 
     @inline(.always)
-    fn _geq(lhs: Int, rhs: Int) -> Bool:
+    def _geq(lhs: Int, rhs: Int) -> Bool:
         return lhs >= rhs
 
     @inline(.always)
-    fn _lt(lhs: Int, rhs: Int) -> Bool:
+    def _lt(lhs: Int, rhs: Int) -> Bool:
         return lhs < rhs
 
     @inline(.always)
-    fn _leq(lhs: Int, rhs: Int) -> Bool:
+    def _leq(lhs: Int, rhs: Int) -> Bool:
         return lhs <= rhs
 
     for length in lens:
@@ -471,7 +471,7 @@ struct MyStruct(ImplicitlyCopyable):
     var val: Int
 
 
-fn test_sort_custom() raises:
+def test_sort_custom() raises:
     comptime length = 103
 
     var list = List[MyStruct](capacity=length)
@@ -479,7 +479,7 @@ fn test_sort_custom() raises:
     for i in range(length):
         list.append(MyStruct(length - i - 1))
 
-    fn compare_fn(lhs: MyStruct, rhs: MyStruct) -> Bool:
+    def compare_fn(lhs: MyStruct, rhs: MyStruct) -> Bool:
         return lhs.val < rhs.val
 
     sort(list, compare_fn)
@@ -488,7 +488,7 @@ fn test_sort_custom() raises:
         assert_false(list[i - 1].val > list[i].val)
 
 
-fn test_sort_string_small_list() raises:
+def test_sort_string_small_list() raises:
     var list = random_numbers[.int32](10)
     var string_list = List[String]()
     for n in list:
@@ -497,7 +497,7 @@ fn test_sort_string_small_list() raises:
     assert_sorted_string(string_list)
 
 
-fn test_sort_string_big_list() raises:
+def test_sort_string_big_list() raises:
     var list = random_numbers[.int32](1000)
     var string_list = List[String]()
     for n in list:
@@ -506,7 +506,7 @@ fn test_sort_string_big_list() raises:
     assert_sorted_string(string_list)
 
 
-fn test_sort_strings() raises:
+def test_sort_strings() raises:
     var text = (
         _dir_of_current_file() / "test_file_dummy_input.txt"
     ).read_text()
@@ -522,7 +522,7 @@ struct Person(Comparable, ImplicitlyCopyable):
     var name: String
     var age: Int
 
-    fn __lt__(self, other: Self) -> Bool:
+    def __lt__(self, other: Self) -> Bool:
         if self.age < other.age:
             return True
         if self.age == other.age:
@@ -532,10 +532,10 @@ struct Person(Comparable, ImplicitlyCopyable):
     # Uses default reflection-based __eq__ from Equatable trait
 
 
-fn test_sort_comparamble_elements_list() raises:
+def test_sort_comparamble_elements_list() raises:
     var list = List[Person]()
 
-    fn gen_list(count: Int) {mut list}:
+    def gen_list(count: Int) {mut list}:
         list = List[Person]()
         var ages = random_numbers[.uint8](count)
         var names = ["Maxim", "Max", "Alex", "Bob", "Joe"]
@@ -556,7 +556,7 @@ fn test_sort_comparamble_elements_list() raises:
     assert_sorted(list)
 
 
-fn test_sort_empty_comparable_elements_list() raises:
+def test_sort_empty_comparable_elements_list() raises:
     var person_list = List[Person]()
     sort(person_list)
     assert_true(len(person_list) == 0)
@@ -568,12 +568,12 @@ struct IntPair(TrivialRegisterPassable):
     var idx: Int
 
 
-fn test_stable_sort_stress() raises:
+def test_stable_sort_stress() raises:
     var lens = [3, 100, 117, 223, 500, 1000, 1500, 2000, 3000]
     var random_seed = 0
     seed(random_seed)
 
-    fn test(
+    def test(
         length: Int,
         cmp_fn: Some[def(IntPair, IntPair) -> Bool],
         check_fn: Some[def(IntPair, IntPair) -> Bool],
@@ -591,18 +591,18 @@ fn test_stable_sort_stress() raises:
     # sort by only comparing the x value of the IntPair, then check the sort is
     # stable by making sure that for the same x value, the idx field is sorted.
     @inline(.always)
-    fn _lt(lhs: IntPair, rhs: IntPair) -> Bool:
+    def _lt(lhs: IntPair, rhs: IntPair) -> Bool:
         return lhs.x < rhs.x
 
     @inline(.always)
-    fn _lt_check(lhs: IntPair, rhs: IntPair) -> Bool:
+    def _lt_check(lhs: IntPair, rhs: IntPair) -> Bool:
         return lhs.idx < rhs.idx if lhs.x == rhs.x else lhs.x < rhs.x
 
     for length in lens:
         test(length, _lt, _lt_check)
 
 
-fn test_sort_scalar() raises:
+def test_sort_scalar() raises:
     var listi32 = random_numbers[.int32](50, max=Int(Int32.MAX))
     sort(listi32)
     assert_sorted(listi32)
@@ -615,19 +615,19 @@ fn test_sort_scalar() raises:
     assert_sorted(listf32)
 
 
-fn test_ensure_no_copies() raises:
-    fn get_list() -> List[CopyCounter[UInt64]]:
+def test_ensure_no_copies() raises:
+    def get_list() -> List[CopyCounter[UInt64]]:
         seed(0)
         var list = List[CopyCounter[UInt64]](capacity=50)
         for _ in range(50):
             list.append(CopyCounter[UInt64](random_ui64(min=0, max=UInt64.MAX)))
         return list^
 
-    fn verify_list(list: List[CopyCounter[UInt64]]) raises:
+    def verify_list(list: List[CopyCounter[UInt64]]) raises:
         for e in list:
             assert_true(e.copy_count == 0)
 
-    fn cmp_fn(lhs: CopyCounter[UInt64], rhs: CopyCounter[UInt64]) -> Bool:
+    def cmp_fn(lhs: CopyCounter[UInt64], rhs: CopyCounter[UInt64]) -> Bool:
         return lhs.value < rhs.value
 
     var list = get_list()
@@ -651,11 +651,11 @@ fn test_ensure_no_copies() raises:
     verify_list(list)
 
 
-fn test_partition() raises:
+def test_partition() raises:
     _test_partition_top_k(7, 5)
     _test_partition_top_k(11, 2)
     _test_partition_top_k(4, 1)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

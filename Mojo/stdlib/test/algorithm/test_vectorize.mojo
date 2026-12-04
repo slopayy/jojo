@@ -19,13 +19,13 @@ from std.math import iota
 from std.sys.intrinsics import masked_load, masked_store
 
 
-fn test_vectorize() raises:
+def test_vectorize() raises:
     # Create a mem of size 5
     var vector_stack: Array[Float32, 5] = [1.0, 2.0, 3.0, 4.0, 5.0]
     var vector = Span(vector_stack)
 
     @inline(.always)
-    fn add_two[width: Int](idx: Int) {var vector}:
+    def add_two[width: Int](idx: Int) {var vector}:
         vector.unsafe_ptr().unsafe_store[width=width](
             idx, vector.unsafe_ptr().unsafe_load[width=width](idx) + 2
         )
@@ -39,7 +39,7 @@ fn test_vectorize() raises:
     assert_equal(vector[4], 7.0)
 
     @inline(.always)
-    fn add[width: Int](idx: Int) {var vector}:
+    def add[width: Int](idx: Int) {var vector}:
         vector.unsafe_ptr().unsafe_store[width=width](
             idx,
             vector.unsafe_ptr().unsafe_load[width=width](idx)
@@ -55,13 +55,13 @@ fn test_vectorize() raises:
     assert_equal(vector[4], 14.0)
 
 
-fn test_vectorize_evl() raises:
+def test_vectorize_evl() raises:
     # Create a mem of size 5
     var vector_stack: Array[Float32, 5] = [1.0, 2.0, 3.0, 4.0, 5.0]
     var vector = Span(vector_stack)
 
     @inline(.always)
-    fn add_two[width: Int](idx: Int, evl: Int) {var vector}:
+    def add_two[width: Int](idx: Int, evl: Int) {var vector}:
         if evl == width:
             vector.unsafe_ptr().unsafe_store[width=width](
                 idx, vector.unsafe_ptr().unsafe_load[width=width](idx) + 2
@@ -79,7 +79,7 @@ fn test_vectorize_evl() raises:
     assert_equal(vector[4], 7.0)
 
     @inline(.always)
-    fn add[width: Int](idx: Int, evl: Int) {var vector}:
+    def add[width: Int](idx: Int, evl: Int) {var vector}:
         if evl == width:
             vector.unsafe_ptr().unsafe_store[width=width](
                 idx,
@@ -103,7 +103,7 @@ fn test_vectorize_evl() raises:
     assert_equal(vector[4], 14.0)
 
 
-fn test_vectorize_unroll() raises:
+def test_vectorize_unroll() raises:
     comptime buf_len = 23
 
     var vec_stack = Array[Float32, buf_len](fill={})
@@ -116,7 +116,7 @@ fn test_vectorize_unroll() raises:
         buf[i] = Float32(i)
 
     @inline(.always)
-    fn double_buf[simd_width: Int](idx: Int) {var buf}:
+    def double_buf[simd_width: Int](idx: Int) {var buf}:
         buf.unsafe_ptr().unsafe_store[width=simd_width](
             idx,
             buf.unsafe_ptr().unsafe_load[width=simd_width](idx)
@@ -124,7 +124,7 @@ fn test_vectorize_unroll() raises:
         )
 
     @inline(.always)
-    fn double_vec[simd_width: Int](idx: Int) {var vec}:
+    def double_vec[simd_width: Int](idx: Int) {var vec}:
         vec.unsafe_ptr().unsafe_store[width=simd_width](
             idx,
             vec.unsafe_ptr().unsafe_load[width=simd_width](idx)
@@ -141,11 +141,11 @@ fn test_vectorize_unroll() raises:
     assert_equal(err, 0)
 
 
-fn test_vectorize_size_param() raises:
+def test_vectorize_size_param() raises:
     var output = String()
 
     # remainder elements are correctly printed
-    fn printer[els: Int](n: Int) {mut output}:
+    def printer[els: Int](n: Int) {mut output}:
         output.write(els, " ", n, "\n")
 
     vectorize[16, size=40](printer)
@@ -155,5 +155,5 @@ fn test_vectorize_size_param() raises:
     assert_equal(output, "16 0\n16 16\n8 32\n8 0\n")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

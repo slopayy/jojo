@@ -34,7 +34,7 @@ from std.utils import IndexList
 
 # TODO: It is like example 5 ONNX.
 # CHECK-LABEL: test_index_tensor_DLRM
-fn test_index_tensor_DLRM() raises:
+def test_index_tensor_DLRM() raises:
     print("== test_index_tensor_DLRM")
 
     comptime input_type = DType.int32
@@ -129,7 +129,7 @@ fn test_index_tensor_DLRM() raises:
 
 # Example with batch_dim = 2 (i.e., result[:, :, indexA, indexB])
 # CHECK-LABEL: test_index_tensor_DLRM_batch
-fn test_index_tensor_DLRM_batch() raises:
+def test_index_tensor_DLRM_batch() raises:
     print("== test_index_tensor_DLRM_batch")
 
     comptime input_type = DType.int32
@@ -226,7 +226,7 @@ fn test_index_tensor_DLRM_batch() raises:
 
 # TODO: It is like example 3 ONNX gather_nd.
 # CHECK-LABEL: test_index_tensor_CLIPVIT
-fn test_index_tensor_CLIPVIT() raises:
+def test_index_tensor_CLIPVIT() raises:
     print("== test_index_tensor_CLIPVIT")
 
     comptime input_type = DType.int32
@@ -333,7 +333,7 @@ fn test_index_tensor_CLIPVIT() raises:
 
 
 # CHECK-LABEL: test_index_tensor_llama2_mistral
-fn test_index_tensor_llama2_mistral() raises:
+def test_index_tensor_llama2_mistral() raises:
     print("== test_index_tensor_llama2_mistral")
 
     comptime input_type = DType.int32
@@ -415,7 +415,7 @@ fn test_index_tensor_llama2_mistral() raises:
 
 # CHECK-LABEL: test_advanced_indexing_getitem
 # Matches equivalent numpy: input[:, :, index_a, index_b]
-fn test_advanced_indexing_getitem(ctx: DeviceContext) raises:
+def test_advanced_indexing_getitem(ctx: DeviceContext) raises:
     print("== test_advanced_indexing_getitem")
 
     # Initialize input with sequential data for test purposes.
@@ -464,7 +464,7 @@ fn test_advanced_indexing_getitem(ctx: DeviceContext) raises:
     var output_dyn = output_data_buffer.make_dynamic[.int64]()
 
     @inline(.always)
-    fn input_tensor_fn[
+    def input_tensor_fn[
         dtype: DType, width: Int
     ](idx: Coord) {var input_dyn} -> SIMD[dtype, width]:
         comptime assert idx.rank == input_rank
@@ -473,7 +473,7 @@ fn test_advanced_indexing_getitem(ctx: DeviceContext) raises:
         )
 
     @inline(.always)
-    fn indices_fn[
+    def indices_fn[
         indices_index: Int,
     ](coordinates: Coord) {var _index_a_dyn, var _index_b_dyn} -> Int:
         comptime assert coordinates.rank == index_rank
@@ -561,7 +561,7 @@ fn test_advanced_indexing_getitem(ctx: DeviceContext) raises:
 
 # CHECK-LABEL: test_advanced_indexing_setitem_inplace
 # Matches equivalent numpy: input[:, :, index_a, index_b] = updates
-fn test_advanced_indexing_setitem_inplace(ctx: DeviceContext) raises:
+def test_advanced_indexing_setitem_inplace(ctx: DeviceContext) raises:
     print("== test_advanced_indexing_setitem_inplace")
 
     # Create input vector
@@ -610,7 +610,7 @@ fn test_advanced_indexing_setitem_inplace(ctx: DeviceContext) raises:
     var updates_dyn = updates.make_dynamic[.int64]()
 
     @inline(.always)
-    fn updates_tensor_fn[
+    def updates_tensor_fn[
         dtype: DType, width: Int
     ](idx: Coord) {var updates_dyn} -> SIMD[dtype, width]:
         comptime assert idx.rank == updates_rank
@@ -619,7 +619,7 @@ fn test_advanced_indexing_setitem_inplace(ctx: DeviceContext) raises:
         )
 
     @inline(.always)
-    fn indices_fn[
+    def indices_fn[
         indices_index: Int,
     ](coordinates: Coord) {var _index_a_dyn, var _index_b_dyn} -> Int:
         comptime assert coordinates.rank == index_rank
@@ -694,7 +694,7 @@ fn test_advanced_indexing_setitem_inplace(ctx: DeviceContext) raises:
     _ = input_stack^
 
 
-fn main() raises:
+def main() raises:
     test_index_tensor_DLRM()
     test_index_tensor_DLRM_batch()
     test_index_tensor_CLIPVIT()

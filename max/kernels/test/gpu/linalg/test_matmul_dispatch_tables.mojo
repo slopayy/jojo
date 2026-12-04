@@ -19,14 +19,14 @@ from linalg.matmul.gpu.sm90.tuning_configs import TuningGroup
 from linalg.matmul.gpu.tile_scheduler import MatmulSchedule, RasterOrder
 
 
-fn main() raises:
+def main() raises:
     comptime assert llama_8b_fp8_table.check()
     comptime assert llama_405b_fp8_table.check()
     _test_enumlike()
     _test_scheduler_enumlike()
 
 
-fn _is_core(group: TuningGroup) -> Bool:
+def _is_core(group: TuningGroup) -> Bool:
     """Returns True when the runtime `match` selects `TuningGroup.CORE`.
 
     Every case is named so the match fails to compile if `_enum_case_names`
@@ -45,7 +45,7 @@ fn _is_core(group: TuningGroup) -> Bool:
             return False
 
 
-fn _test_enumlike() raises:
+def _test_enumlike() raises:
     var group = TuningGroup.CORE
     assert _is_core(group), "expected TuningGroup.CORE to match case .CORE"
 
@@ -59,7 +59,7 @@ fn _test_enumlike() raises:
     ), "default Writable should format as TypeName.case"
 
 
-fn _is_none(schedule: MatmulSchedule) -> Bool:
+def _is_none(schedule: MatmulSchedule) -> Bool:
     """Returns True when the runtime `match` selects `MatmulSchedule.NONE`.
 
     Every case is named so the match fails to compile if `_enum_case_names`
@@ -76,7 +76,7 @@ fn _is_none(schedule: MatmulSchedule) -> Bool:
             return False
 
 
-fn _is_along_n(order: RasterOrder) -> Bool:
+def _is_along_n(order: RasterOrder) -> Bool:
     """Returns True when the runtime `match` selects `RasterOrder.AlongN`."""
     match order:
         case .AlongN:
@@ -85,7 +85,7 @@ fn _is_along_n(order: RasterOrder) -> Bool:
             return False
 
 
-fn _test_scheduler_enumlike() raises:
+def _test_scheduler_enumlike() raises:
     var none = MatmulSchedule.NONE
     assert _is_none(none), "expected MatmulSchedule.NONE to match case .NONE"
 

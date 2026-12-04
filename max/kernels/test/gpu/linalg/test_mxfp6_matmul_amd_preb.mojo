@@ -62,7 +62,7 @@ from linalg.matmul.gpu.amd import BlockScaledMatmulAMD_PreB, Shuffler
 comptime FP6_LANE_BYTES = 24
 
 
-fn _mfma_format[fmt: FP6Format]() -> CDNA4F8F6F4MatrixFormat:
+def _mfma_format[fmt: FP6Format]() -> CDNA4F8F6F4MatrixFormat:
     comptime if fmt == FP6Format.E2M3:
         return CDNA4F8F6F4MatrixFormat.FLOAT6_E2M3
     return CDNA4F8F6F4MatrixFormat.FLOAT6_E3M2
@@ -86,7 +86,7 @@ fn _mfma_format[fmt: FP6Format]() -> CDNA4F8F6F4MatrixFormat:
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(256))
 )
-fn _mxfp6_matmul_ref[
+def _mxfp6_matmul_ref[
     fmt: FP6Format
 ](
     a_ptr: ImmPointer[UInt8, ImmutAnyOrigin],
@@ -163,7 +163,7 @@ fn _mxfp6_matmul_ref[
         )
     )
 )
-fn _preb_grid_kernel[
+def _preb_grid_kernel[
     BM: Int,
     BN: Int,
     BK_ELEMS: Int,
@@ -233,7 +233,7 @@ fn _preb_grid_kernel[
 # ===----------------------------------------------------------------------=== #
 
 
-fn _test_case[
+def _test_case[
     fmt: FP6Format,
     M_static: Int,
     N_static: Int,
@@ -509,7 +509,7 @@ fn _test_case[
     return True
 
 
-fn main() raises:
+def main() raises:
     seed(0)
     var ctx = DeviceContext()
 

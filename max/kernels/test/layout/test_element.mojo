@@ -32,7 +32,7 @@ from std.utils import IndexList
 from layout.tile_layout import Layout as TileLayout
 
 
-fn print_matrix(tensor: TileTensor):
+def print_matrix(tensor: TileTensor):
     comptime assert tensor.rank == tensor.flat_rank == 2
     comptime assert tensor.element_size == 1
     for i in range(tensor.dim[0]()):
@@ -41,7 +41,7 @@ fn print_matrix(tensor: TileTensor):
         print()
 
 
-fn print_elements[
+def print_elements[
     element_layout: Layout,
 ](
     tensor: TileTensor,
@@ -70,7 +70,7 @@ fn print_elements[
 
 
 # CHECK-LABEL: test_element_load
-fn test_element_load():
+def test_element_load():
     print("== test_element_load")
     var tensor_8x8 = stack_allocation[
         .float32, alignment=align_of[SIMD[.float32, 4]]()
@@ -127,7 +127,7 @@ fn test_element_load():
 
 
 # CHECK-LABEL: test_element_store
-fn test_element_store():
+def test_element_store():
     print("== test_element_store")
     var tensor_8x8 = stack_allocation[
         .float32, alignment=align_of[SIMD[.float32, 4]]()
@@ -199,7 +199,7 @@ fn test_element_store():
     print_matrix(tensor_8x8)
 
 
-fn test_element_dynamic_layout() raises:
+def test_element_dynamic_layout() raises:
     print("== test_element_dynamic_layout")
 
     var dynamic_layout = TileLayout(
@@ -317,7 +317,7 @@ fn test_element_dynamic_layout() raises:
 
 
 # CHECK-LABEL: test_element_masked_load
-fn test_element_masked_load():
+def test_element_masked_load():
     print("== test_element_masked_load")
     var tensor_4x4_stack = Array[Float32, 4 * 4](fill={})
     var tensor_4x4 = TileTensor(tensor_4x4_stack, row_major[4, 4]())
@@ -373,7 +373,7 @@ fn test_element_masked_load():
 
 
 # CHECK-LABEL: test_element_masked_store
-fn test_element_masked_store():
+def test_element_masked_store():
     print("== test_element_masked_store")
     comptime element_1x4 = Layout(IntTuple(1, 4), IntTuple(0, 1))
     comptime element_4x1 = Layout(IntTuple(4, 1), IntTuple(4, 0))
@@ -450,7 +450,7 @@ fn test_element_masked_store():
     print_matrix(tensor_4x4)
 
 
-fn main() raises:
+def main() raises:
     test_element_load()
     test_element_store()
     test_element_dynamic_layout()

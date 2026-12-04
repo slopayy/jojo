@@ -62,7 +62,7 @@ from std.math import ceildiv
 
 
 @inline(.always)
-fn swizzle_granularity[dtype: DType, swizzle_mode: TensorMapSwizzle]() -> Int:
+def swizzle_granularity[dtype: DType, swizzle_mode: TensorMapSwizzle]() -> Int:
     """Returns the TMA swizzle granularity measured in elements of `dtype`.
 
     The granularity is the swizzle mode's byte width divided by the size of a
@@ -80,7 +80,7 @@ fn swizzle_granularity[dtype: DType, swizzle_mode: TensorMapSwizzle]() -> Int:
 
 
 @inline(.always)
-fn scale_align_elems[dtype: DType]() -> Int:
+def scale_align_elems[dtype: DType]() -> Int:
     """Scales per 16-byte unit, and so the granularity a flat scale TMA may
     START a copy at.
 
@@ -99,7 +99,7 @@ fn scale_align_elems[dtype: DType]() -> Int:
 
 
 @inline(.always)
-fn flat_scale_window[dtype: DType, TILE: Int]() -> Int:
+def flat_scale_window[dtype: DType, TILE: Int]() -> Int:
     """Scales a flat scale TMA box STAGES for a `TILE`-key tile.
 
     One alignment unit wider than the tile, because a caller whose tile base is
@@ -117,7 +117,7 @@ fn flat_scale_window[dtype: DType, TILE: Int]() -> Int:
 
 
 @inline(.always)
-fn create_flat_scale_tma_tile[
+def create_flat_scale_tma_tile[
     dtype: DType, BOX: Int
 ](
     ctx: DeviceContext,
@@ -161,7 +161,7 @@ fn create_flat_scale_tma_tile[
 
 
 @inline(.always)
-fn create_paged_scale_tma_tile[
+def create_paged_scale_tma_tile[
     dtype: DType, BOX: Int
 ](
     ctx: DeviceContext,
@@ -218,7 +218,7 @@ fn create_paged_scale_tma_tile[
 
 
 @inline(.always)
-fn create_flat_kv_tma_tile[
+def create_flat_kv_tma_tile[
     dtype: DType, //, BN: Int, BK: Int, swizzle_mode: TensorMapSwizzle
 ](
     ctx: DeviceContext,
@@ -266,7 +266,7 @@ fn create_flat_kv_tma_tile[
 
 
 @inline(.always)
-fn padded_depth[
+def padded_depth[
     dtype: DType, swizzle_mode: TensorMapSwizzle, depth: Int
 ]() -> Int:
     """Aligns `depth` up to the nearest multiple of the swizzle granularity.
@@ -289,7 +289,7 @@ fn padded_depth[
 
 
 @inline(.always)
-fn _kv_cache_out_slot[
+def _kv_cache_out_slot[
     drop_list: Array[Int, _], kv_cache_rank: Int, flat_rank: Int, i: Int
 ]() -> Int:
     """Returns the output slot that source dimension `i` maps to.
@@ -316,7 +316,7 @@ fn _kv_cache_out_slot[
 
 
 @inline(.always)
-fn _compute_kv_cache_dynamic_shape_strides[
+def _compute_kv_cache_dynamic_shape_strides[
     dtype: DType, //, kv_cache_rank: Int, drop_list: Array[Int, _]
 ](blocks: TileTensor[dtype, ...], page_stride: Int = -1) -> Tuple[
     DynamicCoord[.int64, kv_cache_rank],
@@ -390,7 +390,7 @@ fn _compute_kv_cache_dynamic_shape_strides[
 
 
 @inline(.always)
-fn _make_cache_tt[
+def _make_cache_tt[
     dtype: DType,
     ResultLayout: TensorLayout,
     rank: Int,
@@ -434,7 +434,7 @@ fn _make_cache_tt[
 
 
 @inline(.always)
-fn _as_cache_tt[
+def _as_cache_tt[
     ResultLayout: TensorLayout,
     Engine: TensorEngine,
 ](tt: TileTensor[address_space=.GENERIC, ...]) -> TileTensor[
@@ -492,7 +492,7 @@ struct KVCacheStaticParams(Equatable, TrivialRegisterPassable):
     var head_size: Int
     var is_mla: Bool
 
-    fn __init__(
+    def __init__(
         out self, num_heads: Int, head_size: Int, is_mla: Bool = False
     ):
         """
@@ -526,7 +526,7 @@ comptime _2d_row_major_tt_layout = InternalLayout[
 # ---- Paged KV cache sub-tile helpers ----------------------------------------
 
 
-fn kv_sub_tile_rows(tile_BN: Int, page_size: Int) -> Int:
+def kv_sub_tile_rows(tile_BN: Int, page_size: Int) -> Int:
     """Sub-tile row count for a TMA load of `tile_BN` rows.
 
     When `page_size` is zero (non-paged) or at least `tile_BN`, returns
@@ -542,7 +542,7 @@ fn kv_sub_tile_rows(tile_BN: Int, page_size: Int) -> Int:
     return page_size
 
 
-fn kv_num_sub_tiles(tile_BN: Int, page_size: Int) -> Int:
+def kv_num_sub_tiles(tile_BN: Int, page_size: Int) -> Int:
     """Number of sub-tile TMA copies needed for `tile_BN` rows.
 
     Args:
@@ -562,7 +562,7 @@ comptime _SWIZZLE_ATOM_ROWS = 8
 
 
 @inline(.always)
-fn _kv_fold_base_ok(bk: Int, gran: Int, head_size: Int) -> Bool:
+def _kv_fold_base_ok(bk: Int, gran: Int, head_size: Int) -> Bool:
     """Shared SM100 depth-chunk-fold geometry gate.
 
     Single source of truth for the `base_ok` condition used by BOTH
@@ -579,7 +579,7 @@ fn _kv_fold_base_ok(bk: Int, gran: Int, head_size: Int) -> Bool:
 
 
 @inline(.always)
-fn kv_tma_fold_chunks[
+def kv_tma_fold_chunks[
     dtype: DType,
     swizzle_mode: TensorMapSwizzle,
     *,
@@ -708,11 +708,11 @@ struct PagedRowIndices[
     var rows: Array[UInt32, Self.num_pages]
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         self.rows = Array[UInt32, Self.num_pages](uninitialized=True)
 
     @inline(.always)
-    fn get_row(self, offset: UInt32) -> UInt32:
+    def get_row(self, offset: UInt32) -> UInt32:
         """Physical row for an arbitrary offset within the BN range.
 
         For sub-tile loads: `get_row(sub_tile_idx * eff_page)`.
@@ -743,7 +743,7 @@ struct PagedRowIndices[
             return row + (offset % UInt32(Self.eff_page))
 
     @inline(.always)
-    fn sub_rows[
+    def sub_rows[
         SubBN: Int
     ](self, offset: UInt32) -> PagedRowIndices[
         SubBN, Self.page_size, False, True
@@ -788,7 +788,7 @@ struct PagedRowIndices[
         return out^
 
     @inline(.always)
-    fn _tma_copy_kv_impl[
+    def _tma_copy_kv_impl[
         dtype: DType,
         tile_shape: Coord,
         desc_shape: Coord,
@@ -1142,7 +1142,7 @@ struct PagedRowIndices[
                     )
 
     @inline(.always)
-    fn tma_copy_v[
+    def tma_copy_v[
         dtype: DType,
         tile_shape: Coord,
         desc_shape: Coord,
@@ -1304,7 +1304,7 @@ struct PagedRowIndices[
         )
 
     @inline(.always)
-    fn tma_copy_k[
+    def tma_copy_k[
         dtype: DType,
         tile_shape: Coord,
         desc_shape: Coord,
@@ -1436,7 +1436,7 @@ struct PagedRowIndices[
 
 
 @inline(.always)
-fn _populate_via_row_idx[
+def _populate_via_row_idx[
     BN: Int,
     page_size: Int,
     pair_cta: Bool,
@@ -1477,7 +1477,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
     comptime quantization_granularity: Int = 1
 
     @inline(.always)
-    fn block_paged_storage[
+    def block_paged_storage[
         tile_size: Int,
     ](
         self,
@@ -1490,7 +1490,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
     ]:
         ...
 
-    fn cache_lengths_nd(
+    def cache_lengths_nd(
         self,
     ) -> TileTensor[
         .uint32,
@@ -1501,11 +1501,11 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         """Returns the cache lengths as a TileTensor."""
         ...
 
-    fn cache_length(self, batch_idx: Int) -> Int:
+    def cache_length(self, batch_idx: Int) -> Int:
         """Returns the length of the cache for a given batch index."""
         ...
 
-    fn load[
+    def load[
         width: Int,
         output_dtype: DType = Self.dtype,
     ](self, bs: Int, head_idx: Int, tok_idx: Int, head_dim_idx: Int) -> SIMD[
@@ -1514,7 +1514,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         """Loads an element from the given index."""
         ...
 
-    fn store(
+    def store(
         self,
         bs: Int,
         head_idx: Int,
@@ -1525,7 +1525,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         """Stores an element at the given index."""
         ...
 
-    fn store_scale[
+    def store_scale[
         scales_dtype: DType = Self.scale_dtype, width: Int = 1
     ](
         self,
@@ -1538,7 +1538,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         """Stores the quantization scales at the given index."""
         ...
 
-    fn load_scale[
+    def load_scale[
         width: Int
     ](
         self,
@@ -1552,7 +1552,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         """Loads the quantization scales from the given index."""
         ...
 
-    fn load_quantized[
+    def load_quantized[
         width: Int
     ](
         self,
@@ -1566,23 +1566,23 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         """Loads a quantized element from the given index."""
         ...
 
-    fn empty_cache(self) -> Bool:
+    def empty_cache(self) -> Bool:
         """Returns true if the cache_lengths for all requests is 0,
         false otherwise."""
         ...
 
-    fn max_prompt_length(self) -> UInt32:
+    def max_prompt_length(self) -> UInt32:
         """Returns the maximum sequence length across all batches of the current
         request."""
         ...
 
-    fn max_context_length(self) -> UInt32:
+    def max_context_length(self) -> UInt32:
         """Returns the maximum cache length used across all batches of the
         current request."""
         ...
 
     @inline(.always)
-    fn block_paged_ptr[
+    def block_paged_ptr[
         tile_size: Int
     ](
         self,
@@ -1599,7 +1599,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    fn scales_block_paged_ptr(
+    def scales_block_paged_ptr(
         self,
         batch_idx: Int,
         start_tok_idx: Int,
@@ -1610,7 +1610,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    fn scales_raw_ptr(
+    def scales_raw_ptr(
         self,
     ) -> UnsafePointer[Scalar[Self.scale_dtype], MutAnyOrigin]:
         """Returns the base pointer to the scales tensor.
@@ -1622,7 +1622,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         ...
 
     @always_inline
-    fn blocks_raw_ptr(
+    def blocks_raw_ptr(
         self,
     ) -> UnsafePointer[Scalar[Self.dtype], MutAnyOrigin]:
         """Returns the base pointer to the K/V blocks tensor.
@@ -1637,12 +1637,12 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         ...
 
     @staticmethod
-    fn max_tile_size() -> Int:
+    def max_tile_size() -> Int:
         """Returns the maximum tile size for the KVCache."""
         ...
 
     @inline(.always)
-    fn num_kv_rows(self) -> Int:
+    def num_kv_rows(self) -> Int:
         """Returns the total number of virtual rows in this KV cache view.
 
         For paged caches this accounts for the paging stride:
@@ -1651,12 +1651,12 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    fn row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
+    def row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
         """Returns the row idx when viewing the memory as a matrix."""
         ...
 
     @inline(.always)
-    fn scale_row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
+    def scale_row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
         """Returns the row idx of a token's scale in the SCALE pool.
 
         Deliberately not derivable from `row_idx`: a paged cache indexes its
@@ -1668,7 +1668,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    fn kv_tma_coords(
+    def kv_tma_coords(
         self, batch_idx: UInt32, tok_idx: UInt32
     ) -> Tuple[Int32, Int32]:
         """The `(row_in_block, block)` coordinate of a token's KV tile.
@@ -1689,7 +1689,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         return (Int32(self.row_idx(batch_idx, tok_idx)), Int32(0))
 
     @inline(.always)
-    fn scale_tma_coords(
+    def scale_tma_coords(
         self, batch_idx: UInt32, start_tok_idx: UInt32
     ) -> Tuple[Int32, Int32]:
         """The `(row, block)` coordinate of a token's scale tile.
@@ -1717,7 +1717,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         )
 
     @inline(.always)
-    fn populate[
+    def populate[
         BN: Int,
         base_alignment: Int,
         pair_cta: Bool = False,
@@ -1739,7 +1739,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         SIMD load against the lookup table.
         """
 
-        fn _row(batch_idx: UInt32, start_tok_idx: UInt32) {imm} -> UInt32:
+        def _row(batch_idx: UInt32, start_tok_idx: UInt32) {imm} -> UInt32:
             return self.row_idx(batch_idx, start_tok_idx)
 
         return _populate_via_row_idx[BN, Self.page_size_, pair_cta, is_leader](
@@ -1747,7 +1747,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         )
 
     @inline(.always)
-    fn get_tma_row(self, encoded_index: Int32) -> Int32:
+    def get_tma_row(self, encoded_index: Int32) -> Int32:
         """Convert an encoded sparse index to a physical TMA row.
 
         For paged caches the encoded index is
@@ -1758,7 +1758,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    fn sparse_tma_row(self, batch_idx: UInt32, logical_index: Int32) -> Int32:
+    def sparse_tma_row(self, batch_idx: UInt32, logical_index: Int32) -> Int32:
         """Returns the TMA row of a sparse selection's logical token, or `-1`.
 
         Default: `row_idx`, with a negative (unused) slot staying `-1`. The
@@ -1778,7 +1778,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         return Int32(self.row_idx(batch_idx, UInt32(logical_index)))
 
     @inline(.always)
-    fn create_paged_tma_tile[
+    def create_paged_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -1803,7 +1803,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    fn create_tma_tile[
+    def create_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -1828,7 +1828,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    fn create_index_scale_tma_tile[
+    def create_index_scale_tma_tile[
         TILE: Int
     ](self, ctx: DeviceContext) raises -> TMATensorTile[
         Self.scale_dtype,
@@ -1844,7 +1844,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    fn create_rope_tma_tile[
+    def create_rope_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -1866,7 +1866,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    fn create_gather4_tma_tile[
+    def create_gather4_tma_tile[
         *,
         tile_height: Int = 4,
         tile_width: Int,
@@ -1926,7 +1926,7 @@ trait KVCacheT(DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    fn create_rope_gather4_tma_tile[
+    def create_rope_gather4_tma_tile[
         *,
         tile_height: Int = 4,
         tile_width: Int,
@@ -2072,17 +2072,17 @@ struct ContinuousBatchingKVCache[
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "ContinuousBatchingKVCache"
 
     @inline(.always)
-    fn _get_idx_tuple(
+    def _get_idx_tuple(
         self, block_idx: Int, head_idx: Int, tok_idx: Int, head_dim_idx: Int
     ) -> DynamicCoord[.int64, 4]:
         assert (
@@ -2104,11 +2104,11 @@ struct ContinuousBatchingKVCache[
         )
 
     @staticmethod
-    fn max_tile_size() -> Int:
+    def max_tile_size() -> Int:
         """Returns the maximum tile size for the KVCache."""
         return -1
 
-    fn __init__(
+    def __init__(
         out self,
         blocks: TileTensor[
             Self.dtype,
@@ -2158,22 +2158,22 @@ struct ContinuousBatchingKVCache[
         self.max_cache_length = max_cache_length
 
     @inline(.always)
-    fn _batch_size(self) -> Int:
+    def _batch_size(self) -> Int:
         return Int(self.cache_lengths.dim[0]())
 
     @inline(.always)
-    fn cache_lengths_nd(self) -> Self.cache_lengths_tt_type:
+    def cache_lengths_nd(self) -> Self.cache_lengths_tt_type:
         return self.cache_lengths
 
     @inline(.always)
-    fn cache_length(self, batch_idx: Int) -> Int:
+    def cache_length(self, batch_idx: Int) -> Int:
         assert (
             batch_idx < self._batch_size()
         ), "KVCache batch_idx is out of bounds"
         return Int(self.cache_lengths.load[width=1](Coord(batch_idx))[0])
 
     @inline(.always)
-    fn load[
+    def load[
         width: Int,
         output_dtype: DType = Self.dtype,
     ](self, bs: Int, head_idx: Int, tok_idx: Int, head_dim_idx: Int) -> SIMD[
@@ -2189,7 +2189,7 @@ struct ContinuousBatchingKVCache[
         return self.blocks.load[width=width](idx).cast[output_dtype]()
 
     @inline(.always)
-    fn store(
+    def store(
         self,
         bs: Int,
         head_idx: Int,
@@ -2206,7 +2206,7 @@ struct ContinuousBatchingKVCache[
         self.blocks.store(idx, val)
 
     @inline(.always)
-    fn load_scale[
+    def load_scale[
         width: Int
     ](
         self,
@@ -2233,7 +2233,7 @@ struct ContinuousBatchingKVCache[
         return SIMD[Self.scale_dtype, width](0)
 
     @inline(.always)
-    fn store_scale[
+    def store_scale[
         scales_dtype: DType = Self.scale_dtype, width: Int = 1
     ](
         self,
@@ -2250,7 +2250,7 @@ struct ContinuousBatchingKVCache[
         ...
 
     @inline(.always)
-    fn load_quantized[
+    def load_quantized[
         width: Int
     ](
         self,
@@ -2276,29 +2276,29 @@ struct ContinuousBatchingKVCache[
         """
         return SIMD[Self.dtype, width](0)
 
-    fn empty_cache(self) -> Bool:
+    def empty_cache(self) -> Bool:
         """Returns true if the cache_lengths for all requests is 0,
         false otherwise."""
         return self.max_cache_length == 0
 
-    fn max_prompt_length(self) -> UInt32:
+    def max_prompt_length(self) -> UInt32:
         """Returns the maximum sequence length across all batches of the current
         request."""
         return self.max_seq_length
 
-    fn max_context_length(self) -> UInt32:
+    def max_context_length(self) -> UInt32:
         """Returns the maximum cache length used across all batches of the
         current request."""
         return self.max_cache_length
 
     @inline(.always)
-    fn _stride(self) -> UInt32:
+    def _stride(self) -> UInt32:
         return UInt32(self.blocks.layout.stride[0]().value()) // UInt32(
             self.kv_params.num_heads * self.kv_params.head_size
         )
 
     @inline(.always)
-    fn get_tma_row(self, encoded_index: Int32) -> Int32:
+    def get_tma_row(self, encoded_index: Int32) -> Int32:
         """Convert an encoded sparse index to a physical TMA row.
 
         For non-paged caches the encoded index is already the row, so
@@ -2310,7 +2310,7 @@ struct ContinuousBatchingKVCache[
         return encoded_index
 
     @inline(.always)
-    fn num_kv_rows(self) -> Int:
+    def num_kv_rows(self) -> Int:
         """Returns the total number of virtual rows in this KV cache view."""
         var total_blocks = self.blocks.dim[0]()
         # 64-bit: `(blocks - 1) * stride` is a pool-wide product, and a shared
@@ -2320,7 +2320,7 @@ struct ContinuousBatchingKVCache[
         )
 
     @inline(.always)
-    fn row_idx(self, batch_idx: UInt32, tok_idx: UInt32) -> UInt32:
+    def row_idx(self, batch_idx: UInt32, tok_idx: UInt32) -> UInt32:
         """Returns the row idx when viewing the memory as a matrix."""
         var block_idx = self.lookup_table.load[width=1](Coord(Int(batch_idx)))[
             0
@@ -2328,7 +2328,7 @@ struct ContinuousBatchingKVCache[
         return block_idx * self._stride() + tok_idx
 
     @inline(.always)
-    fn scale_row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
+    def scale_row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
         """Not supported: this cache carries no quantization scales."""
         comptime assert False, (
             "scale_row_idx requires a quantized cache;"
@@ -2336,7 +2336,7 @@ struct ContinuousBatchingKVCache[
         )
 
     @inline(.always)
-    fn create_index_scale_tma_tile[
+    def create_index_scale_tma_tile[
         TILE: Int
     ](self, ctx: DeviceContext) raises -> TMATensorTile[
         Self.scale_dtype,
@@ -2349,7 +2349,7 @@ struct ContinuousBatchingKVCache[
         )
 
     @inline(.always)
-    fn create_paged_tma_tile[
+    def create_paged_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -2404,7 +2404,7 @@ struct ContinuousBatchingKVCache[
         ](ctx, kv_tensor)
 
     @inline(.always)
-    fn create_tma_tile[
+    def create_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -2466,7 +2466,7 @@ struct ContinuousBatchingKVCache[
         ](ctx, self.blocks.ptr, Int(rows))
 
     @inline(.always)
-    fn create_gather4_tma_tile[
+    def create_gather4_tma_tile[
         *,
         tile_height: Int = 4,
         tile_width: Int,
@@ -2531,7 +2531,7 @@ struct ContinuousBatchingKVCache[
         )
 
     @inline(.always)
-    fn create_rope_tma_tile[
+    def create_rope_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -2562,7 +2562,7 @@ struct ContinuousBatchingKVCache[
         ), "create_rope_tma_tile is not supported for ContinuousBatchingKVCache"
 
     @inline(.always)
-    fn create_rope_gather4_tma_tile[
+    def create_rope_gather4_tma_tile[
         *,
         tile_height: Int = 4,
         tile_width: Int,
@@ -2587,7 +2587,7 @@ struct ContinuousBatchingKVCache[
         )
 
     @inline(.always)
-    fn block_paged_ptr[
+    def block_paged_ptr[
         tile_size: Int
     ](
         self,
@@ -2608,7 +2608,7 @@ struct ContinuousBatchingKVCache[
         return offset_ptr.as_unsafe_any_origin()
 
     @inline(.always)
-    fn block_paged_storage[
+    def block_paged_storage[
         tile_size: Int,
     ](
         self,
@@ -2652,7 +2652,7 @@ struct ContinuousBatchingKVCache[
         )
 
     @inline(.always)
-    fn scales_block_paged_ptr(
+    def scales_block_paged_ptr(
         self,
         batch_idx: Int,
         start_tok_idx: Int,
@@ -2671,7 +2671,7 @@ struct ContinuousBatchingKVCache[
         ].unsafe_dangling()
 
     @inline(.always)
-    fn scales_raw_ptr(
+    def scales_raw_ptr(
         self,
     ) -> UnsafePointer[Scalar[Self.scale_dtype], MutAnyOrigin]:
         """Returns a dangling pointer. ContinuousBatchingKVCache does not support
@@ -2683,7 +2683,7 @@ struct ContinuousBatchingKVCache[
         ].unsafe_dangling()
 
     @always_inline
-    fn blocks_raw_ptr(
+    def blocks_raw_ptr(
         self,
     ) -> UnsafePointer[Scalar[Self.dtype], MutAnyOrigin]:
         """Returns the base pointer to the blocks tensor."""
@@ -2864,16 +2864,16 @@ struct PagedKVCache[
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "PagedKVCache"
 
-    fn __init__(
+    def __init__(
         out self,
         blocks: TileTensor[
             Self.dtype,
@@ -2933,26 +2933,26 @@ struct PagedKVCache[
             self.scales_lookup_table = self.lookup_table
 
     @staticmethod
-    fn max_tile_size() -> Int:
+    def max_tile_size() -> Int:
         """Returns the maximum tile size for the KVCache."""
         return Self.page_size
 
     @inline(.always)
-    fn cache_lengths_nd(self) -> Self.cache_lengths_tt_type:
+    def cache_lengths_nd(self) -> Self.cache_lengths_tt_type:
         return self.cache_lengths
 
-    fn cache_length(self, batch_idx: Int) -> Int:
+    def cache_length(self, batch_idx: Int) -> Int:
         """Returns the length of the cache for a given batch index."""
         return Int(self.cache_lengths.load[width=1](Coord(batch_idx))[0])
 
     @inline(.always)
-    fn _stride(self) -> UInt32:
+    def _stride(self) -> UInt32:
         return UInt32(self.blocks.layout.stride[0]().value()) // UInt32(
             self.kv_params.num_heads * self.kv_params.head_size
         )
 
     @inline(.always)
-    fn get_tma_row(self, encoded_index: Int32) -> Int32:
+    def get_tma_row(self, encoded_index: Int32) -> Int32:
         """Convert an encoded sparse index to a physical TMA row.
 
         The encoded index is ``physical_block * page_size + offset``. This
@@ -2966,7 +2966,7 @@ struct PagedKVCache[
         return phys_block * stride + offset
 
     @inline(.always)
-    fn sparse_tma_row(self, batch_idx: UInt32, logical_index: Int32) -> Int32:
+    def sparse_tma_row(self, batch_idx: UInt32, logical_index: Int32) -> Int32:
         """Returns the TMA row of a sparse selection's logical token, or `-1`.
 
         A slot is `-1` when it is unused (negative), when its page lies past
@@ -3000,14 +3000,14 @@ struct PagedKVCache[
         return row if valid else -1
 
     @inline(.always)
-    fn num_kv_rows(self) -> Int:
+    def num_kv_rows(self) -> Int:
         """Returns the total number of virtual rows in this KV cache view."""
         var total_blocks = self.blocks.dim[0]()
         # 64-bit: see the note on the other `num_kv_rows`.
         return Int(total_blocks - 1) * Int(self._stride()) + Int(Self.page_size)
 
     @inline(.always)
-    fn _scale_stride(self) -> UInt32:
+    def _scale_stride(self) -> UInt32:
         """Rows between consecutive physical blocks in the SCALE pool.
 
         Mirrors `_stride()`, but the divisor is the scale pool's own inner
@@ -3020,7 +3020,7 @@ struct PagedKVCache[
         )
 
     @inline(.always)
-    fn num_scale_rows(self) -> Int:
+    def num_scale_rows(self) -> Int:
         """Total virtual rows in the scale pool, as `num_kv_rows` is for values.
         """
         var total_blocks = Int(self.scales.value().dim[0]())
@@ -3032,7 +3032,7 @@ struct PagedKVCache[
         )
 
     @inline(.always)
-    fn scale_row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
+    def scale_row_idx(self, batch_idx: UInt32, start_tok_idx: UInt32) -> UInt32:
         """Returns the row idx of a token's scale in the scale pool.
 
         NOT `row_idx`: the block comes from `scales_lookup_table` and the
@@ -3061,7 +3061,7 @@ struct PagedKVCache[
         return block_idx * self._scale_stride() + UInt32(tok_in_block_idx)
 
     @inline(.always)
-    fn scale_tma_coords(
+    def scale_tma_coords(
         self, batch_idx: UInt32, start_tok_idx: UInt32
     ) -> Tuple[Int32, Int32]:
         """The `(row_in_block, block)` coordinate of a token's scale tile.
@@ -3101,7 +3101,7 @@ struct PagedKVCache[
         )
 
     @inline(.always)
-    fn kv_tma_coords(
+    def kv_tma_coords(
         self, batch_idx: UInt32, tok_idx: UInt32
     ) -> Tuple[Int32, Int32]:
         """The `(row_in_block, block)` coordinate of a token's KV tile.
@@ -3138,7 +3138,7 @@ struct PagedKVCache[
         )
 
     @inline(.always)
-    fn row_idx(self, batch_idx: UInt32, tok_idx: UInt32) -> UInt32:
+    def row_idx(self, batch_idx: UInt32, tok_idx: UInt32) -> UInt32:
         """Returns the row idx when viewing the memory as a matrix."""
         var lut_block_index, tok_in_block_idx = divmod(
             Int(tok_idx), Self.page_size
@@ -3164,7 +3164,7 @@ struct PagedKVCache[
         return block_idx * self._stride() + UInt32(tok_in_block_idx)
 
     @inline(.always)
-    fn populate[
+    def populate[
         BN: Int,
         base_alignment: Int,
         pair_cta: Bool = False,
@@ -3345,7 +3345,7 @@ struct PagedKVCache[
         return result^
 
     @inline(.always)
-    fn create_tma_tile[
+    def create_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -3406,7 +3406,7 @@ struct PagedKVCache[
         ](ctx, self.blocks.ptr, rows)
 
     @inline(.always)
-    fn create_paged_tma_tile[
+    def create_paged_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -3488,7 +3488,7 @@ struct PagedKVCache[
         ](ctx, kv_tensor)
 
     @inline(.always)
-    fn create_index_scale_tma_tile[
+    def create_index_scale_tma_tile[
         TILE: Int
     ](self, ctx: DeviceContext) raises -> TMATensorTile[
         Self.scale_dtype,
@@ -3543,7 +3543,7 @@ struct PagedKVCache[
         )
 
     @inline(.always)
-    fn create_gather4_tma_tile[
+    def create_gather4_tma_tile[
         *,
         tile_height: Int = 4,
         tile_width: Int,
@@ -3608,7 +3608,7 @@ struct PagedKVCache[
         )
 
     @inline(.always)
-    fn create_rope_tma_tile[
+    def create_rope_tma_tile[
         swizzle_mode: TensorMapSwizzle,
         *,
         BN: Int,
@@ -3660,7 +3660,7 @@ struct PagedKVCache[
         )
 
     @inline(.always)
-    fn create_rope_gather4_tma_tile[
+    def create_rope_gather4_tma_tile[
         *,
         tile_height: Int = 4,
         tile_width: Int,
@@ -3700,7 +3700,7 @@ struct PagedKVCache[
         ](ctx, rope_ptr, self.num_kv_rows())
 
     @inline(.always)
-    fn _get_idx(
+    def _get_idx(
         self, bs: Int, head_idx: Int, tok_idx: Int, head_dim_idx: Int
     ) -> DynamicCoord[.int64, 4]:
         debug_assert(
@@ -3740,7 +3740,7 @@ struct PagedKVCache[
         )
 
     @inline(.always)
-    fn _get_scale_idx(
+    def _get_scale_idx(
         self,
         bs: Int,
         head_idx: Int,
@@ -3785,7 +3785,7 @@ struct PagedKVCache[
         )
 
     @inline(.always)
-    fn load[
+    def load[
         width: Int,
         output_dtype: DType = Self.dtype,
     ](self, bs: Int, head_idx: Int, tok_idx: Int, head_dim_idx: Int) -> SIMD[
@@ -3813,7 +3813,7 @@ struct PagedKVCache[
             return self.blocks.load[width=width](idx).cast[output_dtype]()
 
     @inline(.always)
-    fn store(
+    def store(
         self,
         bs: Int,
         head_idx: Int,
@@ -3862,7 +3862,7 @@ struct PagedKVCache[
         self.blocks.store(idx, val)
 
     @inline(.always)
-    fn load_scale[
+    def load_scale[
         width: Int
     ](
         self,
@@ -3900,7 +3900,7 @@ struct PagedKVCache[
         return self.scales.value().load[width=width](idx)
 
     @inline(.always)
-    fn store_scale[
+    def store_scale[
         scales_dtype: DType = Self.scale_dtype, width: Int = 1
     ](
         self,
@@ -3946,7 +3946,7 @@ struct PagedKVCache[
         )
 
     @inline(.always)
-    fn load_quantized[
+    def load_quantized[
         width: Int
     ](
         self,
@@ -3966,23 +3966,23 @@ struct PagedKVCache[
         # Bypass TileTensor.load's `where` constraint by using ptr directly.
         return self.blocks.load[width=width](idx)
 
-    fn empty_cache(self) -> Bool:
+    def empty_cache(self) -> Bool:
         """Returns true if the cache_lengths for all requests is 0,
         false otherwise."""
         return self.max_cache_length == 0
 
-    fn max_prompt_length(self) -> UInt32:
+    def max_prompt_length(self) -> UInt32:
         """Returns the maximum sequence length across all batches of the current
         request."""
         return self.max_seq_length
 
-    fn max_context_length(self) -> UInt32:
+    def max_context_length(self) -> UInt32:
         """Returns the maximum cache length used across all batches of the
         current request."""
         return self.max_cache_length
 
     @inline(.always)
-    fn block_paged_ptr[
+    def block_paged_ptr[
         tile_size: Int
     ](
         self,
@@ -4006,7 +4006,7 @@ struct PagedKVCache[
         return ptr.as_unsafe_any_origin()
 
     @inline(.always)
-    fn block_paged_storage[
+    def block_paged_storage[
         tile_size: Int
     ](
         self,
@@ -4057,7 +4057,7 @@ struct PagedKVCache[
         )
 
     @inline(.always)
-    fn scales_block_paged_ptr(
+    def scales_block_paged_ptr(
         self,
         batch_idx: Int,
         start_tok_idx: Int,
@@ -4080,7 +4080,7 @@ struct PagedKVCache[
         return scales_ptr.as_unsafe_any_origin()
 
     @inline(.always)
-    fn scales_raw_ptr(
+    def scales_raw_ptr(
         self,
     ) -> UnsafePointer[Scalar[Self.scale_dtype], MutAnyOrigin]:
         """Returns the base pointer to the scales tensor, or a
@@ -4095,7 +4095,7 @@ struct PagedKVCache[
         ].unsafe_dangling()
 
     @always_inline
-    fn blocks_raw_ptr(
+    def blocks_raw_ptr(
         self,
     ) -> UnsafePointer[Scalar[Self.dtype], MutAnyOrigin]:
         """Returns the base pointer to the blocks tensor."""
@@ -4110,13 +4110,13 @@ trait KVCollectionT(ImplicitlyCopyable):
     comptime dtype: DType
     comptime kv_params: KVCacheStaticParams
 
-    fn get_key_cache(self, layer_idx: Int) -> Self.CacheType:
+    def get_key_cache(self, layer_idx: Int) -> Self.CacheType:
         ...
 
-    fn get_value_cache(self, layer_idx: Int) -> Self.CacheType:
+    def get_value_cache(self, layer_idx: Int) -> Self.CacheType:
         ...
 
-    fn cache_length(self, bs_idx: Int) -> Int:
+    def cache_length(self, bs_idx: Int) -> Int:
         ...
 
 
@@ -4201,7 +4201,7 @@ struct ContinuousBatchingKVCacheCollection[
     var kv_cache_dynamic_shape: DynamicCoord[.int64, 4]
     var kv_cache_dynamic_strides: DynamicCoord[.int64, 4]
 
-    fn __init__(
+    def __init__(
         out self,
         blocks: TileTensor[
             Self.dtype, _, Self.blocks_origin, linear_idx_type=_
@@ -4235,15 +4235,15 @@ struct ContinuousBatchingKVCacheCollection[
         )
 
     @inline(.always)
-    fn get_key_cache(self, layer_idx: Int) -> Self.CacheType:
+    def get_key_cache(self, layer_idx: Int) -> Self.CacheType:
         return self._get_cache[0](layer_idx)
 
     @inline(.always)
-    fn get_value_cache(self, layer_idx: Int) -> Self.CacheType:
+    def get_value_cache(self, layer_idx: Int) -> Self.CacheType:
         return self._get_cache[1](layer_idx)
 
     @inline(.always)
-    fn _get_cache[kv_idx: Int](self, layer_idx: Int) -> Self.CacheType:
+    def _get_cache[kv_idx: Int](self, layer_idx: Int) -> Self.CacheType:
         assert (
             kv_idx == 0 or self.blocks.dim[1]() > 1
         ), "invalid kv_idx for MLA cache"
@@ -4278,7 +4278,7 @@ struct ContinuousBatchingKVCacheCollection[
             self.max_cache_length,
         )
 
-    fn cache_length(self, bs_idx: Int) -> Int:
+    def cache_length(self, bs_idx: Int) -> Int:
         return Int(self.cache_lengths.load[width=1](Coord(bs_idx))[0])
 
 
@@ -4435,7 +4435,7 @@ struct PagedKVCacheCollection[
     var kv_cache_dynamic_shape: DynamicCoord[.int64, 4]
     var kv_cache_dynamic_strides: DynamicCoord[.int64, 4]
 
-    fn __init__(
+    def __init__(
         out self,
         blocks: TileTensor[
             Self.dtype, _, Self.blocks_origin, linear_idx_type=_
@@ -4497,7 +4497,7 @@ struct PagedKVCacheCollection[
                 DType.int64, 4
             ]()
 
-    fn __init__[
+    def __init__[
         scales_dtype: DType = Self.scale_dtype
     ](
         out self,
@@ -4556,18 +4556,18 @@ struct PagedKVCacheCollection[
         )
 
     @inline(.always)
-    fn get_key_cache(self, layer_idx: Int) -> Self.CacheType:
+    def get_key_cache(self, layer_idx: Int) -> Self.CacheType:
         return self._get_cache[0](layer_idx)
 
     @inline(.always)
-    fn get_value_cache(self, layer_idx: Int) -> Self.CacheType:
+    def get_value_cache(self, layer_idx: Int) -> Self.CacheType:
         comptime assert (
             not Self.kv_params.is_mla
         ), "Cannot call get_value_cache for MLA cache"
         return self._get_cache[1](layer_idx)
 
     @inline(.always)
-    fn _get_cache[kv_idx: Int](self, layer_idx: Int) -> Self.CacheType:
+    def _get_cache[kv_idx: Int](self, layer_idx: Int) -> Self.CacheType:
         comptime assert (
             kv_idx >= 0 and kv_idx < 2
         ), "Invalid kv_idx for KV cache"
@@ -4618,5 +4618,5 @@ struct PagedKVCacheCollection[
             self.scales_lookup_table,
         )
 
-    fn cache_length(self, bs_idx: Int) -> Int:
+    def cache_length(self, bs_idx: Int) -> Int:
         return Int(self.cache_lengths.load[width=1](Coord(bs_idx))[0])

@@ -22,7 +22,7 @@ from std.itertools import product
 # ========================== KERNEL CODE ==========================
 
 
-fn blur_kernel(
+def blur_kernel(
     input: UnsafePointer[UInt8, MutUntrackedOrigin],
     output: UnsafePointer[UInt8, MutUntrackedOrigin],
     m_dev: Int32,
@@ -69,7 +69,7 @@ fn blur_kernel(
 # ========================== TEST CODE ==========================
 
 
-fn cpu_blur(
+def cpu_blur(
     h_in: UnsafePointer[UInt8, MutUntrackedOrigin],
     h_ref: UnsafePointer[UInt8, MutUntrackedOrigin],
     n: Int,
@@ -108,7 +108,7 @@ fn cpu_blur(
         h_ref[curr_idx] = avg
 
 
-fn initialize(h_in: UnsafePointer[UInt8, MutUntrackedOrigin], size: Int):
+def initialize(h_in: UnsafePointer[UInt8, MutUntrackedOrigin], size: Int):
     """Initialize input array with test data.
 
     Args:
@@ -119,7 +119,7 @@ fn initialize(h_in: UnsafePointer[UInt8, MutUntrackedOrigin], size: Int):
         h_in[i] = UInt8(i % 256)
 
 
-fn main() raises:
+def main() raises:
     var m = 2048  # Height
     var n = 1024  # Width
 

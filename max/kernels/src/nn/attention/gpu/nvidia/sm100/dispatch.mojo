@@ -76,7 +76,7 @@ comptime FA4_FORCE_2Q: Bool = get_defined_int["FA4_FORCE_2Q", 0]() != 0
 
 
 @inline(.always)
-fn _bucket_ws[sm_count: Int](n: Int, p_max: Int, raw_grid: Int) -> Int:
+def _bucket_ws[sm_count: Int](n: Int, p_max: Int, raw_grid: Int) -> Int:
     """Snap a desired workspace split-K partition count UP to the nearest
     `splitk_p_ladder` rung, then CAP at `p_max` (`ws_p_ceiling`'s
     capture-invariant ceiling).
@@ -134,7 +134,7 @@ comptime WS_SWEEP_MAX_RAW_GRID: UInt32 = 24
 
 
 @inline(.always)
-fn ws_p_ceiling[
+def ws_p_ceiling[
     sm_count: Int, oversubscribe: Bool
 ](raw_grid: UInt32) -> UInt32:
     """Capture-invariant partition-count ceiling for the split-K crossover:
@@ -177,7 +177,7 @@ fn ws_p_ceiling[
 
 
 @inline(.always)
-fn _ws_g_p_ceiling[
+def _ws_g_p_ceiling[
     sm_count: Int, oversubscribe: Bool
 ](raw_grid: UInt32) -> UInt32:
     """Partition-count ceiling for the WS-G decode route.
@@ -197,7 +197,7 @@ fn _ws_g_p_ceiling[
 
 
 @inline(.always)
-fn _raw_grid[
+def _raw_grid[
     dtype: DType, //, cfg: FA4Config[dtype]
 ](max_prompt_len: UInt32, batch_size: UInt32) -> UInt32:
     """Work items the launch needs: prompt tiles x scheduled heads x batch."""
@@ -219,7 +219,7 @@ comptime SK_WS_KEYS_PER_PARTITION: UInt32 = 384
 
 
 @inline(.always)
-fn _sk_ws_partitions[
+def _sk_ws_partitions[
     sm_count: Int
 ](visible_keys: UInt32, raw_grid: UInt32) -> UInt32:
     """Workspace split-K `P` for the shared-key (deep-head) route.
@@ -264,7 +264,7 @@ fn _sk_ws_partitions[
 
 
 @inline(.always)
-fn _visible_keys[
+def _visible_keys[
     MaskType: MHAMask, //, BM_mask: Int, BN: Int, page_size: Int
 ](mask: MaskType, num_keys: UInt32) -> UInt32:
     """Size the split-K ladder against keys the mask leaves visible, not the
@@ -328,7 +328,7 @@ fn _visible_keys[
 
 
 @inline(.always)
-fn _cluster_splitk_candidates[sm_count: Int]() -> List[Int]:
+def _cluster_splitk_candidates[sm_count: Int]() -> List[Int]:
     """Cluster/DSMEM split-K candidate set: partition counts whose per-GPC
     tiling wastes zero SMs (`clusters_per_wave[C] * C == sm_count`).
 
@@ -365,7 +365,7 @@ fn _cluster_splitk_candidates[sm_count: Int]() -> List[Int]:
 
 
 @inline(.always)
-fn mha_sm100_dispatch[
+def mha_sm100_dispatch[
     q_type: DType,
     KVType: MHAOperand,
     MaskType: MHAMask,
@@ -507,7 +507,7 @@ fn mha_sm100_dispatch[
     var batch_size: UInt32 = UInt32(batch_size_arg)
 
     @inline(.always)
-    fn with_fa4_config[
+    def with_fa4_config[
         NumPartitionsType: OptionallyStaticInt,
         PartitionType: MHAPartitionScheme,
         OWorkspaceType: OptionalPointer,
@@ -724,15 +724,15 @@ fn mha_sm100_dispatch[
             ](ctx, q, num_rows_q)
 
             @inline(.always)
-            fn with_sink[
+            def with_sink[
                 SinkType: OptionalPointer
             ](sink_ptr: SinkType) raises {imm}:
                 @inline(.always)
-                fn with_kv_offsets[
+                def with_kv_offsets[
                     KVRowOffsetsType: OptionalPointer
                 ](kv_row_offsets: KVRowOffsetsType) raises {imm}:
                     @inline(.always)
-                    fn with_valid_length[
+                    def with_valid_length[
                         ValidLengthType: OptionalPointer
                     ](valid_len: ValidLengthType) raises {imm}:
                         # the pack contains all possibly 0-sized objects
@@ -903,15 +903,15 @@ fn mha_sm100_dispatch[
             ](ctx, q, num_rows_q)
 
             @inline(.always)
-            fn with_sink_q[
+            def with_sink_q[
                 SinkType: OptionalPointer
             ](sink_ptr: SinkType) raises {imm}:
                 @inline(.always)
-                fn with_kv_offsets[
+                def with_kv_offsets[
                     KVRowOffsetsType: OptionalPointer
                 ](kv_row_offsets: KVRowOffsetsType) raises {imm}:
                     @inline(.always)
-                    fn with_valid_length[
+                    def with_valid_length[
                         ValidLengthType: OptionalPointer
                     ](valid_len: ValidLengthType) raises {imm}:
                         # the pack contains all possibly 0-sized objects
@@ -1074,7 +1074,7 @@ fn mha_sm100_dispatch[
                 with_sink_q[NullPointer[KVType.dtype]]({})
 
     @inline(.always)
-    fn launch_workspace[
+    def launch_workspace[
         fa4_config: FA4Config[KVType.dtype]
     ](p: UInt32) raises {imm}:
         """Traditional (unfused / workspace) split-K launch: run the plain 1Q

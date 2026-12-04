@@ -34,7 +34,7 @@ from test_utils import (
 from std.testing import *
 
 
-fn test_maybe_uninitialized() raises:
+def test_maybe_uninitialized() raises:
     # Every time an Int is destroyed, it's going to be recorded here.
     var destructor_recorder = List[Int]()
 
@@ -62,7 +62,7 @@ fn test_maybe_uninitialized() raises:
     assert_equal(len(destructor_recorder), 1)
 
 
-fn test_unsafe_forget_skips_destructor() raises:
+def test_unsafe_forget_skips_destructor() raises:
     var a = MaybeUninit[AbortOnDel]()
     a.unsafe_write(AbortOnDel(42))
     a^.unsafe_forget()
@@ -71,7 +71,7 @@ fn test_unsafe_forget_skips_destructor() raises:
     b^.unsafe_forget()
 
 
-fn test_unsafe_deinit_runs_destructor_once() raises:
+def test_unsafe_deinit_runs_destructor_once() raises:
     var count = 0
     var a = MaybeUninit(DelCounter(Pointer(to=count)))
     a^.unsafe_deinit()
@@ -79,7 +79,7 @@ fn test_unsafe_deinit_runs_destructor_once() raises:
     assert_equal(count, 1)
 
 
-fn test_write_over_initialized_leaks_previous_value() raises:
+def test_write_over_initialized_leaks_previous_value() raises:
     var count = 0
     var a = MaybeUninit(DelCounter(Pointer(to=count)))
 
@@ -92,7 +92,7 @@ fn test_write_over_initialized_leaks_previous_value() raises:
     assert_equal(count, 1)
 
 
-fn test_write() raises:
+def test_write() raises:
     var a = MaybeUninit[Int]()
     a.write(41)
     assert_equal(a.unsafe_assume_init(), 41)
@@ -101,14 +101,14 @@ fn test_write() raises:
     assert_equal(a.unsafe_assume_init(), 42)
 
 
-fn test_unsafe_assume_init_move() raises:
+def test_unsafe_assume_init_move() raises:
     var a = MoveCounter(0)
     var uninit = MaybeUninit[MoveCounter[Int]](a^)
     var moved = uninit^.unsafe_assume_init()
     assert_equal(moved.move_count, 2)
 
 
-fn test_zeroed() raises:
+def test_zeroed() raises:
     # For Int, zeroed memory is valid and should be 0.
     var a = MaybeUninit[Int].zeroed()
     assert_equal(a.unsafe_assume_init(), 0)
@@ -135,7 +135,7 @@ fn test_zeroed() raises:
     assert_false(conforms_to(LinearWrapper, Deinitable))
 
 
-fn test_triviality() raises:
+def test_triviality() raises:
     comptime Trivial = MaybeUninit[Int]
     comptime NotTrivial = MaybeUninit[
         ConfigureTrivial[
@@ -154,14 +154,14 @@ fn test_triviality() raises:
     assert_false(IsTriviallyDeinitable[NotTrivial])
 
 
-fn test_conditional_register_passable() raises:
+def test_conditional_register_passable() raises:
     assert_true(conforms_to(MaybeUninit[Int], RegisterPassable))
     assert_true(conforms_to(MaybeUninit[Bool], RegisterPassable))
     assert_false(conforms_to(MaybeUninit[List[Int]], RegisterPassable))
     assert_false(conforms_to(MaybeUninit[String], RegisterPassable))
 
 
-fn test_conditional_conformance() raises:
+def test_conditional_conformance() raises:
     comptime DelOnly = MaybeUninit[ConfigureTrivial[del_is_trivial=True]]
     assert_true(conforms_to(DelOnly, Deinitable))
     assert_false(conforms_to(DelOnly, Movable))
@@ -201,7 +201,7 @@ fn test_conditional_conformance() raises:
 
 
 # This test doesn't need to run, it just needs to compile
-fn _test_trivial_register_passable_types[T: TrivialRegisterPassable]():
+def _test_trivial_register_passable_types[T: TrivialRegisterPassable]():
     var uninit = MaybeUninit[T]()
 
     # OK: Check that the type is implicitly copyable
@@ -213,7 +213,7 @@ fn _test_trivial_register_passable_types[T: TrivialRegisterPassable]():
     # OK: No need to expliclilty deinit
 
 
-fn test_linear_payload_round_trip() raises:
+def test_linear_payload_round_trip() raises:
     assert_false(conforms_to(MaybeUninit[ExplicitDelOnly], Deinitable))
     assert_true(conforms_to(MaybeUninit[ExplicitDelOnly], Movable))
 
@@ -227,10 +227,10 @@ fn test_linear_payload_round_trip() raises:
     assert_equal(data, 5)
 
 
-fn test_pinned_linear_payload_stays_pinned() raises:
+def test_pinned_linear_payload_stays_pinned() raises:
     assert_false(conforms_to(MaybeUninit[PinnedExplicitDelOnly], Deinitable))
     assert_false(conforms_to(MaybeUninit[PinnedExplicitDelOnly], Movable))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

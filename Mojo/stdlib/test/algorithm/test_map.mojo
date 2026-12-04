@@ -16,11 +16,11 @@ from std.testing import assert_equal
 from std.testing import TestSuite
 
 
-fn test_map() raises:
+def test_map() raises:
     var vector_stack: Array[Float32, 5] = [1.0, 2.0, 3.0, 4.0, 5.0]
     var vector = Span(vector_stack)
 
-    fn add_two(idx: Int) {var}:
+    def add_two(idx: Int) {var}:
         vector[idx] = vector[idx] + 2
 
     map(len(vector), add_two)
@@ -31,7 +31,7 @@ fn test_map() raises:
     assert_equal(vector[3], 6.0)
     assert_equal(vector[4], 7.0)
 
-    fn add(idx: Int) {var}:
+    def add(idx: Int) {var}:
         vector[idx] = vector[idx] + vector[idx]
 
     map(len(vector), add)
@@ -43,5 +43,5 @@ fn test_map() raises:
     assert_equal(vector[4], 14.0)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

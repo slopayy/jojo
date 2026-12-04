@@ -35,7 +35,7 @@ from linalg.matmul.gpu.amd.block_scaled_grouped_matmul_amd import (
 )
 
 
-fn _mix(index: Int) -> UInt32:
+def _mix(index: Int) -> UInt32:
     """Deterministic bit mixing avoids cancellation from short periodic fills.
     """
     var value = UInt32(index)
@@ -47,14 +47,14 @@ fn _mix(index: Int) -> UInt32:
 
 
 @inline(.always)
-fn _fp4(code: UInt8) -> Float32:
+def _fp4(code: UInt8) -> Float32:
     var values = SIMD[.float32, 8](0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0)
     var value = values[Int(code & 7)]
     return -value if code & 8 else value
 
 
 @inline(.always)
-fn _fp8(code: UInt8) -> Float32:
+def _fp8(code: UInt8) -> Float32:
     var exponent = Int((code >> 3) & 15)
     var mantissa = Float32(code & 7)
     var value = mantissa / 512.0 if exponent == 0 else (
@@ -64,12 +64,12 @@ fn _fp8(code: UInt8) -> Float32:
 
 
 @inline(.always)
-fn _e8m0(code: UInt8) -> Float32:
+def _e8m0(code: UInt8) -> Float32:
     # Fixtures use exponent bytes 125..129 (scales .25..4).
     return bitcast[.float32](UInt32(code) << 23)
 
 
-fn _reference[
+def _reference[
     N: Int, K: Int
 ](
     a: ImmPointer[UInt8, ImmutAnyOrigin],
@@ -113,7 +113,7 @@ fn _reference[
     magnitude[m * N + n] = mag
 
 
-fn _check[
+def _check[
     N: Int,
     K: Int,
     out_dtype: DType = DType.bfloat16,
@@ -293,7 +293,7 @@ fn _check[
     )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         _check[128, 128, DType.float32](
             ctx, [1, 31, 0, 64, 65, 129], [3, 1, 4, 0, -1, 2]

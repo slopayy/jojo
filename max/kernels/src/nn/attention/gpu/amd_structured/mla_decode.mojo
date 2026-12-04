@@ -58,7 +58,7 @@ from .kv_buffer import KVBuffer, _get_k_swizzle
 
 __extension Attention:
     @inline(.always)
-    fn mla_decode(
+    def mla_decode(
         mut self,
         exp_sum_ptr: UnsafePointer[
             Scalar[get_accum_type[Self.q_type]()], MutAnyOrigin
@@ -241,7 +241,7 @@ __extension Attention:
         ]
 
         @inline(.always)
-        fn mma_qk() {imm}:
+        def mma_qk() {imm}:
             self.zero_p_buffer[0]()
             # ceildiv (not floor): when depth % BK != 0 (Kimi MLA: 576 %
             # 128 == 64) we must still process the partial K-tile.  Q's
@@ -258,7 +258,7 @@ __extension Attention:
                     )
 
         @inline(.always)
-        fn mma_pv() {imm}:
+        def mma_pv() {imm}:
             # Each warp's v_buffer holds only depth_per_warp tiles
             # (loaded from the warp's LDS depth offset), so mma_subtile
             # directly gives the warp's depth range.
@@ -279,7 +279,7 @@ __extension Attention:
         )
 
         @inline(.always)
-        fn prefetch_next() {mut k_buffer}:
+        def prefetch_next() {mut k_buffer}:
             """Prefetch next K after current LDS reads have drained.
 
             MLA: V is aliased onto K's SMEM, so there's no separate V DMA;
@@ -291,7 +291,7 @@ __extension Attention:
             _ = k_buffer.load_from_dram[0]()
 
         @inline(.always)
-        fn process_tile[has_next: Bool]() {mut self, imm}:
+        def process_tile[has_next: Bool]() {mut self, imm}:
             """Process one KV tile.
 
             K is already in LDS when called.  V is loaded from the same

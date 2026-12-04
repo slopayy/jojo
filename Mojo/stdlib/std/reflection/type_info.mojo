@@ -48,7 +48,7 @@ from std.collections.string.string_span import get_static_string
 from .reflect import reflect
 
 
-fn get_linkage_name[
+def get_linkage_name[
     func_type: AnyType,
     //,
     func: func_type,
@@ -75,7 +75,7 @@ fn get_linkage_name[
     return StaticString(res)
 
 
-fn get_function_name[
+def get_function_name[
     func_type: AnyType, //, func: func_type
 ]() -> StaticString:
     """Returns `func`'s name as declared in the source code.
@@ -98,7 +98,7 @@ fn get_function_name[
 # TODO: This currently does not strip the module name from the inner type name.
 # For example, Generic[Foo] should return "Generic[Foo]" but currently returns
 # "Generic[module_name.Foo]".
-fn _unqualified_type_name[type: AnyType]() -> StaticString:
+def _unqualified_type_name[type: AnyType]() -> StaticString:
     comptime name = reflect[type].name()
     comptime parameter_list_start = name.find("[")
     comptime if parameter_list_start == -1:

@@ -54,7 +54,7 @@ from std.testing import assert_almost_equal, assert_true
 from std.collections import Set
 
 
-fn _score_paged_sm100[
+def _score_paged_sm100[
     out_dtype: DType,
     output_layout: TensorLayout,
     q_layout: TensorLayout,
@@ -112,7 +112,7 @@ fn _score_paged_sm100[
     )
 
 
-fn test_mla_index_fp8_paged_variable_lengths[
+def test_mla_index_fp8_paged_variable_lengths[
     num_heads: Int,
     depth: Int,
     page_size: Int,
@@ -894,7 +894,7 @@ struct _SelStats(Copyable, Movable):
     var fp_a: Int
     var fp_b: Int
 
-    fn __init__(out self):
+    def __init__(out self):
         self.rows = 0
         self.slots = 0
         self.below = 0
@@ -907,7 +907,7 @@ struct _SelStats(Copyable, Movable):
         self.fp_a = 0
         self.fp_b = 0
 
-    fn report(
+    def report(
         self,
         num_heads: Int,
         total_seq_len: Int,
@@ -972,7 +972,7 @@ struct _SelStats(Copyable, Movable):
         )
 
 
-fn _grade_selection_row(
+def _grade_selection_row(
     host_scores: List[Float32],
     selected: HostBuffer[.int32],
     row: Int,
@@ -993,7 +993,7 @@ fn _grade_selection_row(
     var nk = len(host_scores)
     var eff = min(top_k, nk)
 
-    fn _desc(lhs: Float32, rhs: Float32) -> Bool:
+    def _desc(lhs: Float32, rhs: Float32) -> Bool:
         return lhs > rhs
 
     var ranked = List[Float32](capacity=nk)
@@ -1049,7 +1049,7 @@ fn _grade_selection_row(
     )
 
 
-fn _assert_same_selection(
+def _assert_same_selection(
     expected: HostBuffer[.int32],
     actual: HostBuffer[.int32],
     total_seq_len: Int,
@@ -1122,7 +1122,7 @@ fn _assert_same_selection(
             )
 
 
-fn test_mla_index_frozen_metadata_equivalence[
+def test_mla_index_frozen_metadata_equivalence[
     num_heads: Int,
     depth: Int,
     page_size: Int,
@@ -1374,7 +1374,7 @@ fn test_mla_index_frozen_metadata_equivalence[
     _ = o_frozen_device
 
 
-fn test_mla_index_chunked_equivalence[
+def test_mla_index_chunked_equivalence[
     num_heads: Int,
     depth: Int,
     page_size: Int,
@@ -1690,7 +1690,7 @@ fn test_mla_index_chunked_equivalence[
     _ = o_chunked_device
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         print("Testing mla_indexer_ragged_float8_paged...")
 

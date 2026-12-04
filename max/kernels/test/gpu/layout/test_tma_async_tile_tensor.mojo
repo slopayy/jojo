@@ -68,7 +68,7 @@ from std.utils.static_tuple import StaticTuple
 
 
 @__llvm_arg_metadata(tma_tile, `nvvm.grid_constant`)
-fn tma_tile_tensor_load_kernel[
+def tma_tile_tensor_load_kernel[
     dtype: DType,
     dst_rows: Int,
     dst_cols: Int,
@@ -117,7 +117,7 @@ fn tma_tile_tensor_load_kernel[
     dst_tile[row, col] = tile[row, col]
 
 
-fn test_tma_load_tile_tensor[
+def test_tma_load_tile_tensor[
     dtype: DType,
     M: Int,
     N: Int,
@@ -186,7 +186,7 @@ fn test_tma_load_tile_tensor[
 
 
 @__llvm_arg_metadata(tma_tile, `nvvm.grid_constant`)
-fn tma_store_rank_kernel[
+def tma_store_rank_kernel[
     tile_shape: Coord,
     desc_shape: Coord,
     k_major: Bool,
@@ -268,7 +268,7 @@ fn tma_store_rank_kernel[
         cp_async_bulk_wait_group[0]()
 
 
-fn test_tma_store_rank[
+def test_tma_store_rank[
     tile_shape: Coord,
     desc_shape: Coord,
     global_shape: Coord,
@@ -339,7 +339,7 @@ fn test_tma_store_rank[
     )
 
 
-fn test_tma_store_ranks(ctx: DeviceContext) raises:
+def test_tma_store_ranks(ctx: DeviceContext) raises:
     comptime for legacy in range(3):
         comptime for api in range(2):
             comptime generic = api == 1
@@ -379,7 +379,7 @@ fn test_tma_store_ranks(ctx: DeviceContext) raises:
                 ](ctx)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_tma_store_ranks(ctx)
         print("test_tma_load_tile_tensor_f32")

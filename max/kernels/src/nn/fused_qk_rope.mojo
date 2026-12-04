@@ -36,7 +36,7 @@ from nn._ragged_utils import get_batch_from_row_offsets
 
 
 @inline(.always)
-fn rope_value[
+def rope_value[
     dtype: DType,
     freq_dtype: DType,
     width: SIMDLength,
@@ -69,7 +69,7 @@ fn rope_value[
 # while in safetensors, the data is stored as real, …, real, imag, …, imag.
 # This function return the indices for the real and imaginary part.
 @inline(.always)
-fn get_safetensors_idx(head_dim_idx: Int, head_size: Int) -> Tuple[Int, Int]:
+def get_safetensors_idx(head_dim_idx: Int, head_size: Int) -> Tuple[Int, Int]:
     """Returns the real and imaginary element indices for a safetensors layout.
 
     Safetensors stores RoPE weights as all real components followed by all
@@ -87,7 +87,7 @@ fn get_safetensors_idx(head_dim_idx: Int, head_size: Int) -> Tuple[Int, Int]:
 
 
 @inline(.always)
-fn get_identity_rope_coeff[width: Int, dtype: DType]() -> SIMD[dtype, width]:
+def get_identity_rope_coeff[width: Int, dtype: DType]() -> SIMD[dtype, width]:
     """Returns a SIMD vector representing an identity RoPE coefficient.
 
     Creates a SIMD vector with real parts set to 1 and imaginary parts set to
@@ -108,7 +108,7 @@ fn get_identity_rope_coeff[width: Int, dtype: DType]() -> SIMD[dtype, width]:
 
 
 @inline(.always)
-fn rope_q_proj[
+def rope_q_proj[
     dtype: DType,
     freq_dtype: DType,
     width: SIMDLength,
@@ -216,7 +216,7 @@ fn rope_q_proj[
 
 
 @inline(.always)
-fn rope_k_cache[
+def rope_k_cache[
     freq_dtype: DType,
     cache_t: KVCacheT,
     width: SIMDLength,
@@ -301,7 +301,7 @@ fn rope_k_cache[
 
 
 @inline(.always)
-fn fused_qk_rope_ragged[
+def fused_qk_rope_ragged[
     dtype: DType,
     freq_dtype: DType,
     collection_t: KVCollectionT,
@@ -419,7 +419,7 @@ fn fused_qk_rope_ragged[
     # parameter-closure overload until cache captures in unified closures are
     # supported.
     @inline(.always)
-    fn rope_fn[width: Int, alignment: Int = 1](idx: Coord) {var}:
+    def rope_fn[width: Int, alignment: Int = 1](idx: Coord) {var}:
         comptime assert idx.rank == 3, "Invalid rank passed to rope kernel"
 
         comptime if width == 1:

@@ -27,7 +27,7 @@ comptime IN_TILE_DIM = OUT_TILE_DIM + ((STENCIL_WIDTH - 1) // STENCIL_ORDER)
 
 
 # ========================== KERNEL CODE ==========================
-fn stencil_kernel(
+def stencil_kernel(
     d_in: UnsafePointer[Float32, ImmutAnyOrigin],
     d_out: UnsafePointer[Float32, MutAnyOrigin],
     d_c: UnsafePointer[Float32, ImmutAnyOrigin],  # Stencil coefficients
@@ -106,7 +106,7 @@ fn stencil_kernel(
 
 
 # ========================== TEST CODE ==========================
-fn cpu_3d_stencil(
+def cpu_3d_stencil(
     h_in: UnsafePointer[mut=False, Float32, _],
     h_out: UnsafePointer[mut=True, Float32, _],
     N: Int,
@@ -129,7 +129,7 @@ fn cpu_3d_stencil(
             h_out[idx] = Float32(0.0)
 
 
-fn main() raises:
+def main() raises:
     comptime dtype = DType.float32
     var N = 64  # Must be divisible by OUT_TILE_DIM
     var total_elements = N * N * N

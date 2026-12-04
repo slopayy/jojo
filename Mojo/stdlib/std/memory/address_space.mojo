@@ -80,7 +80,7 @@ struct AddressSpace(
     comptime _enum_is_exhaustive = False
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         match Int(self._value):
             case 0:
                 return 0
@@ -100,14 +100,14 @@ struct AddressSpace(
                 return -1
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Self._enum_case_types]()[id]:
         comptime assert False, "AddressSpace does not have a payload"
 
     @inline(.nodebug)
     @staticmethod
-    fn __getattr_param__[name: StaticString]() -> AddressSpace:
+    def __getattr_param__[name: StaticString]() -> AddressSpace:
         """Resolves a target-specific named address space.
 
         The address spaces above (`GENERIC`, `GLOBAL`, `SHARED`, ...) are the
@@ -133,7 +133,7 @@ struct AddressSpace(
             comptime assert False, "unknown address space: '" + name + "'"
 
     @always_inline("builtin")
-    fn __init__(out self, value: SIMDLength):
+    def __init__(out self, value: SIMDLength):
         """Initializes the address space from the underlying integral value.
 
         Args:
@@ -142,7 +142,7 @@ struct AddressSpace(
         self._value = value
 
     @always_inline("builtin")
-    fn value(self) -> SIMDLength:
+    def value(self) -> SIMDLength:
         """The integral value of the address space.
 
         Returns:
@@ -151,7 +151,7 @@ struct AddressSpace(
         return self._value
 
     @always_inline("builtin")
-    fn __int__(self) -> Int:
+    def __int__(self) -> Int:
         """The integral value of the address space.
 
         Returns:
@@ -160,7 +160,7 @@ struct AddressSpace(
         return Int(self._value)
 
     @always_inline("builtin")
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         """Checks if the two address spaces are equal.
 
         Args:
@@ -172,7 +172,7 @@ struct AddressSpace(
         return self._value == other._value
 
     @inline(.nodebug)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Formats the address space to the provided Writer.
 
         Args:
@@ -194,7 +194,7 @@ struct AddressSpace(
             case _:
                 writer.write("AddressSpace(", Int(self.value()), ")")
 
-    fn write_repr_to(self, mut writer: Some[Writer]):
+    def write_repr_to(self, mut writer: Some[Writer]):
         """Write the string representation of the AddressSpace.
 
         Args:

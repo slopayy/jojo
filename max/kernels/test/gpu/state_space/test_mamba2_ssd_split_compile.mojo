@@ -27,7 +27,7 @@ from std.sys import size_of
 from std.testing import TestSuite, assert_true
 
 
-fn compile_split[
+def compile_split[
     target_name: StaticString,
     entry_marker: StaticString,
     DSTATE_SPLIT: Int = 8,
@@ -50,17 +50,17 @@ fn compile_split[
     comptime elt = size_of[DType.bfloat16]()
 
     # B and C share x's shape, so x_fn stands in for both.
-    fn x_fn[
+    def x_fn[
         width: Int, alignment: Int
     ](i: Int, j: Int, k: Int) {var x_t} -> SIMD[.bfloat16, width]:
         return x_t.load[width=width, alignment=alignment * elt]((i, j, k))
 
-    fn dt_fn[
+    def dt_fn[
         width: Int, alignment: Int
     ](i: Int, j: Int) {var dt_t} -> SIMD[.bfloat16, width]:
         return dt_t.load[width=width, alignment=alignment * elt]((i, j))
 
-    fn slot_fn[
+    def slot_fn[
         width: Int, alignment: Int
     ](b: Int) {var slots_t} -> SIMD[.uint32, width]:
         return slots_t.load[width=width]((b,))
@@ -95,7 +95,7 @@ fn compile_split[
     _ = slot_fn
 
 
-fn test_compile_split_nvidia() raises:
+def test_compile_split_nvidia() raises:
     with DeviceContext() as ctx:
         compile_split["sm_90a", ".entry"](ctx)
         compile_split["sm_100a", ".entry"](ctx)
@@ -105,12 +105,12 @@ fn test_compile_split_nvidia() raises:
         compile_split["sm_100a", ".entry", 16, 4](ctx)
 
 
-fn test_compile_split_amd() raises:
+def test_compile_split_amd() raises:
     with DeviceContext() as ctx:
         compile_split["mi300x", ".amdhsa_kernel"](ctx)
         compile_split["mi355x", ".amdhsa_kernel"](ctx)
         compile_split["mi455x", ".amdhsa_kernel"](ctx)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

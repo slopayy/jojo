@@ -26,7 +26,7 @@ from nn.attention.mha_operand import TileTensorMHAOperand, MHAOperand
 from nn.attention.mha_utils import FlashAttentionAlgorithm, MHAConfig
 
 
-fn _fa2_kernel[
+def _fa2_kernel[
     dtype: DType,
     k_t: MHAOperand,
     v_t: MHAOperand,
@@ -59,7 +59,7 @@ fn _fa2_kernel[
     )
 
 
-fn _check_fp32[
+def _check_fp32[
     depth: Int, queries: Int, prefix: Int = 8
 ](ctx: DeviceContext) raises:
     comptime dtype = DType.float32
@@ -236,55 +236,55 @@ fn _check_fp32[
         assert_equal(out_host[i], Scalar[dtype](42))
 
 
-fn test_fp32_depth64_queries16_prefix8() raises:
+def test_fp32_depth64_queries16_prefix8() raises:
     with DeviceContext() as ctx:
         _check_fp32[64, 16, 8](ctx)
 
 
-fn test_fp32_depth64_queries17_prefix8() raises:
+def test_fp32_depth64_queries17_prefix8() raises:
     with DeviceContext() as ctx:
         _check_fp32[64, 17, 8](ctx)
 
 
-fn test_fp32_depth64_queries32_prefix8() raises:
+def test_fp32_depth64_queries32_prefix8() raises:
     with DeviceContext() as ctx:
         _check_fp32[64, 32, 8](ctx)
 
 
-fn test_fp32_depth64_queries33_prefix8() raises:
+def test_fp32_depth64_queries33_prefix8() raises:
     with DeviceContext() as ctx:
         _check_fp32[64, 33, 8](ctx)
 
 
-fn test_fp32_depth64_queries47_prefix8() raises:
+def test_fp32_depth64_queries47_prefix8() raises:
     with DeviceContext() as ctx:
         _check_fp32[64, 47, 8](ctx)
 
 
-fn test_fp32_depth64_queries48_prefix8() raises:
+def test_fp32_depth64_queries48_prefix8() raises:
     with DeviceContext() as ctx:
         _check_fp32[64, 48, 8](ctx)
 
 
-fn test_fp32_depth64_queries64_prefix8() raises:
+def test_fp32_depth64_queries64_prefix8() raises:
     with DeviceContext() as ctx:
         _check_fp32[64, 64, 8](ctx)
 
 
-fn test_fp32_depth128_queries32_prefix8() raises:
+def test_fp32_depth128_queries32_prefix8() raises:
     with DeviceContext() as ctx:
         _check_fp32[128, 32, 8](ctx)
 
 
-fn test_fp32_depth128_queries33_prefix8() raises:
+def test_fp32_depth128_queries33_prefix8() raises:
     with DeviceContext() as ctx:
         _check_fp32[128, 33, 8](ctx)
 
 
-fn test_fp32_depth128_queries48_prefix32() raises:
+def test_fp32_depth128_queries48_prefix32() raises:
     with DeviceContext() as ctx:
         _check_fp32[128, 48, 32](ctx)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

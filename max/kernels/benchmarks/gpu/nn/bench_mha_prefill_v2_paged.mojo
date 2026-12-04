@@ -98,7 +98,7 @@ comptime _PREFILL_IGLP_OPTS: StaticString = (
 )
 
 
-fn run_mha_prefill_v2_paged[
+def run_mha_prefill_v2_paged[
     qkv_type: DType,
     depth: Int,
     num_heads: Int,
@@ -234,11 +234,11 @@ fn run_mha_prefill_v2_paged[
     if bench:
 
         @inline(.always)
-        fn bench_func(
+        def bench_func(
             mut b: Bencher,
         ) raises {var cb_q, var cb_o, var k_operand, var v_operand, imm}:
             @inline(.always)
-            fn _kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+            def _kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
                 var q_ptr = cb_q.offset_ptr(iteration).bitcast[
                     Scalar[qkv_type]
                 ]()
@@ -274,7 +274,7 @@ fn run_mha_prefill_v2_paged[
 
             bencher_iter_custom(b, _kernel_launch, ctx)
 
-        fn compute_flops() {imm} -> Int:
+        def compute_flops() {imm} -> Int:
             # Causal: half the tiles. Matches `bench_mha_prefill_v2`'s
             # formula (`2 * B * H * N * NK * D`).
             return 2 * batch_size * num_heads * seq_len * num_keys * depth
@@ -309,7 +309,7 @@ fn run_mha_prefill_v2_paged[
     _ = paged_lut_host^
 
 
-fn main() raises:
+def main() raises:
     seed(0)
 
     comptime qkv_type = get_defined_dtype["qkv_type", .bfloat16]()

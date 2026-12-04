@@ -19,7 +19,7 @@ from std.builtin.rebind import downcast
 
 
 @inline(.always)
-fn deinit[T: Deinitable](var value: T, /):
+def deinit[T: Deinitable](var value: T, /):
     """Extends a value's lifetime up to this call, then deinitializes it.
 
     Mojo deinitializes a value at its last use, not at the end of its enclosing
@@ -109,7 +109,7 @@ trait Deinitable:
     """
 
     @stable(since="1.0")
-    fn __deinit__(deinit self, /):
+    def __deinit__(deinit self, /):
         """Destroys the instance and cleans up any owned resources.
 
         This method is called automatically when an instance's lifetime ends. It receives

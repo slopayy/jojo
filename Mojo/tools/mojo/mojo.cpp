@@ -11,6 +11,7 @@
 // limitations under the License.
 //===----------------------------------------------------------------------===//
 
+#include "mojo.h"
 #include "Build/mojo-build.h"
 #include "Debug/mojo-debug.h"
 #include "Demangle/mojo-demangle.h"
@@ -62,7 +63,7 @@ struct DriverOptTable : public llvm::opt::OptTable {
 // `main` entry point
 //===----------------------------------------------------------------------===//
 
-int main(int argc, char **argv) {
+int mojoDriverMain(int argc, char **argv, bool allowJojo) {
   // Force linking of MLIR C symbols to JIT Mojo code relying on the mlir
   // bindings.
   KGEN::forceLinkMLIRC();
@@ -112,10 +113,10 @@ int main(int argc, char **argv) {
   std::unique_ptr<llvm::opt::Arg> firstArg = options.ParseOneArg(args, index);
   switch (firstArg->getOption().getID()) {
   case options::OPT_version: {
-    // Print the version and exit.
     ProjectVersion version = getMojoVersion();
     const char *versionStr = getMojoVersionString();
-    llvm::outs() << llvm::formatv("Mojo {0} ({1})\n", versionStr,
+    llvm::outs() << llvm::formatv("{0} {1} ({2})\n",
+                                  allowJojo ? "Jojo" : "Mojo", versionStr,
                                   version.revision);
     return 0;
   }
@@ -233,10 +234,9 @@ int main(int argc, char **argv) {
       return callback.get()(
           State(programName, arg.c_str(), arguments.slice(index)));
 
-    // If it looks like a Mojo source file, invoke the `run` subcommand.
     State state(programName, "run", arguments);
     StringRef argRef(arg);
-    if (argRef.ends_with(".mojo"))
+    if (argRef.ends_with(".mojo") || (allowJojo && argRef.ends_with(".jojo")))
       return registry.getCallback("run").get()(state);
 
     // Otherwise, we don't know what this is; return an error.

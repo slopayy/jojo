@@ -73,7 +73,7 @@ from std.testing import assert_true
 
 
 @inline(.always)
-fn host_cast_fp8_to_bf16[
+def host_cast_fp8_to_bf16[
     fp8_t: DType,
     bf16_t: DType,
 ](
@@ -92,7 +92,7 @@ fn host_cast_fp8_to_bf16[
 # ===-----------------------------------------------------------------------===#
 
 
-fn execute_tail_stress_test[
+def execute_tail_stress_test[
     MaskType: MHAMask,
     *,
     num_q_heads: Int,
@@ -347,7 +347,7 @@ fn execute_tail_stress_test[
 # ===-----------------------------------------------------------------------===#
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         var causal = CausalMask()
 

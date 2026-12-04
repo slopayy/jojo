@@ -267,7 +267,7 @@ struct MLAPrefillSparse[
     @__name(
         t"mla_prefill_sparse_{Self.qkv_dtype}_nqh{Self.config.num_q_heads}_nkvh{Self.config.num_kv_heads}",
     )
-    fn kernel[
+    def kernel[
         TopKLengthLayout: TensorLayout,
         IndicesLayout: TensorLayout,
         TopKLengthEngine: TensorEngine,
@@ -628,7 +628,7 @@ struct MLAPrefillSparse[
                 # the SS-MMA reads. Keep the packed 128-bit store: a plain
                 # SIMD[bf16, 8] store scalarizes into bank-conflicting
                 # half-word stores.
-                fn store_s() {imm}:
+                def store_s() {imm}:
                     comptime for i in range(P_PER_THREAD // 8):
                         var s_vec = SIMD[Self.qkv_dtype, 8](
                             s_bf16[i * 8 + 0],
@@ -1028,7 +1028,7 @@ struct MLAPrefillSparse[
 
     @inline(.always)
     @staticmethod
-    fn k_tma_gather4_load[
+    def k_tma_gather4_load[
         col_range: Tuple[UInt32, UInt32],
         num_rows: Int,
     ](
@@ -1077,7 +1077,7 @@ struct MLAPrefillSparse[
 
     @inline(.always)
     @staticmethod
-    fn v_tma_gather4_load[
+    def v_tma_gather4_load[
         local_row_range: Tuple[Int, Int],
     ](
         tma_op: TMATensorTile[Self.qkv_dtype, _, _],
@@ -1165,7 +1165,7 @@ struct MLAPrefillSparse[
 
     @inline(.always)
     @staticmethod
-    fn load_k(
+    def load_k(
         k_tma_op: TMATensorTile[
             Self.qkv_dtype,
             Self.k_tile_shape,
@@ -1301,7 +1301,7 @@ struct MLAPrefillSparse[
 
     @inline(.always)
     @staticmethod
-    fn load_v(
+    def load_v(
         v_tma_op: TMATensorTile[
             Self.qkv_dtype,
             Self.v_tile_shape,
@@ -1385,7 +1385,7 @@ struct MLAPrefillSparse[
 
 
 @inline(.always)
-fn mla_prefill_sparse[
+def mla_prefill_sparse[
     output_dtype: DType,
     q_type: DType,
     cache_t: KVCacheT,

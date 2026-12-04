@@ -190,7 +190,7 @@ comptime QSTMATileT[N_TOKENS: Int, num_heads: Int] = TMATensorTile[
 ]
 
 
-fn _k_box_rows[BM_key: Int, page_size: Int, pool_row_tokens: Int]() -> Int:
+def _k_box_rows[BM_key: Int, page_size: Int, pool_row_tokens: Int]() -> Int:
     """Keys one K TMA copy stages.
 
     A copy cannot cross a page, and a page holds `page_size // pool_row_tokens`
@@ -201,7 +201,7 @@ fn _k_box_rows[BM_key: Int, page_size: Int, pool_row_tokens: Int]() -> Int:
     return min(BM_key, page_size // pool_row_tokens)
 
 
-fn _k_tile_fits_pages[
+def _k_tile_fits_pages[
     BM_key: Int, page_size: Int, pool_row_tokens: Int
 ]() -> Bool:
     """Whether a `BM_key`-key tile maps onto whole pages of this cache.
@@ -364,12 +364,12 @@ comptime _Q_INTERLEAVE_FORCE = get_defined_int["FP8_INDEX_Q_INTERLEAVE", -1]()
 comptime _INTERLEAVED_ACCW = _ACC_WIDTH_FORCE if _ACC_WIDTH_FORCE > 0 else 2
 
 
-fn _q_interleave_legal() -> Bool:
+def _q_interleave_legal() -> Bool:
     return _INTERLEAVED_ACCW.is_power_of_two()
 
 
 @inline(.always)
-fn _q_tma_coords[
+def _q_tma_coords[
     interleave: Bool, num_heads: Int
 ](tok: Int) -> Tuple[Int, Int, Int]:
     """Returns the Q TMA coordinates (CUDA order) of the tile's first token."""
@@ -378,7 +378,7 @@ fn _q_tma_coords[
     return (0, 0, tok * num_heads)
 
 
-fn _q_interleave[n_tokens: Int]() -> Bool:
+def _q_interleave[n_tokens: Int]() -> Bool:
     comptime if _Q_INTERLEAVE_FORCE == 0:
         return False
     comptime if _Q_INTERLEAVE_FORCE == 1:
@@ -390,7 +390,7 @@ fn _q_interleave[n_tokens: Int]() -> Bool:
     return _q_interleave_legal() and lcm(_INTERLEAVED_ACCW, n_tokens) <= 6
 
 
-fn _acc_width[n_tokens: Int, out_dtype: DType]() -> Int:
+def _acc_width[n_tokens: Int, out_dtype: DType]() -> Int:
     comptime if _ACC_WIDTH_FORCE > 0:
         return _ACC_WIDTH_FORCE
     comptime if not _q_interleave[n_tokens]():
@@ -401,7 +401,7 @@ fn _acc_width[n_tokens: Int, out_dtype: DType]() -> Int:
 
 
 @inline(.always)
-fn _prefill_prod_warps() -> Int:
+def _prefill_prod_warps() -> Int:
     comptime if _PROD_WARPS_FORCE > 0:
         return _PROD_WARPS_FORCE
     return 4
@@ -456,7 +456,7 @@ comptime _FOLD_DTYPE = get_defined_dtype[
 # compared against. Router sites therefore pass `0`. A measurement lever must
 # configure the chosen kernel, never change which kernel is chosen.
 @inline(.always)
-fn _ctas_per_sm[MMA_N: Int, force: Int = -1]() -> Int:
+def _ctas_per_sm[MMA_N: Int, force: Int = -1]() -> Int:
     comptime f = _CTAS_FORCE if force == -1 else force
     comptime if f > 0 and MMA_N <= 128:
         return f
@@ -466,7 +466,7 @@ fn _ctas_per_sm[MMA_N: Int, force: Int = -1]() -> Int:
 # Keys a slot COSTS, padded so every slot base keeps the 128-byte alignment TMA
 # needs of a shared-memory destination.
 @inline(.always)
-fn _ks_copy_keys[ks_dtype: DType, BM_key: Int, pool_row_tokens: Int]() -> Int:
+def _ks_copy_keys[ks_dtype: DType, BM_key: Int, pool_row_tokens: Int]() -> Int:
     """Keys one k-scale TMA copy covers.
 
     A pooled key's scale sits on each of its `pool_row_tokens` token rows, so a
@@ -481,7 +481,7 @@ fn _ks_copy_keys[ks_dtype: DType, BM_key: Int, pool_row_tokens: Int]() -> Int:
     return keys
 
 
-fn _ks_copy_stride_elems[
+def _ks_copy_stride_elems[
     ks_dtype: DType, BM_key: Int, pool_row_tokens: Int
 ]() -> Int:
     """Scales between consecutive k-scale copies in a slot, 128-byte aligned."""
@@ -495,7 +495,7 @@ fn _ks_copy_stride_elems[
     )
 
 
-fn _ks_slot_elems[
+def _ks_slot_elems[
     ks_dtype: DType, BM_key: Int, pool_row_tokens: Int = 1
 ]() -> Int:
     comptime keys = _ks_copy_keys[ks_dtype, BM_key, pool_row_tokens]()
@@ -590,7 +590,7 @@ struct IndexPrefillConfig[
     # Barriers priced by `k_stage_bytes`, per K ring slot: `k_full`/`k_empty`.
     comptime stage_mbars = 2
 
-    fn __init__(out self):
+    def __init__(out self):
         self.ctas_per_sm = _ctas_per_sm[Self.mma_n]()
         # Four producer warps: two do the work (MMA, TMA) and two are idle, but
         # `setmaxnreg.sync.aligned` is warpgroup-collective, so an asymmetric
@@ -717,7 +717,7 @@ comptime _CLC_PREFILL_TILES_PER_PART = 32
 comptime _CLC_PREFILL_MAX_PARTS = 4
 
 
-fn _clc_key_parts(split_shape: Bool, key_tiles: Int, wave_parts: Int) -> Int:
+def _clc_key_parts(split_shape: Bool, key_tiles: Int, wave_parts: Int) -> Int:
     """Returns the key-part count for a launch.
 
     Args:
@@ -771,7 +771,7 @@ struct _Item(TrivialRegisterPassable):
 
 
 @inline(.always)
-fn _decode_item[
+def _decode_item[
     KOperand: MHAOperand,
     //,
     BM_key: Int,
@@ -929,7 +929,7 @@ fn _decode_item[
         ]().ctas_per_sm
     )
 )
-fn _fp8_index_score_prefill_kernel_sm100[
+def _fp8_index_score_prefill_kernel_sm100[
     dtype: DType,
     KOperand: MHAOperand,
     KSOperand: MHAOperand,
@@ -1329,7 +1329,7 @@ fn _fp8_index_score_prefill_kernel_sm100[
     var b = block_idx.x
 
     @inline(.always)
-    fn decode(bb: Int, token_block: Int32, key_part: UInt32) {imm} -> _Item:
+    def decode(bb: Int, token_block: Int32, key_part: UInt32) {imm} -> _Item:
         # ctaids are consumed in launch order, so map them onto token blocks
         # last-first: a causal block's key range grows with its index, and the
         # longest items then start first rather than forming the tail.
@@ -1350,7 +1350,7 @@ fn _fp8_index_score_prefill_kernel_sm100[
 
     # Warp-collective: one elected lane arms the barrier and issues.
     @inline(.always)
-    fn issue_cancel() {imm}:
+    def issue_cancel() {imm}:
         var e = elect()
         expect_bytes_pred(clc_full, Int32(size_of[UInt128]()), e)
         if e != 0:
@@ -1363,7 +1363,7 @@ fn _fp8_index_score_prefill_kernel_sm100[
     # failure (undefined behavior). A won empty ctaid is the case its own CTA
     # would have bailed on.
     @inline(.always)
-    fn resolve_steal(mut bb: Int, mut phase: UInt32) {imm} -> _Item:
+    def resolve_steal(mut bb: Int, mut phase: UInt32) {imm} -> _Item:
         while True:
             clc_full[0].wait(phase)
             phase ^= 1
@@ -1519,7 +1519,7 @@ fn _fp8_index_score_prefill_kernel_sm100[
         # q-scales re-hoisted, then the slot freed for the load warp. Every ring
         # cursor carries over.
         @inline(.always)
-        fn consume_item() {mut c_state, mut k_state, mut qs_reg, imm}:
+        def consume_item() {mut c_state, mut k_state, mut qs_reg, imm}:
             # `n_tiles_local` is `Int32`, so `range` yields an `Int32` induction
             # variable directly (`range.mojo:495`) -- the whole key-index chain
             # stays 32-bit with no per-iteration cast, which is what the narrowing
@@ -1572,7 +1572,7 @@ fn _fp8_index_score_prefill_kernel_sm100[
                 # comptime. A *runtime* token index would spill `acc` to local
                 # memory.
                 @inline(.always)
-                fn consume_group[
+                def consume_group[
                     col: Int
                 ](
                     frag: Array[Scalar[AT], EPI_CHUNK],
@@ -1880,7 +1880,7 @@ fn _fp8_index_score_prefill_kernel_sm100[
             # worth 8 fewer instructions of uniform-datapath setup per sidecar, and
             # consistency with every other SM100 producer.
             @inline(.always)
-            fn issue_k(it: Int32, state: PipelineState[NSTAGE]) {imm}:
+            def issue_k(it: Int32, state: PipelineState[NSTAGE]) {imm}:
                 var s = state.index()
                 var num_rows = num_keys // Int32(kpool)
                 expect_bytes_pred(k_full + s, Int32(k_bytes + ks_bytes), e)
@@ -2134,7 +2134,7 @@ comptime _KEYSPLIT_MIN_KEY_TILES = 64
 
 
 @inline(.always)
-fn _is_keysplit_shape[
+def _is_keysplit_shape[
     num_heads: Int, BM_key: Int
 ](max_seq_len: Int, max_num_keys: Int) -> Bool:
     """Whether a shape is decode-shaped: few token blocks, deep key range.
@@ -2166,7 +2166,7 @@ fn _is_keysplit_shape[
 
 
 @inline(.always)
-fn _create_prefill_q_tma[
+def _create_prefill_q_tma[
     dtype: DType, //, num_heads: Int, depth: Int, N_TOKENS: Int
 ](
     ctx: DeviceContext,
@@ -2207,7 +2207,7 @@ fn _create_prefill_q_tma[
         ](ctx, q_ptr, num_q_tokens * num_heads)
 
 
-fn fp8_index_score_sm100_prefill[
+def fp8_index_score_sm100_prefill[
     out_dtype: DType,
     //,
     dtype: DType,

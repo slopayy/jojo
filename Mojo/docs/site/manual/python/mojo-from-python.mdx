@@ -459,7 +459,7 @@ struct Person(Writable):
         self_ptr[].age = Int(new_age)
     # highlight-end
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         t"Person({self.name}, {self.age})".write_to(writer)
 ```
 
@@ -507,7 +507,7 @@ struct Person(Writable):
         return 0 <= age <= 130
     # highlight-end
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         t"Person({self.name}, {self.age})".write_to(writer)
 ```
 
@@ -660,13 +660,10 @@ def foo(x, y, z):
 ```
 
 Rule of thumb: Any Python builtin function should be accessible in Mojo using
-`Python.<builtin>()`. Because `def` defaults untyped arguments (and
-value-returning omitted return types) to `PythonObject` and implicitly behaves
-as `raises`, you can write untyped `def` signatures directly or spell out
-`PythonObject` explicitly:
+`Python.<builtin>()`.
 
 ```mojo
-def foo(x, y, z):
+def foo(x: PythonObject, y: PythonObject, z: PythonObject) -> PythonObject:
     x[y] = Python.int(z)
     x = y + z
 ```

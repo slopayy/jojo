@@ -62,7 +62,7 @@ comptime SENTINEL = UInt32(0xFFFFFFFF)
 # NOTE: deliberately NO `@__llvm_metadata(`nvvm.cluster_dim`=…)` — the cluster
 # size is supplied only at launch (`cluster_dim=`). NO `P` type parameter — the
 # count is the runtime arg `p_count`, so a single compiled kernel serves every P.
-fn dyn_dsmem_kernel(
+def dyn_dsmem_kernel(
     output: MutPointer[UInt32, MutAnyOrigin],
     cdim_out: MutPointer[UInt32, MutAnyOrigin],
     p_count: UInt32,
@@ -102,7 +102,7 @@ fn dyn_dsmem_kernel(
     cluster_sync()
 
 
-fn run_dyn_dsmem_test[P: Int](ctx: DeviceContext) raises:
+def run_dyn_dsmem_test[P: Int](ctx: DeviceContext) raises:
     var n = P * P * W
     var out_dev = ctx.enqueue_create_buffer[.uint32](n)
 
@@ -166,7 +166,7 @@ fn run_dyn_dsmem_test[P: Int](ctx: DeviceContext) raises:
     print("== dyn dsmem cluster smoke (no static metadata) P=", P, " OK")
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         run_dyn_dsmem_test[2](ctx)
         run_dyn_dsmem_test[4](ctx)

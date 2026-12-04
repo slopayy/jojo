@@ -18,7 +18,7 @@ from std.utils import StaticTuple
 
 
 @inline(.always)
-fn _strlen(ptr: ImmPointer[Byte, _]) -> Int:
+def _strlen(ptr: ImmPointer[Byte, _]) -> Int:
     var offset = 0
     while ptr[unsafe_offset=offset]:
         offset += 1
@@ -31,8 +31,8 @@ struct _ErasedWriter[origin: MutOrigin](TrivialRegisterPassable, Writer):
     var _erased: Pointer[NoneType, Self.origin]
     var _write_string: def(MutPointer[NoneType, _], StringSpan[_]) thin
 
-    fn __init__[T: Writer](out self, ref[Self.origin] writer: T):
-        fn write_string(
+    def __init__[T: Writer](out self, ref[Self.origin] writer: T):
+        def write_string(
             erased: MutPointer[NoneType, _],
             string: StringSpan[_],
         ):
@@ -41,7 +41,7 @@ struct _ErasedWriter[origin: MutOrigin](TrivialRegisterPassable, Writer):
         self._erased = Pointer(to=writer).unsafe_bitcast[NoneType]()
         self._write_string = write_string
 
-    fn write_string(mut self, string: StringSpan[_]):
+    def write_string(mut self, string: StringSpan[_]):
         self._write_string(self._erased, string)
 
 
@@ -55,7 +55,7 @@ struct _FormatArgument[origin: ImmOrigin](TrivialRegisterPassable):
     var _erased: Pointer[NoneType, Self.origin]
     var _write_to: def(ImmPointer[NoneType, _], var _ErasedWriter[_]) thin
 
-    fn __init__[
+    def __init__[
         T: Writable
     ](out self, ref[Self.origin] writable: T,):
         """Captures a reference to an interpolated value.
@@ -64,7 +64,7 @@ struct _FormatArgument[origin: ImmOrigin](TrivialRegisterPassable):
             writable: The value to reference.
         """
 
-        fn write_to(
+        def write_to(
             data: ImmPointer[NoneType, _], var writer: _ErasedWriter[_]
         ):
             data.unsafe_bitcast[T]()[].write_to(writer)
@@ -73,7 +73,7 @@ struct _FormatArgument[origin: ImmOrigin](TrivialRegisterPassable):
         self._write_to = write_to
 
     @inline(.always)
-    fn dispatch_write_to(self, writer: _ErasedWriter[_]):
+    def dispatch_write_to(self, writer: _ErasedWriter[_]):
         self._write_to(self._erased, writer)
 
 
@@ -108,7 +108,7 @@ struct TString[origins: ImmOrigin, array_origin: ImmOrigin](
 
     @doc_hidden
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         *,
         values: Self._ArgumentSpan,
@@ -117,7 +117,7 @@ struct TString[origins: ImmOrigin, array_origin: ImmOrigin](
         self._values = values
         self._encoded = encoded
 
-    fn _write_to_impl(self, var writer: _ErasedWriter[_]):
+    def _write_to_impl(self, var writer: _ErasedWriter[_]):
         """Render the template into an already type-erased writer.
 
         `write_to` specializes per writer type; this does not, so the walk
@@ -128,7 +128,7 @@ struct TString[origins: ImmOrigin, array_origin: ImmOrigin](
         var offset = 0
 
         @inline(.always)
-        fn write_string() {mut writer, imm} -> Int:
+        def write_string() {mut writer, imm} -> Int:
             var literal_start = self._encoded.unsafe_offset(offset)
             var literal_length = _strlen(literal_start)
             var string_literal = StringSlice(
@@ -149,7 +149,7 @@ struct TString[origins: ImmOrigin, array_origin: ImmOrigin](
         # Write the final string literal part.
         _ = write_string()
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Write the formatted string to a writer.
 
         This method implements the `Writable` trait by formatting the TString's
@@ -163,7 +163,7 @@ struct TString[origins: ImmOrigin, array_origin: ImmOrigin](
         self._write_to_impl(erased)
 
     @inline(.never)
-    fn write_repr_to(self, mut writer: Some[Writer]):
+    def write_repr_to(self, mut writer: Some[Writer]):
         """Write a debug representation of the TString to a writer.
 
         The interpolated values are type-erased, so neither their types nor
@@ -176,7 +176,7 @@ struct TString[origins: ImmOrigin, array_origin: ImmOrigin](
 
 
 @inline(.always)
-fn __make_tstring[
+def __make_tstring[
     format_string: __mlir_type.`!kgen.string`,
     origins: ImmOrigin,
 ](
@@ -215,23 +215,23 @@ fn __make_tstring[
     }
 
 
-fn _count_encoded_bytes(format: StaticString) -> Int:
+def _count_encoded_bytes(format: StaticString) -> Int:
     var count = 0
 
-    fn addone(_byte: Byte) {mut}:
+    def addone(_byte: Byte) {mut}:
         count += 1
 
     _encode_format_string(format, addone)
     return count
 
 
-fn _encoded_bytes[
+def _encoded_bytes[
     length: Int
 ](format: StaticString) -> StaticTuple[Byte, length]:
     var bytes = StaticTuple[Byte, length](fill=0)
     var index = 0
 
-    fn append(byte: Byte) {mut}:
+    def append(byte: Byte) {mut}:
         bytes[index] = byte
         index += 1
 
@@ -239,7 +239,7 @@ fn _encoded_bytes[
     return bytes
 
 
-fn _encode_format_string(format: StaticString, f: Some[def(Byte)]):
+def _encode_format_string(format: StaticString, f: Some[def(Byte)]):
     """Encode a format string into a flat byte sequence.
 
     The output is an alternating sequence of NUL-terminated literal segments
@@ -289,7 +289,7 @@ fn _encode_format_string(format: StaticString, f: Some[def(Byte)]):
     # resulting in better compile times.
 
     @inline(.always)
-    fn peek_next_is(byte: Byte) {imm} -> Bool:
+    def peek_next_is(byte: Byte) {imm} -> Bool:
         return (
             i + 1 < len(bytes)
             and bytes.unsafe_ptr()[unsafe_offset=i + 1] == byte

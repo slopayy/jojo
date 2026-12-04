@@ -34,7 +34,7 @@ from std.testing import assert_equal
 from std.utils.index import Index, IndexList
 
 
-fn test_epilogue_fn[
+def test_epilogue_fn[
     N: Int,
     K: Int,
     *,
@@ -92,7 +92,7 @@ fn test_epilogue_fn[
     var c = TileTensor(c_dev, row_major(m, Idx[N]))
     var d = TileTensor(d_dev, row_major(m, Idx[N]))
 
-    fn store_odd_rows_negated[
+    def store_odd_rows_negated[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var d}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -116,7 +116,7 @@ fn test_epilogue_fn[
             assert_equal(h_c[i], Scalar[dtype](7))
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime for register_based_epilogue in [True, False]:
             test_epilogue_fn[

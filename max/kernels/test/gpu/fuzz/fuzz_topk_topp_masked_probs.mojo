@@ -95,7 +95,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var temp_milli: Int  # temperature * 1000 (0 = greedy, clamped to 1e-6)
     var dist: Int  # value-distribution id (finite dists only; see gen_specs)
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "rows=",
             self.rows,
@@ -112,7 +112,7 @@ struct CaseSpec(Copyable, Movable, Writable):
         )
 
 
-fn gen_specs(n: Int) -> List[CaseSpec]:
+def gen_specs(n: Int) -> List[CaseSpec]:
     """Specs across the dispatch space.
 
     d rolls between the fine vectorization boundary, the per-CTA chunk
@@ -151,7 +151,7 @@ fn gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-fn _above(
+def _above(
     sorted_e: List[Float64], prefix: List[Float64], threshold: Float64
 ) -> Tuple[Int, Float64]:
     """(count, mass) of weights strictly greater than `threshold`.
@@ -170,7 +170,7 @@ fn _above(
     return Tuple[Int, Float64](lo, prefix[lo - 1] if lo > 0 else 0.0)
 
 
-fn _check_row(
+def _check_row(
     logits: List[Float64],
     dist_row: List[Float32],
     k: Int,
@@ -198,7 +198,7 @@ fn _check_row(
     # evaluation at any threshold.
     var sorted_e = e.copy()
 
-    fn _greater(lhs: Float64, rhs: Float64) -> Bool:
+    def _greater(lhs: Float64, rhs: Float64) -> Bool:
         return lhs > rhs
 
     sort(sorted_e, _greater)
@@ -297,7 +297,7 @@ fn _check_row(
         raise Error("row " + String(row) + ": masked distribution mismatch")
 
 
-fn run_one_case(ctx: DeviceContext, spec: CaseSpec, check: Bool) raises:
+def run_one_case(ctx: DeviceContext, spec: CaseSpec, check: Bool) raises:
     var rows = spec.rows
     var d = spec.d
     # Below the kernel's domain (the shrinker probes 0): vacuously pass so a
@@ -382,7 +382,7 @@ fn run_one_case(ctx: DeviceContext, spec: CaseSpec, check: Bool) raises:
     _ = probs_dev
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

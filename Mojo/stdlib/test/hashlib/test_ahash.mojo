@@ -36,7 +36,7 @@ comptime seed0 = SIMD[.uint64, 4](0, 0, 0, 0)
 comptime seed1 = SIMD[.uint64, 4](1, 0, 0, 0)
 
 
-fn test_hash_byte_array() raises:
+def test_hash_byte_array() raises:
     comptime a = StaticString("a")
     comptime b = StaticString("b")
     comptime c = StaticString("c")
@@ -59,7 +59,7 @@ fn test_hash_byte_array() raises:
     )
 
 
-fn test_avalanche() raises:
+def test_avalanche() raises:
     # test that values which differ just in one bit,
     # produce significantly different hash values
     var data = Array[UInt8, 256](fill={})
@@ -88,7 +88,7 @@ fn test_avalanche() raises:
     assert_dif_hashes(hashes1, 12)
 
 
-fn test_trailing_zeros() raises:
+def test_trailing_zeros() raises:
     # checks that a value with different amount of trailing zeros,
     # results in significantly different hash values
     var data = Array[UInt8, 8](fill={})
@@ -112,7 +112,7 @@ fn test_trailing_zeros() raises:
     assert_dif_hashes(hashes1, 18)
 
 
-fn test_seeded_zero_matches_unseeded() raises:
+def test_seeded_zero_matches_unseeded() raises:
     # An all-zero seed must reproduce the unseeded hash exactly, so
     # existing callers that never pass a seed see no behavior change.
     comptime a = StaticString("a")
@@ -125,7 +125,7 @@ fn test_seeded_zero_matches_unseeded() raises:
     assert_equal(hash_seeded(a, seed0), hash[hasher0](a))
 
 
-fn test_seeded_diffusion() raises:
+def test_seeded_diffusion() raises:
     # Two distinct seeds hashing identical data must diffuse into
     # significantly different hash values (mirrors test_avalanche).
     var data = Array[UInt8, 256](fill={})
@@ -154,7 +154,7 @@ fn test_seeded_diffusion() raises:
     assert_dif_hashes(hashes1, 12)
 
 
-fn test_fill_factor() raises:
+def test_fill_factor() raises:
     var words: List[String] = gen_word_pairs[words_ar]()
     assert_fill_factor["AR", hasher0](words, len(words), 0.63)
     assert_fill_factor["AR", hasher0](words, len(words) // 2, 0.86)
@@ -198,8 +198,8 @@ fn test_fill_factor() raises:
     assert_fill_factor["RU", hasher0](words, len(words) // 13, 1.0)
 
 
-fn test_hash_simd_values() raises:
-    fn hash(value: SIMD) -> UInt64:
+def test_hash_simd_values() raises:
+    def hash(value: SIMD) -> UInt64:
         var hasher = hasher0()
         hasher._update_with_simd(value)
         return hasher.finish()
@@ -256,5 +256,5 @@ fn test_hash_simd_values() raises:
     assert_equal(hash(SIMD[.int32, 64](0)), 810077408472869726)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

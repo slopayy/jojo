@@ -107,7 +107,7 @@ comptime _TOPK_SMEM_BYTES = _APPLE_STATIC_SHMEM_CACHE_BYTES
 
 
 @inline(.always)
-fn _block_minmax[
+def _block_minmax[
     dtype: DType, //, *, block_size: Int, broadcast: Bool = True
 ](min_val: Scalar[dtype], max_val: Scalar[dtype]) -> Tuple[
     Scalar[dtype], Scalar[dtype]
@@ -125,7 +125,7 @@ fn _block_minmax[
     """
 
     @inline(.always)
-    fn _reduce_fn[
+    def _reduce_fn[
         dtype: DType, width: SIMDLength, reduction_idx: Int
     ](v: SIMD[dtype, width]) -> Scalar[dtype]:
         comptime if reduction_idx == 0:
@@ -147,7 +147,7 @@ fn _block_minmax[
 
 
 @inline(.always)
-fn _block_reduce_pivot_bounds[
+def _block_reduce_pivot_bounds[
     block_size: Int, broadcast: Bool = True
 ](
     count0: Int32,
@@ -162,7 +162,7 @@ fn _block_reduce_pivot_bounds[
     """
 
     @inline(.always)
-    fn _reduce_fn[
+    def _reduce_fn[
         dtype: DType, width: SIMDLength, reduction_idx: Int
     ](v: SIMD[dtype, width]) -> Scalar[dtype]:
         comptime if reduction_idx < 2:
@@ -193,7 +193,7 @@ fn _block_reduce_pivot_bounds[
 
 
 @inline(.always)
-fn get_min_max_value[
+def get_min_max_value[
     vec_size: Int,
     block_size: Int,
     dtype: DType,
@@ -244,7 +244,7 @@ fn get_min_max_value[
 
 
 @__name(t"topk_mask_logits_{dtype}_{out_idx_type}")
-fn TopKMaskLogitsKernel[
+def TopKMaskLogitsKernel[
     block_size: Int,
     vec_size: Int,
     dtype: DType,
@@ -392,7 +392,7 @@ fn TopKMaskLogitsKernel[
                 )
 
 
-fn topk_mask_logits[
+def topk_mask_logits[
     dtype: DType,
     out_idx_type: DType,
     block_size: Int = 1024,
@@ -441,7 +441,7 @@ fn topk_mask_logits[
     var batch_size = shape[0]
     var d = shape[1]
 
-    fn trace_information() {imm} -> String:
+    def trace_information() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -472,7 +472,7 @@ fn topk_mask_logits[
         if case .Some(top_k_arr) = top_k_arr:
             top_k_ptr = top_k_arr.ptr
 
-        fn launch_kernel[vec_size: Int]() raises {imm}:
+        def launch_kernel[vec_size: Int]() raises {imm}:
             comptime kernel = TopKMaskLogitsKernel[
                 block_size,
                 vec_size,
@@ -501,7 +501,7 @@ fn topk_mask_logits[
 
 
 @inline(.always)
-fn device_sampling_from_prob[
+def device_sampling_from_prob[
     vec_size: Int,
     block_size: Int,
     dtype: DType,
@@ -623,28 +623,28 @@ struct ValueCount[T: DType](Defaultable, TrivialRegisterPassable):
     var value: Scalar[Self.T]
     var count: Int32
 
-    fn __init__(out self, value: Scalar[Self.T], count: Int32):
+    def __init__(out self, value: Scalar[Self.T], count: Int32):
         # Initialize a ValueCount instance.
         self.value = value
         self.count = count
 
-    fn __init__(out self):
+    def __init__(out self):
         # Zero-initialize a ValueCount instance.
         self.value = 0
         self.count = 0
 
-    fn __add__(self, other: Self) -> Self:
+    def __add__(self, other: Self) -> Self:
         # Add two ValueCount instances (element-wise).
         return {self.value + other.value, self.count + other.count}
 
-    fn __iadd__(mut self, other: Self):
+    def __iadd__(mut self, other: Self):
         # In-place addition of another ValueCount.
         self.value += other.value
         self.count += other.count
 
 
 @inline(.always)
-fn _warp_reduce_value_count[T: DType](val: ValueCount[T]) -> ValueCount[T]:
+def _warp_reduce_value_count[T: DType](val: ValueCount[T]) -> ValueCount[T]:
     """Warp-level reduction for ValueCount using shuffle operations.
 
     Reduces both value and count fields across all lanes in a warp.
@@ -671,7 +671,7 @@ fn _warp_reduce_value_count[T: DType](val: ValueCount[T]) -> ValueCount[T]:
 
 
 @inline(.always)
-fn _block_reduce_value_count[
+def _block_reduce_value_count[
     T: DType,
     broadcast: Bool = False,
 ](val: ValueCount[T]) -> ValueCount[T]:
@@ -768,7 +768,7 @@ fn _block_reduce_value_count[
 @__name(
     t"topk_sampling_from_prob_{dtype}_{out_idx_type}_{deterministic}",
 )
-fn TopKSamplingFromProbKernel[
+def TopKSamplingFromProbKernel[
     ProbsLayoutType: TensorLayout,
     probs_origin: ImmOrigin,
     OutputLayoutType: TensorLayout,
@@ -1130,7 +1130,7 @@ fn TopKSamplingFromProbKernel[
             output[bx] = Scalar[out_idx_type](sampled_id)
 
 
-fn topk_sampling_from_prob[
+def topk_sampling_from_prob[
     dtype: DType,
     out_idx_type: DType,
     block_size: Int = 1024,
@@ -1192,7 +1192,7 @@ fn topk_sampling_from_prob[
     var batch_size = shape[0]
     var d = shape[1]
 
-    fn trace_information() {imm} -> String:
+    def trace_information() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -1229,7 +1229,7 @@ fn topk_sampling_from_prob[
         if case .Some(top_k_arr) = top_k_arr:
             top_k_ptr = top_k_arr.ptr
 
-        fn launch_kernel[vec_size: Int, deterministic: Bool]() raises {imm}:
+        def launch_kernel[vec_size: Int, deterministic: Bool]() raises {imm}:
             comptime kernel = TopKSamplingFromProbKernel[
                 probs.LayoutType,
                 ImmOrigin(probs.origin),
@@ -1256,7 +1256,7 @@ fn topk_sampling_from_prob[
             )
 
         # Runtime dispatch to compile-time parameter.
-        fn dispatch_vec_size[deterministic: Bool]() raises {imm}:
+        def dispatch_vec_size[deterministic: Bool]() raises {imm}:
             comptime for param_vec_size in [16, 8, 4, 2, 1]:
                 if vec_size == param_vec_size:
                     return launch_kernel[param_vec_size, deterministic]()
@@ -1269,7 +1269,7 @@ fn topk_sampling_from_prob[
 
 
 @__name(t"apply_min_p_mask_{dtype}_{block_size}")
-fn apply_min_p_mask_kernel[
+def apply_min_p_mask_kernel[
     dtype: DType,
     block_size: Int,
 ](
@@ -1327,17 +1327,17 @@ comptime _COOP_STATS_WIDTH = 8
 
 
 @inline(.always)
-fn _coop_max(x: SIMD, y: type_of(x)) -> type_of(x):
+def _coop_max(x: SIMD, y: type_of(x)) -> type_of(x):
     return max(x, y)
 
 
 @inline(.always)
-fn _coop_sum(x: SIMD, y: type_of(x)) -> type_of(x):
+def _coop_sum(x: SIMD, y: type_of(x)) -> type_of(x):
     return x + y
 
 
 @inline(.always)
-fn _coop_first_argmax(x: SIMD, y: type_of(x)) -> type_of(x):
+def _coop_first_argmax(x: SIMD, y: type_of(x)) -> type_of(x):
     """Combines (maximum, index) pairs held in lanes 0 and 1.
 
     Ranks fold in token order, so the strict comparison keeps the lowest index
@@ -1347,7 +1347,7 @@ fn _coop_first_argmax(x: SIMD, y: type_of(x)) -> type_of(x):
 
 
 @inline(.always)
-fn _coop_cutoff_stats(x: SIMD, y: type_of(x)) -> type_of(x):
+def _coop_cutoff_stats(x: SIMD, y: type_of(x)) -> type_of(x):
     """Combines cutoff statistics.
 
     Lanes 0 through 3 are sums, lane 4 is a minimum, and lane 5 is a maximum.
@@ -1359,7 +1359,7 @@ fn _coop_cutoff_stats(x: SIMD, y: type_of(x)) -> type_of(x):
 
 
 @inline(.always)
-fn _block_reduce_cutoff_stats[
+def _block_reduce_cutoff_stats[
     block_size: Int, broadcast: Bool = True
 ](
     count0: Int32,
@@ -1376,7 +1376,7 @@ fn _block_reduce_cutoff_stats[
     """
 
     @inline(.always)
-    fn _reduce_fn[
+    def _reduce_fn[
         dtype: DType, width: SIMDLength, reduction_idx: Int
     ](v: SIMD[dtype, width]) -> Scalar[dtype]:
         comptime if reduction_idx < 4:
@@ -1414,7 +1414,7 @@ fn _block_reduce_cutoff_stats[
 
 
 @inline(.always)
-fn _block_reduce_topp_stats[
+def _block_reduce_topp_stats[
     block_size: Int, broadcast: Bool = True
 ](
     mass0: Float32,
@@ -1425,7 +1425,7 @@ fn _block_reduce_topp_stats[
     """Reduces two masses and the cutoff bounds for a top-p-only search."""
 
     @inline(.always)
-    fn _reduce_fn[
+    def _reduce_fn[
         dtype: DType, width: SIMDLength, reduction_idx: Int
     ](v: SIMD[dtype, width]) -> Scalar[dtype]:
         comptime if reduction_idx < 2:
@@ -1454,7 +1454,7 @@ fn _block_reduce_topp_stats[
 
 
 @inline(.always)
-fn _sampling_rejection_loop_coop[
+def _sampling_rejection_loop_coop[
     vec_size: Int,
     block_size: Int,
     dtype: DType,
@@ -1630,7 +1630,7 @@ fn _sampling_rejection_loop_coop[
     return Tuple[Int, Float32, Float32, Float32](sampled_id, low, accepted_e, q)
 
 
-fn _topp_budget(p: Float32, z: Float32) -> Float32:
+def _topp_budget(p: Float32, z: Float32) -> Float32:
     """Makes the top-p budget unbounded when ``p >= 1``.
 
     Independent reductions can disagree by a few ulps, so using ``z`` as the
@@ -1640,7 +1640,7 @@ fn _topp_budget(p: Float32, z: Float32) -> Float32:
 
 
 @inline(.always)
-fn _topk_topp_cutoff_search[
+def _topk_topp_cutoff_search[
     vec_size: Int,
     block_size: Int,
     LoadFn: def(Int) -> SIMD[.float32, vec_size],
@@ -1829,7 +1829,7 @@ fn _topk_topp_cutoff_search[
 @__name(
     t"topk_topp_sampling_from_prob_{dtype}_{out_idx_type}_{deterministic}_{from_logits}_{emit_dist}_{dist_dtype}_{coop_size}",
 )
-fn TopKTopPSamplingFromProbKernel[
+def TopKTopPSamplingFromProbKernel[
     ProbsLayoutType: TensorLayout,
     probs_origin: ImmOrigin,
     OutputLayoutType: TensorLayout,
@@ -2150,7 +2150,7 @@ fn TopKTopPSamplingFromProbKernel[
                     )[0]
 
         @inline(.always)
-        fn load_dist[width: Int](offset: Int) {imm} -> SIMD[.float32, width]:
+        def load_dist[width: Int](offset: Int) {imm} -> SIMD[.float32, width]:
             # Load `width` elements of the sampling distribution at `offset`.
             # In from-logits mode this is the unnormalized softmax value with
             # the min-p mask applied inline.
@@ -2285,11 +2285,11 @@ fn TopKTopPSamplingFromProbKernel[
             comptime if coop_size > 1:
 
                 @inline(.always)
-                fn load_slice(offset: Int) {imm} -> SIMD[.float32, vec_size]:
+                def load_slice(offset: Int) {imm} -> SIMD[.float32, vec_size]:
                     return load_dist[vec_size](offset)
 
                 @inline(.always)
-                fn load_scalar(offset: Int) {imm} -> Float32:
+                def load_scalar(offset: Int) {imm} -> Float32:
                     return load_dist[1](offset)[0]
 
                 var drawn = _sampling_rejection_loop_coop[
@@ -2477,7 +2477,7 @@ fn TopKTopPSamplingFromProbKernel[
                     else:
 
                         @inline(.always)
-                        fn load_dist_vec(
+                        def load_dist_vec(
                             offset: Int,
                         ) {imm} -> SIMD[.float32, vec_size]:
                             return load_dist[vec_size](offset)
@@ -2587,7 +2587,7 @@ fn TopKTopPSamplingFromProbKernel[
             output[bx] = Scalar[out_idx_type](sampled_id)
 
 
-fn topk_topp_sampling_from_prob[
+def topk_topp_sampling_from_prob[
     dtype: DType,
     out_idx_type: DType,
     block_size: Int = 1024,
@@ -2750,7 +2750,7 @@ fn topk_topp_sampling_from_prob[
     var batch_size = shape[0]
     var d = shape[1]
 
-    fn trace_information() {imm} -> String:
+    def trace_information() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -2838,7 +2838,7 @@ fn topk_topp_sampling_from_prob[
             ctx.enqueue_memset(coop_buf, 0)
             coop_ptr = coop_buf.unsafe_ptr().as_unsafe_any_origin()
 
-        fn launch_kernel[
+        def launch_kernel[
             vec_size: Int, deterministic: Bool, coop_size: Int
         ]() raises {imm}:
             comptime kernel = TopKTopPSamplingFromProbKernel[
@@ -2878,7 +2878,7 @@ fn topk_topp_sampling_from_prob[
                 attributes=pdl_launch_attributes(PDLLevel.ON),
             )
 
-        fn dispatch_vec_size[deterministic: Bool]() raises {imm}:
+        def dispatch_vec_size[deterministic: Bool]() raises {imm}:
             comptime for param_vec_size in [16, 8, 4, 2, 1]:
                 if vec_size == param_vec_size:
                     comptime if coop_capable:
@@ -2900,7 +2900,7 @@ fn topk_topp_sampling_from_prob[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(block_size))
 )
 @__name(t"topk_softmax_sample_{dtype}_{out_idx_type}")
-fn topk_softmax_sample_kernel[
+def topk_softmax_sample_kernel[
     block_size: Int,
     vec_size: Int,
     dtype: DType,
@@ -3141,7 +3141,7 @@ fn topk_softmax_sample_kernel[
                     break
 
 
-fn topk_softmax_sample[
+def topk_softmax_sample[
     dtype: DType,
     out_idx_type: DType,
     block_size: Int = 1024,
@@ -3227,7 +3227,7 @@ fn topk_softmax_sample[
     var batch_size = shape[0]
     var d = shape[1]
 
-    fn trace_information() {imm} -> String:
+    def trace_information() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -3288,7 +3288,7 @@ fn topk_softmax_sample[
         if case .Some(seed) = seed:
             seed_ptr = seed.ptr
 
-        fn launch_kernel[vec_size: Int]() raises {imm}:
+        def launch_kernel[vec_size: Int]() raises {imm}:
             comptime kernel = topk_softmax_sample_kernel[
                 block_size,
                 vec_size,
@@ -3325,7 +3325,7 @@ fn topk_softmax_sample[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(block_size))
 )
 @__name(t"topk_topp_masked_probs_{dtype}_{coop_size}")
-fn TopKTopPMaskedProbsKernel[
+def TopKTopPMaskedProbsKernel[
     block_size: Int,
     vec_size: Int,
     dtype: DType,
@@ -3430,7 +3430,7 @@ fn TopKTopPMaskedProbsKernel[
         )[0]
 
     @inline(.always)
-    fn compute_e(offset: Int) {imm} -> SIMD[.float32, vec_size]:
+    def compute_e(offset: Int) {imm} -> SIMD[.float32, vec_size]:
         var v = logits_row.load[width=vec_size]((Idx[0], offset)).cast[
             .float32
         ]()
@@ -3476,7 +3476,7 @@ fn TopKTopPMaskedProbsKernel[
     var p_eff = _topp_budget(p, z)
 
     @inline(.always)
-    fn load_e(offset: Int) {imm} -> SIMD[.float32, vec_size]:
+    def load_e(offset: Int) {imm} -> SIMD[.float32, vec_size]:
         comptime if is_amd_gpu():
             return probs_row.load[width=vec_size]((Idx[0], offset))
         else:
@@ -3532,7 +3532,7 @@ fn TopKTopPMaskedProbsKernel[
         probs_row.store[width=vec_size]((Idx[0], i * vec_size), masked)
 
 
-fn topk_topp_masked_probs[
+def topk_topp_masked_probs[
     dtype: DType,
     block_size: Int = 1024,
     TopKArrLayoutType: TensorLayout = Layout[
@@ -3613,7 +3613,7 @@ fn topk_topp_masked_probs[
     var batch_size = shape[0]
     var d = shape[1]
 
-    fn trace_information() {imm} -> String:
+    def trace_information() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -3666,7 +3666,7 @@ fn topk_topp_masked_probs[
             ctx.enqueue_memset(coop_buf, 0)
             coop_ptr = coop_buf.unsafe_ptr().as_unsafe_any_origin()
 
-        fn launch_kernel[vec_size: Int, coop_size: Int]() raises {imm}:
+        def launch_kernel[vec_size: Int, coop_size: Int]() raises {imm}:
             comptime kernel = TopKTopPMaskedProbsKernel[
                 block_size,
                 vec_size,

@@ -31,11 +31,11 @@ comptime BLOCK_SIZE = 1024
 
 
 @inline(.always)
-fn _sum(x: SIMD, y: type_of(x)) -> type_of(x):
+def _sum(x: SIMD, y: type_of(x)) -> type_of(x):
     return x + y
 
 
-fn coop_combine_kernel[
+def coop_combine_kernel[
     group_size: Int
 ](
     workspace: UnsafePointer[Int32, MutAnyOrigin],
@@ -59,7 +59,7 @@ fn coop_combine_kernel[
         sink[row] = acc[0]
 
 
-fn main() raises:
+def main() raises:
     var rows = Int(arg_parse("rows", 24))
     var group_size = Int(arg_parse("group_size", 8))
     var iters = Int(arg_parse("iters", 100))
@@ -74,8 +74,8 @@ fn main() raises:
         ctx.synchronize()
 
         @inline(.always)
-        fn launch(ctx: DeviceContext) raises {mut workspace, mut sink, imm}:
-            fn go[g: Int]() raises {imm}:
+        def launch(ctx: DeviceContext) raises {mut workspace, mut sink, imm}:
+            def go[g: Int]() raises {imm}:
                 ctx.enqueue_function[coop_combine_kernel[g]](
                     workspace.unsafe_ptr(),
                     sink.unsafe_ptr(),
@@ -89,7 +89,7 @@ fn main() raises:
                     return go[g]()
 
         @inline(.always)
-        fn bench_fn(mut b: Bencher) raises {imm}:
+        def bench_fn(mut b: Bencher) raises {imm}:
             bencher_iter_custom(b, launch, ctx)
 
         bench.bench_function(

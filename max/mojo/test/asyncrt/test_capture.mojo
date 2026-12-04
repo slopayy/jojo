@@ -17,7 +17,7 @@ from max.gpu.host import DeviceContext
 from std.testing import TestSuite, assert_equal
 
 
-fn vec_func[
+def vec_func[
     OpType: ImplicitlyCopyable
     & RegisterPassable
     & def(Float32, Float32) -> Float32
@@ -38,7 +38,7 @@ fn vec_func[
     )
 
 
-fn vec_func5[
+def vec_func5[
     Op0: ImplicitlyCopyable
     & RegisterPassable
     & def(Float32, Float32) -> Float32,
@@ -76,18 +76,18 @@ fn vec_func5[
     )
 
 
-fn test_capture_2_5() raises:
+def test_capture_2_5() raises:
     var ctx = create_test_device_context()
     run_captured_func(ctx, 2.5)
 
 
-fn test_capture_neg_1_5() raises:
+def test_capture_neg_1_5() raises:
     var ctx = create_test_device_context()
     run_captured_func(ctx, -1.5)
 
 
 @inline(.never)
-fn run_captured_func(ctx: DeviceContext, captured: Float32) raises:
+def run_captured_func(ctx: DeviceContext, captured: Float32) raises:
     print("-")
     print("run_captured_func(", captured, "):")
 
@@ -104,7 +104,7 @@ fn run_captured_func(ctx: DeviceContext, captured: Float32) raises:
             in0_host[i] = Float32(i)
             out_host[i] = Float32(length + i)
 
-    fn add_with_captured(
+    def add_with_captured(
         left: Float32, right: Float32
     ) {var captured} -> Float32:
         return left + right + captured
@@ -133,7 +133,7 @@ fn run_captured_func(ctx: DeviceContext, captured: Float32) raises:
             )
 
 
-fn test_capture_five_host_args() raises:
+def test_capture_five_host_args() raises:
     """Each of five closures lands in its own kernel parameter slot."""
     var ctx = create_test_device_context()
     comptime length = 1024
@@ -152,19 +152,19 @@ fn test_capture_five_host_args() raises:
     var c3: Float32 = 1000
     var c4: Float32 = 10000
 
-    fn op0(left: Float32, right: Float32) {var c0} -> Float32:
+    def op0(left: Float32, right: Float32) {var c0} -> Float32:
         return left + c0
 
-    fn op1(left: Float32, right: Float32) {var c1} -> Float32:
+    def op1(left: Float32, right: Float32) {var c1} -> Float32:
         return right * c1
 
-    fn op2(left: Float32, right: Float32) {var c2} -> Float32:
+    def op2(left: Float32, right: Float32) {var c2} -> Float32:
         return left - right + c2
 
-    fn op3(left: Float32, right: Float32) {var c3} -> Float32:
+    def op3(left: Float32, right: Float32) {var c3} -> Float32:
         return c3
 
-    fn op4(left: Float32, right: Float32) {var c4} -> Float32:
+    def op4(left: Float32, right: Float32) {var c4} -> Float32:
         return c4 - left
 
     var block_dim = 32
@@ -196,7 +196,7 @@ fn test_capture_five_host_args() raises:
             )
 
 
-fn main() raises:
+def main() raises:
     # TODO(MOCO-2556): Use automatic discovery when it can handle global_idx.
     # TestSuite.discover_tests[__functions_in_module()]().run()
     var suite = TestSuite()

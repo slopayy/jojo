@@ -23,7 +23,7 @@ from linalg.arch.cpu.apple_amx_intrinsics import *
 from std.testing import *
 
 
-fn fill_a(buf: TileTensor[mut=True, ...]):
+def fill_a(buf: TileTensor[mut=True, ...]):
     comptime assert buf.flat_rank == 2
     # Fills the A matrix with the following values row + 2*col
     for i in range(Int(buf.dim[0]())):
@@ -31,7 +31,7 @@ fn fill_a(buf: TileTensor[mut=True, ...]):
             buf[i, j] = Scalar[buf.dtype](i // (j + 1) + j)
 
 
-fn fill_b(buf: TileTensor[mut=True, ...]):
+def fill_b(buf: TileTensor[mut=True, ...]):
     comptime assert buf.flat_rank == 2
     # Fills the A matrix with the following values row/(col + 1) + col
     for i in range(Int(buf.dim[0]())):
@@ -39,11 +39,11 @@ fn fill_b(buf: TileTensor[mut=True, ...]):
             buf[i, j] = Scalar[buf.dtype](i // (j + 1) + j)
 
 
-fn clear_c(buf: TileTensor[mut=True, ...]):
+def clear_c(buf: TileTensor[mut=True, ...]):
     _ = buf.fill(0)
 
 
-fn test_dot_at_b[dtype: DType, M: Int, N: Int]() raises:
+def test_dot_at_b[dtype: DType, M: Int, N: Int]() raises:
     # Create TileTensors with static shapes
     var a_matrix = stack_allocation[dtype=dtype](row_major[M, N]())
     var b_matrix = stack_allocation[dtype=dtype](row_major[M, N]())
@@ -67,6 +67,6 @@ fn test_dot_at_b[dtype: DType, M: Int, N: Int]() raises:
             )
 
 
-fn main() raises:
+def main() raises:
     test_dot_at_b[.float32, 16, 16]()
     test_dot_at_b[.float16, 32, 32]()

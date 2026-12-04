@@ -36,7 +36,7 @@ struct Vec2(ImplicitlyCopyable, TrivialRegisterPassable):
 
 
 # A kernel-style helper restricted to shared-memory tiles.
-fn _tile_sum[
+def _tile_sum[
     dtype: DType, //
 ](tile: Span[Scalar[dtype], _, address_space=.SHARED]) -> Scalar[dtype]:
     var acc = Scalar[dtype](0)
@@ -46,14 +46,14 @@ fn _tile_sum[
 
 
 # Address-space-generic: one body, reusable for global, shared and local tiles.
-fn _scale_in_place[
+def _scale_in_place[
     dtype: DType, //
 ](buf: MutSpan[Scalar[dtype], _, address_space=_], factor: Scalar[dtype],):
     for i in range(len(buf)):
         buf[i] *= factor
 
 
-fn test_shared_span_construction() raises:
+def test_shared_span_construction() raises:
     var tile = SharedTile()
     assert_equal(len(tile), 0)
     assert_false(Bool(tile))
@@ -61,28 +61,28 @@ fn test_shared_span_construction() raises:
     assert_equal(type_of(tile.unsafe_ptr()).address_space, AddressSpace.SHARED)
 
 
-fn test_shared_span_helper_dispatch() raises:
+def test_shared_span_helper_dispatch() raises:
     var tile = SharedTile()
     assert_equal(_tile_sum(tile), 0.0)
     _scale_in_place(tile, 2.0)
     assert_false(2.0 in tile)
 
 
-fn test_shared_span_slicing_preserves_address_space() raises:
+def test_shared_span_slicing_preserves_address_space() raises:
     comptime Sliced = type_of(SharedTile()[0:0])
     assert_equal(Sliced.address_space, AddressSpace.SHARED)
     comptime SubSpan = type_of(SharedTile().unsafe_subspan(offset=0, length=0))
     assert_equal(SubSpan.address_space, AddressSpace.SHARED)
 
 
-fn test_as_imm_preserves_address_space() raises:
+def test_as_imm_preserves_address_space() raises:
     var tile = SharedTile()
     var ro = tile.as_imm()
     assert_equal(type_of(ro).address_space, AddressSpace.SHARED)
     assert_equal(_tile_sum(ro), 0.0)
 
 
-fn test_generic_address_space_helper_on_host_memory() raises:
+def test_generic_address_space_helper_on_host_memory() raises:
     var host: List[Float32] = [1.0, 2.0, 3.0, 4.0]
     var hspan = Span(host)
     _scale_in_place(hspan, 3.0)
@@ -90,7 +90,7 @@ fn test_generic_address_space_helper_on_host_memory() raises:
     assert_equal(hspan[3], 12.0)
 
 
-fn test_generic_spans_keep_full_surface() raises:
+def test_generic_spans_keep_full_surface() raises:
     var host: List[Float32] = [1.0, 2.0, 3.0, 4.0]
     assert_equal(type_of(Span(host)).address_space, AddressSpace.GENERIC)
     assert_true(2.0 in Span(host))
@@ -107,7 +107,7 @@ fn test_generic_spans_keep_full_surface() raises:
     assert_true(Span(copy) == Span(copy))
 
 
-fn test_fill_accepts_non_generic_address_space() raises:
+def test_fill_accepts_non_generic_address_space() raises:
     var tile = SharedTile()
     assert_equal(len(tile), 0)
     tile.fill(1.0)
@@ -126,7 +126,7 @@ fn test_fill_accepts_non_generic_address_space() raises:
     assert_equal(bytes[3], 9)
 
 
-fn test_fill_accepts_register_passable_structs() raises:
+def test_fill_accepts_register_passable_structs() raises:
     comptime SharedVecs = Span[
         mut=True, Vec2, MutUntrackedOrigin, address_space=.SHARED
     ]
@@ -142,7 +142,7 @@ fn test_fill_accepts_register_passable_structs() raises:
         assert_equal(v.y, 4.0)
 
 
-fn test_fill_on_generic_span_still_accepts_any_element() raises:
+def test_fill_on_generic_span_still_accepts_any_element() raises:
     var aggregates: List[Array[Int, 4]] = [
         Array[Int, 4](fill=0),
         Array[Int, 4](fill=1),
@@ -159,5 +159,5 @@ fn test_fill_on_generic_span_still_accepts_any_element() raises:
         assert_equal(s, "z")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -97,7 +97,7 @@ from _paged_prefill_test_utils import (
 comptime PAGE_SIZE = get_defined_int["page_size", 256]()
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime if _is_sm10x_gpu(ctx.default_device_info):
             # Iterate over every ``num_keys`` in the shared list at

@@ -40,7 +40,7 @@ from nn.kv_cache_ragged import _fused_qkv_matmul_kv_cache_ragged_impl
 from std.utils import IndexList
 
 
-fn _get_run_name[
+def _get_run_name[
     dtype: DType,
     num_q_heads: Int,
     num_kv_heads: Int,
@@ -62,7 +62,7 @@ fn _get_run_name[
     # fmt: on
 
 
-fn execute_kv_cache_ragged_matmul[
+def execute_kv_cache_ragged_matmul[
     dtype: DType, head_dim: Int, num_q_heads: Int, num_kv_heads: Int
 ](
     ctx: DeviceContext,
@@ -222,7 +222,7 @@ fn execute_kv_cache_ragged_matmul[
     var v_cache_device = kv_collection_device.get_value_cache(layer_idx)
 
     @inline(.always)
-    fn bench_func(
+    def bench_func(
         mut b: Bencher,
     ) raises {
         var hidden_state_device,
@@ -233,7 +233,7 @@ fn execute_kv_cache_ragged_matmul[
         imm,
     }:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext) raises {imm}:
+        def kernel_launch(ctx: DeviceContext) raises {imm}:
             _fused_qkv_matmul_kv_cache_ragged_impl[target="gpu"](
                 hidden_state_device.as_imm().as_unsafe_any_origin(),
                 prefix_sums_device_tensor.as_imm(),
@@ -266,7 +266,7 @@ fn execute_kv_cache_ragged_matmul[
     )
 
 
-fn main() raises:
+def main() raises:
     comptime dtype = get_defined_dtype["dtype", .bfloat16]()
     comptime head_dim = get_defined_int["head_dim", 128]()
     comptime num_q_heads = get_defined_int["num_q_heads", 128]()

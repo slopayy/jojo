@@ -31,7 +31,7 @@ struct CSRGraph(Copyable):
     var src_ptrs: UnsafePointer[UInt32, MutUntrackedOrigin]
     var dst: UnsafePointer[UInt32, MutUntrackedOrigin]
 
-    fn __init__(out self):
+    def __init__(out self):
         self.num_vertices = 0
         self.num_edges = 0
         self.src_ptrs = UnsafePointer[
@@ -39,7 +39,7 @@ struct CSRGraph(Copyable):
         ].unsafe_dangling()
         self.dst = UnsafePointer[UInt32, MutUntrackedOrigin].unsafe_dangling()
 
-    fn __init__(
+    def __init__(
         out self,
         nv: Int,
         ne: Int,
@@ -60,7 +60,7 @@ struct CSCGraph(Copyable):
     var dst_ptrs: UnsafePointer[UInt32, MutUntrackedOrigin]
     var src: UnsafePointer[UInt32, MutUntrackedOrigin]
 
-    fn __init__(out self):
+    def __init__(out self):
         self.num_vertices = 0
         self.num_edges = 0
         self.dst_ptrs = UnsafePointer[
@@ -68,7 +68,7 @@ struct CSCGraph(Copyable):
         ].unsafe_dangling()
         self.src = UnsafePointer[UInt32, MutUntrackedOrigin].unsafe_dangling()
 
-    fn __init__(
+    def __init__(
         out self,
         nv: Int,
         ne: Int,
@@ -89,13 +89,13 @@ struct COOGraph(Copyable):
     var src: UnsafePointer[UInt32, MutUntrackedOrigin]
     var dst: UnsafePointer[UInt32, MutUntrackedOrigin]
 
-    fn __init__(out self):
+    def __init__(out self):
         self.num_vertices = 0
         self.num_edges = 0
         self.src = UnsafePointer[UInt32, MutUntrackedOrigin].unsafe_dangling()
         self.dst = UnsafePointer[UInt32, MutUntrackedOrigin].unsafe_dangling()
 
-    fn __init__(
+    def __init__(
         out self,
         nv: Int,
         ne: Int,
@@ -108,7 +108,7 @@ struct COOGraph(Copyable):
         self.dst = d
 
 
-fn generate_random_graph(
+def generate_random_graph(
     num_vertices: Int,
     num_extra_edges_per_vertex: Int,
     mut src_ptrs: List[UInt32],
@@ -151,7 +151,7 @@ fn generate_random_graph(
         src_ptrs.append(UInt32(len(dst)))
 
 
-fn csr_to_csc(
+def csr_to_csc(
     num_vertices: Int,
     src_ptrs: List[UInt32],
     dst: List[UInt32],
@@ -188,7 +188,7 @@ fn csr_to_csc(
         dst_ptrs.append(UInt32(len(src)))
 
 
-fn csr_to_coo(
+def csr_to_coo(
     num_vertices: Int,
     src_ptrs: List[UInt32],
     dst: List[UInt32],
@@ -215,7 +215,7 @@ fn csr_to_coo(
             coo_dst.append(dst[j])
 
 
-fn cpu_bfs(
+def cpu_bfs(
     num_vertices: Int,
     src_ptrs: List[UInt32],
     dst: List[UInt32],
@@ -255,7 +255,7 @@ fn cpu_bfs(
                 queue.append(v)
 
 
-fn verify_levels(
+def verify_levels(
     num_vertices: Int,
     expected: List[UInt32],
     h_level: UnsafePointer[mut=False, UInt32, _],

@@ -34,7 +34,7 @@ from std.testing import assert_almost_equal
 from std.utils.numerics import min_or_neg_inf
 
 
-fn run_mha[
+def run_mha[
     qkv_type: DType,
     mask_type: DType,
     depth: Int,
@@ -93,11 +93,11 @@ fn run_mha[
     if bench:
 
         @inline(.always)
-        fn bench_func(
+        def bench_func(
             mut b: Bencher,
         ) raises {var cb_q, var cb_k, var cb_v, var cb_o, imm}:
             @inline(.always)
-            fn _kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+            def _kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
                 # Construct device buffers with offsets.
                 var q_device = TileTensor(
                     cb_q.offset_ptr(iteration),
@@ -157,7 +157,7 @@ fn run_mha[
 
             bencher_iter_custom(b, _kernel_launch, ctx)
 
-        fn compute_flops() {imm} -> Int:
+        def compute_flops() {imm} -> Int:
             # Using causal mask, skip half of tiles.
             return 2 * batch_size * num_heads * seq_len * num_keys * depth
 
@@ -357,7 +357,7 @@ struct MHA_cfg(ImplicitlyCopyable, Writable):
     var cache_busting: Bool
 
 
-fn main() raises:
+def main() raises:
     comptime qkv_type = get_defined_dtype["qkv_type", .bfloat16]()
     comptime mask_type = get_defined_dtype["mask_type", .float32]()
     comptime depth = get_defined_int["depth", 128]()

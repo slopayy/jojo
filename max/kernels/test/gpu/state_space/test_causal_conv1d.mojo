@@ -23,7 +23,7 @@ from state_space.causal_conv1d import (
 from std.testing import TestSuite, assert_almost_equal, assert_true
 
 
-fn main() raises:
+def main() raises:
     var suite = TestSuite()
     suite.test[test_basic_gpu_causal_conv1d]()
     suite.test[test_gpu_causal_conv1d_with_silu]()
@@ -38,7 +38,7 @@ fn main() raises:
 
 
 @inline(.always)
-fn silu_ref[dtype: DType](x: Scalar[dtype]) -> Scalar[dtype]:
+def silu_ref[dtype: DType](x: Scalar[dtype]) -> Scalar[dtype]:
     """Reference SiLU implementation: x * sigmoid(x) = x / (1 + exp(-x))."""
     var x_f32 = x.cast[.float32]()
     var neg_x = -x_f32
@@ -48,7 +48,7 @@ fn silu_ref[dtype: DType](x: Scalar[dtype]) -> Scalar[dtype]:
     return (x_f32 * sigmoid_x).cast[dtype]()
 
 
-fn run_causal_conv1d_gpu[
+def run_causal_conv1d_gpu[
     dtype: DType,
     activation: StaticString,
 ](
@@ -320,56 +320,56 @@ fn run_causal_conv1d_gpu[
         )
 
 
-fn test_basic_gpu_causal_conv1d() raises:
+def test_basic_gpu_causal_conv1d() raises:
     """Test basic GPU causal conv1d without activation."""
     var ctx = DeviceContext()
     assert_true(ctx.is_compatible(), "The GPU context must be compatible")
     run_causal_conv1d_gpu[.float32, "none"](2, 4, 8, 3, ctx=ctx)
 
 
-fn test_gpu_causal_conv1d_with_silu() raises:
+def test_gpu_causal_conv1d_with_silu() raises:
     """Test GPU causal conv1d with SiLU activation."""
     var ctx = DeviceContext()
     assert_true(ctx.is_compatible(), "The GPU context must be compatible")
     run_causal_conv1d_gpu[.float32, "silu"](2, 4, 8, 3, ctx=ctx)
 
 
-fn test_gpu_causal_conv1d_width_1() raises:
+def test_gpu_causal_conv1d_width_1() raises:
     """Test GPU causal conv1d with kernel width 1."""
     var ctx = DeviceContext()
     assert_true(ctx.is_compatible(), "The GPU context must be compatible")
     run_causal_conv1d_gpu[.float32, "none"](2, 8, 16, 1, ctx=ctx)
 
 
-fn test_gpu_causal_conv1d_width_2() raises:
+def test_gpu_causal_conv1d_width_2() raises:
     """Test GPU causal conv1d with kernel width 2."""
     var ctx = DeviceContext()
     assert_true(ctx.is_compatible(), "The GPU context must be compatible")
     run_causal_conv1d_gpu[.float32, "none"](2, 8, 16, 2, ctx=ctx)
 
 
-fn test_gpu_causal_conv1d_width_3() raises:
+def test_gpu_causal_conv1d_width_3() raises:
     """Test GPU causal conv1d with kernel width 3."""
     var ctx = DeviceContext()
     assert_true(ctx.is_compatible(), "The GPU context must be compatible")
     run_causal_conv1d_gpu[.float32, "none"](2, 8, 16, 3, ctx=ctx)
 
 
-fn test_gpu_causal_conv1d_width_4() raises:
+def test_gpu_causal_conv1d_width_4() raises:
     """Test GPU causal conv1d with kernel width 4."""
     var ctx = DeviceContext()
     assert_true(ctx.is_compatible(), "The GPU context must be compatible")
     run_causal_conv1d_gpu[.float32, "none"](2, 8, 16, 4, ctx=ctx)
 
 
-fn test_gpu_causal_conv1d_large_sequence() raises:
+def test_gpu_causal_conv1d_large_sequence() raises:
     """Test GPU causal conv1d with larger sequence length."""
     var ctx = DeviceContext()
     assert_true(ctx.is_compatible(), "The GPU context must be compatible")
     run_causal_conv1d_gpu[.float32, "none"](2, 16, 128, 3, ctx=ctx)
 
 
-fn test_gpu_causal_conv1d_mamba_dimensions() raises:
+def test_gpu_causal_conv1d_mamba_dimensions() raises:
     """Test GPU causal conv1d with mamba-130m-hf realistic dimensions."""
     var ctx = DeviceContext()
     assert_true(ctx.is_compatible(), "The GPU context must be compatible")
@@ -378,7 +378,7 @@ fn test_gpu_causal_conv1d_mamba_dimensions() raises:
         run_causal_conv1d_gpu[.float32, "silu"](1, 1536, seqlen, 4, ctx=ctx)
 
 
-fn test_gpu_causal_conv1d_strict_tolerance() raises:
+def test_gpu_causal_conv1d_strict_tolerance() raises:
     """Test GPU causal conv1d with strict tolerance (0.01%)."""
     var ctx = DeviceContext()
     assert_true(ctx.is_compatible(), "The GPU context must be compatible")

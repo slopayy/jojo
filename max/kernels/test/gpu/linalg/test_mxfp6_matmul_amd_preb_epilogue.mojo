@@ -50,12 +50,12 @@ from linalg.utils import _as_compute_fn
 comptime FP6_LANE_BYTES = 24
 
 
-fn _fill_random(mut buf: HostBuffer[.uint8], n: Int, lo: Int, hi: Int):
+def _fill_random(mut buf: HostBuffer[.uint8], n: Int, lo: Int, hi: Int):
     for i in range(n):
         buf[i] = UInt8(Int(random_ui64(UInt64(lo), UInt64(hi))))
 
 
-fn _run_case[
+def _run_case[
     M_static: Int,
     N_static: Int,
     K_static: Int,
@@ -153,7 +153,7 @@ fn _run_case[
     )
 
     @inline(.always)
-    fn store_fn[
+    def store_fn[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var out_tt}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -184,7 +184,7 @@ fn _run_case[
 
     # The compute closure stores into `c` itself, so `out_d` is its `c`.
     @inline(.always)
-    fn identity_fn[
+    def identity_fn[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) -> SIMD[_dtype, width]:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -224,7 +224,7 @@ fn _run_case[
     _ = out_d^
 
 
-fn _assert_matches_direct[
+def _assert_matches_direct[
     M_static: Int, N_static: Int
 ](
     direct_h: HostBuffer[.float32],
@@ -262,7 +262,7 @@ fn _assert_matches_direct[
     assert_equal(clobbered, 0)
 
 
-fn main() raises:
+def main() raises:
     seed(0)
     var ctx = DeviceContext()
     comptime assert (

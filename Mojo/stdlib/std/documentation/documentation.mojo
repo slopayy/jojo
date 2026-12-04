@@ -21,7 +21,7 @@ These are Mojo built-ins, so you don't need to import them.
 # ===-------------------------------------------------------------------===#
 
 
-fn doc_hidden():
+def doc_hidden():
     """Indicate that the decorated declaration is hidden from documentation
     generation.
 

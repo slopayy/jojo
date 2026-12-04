@@ -20,7 +20,7 @@ from std.testing import assert_equal
 
 
 # CHECK-LABEL: test_convert_e4m3fn_to_e4m3fnuz_basic
-fn test_convert_e4m3fn_to_e4m3fnuz_basic() raises:
+def test_convert_e4m3fn_to_e4m3fnuz_basic() raises:
     print("== test_convert_e4m3fn_to_e4m3fnuz_basic")
     var ctx = DeviceContext()
 
@@ -82,5 +82,5 @@ fn test_convert_e4m3fn_to_e4m3fnuz_basic() raises:
         )
 
 
-fn main() raises:
+def main() raises:
     test_convert_e4m3fn_to_e4m3fnuz_basic()

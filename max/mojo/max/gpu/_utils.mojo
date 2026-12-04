@@ -25,7 +25,7 @@ from std.utils import StaticTuple
 
 
 @inline(.always)
-fn to_llvm_shared_cluster_mem_ptr[
+def to_llvm_shared_cluster_mem_ptr[
     type: AnyType
 ](
     ptr: Pointer[type, address_space=.SHARED_CLUSTER, ...]
@@ -41,7 +41,7 @@ fn to_llvm_shared_cluster_mem_ptr[
 
 
 @inline(.always)
-fn to_llvm_global_mem_ptr[
+def to_llvm_global_mem_ptr[
     type: AnyType
 ](ptr: Pointer[type, address_space=.GLOBAL, ...]) -> __mlir_type.`!llvm.ptr<1>`:
     """Cast global memory pointer to LLVMPointer Type.
@@ -58,7 +58,7 @@ fn to_llvm_global_mem_ptr[
 
 
 @inline(.always)
-fn to_llvm_shared_mem_ptr[
+def to_llvm_shared_mem_ptr[
     type: AnyType
 ](ptr: Pointer[type, address_space=.SHARED, ...]) -> __mlir_type.`!llvm.ptr<3>`:
     """Cast shared memory pointer to LLVMPointer Type.
@@ -75,7 +75,7 @@ fn to_llvm_shared_mem_ptr[
 
 
 @inline(.always)
-fn to_llvm_ptr[
+def to_llvm_ptr[
     type: AnyType
 ](ptr: Pointer[type, ...]) -> __mlir_type.`!llvm.ptr`:
     """Cast a pointer to LLVMPointer Type.
@@ -92,7 +92,7 @@ fn to_llvm_ptr[
 
 
 @inline(.always)
-fn to_i32(val: Int32) -> __mlir_type.i32:
+def to_i32(val: Int32) -> __mlir_type.i32:
     """Cast Scalar I32 value into MLIR i32.
 
     Args:
@@ -107,7 +107,7 @@ fn to_i32(val: Int32) -> __mlir_type.i32:
 
 
 @inline(.always)
-fn to_i16(val: UInt16) -> __mlir_type.i16:
+def to_i16(val: UInt16) -> __mlir_type.i16:
     """Cast a scalar UInt16 value into MLIR i16.
 
     Args:
@@ -122,7 +122,7 @@ fn to_i16(val: UInt16) -> __mlir_type.i16:
 
 
 @inline(.always)
-fn to_i64(val: Int64) -> __mlir_type.i64:
+def to_i64(val: Int64) -> __mlir_type.i64:
     """Cast Scalar I64 value into MLIR i64.
 
     Args:
@@ -175,7 +175,7 @@ comptime dtype_to_llvm_type[dtype: DType] = _dtype_to_llvm_type_i64[dtype]
 
 
 @inline(.nodebug)
-fn _dtype_to_llvm_type_str[dtype: DType]() -> StaticString:
+def _dtype_to_llvm_type_str[dtype: DType]() -> StaticString:
     comptime match dtype:
         case .float32:
             return "f32"
@@ -194,7 +194,7 @@ fn _dtype_to_llvm_type_str[dtype: DType]() -> StaticString:
 
 
 @inline(.nodebug)
-fn _get_llvm_struct_fields[n: Int, dtype: DType]() -> StaticString:
+def _get_llvm_struct_fields[n: Int, dtype: DType]() -> StaticString:
     comptime s = _dtype_to_llvm_type_str[dtype]()
     comptime if n == 1:
         return s
@@ -214,7 +214,7 @@ comptime llvm_struct_dtype_splat_type[
 
 
 @inline(.always)
-fn simd_to_llvm_struct[
+def simd_to_llvm_struct[
     dtype: DType, n: Int
 ](simd: SIMD[dtype, n]) -> llvm_struct_dtype_splat_type[dtype, n]:
     """Repack a SIMD value to a `!llvm.struct`.
@@ -264,7 +264,7 @@ fn simd_to_llvm_struct[
 
 
 @inline(.nodebug)
-fn _dtype_to_pop_scalar_str[dtype: DType]() -> StaticString:
+def _dtype_to_pop_scalar_str[dtype: DType]() -> StaticString:
     comptime match dtype:
         case .bool:
             return "!kgen.scalar<bool>"
@@ -309,7 +309,7 @@ fn _dtype_to_pop_scalar_str[dtype: DType]() -> StaticString:
 
 
 @inline(.nodebug)
-fn _get_kgen_struct_fields[n: Int, dtype: DType]() -> StaticString:
+def _get_kgen_struct_fields[n: Int, dtype: DType]() -> StaticString:
     comptime s = _dtype_to_pop_scalar_str[dtype]()
     comptime if n == 1:
         return s
@@ -332,7 +332,7 @@ comptime _kgen_pack_splat_type[dtype: DType, n: Int] = __mlir_type[
 
 
 @inline(.always)
-fn llvm_struct_to_simd[
+def llvm_struct_to_simd[
     dtype: DType, n: Int
 ](llvmst: llvm_struct_dtype_splat_type[dtype, n]) -> SIMD[dtype, n]:
     """Repack value of a `!llvm.struct` type to SIMD.
@@ -359,7 +359,7 @@ fn llvm_struct_to_simd[
 
 
 @inline(.always)
-fn array_to_llvm_struct[
+def array_to_llvm_struct[
     dtype: DType, n: Int
 ](array: StaticTuple[Scalar[dtype], n]) -> llvm_struct_dtype_splat_type[
     dtype, n
@@ -411,7 +411,7 @@ fn array_to_llvm_struct[
 
 
 @inline(.always)
-fn llvm_struct_to_array[
+def llvm_struct_to_array[
     dtype: DType, n: Int
 ](llvmst: llvm_struct_dtype_splat_type[dtype, n]) -> StaticTuple[
     Scalar[dtype], n

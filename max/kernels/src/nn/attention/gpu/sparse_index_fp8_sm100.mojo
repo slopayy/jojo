@@ -219,7 +219,7 @@ bits on a large pool while this leaf's own share is unremarkable. See
 
 
 @inline(.always)
-fn _fp8_index_body[
+def _fp8_index_body[
     dtype: DType,
     KOperand: MHAOperand,
     KSOperand: MHAOperand,
@@ -641,7 +641,7 @@ fn _fp8_index_body[
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(_NTHREADS))
 )
-fn _fp8_index_score_kernel_sm100[
+def _fp8_index_score_kernel_sm100[
     dtype: DType,
     KOperand: MHAOperand,
     KSOperand: MHAOperand,
@@ -741,7 +741,7 @@ fn _fp8_index_score_kernel_sm100[
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(_NTHREADS))
 )
-fn _fp8_index_score_kernel_sm100_split[
+def _fp8_index_score_kernel_sm100_split[
     dtype: DType,
     KOperand: MHAOperand,
     KSOperand: MHAOperand,
@@ -842,7 +842,7 @@ fn _fp8_index_score_kernel_sm100_split[
 
 
 @inline(.always)
-fn fp8_index_score_sm100[
+def fp8_index_score_sm100[
     out_dtype: DType,
     output_layout: TensorLayout,
     q_layout: TensorLayout,

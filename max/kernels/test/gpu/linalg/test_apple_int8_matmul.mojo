@@ -54,7 +54,7 @@ from linalg.matmul.gpu.apple.int8_matmul import (
 # ===----------------------------------------------------------------------=== #
 
 
-fn _host_quant_rows(
+def _host_quant_rows(
     fp: HostBuffer[.float32],
     q: HostBuffer[.int8],
     scale: HostBuffer[.float32],
@@ -73,7 +73,7 @@ fn _host_quant_rows(
             q[i * cols + j] = Int8(qi)
 
 
-fn _fill_fp32(buf: HostBuffer[.float32], count: Int, lo: Float64, hi: Float64):
+def _fill_fp32(buf: HostBuffer[.float32], count: Int, lo: Float64, hi: Float64):
     for i in range(count):
         buf[i] = random_float64(lo, hi).cast[.float32]()
 
@@ -83,7 +83,7 @@ fn _fill_fp32(buf: HostBuffer[.float32], count: Int, lo: Float64, hi: Float64):
 # ===----------------------------------------------------------------------=== #
 
 
-fn _run_gemm_vs_quant_ref[
+def _run_gemm_vs_quant_ref[
     with_bias: Bool
 ](
     ctx: DeviceContext,
@@ -175,7 +175,7 @@ fn _run_gemm_vs_quant_ref[
 # ===----------------------------------------------------------------------=== #
 
 
-fn _run_act_quant(ctx: DeviceContext, M: Int, K: Int, name: String) raises:
+def _run_act_quant(ctx: DeviceContext, M: Int, K: Int, name: String) raises:
     print("== stage2 act-quant", name, M, "x", K)
 
     var af = ctx.enqueue_create_host_buffer[.bfloat16](M * K)
@@ -229,7 +229,7 @@ fn _run_act_quant(ctx: DeviceContext, M: Int, K: Int, name: String) raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn _run_end_to_end(
+def _run_end_to_end(
     ctx: DeviceContext, M: Int, N: Int, K: Int, name: String
 ) raises:
     print("== stage3 e2e", name, M, "x", N, "x", K)
@@ -309,7 +309,7 @@ fn _run_end_to_end(
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_gemm(ctx: DeviceContext) raises:
+def test_gemm(ctx: DeviceContext) raises:
     seed(0)
     # Clean interior.
     _run_gemm_vs_quant_ref[False](ctx, 64, 64, 64, "clean-single-tile")
@@ -343,21 +343,21 @@ fn test_gemm(ctx: DeviceContext) raises:
     )
 
 
-fn test_act_quant(ctx: DeviceContext) raises:
+def test_act_quant(ctx: DeviceContext) raises:
     seed(1)
     _run_act_quant(ctx, 64, 3072, "klein-K3072")
     _run_act_quant(ctx, 100, 512, "ragged-m")
     _run_act_quant(ctx, 8, 12288, "klein-K12288")
 
 
-fn test_end_to_end(ctx: DeviceContext) raises:
+def test_end_to_end(ctx: DeviceContext) raises:
     seed(2)
     _run_end_to_end(ctx, 128, 256, 128, "clean")
     _run_end_to_end(ctx, 100, 200, 64, "ragged")
     _run_end_to_end(ctx, 64, 3072, 3072, "klein-attn")
 
 
-fn main() raises:
+def main() raises:
     var ctx = DeviceContext()
     if ctx.compute_capability() != 5:
         print("SKIP: Apple M5 (compute_capability == 5) required")

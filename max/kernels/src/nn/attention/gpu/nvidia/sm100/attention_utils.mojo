@@ -128,7 +128,7 @@ comptime MBarType = SharedMemPointer[SharedMemBarrier]
 
 
 @inline(.always)
-fn attn_tmem_addr[cluster_size: Int]() -> UInt32:
+def attn_tmem_addr[cluster_size: Int]() -> UInt32:
     """Returns the TMEM base, 0, as a value ptxas cannot fold.
 
     A literal 0 makes ptxas rebuild every TMEM operand per `tcgen05.mma` (an
@@ -167,7 +167,7 @@ fn attn_tmem_addr[cluster_size: Int]() -> UInt32:
 
 
 @inline(.always)
-fn assert_sm_exclusive_smem[smem_bytes: Int]():
+def assert_sm_exclusive_smem[smem_bytes: Int]():
     """Asserts that a second CTA of this kernel cannot be co-resident on the
     SM: with less than half the SM's shared memory, two CTAs would share the
     unallocated TMEM at address 0."""
@@ -181,7 +181,7 @@ fn assert_sm_exclusive_smem[smem_bytes: Int]():
 # nn.attention.mha_operand and re-exported via the import above.
 
 
-fn extract_power_of_two(N: Int, i: Int) -> Int:
+def extract_power_of_two(N: Int, i: Int) -> Int:
     """Returns the `i`-th power-of-two component when decomposing `N` into decreasing powers of two.
     """
     var pt = prev_power_of_two(N)
@@ -192,7 +192,7 @@ fn extract_power_of_two(N: Int, i: Int) -> Int:
     return pt
 
 
-fn cumulative_power_of_two(N: Int, i: Int) -> Int:
+def cumulative_power_of_two(N: Int, i: Int) -> Int:
     """Returns the cumulative sum of the first `i` power-of-two components of `N`.
     """
     var acc = 0
@@ -207,7 +207,7 @@ fn cumulative_power_of_two(N: Int, i: Int) -> Int:
 # Final call is with `pow_two == 0` (which isn't a power of 2)
 # to enable use of this function with pipelining.
 @inline(.nodebug)
-fn break_into_powers_of_two[
+def break_into_powers_of_two[
     N: Int,
     *,
     max_value: Int = 128,
@@ -242,7 +242,7 @@ fn break_into_powers_of_two[
 
 
 @inline(.always)
-fn o_store_tma_blocks_per_op[
+def o_store_tma_blocks_per_op[
     output_type: DType,
     output_swizzle_mode: TensorMapSwizzle,
     ov_depth: Int,
@@ -282,7 +282,7 @@ fn o_store_tma_blocks_per_op[
 
 
 @inline(.always)
-fn opaque_u32(x: UInt32) -> UInt32:
+def opaque_u32(x: UInt32) -> UInt32:
     """Returns `x` through a copy LLVM can neither hoist nor merge.
 
     Epilogue addresses derive only from the thread's row, so LLVM hoists them
@@ -300,7 +300,7 @@ fn opaque_u32(x: UInt32) -> UInt32:
 
 
 @inline(.always)
-fn o_smem_chunk_offset[
+def o_smem_chunk_offset[
     dtype: DType,
     swizzle_mode: TensorMapSwizzle,
     rows: Int,
@@ -322,14 +322,14 @@ fn o_smem_chunk_offset[
     return blk * rows * K + make_swizzle[dtype, swizzle_mode]()(r * K + c * cw)
 
 
-fn _o_split_band[esz: Int](ov: Int, P: Int, block_bytes: Int) -> Int:
+def _o_split_band[esz: Int](ov: Int, P: Int, block_bytes: Int) -> Int:
     """Widest partition band (columns) of the 1Q split-K reduce-scatter when
     its unit is one `block_bytes`-wide O-store block."""
     var K = block_bytes // esz
     return ceildiv(ceildiv(ov, K), P) * K
 
 
-fn fa4_o_store_swizzle[
+def fa4_o_store_swizzle[
     output_type: DType, config: FA4Config
 ]() -> TensorMapSwizzle:
     """Swizzle of the FA4 O-TMA store, i.e. its block width.
@@ -377,7 +377,7 @@ fn fa4_o_store_swizzle[
 
 
 @inline(.always)
-fn pack_row[
+def pack_row[
     n: Int, //, output_type: DType, w: Int, start: Int = 0
 ](o_vals: Array[Float32, n]) -> SIMD[.uint32, 4]:
     """Cast the `w` f32 O lanes `o_vals[start : start + w]` to `output_type` and
@@ -428,7 +428,7 @@ fn pack_row[
 
 
 @inline(.always)
-fn blasst_vote_unanimous(
+def blasst_vote_unanimous(
     blasst_vote: SharedMemPointer[UInt8], wg: UInt32, phase: UInt32
 ) -> Bool:
     """Reads the BLASST per-warp skip votes for `(wg, phase)` and ANDs them.
@@ -452,7 +452,7 @@ fn blasst_vote_unanimous(
 
 
 @inline(.always)
-fn scale_pack_o_row[
+def scale_pack_o_row[
     n: Int, //, output_type: DType, w: Int, start: Int = 0
 ](o_vals: Array[Float32, n], inv_row_sum: Float32) -> SIMD[
     DType.uint32, w // 2
@@ -495,7 +495,7 @@ fn scale_pack_o_row[
 
 
 @inline(.always)
-fn combine_pack_o_row[
+def combine_pack_o_row[
     n: Int, //, output_type: DType
 ](
     own: Array[Float32, n],
@@ -524,7 +524,7 @@ fn combine_pack_o_row[
 
 
 @inline(.always)
-fn st_shared_v4_b32[
+def st_shared_v4_b32[
     dtype: DType,
     //,
 ](
@@ -569,7 +569,7 @@ fn st_shared_v4_b32[
 
 
 @inline(.always)
-fn store_p_quadrant[
+def store_p_quadrant[
     cols: Int,  # quadrant width; must equal BN // 4
     p_type: DType,
     //,
@@ -632,14 +632,14 @@ fn store_p_quadrant[
 
 
 @inline(.always)
-fn _tmem_offset(dtype_size: Int, *, MMA_N: Int, m_mma: Int, n_mma: Int) -> Int:
+def _tmem_offset(dtype_size: Int, *, MMA_N: Int, m_mma: Int, n_mma: Int) -> Int:
     var row = 16 * m_mma
     var col = (MMA_N * n_mma * dtype_size) // 4
     return (row << 16) + col
 
 
 @inline(.always)
-fn _tmem_offset[dtype: DType, *, MMA_N: Int, m_mma: Int, n_mma: Int]() -> Int:
+def _tmem_offset[dtype: DType, *, MMA_N: Int, m_mma: Int, n_mma: Int]() -> Int:
     comptime linear = _tmem_offset(
         size_of[dtype](), MMA_N=MMA_N, m_mma=m_mma, n_mma=n_mma
     )
@@ -667,16 +667,16 @@ struct TMemTile[
     var tmem_addr: UInt32
 
     @inline(.always)
-    fn __init__(out self, tmem_addr: UInt32):
+    def __init__(out self, tmem_addr: UInt32):
         self.tmem_addr = tmem_addr
 
     @inline(.always)
-    fn __getitem__(self, i: UInt32) -> Self:
+    def __getitem__(self, i: UInt32) -> Self:
         # TMEM columns are 32-bit words; `BN` counts elements.
         return {self.tmem_addr + i * UInt32(Self.BN * Self.dtype_size // 4)}
 
     @inline(.always)
-    fn offset[m_mma: Int, n_mma: Int](self) -> UInt32:
+    def offset[m_mma: Int, n_mma: Int](self) -> UInt32:
         comptime if m_mma == 0 and n_mma == 0:
             return self.tmem_addr
         else:
@@ -687,7 +687,7 @@ struct TMemTile[
             return self.tmem_addr + UInt32(linear)
 
     @inline(.always)
-    fn load_async(
+    def load_async(
         self,
         out dst: Array[Scalar[Self.dtype], Self.BN],
     ):
@@ -701,7 +701,7 @@ struct TMemTile[
 
         # `pow_two` and `offset` count words, not elements.
         @inline(.always)
-        fn load_fn[pow_two: Int, offset: Int]() {var, mut dst}:
+        def load_fn[pow_two: Int, offset: Int]() {var, mut dst}:
             comptime if pow_two > 0:
                 comptime if per_word == 1:
                     var frag0 = tcgen05_ld[
@@ -733,11 +733,11 @@ struct TMemTile[
         break_into_powers_of_two[N=repeat, max_value=128](load_fn)
 
     @inline(.always)
-    fn store_async[
+    def store_async[
         src_type: DType
     ](self, src: LocalTensor[src_type, row_major[Self.BN](), _]):
         @inline(.always)
-        fn store_fn[pow_two: Int, offset: Int]() {var}:
+        def store_fn[pow_two: Int, offset: Int]() {var}:
             comptime if pow_two > 0:
                 comptime frag_width = pow_two * Self.dtype_size // 4
                 var frag = Array[UInt32, frag_width](uninitialized=True)
@@ -791,13 +791,13 @@ struct TMemTile[
         break_into_powers_of_two[N=Self.BN, max_value=128](store_fn)
 
     @inline(.always)
-    fn store_async[
+    def store_async[
         src_type: DType,
         src_len: Int,
         src_offset: Int = 0,
     ](self, src: Array[Scalar[src_type], src_len]):
         @inline(.always)
-        fn store_fn[pow_two: Int, offset: Int]() {var, imm src}:
+        def store_fn[pow_two: Int, offset: Int]() {var, imm src}:
             comptime if pow_two > 0:
                 comptime frag_width = pow_two * Self.dtype_size // 4
                 var frag = Array[UInt32, frag_width](uninitialized=True)
@@ -1022,7 +1022,7 @@ struct SM100TensorAccumulator[
 
     @staticmethod
     @inline(.nodebug)
-    fn mma[
+    def mma[
         *, stage_idx: Int = 0
     ](
         a: Self.AInput,
@@ -1206,7 +1206,7 @@ struct SM100TensorAccumulator[
 
     @staticmethod
     @inline(.nodebug)
-    fn mma_maybe_partial_k[
+    def mma_maybe_partial_k[
         *, stage_idx: Int = 0
     ](
         a: Self.AInput,
@@ -1349,7 +1349,7 @@ struct SM100TensorAccumulator[
                 )
 
 
-fn _build_mma[
+def _build_mma[
     *, a_tmem: Bool, ws: Bool, partial: Bool
 ](
     kind: String,
@@ -1499,7 +1499,7 @@ fn _build_mma[
 
 
 @inline(.nodebug)
-fn bulk_mma[
+def bulk_mma[
     kind: UMMAKind,
     //,
     layout_a: Layout,
@@ -1560,7 +1560,7 @@ fn bulk_mma[
 
 
 @inline(.nodebug)
-fn bulk_mma[
+def bulk_mma[
     kind: UMMAKind,
     //,
     layout_b: Layout,
@@ -1620,7 +1620,7 @@ fn bulk_mma[
 
 
 @inline(.nodebug)
-fn bulk_mma_partial[
+def bulk_mma_partial[
     kind: UMMAKind,
     //,
     layout_b: Layout,
@@ -1696,7 +1696,7 @@ fn bulk_mma_partial[
 
 
 @inline(.nodebug)
-fn bulk_mma_ss_partial[
+def bulk_mma_ss_partial[
     kind: UMMAKind,
     //,
     layout_a: Layout,
@@ -1786,7 +1786,7 @@ fn bulk_mma_ss_partial[
 
 
 @inline(.always)
-fn bulk_mma_ws[
+def bulk_mma_ws[
     kind: UMMAKind,
     a_dtype: DType,
     b_dtype: DType,
@@ -1897,7 +1897,7 @@ fn bulk_mma_ws[
 
 
 @inline(.always)
-fn bulk_mma_ws_ts[
+def bulk_mma_ws_ts[
     kind: UMMAKind,
     b_dtype: DType,
     *,
@@ -1981,7 +1981,7 @@ fn bulk_mma_ws_ts[
 
 
 @inline(.always)
-fn bulk_mma_ws_partial[
+def bulk_mma_ws_partial[
     kind: UMMAKind,
     a_dtype: DType,
     b_dtype: DType,
@@ -2101,7 +2101,7 @@ fn bulk_mma_ws_partial[
 
 
 @inline(.always)
-fn bulk_mma_ws_ts_partial[
+def bulk_mma_ws_ts_partial[
     kind: UMMAKind,
     b_dtype: DType,
     *,
@@ -2195,7 +2195,7 @@ fn bulk_mma_ws_ts_partial[
 
 
 @inline(.always)
-fn llvm_opaque_tid() -> UInt32:
+def llvm_opaque_tid() -> UInt32:
     """Returns `tid.x` via a read LLVM may not CSE with any other `tid.x` read.
 
     The point is the NON-merging, not the value: a single hoisted `tid.x` read
@@ -2230,7 +2230,7 @@ fn llvm_opaque_tid() -> UInt32:
 
 
 @inline(.always)
-fn intrin_ftz[intrin: String](a: Float32, b: Float32) -> Float32:
+def intrin_ftz[intrin: String](a: Float32, b: Float32) -> Float32:
     """Wraps a flush-to-zero (FTZ) binary float32 PTX intrinsic."""
     return inlined_assembly[
         String(intrin, ".ftz.f32 $0, $1, $2;"),
@@ -2241,7 +2241,7 @@ fn intrin_ftz[intrin: String](a: Float32, b: Float32) -> Float32:
 
 
 @inline(.always)
-fn intrin[intrin: String](a: Float32, b: Float32, c: Float32) -> Float32:
+def intrin[intrin: String](a: Float32, b: Float32, c: Float32) -> Float32:
     """Wraps a ternary float32 PTX intrinsic (e.g. `max.f32`)."""
     return inlined_assembly[
         String(intrin, ".f32 $0, $1, $2, $3;"),
@@ -2252,7 +2252,7 @@ fn intrin[intrin: String](a: Float32, b: Float32, c: Float32) -> Float32:
 
 
 @inline(.always)
-fn intrin_ftz_x2[
+def intrin_ftz_x2[
     intrin: String
 ](a: SIMD[.float32, 2], b: SIMD[.float32, 2]) -> SIMD[.float32, 2]:
     """Wraps a flush-to-zero (FTZ) binary `f32x2` PTX intrinsic."""
@@ -2265,7 +2265,7 @@ fn intrin_ftz_x2[
 
 
 @inline(.always)
-fn add_ftz(a: Float32, b: Float32) -> Float32:
+def add_ftz(a: Float32, b: Float32) -> Float32:
     """Returns the flush-to-zero sum of two float32 values.
 
     Args:
@@ -2276,7 +2276,7 @@ fn add_ftz(a: Float32, b: Float32) -> Float32:
 
 
 @inline(.always)
-fn sub_ftz(a: Float32, b: Float32) -> Float32:
+def sub_ftz(a: Float32, b: Float32) -> Float32:
     """Returns the flush-to-zero difference of two float32 values.
 
     Args:
@@ -2287,25 +2287,25 @@ fn sub_ftz(a: Float32, b: Float32) -> Float32:
 
 
 @inline(.always)
-fn mul_ftz(a: Float32, b: Float32) -> Float32:
+def mul_ftz(a: Float32, b: Float32) -> Float32:
     """Returns the flush-to-zero product of two float32 values."""
     return intrin_ftz["mul"](a, b)
 
 
 @inline(.always)
-fn max_ftz(a: Float32, b: Float32) -> Float32:
+def max_ftz(a: Float32, b: Float32) -> Float32:
     """Returns the flush-to-zero maximum of two float32 values."""
     return intrin_ftz["max"](a, b)
 
 
 @inline(.always)
-fn max_ftz(a: Float32, b: Float32, c: Float32) -> Float32:
+def max_ftz(a: Float32, b: Float32, c: Float32) -> Float32:
     """Returns the flush-to-zero maximum of three float32 values."""
     return intrin["max.ftz"](a, b, c)
 
 
 @inline(.always)
-fn add_ftz(a: SIMD[.float32, 2], b: SIMD[.float32, 2]) -> SIMD[.float32, 2]:
+def add_ftz(a: SIMD[.float32, 2], b: SIMD[.float32, 2]) -> SIMD[.float32, 2]:
     """Returns the flush-to-zero sum of two `f32x2` vectors.
 
     Args:
@@ -2316,7 +2316,7 @@ fn add_ftz(a: SIMD[.float32, 2], b: SIMD[.float32, 2]) -> SIMD[.float32, 2]:
 
 
 @inline(.always)
-fn sub_ftz(a: SIMD[.float32, 2], b: SIMD[.float32, 2]) -> SIMD[.float32, 2]:
+def sub_ftz(a: SIMD[.float32, 2], b: SIMD[.float32, 2]) -> SIMD[.float32, 2]:
     """Returns the flush-to-zero difference of two `f32x2` vectors.
 
     Args:
@@ -2327,13 +2327,13 @@ fn sub_ftz(a: SIMD[.float32, 2], b: SIMD[.float32, 2]) -> SIMD[.float32, 2]:
 
 
 @inline(.always)
-fn mul_ftz(a: SIMD[.float32, 2], b: SIMD[.float32, 2]) -> SIMD[.float32, 2]:
+def mul_ftz(a: SIMD[.float32, 2], b: SIMD[.float32, 2]) -> SIMD[.float32, 2]:
     """Returns the flush-to-zero product of two `f32x2` vectors."""
     return intrin_ftz_x2["mul"](a, b)
 
 
 @inline(.always)
-fn add_ftz_rm(a: SIMD[.float32, 2], b: SIMD[.float32, 2]) -> SIMD[.float32, 2]:
+def add_ftz_rm(a: SIMD[.float32, 2], b: SIMD[.float32, 2]) -> SIMD[.float32, 2]:
     """Returns the round-to-nearest-even flush-to-zero sum of two `f32x2` vectors.
 
     Args:
@@ -2344,7 +2344,7 @@ fn add_ftz_rm(a: SIMD[.float32, 2], b: SIMD[.float32, 2]) -> SIMD[.float32, 2]:
 
 
 @inline(.always)
-fn relu_cvt_bf16x2(hi: Float32, lo: Float32) -> SIMD[.bfloat16, 2]:
+def relu_cvt_bf16x2(hi: Float32, lo: Float32) -> SIMD[.bfloat16, 2]:
     """Returns `{relu(lo), relu(hi)}` as a packed `bf16x2`, in one instruction.
 
     `cvt.rn.relu.bf16x2.f32` fuses the clamp-at-zero into the narrowing convert
@@ -2373,12 +2373,12 @@ fn relu_cvt_bf16x2(hi: Float32, lo: Float32) -> SIMD[.bfloat16, 2]:
 
 
 @inline(.always)
-fn fma_ftz(a: Float32, b: Float32, c: Float32) -> Float32:
+def fma_ftz(a: Float32, b: Float32, c: Float32) -> Float32:
     return intrin["fma.rn.ftz"](a, b, c)
 
 
 @inline(.always)
-fn fma_ftz(
+def fma_ftz(
     a: SIMD[.float32, 2],
     b: SIMD[.float32, 2],
     c: SIMD[.float32, 2],
@@ -2393,7 +2393,7 @@ fn fma_ftz(
     ](a, b, c)
 
 
-fn _ptx_f32_literal[value: Float32]() -> String:
+def _ptx_f32_literal[value: Float32]() -> String:
     """Formats `value` as a PTX `0f`-prefixed 32-bit float literal.
 
     PTX spells a float immediate as its raw IEEE-754 bit pattern in exactly
@@ -2418,7 +2418,7 @@ fn _ptx_f32_literal[value: Float32]() -> String:
     return lit
 
 
-fn _mask_select8_asm[byte_idx: Int]() -> String:
+def _mask_select8_asm[byte_idx: Int]() -> String:
     """Builds the PTX body for `mask_select8`.
 
     Emits bits 0-6 as 7 `and.b32` + `setp.eq.u32 ...,0` followed by 7
@@ -2471,7 +2471,7 @@ fn _mask_select8_asm[byte_idx: Int]() -> String:
 
 
 @inline(.always)
-fn mask_select8[
+def mask_select8[
     byte_idx: Int
 ](
     s0: Float32,
@@ -2538,7 +2538,7 @@ fn mask_select8[
 
 
 @inline(.always)
-fn exp2_emulation[
+def exp2_emulation[
     use_exp2_emulation: Bool = True
 ](x: SIMD[.float32, 2]) -> SIMD[.float32, 2]:
     """Computes `2^x` for an `f32x2` vector via a degree-3 polynomial approximation.
@@ -2580,7 +2580,7 @@ fn exp2_emulation[
 
 
 @inline(.always)
-fn elect_mma_arrive[
+def elect_mma_arrive[
     cta_group: Int = 1
 ](mbar_ptr: ImmPointer[address_space=.SHARED, ...], elect: Int32,):
     """Arrive at the mbar pointer for the MMA instruction.
@@ -2614,7 +2614,7 @@ fn elect_mma_arrive[
 
 
 @inline(.always)
-fn expect_bytes_pred(
+def expect_bytes_pred(
     mbar_ptr: UnsafePointer[address_space=.SHARED, ...],
     bytes: Int32,
     pred: Int32,
@@ -2655,7 +2655,7 @@ fn expect_bytes_pred(
 
 
 @inline(.always)
-fn store_global_pred[
+def store_global_pred[
     dtype: DType,
     address_space: AddressSpace,
     //,
@@ -2727,7 +2727,7 @@ fn store_global_pred[
 
 
 @inline(.always)
-fn maximum[
+def maximum[
     BN: Int, //, *, width: Int = 4
 ](x: Array[Float32, BN], out res: StaticTuple[Float32, width],):
     """Reduces `BN` float32 scores into `width` lane-maxima using FTZ max."""
@@ -2770,7 +2770,7 @@ fn maximum[
 
 
 @inline(.always)
-fn maximum[
+def maximum[
     BN: Int, //, *, width: Int = 4
 ](
     x: Array[Float32, BN],
@@ -2804,19 +2804,19 @@ fn maximum[
 
 
 @inline(.always)
-fn maximum(x: StaticTuple[Float32, 4]) -> Float32:
+def maximum(x: StaticTuple[Float32, 4]) -> Float32:
     """Returns the maximum of four float32 values packed in a `StaticTuple`."""
     return max_ftz(max_ftz(x[0], x[1], x[2]), x[3])
 
 
 @inline(.always)
-fn maximum(x: StaticTuple[Float32, 4], init: Float32) -> Float32:
+def maximum(x: StaticTuple[Float32, 4], init: Float32) -> Float32:
     """Returns the FTZ maximum of a `StaticTuple[4]` and an initial value."""
     return max_ftz(max_ftz(x[0], x[1], x[2]), x[3], init)
 
 
 @inline(.always)
-fn maximum(x: StaticTuple[Float32, 8]) -> Float32:
+def maximum(x: StaticTuple[Float32, 8]) -> Float32:
     """Returns the maximum of eight float32 values packed in a `StaticTuple`."""
     var a = max_ftz(x[0], x[1], x[2])
     var b = max_ftz(x[3], x[4], x[5])
@@ -2825,7 +2825,7 @@ fn maximum(x: StaticTuple[Float32, 8]) -> Float32:
 
 
 @inline(.always)
-fn maximum(x: StaticTuple[Float32, 8], init: Float32) -> Float32:
+def maximum(x: StaticTuple[Float32, 8], init: Float32) -> Float32:
     """Returns the FTZ maximum of a `StaticTuple[8]` and an initial value."""
     var a = max_ftz(init, x[0], x[1])
     var b = max_ftz(x[2], x[3], x[4])
@@ -2834,7 +2834,7 @@ fn maximum(x: StaticTuple[Float32, 8], init: Float32) -> Float32:
 
 
 @inline(.always)
-fn sum[
+def sum[
     dtype: DType, BN: Int, //, *, width: Int = 8
 ](x: LocalTensor[dtype, row_major[BN](), _]) -> SIMD[dtype, 2]:
     """Reduces a `BN`-element local tensor into a width-2 SIMD vector via vectorized accumulation.
@@ -2888,26 +2888,26 @@ struct StagedPipeline[num_kv_stages: Int, num_qk_stages: Int = 1](
     var state: PipelineState[Self.num_kv_stages]
 
     @inline(.always)
-    fn __init__(out self, mbar: MBarType):
+    def __init__(out self, mbar: MBarType):
         self.mbar = mbar
         self.state = {}
 
     @inline(.always)
-    fn producer_mbar[qk_stage: Int = 0](self) -> MBarType:
+    def producer_mbar[qk_stage: Int = 0](self) -> MBarType:
         var idx: UInt32 = self.state.index()
         return self.mbar + UInt32(Self.num_qk_stages) * idx + qk_stage
 
     @inline(.always)
-    fn consumer_mbar[qk_stage: Int = 0](self, idx: UInt32) -> MBarType:
+    def consumer_mbar[qk_stage: Int = 0](self, idx: UInt32) -> MBarType:
         comptime const_offset = qk_stage + Self.num_stages
         return self.mbar + UInt32(Self.num_qk_stages) * idx + const_offset
 
     @inline(.always)
-    fn consumer_mbar[qk_stage: Int = 0](self) -> MBarType:
+    def consumer_mbar[qk_stage: Int = 0](self) -> MBarType:
         return self.consumer_mbar[qk_stage](self.state.index())
 
     @inline(.nodebug)
-    fn producer_acquire[qk_stage: Int = Self.num_qk_stages - 1](self):
+    def producer_acquire[qk_stage: Int = Self.num_qk_stages - 1](self):
         """Wait until consumer has released the buffer for this stage.
 
         Parameters:
@@ -2917,7 +2917,7 @@ struct StagedPipeline[num_kv_stages: Int, num_qk_stages: Int = 1](
         self.consumer_mbar[qk_stage]()[].wait(self.state.phase())
 
     @inline(.nodebug)
-    fn consumer_wait[qk_stage: Int = Self.num_qk_stages - 1](self):
+    def consumer_wait[qk_stage: Int = Self.num_qk_stages - 1](self):
         """Wait for producer to complete this stage.
 
         Parameters:
@@ -2927,7 +2927,7 @@ struct StagedPipeline[num_kv_stages: Int, num_qk_stages: Int = 1](
         self.producer_mbar[qk_stage]()[].wait(self.state.phase())
 
     @inline(.nodebug)
-    fn consumer_release[
+    def consumer_release[
         qk_stage: Int = Self.num_qk_stages - 1
     ](mut self, e: Int32):
         """Release the buffer after consuming this stage.
@@ -2946,7 +2946,7 @@ struct StagedPipeline[num_kv_stages: Int, num_qk_stages: Int = 1](
             self.state.step()
 
     @inline(.nodebug)
-    fn consumer_release_at(self, idx: UInt32, e: Int32):
+    def consumer_release_at(self, idx: UInt32, e: Int32):
         """Release a specific stage without stepping the pipeline state.
 
         Used for deferred V release in shared KV mode: V_{n-1} must be
@@ -2964,7 +2964,7 @@ struct StagedPipeline[num_kv_stages: Int, num_qk_stages: Int = 1](
 
     @staticmethod
     @inline(.always)
-    fn num_mbars() -> UInt32:
+    def num_mbars() -> UInt32:
         return UInt32(2 * Self.num_qk_stages * Self.num_kv_stages)
 
 
@@ -3000,7 +3000,7 @@ struct TMADestination[dtype: DType, smem_elems: Int](TrivialRegisterPassable):
     var smem: Self.SmemType
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         mbar: MBarType,
         smem: Self.SmemType,
@@ -3059,7 +3059,7 @@ struct TMAProducerPipeline[dtype: DType, config: FA4Config, is_k: Bool = True](
     var smem: Self.SMemType
 
     @inline(.always)
-    fn __init__(out self, mbar: MBarType, smem: Self.SMemType):
+    def __init__(out self, mbar: MBarType, smem: Self.SMemType):
         comptime if Self.is_k:
             comptime assert (
                 Self.config.padded_qk_depth % Self.config.num_qk_stages == 0
@@ -3069,7 +3069,7 @@ struct TMAProducerPipeline[dtype: DType, config: FA4Config, is_k: Bool = True](
         self.pipeline.state._phase = 1
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         pipeline: StagedPipeline[
             Self.config.num_kv_stages, Self.num_qk_stages_effective
@@ -3085,7 +3085,7 @@ struct TMAProducerPipeline[dtype: DType, config: FA4Config, is_k: Bool = True](
         self.pipeline.state._phase = 1
 
     @inline(.always)
-    fn get_smem[*, qk_stage: Int = 0](self) -> Self.SMemType:
+    def get_smem[*, qk_stage: Int = 0](self) -> Self.SMemType:
         """Get smem pointer for current stage.
 
         Parameters:
@@ -3106,7 +3106,7 @@ struct TMAProducerPipeline[dtype: DType, config: FA4Config, is_k: Bool = True](
             return self.smem + dyn_offset
 
     @inline(.always)
-    fn get_tile[*, qk_stage: Int = 0](self) -> Self.PairType:
+    def get_tile[*, qk_stage: Int = 0](self) -> Self.PairType:
         """Get TMA destination for this stage.
 
         Parameters:
@@ -3121,7 +3121,7 @@ struct TMAProducerPipeline[dtype: DType, config: FA4Config, is_k: Bool = True](
         return {p_mbar, smem}
 
     @inline(.always)
-    fn get_tile[*, qk_stage: Int = 0](self, e: Int32) -> Self.PairType:
+    def get_tile[*, qk_stage: Int = 0](self, e: Int32) -> Self.PairType:
         """Get TMA destination with optional expect_bytes.
 
         Parameters:
@@ -3142,7 +3142,7 @@ struct TMAProducerPipeline[dtype: DType, config: FA4Config, is_k: Bool = True](
         return {p_mbar, smem}
 
     @inline(.always)
-    fn acquire[*, qk_stage: Int = 0](self):
+    def acquire[*, qk_stage: Int = 0](self):
         """Wait for consumer to release the buffer.
 
         Parameters:
@@ -3151,7 +3151,7 @@ struct TMAProducerPipeline[dtype: DType, config: FA4Config, is_k: Bool = True](
         self.pipeline.producer_acquire[qk_stage]()
 
     @inline(.always)
-    fn commit_step(mut self):
+    def commit_step(mut self):
         """Step the pipeline. Commit is handled by tma_op.async_copy."""
         self.pipeline.state.step()
 
@@ -3159,31 +3159,31 @@ struct TMAProducerPipeline[dtype: DType, config: FA4Config, is_k: Bool = True](
     comptime KPairType = Self.PairType  # Alias for backward compatibility
 
     @inline(.always)
-    fn get_k_smem[*, qk_stage: Int](self) -> Self.SMemType:
+    def get_k_smem[*, qk_stage: Int](self) -> Self.SMemType:
         return self.get_smem[qk_stage=qk_stage]()
 
     @inline(.always)
-    fn get_k[*, qk_stage: Int](self) -> Self.PairType:
+    def get_k[*, qk_stage: Int](self) -> Self.PairType:
         return self.get_tile[qk_stage=qk_stage]()
 
     @inline(.always)
-    fn get_k[*, qk_stage: Int](self, e: Int32) -> Self.PairType:
+    def get_k[*, qk_stage: Int](self, e: Int32) -> Self.PairType:
         return self.get_tile[qk_stage=qk_stage](e)
 
     @inline(.always)
-    fn acquire_k[*, qk_stage: Int](self):
+    def acquire_k[*, qk_stage: Int](self):
         self.acquire[qk_stage=qk_stage]()
 
     @inline(.always)
-    fn get_v_smem(self) -> Self.SMemType:
+    def get_v_smem(self) -> Self.SMemType:
         return self.get_smem[qk_stage=0]()
 
     @inline(.always)
-    fn get_v(self, e: Int32) -> Self.PairType:
+    def get_v(self, e: Int32) -> Self.PairType:
         return self.get_tile[qk_stage=0](e)
 
     @inline(.always)
-    fn acquire_v(self):
+    def acquire_v(self):
         self.acquire[qk_stage=0]()
 
 
@@ -3259,7 +3259,7 @@ struct TMAConsumerPipeline[dtype: DType, config: FA4Config, is_k: Bool = True](
     var smem_desc: MMASmemDescriptorPair
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         pipeline: StagedPipeline[
             Self.config.num_kv_stages, Self.num_qk_stages_effective
@@ -3276,7 +3276,7 @@ struct TMAConsumerPipeline[dtype: DType, config: FA4Config, is_k: Bool = True](
         ](smem)
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         mbar: MBarType,
         smem: SharedMemPointer[Scalar[Self.dtype]],
@@ -3284,7 +3284,7 @@ struct TMAConsumerPipeline[dtype: DType, config: FA4Config, is_k: Bool = True](
         return Self(type_of(self.pipeline)(mbar), smem)
 
     @inline(.nodebug)
-    fn get(self) -> MMASmemDescriptorPair:
+    def get(self) -> MMASmemDescriptorPair:
         """Get smem descriptor for current stage."""
         var dyn_offset: UInt32 = (
             UInt32(Self.full_kv_bytes) * self.pipeline.state.index()
@@ -3292,7 +3292,7 @@ struct TMAConsumerPipeline[dtype: DType, config: FA4Config, is_k: Bool = True](
         return self.smem_desc + dyn_offset
 
     @inline(.nodebug)
-    fn wait[*, qk_stage: Int = 0](self):
+    def wait[*, qk_stage: Int = 0](self):
         """Wait for tile from producer.
 
         Parameters:
@@ -3301,7 +3301,7 @@ struct TMAConsumerPipeline[dtype: DType, config: FA4Config, is_k: Bool = True](
         self.pipeline.consumer_wait[qk_stage]()
 
     @inline(.nodebug)
-    fn release[*, qk_stage: Int = 0](mut self, e: Int32):
+    def release[*, qk_stage: Int = 0](mut self, e: Int32):
         """Release buffer after consuming.
 
         Parameters:
@@ -3315,11 +3315,11 @@ struct TMAConsumerPipeline[dtype: DType, config: FA4Config, is_k: Bool = True](
 
     # Backward-compatible K methods (for KConsumerPipeline)
     @inline(.nodebug)
-    fn get_k(self) -> MMASmemDescriptorPair:
+    def get_k(self) -> MMASmemDescriptorPair:
         return self.get()
 
     @inline(.nodebug)
-    fn wait_k[*, qk_stage: Int = Self.config.num_qk_stages - 1](mut self):
+    def wait_k[*, qk_stage: Int = Self.config.num_qk_stages - 1](mut self):
         """Wait on K stage from the producer.
 
         Parameters:
@@ -3329,7 +3329,7 @@ struct TMAConsumerPipeline[dtype: DType, config: FA4Config, is_k: Bool = True](
         self.wait[qk_stage=qk_stage]()
 
     @inline(.nodebug)
-    fn release_k[
+    def release_k[
         *, qk_stage: Int = Self.config.num_qk_stages - 1
     ](mut self, e: Int32):
         """Release K buffer after consuming this stage.
@@ -3346,16 +3346,16 @@ struct TMAConsumerPipeline[dtype: DType, config: FA4Config, is_k: Bool = True](
 
     # Backward-compatible V methods (for VConsumerPipeline)
     @inline(.nodebug)
-    fn get_v(self) -> MMASmemDescriptorPair:
+    def get_v(self) -> MMASmemDescriptorPair:
         return self.get()
 
     @inline(.nodebug)
-    fn wait_v(self):
+    def wait_v(self):
         """Wait for V tile."""
         self.wait[qk_stage=0]()
 
     @inline(.nodebug)
-    fn release_v(mut self, e: Int32):
+    def release_v(mut self, e: Int32):
         """Release V buffer after consuming.
 
         Args:
@@ -3424,7 +3424,7 @@ struct RolePipeline[
     var state: PipelineState[Self.num_stages]
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self, producer_mbar_base: MBarType, consumer_mbar_base: MBarType
     ):
         self.producer_mbar_base = producer_mbar_base
@@ -3436,7 +3436,7 @@ struct RolePipeline[
             self.state._phase = 1
 
     @inline(.always)
-    fn producer_mbar[sub_stage_idx: Int = 0](self) -> MBarType:
+    def producer_mbar[sub_stage_idx: Int = 0](self) -> MBarType:
         """Get producer mbar for current stage and optional sub-stage.
 
         Parameters:
@@ -3452,7 +3452,7 @@ struct RolePipeline[
         )
 
     @inline(.always)
-    fn consumer_mbar[sub_stage_idx: Int = 0](self) -> MBarType:
+    def consumer_mbar[sub_stage_idx: Int = 0](self) -> MBarType:
         """Get consumer mbar for current stage and optional sub-stage.
 
         Parameters:
@@ -3469,7 +3469,7 @@ struct RolePipeline[
 
     # Producer methods
     @inline(.nodebug)
-    fn acquire[sub_stage_idx: Int = 0](self):
+    def acquire[sub_stage_idx: Int = 0](self):
         """Wait until consumer has released the buffer. Producer-only.
 
         Parameters:
@@ -3479,19 +3479,19 @@ struct RolePipeline[
         self.consumer_mbar[sub_stage_idx]()[].wait(self.state.phase())
 
     @inline(.nodebug)
-    fn commit(mut self):
+    def commit(mut self):
         """Commit production and step. Producer-only."""
         _ = self.producer_mbar()[].arrive()
         self.state.step()
 
     @inline(.nodebug)
-    fn commit_mma(self):
+    def commit_mma(self):
         """Commit via MMA arrive using elected thread. Producer-only."""
         var mbar = self.producer_mbar()
         elect_mma_arrive[cta_group=Self.cta_group](mbar, elect())
 
     @inline(.nodebug)
-    fn commit_mma(self, elect: Int32):
+    def commit_mma(self, elect: Int32):
         """Commit via MMA arrive with explicit elect value. Producer-only.
 
         Args:
@@ -3502,12 +3502,12 @@ struct RolePipeline[
 
     # Consumer methods
     @inline(.nodebug)
-    fn wait(self):
+    def wait(self):
         """Wait for producer to complete. Consumer-only."""
         self.producer_mbar()[].wait(self.state.phase())
 
     @inline(.nodebug)
-    fn release[sub_stage_idx: Int = 0](mut self):
+    def release[sub_stage_idx: Int = 0](mut self):
         """Release buffer at sub-stage and step. Consumer-only.
 
         Parameters:
@@ -3518,7 +3518,7 @@ struct RolePipeline[
         self.state.step()
 
     @inline(.nodebug)
-    fn release_no_step[sub_stage_idx: Int = 0](self):
+    def release_no_step[sub_stage_idx: Int = 0](self):
         """Release buffer without stepping. For multi-sub-stage release.
 
         Parameters:
@@ -3529,7 +3529,7 @@ struct RolePipeline[
 
     # Shared method
     @inline(.nodebug)
-    fn step(mut self):
+    def step(mut self):
         self.state.step()
 
 
@@ -3554,12 +3554,12 @@ struct MBarPipeline[number_of_stages: Int](TrivialRegisterPassable):
     var state: PipelineState[Self.num_stages]
 
     @inline(.always)
-    fn __init__(out self, mbar: MBarType):
+    def __init__(out self, mbar: MBarType):
         self.mbar = mbar
         self.state = {}
 
     @inline(.always)
-    fn init[*, num_producer: UInt32 = 1, num_consumer: UInt32 = 1](self):
+    def init[*, num_producer: UInt32 = 1, num_consumer: UInt32 = 1](self):
         comptime for i in range(Self.number_of_stages):
             self.mbar[i].init(Int32(Int(num_producer)))
 
@@ -3568,12 +3568,12 @@ struct MBarPipeline[number_of_stages: Int](TrivialRegisterPassable):
 
     @staticmethod
     @inline(.always)
-    fn num_mbars() -> UInt32:
+    def num_mbars() -> UInt32:
         return UInt32(2 * Self.number_of_stages)
 
 
 @inline(.always)
-fn apply_oob_mask[
+def apply_oob_mask[
     *,
     mask_strategy: MaskStrategy,
     apply_log2e_after_mask: Bool,
@@ -3629,7 +3629,7 @@ fn apply_oob_mask[
 
 
 @inline(.always)
-fn apply_mask[
+def apply_mask[
     BN: Int,
     MaskType: MHAMask,
     //,
@@ -3820,7 +3820,7 @@ fn apply_mask[
 
 
 @inline(.always)
-fn clusters_per_wave[cluster_size: Int, sm_count: Int]() -> Int:
+def clusters_per_wave[cluster_size: Int, sm_count: Int]() -> Int:
     """Number of size-`cluster_size` thread-block clusters that fit on the target
     Blackwell datacenter GPU in ONE wave, honoring GPC co-residency.
 
@@ -3856,7 +3856,7 @@ fn clusters_per_wave[cluster_size: Int, sm_count: Int]() -> Int:
 
 
 @inline(.always)
-fn splitk_p_ladder[sm_count: Int]() -> List[Int]:
+def splitk_p_ladder[sm_count: Int]() -> List[Int]:
     """The rung ladder of split-K partition counts `P`, shared by the producer
     and the consumer of a workspace split-K launch.
 
@@ -3880,7 +3880,7 @@ fn splitk_p_ladder[sm_count: Int]() -> List[Int]:
 
 
 @inline(.always)
-fn splitk_num_partitions[
+def splitk_num_partitions[
     config: FA4Config
 ](ws_num_partitions: UInt32) -> UInt32:
     """The split-K partition count `P` this CTA must divide its KV range by.
@@ -3916,7 +3916,7 @@ fn splitk_num_partitions[
 
 
 @inline(.always)
-fn splitk_partition_idx(splitk_partitions: UInt32) -> UInt32:
+def splitk_partition_idx(splitk_partitions: UInt32) -> UInt32:
     """This CTA's split-K partition index `[0, splitk_partitions)`.
 
     Derived from the grid coordinate (`block_idx.x % splitk_partitions`),
@@ -3937,7 +3937,7 @@ fn splitk_partition_idx(splitk_partitions: UInt32) -> UInt32:
 
 
 @inline(.always)
-fn splitk_window(
+def splitk_window(
     T: UInt32, num_partitions: UInt32, partition_idx: UInt32
 ) -> Tuple[UInt32, UInt32]:
     """Front-loaded balanced split of the combined K-tile range `[0, T)`.
@@ -3978,7 +3978,7 @@ fn splitk_window(
 
 
 @inline(.always)
-fn peel_mask[
+def peel_mask[
     num_sets: Int,
     LoadFnType: def[mask_strategy: MaskStrategy](UInt32) -> Float32,
     //,
@@ -4169,11 +4169,11 @@ struct FA4MiscMBars[
     comptime number_warpgroup_count = Self.S0_producer_offset
 
     @inline(.always)
-    fn __init__(out self, mbar_base: MBarType):
+    def __init__(out self, mbar_base: MBarType):
         self.mbar_base = mbar_base
 
     @staticmethod
-    fn _init_count(lane_idx: Int32) -> Int32:
+    def _init_count(lane_idx: Int32) -> Int32:
         """Return the mbarrier thread count for the given barrier index.
 
         S0_consumer[0] and S1_consumer[0] get count=256 (combined softmax +
@@ -4217,7 +4217,7 @@ struct FA4MiscMBars[
         return 1
 
     @inline(.always)
-    fn init(self, *, lane_idx: Int32):
+    def init(self, *, lane_idx: Int32):
         comptime if Self.size < WARP_SIZE:
             if lane_idx < Int32(Self.size):
                 self.mbar_base[lane_idx].init(Self._init_count(lane_idx))
@@ -4245,7 +4245,7 @@ struct FA4MiscMBars[
     comptime SPipelineConsumer = RolePipeline[1, False, 1, Self.num_pv_stages]
 
     @inline(.always)
-    fn producer_s0(self) -> Self.SPipelineProducer:
+    def producer_s0(self) -> Self.SPipelineProducer:
         """Get S producer for warp group 0."""
         return {
             self.mbar_base + Self.S0_producer_offset,
@@ -4253,7 +4253,7 @@ struct FA4MiscMBars[
         }
 
     @inline(.always)
-    fn producer_s1(self) -> Self.SPipelineProducer:
+    def producer_s1(self) -> Self.SPipelineProducer:
         """Get S producer for warp group 1."""
         return {
             self.mbar_base + Self.S1_producer_offset,
@@ -4261,7 +4261,7 @@ struct FA4MiscMBars[
         }
 
     @inline(.always)
-    fn consumer_s(self, wg_idx: UInt32) -> Self.SPipelineConsumer:
+    def consumer_s(self, wg_idx: UInt32) -> Self.SPipelineConsumer:
         """Get S consumer for given warp group.
 
         Args:
@@ -4274,34 +4274,34 @@ struct FA4MiscMBars[
         }
 
     @inline(.always)
-    fn consumer_c0(self) -> ConsumerPipeline[1]:
+    def consumer_c0(self) -> ConsumerPipeline[1]:
         return {
             self.mbar_base + Self.C0_offset,
             self.mbar_base + Self.C0_offset + 1,
         }
 
     @inline(.always)
-    fn consumer_c1(self) -> ConsumerPipeline[1]:
+    def consumer_c1(self) -> ConsumerPipeline[1]:
         return {
             self.mbar_base + Self.C1_offset,
             self.mbar_base + Self.C1_offset + 1,
         }
 
     @inline(.always)
-    fn producer_c(self, wg_idx: UInt32) -> ProducerPipeline[1]:
+    def producer_c(self, wg_idx: UInt32) -> ProducerPipeline[1]:
         var base = UInt32(Self.C0_offset) + 2 * wg_idx
         return {self.mbar_base + base, self.mbar_base + base + 1}
 
     @inline(.always)
-    fn pipeline_order_wait(self, wg_idx: UInt32) -> MBarType:
+    def pipeline_order_wait(self, wg_idx: UInt32) -> MBarType:
         return self.mbar_base + Self.order_offset + wg_idx
 
     @inline(.always)
-    fn pipeline_order_arrive(self, wg_idx: UInt32) -> MBarType:
+    def pipeline_order_arrive(self, wg_idx: UInt32) -> MBarType:
         return self.mbar_base + (Self.order_offset + 1) - wg_idx
 
     @inline(.always)
-    fn q1_wait_mbar(self) -> MBarType:
+    def q1_wait_mbar(self) -> MBarType:
         comptime assert Self.num_q == 2, (
             "q1_wait_mbar() requires num_q == 2; the Q1Sync slot is"
             " collapsed when num_q == 1."
@@ -4310,12 +4310,12 @@ struct FA4MiscMBars[
 
     # K/V/O barrier accessors
     @inline(.nodebug)
-    fn get_k_mbars(self) -> MBarType:
+    def get_k_mbars(self) -> MBarType:
         """Returns base pointer for K pipeline barriers."""
         return self.mbar_base + Self.K_offset
 
     @inline(.nodebug)
-    fn get_v_mbars(self) -> MBarType:
+    def get_v_mbars(self) -> MBarType:
         """Returns base pointer for V pipeline barriers.
         In shared mode, returns the same as get_k_mbars (shared pipeline).
         """
@@ -4325,7 +4325,7 @@ struct FA4MiscMBars[
             return self.mbar_base + Self.V_offset
 
     @inline(.nodebug)
-    fn combined_p_o_consumer(self, wg_idx: UInt32) -> MBarType:
+    def combined_p_o_consumer(self, wg_idx: UInt32) -> MBarType:
         """Combined P+O consumer barrier for given warp group.
 
         Arrived at by BOTH softmax (P ready) and correction (O rescaled).
@@ -4351,12 +4351,12 @@ struct FA4MiscMBars[
     # mbar, consumer_mbar aliased/unused -- natural throttle); MMA QK{wg}
     # acquires it (consumer .wait/.step) before overwriting S{wg}.
     @inline(.always)
-    fn sfree_producer(self, wg: UInt32) -> Self.CrossPProducer:
+    def sfree_producer(self, wg: UInt32) -> Self.CrossPProducer:
         var m = self.mbar_base + UInt32(Self.CrossP_offset) + wg
         return {m, m}
 
     @inline(.always)
-    fn sfree_consumer(self, wg: UInt32) -> Self.CrossPConsumer:
+    def sfree_consumer(self, wg: UInt32) -> Self.CrossPConsumer:
         var m = self.mbar_base + UInt32(Self.CrossP_offset) + wg
         return {m, m}
 
@@ -4365,7 +4365,7 @@ struct FA4MiscMBars[
     # DEPTH-4 one-sided: 4 full mbars at base; both producer and consumer
     # cycle them via state.index() (producer_mbar_base == consumer_mbar_base).
     @inline(.always)
-    fn inplace_producer(self, k: UInt32) -> Self.InplaceProducer:
+    def inplace_producer(self, k: UInt32) -> Self.InplaceProducer:
         var base = (
             self.mbar_base
             + UInt32(Self.CrossP_offset + 2)
@@ -4374,7 +4374,7 @@ struct FA4MiscMBars[
         return {base, base}
 
     @inline(.always)
-    fn inplace_consumer(self, k: UInt32) -> Self.InplaceConsumer:
+    def inplace_consumer(self, k: UInt32) -> Self.InplaceConsumer:
         var base = (
             self.mbar_base
             + UInt32(Self.CrossP_offset + 2)
@@ -4384,7 +4384,7 @@ struct FA4MiscMBars[
 
     # O pipeline convenience methods
     @inline(.nodebug)
-    fn consumer_o(self) -> RolePipeline[2, False, 1, Self.num_pv_stages]:
+    def consumer_o(self) -> RolePipeline[2, False, 1, Self.num_pv_stages]:
         """Get O consumer pipeline.
 
         Wait side: O_producer barriers (stride 1, indexed by stage).
@@ -4397,7 +4397,7 @@ struct FA4MiscMBars[
         }
 
     @inline(.nodebug)
-    fn consumer_o0(self) -> RolePipeline[1, False, 1, Self.num_pv_stages]:
+    def consumer_o0(self) -> RolePipeline[1, False, 1, Self.num_pv_stages]:
         """Single-O (1Q wide-V) O consumer: a ONE-stage pipeline on WG0's
         O-producer barrier only.
 
@@ -4416,7 +4416,7 @@ struct FA4MiscMBars[
         }
 
     @inline(.nodebug)
-    fn producer_o0(self) -> ProducerPipeline[1]:
+    def producer_o0(self) -> ProducerPipeline[1]:
         """Get O producer for warp group 0."""
         return {
             self.mbar_base + Self.O_producer_offset,
@@ -4424,7 +4424,7 @@ struct FA4MiscMBars[
         }
 
     @inline(.nodebug)
-    fn producer_o1(self) -> ProducerPipeline[1]:
+    def producer_o1(self) -> ProducerPipeline[1]:
         """Get O producer for warp group 1."""
         return {
             self.mbar_base + Self.O_producer_offset + 1,
@@ -4432,7 +4432,7 @@ struct FA4MiscMBars[
         }
 
     @inline(.nodebug)
-    fn publish_mbar(self) -> MBarType:
+    def publish_mbar(self) -> MBarType:
         """Split-K cross-CTA O-combine publish barrier (count=`BM * P`).
 
         Every WG0 row of every partition CTA `arrive_cluster`s on every peer's
@@ -4445,5 +4445,5 @@ struct FA4MiscMBars[
 
     @staticmethod
     @inline(.always)
-    fn num_mbars() -> UInt32:
+    def num_mbars() -> UInt32:
         return UInt32(Self.size)

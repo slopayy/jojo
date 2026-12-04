@@ -38,7 +38,7 @@ from nn.index_tensor import (
 
 
 # Matches equivalent numpy: input[:, :, index_a, index_b]
-fn test_advanced_indexing_getitem_gpu(ctx: DeviceContext) raises:
+def test_advanced_indexing_getitem_gpu(ctx: DeviceContext) raises:
     print("== test_advanced_indexing_getitem_gpu")
 
     comptime input_type = DType.int32
@@ -115,7 +115,7 @@ fn test_advanced_indexing_getitem_gpu(ctx: DeviceContext) raises:
     # Copy-capture the DEVICE views (`{var ...}`) so the GPU kernel dereferences
     # device memory.
     @inline(.always)
-    fn input_tensor_fn[
+    def input_tensor_fn[
         dtype: DType, width: Int
     ](idx: Coord) {var input_dyn} -> SIMD[dtype, width]:
         comptime assert idx.rank == input_rank
@@ -124,7 +124,7 @@ fn test_advanced_indexing_getitem_gpu(ctx: DeviceContext) raises:
         )
 
     @inline(.always)
-    fn indices_fn[
+    def indices_fn[
         indices_index: Int,
     ](coordinates: Coord) {var index_a_dyn, var index_b_dyn} -> Int:
         comptime assert coordinates.rank == index_rank
@@ -214,7 +214,7 @@ fn test_advanced_indexing_getitem_gpu(ctx: DeviceContext) raises:
 
 
 # Matches equivalent numpy: input[:, :, index_a, index_b] = updates
-fn test_advanced_indexing_setitem_inplace_gpu(ctx: DeviceContext) raises:
+def test_advanced_indexing_setitem_inplace_gpu(ctx: DeviceContext) raises:
     print("== test_advanced_indexing_setitem_inplace_gpu")
 
     comptime input_type = DType.int32
@@ -297,7 +297,7 @@ fn test_advanced_indexing_setitem_inplace_gpu(ctx: DeviceContext) raises:
     ).make_dynamic[.int64]()
 
     @inline(.always)
-    fn updates_tensor_fn[
+    def updates_tensor_fn[
         dtype: DType, width: Int
     ](idx: Coord) {var updates_dyn} -> SIMD[dtype, width]:
         comptime assert idx.rank == updates_rank
@@ -306,7 +306,7 @@ fn test_advanced_indexing_setitem_inplace_gpu(ctx: DeviceContext) raises:
         )
 
     @inline(.always)
-    fn indices_fn[
+    def indices_fn[
         indices_index: Int,
     ](coordinates: Coord) {var index_a_dyn, var index_b_dyn} -> Int:
         comptime assert coordinates.rank == index_rank
@@ -377,7 +377,7 @@ fn test_advanced_indexing_setitem_inplace_gpu(ctx: DeviceContext) raises:
     _ = ref_stack^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_advanced_indexing_getitem_gpu(ctx)
         test_advanced_indexing_setitem_inplace_gpu(ctx)

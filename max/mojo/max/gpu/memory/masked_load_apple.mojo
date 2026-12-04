@@ -33,7 +33,7 @@ from std.sys import size_of
 
 
 @inline(.always)
-fn build_edge_mask(
+def build_edge_mask(
     index: Int32, lower_bound: Int32, upper_bound: Int32
 ) -> Int16:
     """Computes the per-lane edge mask for a vector access (Apple M5 only).
@@ -56,7 +56,7 @@ fn build_edge_mask(
 
 
 @inline(.always)
-fn _emask_load[
+def _emask_load[
     dtype: DType,
     src_space: AddressSpace,
     //,
@@ -114,7 +114,7 @@ fn _emask_load[
 
 
 @inline(.always)
-fn edge_masked_load[
+def edge_masked_load[
     dtype: DType,
     src_space: AddressSpace,
     //,
@@ -162,7 +162,7 @@ fn edge_masked_load[
 
 
 @inline(.always)
-fn gmem_edge_masked_load[
+def gmem_edge_masked_load[
     dtype: DType,
     src_space: AddressSpace,
     //,
@@ -197,7 +197,7 @@ fn gmem_edge_masked_load[
 
 
 @inline(.always)
-fn smem_edge_masked_load[
+def smem_edge_masked_load[
     dtype: DType,
     src_space: AddressSpace,
     //,

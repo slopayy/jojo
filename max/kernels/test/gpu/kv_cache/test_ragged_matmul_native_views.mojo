@@ -22,7 +22,7 @@ from layout._host_device_tile_tensor import HostDeviceTileTensor
 from nn.kv_cache_ragged import _matmul_common
 
 
-fn _project[
+def _project[
     dtype: DType, //, target: StaticString
 ](
     hidden: TileTensor[mut=False, dtype, address_space=.GENERIC, ...],
@@ -33,7 +33,7 @@ fn _project[
     @__parameter
     @__copy_capture(output)
     @inline(.always)
-    fn write_output[
+    def write_output[
         value_type: DType, width: SIMDLength, *, alignment: Int = 1
     ](idx: Coord, value: SIMD[value_type, width]):
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -44,7 +44,7 @@ fn _project[
     )
 
 
-fn _check_projection[
+def _check_projection[
     dtype: DType, target: StaticString, input_padding: Int = 0
 ](ctx: DeviceContext,) raises:
     comptime M = 5
@@ -124,7 +124,7 @@ fn _check_projection[
             assert_equal(output_host[row, col], Scalar[dtype](-777))
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         _check_projection[DType.float32, "cpu"](ctx)
         _check_projection[DType.float32, "gpu"](ctx)

@@ -189,7 +189,7 @@ struct GroupedTensormapSmem(TrivialRegisterPassable):
 
     @staticmethod
     @inline(.always)
-    fn from_smem(
+    def from_smem(
         ptr_a: UnsafePointer[
             TMADescriptor, MutAnyOrigin, address_space=.SHARED
         ],
@@ -249,7 +249,7 @@ struct GroupedTensormapManager(TrivialRegisterPassable):
     var smem: GroupedTensormapSmem
 
     @inline(.always)
-    fn init_ab_tensormaps[
+    def init_ab_tensormaps[
         a_dtype: DType,
         a_tile_shape: Coord,
         a_desc_shape: Coord,
@@ -311,7 +311,7 @@ struct GroupedTensormapManager(TrivialRegisterPassable):
             template_sfb.smem_tensormap_init(self.smem.desc_sfb)
 
     @inline(.always)
-    fn init_c_tensormap[
+    def init_c_tensormap[
         c_dtype: DType,
         c_tile_shape: Coord,
         c_desc_shape: Coord,
@@ -334,7 +334,7 @@ struct GroupedTensormapManager(TrivialRegisterPassable):
             template_c.smem_tensormap_init(self.smem.desc_c)
 
     @inline(.always)
-    fn update_ab_for_group[
+    def update_ab_for_group[
         a_dtype: DType,
         a_tile_shape: Coord,
         a_desc_shape: Coord,
@@ -469,7 +469,7 @@ struct GroupedTensormapManager(TrivialRegisterPassable):
         syncwarp()
 
     @inline(.always)
-    fn update_c_for_group[
+    def update_c_for_group[
         c_dtype: DType,
         c_tile_shape: Coord,
         c_desc_shape: Coord,
@@ -533,7 +533,7 @@ struct GroupedTensormapManager(TrivialRegisterPassable):
 # =============================================================================
 
 
-fn is_valid_dtypes_and_scale_factor_vec_size(
+def is_valid_dtypes_and_scale_factor_vec_size(
     ab_dtype: DType,
     sf_dtype: DType,
     sf_vec_size: Int,
@@ -602,7 +602,7 @@ fn is_valid_dtypes_and_scale_factor_vec_size(
     return True
 
 
-fn is_valid_mma_tiler_and_cluster_shape(
+def is_valid_mma_tiler_and_cluster_shape(
     mma_tiler_m: Int,
     mma_tiler_n: Int,
     cluster_m: Int,
@@ -641,7 +641,7 @@ fn is_valid_mma_tiler_and_cluster_shape(
     if mma_tiler_m == 256 and cluster_m % 2 != 0:
         return False
 
-    fn is_power_of_2(x: Int) -> Bool:
+    def is_power_of_2(x: Int) -> Bool:
         return x > 0 and (x & (x - 1)) == 0
 
     if not is_power_of_2(cluster_m) or not is_power_of_2(cluster_n):
@@ -1155,7 +1155,7 @@ struct GroupedBlockScaledMatmulKernel[
     # ========== Validation ==========
 
     @staticmethod
-    fn validate_config():
+    def validate_config():
         """Compile-time validation of kernel configuration."""
         comptime assert (
             Self.a_type == Self.b_type
@@ -1174,7 +1174,7 @@ struct GroupedBlockScaledMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn _update_tensormap_address[
+    def _update_tensormap_address[
         dtype: DType,
         cta_tile_shape: Coord,
         desc_shape: Coord,
@@ -1215,7 +1215,7 @@ struct GroupedBlockScaledMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn init_barriers(
+    def init_barriers(
         ctx: Self.Context,
         a_tma_template: Self.ATmaOp,
         b_tma_template: Self.BTmaOp,
@@ -1271,7 +1271,7 @@ struct GroupedBlockScaledMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn init_barriers_2sm(
+    def init_barriers_2sm(
         ctx: Self.Context,
         a_tma_template: Self.ATmaOp,
         b_tma_template: Self.BTmaOp,
@@ -1365,7 +1365,7 @@ struct GroupedBlockScaledMatmulKernel[
         StaticString(Self.config.get_kernel_name())
         + StaticString("_compute_fn" if Self.has_compute_fn else ""),
     )
-    fn run(
+    def run(
         # Template tensormaps for SMEM initialization
         a_tma_template: Self.ATmaOp,
         b_tma_template: Self.BTmaOp,
@@ -1720,7 +1720,7 @@ struct GroupedBlockScaledMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn load_input_tiles[
+    def load_input_tiles[
         tiles_origin: MutOrigin,
         //,
     ](
@@ -1861,7 +1861,7 @@ struct GroupedBlockScaledMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn mma[
+    def mma[
         tiles_origin: MutOrigin,
         //,
     ](
@@ -1952,7 +1952,7 @@ struct GroupedBlockScaledMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn epilogue(
+    def epilogue(
         c_tiles: Self.SmemType.Core.CTileArray,
         c_tma_op: Self.CTmaOp,
         stage: Self.TileWriterType.Stage,
@@ -2010,7 +2010,7 @@ struct GroupedBlockScaledMatmulKernel[
         StaticString(Self.config.get_kernel_name())
         + StaticString("_compute_fn" if Self.has_compute_fn else ""),
     )
-    fn run_2sm(
+    def run_2sm(
         # Template tensormaps for SMEM initialization
         a_tma_template: Self.ATmaOp,
         b_tma_template: Self.BTmaOp,
@@ -2449,7 +2449,7 @@ struct GroupedBlockScaledMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn _compute_initial_work(
+    def _compute_initial_work(
         problem_sizes: Self.ProblemSizesTile,
         _num_groups: Int,
         linear_idx: UInt32,

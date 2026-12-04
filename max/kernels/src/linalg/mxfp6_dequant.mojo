@@ -49,7 +49,7 @@ comptime BYTES_PER_THREAD = (ELEMENTS_PER_THREAD * 6) // 8
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(512))
 )
 @__name(t"dequant_mxfp6_{out_dtype}_{scales_dtype}_{in_dtype}")
-fn _dequant_mxfp6_kernel[
+def _dequant_mxfp6_kernel[
     out_dtype: DType,
     scales_dtype: DType,
     in_dtype: DType,
@@ -129,7 +129,7 @@ fn _dequant_mxfp6_kernel[
 
 
 @inline(.always)
-fn dequant_mxfp6[
+def dequant_mxfp6[
     fmt: FP6Format, *, SF_VECTOR_SIZE: Int = 32
 ](
     ctx: DeviceContext,

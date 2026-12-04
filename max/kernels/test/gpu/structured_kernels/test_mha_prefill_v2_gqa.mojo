@@ -58,7 +58,7 @@ comptime NUM_KEYS = NUM_TILES * KV_BLOCK
 comptime BATCH = 1
 
 
-fn test_gqa[
+def test_gqa[
     depth: Int,
     num_heads: Int,
     num_kv_heads: Int,
@@ -203,7 +203,7 @@ fn test_gqa[
     print("  PASSED")
 
 
-fn main() raises:
+def main() raises:
     print("=" * 60)
     print("MhaPrefillV2 GQA GPU test")
     print("=" * 60)

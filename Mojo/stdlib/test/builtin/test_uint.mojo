@@ -23,7 +23,7 @@ from std.testing import (
 from std.sys import bit_width_of
 
 
-fn test_simple_uint() raises:
+def test_simple_uint() raises:
     assert_equal(String(UInt(32)), "32")
 
     assert_equal(String(UInt(0)), "0")
@@ -32,7 +32,7 @@ fn test_simple_uint() raises:
     assert_equal(String(UInt(18446744073709551615)), "18446744073709551615")
 
 
-fn test_equality() raises:
+def test_equality() raises:
     assert_equal(UInt(32), UInt(32))
     assert_equal(UInt(0), UInt(0))
     assert_equal(UInt(), UInt(0))
@@ -58,7 +58,7 @@ fn test_equality() raises:
     )
 
 
-fn test_inequality() raises:
+def test_inequality() raises:
     assert_not_equal(UInt(32), UInt(0))
     assert_not_equal(UInt(0), UInt(32))
     assert_not_equal(UInt(0), UInt(18446744073709551615))
@@ -84,7 +84,7 @@ fn test_inequality() raises:
     )
 
 
-fn test_properties() raises:
+def test_properties() raises:
     assert_equal(UInt.MIN, UInt(0))
     if bit_width_of[DType.int]() == 32:
         assert_equal(UInt.MAX, (1 << 32) - 1)
@@ -92,7 +92,7 @@ fn test_properties() raises:
         assert_equal(UInt.MAX, (1 << 64) - 1)
 
 
-fn test_add() raises:
+def test_add() raises:
     assert_equal(UInt.__add__(UInt(3), UInt(3)), UInt(6))
     assert_equal(UInt.__add__(UInt(Int(-2)), UInt(3)), UInt(1))
     assert_equal(UInt.__add__(UInt(2), UInt(Int(-3))), UInt(Int(-1)))
@@ -100,7 +100,7 @@ fn test_add() raises:
     assert_equal(UInt.__add__(UInt(Int(-5)), UInt(Int(-4))), UInt(Int(-9)))
 
 
-fn test_sub() raises:
+def test_sub() raises:
     assert_equal(UInt.__sub__(UInt(3), UInt(3)), UInt(0))
     assert_equal(UInt.__sub__(UInt(Int(-2)), UInt(3)), UInt(Int(-5)))
     assert_equal(UInt.__sub__(UInt(2), UInt(Int(-3))), UInt(5))
@@ -117,25 +117,25 @@ fn test_sub() raises:
 #     assert_equal(UInt(2), n)
 
 
-fn test_pow() raises:
+def test_pow() raises:
     assert_equal(UInt(1), UInt.__pow__(UInt(3), UInt(0)))
     assert_equal(UInt(27), UInt.__pow__(UInt(3), UInt(3)))
     assert_equal(UInt(81), UInt.__pow__(UInt(3), UInt(4)))
 
 
-fn test_ceil() raises:
+def test_ceil() raises:
     assert_equal(UInt.__ceil__(UInt(5)), UInt(5))
     assert_equal(UInt.__ceil__(UInt(0)), UInt(0))
     assert_equal(UInt.__ceil__(UInt(Int(-5))), UInt(Int(-5)))
 
 
-fn test_floor() raises:
+def test_floor() raises:
     assert_equal(UInt.__floor__(UInt(5)), UInt(5))
     assert_equal(UInt.__floor__(UInt(0)), UInt(0))
     assert_equal(UInt.__floor__(UInt(Int(-5))), UInt(Int(-5)))
 
 
-fn test_round() raises:
+def test_round() raises:
     assert_equal(UInt.__round__(UInt(5)), UInt(5))
     assert_equal(UInt.__round__(UInt(0)), UInt(0))
     assert_equal(UInt.__round__(UInt(Int(-5))), UInt(Int(-5)))
@@ -145,12 +145,12 @@ fn test_round() raises:
     assert_equal(UInt.__round__(UInt(100), -2), UInt(100))
 
 
-fn test_trunc() raises:
+def test_trunc() raises:
     assert_equal(UInt.__trunc__(UInt(5)), UInt(5))
     assert_equal(UInt.__trunc__(UInt(0)), UInt(0))
 
 
-fn test_floordiv() raises:
+def test_floordiv() raises:
     assert_equal(UInt(1), UInt.__floordiv__(UInt(2), UInt(2)))
     assert_equal(UInt(0), UInt.__floordiv__(UInt(2), UInt(3)))
     assert_equal(UInt(2), UInt.__floordiv__(UInt(100), UInt(50)))
@@ -158,7 +158,7 @@ fn test_floordiv() raises:
     assert_equal(UInt(0), UInt.__floordiv__(UInt(99), UInt(Int(-2))))
 
 
-fn test_mod() raises:
+def test_mod() raises:
     assert_equal(UInt(0), UInt.__mod__(UInt(99), UInt(1)))
     assert_equal(UInt(0), UInt.__mod__(UInt(99), UInt(3)))
     assert_equal(UInt(99), UInt.__mod__(UInt(99), UInt(Int(-2))))
@@ -170,7 +170,7 @@ fn test_mod() raises:
     assert_equal(UInt(1), UInt.__mod__(UInt(Int(-3)), UInt(2)))
 
 
-fn test_divmod() raises:
+def test_divmod() raises:
     var a, b = divmod(UInt(7), UInt(3))
     assert_equal(a, UInt(2))
     assert_equal(b, UInt(1))
@@ -184,23 +184,23 @@ fn test_divmod() raises:
     assert_equal(b, UInt(0))
 
 
-fn test_abs() raises:
+def test_abs() raises:
     assert_equal(UInt(Int(-5)).__abs__(), UInt(18446744073709551611))
     assert_equal(UInt(2).__abs__(), UInt(2))
     assert_equal(UInt(0).__abs__(), UInt(0))
 
 
-fn test_indexer() raises:
+def test_indexer() raises:
     assert_true(5 == index(UInt(5)))
     assert_true(987 == index(UInt(987)))
 
 
-fn test_simd_conversion() raises:
+def test_simd_conversion() raises:
     assert_equal(UInt(Int32(1)), UInt(1))
     assert_equal(UInt(UInt32(32)), UInt(32))
 
 
-fn test_comparison() raises:
+def test_comparison() raises:
     assert_true(UInt.__lt__(UInt(1), UInt(7)))
     assert_false(UInt.__lt__(UInt(7), UInt(7)))
     assert_false(UInt.__lt__(UInt(7), UInt(2)))
@@ -218,23 +218,23 @@ fn test_comparison() raises:
     assert_true(UInt.__ge__(UInt(7), UInt(2)))
 
 
-fn test_pos() raises:
+def test_pos() raises:
     assert_equal(UInt(2).__pos__(), UInt(2))
     assert_equal(UInt(0).__pos__(), UInt(0))
 
 
-fn test_hash() raises:
+def test_hash() raises:
     assert_not_equal(hash(UInt(123)), hash(UInt(456)))
     assert_equal(hash(UInt(123)), hash(UInt(123)))
     assert_equal(hash(UInt(456)), hash(UInt(456)))
 
 
-fn test_comptime() raises:
+def test_comptime() raises:
     comptime a: UInt = 32
     # Verify that count_trailing_zeros works at comptime.
     comptime n = count_trailing_zeros(Int(a))
     assert_equal(n, 5)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

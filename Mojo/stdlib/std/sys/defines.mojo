@@ -43,7 +43,7 @@ from std.sys import is_defined
 from std.collections.string.string_span import _get_kgen_string
 
 
-fn is_defined[name: StaticString]() -> Bool:
+def is_defined[name: StaticString]() -> Bool:
     """Return true if the named value is defined.
 
     Parameters:
@@ -59,7 +59,7 @@ fn is_defined[name: StaticString]() -> Bool:
     ]
 
 
-fn _is_bool_like[val: StaticString]() -> Bool:
+def _is_bool_like[val: StaticString]() -> Bool:
     return (
         val == "0"
         or val == "1"
@@ -78,7 +78,7 @@ fn _is_bool_like[val: StaticString]() -> Bool:
     )
 
 
-fn get_defined_bool[name: StaticString, default: Bool = False]() -> Bool:
+def get_defined_bool[name: StaticString, default: Bool = False]() -> Bool:
     """Get a boolean-valued define. If the name is not defined, return a default
     value instead. If the name is defined this will return `True` if the value
     is ("1", "true", "True", "TRUE", "on", "On", "ON") otherwise it will return
@@ -106,7 +106,7 @@ fn get_defined_bool[name: StaticString, default: Bool = False]() -> Bool:
         return default
 
 
-fn get_defined_int[name: StaticString]() -> Int:
+def get_defined_int[name: StaticString]() -> Int:
     """Try to get an integer-valued define. Compilation fails if the
     name is not defined.
 
@@ -125,7 +125,7 @@ fn get_defined_int[name: StaticString]() -> Int:
     )
 
 
-fn get_defined_int[name: StaticString, default: Int]() -> Int:
+def get_defined_int[name: StaticString, default: Int]() -> Int:
     """Try to get an integer-valued define. If the name is not defined,
     return a default value instead.
 
@@ -164,7 +164,7 @@ fn get_defined_int[name: StaticString, default: Int]() -> Int:
         return default
 
 
-fn get_defined_string[name: StaticString]() -> StaticString:
+def get_defined_string[name: StaticString]() -> StaticString:
     """Try to get a string-valued define. Compilation fails if the
     name is not defined.
 
@@ -182,7 +182,7 @@ fn get_defined_string[name: StaticString]() -> StaticString:
     return StaticString(res)
 
 
-fn get_defined_string[
+def get_defined_string[
     name: StaticString, default: StaticString
 ]() -> StaticString:
     """Try to get a string-valued define. If the name is not defined,
@@ -202,7 +202,7 @@ fn get_defined_string[
         return default
 
 
-fn get_defined_dtype[name: StaticString, default: DType]() -> DType:
+def get_defined_dtype[name: StaticString, default: DType]() -> DType:
     """Try to get a DType-valued define. If the name is not defined,
     return a default value instead.
 
@@ -233,7 +233,7 @@ struct MojoVersion(ImplicitlyCopyable, TrivialRegisterPassable):
     """The patch version number."""
 
     @inline(.nodebug)
-    fn __init__(out self):
+    def __init__(out self):
         """Initializes the version by reading it from the compiler at compile time.
         """
         self.major = Int(mlir_value=__mlir_op.`lit.mojo.version.major`())

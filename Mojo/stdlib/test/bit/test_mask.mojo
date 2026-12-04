@@ -18,7 +18,7 @@ from std.testing import assert_equal
 from std.testing import TestSuite
 
 
-fn test_is_negative() raises:
+def test_is_negative() raises:
     comptime dtypes = (
         DType.int8,
         DType.int16,
@@ -41,7 +41,7 @@ fn test_is_negative() raises:
                 assert_equal(S(0), is_negative(S(k)))
 
 
-fn test_splat() raises:
+def test_splat() raises:
     comptime dtypes = (
         DType.int8,
         DType.int16,
@@ -65,7 +65,7 @@ fn test_splat() raises:
             assert_equal(SIMD[D, w](0), splat[D](B(fill=False)))
 
 
-fn test_compare() raises:
+def test_compare() raises:
     comptime dtypes = (
         DType.int8,
         DType.int16,
@@ -97,5 +97,5 @@ fn test_compare() raises:
                 assert_equal(S(-1), splat[D]((-s_k).le(-s_k)))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

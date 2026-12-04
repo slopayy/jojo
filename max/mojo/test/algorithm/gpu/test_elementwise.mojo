@@ -22,7 +22,7 @@ from std.utils.coord import Coord, coord_to_index_list
 from std.utils.index import Index
 
 
-fn _linear_index[
+def _linear_index[
     rank: Int
 ](coords: IndexList[rank], shape: IndexList[rank]) -> Int:
     """Convert multi-dimensional coordinates to linear index (row-major)."""
@@ -35,7 +35,7 @@ fn _linear_index[
     return linear_idx
 
 
-fn _strided_index[
+def _strided_index[
     rank: Int
 ](coords: IndexList[rank], strides: IndexList[rank]) -> Int:
     """Convert multi-dimensional coordinates to linear index using explicit strides.
@@ -47,7 +47,7 @@ fn _strided_index[
     return linear_idx
 
 
-fn run_elementwise[dtype: DType](ctx: DeviceContext) raises:
+def run_elementwise[dtype: DType](ctx: DeviceContext) raises:
     comptime pack_size = simd_width_of[dtype, target=ctx.target]()
 
     var in_host_stack = Array[Scalar[dtype], 16](fill=0)
@@ -76,7 +76,7 @@ fn run_elementwise[dtype: DType](ctx: DeviceContext) raises:
     )
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var in_buffer, var out_buffer, var shape}:
         var idx = rebind[IndexList[2]](coord_to_index_list(idx0))
@@ -126,7 +126,7 @@ fn run_elementwise[dtype: DType](ctx: DeviceContext) raises:
     _ = out_device
 
 
-fn run_elementwise_uneven_simd[dtype: DType](ctx: DeviceContext) raises:
+def run_elementwise_uneven_simd[dtype: DType](ctx: DeviceContext) raises:
     comptime pack_size = simd_width_of[dtype, target=ctx.target]()
     var in_host_stack = Array[Scalar[dtype], 9](fill=0)
     var in_host = Span(in_host_stack)
@@ -154,7 +154,7 @@ fn run_elementwise_uneven_simd[dtype: DType](ctx: DeviceContext) raises:
     )
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var in_buffer, var out_buffer, var shape}:
         var idx = rebind[IndexList[2]](coord_to_index_list(idx0))
@@ -195,7 +195,7 @@ fn run_elementwise_uneven_simd[dtype: DType](ctx: DeviceContext) raises:
     _ = out_device
 
 
-fn run_elementwise_exact_boundary_uses_simd[
+def run_elementwise_exact_boundary_uses_simd[
     dtype: DType
 ](ctx: DeviceContext) raises:
     comptime pack_size = simd_width_of[dtype, target=ctx.target]()
@@ -213,7 +213,7 @@ fn run_elementwise_exact_boundary_uses_simd[
     var shape = IndexList[2](pack_size, pack_size + 1)
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var shape}:
         var idx = rebind[IndexList[2]](coord_to_index_list(idx0))
@@ -239,7 +239,7 @@ fn run_elementwise_exact_boundary_uses_simd[
     _ = out_device
 
 
-fn run_elementwise_transpose_copy[dtype: DType](ctx: DeviceContext) raises:
+def run_elementwise_transpose_copy[dtype: DType](ctx: DeviceContext) raises:
     comptime pack_size = simd_width_of[dtype, target=ctx.target]()
     var in_host_stack = Array[Scalar[dtype], 2 * 4 * 5](fill=0)
     var in_host = Span(in_host_stack)
@@ -270,7 +270,7 @@ fn run_elementwise_transpose_copy[dtype: DType](ctx: DeviceContext) raises:
     )
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {
         var in_buffer, var out_buffer, var in_strides, var out_shape
@@ -347,7 +347,7 @@ fn run_elementwise_transpose_copy[dtype: DType](ctx: DeviceContext) raises:
     _ = out_device
 
 
-fn _test_elementwise_zero_dimension_3d(ctx: DeviceContext) raises:
+def _test_elementwise_zero_dimension_3d(ctx: DeviceContext) raises:
     """Test elementwise operations with zero dimension in 3D tensor."""
     comptime dtype = DType.float32
     comptime pack_size = simd_width_of[dtype, target=ctx.target]()
@@ -364,7 +364,7 @@ fn _test_elementwise_zero_dimension_3d(ctx: DeviceContext) raises:
     var shape = IndexList[3](0, 4, 4)
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var input_buffer, var output_buffer, var shape}:
         var idx = rebind[IndexList[3]](coord_to_index_list(idx0))
@@ -401,7 +401,7 @@ fn _test_elementwise_zero_dimension_3d(ctx: DeviceContext) raises:
     _ = output_device_ptr
 
 
-fn test_elementwise_gpu() raises:
+def test_elementwise_gpu() raises:
     with DeviceContext() as ctx:
         run_elementwise[.float32](ctx)
         run_elementwise_uneven_simd[.float32](ctx)
@@ -418,5 +418,5 @@ fn test_elementwise_gpu() raises:
         _test_elementwise_zero_dimension_3d(ctx)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

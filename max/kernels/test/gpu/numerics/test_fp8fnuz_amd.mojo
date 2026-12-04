@@ -14,8 +14,8 @@
 from max.gpu.host import DeviceContext
 
 
-fn test_fp8_constructor(ctx: DeviceContext) raises:
-    fn kernel(ptr: MutPointer[Float8_e5m2fnuz, MutAnyOrigin]):
+def test_fp8_constructor(ctx: DeviceContext) raises:
+    def kernel(ptr: MutPointer[Float8_e5m2fnuz, MutAnyOrigin]):
         ptr[] = Float8_e5m2fnuz(42.0)
 
     # CHECK: v_mov_b32_e32 {{.*}}, 0x55
@@ -27,6 +27,6 @@ fn test_fp8_constructor(ctx: DeviceContext) raises:
     ]()
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_fp8_constructor(ctx)

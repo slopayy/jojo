@@ -19,7 +19,7 @@ from std.python.bindings import PythonModuleBuilder
 
 
 @export
-fn PyInit_module1() abi("C") -> PythonObject:
+def PyInit_module1() abi("C") -> PythonObject:
     try:
         var b = PythonModuleBuilder("mojo_module")
 
@@ -30,5 +30,5 @@ fn PyInit_module1() abi("C") -> PythonObject:
         abort(String("failed to create Python module: ", e))
 
 
-fn get_string() raises -> PythonObject:
+def get_string() raises -> PythonObject:
     return "module1.mojo"

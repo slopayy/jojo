@@ -33,7 +33,7 @@ from .mla_prefill_sparse_kv_fp8 import mla_prefill_sparse_fp8
 
 
 @inline(.always)
-fn mla_sm100_prefill[
+def mla_sm100_prefill[
     output_type: DType,
     q_type: DType,
     KVType: MHAOperand,
@@ -161,7 +161,7 @@ fn mla_sm100_prefill[
 
 
 @inline(.always)
-fn mla_sm100_prefill_sparse[
+def mla_sm100_prefill_sparse[
     output_type: DType,
     q_type: DType,
     cache_t: KVCacheT,
@@ -262,7 +262,7 @@ fn mla_sm100_prefill_sparse[
 # bf16-cache). `@inline(.never)` keeps the store chain in its own small function
 # where SLP is cheap. Host-side only — the device kernel body is unchanged.
 @inline(.never)
-fn mla_sm100_prefill_sparse_fp8[
+def mla_sm100_prefill_sparse_fp8[
     output_type: DType,
     q_type: DType,
     cache_t: KVCacheT,

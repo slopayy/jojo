@@ -568,6 +568,7 @@ public:
   ASTDecl *getBuiltinRaisingCoroutineType(llvm::SMLoc loc);
   ASTType getStandardCollectionType(llvm::SMLoc loc, StringRef name);
   ASTType getPythonObjectType(ASTDecl &context, llvm::SMLoc loc);
+  bool isJojo(llvm::SMLoc loc) const;
   ASTType getBuiltinSliceType(llvm::SMLoc loc, StringRef name);
   ASTType getBuiltinStubsMLIRType(llvm::SMLoc loc);
 

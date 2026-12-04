@@ -19,7 +19,7 @@ from layout import Coord, Idx
 from std.testing import assert_true
 
 
-fn test_codegen_memory[
+def test_codegen_memory[
     func_type: TrivialRegisterPassable, //, func: func_type
 ]() raises:
     """Generic function to test codegen memory patterns for any kernel function.
@@ -47,17 +47,17 @@ fn test_codegen_memory[
     assert_true("ld.local" not in nvidia_asm and "st.local" not in nvidia_asm)
 
 
-fn kernel_mixed_dimensions(x: Int, ptr: MutPointer[Int32, MutAnyOrigin]):
+def kernel_mixed_dimensions(x: Int, ptr: MutPointer[Int32, MutAnyOrigin]):
     # Create layout with mixed compile-time and runtime dimensions
     var layout = Layout(shape=(Idx[8], x), stride=(x, Idx[1]))
     ptr[0] = Int32(layout(Coord(Idx[0], x - 1)))
 
 
-fn kernel_thread_idx(ptr: MutPointer[Int32, MutAnyOrigin]):
+def kernel_thread_idx(ptr: MutPointer[Int32, MutAnyOrigin]):
     comptime layout = Layout(shape=(Idx[8], Idx[2]), stride=(Idx[1], Idx[1]))
     ptr[0] = Int32(layout(Coord(thread_idx.x, thread_idx.y)))
 
 
-fn main() raises:
+def main() raises:
     test_codegen_memory[kernel_mixed_dimensions]()
     test_codegen_memory[kernel_thread_idx]()

@@ -82,7 +82,7 @@ comptime _VIEW_PAGE = 128
 
 
 @inline(.always)
-fn _batch_of_row(
+def _batch_of_row(
     row: Int,
     row_offsets: ImmPointer[UInt32, ImmutAnyOrigin],
     num_batches: Int,
@@ -98,7 +98,7 @@ fn _batch_of_row(
 
 
 @inline(.always)
-fn _attend_key[
+def _attend_key[
     lane_width: Int,
     heads_per_warp: Int,
     round_p: Bool,
@@ -131,7 +131,7 @@ fn _attend_key[
         acc[i] = acc[i] + p * k
 
 
-fn _latent_sparse_attention_gpu_kernel[
+def _latent_sparse_attention_gpu_kernel[
     swa_t: KVCacheT,
     comp_t: KVCacheT,
     q_type: DType,
@@ -222,7 +222,7 @@ fn _latent_sparse_attention_gpu_kernel[
 
 
 @inline(.always)
-fn _cpu_attend[
+def _cpu_attend[
     cache_t: KVCacheT
 ](
     cache: cache_t,
@@ -254,7 +254,7 @@ fn _cpu_attend[
         )
 
 
-fn _latent_sparse_attention_cpu[
+def _latent_sparse_attention_cpu[
     swa_t: KVCacheT,
     comp_t: KVCacheT,
     q_type: DType,
@@ -324,7 +324,7 @@ fn _latent_sparse_attention_cpu[
     dealloc(qh_alloc^)
 
 
-fn _sm100_decode_plan_kernel[
+def _sm100_decode_plan_kernel[
     swa_t: KVCacheT,
     comp_t: KVCacheT,
     //,
@@ -403,7 +403,7 @@ fn _sm100_decode_plan_kernel[
             scalar_args[unsafe_offset=2] = 0
 
 
-fn _flat_row_view[
+def _flat_row_view[
     dtype: DType,
     kv_params: KVCacheStaticParams,
     //,
@@ -466,7 +466,7 @@ fn _flat_row_view[
     )
 
 
-fn _latent_sparse_attention_sm100[
+def _latent_sparse_attention_sm100[
     q_type: DType,
     out_type: DType,
     //,
@@ -600,7 +600,7 @@ fn _latent_sparse_attention_sm100[
     _ = scalar_args^
 
 
-fn latent_sparse_attention_ragged_paged[
+def latent_sparse_attention_ragged_paged[
     q_type: DType,
     out_type: DType,
     //,

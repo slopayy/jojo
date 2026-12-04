@@ -14,11 +14,11 @@
 # RUN: not %mojo %s 2>&1 | FileCheck %s
 
 
-fn test_cannot_cast_immutable_to_mutable[T: AnyType](p: MutPointer[T, ...]):
+def test_cannot_cast_immutable_to_mutable[T: AnyType](p: MutPointer[T, ...]):
     pass
 
 
-fn main() raises:
+def main() raises:
     var x = 42
 
     var p = Pointer(to=x).as_imm()

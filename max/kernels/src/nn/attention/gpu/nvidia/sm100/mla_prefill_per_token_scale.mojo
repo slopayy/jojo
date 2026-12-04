@@ -159,7 +159,7 @@ __extension SM100MLA:
     @__name(
         t"sm100_mla_prefill_per_token_scale_{Self.qkv_dtype}_{Self.output_dtype}_nqh{Self.config.num_q_heads}_nkvh{Self.config.num_kv_heads}",
     )
-    fn mla_prefill_kernel_per_token_scale(
+    def mla_prefill_kernel_per_token_scale(
         q_nope_tma_op: QTMATilePrefill[
             Self.KVLUTType.dtype,
             Self.config.qkv_swizzle_mode,
@@ -376,7 +376,7 @@ __extension SM100MLA:
 
     @staticmethod
     @inline(.always)
-    fn _kernel_impl_per_token_scale(
+    def _kernel_impl_per_token_scale(
         q_nope_tma_op: QTMATilePrefill[
             Self.KVLUTType.dtype,
             Self.config.qkv_swizzle_mode,
@@ -651,7 +651,7 @@ __extension SM100MLA:
 
     @staticmethod
     @inline(.always)
-    fn load_per_token_scale(
+    def load_per_token_scale(
         mbars: Self.MiscMBarsType,
         score_row: UInt32,
         num_keys: UInt32,
@@ -901,7 +901,7 @@ __extension SM100MLA:
         )
 
         @inline(.always)
-        fn _k_num_valid_pages(current_kv_row: UInt32) {imm} -> UInt32:
+        def _k_num_valid_pages(current_kv_row: UInt32) {imm} -> UInt32:
             """Valid K_nope/V/k_scale sub-tile pages at `current_kv_row`."""
             if current_kv_row >= num_keys:
                 return UInt32(0)
@@ -911,7 +911,7 @@ __extension SM100MLA:
             )
 
         @inline(.always)
-        fn _rope_num_valid_pages(current_kv_row: UInt32) {imm} -> UInt32:
+        def _rope_num_valid_pages(current_kv_row: UInt32) {imm} -> UInt32:
             """Valid K_rope sub-tile pages at `current_kv_row`."""
             if current_kv_row >= num_keys:
                 return UInt32(0)
@@ -940,7 +940,7 @@ __extension SM100MLA:
         comptime produce_k_rope_rope_pages_type = type_of(rope_paged_rows)
 
         @inline(.always)
-        fn _produce_k_rope[
+        def _produce_k_rope[
             partial: Bool,
         ](
             rope_pages: produce_k_rope_rope_pages_type,
@@ -996,7 +996,7 @@ __extension SM100MLA:
         comptime produce_k_scale_k_pages_type = type_of(paged_rows)
 
         @inline(.always)
-        fn _produce_k_scale[
+        def _produce_k_scale[
             partial: Bool,
         ](
             k_pages: produce_k_scale_k_pages_type,
@@ -1047,7 +1047,7 @@ __extension SM100MLA:
         comptime produce_v_paged_type = type_of(paged_rows)
 
         @inline(.always)
-        fn _produce_v[
+        def _produce_v[
             partial: Bool,
         ](
             paged: produce_v_paged_type,
@@ -1104,7 +1104,7 @@ __extension SM100MLA:
             var k_scale_idx: UInt32 = 0
 
             @inline(.always)
-            fn _fused_kv_buffer_ptr() {
+            def _fused_kv_buffer_ptr() {
                 imm
             } -> SharedMemPointer[Scalar[Self.KVLUTType.dtype]]:
                 """Current kv_pipeline buffer slot (shared K_nope/V)."""
@@ -1113,7 +1113,7 @@ __extension SM100MLA:
                 )
 
             @inline(.always)
-            fn _fused_rope_smem_ptr() {
+            def _fused_rope_smem_ptr() {
                 imm
             } -> SharedMemPointer[Scalar[Self.KRopeType.dtype]]:
                 """Current rope buffer slot.
@@ -1125,7 +1125,7 @@ __extension SM100MLA:
                 return rope_smem_base + rope_idx * UInt32(rope_stage_elems)
 
             @inline(.always)
-            fn _fused_k_scale_smem_ptr() {
+            def _fused_k_scale_smem_ptr() {
                 imm
             } -> SharedMemPointer[Scalar[config.scale_dtype]]:
                 """Current k_scale buffer slot."""
@@ -1138,7 +1138,7 @@ __extension SM100MLA:
             )
 
             @inline(.always)
-            fn _produce_k_fused[
+            def _produce_k_fused[
                 partial: Bool,
                 with_q: Bool = False,
             ](
@@ -1244,7 +1244,7 @@ __extension SM100MLA:
                 comptime emit_k_1q_rope_paged_type = type_of(rope_paged_rows)
 
                 @inline(.always)
-                fn _emit_k_1q[
+                def _emit_k_1q[
                     partial: Bool,
                     with_q: Bool = False,
                     acquire: Bool = True,
@@ -1273,7 +1273,7 @@ __extension SM100MLA:
                 comptime emit_v_1q_paged_type = type_of(paged_rows)
 
                 @inline(.always)
-                fn _emit_v_1q[
+                def _emit_v_1q[
                     partial: Bool
                 ](paged: emit_v_1q_paged_type, v_nvp: UInt32) {
                     mut kv_pipeline, imm
@@ -1655,7 +1655,7 @@ __extension SM100MLA:
             )
 
             @inline(.always)
-            fn _split_v_smem_ptr(
+            def _split_v_smem_ptr(
                 pair: split_v_smem_ptr_pair_type,
             ) -> SharedMemPointer[Scalar[Self.KVLUTType.dtype]]:
                 """V destination smem ptr for non-shared-KV V pipeline pair.
@@ -1677,7 +1677,7 @@ __extension SM100MLA:
             )
 
             @inline(.always)
-            fn _produce_k_split[
+            def _produce_k_split[
                 partial: Bool,
                 with_q: Bool = False,
             ](
@@ -1953,7 +1953,7 @@ __extension SM100MLA:
 
 
 @inline(.always)
-fn q_scale_tma[
+def q_scale_tma[
     dtype: DType, //, BM: Int
 ](
     ctx: DeviceContext,
@@ -1987,7 +1987,7 @@ fn q_scale_tma[
     ](ctx, tensor)
 
 
-fn mla_sm100_prefill_per_token_scale[
+def mla_sm100_prefill_per_token_scale[
     output_dtype: DType,
     q_dtype: DType,
     rope_dtype: DType,
@@ -2180,7 +2180,7 @@ fn mla_sm100_prefill_per_token_scale[
     # `BM // num_q` = 128 in both modes; K/V/rope/k_scale TMA shapes
     # are BM-independent), so they are passed through unchanged.
     @inline(.always)
-    fn _launch[cfg: MLAConfig]() raises {imm}:
+    def _launch[cfg: MLAConfig]() raises {imm}:
         comptime assert cfg.supported(), cfg.fa4_config.description()
         comptime SchedulerType = TransientScheduler[
             UInt32(cfg.BM),

@@ -21,7 +21,7 @@ from nn.resize import (
 from std.testing import assert_equal, TestSuite
 
 
-fn test_resize_nearest_gpu_upsample() raises:
+def test_resize_nearest_gpu_upsample() raises:
     """Upsamples 2x2 to 4x6 with half_pixel/HalfDown on the GPU.
 
     Mirrors the CPU test_upsample_sizes_nearest_1 fixture: each input
@@ -86,7 +86,7 @@ fn test_resize_nearest_gpu_upsample() raises:
             assert_equal(output_host[i], Float32(expected[i]))
 
 
-fn test_resize_nearest_gpu_downsample() raises:
+def test_resize_nearest_gpu_downsample() raises:
     """Downsamples 4x4 to 2x2 with asymmetric/Floor on the GPU.
 
     Asymmetric maps out coord / scale, so the 2x2 output picks input
@@ -124,7 +124,7 @@ fn test_resize_nearest_gpu_downsample() raises:
             assert_equal(output_host[i], Float32(expected[i]))
 
 
-fn main() raises:
+def main() raises:
     var suite = TestSuite()
     suite.test[test_resize_nearest_gpu_upsample]()
     suite.test[test_resize_nearest_gpu_downsample]()

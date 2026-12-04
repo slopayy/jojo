@@ -85,7 +85,7 @@ from std.builtin.device_passable import DevicePassable, DeviceTypeEncoder
 
 
 @inline(.always)
-fn elect() -> Int32:
+def elect() -> Int32:
     """Elects a single lane in the warp via the `elect.sync` PTX instruction."""
     # CAUTION: This function cannot be used to guard a `print`, else it will
     # introduce a deadlock!
@@ -144,7 +144,7 @@ comptime ImmutTileTensor1D[
 ] = TileTensor[dtype, _1d_row_major_tt_layout, ImmutAnyOrigin, Engine=Engine]
 
 
-fn immut_tile_tensor_1d[
+def immut_tile_tensor_1d[
     mut: Bool, dtype: DType, origin: Origin[mut=mut], //
 ](ptr: UnsafePointer[Scalar[dtype], origin], size: Int) -> ImmutTileTensor1D[
     dtype
@@ -203,17 +203,17 @@ struct Pack[
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "Pack"
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         mask: Self.MaskType,
         scheduler: Self.SchedulerType,
@@ -282,7 +282,7 @@ struct MHAPosition[
     ) if Self.decoding else 1
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         q_row: UInt32,
         q_col: UInt32,
@@ -302,21 +302,21 @@ struct MHAPosition[
         self.prompt_idx = seq_info.prompt_idx  # batch idx
 
     @inline(.always)
-    fn q_head_idx(self) -> UInt32:
+    def q_head_idx(self) -> UInt32:
         comptime if Self.decoding:
             return self.head_idx * UInt32(Self.group)
         else:
             return self.head_idx
 
     @inline(.always)
-    fn kv_head_idx(self) -> UInt32:
+    def kv_head_idx(self) -> UInt32:
         comptime if Self.decoding:
             return self.head_idx
         else:
             return self.head_idx // UInt32(Self.group)
 
     @inline(.never)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "(",
             self.q_out_offset,
@@ -336,22 +336,22 @@ struct MHAPosition[
         )
 
     @inline(.always)
-    fn q_tile_num_rows(self) -> UInt32:
+    def q_tile_num_rows(self) -> UInt32:
         comptime if Self.decoding:
             return UInt32(Self.group)
         else:
             return min(self.seq_len - self.prompt_offset, UInt32(Self.BM))
 
     @inline(.always)
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self.q_out_offset == other.q_out_offset
 
     @inline(.always)
-    fn __ne__(self, other: Self) -> Bool:
+    def __ne__(self, other: Self) -> Bool:
         return self.q_out_offset != other.q_out_offset
 
     @inline(.always)
-    fn q_out_gmem_tensor[
+    def q_out_gmem_tensor[
         dtype: DType
     ](self, ptr: UnsafePointer[mut=True, Scalar[dtype], _]) -> TileTensor[
         dtype, Self.q_output_gmem_layout, type_of(ptr).origin
@@ -382,7 +382,7 @@ struct MHAPosition[
         )
 
     @inline(.always)
-    fn mask_status[
+    def mask_status[
         MaskType: MHAMask
     ](self, mask: MaskType, kv_tile_start_row: UInt32) -> TileMaskStatus:
         comptime if Self.decoding:
@@ -411,14 +411,14 @@ struct MHAPosition[
             )
 
     @inline(.always)
-    fn get_score_row(self) -> UInt32:
+    def get_score_row(self) -> UInt32:
         comptime if Self.decoding:
             return self.num_keys - 1
         else:
             return self.prompt_offset + self.start_pos
 
     @inline(.always)
-    fn exp_sum_qk_max_ptr[
+    def exp_sum_qk_max_ptr[
         partition_t: MHAPartitionScheme
     ](
         self,
@@ -454,7 +454,7 @@ struct MHAPosition[
         return (exp_sum_ptr, qk_max_ptr)
 
     @inline(.always)
-    fn get_start_and_end_for_partitions[
+    def get_start_and_end_for_partitions[
         PartitionType: MHAPartitionScheme, MaskType: MHAMask, //, page_size: Int
     ](self, partition: PartitionType, mask: MaskType) -> Tuple[UInt32, UInt32]:
         var start_col: UInt32 = mask.start_column[Self.BM, Self.BN, page_size](
@@ -473,7 +473,7 @@ struct MHAPosition[
 
     @staticmethod
     @inline(.always)
-    fn get_q_gmem_row[
+    def get_q_gmem_row[
         MaxSeqLenType: OptionallyStaticInt, //, ragged: Bool
     ](seq_info: SeqInfo, max_seq_len: MaxSeqLenType) -> UInt32:
         var q_row: UInt32
@@ -498,7 +498,7 @@ struct MHAPosition[
 
     @staticmethod
     @inline(.always)
-    fn get_q_gmem_row[
+    def get_q_gmem_row[
         ragged: Bool
     ](seq_info: SeqInfo, max_seq_len: UInt32) -> UInt32:
         var q_row: UInt32
@@ -517,7 +517,7 @@ struct MHAPosition[
 
 
 @inline(.always)
-fn get_seq_info[
+def get_seq_info[
     MaxSeqLenType: OptionallyStaticInt,
     ValidLengthType: OptionalPointer,
     PartitionType: MHAPartitionScheme,
@@ -598,13 +598,13 @@ struct PositionSummary(TrivialRegisterPassable):
     var score_row: UInt32
 
     @inline(.always)
-    fn __init__(out self, num_keys: UInt32, score_row: UInt32):
+    def __init__(out self, num_keys: UInt32, score_row: UInt32):
         self.num_keys = num_keys
         self.score_row = score_row
 
     @staticmethod
     @inline(.always)
-    fn get_start_pos[
+    def get_start_pos[
         KVLUTType: MHAOperand,
         //,
         ragged: Bool,
@@ -621,7 +621,7 @@ struct PositionSummary(TrivialRegisterPassable):
 
     @staticmethod
     @inline(.always)
-    fn get_num_keys[
+    def get_num_keys[
         MaxSeqLenType: OptionallyStaticInt,
         KVInputRowOffsetsType: OptionalPointer,
         //,
@@ -654,7 +654,7 @@ struct PositionSummary(TrivialRegisterPassable):
 
     @staticmethod
     @inline(.always)
-    fn get_score_row[
+    def get_score_row[
         *, ragged: Bool, _is_cache_length_accurate: Bool, decoding: Bool
     ](seq_info: SeqInfo, num_keys: UInt32, start_pos: UInt32) -> UInt32:
         comptime if decoding:
@@ -666,7 +666,7 @@ struct PositionSummary(TrivialRegisterPassable):
 
     @staticmethod
     @inline(.always)
-    fn create[
+    def create[
         KVLUTType: MHAOperand,
         KVRowOffsetsType: OptionalPointer,
         MaxSeqLenType: OptionallyStaticInt,
@@ -702,7 +702,7 @@ struct PositionSummary(TrivialRegisterPassable):
         return {num_keys, score_row}
 
 
-fn q_smem_shape_prefill[
+def q_smem_shape_prefill[
     dtype: DType,
     swizzle_mode: TensorMapSwizzle,
     *,
@@ -734,7 +734,7 @@ fn q_smem_shape_prefill[
     res = Coord[*res.element_types]()
 
 
-fn q_smem_shape_fused[
+def q_smem_shape_fused[
     dtype: DType,
     swizzle_mode: TensorMapSwizzle,
     *,
@@ -778,7 +778,7 @@ fn q_smem_shape_fused[
     res = Coord[*res.element_types]()
 
 
-fn q_gmem_shape_prefill[
+def q_gmem_shape_prefill[
     *,
     q_num_heads: Int,
     depth: Int,
@@ -799,7 +799,7 @@ fn q_gmem_shape_prefill[
     res = Coord[*res.element_types]()
 
 
-fn q_gmem_shape_fused[
+def q_gmem_shape_fused[
     *,
     group: Int,
     q_num_heads: Int,
@@ -887,7 +887,7 @@ comptime KVTMATile[
 
 
 @inline(.always)
-fn q_tma_prefill[
+def q_tma_prefill[
     dtype: DType,
     //,
     swizzle_mode: TensorMapSwizzle,
@@ -922,7 +922,7 @@ fn q_tma_prefill[
 
 
 @inline(.always)
-fn q_tma_fused[
+def q_tma_fused[
     dtype: DType,
     //,
     swizzle_mode: TensorMapSwizzle,
@@ -977,7 +977,7 @@ fn q_tma_fused[
 
 
 @inline(.always)
-fn q_coord[
+def q_coord[
     *,
     depth: Int,
     decoding: Bool,
@@ -1011,7 +1011,7 @@ fn q_coord[
 
 
 @inline(.always)
-fn kv_coord[
+def kv_coord[
     *, depth: Int
 ](row: UInt32, head_idx: UInt32) -> StaticTuple[UInt32, 3]:
     """Returns the 3D TMA coordinates for a KV tensor load.
@@ -1027,7 +1027,7 @@ fn kv_coord[
 
 
 @inline(.always)
-fn output_reg_to_smem_st_matrix[
+def output_reg_to_smem_st_matrix[
     output_type: DType,
     accum_type: DType,
     num_m_mmas: Int,

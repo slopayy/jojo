@@ -104,11 +104,11 @@ comptime SW_WINDOW = 896
 comptime CHUNK = 512
 
 
-fn padded_lut_cols(cols: Int) -> Int:
+def padded_lut_cols(cols: Int) -> Int:
     return ((cols + 7) // 8) * 8 + _LUT_TAIL_PAD
 
 
-fn execute_combine_test[
+def execute_combine_test[
     mask_t: MHAMask, head_size: Int
 ](mask: mask_t, ctx: DeviceContext) raises:
     # Which partition's diagnostic window to print (W=0 = the combine writer).
@@ -528,7 +528,7 @@ fn execute_combine_test[
     print("test_mha_sm100_1q_splitk_combine: PASSED")
 
 
-fn _auto_p[
+def _auto_p[
     sm_count: Int, oversubscribe: Bool = True
 ](by_cache: Int, raw_grid: Int) -> Int:
     """Buckets `by_cache` at `raw_grid` with that grid's real ceiling.
@@ -546,7 +546,7 @@ fn _auto_p[
     )
 
 
-fn main() raises:
+def main() raises:
     comptime MASK = get_defined_int["FA4_1Q_SPLITK_MASK", 0]()
     comptime DEPTH = get_defined_int["FA4_1Q_SPLITK_DEPTH", 64]()
 

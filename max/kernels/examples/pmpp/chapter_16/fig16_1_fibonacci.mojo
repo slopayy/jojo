@@ -17,7 +17,7 @@
 # ========================== FIBONACCI IMPLEMENTATIONS ==========================
 
 
-fn fibonacci_bottomup(n: Int) -> Int:
+def fibonacci_bottomup(n: Int) -> Int:
     """Bottom-up Fibonacci using dynamic programming (matches Fig 16.1).
 
     Args:
@@ -45,7 +45,7 @@ fn fibonacci_bottomup(n: Int) -> Int:
         return n
 
 
-fn fibonacci_topdown_helper(
+def fibonacci_topdown_helper(
     n: Int, hash_table: UnsafePointer[mut=True, Int, _]
 ) -> Int:
     """Helper for top-down Fibonacci with memoization.
@@ -74,7 +74,7 @@ fn fibonacci_topdown_helper(
     return result
 
 
-fn fibonacci_topdown(n: Int) -> Int:
+def fibonacci_topdown(n: Int) -> Int:
     """Top-down Fibonacci with memoization (matches Fig 16.1).
 
     Args:
@@ -96,7 +96,7 @@ fn fibonacci_topdown(n: Int) -> Int:
 # ========================== TEST CODE ==========================
 
 
-fn test_fibonacci() raises:
+def test_fibonacci() raises:
     """Test both Fibonacci implementations."""
     print("Testing Fibonacci implementations...")
 
@@ -155,7 +155,7 @@ fn test_fibonacci() raises:
     expected.free()
 
 
-fn main() raises:
+def main() raises:
     """Main entry point."""
     try:
         test_fibonacci()

@@ -14,6 +14,6 @@
 # RUN: not %mojo %s 2>&1 | FileCheck %s
 
 
-fn main() raises:
+def main() raises:
     # CHECK: Pointer's address cannot be negative.
     var _p = Pointer[Int, MutUntrackedOrigin](unsafe_from_address=-1)

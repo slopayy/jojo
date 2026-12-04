@@ -19,7 +19,7 @@ from std.python.bindings import PythonModuleBuilder
 
 
 @export
-fn PyInit_mojo_module() abi("C") -> PythonObject:
+def PyInit_mojo_module() abi("C") -> PythonObject:
     """Create a Python module with a function binding for `mojo_incr_np_array`.
     """
 
@@ -57,7 +57,7 @@ struct PyArrayObject[dtype: DType](ImplicitlyCopyable):
     # ...
 
 
-fn mojo_incr_np_array(
+def mojo_incr_np_array(
     py_array_object: PythonObject,
 ) raises -> PythonObject:
     comptime dtype = DType.int32

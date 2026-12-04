@@ -30,7 +30,7 @@ struct QuickBench:
     """Bench object to collect the results."""
 
     @inline(.always)
-    fn __init__(out self) raises:
+    def __init__(out self) raises:
         """Initializes the `Bench` object.
 
         Raises:
@@ -39,7 +39,7 @@ struct QuickBench:
         self.m = Bench()
 
     @inline(.always)
-    fn dump_report(mut self) raises:
+    def dump_report(mut self) raises:
         """Prints out the report from a Benchmark execution collected in Bench object.
 
         Raises:
@@ -48,7 +48,7 @@ struct QuickBench:
         self.m.dump_report()
 
     @inline(.always)
-    fn run[
+    def run[
         T_out: TrivialRegisterPassable
     ](
         mut self,
@@ -73,9 +73,9 @@ struct QuickBench:
         """
 
         @inline(.always)
-        fn bench_iter(mut b: Bencher) {imm}:
+        def bench_iter(mut b: Bencher) {imm}:
             @inline(.always)
-            fn call_func() {imm}:
+            def call_func() {imm}:
                 var x = func()
                 keep(x)
 
@@ -84,7 +84,7 @@ struct QuickBench:
         self.m.bench_function(bench_iter, bench_id, measures=measures)
 
     @inline(.always)
-    fn run[
+    def run[
         T0: TrivialRegisterPassable, /, T_out: TrivialRegisterPassable
     ](
         mut self,
@@ -112,9 +112,9 @@ struct QuickBench:
         """
 
         @inline(.always)
-        fn bench_iter(mut b: Bencher) {imm}:
+        def bench_iter(mut b: Bencher) {imm}:
             @inline(.always)
-            fn call_func() {imm}:
+            def call_func() {imm}:
                 var x = func(x0)
                 keep(x)
 
@@ -123,7 +123,7 @@ struct QuickBench:
         self.m.bench_function(bench_iter, bench_id, measures=measures)
 
     @inline(.always)
-    fn run[
+    def run[
         T0: TrivialRegisterPassable,
         T1: TrivialRegisterPassable,
         /,
@@ -157,9 +157,9 @@ struct QuickBench:
         """
 
         @inline(.always)
-        fn bench_iter(mut b: Bencher) {imm}:
+        def bench_iter(mut b: Bencher) {imm}:
             @inline(.always)
-            fn call_func() {imm}:
+            def call_func() {imm}:
                 var x = func(x0, x1)
                 keep(x)
 
@@ -168,7 +168,7 @@ struct QuickBench:
         self.m.bench_function(bench_iter, bench_id, measures=measures)
 
     @inline(.always)
-    fn run[
+    def run[
         T0: TrivialRegisterPassable,
         T1: TrivialRegisterPassable,
         T2: TrivialRegisterPassable,
@@ -206,9 +206,9 @@ struct QuickBench:
         """
 
         @inline(.always)
-        fn bench_iter(mut b: Bencher) {imm}:
+        def bench_iter(mut b: Bencher) {imm}:
             @inline(.always)
-            fn call_func() {imm}:
+            def call_func() {imm}:
                 var x = func(x0, x1, x2)
                 keep(x)
 
@@ -217,7 +217,7 @@ struct QuickBench:
         self.m.bench_function(bench_iter, bench_id, measures=measures)
 
     @inline(.always)
-    fn run[
+    def run[
         T0: TrivialRegisterPassable,
         T1: TrivialRegisterPassable,
         T2: TrivialRegisterPassable,
@@ -259,9 +259,9 @@ struct QuickBench:
         """
 
         @inline(.always)
-        fn bench_iter(mut b: Bencher) {imm}:
+        def bench_iter(mut b: Bencher) {imm}:
             @inline(.always)
-            fn call_func() {imm}:
+            def call_func() {imm}:
                 var x = func(x0, x1, x2, x3)
                 keep(x)
 
@@ -270,7 +270,7 @@ struct QuickBench:
         self.m.bench_function(bench_iter, bench_id, measures=measures)
 
     @inline(.always)
-    fn run[
+    def run[
         T0: TrivialRegisterPassable,
         T1: TrivialRegisterPassable,
         T2: TrivialRegisterPassable,
@@ -316,9 +316,9 @@ struct QuickBench:
         """
 
         @inline(.always)
-        fn bench_iter(mut b: Bencher) {imm}:
+        def bench_iter(mut b: Bencher) {imm}:
             @inline(.always)
-            fn call_func() {imm}:
+            def call_func() {imm}:
                 var x = func(x0, x1, x2, x3, x4)
                 keep(x)
 
@@ -327,7 +327,7 @@ struct QuickBench:
         self.m.bench_function(bench_iter, bench_id, measures=measures)
 
     @inline(.always)
-    fn run[
+    def run[
         T0: TrivialRegisterPassable,
         T1: TrivialRegisterPassable,
         T2: TrivialRegisterPassable,
@@ -377,9 +377,9 @@ struct QuickBench:
         """
 
         @inline(.always)
-        fn bench_iter(mut b: Bencher) {imm}:
+        def bench_iter(mut b: Bencher) {imm}:
             @inline(.always)
-            fn call_func() {imm}:
+            def call_func() {imm}:
                 var x = func(x0, x1, x2, x3, x4, x5)
                 keep(x)
 
@@ -388,7 +388,7 @@ struct QuickBench:
         self.m.bench_function(bench_iter, bench_id, measures=measures)
 
     @inline(.always)
-    fn run[
+    def run[
         T0: TrivialRegisterPassable,
         T1: TrivialRegisterPassable,
         T2: TrivialRegisterPassable,
@@ -442,9 +442,9 @@ struct QuickBench:
         """
 
         @inline(.always)
-        fn bench_iter(mut b: Bencher) {imm}:
+        def bench_iter(mut b: Bencher) {imm}:
             @inline(.always)
-            fn call_func() {imm}:
+            def call_func() {imm}:
                 var x = func(x0, x1, x2, x3, x4, x5, x6)
                 keep(x)
 
@@ -453,7 +453,7 @@ struct QuickBench:
         self.m.bench_function(bench_iter, bench_id, measures=measures)
 
     @inline(.always)
-    fn run[
+    def run[
         T0: TrivialRegisterPassable,
         T1: TrivialRegisterPassable,
         T2: TrivialRegisterPassable,
@@ -511,9 +511,9 @@ struct QuickBench:
         """
 
         @inline(.always)
-        fn bench_iter(mut b: Bencher) {imm}:
+        def bench_iter(mut b: Bencher) {imm}:
             @inline(.always)
-            fn call_func() {imm}:
+            def call_func() {imm}:
                 var x = func(x0, x1, x2, x3, x4, x5, x6, x7)
                 keep(x)
 
@@ -522,7 +522,7 @@ struct QuickBench:
         self.m.bench_function(bench_iter, bench_id, measures=measures)
 
     @inline(.always)
-    fn run[
+    def run[
         T0: TrivialRegisterPassable,
         T1: TrivialRegisterPassable,
         T2: TrivialRegisterPassable,
@@ -584,9 +584,9 @@ struct QuickBench:
         """
 
         @inline(.always)
-        fn bench_iter(mut b: Bencher) {imm}:
+        def bench_iter(mut b: Bencher) {imm}:
             @inline(.always)
-            fn call_func() {imm}:
+            def call_func() {imm}:
                 var x = func(x0, x1, x2, x3, x4, x5, x6, x7, x8)
                 keep(x)
 
@@ -595,7 +595,7 @@ struct QuickBench:
         self.m.bench_function(bench_iter, bench_id, measures=measures)
 
     @inline(.always)
-    fn run[
+    def run[
         T0: TrivialRegisterPassable,
         T1: TrivialRegisterPassable,
         T2: TrivialRegisterPassable,
@@ -661,9 +661,9 @@ struct QuickBench:
         """
 
         @inline(.always)
-        fn bench_iter(mut b: Bencher) {imm}:
+        def bench_iter(mut b: Bencher) {imm}:
             @inline(.always)
-            fn call_func() {imm}:
+            def call_func() {imm}:
                 var x = func(x0, x1, x2, x3, x4, x5, x6, x7, x8, x9)
                 keep(x)
 

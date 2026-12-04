@@ -19,10 +19,10 @@ from max.gpu.host.info import MI355X
 
 
 # CHECK-LABEL: test_barrier
-fn test_barrier() raises:
+def test_barrier() raises:
     print("== test_barrier")
 
-    fn barrier_kernel():
+    def barrier_kernel():
         barrier()
 
     # CHECK: fence syncscope("workgroup") release
@@ -38,5 +38,5 @@ fn test_barrier() raises:
     )
 
 
-fn main() raises:
+def main() raises:
     test_barrier()

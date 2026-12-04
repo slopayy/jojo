@@ -54,7 +54,7 @@ from .smem import SM100AttentionSMem
 
 
 @inline(.always)
-fn fa4_load[
+def fa4_load[
     q_tile_shape: Coord,
     q_desc_shape: Coord,
     KVLUTType: MHAOperand,
@@ -293,7 +293,7 @@ fn fa4_load[
     )
 
     @inline(.always)
-    fn q_async_copy[
+    def q_async_copy[
         eviction_policy: CacheEviction = q_default_eviction,
     ](
         smem_dst: QType,
@@ -417,7 +417,7 @@ fn fa4_load[
     ]()
 
     @inline(.always)
-    fn _k_num_valid_pages(current_kv_row: UInt32) {imm} -> UInt32:
+    def _k_num_valid_pages(current_kv_row: UInt32) {imm} -> UInt32:
         """Valid K sub-tile pages at `current_kv_row` (per-CTA range)."""
         if current_kv_row >= num_keys:
             return UInt32(0)
@@ -429,7 +429,7 @@ fn fa4_load[
         )
 
     @inline(.always)
-    fn _v_num_valid_pages(current_kv_row: UInt32) {imm} -> UInt32:
+    def _v_num_valid_pages(current_kv_row: UInt32) {imm} -> UInt32:
         """Valid V sub-tile pages at `current_kv_row` (full BN range)."""
         return min(
             UInt32(KVPagedRows.num_pages),
@@ -537,7 +537,7 @@ fn fa4_load[
     # `v_tma_op`, `config`. Caller owns `populate`, `smem_ptr`, and the
     # producer-pipeline acquire/step lifecycle.
     @inline(.always)
-    fn _produce_k[
+    def _produce_k[
         partial: Bool,
         qk_stage: Int = 0,
         with_q: Bool = False,
@@ -584,7 +584,7 @@ fn fa4_load[
         )
 
     @inline(.always)
-    fn _produce_v[
+    def _produce_v[
         partial: Bool,
         d_tile: Int = 0,
     ](
@@ -694,7 +694,7 @@ fn fa4_load[
     comptime v_e_pages_per_chunk = config.v_e_chunk_rows() // v_e_rows_per_page
 
     @inline(.always)
-    fn _produce_v_e[
+    def _produce_v_e[
         partial: Bool,
         r: Int,
     ](
@@ -773,7 +773,7 @@ fn fa4_load[
     ]
 
     @inline(.always)
-    fn _produce_v_sk[
+    def _produce_v_sk[
         partial: Bool,
         t: Int,
     ](
@@ -858,7 +858,7 @@ fn fa4_load[
         # The caller still owns `populate` (K computes `rows`, V reuses it)
         # and any interleaved Q TMA.
         @inline(.always)
-        fn _emit_k[
+        def _emit_k[
             partial: Bool,
             with_q: Bool = False,
             acquire: Bool = True,
@@ -882,7 +882,7 @@ fn fa4_load[
                 kv_pipeline.state.step()
 
         @inline(.always)
-        fn _emit_v[
+        def _emit_v[
             partial: Bool, acquire: Bool = True
         ](
             rows: KVPagedRows,

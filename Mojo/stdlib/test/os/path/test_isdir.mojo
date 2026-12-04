@@ -18,12 +18,12 @@ from std.reflection import source_location
 from std.testing import TestSuite, assert_false, assert_true
 
 
-fn test_isdir() raises:
+def test_isdir() raises:
     assert_true(isdir(Path()))
     assert_true(isdir(String(cwd())))
     assert_false(isdir(String(cwd() / "nonexistent")))
     assert_false(isdir(source_location().file_name()))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

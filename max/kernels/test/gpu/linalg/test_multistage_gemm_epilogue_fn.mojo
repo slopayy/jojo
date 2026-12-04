@@ -27,7 +27,7 @@ from std.testing import assert_equal
 from std.utils import Index
 
 
-fn test_epilogue_fn[
+def test_epilogue_fn[
     a_type: DType,
     c_type: DType,
     N: Int,
@@ -57,7 +57,7 @@ fn test_epilogue_fn[
     var c = TileTensor(c_dev, row_major(m, Idx[N]))
     var c_out = TileTensor(c_out_dev, row_major(m, Idx[N]))
 
-    fn store_doubled[
+    def store_doubled[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var c_out}:
         c_out.store(idx, rebind[SIMD[c_type, width]](val * 2))
@@ -87,7 +87,7 @@ fn test_epilogue_fn[
     _ = c_out_dev^
 
 
-fn test_compute_fn[
+def test_compute_fn[
     a_type: DType,
     c_type: DType,
     N: Int,
@@ -127,7 +127,7 @@ fn test_compute_fn[
 
     var scale: Int = 2
 
-    fn scale_odd_rows_negated[
+    def scale_odd_rows_negated[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var scale} -> SIMD[dtype, width]:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -153,7 +153,7 @@ fn test_compute_fn[
             assert_equal(h_c[i], h_ref[i] * Scalar[c_type](row_scale))
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime bf16_config = _amdgpu_matmul_config_from_block_shape[
             .float32, .bfloat16, .bfloat16, True, 512

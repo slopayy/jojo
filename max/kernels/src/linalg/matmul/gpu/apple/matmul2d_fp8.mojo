@@ -134,7 +134,7 @@ struct Matmul2dFp8[
 
     @inline(.always)
     @staticmethod
-    fn _gemm_body[
+    def _gemm_body[
         c_layout: TensorLayout,
         a_layout: TensorLayout,
         w_layout: TensorLayout,
@@ -278,7 +278,7 @@ struct Matmul2dFp8[
         # does), which the TileTensor-idioms-only rule forbids here. `_write4`
         # reaches the same 2-vector-store result.
         @inline(.always)
-        fn _apply_epilogue[bounded: Bool]() {imm}:
+        def _apply_epilogue[bounded: Bool]() {imm}:
             var c_sub = c.tile[SG_M, SG_N](Int(sg_row_idx), Int(sg_col_idx))
             # 4 contiguous out cols = one SIMD unit; element alignment only (the
             # row stride N is odd for odd N -- a full-vector alignment faults).
@@ -286,7 +286,7 @@ struct Matmul2dFp8[
             var c_vec = c_sub.vectorize[1, 4]()
 
             @inline(.always)
-            fn _write4(
+            def _write4(
                 lrow: Int, lcol: Int, acol: Int, v: SIMD[.float32, 4]
             ) {imm}:
                 var y = v.cast[Self.c_type]()
@@ -349,7 +349,7 @@ struct Matmul2dFp8[
 
     @__name(t"apple_grouped_matmul2d_fp8_run_{Self.c_type}")
     @staticmethod
-    fn run_grouped[
+    def run_grouped[
         c_layout: TensorLayout,
         a_layout: TensorLayout,
         b_layout: TensorLayout,
@@ -425,7 +425,7 @@ struct Matmul2dFp8[
         var c_ptr = c.ptr
 
         @inline(.always)
-        fn group_epilogue_fn[
+        def group_epilogue_fn[
             dtype: DType, width: SIMDLength, *, alignment: Int
         ](idx: Coord, val: SIMD[dtype, width]) {
             var epilogue_fn, var compute_fn, var c_ptr, var a_start, var N
@@ -453,7 +453,7 @@ struct Matmul2dFp8[
 
 
 @inline(.always)
-fn enqueue_matmul2d_fp8[
+def enqueue_matmul2d_fp8[
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
     //,
     c_type: DType = .float32,
@@ -580,7 +580,7 @@ fn enqueue_matmul2d_fp8[
 
 
 @inline(.always)
-fn enqueue_grouped_matmul2d_fp8[
+def enqueue_grouped_matmul2d_fp8[
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
     ComputeFnType: ElementwiseComputeFn = type_of(no_compute_fn),
     //,

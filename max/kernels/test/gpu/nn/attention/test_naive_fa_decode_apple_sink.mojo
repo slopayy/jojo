@@ -58,7 +58,7 @@ from nn.attention.mha_operand import KVCacheMHAOperand
 from std.testing import assert_almost_equal
 
 
-fn _run_sink_closed_form[
+def _run_sink_closed_form[
     num_q_heads: Int,
     kv_params: KVCacheStaticParams,
     dtype: DType = .bfloat16,
@@ -226,7 +226,7 @@ comptime kv_d128_h2 = KVCacheStaticParams(num_heads=2, head_size=128)
 comptime kv_d64_gqa = KVCacheStaticParams(num_heads=2, head_size=64)
 
 
-fn run_all(ctx: DeviceContext) raises:
+def run_all(ctx: DeviceContext) raises:
     print("== test_naive_fa_decode_apple_sink (closed-form mass reference)")
 
     # The exact regression: num_keys=64 (spans 2 SplitSize=32 partitions),
@@ -260,7 +260,7 @@ fn run_all(ctx: DeviceContext) raises:
     print("== all decode-sink cases PASS")
 
 
-fn main() raises:
+def main() raises:
     comptime if not default_accelerator().is_apple_gpu():
         print("SKIP: naive_fa_decode_apple targets Apple silicon GPUs only")
         return

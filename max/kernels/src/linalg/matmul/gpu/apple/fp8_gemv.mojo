@@ -124,7 +124,7 @@ struct Fp8WeightLoader[
 
     @inline(.always)
     @staticmethod
-    fn from_kernel_args(
+    def from_kernel_args(
         weight: TileTensor[
             .float8_e4m3fn, Self.w_layout, ImmutAnyOrigin, Engine=_
         ],
@@ -142,7 +142,7 @@ struct Fp8WeightLoader[
         )
 
     @inline(.always)
-    fn load_col_chunk[
+    def load_col_chunk[
         width: Int
     ](self, n: Int, k0: Int) -> SIMD[.float32, width]:
         """This column's `width` FP8 weights at `[n, k0 : k0+width)`, E4M3 -> f32.
@@ -167,7 +167,7 @@ struct Fp8WeightLoader[
 
 
 @__name(t"fp8_gemv_{c_type}")
-fn fp8_gemv_kernel[
+def fp8_gemv_kernel[
     c_type: DType,
     c_layout: TensorLayout,
     a_layout: TensorLayout,
@@ -245,7 +245,7 @@ fn fp8_gemv_kernel[
 
 
 @inline(.always)
-fn enqueue_apple_fp8_gemv[
+def enqueue_apple_fp8_gemv[
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
     //,
     c_type: DType = .float32,
@@ -299,7 +299,7 @@ fn enqueue_apple_fp8_gemv[
 
 
 @__name(t"apple_fp8_materialize_{out_type}")
-fn fp8_materialize_kernel[
+def fp8_materialize_kernel[
     out_type: DType,
     w_layout: TensorLayout,
     out_layout: TensorLayout,
@@ -341,7 +341,7 @@ fn fp8_materialize_kernel[
 
 
 @inline(.always)
-fn enqueue_fp8_materialize[
+def enqueue_fp8_materialize[
     out_type: DType
 ](
     out_w: TileTensor[mut=True, out_type, ...],
@@ -374,7 +374,7 @@ fn enqueue_fp8_materialize[
 
 
 @inline(.always)
-fn _enqueue_apple_fp8_materialize_dense[
+def _enqueue_apple_fp8_materialize_dense[
     c_type: DType,
 ](
     c: TileTensor[mut=True, c_type, ...],
@@ -450,7 +450,7 @@ fn _enqueue_apple_fp8_materialize_dense[
 
 
 @inline(.always)
-fn enqueue_apple_fp8_matmul[
+def enqueue_apple_fp8_matmul[
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
     //,
     c_type: DType = .float32,

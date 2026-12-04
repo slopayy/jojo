@@ -38,25 +38,25 @@ struct CoordBox(DevicePassable, ImplicitlyCopyable, TrivialRegisterPassable):
 
     comptime device_type = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return String("CoordBox")
 
 
 # Launched single-threaded (grid=1/block=1), so the kernel writes
 # unconditionally and needs no `global_idx`.
-fn _read_back_kernel(box: CoordBox, dst: Pointer[Int64, MutAnyOrigin]):
+def _read_back_kernel(box: CoordBox, dst: Pointer[Int64, MutAnyOrigin]):
     dst[] = Int64(Int(box.dims[0].value()))
     dst[unsafe_offset=1] = Int64(Int(box.dims[1].value()))
     dst[unsafe_offset=2] = Int64(box.tag)
 
 
-fn test_coord_field_survives_device_launch() raises:
+def test_coord_field_survives_device_launch() raises:
     with DeviceContext() as ctx:
         var box = CoordBox(
             dims=Coord[Int64, Int64](Int64(11), Int64(22)), tag=33
@@ -75,5 +75,5 @@ fn test_coord_field_survives_device_launch() raises:
         _ = out_dev^
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

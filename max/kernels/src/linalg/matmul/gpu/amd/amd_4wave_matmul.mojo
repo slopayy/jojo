@@ -88,7 +88,7 @@ from .matmul_mma import QuadrantMmaOp
 
 
 @inline(.always)
-fn _xcd_wgm_swizzle(
+def _xcd_wgm_swizzle(
     wgid_raw: Int, num_pid_m: Int, num_pid_n: Int
 ) -> Tuple[Int, Int]:
     """HipKittens chiplet + L2 swizzle for MI355X (CDNA4).
@@ -161,7 +161,7 @@ struct MatmulKernelConfig(ImplicitlyCopyable, Movable, Writable):
     var mma_shape: IndexList[3]
     """Single-MMA instruction shape `(MMA_M, MMA_N, MMA_K)`."""
 
-    fn __init__(
+    def __init__(
         out self,
         *,
         block_shape: IndexList[3],
@@ -180,7 +180,7 @@ struct MatmulKernelConfig(ImplicitlyCopyable, Movable, Writable):
         self.mma_shape = mma_shape
 
     @staticmethod
-    fn _write_index_list(
+    def _write_index_list(
         mut writer: Some[Writer], list: IndexList, sep: StaticString
     ):
         comptime for i in range(list.size):
@@ -189,7 +189,7 @@ struct MatmulKernelConfig(ImplicitlyCopyable, Movable, Writable):
             writer.write(list[i])
 
     @inline(.always)
-    fn num_threads(self) -> Int:
+    def num_threads(self) -> Int:
         """Returns the total threads per workgroup (warps x `WARP_SIZE`).
 
         Returns:
@@ -198,7 +198,7 @@ struct MatmulKernelConfig(ImplicitlyCopyable, Movable, Writable):
         var num_warps = self.block_shape // self.warp_shape
         return num_warps.flattened_length() * WARP_SIZE
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes a human-readable shape tag to `writer`.
 
         Args:
@@ -211,7 +211,7 @@ struct MatmulKernelConfig(ImplicitlyCopyable, Movable, Writable):
         writer.write("_")
         Self._write_index_list(writer, self.mma_shape, "x")
 
-    fn write_repr_to(self, mut writer: Some[Writer]):
+    def write_repr_to(self, mut writer: Some[Writer]):
         """Writes a debug representation of this config to `writer`.
 
         Args:
@@ -289,7 +289,7 @@ struct Conv2DKernelConfig(ImplicitlyCopyable, Movable, Writable):
     """Temporal pad (>= 0). 2D mode: unused. When > 0, halo lanes route
     to the SRD-OOB sentinel for zero-clamp behavior."""
 
-    fn __init__(
+    def __init__(
         out self,
         *,
         H: Int = 1,
@@ -364,7 +364,7 @@ struct Conv2DKernelConfig(ImplicitlyCopyable, Movable, Writable):
         self.dilation_d = dilation_d
         self.pad_d = pad_d
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes a compact conv geometry tag to `writer`.
 
         Args:
@@ -394,7 +394,7 @@ struct Conv2DKernelConfig(ImplicitlyCopyable, Movable, Writable):
         if self.use_runtime_hw:
             writer.write("_rtHW")
 
-    fn write_repr_to(self, mut writer: Some[Writer]):
+    def write_repr_to(self, mut writer: Some[Writer]):
         """Writes a debug representation of this conv config.
 
         Args:
@@ -547,7 +547,7 @@ struct AMD4WaveMatmul[
     """Global-load vmcnt cost per B prefetch (from `KernelGeometry`)."""
 
     @staticmethod
-    fn _build_geometry() -> KernelGeometry:
+    def _build_geometry() -> KernelGeometry:
         """Builds the `KernelGeometry` for this kernel's 4-warp 2x2 layout.
 
         Hard-codes the 4-wave kernel's structural assumptions:
@@ -688,7 +688,7 @@ struct AMD4WaveMatmul[
     comptime _SMEM_LIMIT_BYTES = MI355X.shared_memory_per_multiprocessor
 
     @staticmethod
-    fn is_valid_config() -> Bool:
+    def is_valid_config() -> Bool:
         """Returns whether the kernel's tile shapes are a viable config.
 
         Pure predicate, does not raise. Use this from autotune drivers
@@ -717,7 +717,7 @@ struct AMD4WaveMatmul[
         )
 
     @staticmethod
-    fn validate_config():
+    def validate_config():
         """Asserts that the kernel's tile shapes meet 4-wave invariants.
 
         Throws (via `comptime assert`) on the first failing invariant,
@@ -776,7 +776,7 @@ struct AMD4WaveMatmul[
         t"amd_4wave_matmul_{Self.a_type}_{Self.b_type}_{Self.c_type}_BM{Self.BM}_BN{Self.BN}_BK{Self.BK}_WM{Self.WM}_WN{Self.WN}_SK{num_splits}"
     )
     @staticmethod
-    fn run[
+    def run[
         a_layout: TensorLayout,
         b_layout: TensorLayout,
         c_layout: TensorLayout,
@@ -826,7 +826,7 @@ struct AMD4WaveMatmul[
         t"amd_4wave_matmul_epilogue_fn_{Self.a_type}_{Self.b_type}_{Self.c_type}_BM{Self.BM}_BN{Self.BN}_BK{Self.BK}_WM{Self.WM}_WN{Self.WN}"
     )
     @staticmethod
-    fn run_with_epilogue_fn[
+    def run_with_epilogue_fn[
         a_layout: TensorLayout,
         b_layout: TensorLayout,
         c_layout: TensorLayout,
@@ -875,7 +875,7 @@ struct AMD4WaveMatmul[
         t"amd_4wave_matmul_compute_fn_{Self.a_type}_{Self.b_type}_{Self.c_type}_BM{Self.BM}_BN{Self.BN}_BK{Self.BK}_WM{Self.WM}_WN{Self.WN}"
     )
     @staticmethod
-    fn run_with_compute_fn[
+    def run_with_compute_fn[
         a_layout: TensorLayout,
         b_layout: TensorLayout,
         c_layout: TensorLayout,
@@ -917,7 +917,7 @@ struct AMD4WaveMatmul[
 
     @staticmethod
     @inline(.always)
-    fn _run_impl[
+    def _run_impl[
         a_layout: TensorLayout,
         b_layout: TensorLayout,
         c_layout: TensorLayout,
@@ -1099,11 +1099,11 @@ struct AMD4WaveMatmul[
         ]()
 
         @inline(.always)
-        fn s_barrier():
+        def s_barrier():
             llvm_intrinsic["llvm.amdgcn.s.barrier", NoneType]()
 
         @inline(.always)
-        fn s_setprio[priority: Int16]():
+        def s_setprio[priority: Int16]():
             llvm_intrinsic["llvm.amdgcn.s.setprio", NoneType](priority)
 
         # === Load helpers ===
@@ -1117,7 +1117,7 @@ struct AMD4WaveMatmul[
         )
 
         @inline(.always)
-        fn load_a[stage: Int, which: Int](k: Int) {imm}:
+        def load_a[stage: Int, which: Int](k: Int) {imm}:
             a_loader.load_tile(
                 a_load_tiles[stage][which],
                 m_offset=which * half_BM,
@@ -1125,7 +1125,7 @@ struct AMD4WaveMatmul[
             )
 
         @inline(.always)
-        fn load_b[stage: Int, which: Int](k: Int) {imm}:
+        def load_b[stage: Int, which: Int](k: Int) {imm}:
             b_loader.load_tile(
                 b_load_tiles[stage][which],
                 m_offset=which * half_BN,
@@ -1146,7 +1146,7 @@ struct AMD4WaveMatmul[
         # Body: framework-driven via Pipeline4Wave.
         # ====================================================
         @inline(.always)
-        fn _emit_framework_body() {imm}:
+        def _emit_framework_body() {imm}:
             # `Pipeline4Wave.__init__` forces IDENTITY +
             # minimal_barriers + omit_mma_set_prio; the ScheduleConfig
             # we pass here only contributes `sched_barrier_mask` and
@@ -1204,7 +1204,7 @@ struct AMD4WaveMatmul[
             )
 
             @inline(.always)
-            fn _bind[entry: ScheduleEntry](k_base: Int) {imm}:
+            def _bind[entry: ScheduleEntry](k_base: Int) {imm}:
                 # Framework-level infrastructure tags (BARRIER / WAIT_* /
                 # SET_PRIO / SCHEDULE_BARRIER) emit AMD intrinsics
                 # directly; kernel-specific data tags (LOAD_A / LOAD_B /
@@ -1360,7 +1360,7 @@ struct AMD4WaveMatmul[
         t"amd_4wave_conv2d_{Self.a_type}_{Self.b_type}_{Self.c_type}_BM{Self.BM}_BN{Self.BN}_BK{Self.BK}_WM{Self.WM}_WN{Self.WN}_res{has_residual}"
     )
     @staticmethod
-    fn run_conv2d[
+    def run_conv2d[
         conv_config: Conv2DKernelConfig,
         a_layout: TensorLayout,
         b_layout: TensorLayout,
@@ -1711,11 +1711,11 @@ struct AMD4WaveMatmul[
         ]()
 
         @inline(.always)
-        fn s_barrier():
+        def s_barrier():
             llvm_intrinsic["llvm.amdgcn.s.barrier", NoneType]()
 
         @inline(.always)
-        fn s_setprio[priority: Int16]():
+        def s_setprio[priority: Int16]():
             llvm_intrinsic["llvm.amdgcn.s.setprio", NoneType](priority)
 
         # === Load helpers ===
@@ -1729,7 +1729,7 @@ struct AMD4WaveMatmul[
         )
 
         @inline(.always)
-        fn load_a[stage: Int, which: Int](k: Int) {imm}:
+        def load_a[stage: Int, which: Int](k: Int) {imm}:
             # `m_anchor=pid_m*BM` baked into the loader at construction;
             # callsite only carries the within-block `which*half_BM`
             # offset — same shape as the matmul's load_a / load_b.
@@ -1740,7 +1740,7 @@ struct AMD4WaveMatmul[
             )
 
         @inline(.always)
-        fn load_b[stage: Int, which: Int](k: Int) {imm}:
+        def load_b[stage: Int, which: Int](k: Int) {imm}:
             b_loader.load_tile(
                 b_load_tiles[stage][which],
                 m_offset=which * half_BN,
@@ -1761,7 +1761,7 @@ struct AMD4WaveMatmul[
         # Body: framework-driven via Pipeline4Wave.
         # ====================================================
         @inline(.always)
-        fn _emit_framework_body() {imm}:
+        def _emit_framework_body() {imm}:
             # `Pipeline4Wave.__init__` forces IDENTITY +
             # minimal_barriers + omit_mma_set_prio; the ScheduleConfig
             # we pass here only contributes `sched_barrier_mask` and
@@ -1805,7 +1805,7 @@ struct AMD4WaveMatmul[
             )
 
             @inline(.always)
-            fn _bind[entry: ScheduleEntry](k_base: Int) {imm}:
+            def _bind[entry: ScheduleEntry](k_base: Int) {imm}:
                 # Framework-level infrastructure tags (BARRIER / WAIT_* /
                 # SET_PRIO / SCHEDULE_BARRIER) emit AMD intrinsics
                 # directly; kernel-specific data tags (LOAD_A / LOAD_B /
@@ -2030,7 +2030,7 @@ struct AMD4WaveMatmul[
 
 
 @inline(.always)
-fn structured_4wave_matmul[
+def structured_4wave_matmul[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -2122,7 +2122,7 @@ fn structured_4wave_matmul[
 
 
 @inline(.always)
-fn structured_4wave_matmul[
+def structured_4wave_matmul[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -2174,7 +2174,7 @@ fn structured_4wave_matmul[
 
 
 @inline(.always)
-fn structured_4wave_matmul[
+def structured_4wave_matmul[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -2226,7 +2226,7 @@ fn structured_4wave_matmul[
 
 
 @inline(.always)
-fn _structured_4wave_matmul_impl[
+def _structured_4wave_matmul_impl[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -2280,7 +2280,7 @@ fn _structured_4wave_matmul_impl[
     var M = Int(c.dim[0]())
 
     @inline(.always)
-    fn run_kernel[config: MatmulKernelConfig]() raises {imm}:
+    def run_kernel[config: MatmulKernelConfig]() raises {imm}:
         comptime kernel_type = AMD4WaveMatmul[
             a_type,
             b_type,

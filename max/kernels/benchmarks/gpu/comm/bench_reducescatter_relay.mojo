@@ -87,7 +87,7 @@ comptime accum_type = get_accum_type[dtype]()
 
 
 @inline(.always)
-fn _pattern(gpu_rank: Int, j: Int) -> Scalar[accum_type]:
+def _pattern(gpu_rank: Int, j: Int) -> Scalar[accum_type]:
     # Every value has to be exact in `dtype` as well as in the accumulator, or
     # the check's sum of exact patterns would drift from the kernel's sum of
     # rounded inputs. bfloat16 has 8 mantissa bits, so integers up to 256 are
@@ -97,7 +97,7 @@ fn _pattern(gpu_rank: Int, j: Int) -> Scalar[accum_type]:
 
 
 @inline(.always)
-fn _res_pattern(group_id: Int, j: Int) -> Scalar[accum_type]:
+def _res_pattern(group_id: Int, j: Int) -> Scalar[accum_type]:
     """Residual pattern: replicated within a group, distinct between groups."""
     return Scalar[accum_type](j % 31) + Scalar[accum_type](32 * group_id)
 
@@ -105,7 +105,7 @@ fn _res_pattern(group_id: Int, j: Int) -> Scalar[accum_type]:
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(256))
 )
-fn _check_kernel(
+def _check_kernel(
     out_ptr: MutPointer[Scalar[dtype], MutAnyOrigin],
     length: Int32,
     part_start: Int32,
@@ -134,7 +134,7 @@ fn _check_kernel(
             first_bad[] = Int32(i) + 1
 
 
-fn main() raises:
+def main() raises:
     var mode = arg_parse("mode", String("compare"))
     var iters = arg_parse("iters", 20)
     var warmup = arg_parse("warmup", 5)
@@ -228,17 +228,17 @@ fn main() raises:
     ]
 
     @inline(.always)
-    fn in_tile(rank: Int, numel: Int) {imm} -> InTileType:
+    def in_tile(rank: Int, numel: Int) {imm} -> InTileType:
         return TileTensor(in_ptrs[rank], row_major(numel)).as_imm()
 
     @inline(.always)
-    fn out_tile(rank: Int, numel: Int) {imm} -> OutTileType:
+    def out_tile(rank: Int, numel: Int) {imm} -> OutTileType:
         return TileTensor(out_ptrs[rank], row_major(numel))
 
     comptime sm_version = DeviceContext.default_device_info.version
 
     @inline(.always)
-    fn table_recipe(part: Int) {imm} -> RelayTuningConfig:
+    def table_recipe(part: Int) {imm} -> RelayTuningConfig:
         """The recipe `reducescatter` would pick for this partition size."""
         comptime table = reducescatter_relay_residual_tuning_table if HAS_RESIDUAL else reducescatter_relay_tuning_table
         return dispatch_select_comm_config[GROUP, sm_version, table](
@@ -246,7 +246,7 @@ fn main() raises:
         )
 
     @inline(.always)
-    fn launch_baseline(
+    def launch_baseline(
         rank: Int, ctx: DeviceContext, part: Int, max_num_blocks: Optional[Int]
     ) raises {imm}:
         # The group is presented as its own world, so `reducescatter` sees one
@@ -294,7 +294,7 @@ fn main() raises:
             )
 
     @inline(.always)
-    fn launch_relay(
+    def launch_relay(
         rank: Int,
         ctx: DeviceContext,
         part: Int,
@@ -349,7 +349,7 @@ fn main() raises:
         )
 
     @inline(.always)
-    fn verify(label: String, part: Int) raises {imm}:
+    def verify(label: String, part: Int) raises {imm}:
         for gpu_idx in range(WORLD):
             var ctx = list_of_ctx[gpu_idx]
             var group_base = ualign_down(gpu_idx, GROUP)
@@ -380,17 +380,17 @@ fn main() raises:
     var times_ms = List[Float64](length=WORLD, fill=0.0)
 
     @inline(.always)
-    fn measure[
+    def measure[
         LaunchType: def(Int, DeviceContext) raises -> None
     ](launch: LaunchType, part: Int) raises {mut times_ms, imm} -> Float64:
         for gpu_idx in range(WORLD):
             list_of_ctx[gpu_idx].enqueue_memset[dtype](out_bufs[gpu_idx], 0)
             list_of_ctx[gpu_idx].synchronize()
 
-        fn per_gpu(rank: Int) raises {mut times_ms, imm}:
+        def per_gpu(rank: Int) raises {mut times_ms, imm}:
             var ctx = list_of_ctx[rank]
 
-            fn one_iter(c: DeviceContext) raises {imm}:
+            def one_iter(c: DeviceContext) raises {imm}:
                 launch(rank, c)
 
             for _ in range(warmup):
@@ -407,10 +407,10 @@ fn main() raises:
         return slowest
 
     @inline(.always)
-    fn run_baseline(
+    def run_baseline(
         part: Int, max_num_blocks: Optional[Int], label: String
     ) raises {mut times_ms, imm} -> Float64:
-        fn launch(rank: Int, ctx: DeviceContext) raises {imm}:
+        def launch(rank: Int, ctx: DeviceContext) raises {imm}:
             launch_baseline(rank, ctx, part, max_num_blocks)
 
         var ms = measure(launch, part)
@@ -418,10 +418,10 @@ fn main() raises:
         return ms
 
     @inline(.always)
-    fn run_relay(
+    def run_relay(
         part: Int, override: Optional[RelayTuningConfig], label: String
     ) raises {mut times_ms, imm} -> Float64:
-        fn launch(rank: Int, ctx: DeviceContext) raises {imm}:
+        def launch(rank: Int, ctx: DeviceContext) raises {imm}:
             launch_relay(rank, ctx, part, override)
 
         var ms = measure(launch, part)
@@ -429,7 +429,7 @@ fn main() raises:
         return ms
 
     @inline(.always)
-    fn gbps(part: Int, ms: Float64) {imm} -> Float64:
+    def gbps(part: Int, ms: Float64) {imm} -> Float64:
         return Float64(GROUP * part * size_of[dtype]()) / (ms * 1.0e6)
 
     comptime simd_width = simd_width_of[dtype, target=get_gpu_target()]()

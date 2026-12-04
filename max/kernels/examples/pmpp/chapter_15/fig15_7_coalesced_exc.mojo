@@ -19,7 +19,7 @@ comptime tN = 4
 
 
 @inline(.always)
-fn writeTile(
+def writeTile(
     c: UnsafePointer[Float32, MutAnyOrigin],
     ldc: Int,
     maxRow: Int,
@@ -66,7 +66,7 @@ fn writeTile(
                     c[row * ldc + 3] = data[3]
 
 
-fn main():
+def main():
     print("Figure 15.7 Coalesced - WriteTile with vectorized stores")
     print("This version uses SIMD vector stores for better memory coalescing.")
     print(

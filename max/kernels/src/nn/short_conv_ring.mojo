@@ -53,7 +53,7 @@ comptime _BLOCK = 256
 """Threads per block."""
 
 
-fn _vector_width[dtype: DType, a: Int, b: Int]() -> Int:
+def _vector_width[dtype: DType, a: Int, b: Int]() -> Int:
     """The GPU vector width when `a` and `b` are static and divide by it,
     else 1."""
     comptime simd_width = simd_width_of[dtype, target=get_gpu_target()]()
@@ -63,7 +63,7 @@ fn _vector_width[dtype: DType, a: Int, b: Int]() -> Int:
 
 
 @inline(.always)
-fn _ring_slot(
+def _ring_slot(
     conv_rows: TileTensor[mut=False, .uint32, ...],
     layer_row: UInt32,
     batch_idx: Int,
@@ -74,7 +74,7 @@ fn _ring_slot(
 
 
 @inline(.always)
-fn _short_conv_ring_step[
+def _short_conv_ring_step[
     x_dtype: DType,
     ring_dtype: DType,
     //,
@@ -145,7 +145,7 @@ fn _short_conv_ring_step[
 
 
 @inline(.always)
-fn _commit_sequence_tail[
+def _commit_sequence_tail[
     x_dtype: DType,
     //,
     simd_width: Int,
@@ -177,7 +177,7 @@ fn _commit_sequence_tail[
         )
 
 
-fn short_conv_ring[
+def short_conv_ring[
     dtype: DType,
     ring_dtype: DType,
     //,
@@ -222,7 +222,7 @@ fn short_conv_ring[
     var channel_blocks = Int32(ceildiv(channels, _BLOCK * vec))
     var channels_dev = Int32(channels)
 
-    fn kernel() {
+    def kernel() {
         var x,
         var weight,
         var ring,
@@ -290,7 +290,7 @@ fn short_conv_ring[
 # origins, which the exclusivity checker cannot tell apart. Same stopgap as
 # `_rope_split_store_ragged_impl`; the proper fix is disjoint k/v origins.
 @__unsafe_nested_origins_read_only
-fn _launch_fused_qk_rms_norm_short_conv[
+def _launch_fused_qk_rms_norm_short_conv[
     dtype: DType,
     ring_dtype: DType,
     cache_t: KVCacheT,
@@ -338,7 +338,7 @@ fn _launch_fused_qk_rms_norm_short_conv[
 
     # One block per (token, head) row, Q rows first, then K, then V; one
     # thread per `vec` elements of the head. Q and K are normed, V is not.
-    fn kernel() {
+    def kernel() {
         var qkvr,
         var q_output,
         var k_cache,
@@ -516,7 +516,7 @@ fn _launch_fused_qk_rms_norm_short_conv[
     )
 
 
-fn fused_qk_rms_norm_short_conv_ragged_paged[
+def fused_qk_rms_norm_short_conv_ragged_paged[
     dtype: DType,
     ring_dtype: DType,
     params: KVCacheStaticParams,

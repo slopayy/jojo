@@ -102,7 +102,10 @@ _MOJO_MALLOC = select({
 
 modular_cc_library(
     name = "mojo_common",
-    srcs = glob(["**/*.cpp"]),
+    srcs = glob(
+        ["**/*.cpp"],
+        exclude = ["main.cpp"],
+    ),
     hdrs = glob(["**/*.h"]),
     includes = ["."],
     internal_deps = select({
@@ -161,6 +164,7 @@ modular_cc_library(
 
 modular_cc_binary(
     name = "mojo",
+    srcs = ["main.cpp"],
     linkopts = _MOJO_LINKOPTS,
     malloc = _MOJO_MALLOC,
     deps = [":mojo_common"],
@@ -168,6 +172,7 @@ modular_cc_binary(
 
 modular_cc_binary(
     name = "mojo-full",
+    srcs = ["main.cpp"],
     data = [
         "//Mojo:MojoLLDB",
         "//Mojo:gdb-server",

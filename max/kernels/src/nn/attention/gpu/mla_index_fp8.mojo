@@ -96,7 +96,7 @@ struct _IndexerSink[R: SparseIndexRemap, write_logical: Bool](TopkSink):
     """Batch entry of the row this sink serves."""
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         logical: UnsafePointer[Int32, MutAnyOrigin],
         remap: Self.R,
@@ -114,7 +114,7 @@ struct _IndexerSink[R: SparseIndexRemap, write_logical: Bool](TopkSink):
         self.batch = batch
 
     @inline(.always)
-    fn store(self, idx: Int, col: Int32):
+    def store(self, idx: Int, col: Int32):
         """Writes slot `idx` of both outputs.
 
         Args:
@@ -155,7 +155,7 @@ struct _IndexerRowBound[
     """Remap output, already advanced to the launch's row 0."""
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         row_offsets: UnsafePointer[UInt32, ImmutAnyOrigin],
         cache_lengths: UnsafePointer[UInt32, ImmutAnyOrigin],
@@ -181,7 +181,7 @@ struct _IndexerRowBound[
         self.remap = remap
 
     @inline(.always)
-    fn row(
+    def row(
         self, row: Int, out_idxs: UnsafePointer[Int32, MutAnyOrigin]
     ) -> Tuple[Int, Self.Sink]:
         """Returns the live key count of launch row `row` and its sink.
@@ -216,13 +216,13 @@ struct _IndexerRowBound[
             Self.Sink(out_idxs, self.remap, batch_idx),
         )
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         """Returns the type name for runtime diagnostics.
 
         Returns:
@@ -237,7 +237,7 @@ struct _IndexerRowBound[
 
 
 @inline(.always)
-fn mla_indexer_ragged_float8_paged[
+def mla_indexer_ragged_float8_paged[
     oi_layout: TensorLayout,
     q_layout: TensorLayout,
     qs_layout: TensorLayout,
@@ -315,7 +315,7 @@ fn mla_indexer_ragged_float8_paged[
 
 
 @inline(.always)
-fn mla_indexer_ragged_float8_paged[
+def mla_indexer_ragged_float8_paged[
     oi_layout: TensorLayout,
     q_layout: TensorLayout,
     qs_layout: TensorLayout,

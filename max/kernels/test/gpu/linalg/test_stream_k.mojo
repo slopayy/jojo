@@ -25,7 +25,7 @@ from std.testing import assert_almost_equal
 from std.utils import IndexList
 
 
-fn swizzle_tile(
+def swizzle_tile(
     tile_id: Int,
     M: Int,
     N: Int,
@@ -45,7 +45,7 @@ fn swizzle_tile(
     return IndexList[2](pid_m, pid_n)
 
 
-fn linear_tile(
+def linear_tile(
     tile_id: Int,
     M: Int,
     N: Int,
@@ -59,7 +59,7 @@ fn linear_tile(
     return IndexList[2](pid_m, pid_n)
 
 
-fn mac_loop[
+def mac_loop[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -134,7 +134,7 @@ fn mac_loop[
     sema.release(Int32(start_iter))
 
 
-fn first_wave_kernel[
+def first_wave_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -218,7 +218,7 @@ fn first_wave_kernel[
         start_iter = end_iter
 
 
-fn full_tiles_kernel[
+def full_tiles_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -309,7 +309,7 @@ fn full_tiles_kernel[
 #        +-----------+
 
 
-fn matmul_stream_k[
+def matmul_stream_k[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -468,7 +468,7 @@ fn matmul_stream_k[
     return
 
 
-fn run_matmul_stream_k[
+def run_matmul_stream_k[
     dtype: DType,
     M: Int,
     N: Int,
@@ -562,7 +562,7 @@ fn run_matmul_stream_k[
         assert_almost_equal(out_val, out_ref, rtol=rtol)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         run_matmul_stream_k[.float32, 128, 128, 128](ctx)
         run_matmul_stream_k[.float32, 512, 2560, 8192](ctx)

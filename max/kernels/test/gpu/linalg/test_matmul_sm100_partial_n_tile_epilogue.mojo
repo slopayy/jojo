@@ -40,7 +40,7 @@ from std.utils.index import Index, IndexList
 from std.utils.static_tuple import StaticTuple
 
 
-fn test_partial_n_tile_compute_epilogue[
+def test_partial_n_tile_compute_epilogue[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -104,7 +104,7 @@ fn test_partial_n_tile_compute_epilogue[
     var c_ref_tensor = TileTensor(c_device_ref, c_shape)
 
     @inline(.always)
-    fn in_bounds_compute_lambda[
+    def in_bounds_compute_lambda[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width], c_val: SIMD[_dtype, width]) -> SIMD[
         _dtype, width
@@ -154,7 +154,7 @@ fn test_partial_n_tile_compute_epilogue[
     ctx.synchronize()
 
     @inline(.always)
-    fn in_bounds_compute_lambda_local[
+    def in_bounds_compute_lambda_local[
         _dtype: DType, width: SIMDLength
     ](idx: Coord, val: SIMD[_dtype, width]) {var c_host_copy} -> SIMD[
         _dtype, width
@@ -187,7 +187,7 @@ fn test_partial_n_tile_compute_epilogue[
     c_host_copy_ptr.free()
 
 
-fn main() raises:
+def main() raises:
     comptime dtype = DType.bfloat16
     comptime BK = (TensorMapSwizzle.SWIZZLE_128B.bytes() // size_of[dtype]())
     comptime MMA_K = 16

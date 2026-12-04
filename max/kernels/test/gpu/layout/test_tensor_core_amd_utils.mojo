@@ -37,7 +37,7 @@ comptime bf8_dtype = (
 )
 
 
-fn test_load_a[
+def test_load_a[
     dst_dtype: DType,
     dtype: DType,
     layout: TensorLayout,
@@ -54,7 +54,7 @@ fn test_load_a[
     a_lane[lane_id()] = a_reg_tile[0, 0][0]
 
 
-fn test_load_b[
+def test_load_b[
     dst_dtype: DType,
     dtype: DType,
     layout: TensorLayout,
@@ -72,7 +72,7 @@ fn test_load_b[
     b_lane[lane_id()] = b_reg_tile[0, 0][0]
 
 
-fn test_load_c[
+def test_load_c[
     dst_dtype: DType,
     dtype: DType,
     layout: TensorLayout,
@@ -91,7 +91,7 @@ fn test_load_c[
         c_lane[lane_id(), i] = c_reg_tile[0, i][0]
 
 
-fn test_store_d[
+def test_store_d[
     dst_dtype: DType,
     dtype: DType,
     layout: TensorLayout,
@@ -105,7 +105,7 @@ fn test_store_d[
     mma.store_d(d, src)
 
 
-fn test_mma_op[
+def test_mma_op[
     dst_dtype: DType,
     dtype: DType,
     layout_a: TensorLayout,
@@ -138,7 +138,7 @@ fn test_mma_op[
     mma.store_d(d, d_reg)
 
 
-fn _arange(tensor: TileTensor[mut=True, ...]):
+def _arange(tensor: TileTensor[mut=True, ...]):
     comptime assert tensor.rank == tensor.flat_rank == 2
     comptime assert type_of(tensor).LayoutType.shape_known
     # The generic arange does not support FP8.
@@ -155,7 +155,7 @@ fn _arange(tensor: TileTensor[mut=True, ...]):
         comptime assert False, "Unsupported dtype"
 
 
-fn _print_rows(tensor: TileTensor[...]):
+def _print_rows(tensor: TileTensor[...]):
     comptime assert tensor.rank == tensor.flat_rank
     comptime assert tensor.rank in (1, 2)
     comptime if tensor.rank == 1:
@@ -169,7 +169,7 @@ fn _print_rows(tensor: TileTensor[...]):
             print("")
 
 
-fn test_load_and_mma_and_multiply_operands[
+def test_load_and_mma_and_multiply_operands[
     dst_dtype: DType,
     dtype: DType,
     shape: IndexList[3],

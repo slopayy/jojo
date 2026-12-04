@@ -21,7 +21,7 @@ from std.utils.coord import Coord
 from std.utils.index import IndexList
 
 
-fn fold[
+def fold[
     dtype: DType,
     stride: Tuple[Int, Int],
     dilation: Tuple[Int, Int],
@@ -104,7 +104,7 @@ fn fold[
     comptime stride_h = stride[0]
 
     @inline(.always)
-    fn fold_fn[width: Int, alignment: Int = 1](idx: Coord) {var}:
+    def fold_fn[width: Int, alignment: Int = 1](idx: Coord) {var}:
         comptime assert idx.rank == 4, "fold_fn: rank must be 4"
 
         var batch = Int(idx[0].value())
@@ -157,7 +157,7 @@ fn fold[
     ](fold_fn, dispatch_shape, ctx)
 
 
-fn fold_shape[
+def fold_shape[
     dtype: DType
 ](
     input: TileTensor[dtype, ...],

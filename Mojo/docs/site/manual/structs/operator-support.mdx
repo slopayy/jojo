@@ -178,7 +178,8 @@ This custom implementation provides parentheses and separate real and
 imaginary output.
 
 ```mojo
-fn write_to(self, mut writer: Some[Writer]):
+# Struct method
+def write_to(self, mut writer: Some[Writer]):
     writer.write("(", self.re)
     if self.im < 0:
         writer.write(" - ", -self.im)
@@ -193,7 +194,8 @@ implementation produces a string that mirrors how you'd construct the value
 in code:
 
 ```mojo
-fn write_repr_to(self, mut writer: Some[Writer]):
+# Struct method
+def write_repr_to(self, mut writer: Some[Writer]):
     t"Complex(re = {self.re}, im = {self.im})".write_to(writer)
 ```
 
@@ -398,7 +400,7 @@ nonzero, so a natural definition treats a complex number as "true" when either
 component is nonzero:
 
 ```mojo
-    fn __bool__(self) -> Bool:
+    def __bool__(self) -> Bool:
         return self.re != 0.0 or self.im != 0.0
 ```
 

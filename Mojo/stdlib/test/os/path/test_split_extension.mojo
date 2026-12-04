@@ -16,7 +16,7 @@ from std.os.path.path import split_extension
 from std.testing import TestSuite, assert_equal
 
 
-fn _split_extension_test(
+def _split_extension_test(
     path: String, expected_head: String, expected_extension: String
 ) raises:
     var head, extension = split_extension(path)
@@ -24,19 +24,19 @@ fn _split_extension_test(
     assert_equal(extension, expected_extension)
 
 
-fn test_absolute_file_path() raises:
+def test_absolute_file_path() raises:
     _split_extension_test("/usr/lib/file.txt", "/usr/lib/file", ".txt")
     _split_extension_test("//usr/lib/file.txt", "//usr/lib/file", ".txt")
     _split_extension_test("///usr/lib/file.txt", "///usr/lib/file", ".txt")
 
 
-fn test_relative_file_path() raises:
+def test_relative_file_path() raises:
     _split_extension_test("usr/lib/file.txt", "usr/lib/file", ".txt")
     _split_extension_test("./file.txt", "./file", ".txt")
     _split_extension_test(".././.././file.txt", ".././.././file", ".txt")
 
 
-fn test_relative_directories() raises:
+def test_relative_directories() raises:
     _split_extension_test("", "", "")
     _split_extension_test(".", ".", "")
     _split_extension_test("..", "..", "")
@@ -44,7 +44,7 @@ fn test_relative_directories() raises:
     _split_extension_test("usr/lib", "usr/lib", "")
 
 
-fn test_file_names() raises:
+def test_file_names() raises:
     _split_extension_test("foo.bar", "foo", ".bar")
     _split_extension_test("foo.boo.bar", "foo.boo", ".bar")
     _split_extension_test("foo.boo.biff.bar", "foo.boo.biff", ".bar")
@@ -55,5 +55,5 @@ fn test_file_names() raises:
     _split_extension_test("...manydots.ext", "...manydots", ".ext")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

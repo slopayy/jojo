@@ -45,7 +45,7 @@ from std.testing import assert_equal
 comptime SENTINEL = 7
 
 
-fn legacy_output_reg_to_smem[
+def legacy_output_reg_to_smem[
     output_type: DType,
     accum_type: DType,
     num_m_mmas: Int,
@@ -110,7 +110,7 @@ fn legacy_output_reg_to_smem[
     return accum_smem_tile
 
 
-fn kernel[
+def kernel[
     output_type: DType,
     accum_type: DType,
     depth: Int,
@@ -230,7 +230,7 @@ fn kernel[
     )
 
 
-fn run[
+def run[
     output_type: DType, accum_type: DType, depth: Int, num_consumer: Int
 ](valid_rows: Int, ctx: DeviceContext) raises:
     comptime BM = 64 * num_consumer
@@ -260,7 +260,7 @@ fn run[
     assert_equal(written > 0 or valid_rows == 0, True)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         for rows in [0, 1, 17, 64, 100, 128]:
             run[.bfloat16, .float32, 128, 2](rows, ctx)

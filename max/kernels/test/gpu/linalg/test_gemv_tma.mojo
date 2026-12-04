@@ -41,7 +41,7 @@ from std.utils.index import Index
 from std.utils.numerics import get_accum_type
 
 
-fn is_benchmark() -> Bool:
+def is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark":
             return True
@@ -50,7 +50,7 @@ fn is_benchmark() -> Bool:
 
 @__llvm_arg_metadata(descriptor_a, `nvvm.grid_constant`)
 @__llvm_arg_metadata(descriptor_b, `nvvm.grid_constant`)
-fn gemv_tma_kernel[
+def gemv_tma_kernel[
     dtype: DType,
     a_layout: TensorLayout,
     b_layout: TensorLayout,
@@ -203,7 +203,7 @@ fn gemv_tma_kernel[
                 c[global_row, 0] = Scalar[dtype](final_dot_product)
 
 
-fn gemv_tma[
+def gemv_tma[
     dtype: DType,
 ](
     c_device: DeviceBuffer[dtype],
@@ -279,7 +279,7 @@ fn gemv_tma[
     )
 
 
-fn test_gemv_tma[
+def test_gemv_tma[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -347,7 +347,7 @@ fn test_gemv_tma[
         comptime num_warmup = 10
 
         @inline(.always)
-        fn run_func(ctx: DeviceContext) raises {imm}:
+        def run_func(ctx: DeviceContext) raises {imm}:
             gemv_tma(
                 c_device,
                 c_tt,
@@ -408,7 +408,7 @@ fn test_gemv_tma[
         )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         var benchmark = is_benchmark()
         test_gemv_tma[.bfloat16](

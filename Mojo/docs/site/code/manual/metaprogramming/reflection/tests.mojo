@@ -270,7 +270,7 @@ struct MultiType(MakeCopyable, Writable):
     var y: Bool
     var z: Float64
 
-    fn write_to[W: Writer](self, mut writer: W):
+    def write_to[W: Writer](self, mut writer: W):
         writer.write(String(t"[{self.w}, {self.x}, {self.y}, {self.z}]"))
 
 

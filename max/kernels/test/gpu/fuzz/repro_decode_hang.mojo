@@ -39,7 +39,7 @@ comptime kv_num_heads = num_heads // group
 comptime scale = Float32(0.125)
 
 
-fn _parse_two_ints(default_a: Int, default_b: Int) -> Tuple[Int, Int]:
+def _parse_two_ints(default_a: Int, default_b: Int) -> Tuple[Int, Int]:
     var ints = List[Int]()
     for a in argv():
         try:
@@ -51,7 +51,7 @@ fn _parse_two_ints(default_a: Int, default_b: Int) -> Tuple[Int, Int]:
     return (default_a, default_b)
 
 
-fn main() raises:
+def main() raises:
     var cfg = _parse_two_ints(1, 0)
     var num_keys = cfg[0]
     var valid_length = cfg[1]

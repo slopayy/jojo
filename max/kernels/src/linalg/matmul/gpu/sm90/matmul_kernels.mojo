@@ -188,22 +188,22 @@ struct HopperMatmulSM90Kernel_SMem[
 
     # Accessor functions (like SM100 pattern)
     @inline(.always)
-    fn a_tiles(ref[AddressSpace.SHARED] self) -> Self.ATileArray:
+    def a_tiles(ref[AddressSpace.SHARED] self) -> Self.ATileArray:
         """Get A tile array accessor (TileTensor-based)."""
         return Self.ATileArray(self.a_tiles_storage.unsafe_ptr())
 
     @inline(.always)
-    fn b_tiles(ref[AddressSpace.SHARED] self) -> Self.BTileArray:
+    def b_tiles(ref[AddressSpace.SHARED] self) -> Self.BTileArray:
         """Get B tile array accessor (TileTensor-based)."""
         return Self.BTileArray(self.b_tiles_storage.unsafe_ptr())
 
     @inline(.always)
-    fn c_tile(ref[AddressSpace.SHARED] self) -> Self.CTile:
+    def c_tile(ref[AddressSpace.SHARED] self) -> Self.CTile:
         """Get C tile accessor (TileTensor-based)."""
         return Self.CTileArray(self.c_tile_storage.unsafe_ptr())[0]
 
     @inline(.always)
-    fn create_pipeline(
+    def create_pipeline(
         ref[AddressSpace.SHARED] self,
     ) -> ProducerConsumerPipeline[Self._num_barrier_stages]:
         """Create producer-consumer pipeline from barrier storage."""
@@ -214,7 +214,7 @@ struct HopperMatmulSM90Kernel_SMem[
 
     @staticmethod
     @inline(.always)
-    fn pipeline_storage_size() -> Int:
+    def pipeline_storage_size() -> Int:
         """Calculate the memory size for all pipeline stages."""
         return (
             # A and B tile storage
@@ -226,13 +226,13 @@ struct HopperMatmulSM90Kernel_SMem[
 
     @staticmethod
     @inline(.always)
-    fn output_storage_size() -> Int:
+    def output_storage_size() -> Int:
         """Calculate the memory size for output tile."""
         return Self.CTileArray.storage_size
 
     @staticmethod
     @inline(.always)
-    fn storage_size() -> Int:
+    def storage_size() -> Int:
         """Calculate the total storage size."""
         return Self.pipeline_storage_size() + Self.output_storage_size()
 
@@ -384,7 +384,7 @@ struct HopperMatmulSM90Kernel[
 
     @staticmethod
     @inline(.always)
-    fn validate_constraints():
+    def validate_constraints():
         """Validate common constraints for all kernel variants."""
         comptime assert (
             Self.a_type == Self.b_type
@@ -417,7 +417,7 @@ struct HopperMatmulSM90Kernel[
 
     @inline(.always)
     @staticmethod
-    fn pipeline_init():
+    def pipeline_init():
         """Initialize pipeline synchronization barriers.
 
         This function ensures that all pipeline initialization (barriers, shared memory)
@@ -436,7 +436,7 @@ struct HopperMatmulSM90Kernel[
 
     @staticmethod
     @inline(.always)
-    fn finalize_kernel():
+    def finalize_kernel():
         """Common finalization for all kernel variants."""
 
         comptime if Self.pdl_level >= PDLLevel.OVERLAP_AT_END:
@@ -449,7 +449,7 @@ struct HopperMatmulSM90Kernel[
 
     @staticmethod
     @inline(.always)
-    fn multicast_mask(rank_m: Int, rank_n: Int) -> Tuple[Int32, Int32]:
+    def multicast_mask(rank_m: Int, rank_n: Int) -> Tuple[Int32, Int32]:
         comptime CLUSTER_N = Self.cluster_shape[0]
         comptime CLUSTER_M = Self.cluster_shape[1]
 
@@ -467,7 +467,7 @@ struct HopperMatmulSM90Kernel[
 
     @staticmethod
     @inline(.always)
-    fn common_kernel_init() -> (
+    def common_kernel_init() -> (
         Tuple[
             Int,
             Int,
@@ -507,7 +507,7 @@ struct HopperMatmulSM90Kernel[
 
     @staticmethod
     @inline(.always)
-    fn setup_producer() -> Int:
+    def setup_producer() -> Int:
         """Setup producer warp group by deallocating registers.
 
         Returns:
@@ -519,7 +519,7 @@ struct HopperMatmulSM90Kernel[
 
     @staticmethod
     @inline(.always)
-    fn setup_consumer(
+    def setup_consumer(
         warp_group_idx: Int,
     ) -> Tuple[Int, Self.AccumRegTile, Self.AccumRegTile]:
         """Setup consumer warp group.
@@ -528,7 +528,7 @@ struct HopperMatmulSM90Kernel[
             Tuple of (local_warp_group_idx, c_reg_tile, final_c_reg_tile).
         """
 
-        fn num_regs() -> Int:
+        def num_regs() -> Int:
             if Self.num_consumer == 1:
                 return 256
             if Self.num_consumer == 2:
@@ -545,7 +545,7 @@ struct HopperMatmulSM90Kernel[
 
     @staticmethod
     @inline(.always)
-    fn consumer_arrive_empty_barriers(
+    def consumer_arrive_empty_barriers(
         warp_group_thread_idx: Int,
         mut pipeline: ProducerConsumerPipeline[
             Self.adjusted_num_pipeline_stages
@@ -577,7 +577,7 @@ struct HopperMatmulSM90Kernel[
 
     @staticmethod
     @inline(.always)
-    fn get_block_swizzle(
+    def get_block_swizzle(
         lut_ptr: OptionalReg[UnsafePointer[UInt32, MutAnyOrigin]] = None,
     ) -> IndexList[2, element_type=.uint32]:
         """Calculate block swizzle for better L2 cache locality.
@@ -610,7 +610,7 @@ struct HopperMatmulSM90Kernel[
 
     @staticmethod
     @inline(.always)
-    fn consumer_output[
+    def consumer_output[
         EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
         ComputeFnType: ElementwiseComputeFn = type_of(no_compute_fn),
         //,
@@ -681,7 +681,7 @@ struct HopperMatmulSM90Kernel[
 
     @staticmethod
     @inline(.always)
-    fn build_tma_loaders[
+    def build_tma_loaders[
         a_tile_shape: Coord,
         b_tile_shape: Coord,
         a_desc_shape: Coord,
@@ -734,7 +734,7 @@ struct HopperMatmulSM90Kernel[
 
     @inline(.always)
     @staticmethod
-    fn build_cpasync_loaders[
+    def build_cpasync_loaders[
         k_align: Int,
         vector_size: Int = k_align // size_of[Self.a_type](),
         num_threads_per_row: Int = Self.BK // vector_size,
@@ -786,7 +786,7 @@ struct HopperMatmulSM90Kernel[
 
     @staticmethod
     @inline(.always)
-    fn producer_main_loop_pipeline[
+    def producer_main_loop_pipeline[
         a_loader_type: TileLoader,
         b_loader_type: TileLoader,
         barrier_handler_type: BarrierHandler,
@@ -806,7 +806,7 @@ struct HopperMatmulSM90Kernel[
         b_tiles: Self.SMem.BTileArray,
     ):
         @inline(.always)
-        fn producer_loop[
+        def producer_loop[
             num_pipeline_stages_to_unroll: Int,
         ](k_iter: Int) {mut pipeline, imm}:
             comptime for j in range(num_pipeline_stages_to_unroll):
@@ -877,7 +877,7 @@ struct HopperMatmulSM90Kernel[
     @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
     @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
     @__llvm_arg_metadata(c_tma_op, `nvvm.grid_constant`)
-    fn run[
+    def run[
         a_tile_shape: Coord,
         b_tile_shape: Coord,
         c_tile_shape: Coord,
@@ -1069,7 +1069,7 @@ struct HopperMatmulSM90Kernel[
     @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
     @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
     @__llvm_arg_metadata(c_tma_op, `nvvm.grid_constant`)
-    fn run_splitk[
+    def run_splitk[
         a_tile_shape: Coord,
         b_tile_shape: Coord,
         c_tile_shape: Coord,
@@ -1304,7 +1304,7 @@ struct HopperMatmulSM90Kernel[
     @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
     @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
     @__llvm_arg_metadata(c_tma_op, `nvvm.grid_constant`)
-    fn run_grouped[
+    def run_grouped[
         a_tile_shape: Coord,
         b_tile_shape: Coord,
         c_tile_shape: Coord,
@@ -1511,7 +1511,7 @@ struct HopperMatmulSM90Kernel[
                 var c_ptr = c.ptr
 
                 @inline(.always)
-                fn group_epilogue_fn[
+                def group_epilogue_fn[
                     dtype: DType, width: SIMDLength, *, alignment: Int
                 ](idx: Coord, val: SIMD[dtype, width]) {
                     var epilogue_fn, var compute_fn, var c_ptr, var a_start_row
@@ -1564,7 +1564,7 @@ struct HopperMatmulSM90Kernel[
 
     @staticmethod
     @inline(.always)
-    fn consumer_main_loop_pipeline[
+    def consumer_main_loop_pipeline[
         num_k_iters: Int,
     ](
         wgmma_op: Self.WgmmaOp,
@@ -1611,7 +1611,7 @@ struct HopperMatmulSM90Kernel[
         comptime num_remaining_k_iters = num_k_iters % Self.num_pipeline_stages
 
         @inline(.always)
-        fn consumer_loop[
+        def consumer_loop[
             num_pipeline_stages_to_unroll: Int,
         ]() {mut pipeline, mut fp8_promotion_iter, imm}:
             comptime for _ in range(num_pipeline_stages_to_unroll):
@@ -1673,7 +1673,7 @@ struct HopperMatmulSM90Kernel[
 
     @staticmethod
     @inline(.always)
-    fn promote_to_cuda_cores(
+    def promote_to_cuda_cores(
         c_reg_tile: Self.AccumRegTile,
         final_c_reg_tile: Self.AccumRegTile,
     ):
@@ -1710,7 +1710,7 @@ struct HopperMatmulSM90Kernel[
 
     @inline(.always)
     @staticmethod
-    fn wgmma(
+    def wgmma(
         wgmma_op: Self.WgmmaOp,
         local_warp_group_idx: Int,
         a_tile: Self.SMem.ATileArray.Tile,
@@ -1732,7 +1732,7 @@ struct HopperMatmulSM90Kernel[
 
 
 @inline(.always)
-fn find_K_alignment_upto_16B(row_bytes_arg: Int) -> Int:
+def find_K_alignment_upto_16B(row_bytes_arg: Int) -> Int:
     """Find alignment among 1B, 2B, 4B, 16B based on the row's bytes.
 
     This function determines the largest power-of-2 alignment (up to 16 bytes)

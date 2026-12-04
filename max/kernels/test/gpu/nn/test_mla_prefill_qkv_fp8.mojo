@@ -22,7 +22,7 @@ from nn.attention.gpu.mla import flare_mla_prefill
 from std.testing import assert_almost_equal
 
 
-fn test_prefill[
+def test_prefill[
     qkv_type: DType,
     k_rope_type: DType,
     output_type: DType,
@@ -213,7 +213,7 @@ fn test_prefill[
     )
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext,
     ) raises {
         var q_device,
@@ -403,7 +403,7 @@ fn test_prefill[
     _ = cache_row_offsets_device_ptr
 
 
-fn test_mla_prefill_qkv_fp8[
+def test_mla_prefill_qkv_fp8[
     qkv_type: DType,
     k_rope_type: DType,
     output_type: DType,
@@ -494,7 +494,7 @@ fn test_mla_prefill_qkv_fp8[
     ](ctx)
 
 
-fn test_prefill_glm[
+def test_prefill_glm[
     qkv_type: DType,
     k_rope_type: DType,
     output_type: DType,
@@ -527,7 +527,7 @@ fn test_prefill_glm[
     ](150, 150, ctx)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_mla_prefill_qkv_fp8[
             DType.float8_e4m3fn,

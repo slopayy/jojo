@@ -17,7 +17,7 @@ import gridv1
 import gridv2
 
 
-fn main():
+def main():
     comptime warmup_iterations = 10
     comptime benchmark_iterations = 1000
     comptime rows = 1024

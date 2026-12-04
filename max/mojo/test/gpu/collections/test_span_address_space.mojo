@@ -37,14 +37,14 @@ struct Vec2(ImplicitlyCopyable, TrivialRegisterPassable):
 
 # Address-space-generic: the same body sums a shared-memory tile and a
 # generic-address-space span.
-fn _tile_sum(tile: Span[Float32, _, address_space=_]) -> Float32:
+def _tile_sum(tile: Span[Float32, _, address_space=_]) -> Float32:
     var acc = Float32(0)
     for i in range(len(tile)):
         acc += tile[i]
     return acc
 
 
-fn _kernel(out_ptr: Pointer[Float32, MutAnyOrigin]):
+def _kernel(out_ptr: Pointer[Float32, MutAnyOrigin]):
     var smem = unsafe_stack_allocation[
         TILE_SIZE, Float32, address_space=.SHARED
     ]()
@@ -67,7 +67,7 @@ fn _kernel(out_ptr: Pointer[Float32, MutAnyOrigin]):
         out_ptr[unsafe_offset=2] = tile.as_imm()[5]
 
 
-fn _fill_kernel(out_ptr: Pointer[Float32, MutAnyOrigin]):
+def _fill_kernel(out_ptr: Pointer[Float32, MutAnyOrigin]):
     var f_smem = unsafe_stack_allocation[
         TILE_SIZE, Float32, address_space=.SHARED
     ]()
@@ -109,7 +109,7 @@ fn _fill_kernel(out_ptr: Pointer[Float32, MutAnyOrigin]):
         out_ptr[unsafe_offset=2] = v_tile[TILE_SIZE - 1].x + v_tile[0].y
 
 
-fn _local_fill_kernel(out_ptr: Pointer[Float32, MutAnyOrigin]):
+def _local_fill_kernel(out_ptr: Pointer[Float32, MutAnyOrigin]):
     # Local memory is thread-private, so every thread fills its own tile with a
     # distinct value and two of them are read back.
     var l_mem = unsafe_stack_allocation[
@@ -129,7 +129,7 @@ fn _local_fill_kernel(out_ptr: Pointer[Float32, MutAnyOrigin]):
         out_ptr[unsafe_offset=1] = _tile_sum(l_tile)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         var out_device = ctx.enqueue_create_buffer[.float32](3)
         var compiled = ctx.compile_function[_kernel]()

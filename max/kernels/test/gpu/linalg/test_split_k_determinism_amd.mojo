@@ -39,7 +39,7 @@ from linalg.matmul.gpu.amd.block_scaled_matmul_amd import (
 )
 
 
-fn _report_divergence[
+def _report_divergence[
     out_dtype: DType
 ](
     outputs: List[DeviceBuffer[out_dtype]],
@@ -78,7 +78,7 @@ fn _report_divergence[
     assert_equal(total_diverged, 0)
 
 
-fn test_4wave_split_k_determinism[
+def test_4wave_split_k_determinism[
     M: Int,
     N: Int,
     K: Int,
@@ -136,7 +136,7 @@ fn test_4wave_split_k_determinism[
     _report_divergence(outputs, num_gpus, reps, M * N)
 
 
-fn test_mxfp4_split_k_determinism[
+def test_mxfp4_split_k_determinism[
     M: Int, N: Int, K: Int, num_splits: Int, reps: Int
 ](ctxs: List[DeviceContext]) raises:
     """Re-run one input set reps times on each GPU; assert it never changes.
@@ -205,7 +205,7 @@ fn test_mxfp4_split_k_determinism[
     _report_divergence(outputs, num_gpus, reps, M * N)
 
 
-fn main() raises:
+def main() raises:
     # Run on every visible GPU at once to keep the node under concurrent-kernel
     # load, the regime where the split-K epilogue race surfaces.
     var num_gpus = min(4, DeviceContext.number_of_devices())

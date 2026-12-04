@@ -55,7 +55,7 @@ comptime NUM_KEYS = NUM_TILES * KV_BLOCK
 comptime BATCH = 1
 
 
-fn test_v2_causal[depth: Int](ctx: DeviceContext) raises:
+def test_v2_causal[depth: Int](ctx: DeviceContext) raises:
     comptime SIZE_Q = BM * depth
     comptime SIZE_KV = NUM_TILES * KV_BLOCK * depth
     comptime SIZE_OUT = BM * depth
@@ -157,7 +157,7 @@ fn test_v2_causal[depth: Int](ctx: DeviceContext) raises:
     print("  PASSED")
 
 
-fn main() raises:
+def main() raises:
     print("=" * 60)
     print("MhaPrefillV2 CAUSAL GPU test")
     print("=" * 60)

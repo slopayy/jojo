@@ -36,7 +36,7 @@ from .lamport import LAMPORT_SENTINEL_U32, Lamport, LamportGeneration
 
 
 # No-op (currently) group operation functions (enables vendor_ccl drop in replacement)
-fn group_start():
+def group_start():
     """Marks the start of a collective operation group.
 
     Currently a no-op that exists as a drop-in placeholder for vendor CCL
@@ -48,7 +48,7 @@ fn group_start():
     return
 
 
-fn group_end():
+def group_end():
     """Marks the end of a collective operation group.
 
     Currently a no-op that exists as a drop-in placeholder for vendor CCL
@@ -60,7 +60,7 @@ fn group_end():
     return
 
 
-fn enable_p2p() -> Bool:
+def enable_p2p() -> Bool:
     """Enable peer-to-peer memory access between all GPU pairs if supported.
 
     Attempts to enable P2P access between all device pairs. Returns False
@@ -76,7 +76,7 @@ fn enable_p2p() -> Bool:
         return False
 
 
-fn is_p2p_enabled() raises -> Bool:
+def is_p2p_enabled() raises -> Bool:
     """Checks whether P2P access is available between GPUs.
 
     This is a read-only status check. Callers must ensure `enable_p2p()`
@@ -106,7 +106,7 @@ saturate NVLink bandwidth.
 
 
 @inline(.always)
-fn circular_add[n: Int](x: Int, y: Int) -> Int:
+def circular_add[n: Int](x: Int, y: Int) -> Int:
     """Addition modulo n, assuming 0 <= x < n and 0 <= y < n.
 
     Equivalent to (x + y) % n. When n is a power of 2, uses unsigned
@@ -251,7 +251,7 @@ struct Signal:
 
     @staticmethod
     @inline(.always)
-    fn unsafe_ptr_from(
+    def unsafe_ptr_from(
         mut signal_buffer: DeviceBuffer[.uint8],
     ) -> MutPointer[Signal, MutAnyOrigin]:
         """Reinterprets a rank's signal buffer as a `Signal` pointer.
@@ -282,7 +282,7 @@ struct Signal:
         )
 
     @inline(.always)
-    fn lamport_state_ptr(
+    def lamport_state_ptr(
         mut self,
     ) -> MutPointer[Scalar[Self.flag_t], MutAnyOrigin]:
         """Typed pointer to this `Signal`'s `lamport_state` block.
@@ -298,7 +298,7 @@ struct Signal:
         )
 
     @inline(.always)
-    fn lamport_region_ptr[
+    def lamport_region_ptr[
         dtype: DType
     ](mut self) -> MutPointer[Scalar[dtype], MutAnyOrigin]:
         """Typed pointer to the start of this `Signal`'s embedded Lamport region.
@@ -316,7 +316,7 @@ struct Signal:
         )
 
 
-fn _lamport_init(
+def _lamport_init(
     signal_buffer: DeviceBuffer[.uint8], ctx: DeviceContext
 ) raises:
     """Sets a signal buffer's embedded Lamport region to the sentinel.
@@ -344,7 +344,7 @@ fn _lamport_init(
     ctx.enqueue_memset(region, LAMPORT_SENTINEL_U32)
 
 
-fn init_signal_buffer(
+def init_signal_buffer(
     signal_buffer: DeviceBuffer[.uint8], ctx: DeviceContext
 ) raises:
     """Initializes a freshly allocated signal buffer for any comm collective.
@@ -366,7 +366,7 @@ fn init_signal_buffer(
 
 
 @inline(.always)
-fn _multi_gpu_barrier[
+def _multi_gpu_barrier[
     ngpus: Int,
     is_start: Bool,
     need_fence: Bool = False,

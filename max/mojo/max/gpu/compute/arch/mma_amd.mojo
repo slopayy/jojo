@@ -36,10 +36,10 @@ from .mma_amd_rdna import _mma_wmma_rdna
 
 
 @inline(.always)
-fn _mma_wmma_cdna(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
+def _mma_wmma_cdna(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
     comptime fp8_dtypes = (DType.float8_e4m3fn, DType.float8_e5m2)
 
-    fn _wmma_type_name[dtype: DType]() -> StaticString:
+    def _wmma_type_name[dtype: DType]() -> StaticString:
         comptime match dtype:
             case .float32:
                 return ".f32"
@@ -54,7 +54,7 @@ fn _mma_wmma_cdna(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
             case _:
                 comptime assert False, "unsupported dtype"
 
-    fn _wmma_intrinsic_base[
+    def _wmma_intrinsic_base[
         intrinsic_name: StaticString
     ](a: SIMD, b: SIMD) {imm} -> SIMD[d.dtype, d.length]:
         return llvm_intrinsic[intrinsic_name, SIMD[d.dtype, d.length]](
@@ -66,7 +66,7 @@ fn _mma_wmma_cdna(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
             False,
         )
 
-    fn _wmma_intrinsic[
+    def _wmma_intrinsic[
         shape_name: StaticString,
         *,
         d_type: StaticString = _wmma_type_name[d.dtype](),
@@ -76,7 +76,7 @@ fn _mma_wmma_cdna(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
 
         return _wmma_intrinsic_base[intrinsic_name](a, b)
 
-    fn _wmma_intrinsic_float8[
+    def _wmma_intrinsic_float8[
         shape_name: StaticString
     ]() {imm} -> SIMD[d.dtype, d.length]:
         comptime a_type = _wmma_type_name[a.dtype]()
@@ -180,12 +180,12 @@ struct _AMD_F8F6F4_MATRIX_FORMAT(TrivialRegisterPassable):
     comptime float6_e3m2 = Self(3)
     comptime float4_e2m1 = Self(4)
 
-    fn __init__(out self, value: Int):
+    def __init__(out self, value: Int):
         self._value = Int32(value)
 
 
 @inline(.always)
-fn _mma_mfma_cdna(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
+def _mma_mfma_cdna(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
     comptime zero: UInt32 = 0
 
     # CDNA3 supports the FNUZ float8 dtypes, and CDNA4 supports the Open
@@ -193,7 +193,7 @@ fn _mma_mfma_cdna(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
     comptime fp8_dtype = get_amd_fp8_dtype().value()
     comptime bf8_dtype = get_amd_bf8_dtype().value()
 
-    fn _f8f6f4_intrinsic() {imm} -> SIMD[d.dtype, d.length]:
+    def _f8f6f4_intrinsic() {imm} -> SIMD[d.dtype, d.length]:
         comptime assert _cdna_4_or_newer(), "MMA shape requires CDNA4 or newer"
 
         comptime intrinsic_name = "llvm.amdgcn.mfma.scale.f32.16x16x128.f8f6f4" if _has_shape[
@@ -202,7 +202,7 @@ fn _mma_mfma_cdna(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
             a.length, b.length, c.length, d.length
         ) else "llvm.amdgcn.mfma.scale.f32.32x32x64.f8f6f4"
 
-        fn _matrix_format[dtype: DType]() -> _AMD_F8F6F4_MATRIX_FORMAT:
+        def _matrix_format[dtype: DType]() -> _AMD_F8F6F4_MATRIX_FORMAT:
             return (
                 _AMD_F8F6F4_MATRIX_FORMAT.float8_e4m3 if dtype
                 == fp8_dtype else _AMD_F8F6F4_MATRIX_FORMAT.float8_e5m2
@@ -391,7 +391,7 @@ fn _mma_mfma_cdna(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
 
 
 @inline(.always)
-fn _mma_amd(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
+def _mma_amd(mut d: SIMD, a: SIMD, b: SIMD, c: SIMD):
     comptime if _is_amd_rdna():
         _mma_wmma_rdna(d, a, b, c)
     elif _cdna_5_or_newer():

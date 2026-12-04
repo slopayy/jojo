@@ -35,7 +35,7 @@ from std.utils import IndexList
 comptime Bytes = SIMD[.uint8, _]
 
 
-fn _base64_simd_mask[
+def _base64_simd_mask[
     simd_width: Int
 ](nb_value_to_load: Int) -> SIMD[.bool, simd_width]:
     comptime mask = iota[.uint8, simd_width]()
@@ -54,7 +54,7 @@ fn _base64_simd_mask[
 # |                                                                   |
 # |--- ascii(d) ---|--- ascii(c) ---|--- ascii(b) ---|--- ascii(a) ---|
 # |. . d₅d₄d₃d₂d₁d₀|. . c₅c₄c₃c₂c₁c₀|. . b₅b₄b₃b₂b₁b₀|. . a₅a₄a₃a₂a₁a₀|
-fn _6bit_to_byte[width: SIMDLength](input: Bytes[width]) -> Bytes[width]:
+def _6bit_to_byte[width: SIMDLength](input: Bytes[width]) -> Bytes[width]:
     comptime assert width in [
         4,
         8,
@@ -63,7 +63,7 @@ fn _6bit_to_byte[width: SIMDLength](input: Bytes[width]) -> Bytes[width]:
         64,
     ], "width must be between 4 and 64"
 
-    fn indices() -> IndexList[width]:
+    def indices() -> IndexList[width]:
         var perm = [1, 0, 2, 1]
         var res = IndexList[width]()
         for i in range(width // 4):
@@ -72,7 +72,7 @@ fn _6bit_to_byte[width: SIMDLength](input: Bytes[width]) -> Bytes[width]:
         return res
 
     @inline(.always)
-    fn combine[
+    def combine[
         mask: Bytes[4], shift: Int
     ](shuffled: Bytes[width]) -> Bytes[width]:
         var `6bit` = shuffled & _repeat_until[width](mask)
@@ -116,14 +116,14 @@ comptime END_SECOND_RANGE = 51
 # fmt: on
 
 
-fn _to_b64_ascii[width: SIMDLength, //](input: Bytes[width]) -> Bytes[width]:
+def _to_b64_ascii[width: SIMDLength, //](input: Bytes[width]) -> Bytes[width]:
     var abcd = _6bit_to_byte(input)
     var target_indices = _sub_with_saturation(abcd, END_SECOND_RANGE)
     var offset_indices = abcd.gt(END_FIRST_RANGE).select(target_indices, 13)
     return abcd + OFFSETS._dynamic_shuffle(offset_indices)
 
 
-fn _get_table_number_of_bytes_to_store_from_number_of_bytes_to_load[
+def _get_table_number_of_bytes_to_store_from_number_of_bytes_to_load[
     width: Int
 ]() -> SIMD[.uint8, width]:
     """This is a lookup table to know how many bytes we need to store in the output buffer
@@ -146,7 +146,7 @@ fn _get_table_number_of_bytes_to_store_from_number_of_bytes_to_load[
     return result
 
 
-fn _get_number_of_bytes_to_store_from_number_of_bytes_to_load[
+def _get_number_of_bytes_to_store_from_number_of_bytes_to_load[
     max_size: Int
 ](nb_of_elements_to_load: Int) -> Int:
     comptime table = _get_table_number_of_bytes_to_store_from_number_of_bytes_to_load[
@@ -155,7 +155,7 @@ fn _get_number_of_bytes_to_store_from_number_of_bytes_to_load[
     return Int(table[nb_of_elements_to_load])
 
 
-fn _get_table_number_of_bytes_to_store_from_number_of_bytes_to_load_without_equal_sign[
+def _get_table_number_of_bytes_to_store_from_number_of_bytes_to_load_without_equal_sign[
     width: Int
 ]() -> SIMD[.uint8, width]:
     """This is a lookup table to know how many bytes we need to store in the output buffer
@@ -183,7 +183,7 @@ fn _get_table_number_of_bytes_to_store_from_number_of_bytes_to_load_without_equa
     return result
 
 
-fn _get_number_of_bytes_to_store_from_number_of_bytes_to_load_without_equal_sign[
+def _get_number_of_bytes_to_store_from_number_of_bytes_to_load_without_equal_sign[
     max_size: Int
 ](nb_of_elements_to_load: Int) -> Int:
     comptime table = _get_table_number_of_bytes_to_store_from_number_of_bytes_to_load_without_equal_sign[
@@ -192,7 +192,7 @@ fn _get_number_of_bytes_to_store_from_number_of_bytes_to_load_without_equal_sign
     return Int(table[nb_of_elements_to_load])
 
 
-fn load_incomplete_simd[
+def load_incomplete_simd[
     width: Int
 ](pointer: ImmPointer[UInt8, _], nb_of_elements_to_load: Int) -> SIMD[
     DType.uint8, width
@@ -206,7 +206,7 @@ fn load_incomplete_simd[
 
 
 @inline(.never)
-fn _b64encode(input_bytes: ImmSpan[Byte, _], mut result: String):
+def _b64encode(input_bytes: ImmSpan[Byte, _], mut result: String):
     comptime simd_width = simd_byte_width()
     comptime input_simd_width = simd_width * 3 // 4
     comptime equal_vector = SIMD[.uint8, simd_width](ord("="))
@@ -281,7 +281,7 @@ fn _b64encode(input_bytes: ImmSpan[Byte, _], mut result: String):
 # Utility functions
 
 
-fn _repeat_until[width: Int](v: SIMD) -> SIMD[v.dtype, width]:
+def _repeat_until[width: Int](v: SIMD) -> SIMD[v.dtype, width]:
     comptime assert width >= v.length, "width must be at least v.length"
 
     comptime if width == v.length:
@@ -289,14 +289,14 @@ fn _repeat_until[width: Int](v: SIMD) -> SIMD[v.dtype, width]:
     return _repeat_until[width](v.join(v))
 
 
-fn _rshift_bits_in_u16[shift: Int](input: Bytes) -> type_of(input):
+def _rshift_bits_in_u16[shift: Int](input: Bytes) -> type_of(input):
     var u16 = bitcast[.uint16, input.length // 2](input)
     var res = rotate_bits_right[shift](u16)
     return bitcast[.uint8, input.length](res)
 
 
 @inline(.always)
-fn _sub_with_saturation[
+def _sub_with_saturation[
     width: SIMDLength, //
 ](a: SIMD[.uint8, width], b: SIMD[.uint8, width]) -> SIMD[.uint8, width]:
     # generates a single `vpsubusb` on x86 with AVX

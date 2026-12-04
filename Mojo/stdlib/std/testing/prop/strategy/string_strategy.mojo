@@ -18,7 +18,7 @@ from std.testing.prop.random import Rng
 
 __extension String:
     @staticmethod
-    fn strategy(
+    def strategy(
         *,
         min_len: Int = 0,
         max_len: Int = Int.MAX,
@@ -47,7 +47,7 @@ __extension String:
         )
 
     @staticmethod
-    fn ascii_strategy(
+    def ascii_strategy(
         *,
         min_len: Int = 0,
         max_len: Int = Int.MAX,
@@ -74,7 +74,7 @@ __extension String:
         )
 
     @staticmethod
-    fn utf8_strategy(
+    def utf8_strategy(
         *, min_len: Int = 0, max_len: Int = Int.MAX
     ) raises -> _StringStrategy:
         """Returns a strategy for generating random UTF-8 encoded strings.
@@ -106,7 +106,7 @@ struct _StringStrategy(Strategy):
     var unicode: Bool
     var only_printable: Bool
 
-    fn __init__(
+    def __init__(
         out self,
         *,
         min_len: Int = 0,
@@ -124,7 +124,7 @@ struct _StringStrategy(Strategy):
         self.unicode = unicode
         self.only_printable = only_printable
 
-    fn value(mut self, mut rng: Rng, out s: Self.Value) raises:
+    def value(mut self, mut rng: Rng, out s: Self.Value) raises:
         var size = rng.rand_int(min=self.min_len, max=self.max_len)
 
         s = String(capacity_bytes=size)
@@ -139,7 +139,7 @@ struct _StringStrategy(Strategy):
 
 __extension Codepoint:
     @staticmethod
-    fn strategy(
+    def strategy(
         *, unicode: Bool = False, only_printable: Bool = False
     ) -> _CodepointStrategy:
         """Returns a strategy for generating random Codepoints.
@@ -161,7 +161,7 @@ struct _CodepointStrategy:
     var unicode: Bool
     var only_printable: Bool
 
-    fn value(mut self, mut rng: Rng) raises -> Self.Value:
+    def value(mut self, mut rng: Rng) raises -> Self.Value:
         if self.unicode:
             while True:
                 # TODO: Better unicode coverage

@@ -90,7 +90,7 @@ from std.utils.index import IndexList
 
 
 @inline(.always)
-fn _resolve_impl[
+def _resolve_impl[
     target: CompilationTarget, impl: StaticString, dtype: DType
 ]() -> StaticString:
     """Comptime-resolve `auto` to the platform-default impl.
@@ -117,7 +117,7 @@ fn _resolve_impl[
                 return "naive"
 
 
-fn compute_conv2d_flops(
+def compute_conv2d_flops(
     batch: Int,
     h_out: Int,
     w_out: Int,
@@ -129,7 +129,7 @@ fn compute_conv2d_flops(
     return 2 * batch * h_out * w_out * c_out * c_in * r * s
 
 
-fn bench_conv2d[
+def bench_conv2d[
     dtype: DType,
     batch: Int,
     in_height: Int,
@@ -302,7 +302,7 @@ fn bench_conv2d[
     comptime if resolved == "im2col":
 
         @inline(.always)
-        fn im2col_kernel(ctx: DeviceContext) raises {imm}:
+        def im2col_kernel(ctx: DeviceContext) raises {imm}:
             _ = dispatch_im2col_matmul_conv2d(
                 input_tt,
                 filter_rscf_tt,
@@ -315,7 +315,7 @@ fn bench_conv2d[
             )
 
         @inline(.always)
-        fn im2col_bench(mut bencher: Bencher) raises {imm}:
+        def im2col_bench(mut bencher: Bencher) raises {imm}:
             bencher_iter_custom(bencher, im2col_kernel, ctx)
 
         b.bench_function(
@@ -330,7 +330,7 @@ fn bench_conv2d[
         )
 
         @inline(.always)
-        fn cudnn_kernel(ctx: DeviceContext) raises {imm}:
+        def cudnn_kernel(ctx: DeviceContext) raises {imm}:
             conv_cudnn[dtype, dtype, dtype](
                 input_tt,
                 filter_fcrs_tt,
@@ -343,7 +343,7 @@ fn bench_conv2d[
             )
 
         @inline(.always)
-        fn cudnn_bench(mut bencher: Bencher) raises {imm}:
+        def cudnn_bench(mut bencher: Bencher) raises {imm}:
             bencher_iter_custom(bencher, cudnn_kernel, ctx)
 
         b.bench_function(
@@ -466,7 +466,7 @@ fn bench_conv2d[
         )
 
         @inline(.always)
-        fn amd_4wave_kernel(ctx: DeviceContext) raises {imm}:
+        def amd_4wave_kernel(ctx: DeviceContext) raises {imm}:
             amd_4wave_conv[
                 H=in_height,
                 W=in_width,
@@ -480,7 +480,7 @@ fn bench_conv2d[
             ](input_nhwc_amd, filter_frsc_tt, output_2d_tt, ctx)
 
         @inline(.always)
-        fn amd_4wave_bench(mut bencher: Bencher) raises {imm}:
+        def amd_4wave_bench(mut bencher: Bencher) raises {imm}:
             bencher_iter_custom(bencher, amd_4wave_kernel, ctx)
 
         b.bench_function(
@@ -511,7 +511,7 @@ fn bench_conv2d[
         var grid_dim_y = batch
 
         @inline(.always)
-        fn naive_conv_kernel(ctx: DeviceContext) raises {imm}:
+        def naive_conv_kernel(ctx: DeviceContext) raises {imm}:
             ctx.enqueue_function[naive_kernel](
                 input_tt,
                 filter_rscf_tt,
@@ -525,7 +525,7 @@ fn bench_conv2d[
             )
 
         @inline(.always)
-        fn naive_bench(mut bencher: Bencher) raises {imm}:
+        def naive_bench(mut bencher: Bencher) raises {imm}:
             bencher_iter_custom(bencher, naive_conv_kernel, ctx)
 
         b.bench_function(
@@ -585,7 +585,7 @@ fn bench_conv2d[
     _ = input_host^
 
 
-fn main() raises:
+def main() raises:
     comptime dtype = get_defined_dtype["dtype", .bfloat16]()
     comptime N = get_defined_int["N", 1]()
     comptime H = get_defined_int["H", 240]()

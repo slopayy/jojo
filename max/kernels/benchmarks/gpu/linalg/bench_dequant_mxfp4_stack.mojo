@@ -34,7 +34,7 @@ from layout import Idx, TileTensor, row_major
 from linalg.mxfp4_dequant import dequant_mxfp4
 
 
-fn bench_dequant_stack[
+def bench_dequant_stack[
     N: Int, K: Int, num_rows_total: Int, out_type: DType = .bfloat16
 ](ctx: DeviceContext, mut b: Bench) raises:
     comptime packed_K = K // 2
@@ -71,7 +71,7 @@ fn bench_dequant_stack[
     var b_out_tt = TileTensor(b_out_device, row_major((num_rows_total, Idx[K])))
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext, iteration: Int
     ) raises {mut b_out_tt, imm}:
         dequant_mxfp4(
@@ -84,7 +84,7 @@ fn bench_dequant_stack[
         )
 
     @inline(.always)
-    fn bench_func(mut bencher: Bencher) raises {imm}:
+    def bench_func(mut bencher: Bencher) raises {imm}:
         bencher_iter_custom(bencher, kernel_launch, ctx)
 
     comptime total_bytes = (
@@ -116,7 +116,7 @@ fn bench_dequant_stack[
     _ = bs_hbuf^
 
 
-fn main() raises:
+def main() raises:
     comptime N = get_defined_int["N", 3072]()
     comptime K = get_defined_int["K", 3584]()
     comptime num_experts = get_defined_int["num_experts", 896]()

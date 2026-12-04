@@ -75,7 +75,7 @@ comptime elementwise_epilogue_type = def[
 
 
 @inline(.always)
-fn _load_reduce[
+def _load_reduce[
     dtype: DType,
     in_tile_layout: TensorLayout,
     in_engine: TensorEngine,
@@ -230,7 +230,7 @@ struct ReduceScatterConfig[
     var unit_numel: Int
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         axis_size: Int,
         unit_numel: Int,
@@ -249,7 +249,7 @@ struct ReduceScatterConfig[
         self.unit_numel = unit_numel
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         num_elements: Int,
         threads_per_gpu: Int,
@@ -264,42 +264,42 @@ struct ReduceScatterConfig[
         self.unit_numel = Self.simd_width
 
     @inline(.always)
-    fn rank_unit_start(self, rank: Int) -> Int:
+    def rank_unit_start(self, rank: Int) -> Int:
         """Start unit index along scatter axis for this rank."""
         return rank * self.axis_part + min(rank, self.axis_remainder)
 
     @inline(.always)
-    fn rank_units(self, rank: Int) -> Int:
+    def rank_units(self, rank: Int) -> Int:
         """Number of units for this rank."""
         return self.axis_part + Int(rank < self.axis_remainder)
 
     @inline(.always)
-    fn rank_num_elements(self, rank: Int) -> Int:
+    def rank_num_elements(self, rank: Int) -> Int:
         """Total elements for this rank."""
         return self.rank_units(rank) * self.unit_numel
 
     @inline(.always)
-    fn rank_start(self, rank: Int) -> Int:
+    def rank_start(self, rank: Int) -> Int:
         """Flat element start offset for this rank."""
         return self.rank_unit_start(rank) * self.unit_numel
 
     @inline(.always)
-    fn rank_end(self, rank: Int) -> Int:
+    def rank_end(self, rank: Int) -> Int:
         """Flat element end offset for this rank."""
         return self.rank_start(rank + 1)
 
     @inline(.always)
-    fn rank_part(self, rank: Int) -> Int:
+    def rank_part(self, rank: Int) -> Int:
         """Number of elements for this rank (alias for rank_num_elements)."""
         return self.rank_num_elements(rank)
 
     @inline(.always)
-    fn thr_local_start(self, thread_idx: Int) -> Int:
+    def thr_local_start(self, thread_idx: Int) -> Int:
         return thread_idx * Self.simd_width
 
 
 @inline(.always)
-fn _reduce_scatter_impl[
+def _reduce_scatter_impl[
     dtype: DType,
     in_tile_layout: TensorLayout,
     in_engine: TensorEngine,
@@ -353,7 +353,7 @@ fn _reduce_scatter_impl[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
 @__name(t"reducescatter_{dtype}_{use_multimem}")
-fn _reducescatter_kernel[
+def _reducescatter_kernel[
     dtype: DType,
     in_layout: TensorLayout,
     out_layout: TensorLayout,
@@ -452,7 +452,7 @@ fn _reducescatter_kernel[
                 ]
             ]
 
-            fn sliced_tiles_at[i: Int]() {imm} -> SlicedRevTile:
+            def sliced_tiles_at[i: Int]() {imm} -> SlicedRevTile:
                 comptime if axis == 0:
                     # Scatter along rows.
                     var sliced = reordered[i][u_start : u_start + n_units, :]
@@ -486,7 +486,7 @@ fn _reducescatter_kernel[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
 @__name(t"reducescatter_relay_{dtype}")
-fn _reducescatter_relay_kernel[
+def _reducescatter_relay_kernel[
     dtype: DType,
     ngpus: Int,
     *,
@@ -697,7 +697,7 @@ fn _reducescatter_relay_kernel[
 
 
 @inline(.always)
-fn _reducescatter_p2p_relay[
+def _reducescatter_p2p_relay[
     dtype: DType,
     ngpus: Int,
     has_residual: Bool = False,
@@ -830,7 +830,7 @@ fn _reducescatter_p2p_relay[
 
 
 @inline(.always)
-fn _reducescatter_p2p[
+def _reducescatter_p2p[
     dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,
@@ -1052,7 +1052,7 @@ fn _reducescatter_p2p[
 
     @__parameter
     @__copy_capture(output_buffer, res_ptr_local, res_base)
-    fn default_output_lambda[
+    def default_output_lambda[
         _dtype: DType,
         _width: SIMDLength,
         *,
@@ -1093,7 +1093,7 @@ fn _reducescatter_p2p[
 
 
 @inline(.always)
-fn _reducescatter_launch[
+def _reducescatter_launch[
     dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,
@@ -1198,7 +1198,7 @@ fn _reducescatter_launch[
 
 
 @inline(.always)
-fn _reducescatter_plan[
+def _reducescatter_plan[
     dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,
@@ -1362,7 +1362,7 @@ fn _reducescatter_plan[
     return (axis_size, unit_numel, max_num_blocks)
 
 
-fn reducescatter[
+def reducescatter[
     dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,
@@ -1496,7 +1496,7 @@ fn reducescatter[
     )
 
 
-fn reducescatter[
+def reducescatter[
     dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,

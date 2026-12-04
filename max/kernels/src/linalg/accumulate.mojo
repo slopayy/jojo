@@ -57,7 +57,7 @@ struct _Accumulator[
     var _storage: UnsafePointer[Scalar[Self.dtype], MutUntrackedOrigin]
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         comptime assert (
             (Self.num_cols > 0)
             and (Self.num_rows > 0)
@@ -69,7 +69,7 @@ struct _Accumulator[
         ]()
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         other_storage: UnsafePointer[Scalar[Self.dtype], MutAnyOrigin],
     ):
@@ -82,7 +82,7 @@ struct _Accumulator[
 
     # NOTE: This is NOT a deepcopy; self uses the same _storage as copy.
     @inline(.always)
-    fn __init__(out self, *, copy: Self):
+    def __init__(out self, *, copy: Self):
         comptime assert (
             (Self.num_cols > 0)
             and (Self.num_rows > 0)
@@ -92,36 +92,36 @@ struct _Accumulator[
 
     @staticmethod
     @inline(.always)
-    fn _storage_index(m: Int, n: Int) -> Int:
+    def _storage_index(m: Int, n: Int) -> Int:
         return (m * Self.num_cols + n) * Self.simd_width
 
     @inline(.always)
-    fn __getitem__(self, m: Int, n: Int) -> SIMD[Self.dtype, Self.simd_width]:
+    def __getitem__(self, m: Int, n: Int) -> SIMD[Self.dtype, Self.simd_width]:
         return self._storage.load[width=Self.simd_width](
             self._storage_index(m, n)
         )
 
     @inline(.always)
-    fn __setitem__(
+    def __setitem__(
         mut self, m: Int, n: Int, value: SIMD[Self.dtype, Self.simd_width]
     ):
         self._storage.store(self._storage_index(m, n), value)
 
     @inline(.always)
-    fn _partial_set[
+    def _partial_set[
         partial_width: SIMDLength
     ](mut self, offset: Int, value: SIMD[Self.dtype, partial_width]):
         self._storage.store[width=partial_width](offset, value)
 
     @inline(.always)
-    fn _partial_get[
+    def _partial_get[
         partial_width: Int
     ](mut self, idx: Int) -> SIMD[Self.dtype, partial_width]:
         return self._storage.load[width=partial_width](idx)
 
     # In c+=(a*b), each of a, b, and c can have different dtypes.
     @inline(.always)
-    fn fma[
+    def fma[
         a_dtype: DType, b_dtype: DType
     ](
         mut self,
@@ -137,7 +137,7 @@ struct _Accumulator[
 
     @inline(.always)
     @staticmethod
-    fn _transfer[
+    def _transfer[
         FuncType: ImplicitlyCopyable
         & def(
             # TODO: Ideally `ptr` should have same origin as `base_ptr`, but I cannot
@@ -166,13 +166,13 @@ struct _Accumulator[
 
     # TODO: merge with load
     @inline(.always)
-    fn load(
+    def load(
         mut self,
         base_ptr: UnsafePointer[mut=False, Scalar[Self.dtype], _],
         stride: Int,
     ):
         @inline(.always)
-        fn do_transfer(
+        def do_transfer(
             m: Int, n: Int, ptr: UnsafePointer[Scalar[Self.dtype], MutAnyOrigin]
         ) {mut self}:
             # TODO: Ideally `ptr` should be immutable, but origins aren't inferring correctly.
@@ -181,7 +181,7 @@ struct _Accumulator[
         Self._transfer(do_transfer, base_ptr, stride)
 
     @inline(.always)
-    fn load(
+    def load(
         mut self,
         c_ptr: UnsafePointer[mut=False, Scalar[Self.dtype], _],
         c_stride: Int,
@@ -194,7 +194,7 @@ struct _Accumulator[
         )
 
     @inline(.always)
-    fn store(
+    def store(
         mut self,
         c_ptr: UnsafePointer[mut=True, Scalar[Self.dtype], _],
         c_stride: Int,
@@ -207,7 +207,7 @@ struct _Accumulator[
         )
 
     @inline(.always)
-    fn _transfer[
+    def _transfer[
         is_load: Bool
     ](
         mut self,
@@ -240,7 +240,7 @@ struct _Accumulator[
             )
 
     @inline(.always)
-    fn _transfer_columns[
+    def _transfer_columns[
         origin: Origin,
         //,
         base_column: Int,
@@ -257,7 +257,7 @@ struct _Accumulator[
         comptime column_step = min(column_count, Self.simd_width)
 
         @inline(.always)
-        fn body(row: Int, col: Int) {mut self, imm}:
+        def body(row: Int, col: Int) {mut self, imm}:
             comptime if is_load:
                 comptime if CompilationTarget.has_neon():
                     var data = row_ptrs[row].load[width=column_step](col)
@@ -288,7 +288,7 @@ struct _Accumulator[
                 body(row, col)
 
     @inline(.always)
-    fn _transfer_loop[
+    def _transfer_loop[
         origin: Origin, //, base_column: Int, is_load: Bool
     ](
         mut self,
@@ -325,7 +325,7 @@ struct _Accumulator[
                 )
 
     @inline(.always)
-    fn _transfer_tail[
+    def _transfer_tail[
         origin: Origin, //, base_column: Int, tail_size: Int, is_load: Bool
     ](
         mut self,
@@ -355,7 +355,7 @@ struct _Accumulator[
             )
 
     @inline(.always)
-    fn _transfer_tail_mask[
+    def _transfer_tail_mask[
         origin: Origin, //, base_column: Int, is_load: Bool
     ](
         mut self,
@@ -389,13 +389,13 @@ struct _Accumulator[
 
     # TODO: merge with store
     @inline(.always)
-    fn store(
+    def store(
         mut self,
         base_ptr: UnsafePointer[mut=True, Scalar[Self.dtype], _],
         stride: Int,
     ):
         @inline(.always)
-        fn do_transfer(
+        def do_transfer(
             m: Int, n: Int, ptr: UnsafePointer[Scalar[Self.dtype], MutAnyOrigin]
         ) {mut self}:
             ptr.store(self[m, n])
@@ -407,21 +407,21 @@ struct _Accumulator[
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn init(mut self):
+    def init(mut self):
         comptime if Self.dtype.is_floating_point():
             self.init(0.0)
         else:
             self.init(0)
 
     @inline(.always)
-    fn init(mut self, val: Scalar[Self.dtype]):
+    def init(mut self, val: Scalar[Self.dtype]):
         # TODO: refactor with _transfer
         comptime for m in range(Self.num_rows):
             comptime for n in range(Self.num_cols):
                 self[m, n] = val
 
     @inline(.always)
-    fn load[
+    def load[
         dt: DType,
         //,
         partial_load: Bool = False,
@@ -457,7 +457,7 @@ struct _Accumulator[
                 ](input_ptr, 0, partial_load_size).cast[Self.dtype]()
 
     @inline(.always)
-    fn store[
+    def store[
         dt: DType,
         //,
         partial_store: Bool = False,
@@ -498,7 +498,7 @@ struct _Accumulator[
     # Accumulation entry point.
     # ===-------------------------------------------------------------------===#
     @inline(.always)
-    fn accumulate[
+    def accumulate[
         a_type: DType,
         b_type: DType,
         //,
@@ -555,7 +555,7 @@ struct _Accumulator[
             )
 
     @inline(.always)
-    fn accumulate[
+    def accumulate[
         a_type: DType,
         b_type: DType,
         //,
@@ -672,7 +672,7 @@ struct _Accumulator[
     # register renaming.
 
     @inline(.always)
-    fn _accumulate_x86_simd[
+    def _accumulate_x86_simd[
         a_type: DType,
         b_type: DType,
         //,
@@ -732,7 +732,7 @@ struct _Accumulator[
             b_ptr = b_ptr + b_stride
 
     @inline(.always)
-    fn _accumulate_x86_simd[
+    def _accumulate_x86_simd[
         a_type: DType,
         b_type: DType,
         //,
@@ -834,7 +834,7 @@ struct _Accumulator[
     # registers on Graviton2.
 
     @inline(.always)
-    fn _accumulate_neon[
+    def _accumulate_neon[
         a_type: DType,
         b_type: DType,
         //,
@@ -853,7 +853,7 @@ struct _Accumulator[
         comptime assert CompilationTarget.has_neon()
 
         @inline(.always)
-        fn micro_kernel[num_lanes: Int](offset: Int) {mut self, imm}:
+        def micro_kernel[num_lanes: Int](offset: Int) {mut self, imm}:
             var a_vecs = Array[SIMD[a_type, num_lanes], Self.num_rows](
                 uninitialized=True
             )
@@ -888,7 +888,7 @@ struct _Accumulator[
         tile[[Self.simd_width, 1]](0, length, micro_kernel)
 
     @inline(.always)
-    fn _accumulate_neon[
+    def _accumulate_neon[
         a_type: DType,
         b_type: DType,
         //,
@@ -911,7 +911,7 @@ struct _Accumulator[
         ), "a_base_offsets must be rank 1"
 
         @inline(.always)
-        fn micro_kernel[num_lanes: Int](offset: Int) {mut self, imm}:
+        def micro_kernel[num_lanes: Int](offset: Int) {mut self, imm}:
             var a_vecs = Array[SIMD[a_type, num_lanes], Self.num_rows](
                 uninitialized=True
             )
@@ -948,7 +948,7 @@ struct _Accumulator[
 
 
 @inline(.always)
-fn _simd_load_maybe_partial[
+def _simd_load_maybe_partial[
     dt: DType, //, simd_width: Int, partial_load: Bool
 ](
     ptr: UnsafePointer[mut=False, Scalar[dt], ...],
@@ -974,7 +974,7 @@ fn _simd_load_maybe_partial[
 
 
 @inline(.always)
-fn _simd_store_maybe_partial[
+def _simd_store_maybe_partial[
     dt: DType, //, simd_width: SIMDLength, partial_store: Bool
 ](
     ptr: UnsafePointer[mut=True, Scalar[dt], ...],

@@ -48,7 +48,7 @@ comptime FLAG_VALUE = UInt64(N_EXPERTS)  # frozen: n_experts_per_device
 comptime N_GENERATIONS = 8
 
 
-fn producer_kernel(
+def producer_kernel(
     peer_recv_count: UnsafePointer[UInt64, MutUntrackedOrigin],
     peer_payload: UnsafePointer[UInt64, MutUntrackedOrigin],
     rank_completion_counter: UnsafePointer[Int32, MutUntrackedOrigin],
@@ -93,7 +93,7 @@ fn producer_kernel(
         )
 
 
-fn consumer_kernel(
+def consumer_kernel(
     recv_count: UnsafePointer[UInt64, MutUntrackedOrigin],
     payload: UnsafePointer[UInt64, MutUntrackedOrigin],
     result: UnsafePointer[Int32, MutUntrackedOrigin],
@@ -137,7 +137,7 @@ fn consumer_kernel(
     )
 
 
-fn _run_direction(
+def _run_direction(
     src: DeviceContext, dst: DeviceContext, label: StaticString
 ) raises:
     """Producers on `src` write into `dst`'s memory; consumer runs on `dst`."""
@@ -244,7 +244,7 @@ fn _run_direction(
             )
 
 
-fn test_ord_r_two_gpu_bidirectional() raises:
+def test_ord_r_two_gpu_bidirectional() raises:
     """Real peer-mapped ORD-R, both directions, repeated generations."""
     assert_true(
         DeviceContext.number_of_devices() > 1, "must have multiple GPUs"
@@ -256,7 +256,7 @@ fn test_ord_r_two_gpu_bidirectional() raises:
     _run_direction(ctx1, ctx0, "GPU1->GPU0")
 
 
-fn test_rank_flag_is_distinct_from_expert_grid() raises:
+def test_rank_flag_is_distinct_from_expert_grid() raises:
     """Per-expert words are progress only; the flag is a word of its own."""
     assert_true(
         RANK_FLAG_OFFSET >= N_EXPERTS,
@@ -264,7 +264,7 @@ fn test_rank_flag_is_distinct_from_expert_grid() raises:
     )
 
 
-fn main() raises:
+def main() raises:
     # Direct calls, not TestSuite discovery: discovery host-instantiates every
     # module function, and the GPU kernels here are device-only.
     test_rank_flag_is_distinct_from_expert_grid()

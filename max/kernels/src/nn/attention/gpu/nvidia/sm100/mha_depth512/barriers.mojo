@@ -125,7 +125,7 @@ struct Depth512MBars[
     # ---- construction ---------------------------------------------------------
 
     @inline(.always)
-    fn __init__(out self, mbar_base: MBarType):
+    def __init__(out self, mbar_base: MBarType):
         """Wrap a base mbarrier pointer from Depth512AttentionSMem.mbar_base().
 
         Args:
@@ -139,7 +139,7 @@ struct Depth512MBars[
 
     @staticmethod
     @inline(.always)
-    fn _init_count(lane_idx: Int32) -> Int32:
+    def _init_count(lane_idx: Int32) -> Int32:
         """Return mbarrier thread count for the given barrier index.
 
         PO_lo: count-512 (softmax 128×2 + correction 128×2).
@@ -157,7 +157,7 @@ struct Depth512MBars[
         return 1
 
     @inline(.always)
-    fn init(self, *, lane_idx: Int32):
+    def init(self, *, lane_idx: Int32):
         """Initialize all barriers. One call per warp lane (lane_idx = tid % 32).
 
         With num_kv_stages <= 11, total size <= 32 = WARP_SIZE, so a single
@@ -178,7 +178,7 @@ struct Depth512MBars[
     comptime SPipelineConsumer = ConsumerPipeline[1]
 
     @inline(.always)
-    fn producer_s_even(self) -> Self.SPipelineProducer:
+    def producer_s_even(self) -> Self.SPipelineProducer:
         """MMA warp: acquire waits on S_even consumer (buffer free),
         commit arrives at S_even producer (S written to TMEM)."""
         return {
@@ -187,7 +187,7 @@ struct Depth512MBars[
         }
 
     @inline(.always)
-    fn producer_s_odd(self) -> Self.SPipelineProducer:
+    def producer_s_odd(self) -> Self.SPipelineProducer:
         """MMA warp: acquire waits on S_odd consumer (buffer free),
         commit arrives at S_odd producer (S written to TMEM)."""
         return {
@@ -196,7 +196,7 @@ struct Depth512MBars[
         }
 
     @inline(.always)
-    fn consumer_s_even(self) -> Self.SPipelineConsumer:
+    def consumer_s_even(self) -> Self.SPipelineConsumer:
         """Softmax warp: wait on S_even producer (S ready in TMEM),
         release arrives at S_even consumer (S loaded, buffer free)."""
         return {
@@ -205,7 +205,7 @@ struct Depth512MBars[
         }
 
     @inline(.always)
-    fn consumer_s_odd(self) -> Self.SPipelineConsumer:
+    def consumer_s_odd(self) -> Self.SPipelineConsumer:
         """Softmax warp: wait on S_odd producer (S ready in TMEM),
         release arrives at S_odd consumer (S loaded, buffer free)."""
         return {
@@ -216,7 +216,7 @@ struct Depth512MBars[
     # ---- C pipeline accessors (correction factor handoff) ---------------------
 
     @inline(.always)
-    fn producer_c(self) -> ProducerPipeline[1]:
+    def producer_c(self) -> ProducerPipeline[1]:
         """Softmax warp: acquire waits on C consumer (buffer free),
         commit arrives at C producer (correction written to SMEM)."""
         return {
@@ -225,7 +225,7 @@ struct Depth512MBars[
         }
 
     @inline(.always)
-    fn consumer_c(self) -> ConsumerPipeline[1]:
+    def consumer_c(self) -> ConsumerPipeline[1]:
         """Correction warp: wait on C producer (correction ready),
         release arrives at C consumer (correction consumed)."""
         return {
@@ -239,7 +239,7 @@ struct Depth512MBars[
     # PO_hi (count-128): correction (128, O_hi rescaled) only.
 
     @inline(.always)
-    fn producer_o_lo(self) -> RolePipeline[1, True, 1, 1, 2]:
+    def producer_o_lo(self) -> RolePipeline[1, True, 1, 1, 2]:
         """MMA warp P@V_lo pipeline.
         Acquire: wait on PO_lo (P ready + previous O_lo rescaled).
         Commit: mma_arrive at O_mma_lo (V_lo accumulation done)."""
@@ -249,7 +249,7 @@ struct Depth512MBars[
         }
 
     @inline(.always)
-    fn producer_o_hi(self) -> RolePipeline[1, True, 1, 1, 2]:
+    def producer_o_hi(self) -> RolePipeline[1, True, 1, 1, 2]:
         """MMA warp P@V_hi pipeline.
         Acquire: wait on PO_hi (previous O_hi rescaled).
         Commit: mma_arrive at O_mma_hi (V_hi accumulation done)."""
@@ -259,7 +259,7 @@ struct Depth512MBars[
         }
 
     @inline(.always)
-    fn consumer_o_lo(self) -> ConsumerPipeline[1]:
+    def consumer_o_lo(self) -> ConsumerPipeline[1]:
         """Correction warp O_lo pipeline.
         Wait: on O_mma_lo (V_lo accumulation done, O_lo safe to read).
         Release: arrive at PO_lo (O_lo rescaling done, 128 threads)."""
@@ -269,7 +269,7 @@ struct Depth512MBars[
         }
 
     @inline(.always)
-    fn consumer_o_hi(self) -> ConsumerPipeline[1]:
+    def consumer_o_hi(self) -> ConsumerPipeline[1]:
         """Correction warp O_hi pipeline.
         Wait: on O_mma_hi (V_hi accumulation done, O_hi safe to read).
         Release: arrive at PO_hi (O_hi rescaling done, 128 threads)."""
@@ -281,7 +281,7 @@ struct Depth512MBars[
     # ---- PO raw accessors (prologue arrives) ----------------------------------
 
     @inline(.always)
-    fn po_lo_mbar(self) -> MBarType:
+    def po_lo_mbar(self) -> MBarType:
         """Raw pointer to PO_lo barrier.
 
         Softmax arrives here (128 threads) after writing P to SMEM.
@@ -291,7 +291,7 @@ struct Depth512MBars[
         return self.mbar_base + Self.PO_lo_offset
 
     @inline(.always)
-    fn po_hi_mbar(self) -> MBarType:
+    def po_hi_mbar(self) -> MBarType:
         """Raw pointer to PO_hi barrier.
 
         Correction arrives here (128 threads) via consumer_o_hi().release().
@@ -302,7 +302,7 @@ struct Depth512MBars[
     # ---- KV pipeline barriers ------------------------------------------------
 
     @inline(.always)
-    fn get_kv_mbars(self) -> MBarType:
+    def get_kv_mbars(self) -> MBarType:
         """Base pointer for KV pipeline barriers.
 
         Layout: 2 × num_kv_stages barriers in {producer, consumer} pairs.
@@ -314,6 +314,6 @@ struct Depth512MBars[
 
     @staticmethod
     @inline(.always)
-    fn num_mbars() -> UInt32:
+    def num_mbars() -> UInt32:
         """Total number of mbarriers managed by this struct."""
         return UInt32(Self.size)

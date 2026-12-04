@@ -32,7 +32,7 @@ comptime FILL_ALL_NAN = 3
 comptime FILL_ALL_NEG_INF = 4
 
 
-fn _check[
+def _check[
     dtype: DType, bias_dtype: DType
 ](
     ctx: DeviceContext,
@@ -159,7 +159,7 @@ fn _check[
     _ = want_dev^
 
 
-fn _run[dtype: DType, bias_dtype: DType](ctx: DeviceContext) raises:
+def _run[dtype: DType, bias_dtype: DType](ctx: DeviceContext) raises:
     var r = FILL_RANDOM
     var t = FILL_TIES
     # The DSpark Markov head shape: 7 positions over a 131072 vocabulary.
@@ -180,7 +180,7 @@ fn _run[dtype: DType, bias_dtype: DType](ctx: DeviceContext) raises:
     )
 
 
-fn main() raises:
+def main() raises:
     seed(20261015)
     with DeviceContext() as ctx:
         _run[DType.bfloat16, DType.bfloat16](ctx)

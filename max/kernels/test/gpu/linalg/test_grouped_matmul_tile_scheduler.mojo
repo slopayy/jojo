@@ -24,7 +24,7 @@ from linalg.grouped_matmul_tile_scheduler import RasterOrder, TileScheduler
 from std.utils.index import Index
 
 
-fn test_kernel[
+def test_kernel[
     swizzle: Bool, num_offsets: Int
 ](
     group_offsets: ImmTileTensor[
@@ -45,7 +45,7 @@ fn test_kernel[
         print(block_idx.x, work_info)
 
 
-fn test(ctx: DeviceContext) raises:
+def test(ctx: DeviceContext) raises:
     comptime group_len = 3
 
     # Host allocation
@@ -149,7 +149,7 @@ fn test(ctx: DeviceContext) raises:
     _ = dev_group_offsets_buffer^
 
 
-fn _raster_order_rank(order: RasterOrder) -> Int:
+def _raster_order_rank(order: RasterOrder) -> Int:
     """Returns the 0-based case index selected by `match`.
 
     Every case is named so the match fails to compile if `_enum_case_names`
@@ -162,7 +162,7 @@ fn _raster_order_rank(order: RasterOrder) -> Int:
             return 1
 
 
-fn main() raises:
+def main() raises:
     # EnumLike conformance check for this scheduler's own `RasterOrder`
     # (distinct from `linalg.matmul.gpu.tile_scheduler.RasterOrder`).
     var along_n = RasterOrder.AlongN

@@ -59,13 +59,13 @@ struct DevicePtrAndSentinel[mut: Bool, //, origin: Origin[mut=mut]](
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode(self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "DevicePtrAndSentinel"
 
 
@@ -79,7 +79,7 @@ struct DevicePointerAndSentinel[mut: Bool, //, origin: Origin[mut=mut]](
     var dp: DevicePointer[.float32, Self.origin]
     var sentinel: Int32
 
-    fn __init__(
+    def __init__(
         out self,
         var dp: DevicePointer[.float32, Self.origin],
         sentinel: Int32,
@@ -89,7 +89,7 @@ struct DevicePointerAndSentinel[mut: Bool, //, origin: Origin[mut=mut]](
 
     comptime device_type: AnyType = DevicePtrAndSentinel[MutAnyOrigin]
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode(
@@ -100,11 +100,11 @@ struct DevicePointerAndSentinel[mut: Bool, //, origin: Origin[mut=mut]](
         )
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "DevicePointerAndSentinel"
 
 
-fn write_sentinel_via_direct_field(arg: DevicePtrAndSentinel[MutAnyOrigin]):
+def write_sentinel_via_direct_field(arg: DevicePtrAndSentinel[MutAnyOrigin]):
     """Baseline path: access `raw_ptr` and `sentinel` as ordinary fields on
     the device-side struct.
 
@@ -117,7 +117,7 @@ fn write_sentinel_via_direct_field(arg: DevicePtrAndSentinel[MutAnyOrigin]):
     arg.raw_ptr[unsafe_offset=0] = Float32(arg.sentinel)
 
 
-fn write_sentinel_via_reinterpret(arg: DevicePtrAndSentinel[MutAnyOrigin]):
+def write_sentinel_via_reinterpret(arg: DevicePtrAndSentinel[MutAnyOrigin]):
     """Probe path: reinterpret the first `size_of[Pointer]` bytes of the
     struct as a `Pointer` and write through it, instead of using the
     named field.
@@ -138,7 +138,7 @@ fn write_sentinel_via_reinterpret(arg: DevicePtrAndSentinel[MutAnyOrigin]):
     reinterpreted[unsafe_offset=0] = Float32(arg.sentinel)
 
 
-fn test_kernel_receives_encoded_pointer_and_sibling() raises:
+def test_kernel_receives_encoded_pointer_and_sibling() raises:
     """Precondition A: host wrapper with `DevicePointer` and a sibling field
     encodes correctly and the kernel sees both."""
     var ctx = create_test_device_context()
@@ -155,7 +155,7 @@ fn test_kernel_receives_encoded_pointer_and_sibling() raises:
         assert_equal(host[0], Float32(expected))
 
 
-fn test_kernel_reinterpret_first_bytes_as_unsafe_pointer() raises:
+def test_kernel_reinterpret_first_bytes_as_unsafe_pointer() raises:
     """Precondition B: on the device side, the wrapper's first bytes can be
     reinterpreted as a `Pointer` and used to write through."""
     var ctx = create_test_device_context()
@@ -172,7 +172,7 @@ fn test_kernel_reinterpret_first_bytes_as_unsafe_pointer() raises:
         assert_equal(host[0], Float32(expected))
 
 
-fn main() raises:
+def main() raises:
     # TODO(MOCO-2556): Use automatic discovery when it can handle global_idx.
     var suite = TestSuite()
     suite.test[test_kernel_receives_encoded_pointer_and_sibling]()

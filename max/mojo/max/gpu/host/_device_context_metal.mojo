@@ -63,13 +63,13 @@ struct MetalDeviceTypeEncoder(DeviceTypeEncoder):
 
     var _buffers: List[Pointer[_DeviceBufferCpp, MutUntrackedOrigin]]
 
-    fn __init__(out self):
+    def __init__(out self):
         """Initializes the encoder with an empty buffer list."""
         self._buffers = []
 
     comptime _raw_mlir_target = _device_type_encoder_target()
 
-    fn encode_device_ptr[
+    def encode_device_ptr[
         DevicePointerType: DevicePointerLike
     ](mut self, value: DevicePointerType, dst: MutOpaquePointer[_],):
         """Encodes a device pointer into `dst`.
@@ -91,7 +91,7 @@ struct MetalDeviceTypeEncoder(DeviceTypeEncoder):
 
 
 @inline(.always)
-fn call_with_pack_metal[
+def call_with_pack_metal[
     func: Some[TrivialRegisterPassable],
     ContextT: _FunctionEnqueuer,
     num_args: Int,
@@ -208,7 +208,7 @@ fn call_with_pack_metal[
 
 
 @inline(.always)
-fn call_with_pack_checked_metal[
+def call_with_pack_checked_metal[
     func: Some[TrivialRegisterPassable],
     *Ts: DevicePassable,
     ContextT: _FunctionEnqueuer,

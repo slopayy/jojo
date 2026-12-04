@@ -31,7 +31,7 @@ from max.gpu import thread_idx
 from max.gpu.host import DeviceContext
 
 
-fn oob_global_write(dst: MutPointer[Float32, MutAnyOrigin], n_dev: Int32):
+def oob_global_write(dst: MutPointer[Float32, MutAnyOrigin], n_dev: Int32):
     # `Int` is not device-passable; widen the fixed-width arg.
     var n = Int(n_dev)
     var thread_id = thread_idx.x
@@ -47,7 +47,7 @@ fn oob_global_write(dst: MutPointer[Float32, MutAnyOrigin], n_dev: Int32):
     dst[thread_id + n] = Float32(1.0)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         var n = 16
         var dst = ctx.enqueue_create_buffer[.float32](n)

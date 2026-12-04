@@ -73,19 +73,19 @@ from .mha_mma_op import MlaConfigV2, MlaMmaOp
 
 
 @inline(.always)
-fn _s_setprio[priority: Int16]():
+def _s_setprio[priority: Int16]():
     """Sets MFMA wave instruction priority (0 = normal, 1 = high)."""
     llvm_intrinsic["llvm.amdgcn.s.setprio", NoneType](priority)
 
 
 @inline(.always)
-fn _sched_barrier_zero():
+def _sched_barrier_zero():
     """`sched_barrier(0)`: hard reordering barrier."""
     llvm_intrinsic["llvm.amdgcn.sched.barrier", NoneType](Int32(0))
 
 
 @inline(.always)
-fn _s_barrier_raw():
+def _s_barrier_raw():
     """Bare `s_barrier`, no implicit waitcnts so DMAs can cross."""
     llvm_intrinsic["llvm.amdgcn.s.barrier", NoneType]()
 
@@ -421,7 +421,7 @@ struct MlaPrefillV2Core[config: MlaConfigV2]:
     # ---- Per-tile gmem tile constructors ---------------------------
     @staticmethod
     @inline(.always)
-    fn _make_k_full_tile[
+    def _make_k_full_tile[
         k_t: MHAOperand,
         //,
     ](
@@ -471,7 +471,7 @@ struct MlaPrefillV2Core[config: MlaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    fn _make_v_tile[
+    def _make_v_tile[
         v_t: MHAOperand,
         //,
     ](
@@ -538,7 +538,7 @@ struct MlaPrefillV2Core[config: MlaConfigV2]:
     # ---- V DMA helper -------------------------------------------------
     @staticmethod
     @inline(.always)
-    fn _dma_v[
+    def _dma_v[
         v_t: MHAOperand,
         //,
         v_full_v227: Bool = False,
@@ -594,7 +594,7 @@ struct MlaPrefillV2Core[config: MlaConfigV2]:
     # ---- Q load + scale (d_qk wide) -----------------------------------
     @staticmethod
     @inline(.always)
-    fn load_q[
+    def load_q[
         layout: TensorLayout
     ](
         q_warp_2d: TileTensor[Self.config.dtype, layout, ...],
@@ -672,7 +672,7 @@ struct MlaPrefillV2Core[config: MlaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    fn _load_q_and_scale_mla[
+    def _load_q_and_scale_mla[
         layout: TensorLayout
     ](
         q_warp_2d: TileTensor[Self.config.dtype, layout, ...],
@@ -730,7 +730,7 @@ struct MlaPrefillV2Core[config: MlaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    fn _att_bf16_full(
+    def _att_bf16_full(
         mut dst: RegTile[
             Self.config.dtype, Self._ATT_BF16_FULL_LAYOUT_T, MutUntrackedOrigin
         ],
@@ -787,7 +787,7 @@ struct MlaPrefillV2Core[config: MlaConfigV2]:
     # ---- Sequential FP32 cadence body ------------------------------
     @staticmethod
     @inline(.always)
-    fn _qk_collapse_inplace(
+    def _qk_collapse_inplace(
         mut att_block: RegTile[
             Self._SOFTMAX_DTYPE, Self._ATT_LAYOUT_T, MutUntrackedOrigin
         ],
@@ -838,7 +838,7 @@ struct MlaPrefillV2Core[config: MlaConfigV2]:
     # ---- Output store ------------------------------------------------
     @staticmethod
     @inline(.always)
-    fn _store_o_to_gmem[
+    def _store_o_to_gmem[
         output_dtype: DType,
         epilogue_chunk_width: Int = 1,
     ](
@@ -956,7 +956,7 @@ struct _MlaKDmaPair[
     pre-hoist codegen at KV=64."""
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         k_op: Self.k_t,
         batch_idx: UInt32,
@@ -988,7 +988,7 @@ struct _MlaKDmaPair[
         )
 
     @inline(.always)
-    fn dma_nope(
+    def dma_nope(
         self,
         k_smem_slot: SMemTile[Self.config.dtype, _, MutUntrackedOrigin, ...],
         w_id: Int,
@@ -1058,7 +1058,7 @@ struct _MlaKDmaPair[
             )
 
     @inline(.always)
-    fn dma_rope(
+    def dma_rope(
         self,
         k_smem_slot: SMemTile[Self.config.dtype, _, MutUntrackedOrigin, ...],
         w_id: Int,
@@ -1139,7 +1139,7 @@ struct _MlaKDmaPair[
             )
 
     @inline(.always)
-    fn dma(
+    def dma(
         self,
         k_smem_slot: SMemTile[Self.config.dtype, _, MutUntrackedOrigin, ...],
         w_id: Int,

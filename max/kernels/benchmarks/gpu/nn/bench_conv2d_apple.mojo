@@ -47,7 +47,7 @@ from nn.conv.gpu.im2col_matmul_2d import (
 from std.utils.index import IndexList
 
 
-fn bench_shape[
+def bench_shape[
     input_layout: Layout,
     filter_layout: Layout,
     dtype: DType,
@@ -167,7 +167,7 @@ fn bench_shape[
     var gz = N
 
     @inline(.always)
-    fn run_naive() raises {imm}:
+    def run_naive() raises {imm}:
         ctx.enqueue_function[naive](
             input_tt.as_unsafe_any_origin(),
             filter_tt.as_unsafe_any_origin(),
@@ -232,7 +232,7 @@ fn bench_shape[
     _ = output_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         print("== bench_conv2d_apple (M5, bf16, warmup=20 hot=30) ==")
         print("== three paths: (a) FUSED  (b) MATERIALISE  (c) NAIVE ==")

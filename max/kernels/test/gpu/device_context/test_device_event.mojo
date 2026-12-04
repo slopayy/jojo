@@ -18,7 +18,7 @@ from std.testing import assert_equal
 
 
 # Simple kernel for testing event synchronization
-fn simple_kernel(
+def simple_kernel(
     input: ImmPointer[Float32, ImmutAnyOrigin],
     output: MutPointer[Float32, MutAnyOrigin],
     len_dev: Int32,
@@ -33,7 +33,7 @@ fn simple_kernel(
 
 
 # Kernel that does more work to test timing
-fn heavy_kernel(
+def heavy_kernel(
     input: ImmPointer[Float32, ImmutAnyOrigin],
     output: MutPointer[Float32, MutAnyOrigin],
     len: Int,
@@ -50,7 +50,7 @@ fn heavy_kernel(
     output[tid] = value
 
 
-fn test_event_record_and_synchronize(ctx: DeviceContext) raises:
+def test_event_record_and_synchronize(ctx: DeviceContext) raises:
     print("Test event recording and synchronization.")
 
     comptime length = 256
@@ -102,7 +102,7 @@ fn test_event_record_and_synchronize(ctx: DeviceContext) raises:
         assert_equal(output_host[i], expected)
 
 
-fn test_stream_enqueue_wait_for(ctx: DeviceContext) raises:
+def test_stream_enqueue_wait_for(ctx: DeviceContext) raises:
     print("Test stream waiting for events from other streams.")
 
     comptime length = 512
@@ -171,7 +171,7 @@ fn test_stream_enqueue_wait_for(ctx: DeviceContext) raises:
         assert_equal(output_host[i], expected)
 
 
-fn test_multiple_events_synchronization(ctx: DeviceContext) raises:
+def test_multiple_events_synchronization(ctx: DeviceContext) raises:
     print("Test complex synchronization with multiple events.")
 
     comptime length = 256
@@ -230,7 +230,7 @@ fn test_multiple_events_synchronization(ctx: DeviceContext) raises:
             assert_equal(output_host[i], expected)
 
 
-fn test_event_dependency_chain(ctx: DeviceContext) raises:
+def test_event_dependency_chain(ctx: DeviceContext) raises:
     print("Test creating a dependency chain using events.")
 
     comptime length = 128
@@ -312,7 +312,7 @@ fn test_event_dependency_chain(ctx: DeviceContext) raises:
         assert_equal(output_host[i], expected)
 
 
-fn test_event_across_context_streams(ctx: DeviceContext) raises:
+def test_event_across_context_streams(ctx: DeviceContext) raises:
     print(
         "Test event synchronization between default stream and created streams."
     )
@@ -366,7 +366,7 @@ fn test_event_across_context_streams(ctx: DeviceContext) raises:
         assert_equal(output_host[i], expected)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_event_record_and_synchronize(ctx)
         test_stream_enqueue_wait_for(ctx)

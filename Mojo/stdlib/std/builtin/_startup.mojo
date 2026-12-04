@@ -17,7 +17,7 @@ from std.sys.compile import SanitizeAddress
 from std.sys import stderr
 
 
-fn _init_global_runtime() -> (
+def _init_global_runtime() -> (
     OptionalPointer[NoneType, UntrackedOrigin[mut=True]]
 ):
     return external_call[
@@ -26,7 +26,7 @@ fn _init_global_runtime() -> (
     ]()
 
 
-fn _destroy_global_runtime(
+def _destroy_global_runtime(
     ptr: OptionalPointer[NoneType, UntrackedOrigin[mut=True]]
 ):
     """Destroy the global runtime if ever used."""
@@ -34,7 +34,7 @@ fn _destroy_global_runtime(
 
 
 @inline(.always)
-fn _ensure_runtime_init():
+def _ensure_runtime_init():
     var current_runtime = external_call[
         "KGEN_CompilerRT_AsyncRT_GetCurrentCPUDevice",
         OptionalPointer[NoneType, UntrackedOrigin[mut=True]],
@@ -44,7 +44,7 @@ fn _ensure_runtime_init():
     _ = _get_global["Runtime", _init_global_runtime, _destroy_global_runtime]()
 
 
-fn __wrap_and_execute_main[
+def __wrap_and_execute_main[
     main_func: def() thin -> None
 ](
     argc: Int32,
@@ -78,7 +78,7 @@ fn __wrap_and_execute_main[
     return 0
 
 
-fn __wrap_and_execute_raising_main[
+def __wrap_and_execute_raising_main[
     main_func: def() thin raises -> None
 ](
     argc: Int32,
@@ -130,7 +130,7 @@ fn __wrap_and_execute_raising_main[
 
 # A prototype of the main entry point, used by the compiled when synthesizing
 # main.
-fn __mojo_main_prototype(
+def __mojo_main_prototype(
     argc: Int32, argv: __mlir_type[`!kgen.pointer<!kgen.pointer<scalar<ui8>>>`]
 ) -> Int32:
     return 0

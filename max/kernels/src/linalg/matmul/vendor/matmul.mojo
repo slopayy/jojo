@@ -28,7 +28,7 @@ from ...utils import (
 from .blas import matmul as vendor_matmul
 
 
-fn _epilogue_simd_size[c_type: DType]() -> Int:
+def _epilogue_simd_size[c_type: DType]() -> Int:
     # We hardcode simd width to 16B for Nvidia GPUs but >= sm_100
     # arch support 32B load/store to global memory, see KERN-2037.
     comptime use_32b_simd = (
@@ -40,7 +40,7 @@ fn _epilogue_simd_size[c_type: DType]() -> Int:
     )
 
 
-fn matmul[
+def matmul[
     transpose_b: Bool = False,
 ](
     c: TileTensor[mut=True, ...],
@@ -78,7 +78,7 @@ fn matmul[
     )
 
 
-fn matmul[
+def matmul[
     EpilogueFnType: ElementwiseEpilogueFn,
     //,
     transpose_b: Bool = False,
@@ -120,7 +120,7 @@ fn matmul[
         c.ptr, row_major(Coord(Int(c.dim[0]()), Int(c.dim[1]())))
     )
 
-    fn epilogue_wrapper[
+    def epilogue_wrapper[
         simd_width: Int, alignment: Int = 1
     ](idx: Coord) {var c_tt, var epilogue_fn}:
         var c_val = c_tt.load[
@@ -144,7 +144,7 @@ fn matmul[
     elementwise[simd_size, target="gpu"](epilogue_wrapper, (m, n), ctx)
 
 
-fn matmul[
+def matmul[
     ComputeFnType: ElementwiseComputeFn,
     //,
     transpose_b: Bool = False,
@@ -188,7 +188,7 @@ fn matmul[
     apply_compute_fn_in_place(c, compute_fn, ctx)
 
 
-fn apply_compute_fn_in_place[
+def apply_compute_fn_in_place[
     ComputeFnType: ElementwiseComputeFn, //
 ](
     c: TileTensor[mut=True, ...],
@@ -216,7 +216,7 @@ fn apply_compute_fn_in_place[
         c.ptr, row_major(Coord(Int(c.dim[0]()), Int(c.dim[1]())))
     )
 
-    fn compute_wrapper[
+    def compute_wrapper[
         simd_width: Int, alignment: Int = 1
     ](idx: Coord) {var c_tt, var compute_fn}:
         # Load and store take alignment in bytes, compute_fn takes elements.

@@ -28,7 +28,7 @@ from std.testing import (
 )
 
 
-fn test_copy_to_numpy_array_float64() raises:
+def test_copy_to_numpy_array_float64() raises:
     var values: List[Float64] = [1.0, 2.5, -3.0, 4.25]
     var arr = copy_to_numpy_array(values)
 
@@ -38,7 +38,7 @@ fn test_copy_to_numpy_array_float64() raises:
         assert_almost_equal(Float64(py=arr[i]), values[i])
 
 
-fn test_copy_to_numpy_array_is_independent() raises:
+def test_copy_to_numpy_array_is_independent() raises:
     # A copy must not observe later mutations of the Mojo data.
     var values: List[Float64] = [1.0, 2.0, 3.0]
     var arr = copy_to_numpy_array(values)
@@ -46,21 +46,21 @@ fn test_copy_to_numpy_array_is_independent() raises:
     assert_almost_equal(Float64(py=arr[0]), 1.0)
 
 
-fn test_copy_to_numpy_array_from_span() raises:
+def test_copy_to_numpy_array_from_span() raises:
     var values: List[Float32] = [1.5, 2.5, 3.5]
     var arr = copy_to_numpy_array(Span(values))
     assert_equal(String(py=arr.dtype), "float32")
     assert_almost_equal(Float64(py=arr[1]), 2.5)
 
 
-fn test_copy_to_numpy_array_empty() raises:
+def test_copy_to_numpy_array_empty() raises:
     var values = List[Float64]()
     var arr = copy_to_numpy_array(values)
     assert_equal(Int(py=arr.size), 0)
     assert_equal(String(py=arr.dtype), "float64")
 
 
-fn test_copy_to_numpy_array_float16() raises:
+def test_copy_to_numpy_array_float16() raises:
     # `float16` is the dtype `ctypes` cannot express directly, so exercise it
     # explicitly. Values chosen to be exactly representable in float16.
     var values: List[Float16] = [1.0, 2.5, -0.5]
@@ -73,7 +73,7 @@ fn test_copy_to_numpy_array_float16() raises:
     assert_almost_equal(Float64(py=arr[0]), 1.0)
 
 
-fn test_from_numpy_array_float64() raises:
+def test_from_numpy_array_float64() raises:
     var np = Python.import_module("numpy")
     var array = np.arange(5, dtype="float64")
     var span = from_numpy_array[.float64](array)
@@ -86,7 +86,7 @@ fn test_from_numpy_array_float64() raises:
     _ = array
 
 
-fn test_from_numpy_array_aliases() raises:
+def test_from_numpy_array_aliases() raises:
     # A borrow must observe NumPy-side writes, and vice versa.
     var np = Python.import_module("numpy")
     var array = np.zeros(3, dtype="int64")
@@ -98,7 +98,7 @@ fn test_from_numpy_array_aliases() raises:
     _ = array
 
 
-fn test_from_numpy_array_dtype_mismatch_raises() raises:
+def test_from_numpy_array_dtype_mismatch_raises() raises:
     var np = Python.import_module("numpy")
     var array = np.arange(4, dtype="float64")
     with assert_raises(contains="dtype mismatch"):
@@ -106,7 +106,7 @@ fn test_from_numpy_array_dtype_mismatch_raises() raises:
     _ = array
 
 
-fn test_from_numpy_array_non_contiguous_raises() raises:
+def test_from_numpy_array_non_contiguous_raises() raises:
     var np = Python.import_module("numpy")
     # A strided slice is not C-contiguous.
     var array = np.arange(10, dtype="float64")[::2]
@@ -115,7 +115,7 @@ fn test_from_numpy_array_non_contiguous_raises() raises:
     _ = array
 
 
-fn test_from_numpy_array_wrong_ndim_raises() raises:
+def test_from_numpy_array_wrong_ndim_raises() raises:
     var np = Python.import_module("numpy")
     var array = np.ones(Python.tuple(2, 3), dtype="float64")
     with assert_raises(contains="1-D"):
@@ -123,7 +123,7 @@ fn test_from_numpy_array_wrong_ndim_raises() raises:
     _ = array
 
 
-fn test_roundtrip_int64_signed() raises:
+def test_roundtrip_int64_signed() raises:
     var values: List[Int64] = [
         -9223372036854775807,
         -1,
@@ -139,7 +139,7 @@ fn test_roundtrip_int64_signed() raises:
     _ = arr
 
 
-fn test_from_numpy_array_empty() raises:
+def test_from_numpy_array_empty() raises:
     var np = Python.import_module("numpy")
     var array = np.empty(0, dtype="float64")
     var span = from_numpy_array[.float64](array)
@@ -147,7 +147,7 @@ fn test_from_numpy_array_empty() raises:
     _ = array
 
 
-fn test_from_numpy_array_read_only_raises() raises:
+def test_from_numpy_array_read_only_raises() raises:
     var np = Python.import_module("numpy")
     var array = np.arange(4, dtype="float64")
     _ = array.setflags(write=False)
@@ -156,13 +156,13 @@ fn test_from_numpy_array_read_only_raises() raises:
     _ = array
 
 
-fn _assert_dtype_name[dtype: DType](expected: StaticString) raises:
+def _assert_dtype_name[dtype: DType](expected: StaticString) raises:
     var values: List[Scalar[dtype]] = [Scalar[dtype](1), Scalar[dtype](2)]
     var arr = copy_to_numpy_array(values)
     assert_equal(String(py=arr.dtype), String(expected))
 
 
-fn test_copy_to_numpy_array_dtype_names() raises:
+def test_copy_to_numpy_array_dtype_names() raises:
     _assert_dtype_name[.int8]("int8")
     _assert_dtype_name[.int16]("int16")
     _assert_dtype_name[.int32]("int32")
@@ -176,14 +176,14 @@ fn test_copy_to_numpy_array_dtype_names() raises:
     _assert_dtype_name[.float64]("float64")
 
 
-fn _first_via_read_borrow[
+def _first_via_read_borrow[
     dtype: DType
 ](array: PythonObject) raises -> Scalar[dtype]:
     var span = from_numpy_array[dtype](array)
     return span[0]
 
 
-fn test_from_numpy_array_read_only_borrow() raises:
+def test_from_numpy_array_read_only_borrow() raises:
     var np = Python.import_module("numpy")
     var array = np.arange(4, dtype="float64")
     _ = array.setflags(write=False)
@@ -192,14 +192,14 @@ fn test_from_numpy_array_read_only_borrow() raises:
     _ = array
 
 
-fn _iota[dtype: DType](count: Int) -> List[Scalar[dtype]]:
+def _iota[dtype: DType](count: Int) -> List[Scalar[dtype]]:
     var values = List[Scalar[dtype]](capacity=count)
     for i in range(count):
         values.append(Scalar[dtype](i))
     return values^
 
 
-fn test_copy_to_numpy_tensor_shape_and_order() raises:
+def test_copy_to_numpy_tensor_shape_and_order() raises:
     var values = _iota[.float64](6)
     var arr = copy_to_numpy_tensor(Span(values), Coord(Idx[2], Idx[3]))
 
@@ -213,7 +213,7 @@ fn test_copy_to_numpy_tensor_shape_and_order() raises:
             assert_almost_equal(Float64(py=arr[r][c]), Float64(r * 3 + c))
 
 
-fn test_copy_to_numpy_tensor_dynamic_dim() raises:
+def test_copy_to_numpy_tensor_dynamic_dim() raises:
     var values = _iota[.float32](6)
     var arr = copy_to_numpy_tensor(Span(values), Coord(Idx[3], Int(2)))
     assert_equal(Int(py=arr.shape[0]), 3)
@@ -221,7 +221,7 @@ fn test_copy_to_numpy_tensor_dynamic_dim() raises:
     assert_equal(String(py=arr.dtype), "float32")
 
 
-fn test_copy_to_numpy_tensor_rank3() raises:
+def test_copy_to_numpy_tensor_rank3() raises:
     var values = _iota[.int64](8)
     var arr = copy_to_numpy_tensor(Span(values), Coord(Idx[2], Idx[2], Idx[2]))
     assert_equal(Int(py=arr.ndim), 3)
@@ -229,20 +229,20 @@ fn test_copy_to_numpy_tensor_rank3() raises:
     assert_equal(Int(py=arr[1][1][1]), 7)
 
 
-fn test_copy_to_numpy_tensor_is_independent() raises:
+def test_copy_to_numpy_tensor_is_independent() raises:
     var values = _iota[.float64](4)
     var arr = copy_to_numpy_tensor(Span(values), Coord(Idx[2], Idx[2]))
     values[0] = 99.0
     assert_almost_equal(Float64(py=arr[0][0]), 0.0)
 
 
-fn test_copy_to_numpy_tensor_size_mismatch_raises() raises:
+def test_copy_to_numpy_tensor_size_mismatch_raises() raises:
     var values = _iota[.float64](6)
     with assert_raises(contains="shape describes 4 elements"):
         _ = copy_to_numpy_tensor(Span(values), Coord(Idx[2], Idx[2]))
 
 
-fn test_copy_to_numpy_tensor_zero_extent() raises:
+def test_copy_to_numpy_tensor_zero_extent() raises:
     var values = List[Float64]()
     var arr = copy_to_numpy_tensor(Span(values), Coord(Idx[0], Idx[3]))
     assert_equal(Int(py=arr.size), 0)
@@ -250,7 +250,7 @@ fn test_copy_to_numpy_tensor_zero_extent() raises:
     assert_equal(Int(py=arr.shape[1]), 3)
 
 
-fn test_from_numpy_tensor_float64() raises:
+def test_from_numpy_tensor_float64() raises:
     var np = Python.import_module("numpy")
     var array = np.arange(6, dtype="float64").reshape(2, 3)
     var view = from_numpy_tensor[.float64, 2](array)
@@ -266,7 +266,7 @@ fn test_from_numpy_tensor_float64() raises:
     _ = array
 
 
-fn test_from_numpy_tensor_aliases() raises:
+def test_from_numpy_tensor_aliases() raises:
     var np = Python.import_module("numpy")
     var array = np.zeros(Python.tuple(2, 2), dtype="float64")
     var view = from_numpy_tensor[.float64, 2](array)
@@ -275,7 +275,7 @@ fn test_from_numpy_tensor_aliases() raises:
     _ = array
 
 
-fn test_from_numpy_tensor_wrong_rank_raises() raises:
+def test_from_numpy_tensor_wrong_rank_raises() raises:
     var np = Python.import_module("numpy")
     var array = np.arange(6, dtype="float64").reshape(2, 3)
     with assert_raises(contains="expected a 3-D array"):
@@ -283,7 +283,7 @@ fn test_from_numpy_tensor_wrong_rank_raises() raises:
     _ = array
 
 
-fn test_from_numpy_tensor_non_contiguous_raises() raises:
+def test_from_numpy_tensor_non_contiguous_raises() raises:
     var np = Python.import_module("numpy")
     var array = np.arange(12, dtype="float64").reshape(3, 4)[:, ::2]
     with assert_raises(contains="C-contiguous"):
@@ -291,7 +291,7 @@ fn test_from_numpy_tensor_non_contiguous_raises() raises:
     _ = array
 
 
-fn test_from_numpy_tensor_dtype_mismatch_raises() raises:
+def test_from_numpy_tensor_dtype_mismatch_raises() raises:
     var np = Python.import_module("numpy")
     var array = np.arange(6, dtype="float64").reshape(2, 3)
     with assert_raises(contains="dtype mismatch"):
@@ -299,7 +299,7 @@ fn test_from_numpy_tensor_dtype_mismatch_raises() raises:
     _ = array
 
 
-fn test_numpy_tensor_roundtrip() raises:
+def test_numpy_tensor_roundtrip() raises:
     var values = _iota[.int32](12)
     var arr = copy_to_numpy_tensor(Span(values), Coord(Idx[3], Int(4)))
     var view = from_numpy_tensor[.int32, 2](arr)
@@ -311,7 +311,7 @@ fn test_numpy_tensor_roundtrip() raises:
     _ = arr
 
 
-fn _sum_view[
+def _sum_view[
     dtype: DType, rank: Int, origin: Origin
 ](view: NumPyView[dtype, rank, origin]) -> Scalar[dtype]:
     var total = Scalar[dtype](0)
@@ -320,7 +320,7 @@ fn _sum_view[
     return total
 
 
-fn test_numpy_view_passes_by_borrow() raises:
+def test_numpy_view_passes_by_borrow() raises:
     # The view crosses a function boundary without a copy or a `ref` rebind.
     var np = Python.import_module("numpy")
     var array = np.arange(6, dtype="float64").reshape(2, 3)
@@ -331,7 +331,7 @@ fn test_numpy_view_passes_by_borrow() raises:
     _ = array
 
 
-fn test_numpy_view_rank3_indexing() raises:
+def test_numpy_view_rank3_indexing() raises:
     var np = Python.import_module("numpy")
     var array = np.arange(24, dtype="int64").reshape(2, 3, 4)
     var view = from_numpy_tensor[.int64, 3](array)
@@ -343,7 +343,7 @@ fn test_numpy_view_rank3_indexing() raises:
     _ = array
 
 
-fn test_numpy_view_shape_feeds_copy() raises:
+def test_numpy_view_shape_feeds_copy() raises:
     # A view's shape is a `Coord`, so it needs no conversion to go back.
     var np = Python.import_module("numpy")
     var array = np.arange(6, dtype="float64").reshape(2, 3)
@@ -355,7 +355,7 @@ fn test_numpy_view_shape_feeds_copy() raises:
     _ = array
 
 
-fn test_from_numpy_array_equivalent_dtype() raises:
+def test_from_numpy_array_equivalent_dtype() raises:
     # `longlong` is a distinct NumPy dtype that compares equal to `int64`;
     # the borrow must accept it.
     var np = Python.import_module("numpy")
@@ -366,5 +366,5 @@ fn test_from_numpy_array_equivalent_dtype() raises:
     _ = array
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

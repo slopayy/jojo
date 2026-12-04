@@ -40,7 +40,7 @@ and a secondary static tile size.
 
 
 @inline(.always)
-fn tile[
+def tile[
     tile_size_list: List[Int]
 ](
     offset: Int,
@@ -85,7 +85,7 @@ fn tile[
 
 
 @inline(.always)
-fn tile(
+def tile(
     offset: Int,
     upperbound: Int,
     *tile_size_list: Int,
@@ -121,7 +121,7 @@ fn tile(
 
 
 @inline(.always)
-fn tile[
+def tile[
     secondary_tile_size_list: List[Int],
     secondary_cleanup_tile: Int,
 ](
@@ -181,7 +181,7 @@ The function takes static tile size parameters and offset arguments, i.e.
 
 
 @inline(.always)
-fn tile[
+def tile[
     tile_sizes_x: List[Int],
     tile_sizes_y: List[Int],
 ](

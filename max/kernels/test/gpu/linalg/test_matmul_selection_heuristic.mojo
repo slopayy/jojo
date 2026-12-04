@@ -16,7 +16,7 @@ from linalg.utils_gpu import select_config
 
 
 # CHECK-LABEL: test_matmul_selection
-fn test_matmul_selection() raises:
+def test_matmul_selection() raises:
     print("=== test_matmul_selection")
     with DeviceContext() as ctx:
         var config0 = select_config[.bfloat16, .bfloat16, .bfloat16](
@@ -64,5 +64,5 @@ fn test_matmul_selection() raises:
         print(config2.work_space_size(482, 4096))
 
 
-fn main() raises:
+def main() raises:
     test_matmul_selection()

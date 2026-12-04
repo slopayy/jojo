@@ -46,7 +46,7 @@ from std.utils.numerics import get_accum_type
 from std.utils.static_tuple import StaticTuple
 
 
-fn test_blackwell_matmul_tma_umma_warp_specialized_blockwise_fp8[
+def test_blackwell_matmul_tma_umma_warp_specialized_blockwise_fp8[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -239,7 +239,7 @@ fn test_blackwell_matmul_tma_umma_warp_specialized_blockwise_fp8[
     print("PASSED")
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime swizzle = TensorMapSwizzle.SWIZZLE_128B
         comptime in_dtype = DType.float8_e4m3fn

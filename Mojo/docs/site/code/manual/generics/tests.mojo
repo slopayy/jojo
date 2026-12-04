@@ -147,7 +147,7 @@ def sync_parallelize_some(func: Some[def(Int) -> None]):
     pass
 
 
-fn int_to_none(x: Int) -> None:
+def int_to_none(x: Int) -> None:
     pass
 
 
@@ -311,7 +311,7 @@ struct Wrapper[T: BaseTraits](
 ):
     var value: Self.T
 
-    fn __bool__(self) -> Bool where conforms_to(Self.T, Boolable):
+    def __bool__(self) -> Bool where conforms_to(Self.T, Boolable):
         return self.value.__bool__()
 
 
@@ -390,10 +390,10 @@ struct SizedListWrapper[capacity: Int, T: Writable & Copyable & Deinitable](
         for _ in range(Self.capacity):
             self.data.append(value.copy())
 
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         return len(self.data)
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(repr(self.data))
 
     def first(self) -> Self.T where Self.capacity > 0:

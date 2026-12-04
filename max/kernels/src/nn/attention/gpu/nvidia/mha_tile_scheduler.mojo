@@ -54,11 +54,11 @@ struct WorkInfo(TrivialRegisterPassable, Writable):
     var is_valid_tile: Bool
 
     @inline(.always)
-    fn is_valid(self) -> Bool:
+    def is_valid(self) -> Bool:
         return self.is_valid_tile
 
     @inline(.never)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "(",
             self.prompt_offset,
@@ -87,7 +87,7 @@ struct SeqInfo(TrivialRegisterPassable):
     var prompt_idx: UInt32
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self, seq_len: UInt32, start_of_seq: UInt32, work: WorkInfo
     ):
         self.seq_len = seq_len
@@ -97,12 +97,12 @@ struct SeqInfo(TrivialRegisterPassable):
         self.prompt_idx = work.prompt_idx
 
     @inline(.always)
-    fn is_valid(self) -> Bool:
+    def is_valid(self) -> Bool:
         return self.seq_len > self.prompt_offset
 
     @staticmethod
     @inline(.always)
-    fn create[
+    def create[
         ValidLengthType: OptionalPointer,
         //,
     ](
@@ -144,11 +144,11 @@ struct MHASchedulerSynchronization(TrivialRegisterPassable):
     comptime DEFAULT = Self.PRODUCER  # default is currently copy-async
 
     @inline(.always)
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
     @inline(.always)
-    fn __ne__(self, other: Self) -> Bool:
+    def __ne__(self, other: Self) -> Bool:
         return self._value != other._value
 
 
@@ -170,7 +170,7 @@ struct MHATileState(TrivialRegisterPassable):
     var max_idx: UInt32
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         idx: UInt32,
         sidx_ptr: UnsafePointer[UInt32, MutAnyOrigin, address_space=.SHARED],
@@ -181,11 +181,11 @@ struct MHATileState(TrivialRegisterPassable):
         self.max_idx = max_idx
 
     @inline(.always)
-    fn is_valid(self, idx: UInt32) -> Bool:
+    def is_valid(self, idx: UInt32) -> Bool:
         return idx < self.max_idx
 
     @inline(.always)
-    fn is_valid(self) -> Bool:
+    def is_valid(self) -> Bool:
         return self.is_valid(self.idx)
 
 
@@ -212,7 +212,7 @@ struct MHATileSummary[ValidLengthType: OptionalPointer](
     var max_seq_len: UInt32
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         batch_size: UInt32,
         max_num_prompt_tiles: UInt32,
@@ -225,7 +225,7 @@ struct MHATileSummary[ValidLengthType: OptionalPointer](
         self.max_seq_len = max_seq_len
 
     @inline(.always)
-    fn _index_to_coords[
+    def _index_to_coords[
         num_heads: UInt32,
         schedule: MHASchedule,
     ](self, idx: UInt32) -> Tuple[UInt32, UInt32, UInt32]:
@@ -237,7 +237,7 @@ struct MHATileSummary[ValidLengthType: OptionalPointer](
         return self._index_to_coords_default[num_heads](idx)
 
     @inline(.always)
-    fn _index_to_coords_default[
+    def _index_to_coords_default[
         num_heads: UInt32
     ](self, idx: UInt32) -> Tuple[UInt32, UInt32, UInt32]:
         # First dim, offset in prompt length
@@ -262,7 +262,7 @@ struct MHATileSummary[ValidLengthType: OptionalPointer](
         return (prompt_tile_idx, head_idx, prompt_idx)
 
     @inline(.always)
-    fn _index_to_coords_prompt_rotate[
+    def _index_to_coords_prompt_rotate[
         num_heads: UInt32
     ](self, idx: UInt32) -> Tuple[UInt32, UInt32, UInt32]:
         # First dim, offset in prompt length
@@ -279,7 +279,7 @@ struct MHATileSummary[ValidLengthType: OptionalPointer](
         return (prompt_tile_idx, head_idx, prompt_idx)
 
     @inline(.always)
-    fn get_current_work_info[
+    def get_current_work_info[
         tile_shape: UInt32,
         num_heads: UInt32,
         schedule: MHASchedule,
@@ -301,7 +301,7 @@ struct MHATileSummary[ValidLengthType: OptionalPointer](
         )
 
     @inline(.always)
-    fn unsafe_get_current_work_info[
+    def unsafe_get_current_work_info[
         tile_shape: UInt32,
         num_heads: UInt32,
         schedule: MHASchedule,
@@ -322,11 +322,11 @@ struct MHATileSummary[ValidLengthType: OptionalPointer](
         )
 
     @inline(.always)
-    fn max_idx(self, num_heads: UInt32) -> UInt32:
+    def max_idx(self, num_heads: UInt32) -> UInt32:
         return self.max_num_prompt_tiles * self.batch_size * num_heads
 
     @inline(.always)
-    fn get_current_work_info[
+    def get_current_work_info[
         tile_shape: UInt32,
         num_heads: UInt32,
         schedule: MHASchedule,
@@ -337,17 +337,17 @@ struct MHATileSummary[ValidLengthType: OptionalPointer](
 
     @staticmethod
     @inline(.always)
-    fn grid_dim[
+    def grid_dim[
         num_heads: UInt32
     ](max_num_prompt_tiles: UInt32, batch_size: UInt32) -> Tuple[Int, Int, Int]:
         return (Int(max_num_prompt_tiles), Int(num_heads), Int(batch_size))
 
     @inline(.always)
-    fn seq_info(self, work: WorkInfo) -> SeqInfo:
+    def seq_info(self, work: WorkInfo) -> SeqInfo:
         return SeqInfo.create(work, self.valid_length, self.max_seq_len)
 
     @inline(.always)
-    fn unsafe_seq_info[
+    def unsafe_seq_info[
         tile_shape: UInt32,
         num_heads: UInt32,
         schedule: MHASchedule,
@@ -358,7 +358,7 @@ struct MHATileSummary[ValidLengthType: OptionalPointer](
         return SeqInfo.create(work, self.valid_length, self.max_seq_len)
 
     @inline(.always)
-    fn unsafe_seq_info[
+    def unsafe_seq_info[
         tile_shape: UInt32,
         num_heads: UInt32,
         schedule: MHASchedule,
@@ -377,7 +377,7 @@ trait MHATileScheduler(Copyable, DevicePassable, TrivialRegisterPassable):
     comptime may_advance: Bool
     comptime mha_schedule: MHASchedule
 
-    fn get_current_work_info[
+    def get_current_work_info[
         ValidLengthType: OptionalPointer,
         //,
     ](
@@ -397,7 +397,7 @@ trait MHATileScheduler(Copyable, DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    fn advance[
+    def advance[
         ValidLengthType: OptionalPointer,
         //,
         producer: Bool,
@@ -431,7 +431,7 @@ trait MHATileScheduler(Copyable, DevicePassable, TrivialRegisterPassable):
 
     @staticmethod
     @inline(.always)
-    fn grid_dim(
+    def grid_dim(
         batch_size: UInt32, max_num_prompt_tiles: UInt32
     ) -> Tuple[Int, Int, Int]:
         """Return the grid_dim required for the kernel.
@@ -444,7 +444,7 @@ trait MHATileScheduler(Copyable, DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    fn initial_state[
+    def initial_state[
         ValidLengthType: OptionalPointer,
         //,
     ](
@@ -467,7 +467,7 @@ trait MHATileScheduler(Copyable, DevicePassable, TrivialRegisterPassable):
         ...
 
     @inline(.always)
-    fn unsafe_seq_info[
+    def unsafe_seq_info[
         ValidLengthType: OptionalPointer,
         //,
     ](
@@ -500,11 +500,11 @@ struct MHASchedule(EnumLike, TrivialRegisterPassable):
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -512,11 +512,11 @@ struct MHASchedule(EnumLike, TrivialRegisterPassable):
         comptime assert False, "MHASchedule has no payload"
 
     @inline(.always)
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
     @inline(.always)
-    fn __ne__(self, other: Self) -> Bool:
+    def __ne__(self, other: Self) -> Bool:
         return self._value != other._value
 
 
@@ -573,13 +573,13 @@ struct TransientScheduler[
     # byte-identical. `get_seq_info` sets it from `partition.num_partitions()`.
     var num_partitions: UInt32
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return (
             "TransientScheduler[tile_shape = "
             + String(Self.tile_shape)
@@ -595,15 +595,15 @@ struct TransientScheduler[
         )
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         self.num_partitions = 1
 
     @inline(.always)
-    fn __init__(out self, num_partitions: UInt32):
+    def __init__(out self, num_partitions: UInt32):
         self.num_partitions = num_partitions
 
     @inline(.always)
-    fn get_current_work_info(self, num_prompt_tiles: UInt32) -> WorkInfo:
+    def get_current_work_info(self, num_prompt_tiles: UInt32) -> WorkInfo:
         # Each cluster of `cluster_size` CTAs owns one Q-tile; recover the tile
         # index by dividing out the cluster. For the dynamic split-K path the
         # cluster size is chosen at LAUNCH (one compiled kernel covers
@@ -645,7 +645,7 @@ struct TransientScheduler[
         )
 
     @inline(.always)
-    fn get_current_work_info[
+    def get_current_work_info[
         ValidLengthType: OptionalPointer,
         //,
     ](
@@ -654,7 +654,7 @@ struct TransientScheduler[
         return self.get_current_work_info(ts.max_num_prompt_tiles)
 
     @inline(.always)
-    fn advance[
+    def advance[
         ValidLengthType: OptionalPointer,
         //,
         producer: Bool,
@@ -669,7 +669,7 @@ struct TransientScheduler[
 
     @staticmethod
     @inline(.always)
-    fn grid_dim(
+    def grid_dim(
         batch_size: UInt32, max_num_prompt_tiles: UInt32
     ) -> Tuple[Int, Int, Int]:
         # One cluster of `cluster_size` CTAs per Q-tile, so widen x by the
@@ -684,7 +684,7 @@ struct TransientScheduler[
 
     @staticmethod
     @inline(.always)
-    fn grid_dim(
+    def grid_dim(
         batch_size: UInt32,
         max_num_prompt_tiles: UInt32,
         num_partitions: UInt32,
@@ -707,7 +707,7 @@ struct TransientScheduler[
         )
 
     @inline(.always)
-    fn initial_state[
+    def initial_state[
         ValidLengthType: OptionalPointer,
         //,
     ](
@@ -718,7 +718,7 @@ struct TransientScheduler[
         return MHATileState(0, ptr, 1)
 
     @inline(.always)
-    fn unsafe_seq_info[
+    def unsafe_seq_info[
         ValidLengthType: OptionalPointer,
         //,
     ](
@@ -761,13 +761,13 @@ struct TileScheduler[
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return (
             "TileScheduler[tile_shape = "
             + String(Self.tile_shape)
@@ -781,11 +781,11 @@ struct TileScheduler[
         )
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         pass
 
     @inline(.always)
-    fn get_current_work_info[
+    def get_current_work_info[
         ValidLengthType: OptionalPointer,
         //,
     ](
@@ -796,7 +796,7 @@ struct TileScheduler[
         ](state)
 
     @inline(.always)
-    fn fetch_next_work(
+    def fetch_next_work(
         self,
         ts: MHATileSummary,
         mut state: MHATileState,
@@ -807,7 +807,7 @@ struct TileScheduler[
         ](state.idx)
 
     @inline(.always)
-    fn advance[
+    def advance[
         ValidLengthType: OptionalPointer,
         //,
         producer: Bool,
@@ -827,7 +827,7 @@ struct TileScheduler[
 
     @staticmethod
     @inline(.always)
-    fn grid_dim(
+    def grid_dim(
         batch_size: UInt32, max_num_prompt_tiles: UInt32
     ) -> Tuple[Int, Int, Int]:
         # NOTE: mha_sm90 assumes `grid_dim` limits the grid
@@ -840,7 +840,7 @@ struct TileScheduler[
         return (size, 1, 1)
 
     @inline(.always)
-    fn initial_state[
+    def initial_state[
         ValidLengthType: OptionalPointer,
         //,
     ](
@@ -853,7 +853,7 @@ struct TileScheduler[
         )
 
     @inline(.always)
-    fn unsafe_seq_info[
+    def unsafe_seq_info[
         ValidLengthType: OptionalPointer,
         //,
     ](
@@ -895,14 +895,14 @@ struct QueuedTileScheduler[
     comptime mha_schedule: MHASchedule = Self.schedule
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         gidx_ptr: UnsafePointer[UInt32, MutAnyOrigin],
     ):
         self.gidx_ptr = gidx_ptr.address_space_cast[.GLOBAL]()
 
     @inline(.always)
-    fn get_current_work_info[
+    def get_current_work_info[
         ValidLengthType: OptionalPointer,
         //,
     ](
@@ -913,7 +913,7 @@ struct QueuedTileScheduler[
         ](state)
 
     @inline(.always)
-    fn advance[
+    def advance[
         ValidLengthType: OptionalPointer,
         //,
         producer: Bool,
@@ -991,7 +991,7 @@ struct QueuedTileScheduler[
 
     @staticmethod
     @inline(.always)
-    fn grid_dim(
+    def grid_dim(
         batch_size: UInt32, max_num_prompt_tiles: UInt32
     ) -> Tuple[Int, Int, Int]:
         # NOTE: mha_sm90 assumes `grid_dim` limits the grid
@@ -1004,7 +1004,7 @@ struct QueuedTileScheduler[
         return (size, 1, 1)
 
     @inline(.always)
-    fn initial_state[
+    def initial_state[
         ValidLengthType: OptionalPointer,
         //,
     ](
@@ -1021,7 +1021,7 @@ struct QueuedTileScheduler[
         return state
 
     @inline(.always)
-    fn unsafe_seq_info[
+    def unsafe_seq_info[
         ValidLengthType: OptionalPointer,
         //,
     ](
@@ -1034,7 +1034,7 @@ struct QueuedTileScheduler[
     # `trait DevicePassable` implementation
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         """Convert the host type object to a device_type and store it at the
@@ -1048,7 +1048,7 @@ struct QueuedTileScheduler[
 
     @inline(.never)
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         """Gets the name of the host type (the one implementing this trait).
 
         Returns:

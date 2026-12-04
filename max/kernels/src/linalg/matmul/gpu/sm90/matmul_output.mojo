@@ -158,7 +158,7 @@ struct MatmulTileWriter[
     var block_x: Int
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         tensor: Self.CTensorType,
         smem_tile: TileTensor[
@@ -185,7 +185,7 @@ struct MatmulTileWriter[
         self.block_x = block_x
 
     @inline(.always)
-    fn _calculate_output_bounds(self) -> Tuple[UInt32, UInt32]:
+    def _calculate_output_bounds(self) -> Tuple[UInt32, UInt32]:
         """Calculate valid output bounds for the current block's tile."""
         var rows = self.tensor.dim[0]()
         var max_row: UInt32
@@ -203,7 +203,7 @@ struct MatmulTileWriter[
         return max_row, max_col
 
     @inline(.always)
-    fn _apply_epilogue[
+    def _apply_epilogue[
         F: ImplicitlyCopyable & RegisterPassable & Self.lambda_type
     ](
         self,
@@ -255,7 +255,7 @@ struct MatmulTileWriter[
                 shared_fragment.store(Coord(Idx[i], Idx[0]), shared_value)
 
     @inline(.always)
-    fn _write_tile_to_gmem[
+    def _write_tile_to_gmem[
         accum_type: DType,
         reg_tile_layout: Layout,
         EpilogueFnType: ElementwiseEpilogueFn,
@@ -332,7 +332,7 @@ struct MatmulTileWriter[
             ](reg_tile, (row_tile, col_tile), epilogue_fn, compute_fn)
 
     @inline(.always)
-    fn _write_tile_stmatrix[
+    def _write_tile_stmatrix[
         tma_tile_shape: Coord,
         tma_desc_shape: Coord,
         accum_type: DType,
@@ -433,7 +433,7 @@ struct MatmulTileWriter[
 
             var global_coords = rebind[IndexList[2]](tile_coords) + tile_origin
 
-            fn apply_epilogue[
+            def apply_epilogue[
                 F: ImplicitlyCopyable & RegisterPassable & Self.lambda_type
             ](epilogue_fn: F) {imm}:
                 self._apply_epilogue(
@@ -447,7 +447,7 @@ struct MatmulTileWriter[
 
             comptime if has_compute_fn:
 
-                fn _value_compute[
+                def _value_compute[
                     dtype: DType, width: SIMDLength, *, alignment: Int = 1
                 ](index: Coord, mut val: SIMD[dtype, width]) {
                     var value_compute_fn
@@ -464,7 +464,7 @@ struct MatmulTileWriter[
 
             comptime if has_epilogue_fn:
 
-                fn _value_epilogue[
+                def _value_epilogue[
                     dtype: DType, width: SIMDLength, *, alignment: Int = 1
                 ](index: Coord, mut val: SIMD[dtype, width]) {
                     var value_epilogue_fn
@@ -530,7 +530,7 @@ struct MatmulTileWriter[
             named_barrier[Int32(Self.num_consumer_threads)](10)
 
     @inline(.always)
-    fn write_tile[
+    def write_tile[
         tma_tile_shape: Coord,
         tma_desc_shape: Coord,
         accum_type: DType,

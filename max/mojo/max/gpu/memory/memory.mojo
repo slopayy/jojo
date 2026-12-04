@@ -146,18 +146,18 @@ struct CacheEviction(EnumLike, Equatable, TrivialRegisterPassable):
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
     ]:
         comptime assert False, "CacheEviction has no payload"
 
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         """Tests if two CacheEviction instances are equal.
 
         Args:
@@ -169,7 +169,7 @@ struct CacheEviction(EnumLike, Equatable, TrivialRegisterPassable):
         return self._value == other._value
 
     @inline(.always)
-    fn mnemonic(self) -> StaticString:
+    def mnemonic(self) -> StaticString:
         """Returns the string mnemonic for this cache eviction policy.
 
         Converts the cache eviction policy into its corresponding string
@@ -227,18 +227,18 @@ struct Fill(EnumLike, Equatable, TrivialRegisterPassable, Writable):
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
     ]:
         comptime assert False, "Fill has no payload"
 
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         """Tests if two Fill instances have the same fill pattern.
 
         Args:
@@ -250,7 +250,7 @@ struct Fill(EnumLike, Equatable, TrivialRegisterPassable, Writable):
         return self._value == other._value
 
     @inline(.never)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes a string representation of the fill pattern.
 
         Converts the fill pattern into a human-readable string for debugging
@@ -320,18 +320,18 @@ struct Consistency(EnumLike, Equatable, TrivialRegisterPassable, Writable):
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
     ]:
         comptime assert False, "Consistency has no payload"
 
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         """Tests if two Consistency instances are equal.
 
         Args:
@@ -342,7 +342,7 @@ struct Consistency(EnumLike, Equatable, TrivialRegisterPassable, Writable):
         """
         return self._value == other._value
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes a string representation of the consistency level.
 
         Args:
@@ -350,7 +350,7 @@ struct Consistency(EnumLike, Equatable, TrivialRegisterPassable, Writable):
         """
         writer.write_string(self.mnemonic())
 
-    fn write_repr_to(self, mut writer: Some[Writer]):
+    def write_repr_to(self, mut writer: Some[Writer]):
         """Writes a string representation of the consistency level.
 
         Args:
@@ -359,7 +359,7 @@ struct Consistency(EnumLike, Equatable, TrivialRegisterPassable, Writable):
         t"Consistency({self})".write_to(writer)
 
     @inline(.always)
-    fn mnemonic(self) -> StaticString:
+    def mnemonic(self) -> StaticString:
         """Returns the mnemonic string for the consistency level.
 
         Returns:
@@ -437,18 +437,18 @@ struct ReduceOp(EnumLike, Equatable, TrivialRegisterPassable, Writable):
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
     ]:
         comptime assert False, "ReduceOp has no payload"
 
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         """Tests if two ReduceOp instances are equal.
 
         Args:
@@ -459,7 +459,7 @@ struct ReduceOp(EnumLike, Equatable, TrivialRegisterPassable, Writable):
         """
         return self._value == other._value
 
-    fn __is__(self, other: Self) -> Bool:
+    def __is__(self, other: Self) -> Bool:
         """Tests if two ReduceOp instances are identical.
 
         Args:
@@ -471,7 +471,7 @@ struct ReduceOp(EnumLike, Equatable, TrivialRegisterPassable, Writable):
         return self == other
 
     @inline(.never)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes a string representation of the reduction operation.
 
         Args:
@@ -480,7 +480,7 @@ struct ReduceOp(EnumLike, Equatable, TrivialRegisterPassable, Writable):
         writer.write_string(self.mnemonic())
 
     @inline(.never)
-    fn write_repr_to(self, mut writer: Some[Writer]):
+    def write_repr_to(self, mut writer: Some[Writer]):
         """Writes a string representation of the reduction operation.
 
         Args:
@@ -489,7 +489,7 @@ struct ReduceOp(EnumLike, Equatable, TrivialRegisterPassable, Writable):
         t"ReduceOp({self})".write_to(writer)
 
     @inline(.always)
-    fn mnemonic(self) -> StaticString:
+    def mnemonic(self) -> StaticString:
         """Returns the mnemonic string for the reduction operation.
 
         Returns:
@@ -511,7 +511,7 @@ struct ReduceOp(EnumLike, Equatable, TrivialRegisterPassable, Writable):
         return "unknown reduce operation"
 
     @inline(.always)
-    fn _nvvm_reduction_code(self) -> Int:
+    def _nvvm_reduction_code(self) -> Int:
         """Returns the llvm.nvvm TMA reduction-op immediate for this operation.
 
         Encodes `llvm::TMAReductionOp` from LLVM's NVVMIntrinsicUtils.h:
@@ -540,7 +540,7 @@ struct ReduceOp(EnumLike, Equatable, TrivialRegisterPassable, Writable):
 
 
 @inline(.always)
-fn _mark_eviction[
+def _mark_eviction[
     eviction_policy: CacheEviction = CacheEviction.EVICT_NORMAL
 ]() -> UInt64:
     """Returns the eviction policy value for GPU cache operations.
@@ -575,7 +575,7 @@ fn _mark_eviction[
 
 
 @inline(.nodebug)
-fn async_copy[
+def async_copy[
     dtype: DType,
     //,
     size: Int,
@@ -681,7 +681,7 @@ fn async_copy[
 
         # Pack filling values into 4B registers.
         @inline(.always)
-        fn _i32_repr[fill: Scalar[dtype]]() -> Int32:
+        def _i32_repr[fill: Scalar[dtype]]() -> Int32:
             comptime if size_of[dtype]() == 1:
                 return bitcast[.int32, 1](
                     SIMD[dtype, 4](fill, fill, fill, fill)
@@ -750,7 +750,7 @@ fn async_copy[
 
 
 @inline(.always)
-fn async_copy_commit_group():
+def async_copy_commit_group():
     """Commits all prior initiated but uncommitted cp.async instructions into a cp.async-group.
 
     This function creates a new cp.async-group containing all previously initiated but uncommitted
@@ -776,7 +776,7 @@ fn async_copy_commit_group():
 
 
 @inline(.always)
-fn async_copy_wait_group(n: Int32):
+def async_copy_wait_group(n: Int32):
     """Waits for the completion of `n` most recently committed cp.async-groups.
 
     This function blocks execution until the specified number of previously committed
@@ -805,7 +805,7 @@ fn async_copy_wait_group(n: Int32):
 
 
 @inline(.always)
-fn async_copy_wait_all():
+def async_copy_wait_all():
     """Waits for completion of all committed cp.async-groups.
 
     This function blocks execution until all previously committed cp.async-groups
@@ -832,7 +832,7 @@ fn async_copy_wait_all():
 
 
 @inline(.always)
-fn external_memory[
+def external_memory[
     dtype: TrivialRegisterPassable,
     *,
     address_space: AddressSpace,
@@ -882,7 +882,7 @@ fn external_memory[
 
 
 @inline(.always)
-fn fence_proxy_tensormap_generic_sys_acquire[
+def fence_proxy_tensormap_generic_sys_acquire[
     dtype: AnyType,
 ](ptr: Pointer[mut=True, dtype, _, address_space=.GENERIC], size: Int32,):
     """Acquires a system-wide memory fence for tensor map operations.
@@ -909,7 +909,7 @@ fn fence_proxy_tensormap_generic_sys_acquire[
 
 
 @inline(.always)
-fn fence_proxy_tensormap_generic_sys_release():
+def fence_proxy_tensormap_generic_sys_release():
     """Releases the system-wide memory fence for tensor map operations.
 
     This function releases the memory fence previously established by the acquire operation.
@@ -927,7 +927,7 @@ fn fence_proxy_tensormap_generic_sys_release():
 
 
 @inline(.always)
-fn fence_async_view_proxy():
+def fence_async_view_proxy():
     """Establishes a memory fence for shared memory view operations.
 
     This function creates a memory barrier that ensures all previous shared memory
@@ -945,7 +945,7 @@ fn fence_async_view_proxy():
 
 
 @inline(.always)
-fn fence_mbarrier_init():
+def fence_mbarrier_init():
     """Creates a memory fence after mbarrier initialization.
 
     This function establishes a memory barrier that ensures the proper initialization
@@ -967,7 +967,7 @@ fn fence_mbarrier_init():
 
 
 @inline(.nodebug)
-fn cp_async_bulk_shared_cluster_global[
+def cp_async_bulk_shared_cluster_global[
     dst_type: AnyType,
     src_type: AnyType,
     mbr_type: AnyType,
@@ -1037,7 +1037,7 @@ fn cp_async_bulk_shared_cluster_global[
 
 
 @inline(.nodebug)
-fn cp_async_bulk_global_shared_cta[
+def cp_async_bulk_global_shared_cta[
     dst_type: AnyType,
     src_type: AnyType,
     /,
@@ -1102,7 +1102,7 @@ fn cp_async_bulk_global_shared_cta[
 
 
 @inline(.nodebug)
-fn cp_async_bulk_prefetch[
+def cp_async_bulk_prefetch[
     src_type: AnyType,
     /,
     *,
@@ -1151,7 +1151,7 @@ fn cp_async_bulk_prefetch[
 
 
 @inline(.nodebug)
-fn cp_async_bulk_reduce_global_shared_cta[
+def cp_async_bulk_reduce_global_shared_cta[
     dtype: DType,
     /,
     *,
@@ -1241,7 +1241,7 @@ fn cp_async_bulk_reduce_global_shared_cta[
 
 
 @inline(.nodebug)
-fn cp_async_bulk_tensor_shared_cluster_global[
+def cp_async_bulk_tensor_shared_cluster_global[
     dst_type: AnyType,  # Type of the destination memory
     mbr_type: AnyType,  # Type of the memory barrier
     rank: Int,  # Dimensionality of the tensor (1, 2, or 3)
@@ -1444,7 +1444,7 @@ fn cp_async_bulk_tensor_shared_cluster_global[
 
 
 @inline(.nodebug)
-fn cp_async_bulk_tensor_shared_cluster_global_elect[
+def cp_async_bulk_tensor_shared_cluster_global_elect[
     dst_type: AnyType,
     mbr_type: AnyType,
     rank: Int,
@@ -1671,7 +1671,7 @@ fn cp_async_bulk_tensor_shared_cluster_global_elect[
 
 
 @inline(.nodebug)
-fn cp_async_bulk_tensor_2d_gather4[
+def cp_async_bulk_tensor_2d_gather4[
     dst_type: AnyType,
     mbr_type: AnyType,
     /,
@@ -1765,7 +1765,7 @@ fn cp_async_bulk_tensor_2d_gather4[
 
 
 @inline(.nodebug)
-fn cp_async_bulk_tensor_shared_cluster_global_im2col[
+def cp_async_bulk_tensor_shared_cluster_global_im2col[
     dst_type: AnyType,
     mbr_type: AnyType,
     tensor_rank: Int,
@@ -1945,7 +1945,7 @@ fn cp_async_bulk_tensor_shared_cluster_global_im2col[
 
 
 @inline(.nodebug)
-fn cp_async_bulk_tensor_shared_cluster_global_im2col_multicast[
+def cp_async_bulk_tensor_shared_cluster_global_im2col_multicast[
     dst_type: AnyType,
     mbr_type: AnyType,
     tensor_rank: Int,
@@ -2134,7 +2134,7 @@ fn cp_async_bulk_tensor_shared_cluster_global_im2col_multicast[
 
 
 @inline(.always)
-fn cp_async_bulk_tensor_shared_cluster_global_multicast[
+def cp_async_bulk_tensor_shared_cluster_global_multicast[
     dst_type: AnyType,
     mbr_type: AnyType,
     rank: Int,
@@ -2321,7 +2321,7 @@ fn cp_async_bulk_tensor_shared_cluster_global_multicast[
 
 
 @inline(.always)
-fn cp_async_bulk_tensor_global_shared_cta[
+def cp_async_bulk_tensor_global_shared_cta[
     src_type: AnyType,
     rank: Int,
     /,
@@ -2425,7 +2425,7 @@ fn cp_async_bulk_tensor_global_shared_cta[
 
 
 @inline(.always)
-fn cp_async_bulk_tensor_global_shared_cta_elect[
+def cp_async_bulk_tensor_global_shared_cta_elect[
     src_type: AnyType,
     rank: Int,
     /,
@@ -2630,7 +2630,7 @@ fn cp_async_bulk_tensor_global_shared_cta_elect[
 
 
 @inline(.always)
-fn cp_async_bulk_tensor_reduce_global_shared_cta[
+def cp_async_bulk_tensor_reduce_global_shared_cta[
     src_type: AnyType,
     rank: Int,
     /,
@@ -2730,7 +2730,7 @@ fn cp_async_bulk_tensor_reduce_global_shared_cta[
 
 
 @inline(.always)
-fn _load_impl[
+def _load_impl[
     dtype: DType,
     //,
     width: Int = 1,
@@ -2912,7 +2912,7 @@ fn _load_impl[
 
 
 @inline(.always)
-fn load[
+def load[
     dtype: DType,
     //,
     width: Int = 1,
@@ -2954,7 +2954,7 @@ fn load[
 
 
 @inline(.always)
-fn load[
+def load[
     OffsetType: Indexer,
     dtype: DType,
     //,
@@ -3006,7 +3006,7 @@ fn load[
 
 
 @inline(.nodebug)
-fn _get_multimem_ld_reduce_asm[
+def _get_multimem_ld_reduce_asm[
     dtype: DType,
     *,
     count: Int,
@@ -3075,7 +3075,7 @@ fn _get_multimem_ld_reduce_asm[
 
 
 @inline(.nodebug)
-fn multimem_ld_reduce[
+def multimem_ld_reduce[
     dtype: DType,
     *,
     count: Int,
@@ -3195,7 +3195,7 @@ fn multimem_ld_reduce[
 
 
 @inline(.nodebug)
-fn multimem_ld_reduce[
+def multimem_ld_reduce[
     dtype: DType,
     *,
     simd_width: Int,
@@ -3273,7 +3273,7 @@ fn multimem_ld_reduce[
 
 
 @inline(.nodebug)
-fn _get_multimem_st_asm[
+def _get_multimem_st_asm[
     dtype: DType,
     *,
     count: Int,
@@ -3312,7 +3312,7 @@ fn _get_multimem_st_asm[
 
 
 @inline(.nodebug)
-fn multimem_st[
+def multimem_st[
     dtype: DType,
     *,
     count: Int,
@@ -3439,7 +3439,7 @@ fn multimem_st[
         )
 
 
-fn multimem_st[
+def multimem_st[
     dtype: DType,
     *,
     simd_width: Int,
@@ -3516,7 +3516,7 @@ fn multimem_st[
 # ===-----------------------------------------------------------------------===#
 
 
-fn _get_type_mnemonic[dtype: DType]() -> StaticString:
+def _get_type_mnemonic[dtype: DType]() -> StaticString:
     """Returns the mnemonic string representation for a given DType.
 
     This internal utility function converts floating point DTypes into their
@@ -3539,6 +3539,6 @@ fn _get_type_mnemonic[dtype: DType]() -> StaticString:
     return "unknown dtype mnemonic"
 
 
-fn _int_to_str[val: Int]() -> StaticString:
+def _int_to_str[val: Int]() -> StaticString:
     """Converts an integer value to a static string."""
     return get_static_string[String(val)]()

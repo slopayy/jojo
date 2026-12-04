@@ -25,14 +25,14 @@ from std.testing import assert_almost_equal
 from std.utils.index import IndexList
 
 
-fn is_benchmark() -> Bool:
+def is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark":
             return True
     return False
 
 
-fn kernel_1[
+def kernel_1[
     M: Int,
     N: Int,
     K: Int,
@@ -64,7 +64,7 @@ fn kernel_1[
         c[row, col] = acc.cast[.bfloat16]()
 
 
-fn test_kernel_1[
+def test_kernel_1[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -122,7 +122,7 @@ fn test_kernel_1[
         comptime num_warmup = 20
 
         @inline(.always)
-        fn run_kernel(ctx: DeviceContext) raises {mut a, mut b, mut c, imm}:
+        def run_kernel(ctx: DeviceContext) raises {mut a, mut b, mut c, imm}:
             ctx.enqueue_function[kernel](
                 c.device_tensor(),
                 a.device_tensor(),
@@ -174,7 +174,7 @@ fn test_kernel_1[
         print("TEST PASSED")
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         if is_benchmark():
             test_kernel_1[

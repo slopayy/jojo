@@ -28,7 +28,7 @@ from test_qmatmul_k import (
 )
 
 
-fn check_paged_qkv[
+def check_paged_qkv[
     qgemm: QuantizedGemm, encoding: StaticString
 ](ctx: DeviceContext) raises:
     comptime M = 3
@@ -123,7 +123,7 @@ fn check_paged_qkv[
     v.free()
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext(api="cpu") as ctx:
         check_paged_qkv[qgemm_Q4_0, "q4_0"](ctx)
         check_paged_qkv[qgemm_Q4_K, "q4_k"](ctx)

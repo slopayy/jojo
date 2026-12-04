@@ -40,7 +40,7 @@ from linalg.fp4_utils import (
 )
 
 
-fn _create_mma_desc_k_major[
+def _create_mma_desc_k_major[
     dtype: DType, swizzle_mode: TensorMapSwizzle
 ](
     ptr: UnsafePointer[Scalar[dtype], address_space=.SHARED, ...]
@@ -76,11 +76,11 @@ struct Major(EnumLike, TrivialRegisterPassable):
     comptime _enum_case_names = ParameterList.of["K".value, "MN".value].values
     comptime _enum_case_types = TypeList.splat[2, NoneType].values
 
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         """Return the active case index."""
         return self.val
 
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -88,11 +88,11 @@ struct Major(EnumLike, TrivialRegisterPassable):
         """Return the payload of case `id`. Major cases carry no payload."""
         comptime assert False, "Major has no payload"
 
-    fn __eq__(self, rhs: Major) -> Bool:
+    def __eq__(self, rhs: Major) -> Bool:
         return self.val == rhs.val
 
 
-fn max_contiguous_tile_shape[
+def max_contiguous_tile_shape[
     rank: Int,
     //,
     dtype: DType,
@@ -124,7 +124,7 @@ fn max_contiguous_tile_shape[
             comptime assert False, "Invalid major"
 
 
-fn _create_mma_desc_pair[
+def _create_mma_desc_pair[
     dtype: DType, //, canonical_layout: Layout, swizzle_mode: TensorMapSwizzle
 ](
     ptr: UnsafePointer[Scalar[dtype], address_space=.SHARED, ...]
@@ -142,7 +142,7 @@ fn _create_mma_desc_pair[
 
 
 @inline(.always)
-fn smem_descriptor[
+def smem_descriptor[
     dtype: DType,
     //,
     *,
@@ -234,7 +234,7 @@ struct MmaOpSM100_SS[
     var mask: UInt16
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         comptime assert (
             Self.transpose_b
         ), "MmaOpSM100 only supports transposed B"
@@ -289,7 +289,7 @@ struct MmaOpSM100_SS[
                 self.mask |= dim1_mask << UInt16(block_id_in_cluster.x ^ 1)
 
     @inline(.always)
-    fn make_a_desc(
+    def make_a_desc(
         self,
         a: TileTensor[address_space=.SHARED, ...],
     ) -> MMASmemDescriptor:
@@ -309,7 +309,7 @@ struct MmaOpSM100_SS[
         return _create_mma_desc_k_major[a.dtype, Self.a_swizzle](a.ptr)
 
     @inline(.always)
-    fn make_b_desc(
+    def make_b_desc(
         self,
         b: TileTensor[address_space=.SHARED, ...],
     ) -> MMASmemDescriptor:
@@ -326,7 +326,7 @@ struct MmaOpSM100_SS[
         return _create_mma_desc_k_major[b.dtype, Self.b_swizzle](b.ptr)
 
     @inline(.always)
-    fn mma(
+    def mma(
         self,
         a: TileTensor[address_space=.SHARED, ...],
         b: TileTensor[address_space=.SHARED, ...],
@@ -347,7 +347,7 @@ struct MmaOpSM100_SS[
         )
 
     @inline(.always)
-    fn mma_from_desc(
+    def mma_from_desc(
         self,
         a_desc: MMASmemDescriptor,
         b_desc: MMASmemDescriptor,
@@ -397,7 +397,7 @@ struct MmaOpSM100_SS[
             )
 
     @inline(.always)
-    fn commit(
+    def commit(
         self,
         ptr_mbar: UnsafePointer[address_space=.SHARED, ...],
     ):
@@ -407,11 +407,11 @@ struct MmaOpSM100_SS[
             mma_arrive_multicast[Self.cta_group](ptr_mbar, self.mask)
 
     @inline(.always)
-    fn wait(self):
+    def wait(self):
         pass
 
     @staticmethod
-    fn _get_umma_kind[dtype: DType]() -> UMMAKind:
+    def _get_umma_kind[dtype: DType]() -> UMMAKind:
         comptime match dtype:
             case .float32:
                 return UMMAKind.KIND_TF32
@@ -477,7 +477,7 @@ struct MmaOpSM100_BlockScaled_SS[
     var mask: UInt16
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         comptime assert Self.scaling_kind in (
             UMMAKind.KIND_MXF8F6F4,
             UMMAKind.KIND_MXF4,
@@ -547,7 +547,7 @@ struct MmaOpSM100_BlockScaled_SS[
                 self.mask |= dim1_mask << UInt16(block_id_in_cluster.x ^ 1)
 
     @inline(.always)
-    fn mma(
+    def mma(
         self,
         a: TileTensor[address_space=.SHARED, ...],
         b: TileTensor[address_space=.SHARED, ...],
@@ -714,7 +714,7 @@ struct MmaOpSM100_BlockScaled_SS[
                 )
 
     @inline(.always)
-    fn commit(
+    def commit(
         self,
         ptr_mbar: UnsafePointer[address_space=.SHARED, ...],
     ):
@@ -724,11 +724,11 @@ struct MmaOpSM100_BlockScaled_SS[
             mma_arrive_multicast[Self.cta_group](ptr_mbar, self.mask)
 
     @inline(.always)
-    fn wait(self):
+    def wait(self):
         pass
 
     @inline(.always)
-    fn _copy_sf_to_tmem_tt[
+    def _copy_sf_to_tmem_tt[
         sf_dtype: DType,
         SFLayoutType: TensorLayout,
         TILE_MN: Int,

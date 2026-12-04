@@ -59,7 +59,7 @@ comptime micro_kernel_f_size = micro_kernel_shape[1] * simd_size
 comptime num_micro_tile = ceildiv(F, micro_kernel_f_size)
 
 
-fn static_conv(
+def static_conv(
     output: TileTensor[
         mut=True, value_type, type_of(row_major[N, HO, WO, F]()), _
     ],
@@ -101,7 +101,7 @@ fn static_conv(
 
 
 # CHECK-LABEL: test_static_conv
-fn test_static_conv() raises:
+def test_static_conv() raises:
     print("== test_static_conv")
 
     var output_stack = Array[Scalar[value_type], N * HO * WO * F](fill=0.0)
@@ -121,5 +121,5 @@ fn test_static_conv() raises:
     print(output[0, 0, 0, 0])
 
 
-fn main() raises:
+def main() raises:
     test_static_conv()

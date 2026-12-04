@@ -36,7 +36,7 @@ from std.memory import (
 
 
 @inline(.always)
-fn _no_op_imms[op: Int32, imm: Int32]():
+def _no_op_imms[op: Int32, imm: Int32]():
     # In Apple's Accelerate, instruction 17 is apparently always prefixed by
     # three nops.
     inlined_assembly[
@@ -48,7 +48,7 @@ fn _no_op_imms[op: Int32, imm: Int32]():
 
 
 @inline(.always)
-fn _op_gpr[op: Int32](gpr: Int64):
+def _op_gpr[op: Int32](gpr: Int64):
     inlined_assembly[
         ".word (0x201000 + ($0 << 5) + 0$1 - ((0$1 >> 4) * 6))",
         NoneType,
@@ -60,17 +60,17 @@ fn _op_gpr[op: Int32](gpr: Int64):
 # The `set` and `clr` take no non-constant operands, and so we pass them as
 # immediate values via meta parameters.
 @inline(.always)
-fn _set():
+def _set():
     _no_op_imms[17, 0]()
 
 
 @inline(.always)
-fn _clr():
+def _clr():
     _no_op_imms[17, 1]()
 
 
 @inline(.always)
-fn ldx(gpr: Int):
+def ldx(gpr: Int):
     """Loads data from the memory address encoded in gpr into an AMX X register row.
 
     Args:
@@ -80,7 +80,7 @@ fn ldx(gpr: Int):
 
 
 @inline(.always)
-fn ldy(gpr: Int):
+def ldy(gpr: Int):
     """Loads data from the memory address encoded in gpr into an AMX Y register row.
 
     Args:
@@ -90,7 +90,7 @@ fn ldy(gpr: Int):
 
 
 @inline(.always)
-fn stx(gpr: Int):
+def stx(gpr: Int):
     """Stores an AMX X register row to the memory address encoded in gpr.
 
     Args:
@@ -100,7 +100,7 @@ fn stx(gpr: Int):
 
 
 @inline(.always)
-fn sty(gpr: Int):
+def sty(gpr: Int):
     """Stores an AMX Y register row to the memory address encoded in gpr.
 
     Args:
@@ -110,7 +110,7 @@ fn sty(gpr: Int):
 
 
 @inline(.always)
-fn ldz(gpr: Int):
+def ldz(gpr: Int):
     """Loads data from the memory address encoded in gpr into an AMX Z accumulator row.
 
     Args:
@@ -120,7 +120,7 @@ fn ldz(gpr: Int):
 
 
 @inline(.always)
-fn stz(gpr: Int):
+def stz(gpr: Int):
     """Stores an AMX Z accumulator row to the memory address encoded in gpr.
 
     Args:
@@ -130,7 +130,7 @@ fn stz(gpr: Int):
 
 
 @inline(.always)
-fn ldzi(gpr: Int):
+def ldzi(gpr: Int):
     """Loads data from the memory address encoded in gpr into an AMX Z accumulator row using interleaved layout.
 
     Args:
@@ -141,7 +141,7 @@ fn ldzi(gpr: Int):
 
 
 @inline(.always)
-fn stzi(gpr: Int):
+def stzi(gpr: Int):
     """Stores an AMX Z accumulator row to the memory address encoded in gpr using interleaved layout.
 
     Args:
@@ -152,7 +152,7 @@ fn stzi(gpr: Int):
 
 
 @inline(.always)
-fn extrx(gpr: Int):
+def extrx(gpr: Int):
     """
     Extracts a row or moves it to x, result in amx0.
 
@@ -163,7 +163,7 @@ fn extrx(gpr: Int):
 
 
 @inline(.always)
-fn extry(gpr: Int):
+def extry(gpr: Int):
     """
     Extracts a row or moves it to y, result in amx0.
 
@@ -174,7 +174,7 @@ fn extry(gpr: Int):
 
 
 @inline(.always)
-fn fma64(gpr: Int):
+def fma64(gpr: Int):
     """
     Float64 matrix multiply and add.
 
@@ -185,7 +185,7 @@ fn fma64(gpr: Int):
 
 
 @inline(.always)
-fn fsm64(gpr: Int):
+def fsm64(gpr: Int):
     """
     Float64 matrix multiply and subtract.
 
@@ -196,7 +196,7 @@ fn fsm64(gpr: Int):
 
 
 @inline(.always)
-fn fma32(gpr: Int):
+def fma32(gpr: Int):
     """
     Float32 matrix multiply and add.
 
@@ -207,7 +207,7 @@ fn fma32(gpr: Int):
 
 
 @inline(.always)
-fn fsm32(gpr: Int):
+def fsm32(gpr: Int):
     """
     Float32 matrix multiply and subtract.
 
@@ -218,7 +218,7 @@ fn fsm32(gpr: Int):
 
 
 @inline(.always)
-fn mac16(gpr: Int):
+def mac16(gpr: Int):
     """
     SI16 matrix multiply and add.
 
@@ -229,7 +229,7 @@ fn mac16(gpr: Int):
 
 
 @inline(.always)
-fn fma16(gpr: Int):
+def fma16(gpr: Int):
     """
     Float16 matrix multiply and subtract.
 
@@ -240,7 +240,7 @@ fn fma16(gpr: Int):
 
 
 @inline(.always)
-fn fms16(gpr: Int):
+def fms16(gpr: Int):
     """
     Float16 matrix multiply and add.
 
@@ -251,7 +251,7 @@ fn fms16(gpr: Int):
 
 
 @inline(.always)
-fn vec_int__(gpr: Int):
+def vec_int__(gpr: Int):
     """
     Horizontal ui16 multiply `z0[i] += x0[i] + y0[i]`.
     """
@@ -259,7 +259,7 @@ fn vec_int__(gpr: Int):
 
 
 @inline(.always)
-fn vecfp(gpr: Int):
+def vecfp(gpr: Int):
     """
     Horizontal float16 multiply `z0[i] += x0[i] + y0[i]`.
     """
@@ -267,7 +267,7 @@ fn vecfp(gpr: Int):
 
 
 @inline(.always)
-fn max_int__(gpr: Int):
+def max_int__(gpr: Int):
     """
     UI16 matrix multiply.
 
@@ -278,7 +278,7 @@ fn max_int__(gpr: Int):
 
 
 @inline(.always)
-fn matfp(gpr: Int):
+def matfp(gpr: Int):
     """
     Float16 matrix multiply.
 
@@ -289,7 +289,7 @@ fn matfp(gpr: Int):
 
 
 @inline(.always)
-fn genlut(gpr: Int):
+def genlut(gpr: Int):
     """Issues the Apple AMX genlut instruction using the address encoded in gpr.
 
     Args:
@@ -323,7 +323,7 @@ fn genlut(gpr: Int):
 
 
 @inline(.always)
-fn _encode_load_store[
+def _encode_load_store[
     row_count: Int, dtype: DType
 ](src: UnsafePointer[Scalar[dtype], _], start_index: Int) -> Int:
     """
@@ -337,7 +337,7 @@ fn _encode_load_store[
 
 
 @inline(.always)
-fn store_x[
+def store_x[
     row_count: Int, dtype: DType
 ](src: UnsafePointer[Scalar[dtype], _], start_index: Int):
     """Loads row_count rows from memory at src into AMX X registers starting at start_index.
@@ -354,7 +354,7 @@ fn store_x[
 
 
 @inline(.always)
-fn store_y[
+def store_y[
     row_count: Int, dtype: DType
 ](src: UnsafePointer[Scalar[dtype], _], start_index: Int):
     """Loads row_count rows from memory at src into AMX Y registers starting at start_index.
@@ -371,7 +371,7 @@ fn store_y[
 
 
 @inline(.always)
-fn store_z[
+def store_z[
     row_count: Int, dtype: DType
 ](src: UnsafePointer[Scalar[dtype], _], start_index: Int):
     """Loads row_count rows from memory at src into AMX Z accumulator registers starting at start_index.
@@ -388,7 +388,7 @@ fn store_z[
 
 
 @inline(.always)
-fn read_x[
+def read_x[
     row_count: Int, dtype: DType
 ](src: UnsafePointer[mut=True, Scalar[dtype], _], start_index: Int):
     """Stores row_count rows from AMX X registers starting at start_index to memory at src.
@@ -405,7 +405,7 @@ fn read_x[
 
 
 @inline(.always)
-fn read_y[
+def read_y[
     row_count: Int, dtype: DType
 ](src: UnsafePointer[mut=True, Scalar[dtype], _], start_index: Int):
     """Stores row_count rows from AMX Y registers starting at start_index to memory at src.
@@ -422,7 +422,7 @@ fn read_y[
 
 
 @inline(.always)
-fn load_z[
+def load_z[
     row_count: Int, dtype: DType
 ](src: UnsafePointer[mut=True, Scalar[dtype], _], start_index: Int):
     """Stores row_count rows from AMX Z accumulator registers starting at start_index to memory at src.
@@ -439,7 +439,7 @@ fn load_z[
 
 
 @inline(.always)
-fn transpose_z_to_x_or_y[
+def transpose_z_to_x_or_y[
     destination: StaticString, dtype: DType
 ](z_col_index: Int, xy_row_index: Int, z_row_suboffset: Int):
     """Transposes a downsampled column of the AMX Z register into a row of the X or Y register.
@@ -507,7 +507,7 @@ fn transpose_z_to_x_or_y[
 
 
 @inline(.always)
-fn fma[
+def fma[
     mode: StaticString, dtype: DType
 ](z_row_index: Int, x_row_index: Int, y_row_index: Int, clear_z: Bool):
     """Issues an AMX fused multiply-add of X and Y register rows accumulated into the Z accumulator.
@@ -565,7 +565,7 @@ fn fma[
 
 
 @inline(.always)
-fn dot_at_b(
+def dot_at_b(
     c: TileTensor[mut=True, address_space=.GENERIC, ...],
     a: type_of(c),
     b: type_of(c),

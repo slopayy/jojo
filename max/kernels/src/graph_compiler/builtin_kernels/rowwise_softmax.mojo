@@ -38,7 +38,7 @@ from .monoids import ReduceMax, ReduceSum
 # ===----------------------------------------------------------------------=== #
 
 
-fn softmax[
+def softmax[
     dtype: DType,
     rank: Int,
     InputFn: ImplicitlyCopyable
@@ -75,7 +75,7 @@ fn softmax[
     ]()
 
     @inline(.always)
-    fn body[
+    def body[
         params: rowwise.ContextParams
     ](row_coords: Coord, mut ctx_p: rowwise.Context[params]) {
         var axis_size, var output, var input_fn
@@ -84,7 +84,7 @@ fn softmax[
 
         # Load: fuses the caller's input closure into the row's primary load.
         @inline(.always)
-        fn load[
+        def load[
             width: Int, alignment: Int
         ](idx: RowCoord[row_rank]) {var input_fn} -> SIMD[dtype, width]:
             return input_fn[width, alignment](idx.coord)
@@ -95,7 +95,7 @@ fn softmax[
 
         # Reduce (phase 1): row max.
         @inline(.always)
-        fn vmax[
+        def vmax[
             width: Int
         ](tile: SIMD[dtype, width], idx: RowCoord[row_rank]) {} -> SIMD[
             accum, width
@@ -111,7 +111,7 @@ fn softmax[
 
         # Reduce (phase 2): sum of exp(tile - row_max).
         @inline(.always)
-        fn vexp[
+        def vexp[
             width: Int
         ](tile: SIMD[dtype, width], idx: RowCoord[row_rank]) {
             var row_max
@@ -126,7 +126,7 @@ fn softmax[
 
         # Emit: per-element normalize + store.
         @inline(.always)
-        fn write[
+        def write[
             width: Int
         ](tile: SIMD[dtype, width], idx: RowCoord[row_rank]) {
             var row_max,

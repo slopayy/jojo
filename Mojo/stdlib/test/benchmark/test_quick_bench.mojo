@@ -20,7 +20,7 @@ from std.benchmark import BenchId, BenchMetric, QuickBench, ThroughputMeasure
 from std.testing import TestSuite
 
 
-fn vec_reduce[
+def vec_reduce[
     N: Int, dtype: DType
 ](x: Pointer[Scalar[dtype], ImmutAnyOrigin]) -> Scalar[dtype]:
     var total: Scalar[dtype] = 0
@@ -29,7 +29,7 @@ fn vec_reduce[
     return total
 
 
-fn vec_add[
+def vec_add[
     N: Int, dtype: DType
 ](
     x: Pointer[Scalar[dtype], MutAnyOrigin],
@@ -40,47 +40,47 @@ fn vec_add[
     return x
 
 
-fn dummy() -> None:
+def dummy() -> None:
     sleep(0.5)
 
 
-fn dummy(x0: Int) -> Float32:
+def dummy(x0: Int) -> Float32:
     return Float32(x0)
 
 
-fn dummy(x0: Int, x1: Int) -> Float32:
+def dummy(x0: Int, x1: Int) -> Float32:
     return Float32(x0 + x1)
 
 
-fn dummy(x0: Int, x1: Int, x2: Int) -> Float32:
+def dummy(x0: Int, x1: Int, x2: Int) -> Float32:
     return Float32(x0 + x1 + x2)
 
 
-fn dummy(x0: Int, x1: Int, x2: Int, x3: Int) -> Float32:
+def dummy(x0: Int, x1: Int, x2: Int, x3: Int) -> Float32:
     return Float32(x0 + x1 + x2 + x3)
 
 
-fn dummy(x0: Int, x1: Int, x2: Int, x3: Int, x4: Int) -> Float32:
+def dummy(x0: Int, x1: Int, x2: Int, x3: Int, x4: Int) -> Float32:
     return Float32(x0 + x1 + x2 + x3 + x4)
 
 
-fn dummy(x0: Int, x1: Int, x2: Int, x3: Int, x4: Int, x5: Int) -> Float32:
+def dummy(x0: Int, x1: Int, x2: Int, x3: Int, x4: Int, x5: Int) -> Float32:
     return Float32(x0 + x1 + x2 + x3 + x4 + x5)
 
 
-fn dummy(
+def dummy(
     x0: Int, x1: Int, x2: Int, x3: Int, x4: Int, x5: Int, x6: Int
 ) -> Float32:
     return Float32(x0 + x1 + x2 + x3 + x4 + x5 + x6)
 
 
-fn dummy(
+def dummy(
     x0: Int, x1: Int, x2: Int, x3: Int, x4: Int, x5: Int, x6: Int, x7: Int
 ) -> Float32:
     return Float32(x0 + x1 + x2 + x3 + x4 + x5 + x6 + x7)
 
 
-fn dummy(
+def dummy(
     x0: Int,
     x1: Int,
     x2: Int,
@@ -94,7 +94,7 @@ fn dummy(
     return Float32(x0 + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8)
 
 
-fn dummy(
+def dummy(
     x0: Int,
     x1: Int,
     x2: Int,
@@ -109,7 +109,7 @@ fn dummy(
     return Float32(x0 + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9)
 
 
-fn test_overloaded() raises:
+def test_overloaded() raises:
     var qb = QuickBench()
 
     qb.run[T_out=NoneType._mlir_type](
@@ -258,16 +258,16 @@ fn test_overloaded() raises:
 
 
 @inline(.always)
-fn exp(x: SIMD[.float32, 4]) -> type_of(x):
+def exp(x: SIMD[.float32, 4]) -> type_of(x):
     return std.math.exp(x)
 
 
 @inline(.always)
-fn tanh(x: SIMD[.float32, 4]) -> type_of(x):
+def tanh(x: SIMD[.float32, 4]) -> type_of(x):
     return std.math.tanh(x)
 
 
-fn test_mojo_math() raises:
+def test_mojo_math() raises:
     var qb = QuickBench()
 
     qb.run(
@@ -286,7 +286,7 @@ fn test_mojo_math() raises:
     qb.dump_report()
 
 
-fn test_custom() raises:
+def test_custom() raises:
     comptime N = 1024
     comptime alignment = Alignment.of_bytes[64]()
     comptime dtype = DType.int32
@@ -322,7 +322,7 @@ fn test_custom() raises:
     qb.dump_report()
 
 
-fn test_all() raises:
+def test_all() raises:
     # Width of columns is dynamic based on the longest value as a string, so
     # only test the first column.
 
@@ -351,7 +351,7 @@ fn test_all() raises:
     test_overloaded()
 
 
-fn main() raises:
+def main() raises:
     # NOTE: we pass an empty list since the benchmark infra also tries to parse
     # the arguments for its own purposes.
     TestSuite.discover_tests[__functions_in_module()](

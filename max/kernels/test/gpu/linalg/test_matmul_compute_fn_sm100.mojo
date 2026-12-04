@@ -29,7 +29,7 @@ from linalg.matmul.gpu import _matmul_gpu
 from std.testing import assert_true
 
 
-fn test_dispatch_compute_fn[
+def test_dispatch_compute_fn[
     a_type: DType,
     c_type: DType,
     N: Int,
@@ -67,7 +67,7 @@ fn test_dispatch_compute_fn[
 
     var scale: Int = 2
 
-    fn scale_odd_rows_negated[
+    def scale_odd_rows_negated[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var scale} -> SIMD[dtype, width]:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -125,7 +125,7 @@ fn test_dispatch_compute_fn[
     assert_true(errors == 0, msg=String("COMPUTE_FN FAILED:", errors))
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # GEMV.
         test_dispatch_compute_fn[.bfloat16, .bfloat16, 4096, 4096](ctx, 1)

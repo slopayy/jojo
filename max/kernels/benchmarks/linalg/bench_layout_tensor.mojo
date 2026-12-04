@@ -42,45 +42,45 @@ struct Matrix[rows: Int, cols: Int]:
     var data: ThinAllocation[Scalar[dtype]]
 
     # Initialize zeroeing all values
-    fn __init__(out self):
+    def __init__(out self):
         self.data = alloc[Scalar[dtype]](
             {count = Self.rows * Self.cols}
         ).into_thin()
         unsafe_memset_zero(self.data.unsafe_ptr(), Self.rows * Self.cols)
 
     # Initialize taking a pointer, don't set any elements
-    fn __init__(out self, var data: Allocation[Scalar[dtype]]):
+    def __init__(out self, var data: Allocation[Scalar[dtype]]):
         assert data.layout().count() == Self.rows * Self.cols
         self.data = data^.into_thin()
 
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         dealloc(self.data^.unsafe_with_layout({count = Self.rows * Self.cols}))
 
     ## Initialize with random values
     @staticmethod
-    fn rand() -> Self:
+    def rand() -> Self:
         var data = alloc[Scalar[dtype]]({count = Self.rows * Self.cols})
         rand(data.unsafe_span())
         return Self(data^)
 
-    fn __getitem__(self, y: Int, x: Int) -> Scalar[dtype]:
+    def __getitem__(self, y: Int, x: Int) -> Scalar[dtype]:
         return self.load(y, x)
 
-    fn __setitem__(mut self, y: Int, x: Int, val: Scalar[dtype]):
+    def __setitem__(mut self, y: Int, x: Int, val: Scalar[dtype]):
         self.store(y, x, val)
 
-    fn load[nelts: Int = 1](self, y: Int, x: Int) -> SIMD[dtype, nelts]:
+    def load[nelts: Int = 1](self, y: Int, x: Int) -> SIMD[dtype, nelts]:
         return self.data.unsafe_ptr().unsafe_load[width=nelts](
             y * self.cols + x
         )
 
-    fn store[
+    def store[
         nelts: Int = 1
     ](mut self, y: Int, x: Int, val: SIMD[dtype, nelts]):
         return self.data.unsafe_ptr().unsafe_store(y * self.cols + x, val)
 
 
-fn matmul_naive(mut C: Matrix, A: Matrix, B: Matrix):
+def matmul_naive(mut C: Matrix, A: Matrix, B: Matrix):
     for m in range(C.rows):
         for k in range(A.cols):
             for n in range(C.cols):
@@ -88,7 +88,7 @@ fn matmul_naive(mut C: Matrix, A: Matrix, B: Matrix):
 
 
 # Perform 2D tiling on the iteration space defined by end_x and end_y
-fn tile[
+def tile[
     tile_x: Int, tile_y: Int
 ](end_x: Int, end_y: Int, tiled_fn: Some[Tile2DFunc]):
     for y in range(0, end_y, tile_y):
@@ -97,7 +97,7 @@ fn tile[
 
 
 # Unroll the vectorized loop by a constant factor
-fn matmul_unrolled(mut C: Matrix, A: Matrix, B: Matrix):
+def matmul_unrolled(mut C: Matrix, A: Matrix, B: Matrix):
     # simdwidth of = amount of `dtype` elements that fit into a single SIMD register
     # 2x multiplier will use multiple SIMD registers in parallel where possible
     comptime nelts = simd_width_of[dtype]() * 2
@@ -109,18 +109,18 @@ fn matmul_unrolled(mut C: Matrix, A: Matrix, B: Matrix):
     comptime assert N % tile_n == 0, "N must be a multiple of tile_n"
     comptime assert K % tile_k == 0, "K must be a multiple of tile_k"
 
-    fn calc_row(m0: Int) {mut C, imm}:
+    def calc_row(m0: Int) {mut C, imm}:
         for m in range(tile_m * m0, tile_m * m0 + tile_m):
             _ = m  # FIXME: param closures not noticing access.
 
-            fn calc_tile[
+            def calc_tile[
                 tile_x: Int, tile_y: Int
             ](x: Int, y: Int) {mut C, imm}:
                 comptime for _k in range(tile_y):
                     var k = _k + y
                     var A_val = A[m, k]
 
-                    fn dot[
+                    def dot[
                         simd_size: Int
                     ](n: Int) {x, mut C, mut A_val, imm B, imm m, mut k}:
                         var idx = n + x
@@ -143,7 +143,7 @@ fn matmul_unrolled(mut C: Matrix, A: Matrix, B: Matrix):
     sync_parallelize(calc_row, C.rows // tile_m)
 
 
-fn matmul_tiled_layout(mut C: Matrix, A: Matrix, B: Matrix):
+def matmul_tiled_layout(mut C: Matrix, A: Matrix, B: Matrix):
     var dst = TileTensor(
         C.data.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin](),
         row_major[M, N](),
@@ -171,7 +171,7 @@ fn matmul_tiled_layout(mut C: Matrix, A: Matrix, B: Matrix):
     comptime assert N % tile_n == 0, "N must be a multiple of tile_n"
     comptime assert K % tile_k == 0, "K must be a multiple of tile_k"
 
-    fn calc_row(m_1: Int) {imm}:
+    def calc_row(m_1: Int) {imm}:
         for k_1 in range(K // tile_k):
             for n_1 in range(N // tile_n):
                 var lhs_view = lhs.tile[tile_m, tile_k](m_1, k_1)
@@ -182,7 +182,7 @@ fn matmul_tiled_layout(mut C: Matrix, A: Matrix, B: Matrix):
                     comptime for k in range(tile_k):
                         var lhs_val = lhs_view[m, k]
 
-                        fn dot[simd_size: Int](n: Int) {mut}:
+                        def dot[simd_size: Int](n: Int) {mut}:
                             comptime assert (
                                 dst_view.static_stride[1] == 1
                             ), "elements of dst should be contiguous"
@@ -207,7 +207,7 @@ fn matmul_tiled_layout(mut C: Matrix, A: Matrix, B: Matrix):
     sync_parallelize(calc_row, M // tile_m)
 
 
-fn matmul_tiled_layout_cache(mut C: Matrix, A: Matrix, B: Matrix):
+def matmul_tiled_layout_cache(mut C: Matrix, A: Matrix, B: Matrix):
     var dst = TileTensor(
         C.data.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin](),
         row_major[M, N](),
@@ -235,7 +235,7 @@ fn matmul_tiled_layout_cache(mut C: Matrix, A: Matrix, B: Matrix):
     comptime assert N % tile_n == 0, "N must be a multiple of tile_n"
     comptime assert K % tile_k == 0, "K must be a multiple of tile_k"
 
-    fn calc_row(m_1: Int) {imm}:
+    def calc_row(m_1: Int) {imm}:
         var rhs_cache = stack_allocation[
             dtype, alignment=align_of[SIMD[dtype, vec_size]]()
         ](row_major[tile_k, tile_n]())
@@ -252,7 +252,7 @@ fn matmul_tiled_layout_cache(mut C: Matrix, A: Matrix, B: Matrix):
                     comptime for k in range(tile_k):
                         var lhs_val = lhs_view[m, k]
 
-                        fn dot[simd_size: Int](n: Int) {mut}:
+                        def dot[simd_size: Int](n: Int) {mut}:
                             comptime assert (
                                 dst_view.static_stride[1] == 1
                             ), "elements of dst should be contiguous"
@@ -279,7 +279,7 @@ fn matmul_tiled_layout_cache(mut C: Matrix, A: Matrix, B: Matrix):
     sync_parallelize(calc_row, M // tile_m)
 
 
-fn matmul_layout_transposed(mut C: Matrix, A: Matrix, B: Matrix):
+def matmul_layout_transposed(mut C: Matrix, A: Matrix, B: Matrix):
     var dst = TileTensor(
         C.data.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin](),
         row_major[M, N](),
@@ -311,7 +311,7 @@ fn matmul_layout_transposed(mut C: Matrix, A: Matrix, B: Matrix):
         tile_k % vec_size == 0
     ), "tile_k must be a multiple of vec_size"
 
-    fn calc_row(m_1: Int) {imm}:
+    def calc_row(m_1: Int) {imm}:
         var rhs_cache = stack_allocation[
             dtype, alignment=align_of[SIMD[dtype, vec_size]]()
         ](row_major[tile_n, tile_k]())
@@ -332,7 +332,7 @@ fn matmul_layout_transposed(mut C: Matrix, A: Matrix, B: Matrix):
                     for var n in range(tile_n):
                         var sum = SIMD[dtype, vec_size](0)
 
-                        fn dot[simd_size: Int](k: Int) {mut}:
+                        def dot[simd_size: Int](k: Int) {mut}:
                             sum = std.math.fma(
                                 lhs_cache.load[
                                     width=vec_size,
@@ -358,7 +358,7 @@ fn matmul_layout_transposed(mut C: Matrix, A: Matrix, B: Matrix):
 
 
 @inline(.always)
-fn bench[
+def bench[
     func: def(mut Matrix, Matrix, Matrix) thin -> None, name: StaticString
 ]() raises:
     var A = Matrix[M, K].rand()
@@ -366,7 +366,7 @@ fn bench[
     var C = Matrix[M, N]()
 
     @inline(.always)
-    fn test_fn() {mut C, imm A, imm B}:
+    def test_fn() {mut C, imm A, imm B}:
         _ = func(C, A, B)
 
     var secs = std.benchmark.run(test_fn, max_runtime_secs=0.5).mean()
@@ -382,7 +382,7 @@ fn bench[
 
 
 @inline(.always)
-fn test_matrix_equal[
+def test_matrix_equal[
     func: def(mut Matrix, Matrix, Matrix) thin -> None
 ](mut C: Matrix, A: Matrix, B: Matrix) raises -> Bool:
     """Runs a matmul function on A and B and tests the result for equality with
@@ -398,7 +398,7 @@ fn test_matrix_equal[
     return True
 
 
-fn test_all() raises:
+def test_all() raises:
     var A = Matrix[M, K].rand()
     var B = Matrix[K, N].rand()
     var C = Matrix[M, N]()
@@ -423,7 +423,7 @@ fn test_all() raises:
         )
 
 
-fn main() raises:
+def main() raises:
     test_all()
     comptime if get_defined_bool["TEST_ONLY", False]():
         return

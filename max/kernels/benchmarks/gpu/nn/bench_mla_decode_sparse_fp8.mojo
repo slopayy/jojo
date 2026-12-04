@@ -52,7 +52,7 @@ comptime V_DEPTH = KV_LATENT_DIM
 comptime NUM_LAYERS = 1
 
 
-fn _gcd(a: Int, b: Int) -> Int:
+def _gcd(a: Int, b: Int) -> Int:
     var x = a
     var y = b
     while y != 0:
@@ -62,7 +62,7 @@ fn _gcd(a: Int, b: Int) -> Int:
     return x
 
 
-fn _coprime_multiplier(n: Int) -> Int:
+def _coprime_multiplier(n: Int) -> Int:
     """Returns a stride that visits every position of a length-`n` ring.
 
     A stride sharing a factor with `n` revisits a subset, so the gather would
@@ -82,7 +82,7 @@ fn _coprime_multiplier(n: Int) -> Int:
     return 13
 
 
-fn _run_name[
+def _run_name[
     q_dtype: DType, num_heads: Int, page_size: Int, top_k: Int
 ](batch_size: Int, seq_len: Int, cache_len: Int) -> String:
     # fmt: off
@@ -99,7 +99,7 @@ fn _run_name[
     # fmt: on
 
 
-fn execute_mla_decode_sparse[
+def execute_mla_decode_sparse[
     q_dtype: DType,
     num_heads: Int,
     page_size: Int,
@@ -251,7 +251,7 @@ fn execute_mla_decode_sparse[
     )
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         launch_ctx: DeviceContext,
     ) raises {
         mut out_tt,
@@ -280,7 +280,7 @@ fn execute_mla_decode_sparse[
         )
 
     @inline(.always)
-    fn bench_func(mut b: Bencher) raises {imm}:
+    def bench_func(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, kernel_launch, ctx)
 
     m.bench_function(
@@ -302,7 +302,7 @@ fn execute_mla_decode_sparse[
     _ = row_offsets_device
 
 
-fn main() raises:
+def main() raises:
     comptime q_dtype = get_defined_dtype["q_dtype", .float8_e4m3fn]()
     comptime num_heads = get_defined_int["num_heads", 8]()
     comptime page_size = get_defined_int["page_size", 128]()

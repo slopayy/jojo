@@ -17,7 +17,7 @@ from std.memory import Pointer
 
 
 # CHECK: UNINIT_READ at {{.*}}: dtype={{.*}}: load matched debug allocator poison sentinel
-fn main():
+def main():
     var value = UInt64(0x7FEFFFFFFFFFFFFF)
     var ptr = Pointer(to=value).unsafe_bitcast[Float64]()
     _ = ptr.unsafe_load()

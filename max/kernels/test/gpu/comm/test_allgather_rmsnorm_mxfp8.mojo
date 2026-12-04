@@ -58,7 +58,7 @@ comptime H = 6144
 """The calibrated hidden size; the fuse threshold is only valid here."""
 
 
-fn _gathered_value[dtype: DType](row: Int, col: Int) -> Scalar[dtype]:
+def _gathered_value[dtype: DType](row: Int, col: Int) -> Scalar[dtype]:
     """Deterministic input with a wide per-block dynamic range.
 
     The ladder matters: at a flat magnitude neighbouring MX blocks share an E8M0
@@ -70,7 +70,7 @@ fn _gathered_value[dtype: DType](row: Int, col: Int) -> Scalar[dtype]:
     return (base * mag).cast[dtype]()
 
 
-fn _run_case[
+def _run_case[
     in_dtype: DType, ngpus: Int, num_cols: Int, route_two_launch: Bool = False
 ](num_rows: Int, list_of_ctx: List[DeviceContext]) raises:
     """Byte-compare the fused epilogue against gather+norm followed by quantize.
@@ -295,7 +295,7 @@ fn _run_case[
         @__copy_capture(quant_view, scale_view)
         @__parameter
         @inline(.always)
-        fn mx_epilogue[
+        def mx_epilogue[
             width: Int
         ](row: Int, col: Int, val: SIMD[in_dtype, width]):
             comptime if route_two_launch:
@@ -328,7 +328,7 @@ fn _run_case[
         # This branch owes the SAME outputs as the fused one; dropping the
         # `quantize_mx_amd` leaves them stale and arm A catches it (verified).
         @inline(.always)
-        fn two_launch_with_quant() raises {imm}:
+        def two_launch_with_quant() raises {imm}:
             comptime if not route_two_launch:
                 # Poison: `threshold = full_bytes` forces the fused branch, so
                 # being called at all means the routing inverted -- which the
@@ -455,7 +455,7 @@ fn _run_case[
     )
 
 
-fn main() raises:
+def main() raises:
     comptime dtype = DType.bfloat16
     var num_devices = DeviceContext.number_of_devices()
     if num_devices < 2:

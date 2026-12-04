@@ -126,15 +126,15 @@ struct GEMVAlgorithm(
     comptime GemmMmaCpasync = Self(6)
 
     @inline(.nodebug)
-    fn __int__(self) -> Int:
+    def __int__(self) -> Int:
         return self._value
 
     @inline(.nodebug)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         return self._value
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -142,7 +142,7 @@ struct GEMVAlgorithm(
         comptime assert False, "GEMVAlgorithm has no payload"
 
     @inline(.always)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         match self:
             case .GemvKernel:
                 writer.write("GEMV")
@@ -161,7 +161,7 @@ struct GEMVAlgorithm(
 
 
 @inline(.always)
-fn reverse_idx[transpose: Bool](x: Int, y: Int) -> Coord[Int, Int]:
+def reverse_idx[transpose: Bool](x: Int, y: Int) -> Coord[Int, Int]:
     """Returns an index pair (x, y) or (y, x) depending on the transpose parameter.
     """
     return Coord(y, x) if transpose else Coord(x, y)
@@ -169,7 +169,7 @@ fn reverse_idx[transpose: Bool](x: Int, y: Int) -> Coord[Int, Int]:
 
 # Matrix-Column Vector Multiplication using scalar arithmetic
 @__name(t"gemv_kernel_{c_type}_{a_type}_{b_type}_{transpose_b}")
-fn gemv_kernel[
+def gemv_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -195,7 +195,7 @@ fn gemv_kernel[
 
 
 @__name(t"gemv_kernel_epilogue_fn_{c_type}_{a_type}_{b_type}_{transpose_b}")
-fn gemv_kernel_epilogue_fn[
+def gemv_kernel_epilogue_fn[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -223,7 +223,7 @@ fn gemv_kernel_epilogue_fn[
 
 
 @__name(t"gemv_kernel_compute_fn_{c_type}_{a_type}_{b_type}_{transpose_b}")
-fn gemv_kernel_compute_fn[
+def gemv_kernel_compute_fn[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -251,7 +251,7 @@ fn gemv_kernel_compute_fn[
 
 
 @inline(.always)
-fn _gemv_kernel_impl[
+def _gemv_kernel_impl[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -322,7 +322,7 @@ fn _gemv_kernel_impl[
 @__name(
     t"gemv_kernel_vector_{c_type}_{a_type}_{b_type}_{transpose_b}_{simd_width}",
 )
-fn gemv_kernel_vector[
+def gemv_kernel_vector[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -360,7 +360,7 @@ fn gemv_kernel_vector[
 @__name(
     t"gemv_kernel_vector_epilogue_fn_{c_type}_{a_type}_{b_type}_{transpose_b}_{simd_width}",
 )
-fn gemv_kernel_vector_epilogue_fn[
+def gemv_kernel_vector_epilogue_fn[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -400,7 +400,7 @@ fn gemv_kernel_vector_epilogue_fn[
 @__name(
     t"gemv_kernel_vector_compute_fn_{c_type}_{a_type}_{b_type}_{transpose_b}_{simd_width}",
 )
-fn gemv_kernel_vector_compute_fn[
+def gemv_kernel_vector_compute_fn[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -438,7 +438,7 @@ fn gemv_kernel_vector_compute_fn[
 
 
 @inline(.always)
-fn _gemv_kernel_vector_impl[
+def _gemv_kernel_vector_impl[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -552,7 +552,7 @@ fn _gemv_kernel_vector_impl[
 @__name(
     t"gemv_kernel_vector_multirow_{c_type}_{a_type}_{b_type}_{transpose_b}_{simd_width}_{rows_per_warp}",
 )
-fn gemv_kernel_vector_multirow[
+def gemv_kernel_vector_multirow[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -592,7 +592,7 @@ fn gemv_kernel_vector_multirow[
 @__name(
     t"gemv_kernel_vector_multirow_epilogue_fn_{c_type}_{a_type}_{b_type}_{transpose_b}_{simd_width}_{rows_per_warp}",
 )
-fn gemv_kernel_vector_multirow_epilogue_fn[
+def gemv_kernel_vector_multirow_epilogue_fn[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -634,7 +634,7 @@ fn gemv_kernel_vector_multirow_epilogue_fn[
 @__name(
     t"gemv_kernel_vector_multirow_compute_fn_{c_type}_{a_type}_{b_type}_{transpose_b}_{simd_width}_{rows_per_warp}",
 )
-fn gemv_kernel_vector_multirow_compute_fn[
+def gemv_kernel_vector_multirow_compute_fn[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -674,7 +674,7 @@ fn gemv_kernel_vector_multirow_compute_fn[
 
 
 @inline(.always)
-fn _gemv_kernel_vector_multirow_impl[
+def _gemv_kernel_vector_multirow_impl[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -791,7 +791,7 @@ fn _gemv_kernel_vector_multirow_impl[
 
 
 @inline(.always)
-fn _dot_accum[
+def _dot_accum[
     a_type: DType,
     b_type: DType,
     accum_type: DType,
@@ -858,7 +858,7 @@ fn _dot_accum[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(num_threads))
 )
 @__name(t"gemv_split_k_{c_type}_{a_type}_{b_type}_{num_threads}")
-fn gemv_split_k[
+def gemv_split_k[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -937,7 +937,7 @@ fn gemv_split_k[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(num_threads))
 )
 @__name(t"gemv_split_k_epilogue_fn_{c_type}_{a_type}_{b_type}_{num_threads}")
-fn gemv_split_k_epilogue_fn[
+def gemv_split_k_epilogue_fn[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1021,7 +1021,7 @@ fn gemv_split_k_epilogue_fn[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(num_threads))
 )
 @__name(t"gemv_split_k_compute_fn_{c_type}_{a_type}_{b_type}_{num_threads}")
-fn gemv_split_k_compute_fn[
+def gemv_split_k_compute_fn[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1102,7 +1102,7 @@ fn gemv_split_k_compute_fn[
 
 
 @inline(.always)
-fn _gemv_split_k_impl[
+def _gemv_split_k_impl[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1231,7 +1231,7 @@ fn _gemv_split_k_impl[
 
     # Each thread sums local data in K.
     @inline(.always)
-    fn _k_iter_body() {mut iteration, mut tile_w, mut acc, imm}:
+    def _k_iter_body() {mut iteration, mut tile_w, mut acc, imm}:
         """Single K-iteration: load weights, load activations, accumulate."""
         var weight_tile = weight.tile[tile_n, tile_k](block_idx.y, iteration)
         var act_tile = act.tile[tile_m, tile_k](block_idx.x, iteration)
@@ -1361,7 +1361,7 @@ fn _gemv_split_k_impl[
         launch_dependent_grids()
 
 
-fn router_gate_use_mixed_gemv(m: Int) -> Bool:
+def router_gate_use_mixed_gemv(m: Int) -> Bool:
     """Returns whether runtime `m` should take the fused mixed router GEMV.
 
     Only tiny-M (decode) rows use the single-launch mixed GEMV. `m == 0`
@@ -1378,7 +1378,7 @@ fn router_gate_use_mixed_gemv(m: Int) -> Bool:
     return m > 0 and m <= max_m
 
 
-fn router_gate_mixed_gemv[
+def router_gate_mixed_gemv[
     static_N: Int,
     c_layout: TensorLayout,
     a_layout: TensorLayout,
@@ -1444,7 +1444,7 @@ fn router_gate_mixed_gemv[
     if m == 0 or n == 0:
         return
 
-    fn _launch[tile_n: Int]() raises {imm}:
+    def _launch[tile_n: Int]() raises {imm}:
         comptime kernel = gemv_split_k[
             DType.float32,
             DType.bfloat16,
@@ -1486,7 +1486,7 @@ fn router_gate_mixed_gemv[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(tile_size))
 )
 @__name(t"gevm_kernel_{c_type}_{a_type}_{b_type}_{tile_size}")
-fn gevm_kernel[
+def gevm_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1515,7 +1515,7 @@ fn gevm_kernel[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(tile_size))
 )
 @__name(t"gevm_kernel_epilogue_fn_{c_type}_{a_type}_{b_type}_{tile_size}")
-fn gevm_kernel_epilogue_fn[
+def gevm_kernel_epilogue_fn[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1546,7 +1546,7 @@ fn gevm_kernel_epilogue_fn[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(tile_size))
 )
 @__name(t"gevm_kernel_compute_fn_{c_type}_{a_type}_{b_type}_{tile_size}")
-fn gevm_kernel_compute_fn[
+def gevm_kernel_compute_fn[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1574,7 +1574,7 @@ fn gevm_kernel_compute_fn[
 
 
 @inline(.always)
-fn _gevm_kernel_impl[
+def _gevm_kernel_impl[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1648,7 +1648,7 @@ fn _gevm_kernel_impl[
         launch_dependent_grids()
 
 
-fn _amd_gemv_config[
+def _amd_gemv_config[
     simd_width: Int,
     max_thread_block_size: Int,
     static_K: Int,
@@ -1723,7 +1723,7 @@ fn _amd_gemv_config[
     return IndexList[3](num_threads, tile_n, unroll)
 
 
-fn _nvidia_gemv_config[
+def _nvidia_gemv_config[
     a_type: DType,
     simd_width: Int,
     static_K: Int,
@@ -1827,7 +1827,7 @@ comptime _GEMV_MULTIROW_MAX_K_ITERS = 2
 
 
 @inline(.always)
-fn is_minimax_router_gemm[
+def is_minimax_router_gemm[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1845,7 +1845,7 @@ fn is_minimax_router_gemm[
 
 
 @inline(.always)
-fn _enqueue_gemv_kernel_vector[
+def _enqueue_gemv_kernel_vector[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,
@@ -2079,7 +2079,7 @@ fn _enqueue_gemv_kernel_vector[
 
 
 @inline(.always)
-fn gemv_gpu_dispatch[
+def gemv_gpu_dispatch[
     transpose_b: Bool = False,
     pdl_level: PDLLevel = PDLLevel.ON,
     tile_m: Int = 1,
@@ -2117,7 +2117,7 @@ fn gemv_gpu_dispatch[
 
 
 @inline(.always)
-fn gemv_gpu_dispatch[
+def gemv_gpu_dispatch[
     EpilogueFnType: ElementwiseEpilogueFn,
     //,
     transpose_b: Bool = False,
@@ -2158,7 +2158,7 @@ fn gemv_gpu_dispatch[
 
 
 @inline(.always)
-fn gemv_gpu_dispatch[
+def gemv_gpu_dispatch[
     ComputeFnType: ElementwiseComputeFn,
     //,
     transpose_b: Bool = False,
@@ -2199,7 +2199,7 @@ fn gemv_gpu_dispatch[
 
 
 @inline(.always)
-fn _gemv_gpu_dispatch_impl[
+def _gemv_gpu_dispatch_impl[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,
@@ -2241,7 +2241,7 @@ fn _gemv_gpu_dispatch_impl[
         case GEMVAlgorithm.GemvSplitK:
             logger.info("Executing: GEMV_SPLIT_K kernel")
 
-            fn _gemv_split_k_dispatch[
+            def _gemv_split_k_dispatch[
                 num_threads: Int,
                 tile_n: Int,
                 unroll_factor: Int = 2,
@@ -2443,7 +2443,7 @@ fn _gemv_gpu_dispatch_impl[
                     )
             elif m == 1:
 
-                fn _one_row_per_warp() raises {imm}:
+                def _one_row_per_warp() raises {imm}:
                     _enqueue_gemv_kernel_vector[
                         simd_width=simd_width,
                         rows_per_warp=1,
@@ -2466,7 +2466,7 @@ fn _gemv_gpu_dispatch_impl[
                         ctx,
                     )
 
-                fn _rows_per_warp[rows: Int]() raises {imm}:
+                def _rows_per_warp[rows: Int]() raises {imm}:
                     logger.info("Rows per warp: ", rows)
                     # 128-thread blocks measured slightly ahead of 256 and stay
                     # clear of the 64K-register-per-block ceiling that a wide row
@@ -2494,7 +2494,7 @@ fn _gemv_gpu_dispatch_impl[
                         ctx,
                     )
 
-                fn _grid_outruns_chip() {imm} -> Bool:
+                def _grid_outruns_chip() {imm} -> Bool:
                     # One warp per output row needs `n` resident warps. Once that
                     # is several times what the chip can hold, the grid drains at
                     # the CTA launch/retire rate and never reaches HBM bandwidth,
@@ -2727,7 +2727,7 @@ fn _gemv_gpu_dispatch_impl[
             ](c, a, b, epilogue_fn, compute_fn, ctx)
 
 
-fn log_shape[
+def log_shape[
     has_mode_1: Bool, has_mode_2: Bool, name: String
 ](mode_1: Int, mode_2: Int,) -> None:
     """Logs the shape of a named tensor dimension pair to the info logger.
@@ -2756,7 +2756,7 @@ fn log_shape[
 
 
 @inline(.always)
-fn gemv_gpu[
+def gemv_gpu[
     transpose_b: Bool = False,
     pdl_level: PDLLevel = PDLLevel.ON,
 ](
@@ -2789,7 +2789,7 @@ fn gemv_gpu[
 
 
 @inline(.always)
-fn gemv_gpu[
+def gemv_gpu[
     EpilogueFnType: ElementwiseEpilogueFn,
     //,
     transpose_b: Bool = False,
@@ -2825,7 +2825,7 @@ fn gemv_gpu[
 
 
 @inline(.always)
-fn gemv_gpu[
+def gemv_gpu[
     ComputeFnType: ElementwiseComputeFn,
     //,
     transpose_b: Bool = False,
@@ -2861,7 +2861,7 @@ fn gemv_gpu[
 
 
 @inline(.always)
-fn _gemv_gpu_impl[
+def _gemv_gpu_impl[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,
@@ -2965,7 +2965,7 @@ fn _gemv_gpu_impl[
 
 
 @inline(.always)
-fn gemv[
+def gemv[
     parallelize: Bool,
     elementwise_lambda_fn: Optional[elementwise_epilogue_type] = None,
 ](
@@ -2995,7 +2995,7 @@ fn gemv[
 
     @inline(.always)
     @__parameter
-    fn input_fn[dtype: DType, width: Int](idx: Coord) -> SIMD[dtype, width]:
+    def input_fn[dtype: DType, width: Int](idx: Coord) -> SIMD[dtype, width]:
         return (
             a_buf.load[width=width](idx).cast[dtype]()
             * b_buf.load[width=width]((idx[1],)).cast[dtype]()
@@ -3003,7 +3003,7 @@ fn gemv[
 
     @inline(.always)
     @__parameter
-    fn output_fn[
+    def output_fn[
         out_type: DType, width: SIMDLength
     ](idx: Coord, value: SIMD[out_type, width]):
         comptime if case .Some(func) = elementwise_lambda_fn:
@@ -3015,7 +3015,7 @@ fn gemv[
             c_buf.store[width=width]((idx[0],), value.cast[c_type]())
 
     @inline(.always)
-    fn reduce_impl[
+    def reduce_impl[
         ty: DType, width: SIMDLength
     ](v1: SIMD[ty, width], v2: SIMD[ty, width]) -> SIMD[ty, width]:
         return v1 + v2
@@ -3031,7 +3031,7 @@ fn gemv[
     )
 
 
-fn naive_gemv(
+def naive_gemv(
     c_buf: TileTensor[mut=True, ...],
     a_buf: TileTensor[mut=False, ...],
     b_buf: TileTensor[mut=False, ...],
@@ -3090,7 +3090,7 @@ struct _MmaCpAsyncGmemLoaderA[
     comptime swizzle = make_swizzle[8, Self.tile_k, 8]()
 
     @inline(.always)
-    fn _k_project(
+    def _k_project(
         self,
         tile_k_idx: Int,
     ) -> Int:
@@ -3112,7 +3112,7 @@ struct _MmaCpAsyncGmemLoaderA[
     var smem_offsets: Array[Int, Self.vec_per_iter]
     var preds: Array[Bool, Self.vec_per_iter]
 
-    fn __init__(
+    def __init__(
         out self,
         act: Self.ActTensor,
         smem_a: Self.SmemTiles,
@@ -3137,7 +3137,7 @@ struct _MmaCpAsyncGmemLoaderA[
         self.smem_offsets = Array[Int, Self.vec_per_iter](uninitialized=True)
         self.preds = Array[Bool, Self.vec_per_iter](fill=False)
 
-    fn prepare(mut self):
+    def prepare(mut self):
         comptime for v in range(Self.vec_per_iter):
             var linear = (
                 self.local_tid * Self.VEC_ELEMS
@@ -3147,7 +3147,7 @@ struct _MmaCpAsyncGmemLoaderA[
             self.smem_offsets[v] = Self.swizzle(linear)
             self.preds[v] = self.cta_m + m_idx < self.gemm_m
 
-    fn issue_mainloop(mut self, k_iters: Int):
+    def issue_mainloop(mut self, k_iters: Int):
         var gmem_a_off = 0
         for loop_idx in range(k_iters):
             if self.need_wait:
@@ -3230,7 +3230,7 @@ struct _MmaCpAsyncGmemLoaderB[
     comptime swizzle = make_swizzle[8, Self.tile_k, 8]()
 
     @inline(.always)
-    fn _k_project(
+    def _k_project(
         self,
         tile_k_idx: Int,
     ) -> Int:
@@ -3252,7 +3252,7 @@ struct _MmaCpAsyncGmemLoaderB[
     var smem_offsets: Array[Int, Self.vec_per_iter]
     var preds: Array[Bool, Self.vec_per_iter]
 
-    fn __init__(
+    def __init__(
         out self,
         weight: Self.WeightTensor,
         smem_b: Self.SmemTiles,
@@ -3277,7 +3277,7 @@ struct _MmaCpAsyncGmemLoaderB[
         self.smem_offsets = Array[Int, Self.vec_per_iter](uninitialized=True)
         self.preds = Array[Bool, Self.vec_per_iter](fill=False)
 
-    fn prepare(mut self):
+    def prepare(mut self):
         comptime for v in range(Self.vec_per_iter):
             var linear = (
                 self.local_tid * Self.VEC_ELEMS
@@ -3287,7 +3287,7 @@ struct _MmaCpAsyncGmemLoaderB[
             self.smem_offsets[v] = Self.swizzle(linear)
             self.preds[v] = self.cta_n + n_idx < self.gemm_n
 
-    fn issue_mainloop(mut self, k_iters: Int):
+    def issue_mainloop(mut self, k_iters: Int):
         var gmem_b_off = 0
         for loop_idx in range(k_iters):
             if self.need_wait:
@@ -3382,7 +3382,7 @@ struct _MmaCpAsyncMmaComputer[
     var phase: UInt32
     var acc: SIMD[Self.accum_type, 4]
 
-    fn __init__(
+    def __init__(
         out self,
         smem_a: Self.SmemTilesA,
         smem_b: Self.SmemTilesB,
@@ -3411,7 +3411,7 @@ struct _MmaCpAsyncMmaComputer[
         self.phase = UInt32(0)
         self.acc = SIMD[Self.accum_type, 4](0)
 
-    fn issue_mainloop(mut self, k_iters: Int):
+    def issue_mainloop(mut self, k_iters: Int):
         for loop_idx in range(k_iters):
             self.smem_barrier[self.stage * 2][].wait(self.phase)
 
@@ -3451,7 +3451,7 @@ struct _MmaCpAsyncMmaComputer[
             )
             self.stage = 0 if raw_next == Self.stage_cnt else raw_next
 
-    fn epi[
+    def epi[
         EpilogueFnType: ElementwiseEpilogueFn,
         ComputeFnType: ElementwiseComputeFn,
         //,
@@ -3558,15 +3558,15 @@ struct _MmaCpAsyncSmem[
     var barrier_storage: Self.Barriers.Storage
 
     @inline(.always)
-    fn a_tiles(ref[AddressSpace.SHARED] self) -> Self.SmemA:
+    def a_tiles(ref[AddressSpace.SHARED] self) -> Self.SmemA:
         return Self.SmemA(self.a_engine.unsafe_ptr())
 
     @inline(.always)
-    fn b_tiles(ref[AddressSpace.SHARED] self) -> Self.SmemB:
+    def b_tiles(ref[AddressSpace.SHARED] self) -> Self.SmemB:
         return Self.SmemB(self.b_engine.unsafe_ptr())
 
     @inline(.always)
-    fn barriers(ref[AddressSpace.SHARED] self) -> Self.Barriers:
+    def barriers(ref[AddressSpace.SHARED] self) -> Self.Barriers:
         return Self.Barriers(self.barrier_storage)
 
 
@@ -3576,7 +3576,7 @@ struct _MmaCpAsyncSmem[
 @__name(
     t"gemm_mma_cpasync_{c_type}_{a_type}_{b_type}_{tile_k}_{stage_cnt}",
 )
-fn gemm_mma_cpasync_kernel[
+def gemm_mma_cpasync_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -3632,7 +3632,7 @@ fn gemm_mma_cpasync_kernel[
 @__name(
     t"gemm_mma_cpasync_epilogue_fn_{c_type}_{a_type}_{b_type}_{tile_k}_{stage_cnt}",
 )
-fn gemm_mma_cpasync_kernel_epilogue_fn[
+def gemm_mma_cpasync_kernel_epilogue_fn[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -3723,7 +3723,7 @@ fn gemm_mma_cpasync_kernel_epilogue_fn[
 @__name(
     t"gemm_mma_cpasync_compute_fn_{c_type}_{a_type}_{b_type}_{tile_k}_{stage_cnt}",
 )
-fn gemm_mma_cpasync_kernel_compute_fn[
+def gemm_mma_cpasync_kernel_compute_fn[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -3808,7 +3808,7 @@ fn gemm_mma_cpasync_kernel_compute_fn[
 
 
 @inline(.always)
-fn _gemm_mma_cpasync_kernel_impl[
+def _gemm_mma_cpasync_kernel_impl[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -3981,7 +3981,7 @@ fn _gemm_mma_cpasync_kernel_impl[
         launch_dependent_grids()
 
 
-fn gemm_mma_cpasync[
+def gemm_mma_cpasync[
     pdl_level: PDLLevel = PDLLevel(),
     tile_k: Int = 128,
     swapAB: Bool = False,
@@ -4045,7 +4045,7 @@ fn gemm_mma_cpasync[
     )
 
 
-fn gemm_mma_cpasync[
+def gemm_mma_cpasync[
     EpilogueFnType: ElementwiseEpilogueFn,
     //,
     pdl_level: PDLLevel = PDLLevel(),
@@ -4105,7 +4105,7 @@ fn gemm_mma_cpasync[
     )
 
 
-fn gemm_mma_cpasync[
+def gemm_mma_cpasync[
     ComputeFnType: ElementwiseComputeFn,
     //,
     pdl_level: PDLLevel = PDLLevel(),
@@ -4165,7 +4165,7 @@ fn gemm_mma_cpasync[
 
 
 @inline(.always)
-fn _gemm_mma_cpasync_impl[
+def _gemm_mma_cpasync_impl[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,
@@ -4338,7 +4338,7 @@ comptime _MMA_CPASYNC_SMEM_BYTES = B200.shared_memory_per_multiprocessor - 1024
 
 
 @inline(.always)
-fn _enqueue_gemm_mma_cpasync[
+def _enqueue_gemm_mma_cpasync[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,

@@ -36,7 +36,7 @@ comptime euler_gamma = 0.5772156649015329
 # Correctly rounded gamma at integers, (n-1)!, and at half-integers,
 # (2n)! sqrt(pi) / (4^n n!) and (-4)^n n! sqrt(pi) / (2n)!, evaluated in
 # exact/120-digit arithmetic and rounded to the target precision.
-fn _ref_f64() -> List[Tuple[Float64, Float64]]:
+def _ref_f64() -> List[Tuple[Float64, Float64]]:
     return [
         (1.0, 1.0),
         (2.0, 1.0),
@@ -76,7 +76,7 @@ fn _ref_f64() -> List[Tuple[Float64, Float64]]:
     ]
 
 
-fn _ref_f32() -> List[Tuple[Float64, Float64]]:
+def _ref_f32() -> List[Tuple[Float64, Float64]]:
     return [
         (1.0, 1.0),
         (2.0, 1.0),
@@ -109,7 +109,7 @@ fn _ref_f32() -> List[Tuple[Float64, Float64]]:
     ]
 
 
-fn _gamma_ulp_distance[
+def _gamma_ulp_distance[
     dtype: DType, //
 ](got: Scalar[dtype], want: Scalar[dtype], msg: String) raises -> Int:
     if isnan(want):
@@ -130,7 +130,7 @@ fn _gamma_ulp_distance[
     return Int(distance)
 
 
-fn _check_exact[
+def _check_exact[
     dtype: DType
 ](refs: List[Tuple[Float64, Float64]]) raises where dtype.is_floating_point():
     for r in refs:
@@ -147,7 +147,7 @@ fn _check_exact[
             assert_equal(got_v[k], got, String(t"SIMD gamma({x})"))
 
 
-fn _check_edge_cases[dtype: DType]() raises where dtype.is_floating_point():
+def _check_edge_cases[dtype: DType]() raises where dtype.is_floating_point():
     comptime S = Scalar[dtype]
     assert_equal(gamma(S(0.0)), inf[dtype]())
     assert_equal(gamma(S(-0.0)), -inf[dtype]())
@@ -169,7 +169,7 @@ fn _check_edge_cases[dtype: DType]() raises where dtype.is_floating_point():
         )
 
 
-fn _max_ulp[
+def _max_ulp[
     dtype: DType, width: Int
 ](
     lo: Float64, hi: Float64, n: Int
@@ -192,7 +192,7 @@ fn _max_ulp[
     return worst
 
 
-fn _check_specials[dtype: DType]() raises where dtype.is_floating_point():
+def _check_specials[dtype: DType]() raises where dtype.is_floating_point():
     comptime S = Scalar[dtype]
     var values: List[S] = [
         S(0.0),
@@ -223,7 +223,7 @@ fn _check_specials[dtype: DType]() raises where dtype.is_floating_point():
         )
 
 
-fn test_gamma_float64() raises:
+def test_gamma_float64() raises:
     _check_exact[.float64](_ref_f64())
     _check_edge_cases[.float64]()
     comptime if CompilationTarget.is_linux():
@@ -235,7 +235,7 @@ fn test_gamma_float64() raises:
         _check_specials[.float64]()
 
 
-fn test_gamma_float32() raises:
+def test_gamma_float32() raises:
     _check_exact[.float32](_ref_f32())
     _check_edge_cases[.float32]()
     comptime if CompilationTarget.is_linux():
@@ -246,7 +246,7 @@ fn test_gamma_float32() raises:
         _check_specials[.float32]()
 
 
-fn test_gamma_max_scalings() raises:
+def test_gamma_max_scalings() raises:
     # 2 * 50! is about 2^215.2, so float32 needs 3 rescalings by 2^64 near
     # its -50 cutoff; 2 * 190! is about 2^1170.3, one rescaling by 2^1000.
     assert_equal(_gamma_max_scalings(50, 64), 3)
@@ -254,7 +254,7 @@ fn test_gamma_max_scalings() raises:
     assert_equal(_gamma_max_scalings(35, 64), 2)
 
 
-fn test_scale_down_bits() raises:
+def test_scale_down_bits() raises:
     var seed = UInt32(12345)
     for i in range(1000):
         seed = seed * 1664525 + 1013904223
@@ -277,7 +277,7 @@ fn test_scale_down_bits() raises:
         )
 
 
-fn test_narrow_f32_to_bf16_bits() raises:
+def test_narrow_f32_to_bf16_bits() raises:
     var seed = UInt32(777)
     for i in range(1000):
         seed = seed * 1664525 + 1013904223
@@ -299,7 +299,7 @@ fn test_narrow_f32_to_bf16_bits() raises:
     assert_true(isnan(_narrow_f32_to_bf16_bits(nan[DType.float32]())))
 
 
-fn _check_gamma_oracle[dtype: DType]() raises:
+def _check_gamma_oracle[dtype: DType]() raises:
     comptime S = Scalar[dtype]
     comptime budget = max_ulp_vs_exact
     var one = S(1.0)
@@ -358,15 +358,15 @@ fn _check_gamma_oracle[dtype: DType]() raises:
             )
 
 
-fn test_gamma_oracle_f32() raises:
+def test_gamma_oracle_f32() raises:
     _check_gamma_oracle[.float32]()
 
 
-fn test_gamma_oracle_f64() raises:
+def test_gamma_oracle_f64() raises:
     _check_gamma_oracle[.float64]()
 
 
-fn test_gamma_oracle_running_max() raises:
+def test_gamma_oracle_running_max() raises:
     # The signed-distance overflow used to disappear into max(0, distance).
     with assert_raises():
         var worst = 0
@@ -377,5 +377,5 @@ fn test_gamma_oracle_running_max() raises:
         assert_true(worst <= max_ulp_vs_libm)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

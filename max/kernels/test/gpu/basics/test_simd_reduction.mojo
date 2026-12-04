@@ -23,7 +23,7 @@ comptime block_dim = 32
 comptime simd_width = 4
 
 
-fn test_simd_reduction(ctx: DeviceContext) raises:
+def test_simd_reduction(ctx: DeviceContext) raises:
     var input_host = ctx.enqueue_create_host_buffer[.int](buffer_size)
     var output_host = ctx.enqueue_create_host_buffer[.int](
         buffer_size // simd_width
@@ -47,7 +47,7 @@ fn test_simd_reduction(ctx: DeviceContext) raises:
 
     ctx.enqueue_copy(input_buffer, input_host)
 
-    fn kernel(
+    def kernel(
         output: MutPointer[Int, MutAnyOrigin],
         input: ImmPointer[Int, ImmutAnyOrigin],
     ):
@@ -73,6 +73,6 @@ fn test_simd_reduction(ctx: DeviceContext) raises:
         assert_equal(output_host[i], Int(i * simd_width + simd_sum))
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_simd_reduction(ctx)

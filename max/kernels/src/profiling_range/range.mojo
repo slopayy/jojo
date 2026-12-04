@@ -33,7 +33,7 @@ from std.ffi import external_call
 
 
 @inline(.always)
-fn is_enabled() -> Bool:
+def is_enabled() -> Bool:
     """Reports whether the libkineto profiler is currently enabled.
 
     Cheap enough to call on the hot path to elide expensive trace-name
@@ -97,7 +97,7 @@ struct Range(ImplicitlyCopyable):
     """
 
     @inline(.always)
-    fn __init__(out self, name: StaticString, color: UInt32 = 0):
+    def __init__(out self, name: StaticString, color: UInt32 = 0):
         """Records the span name and color; opening is deferred to `__enter__`.
 
         Args:
@@ -115,7 +115,7 @@ struct Range(ImplicitlyCopyable):
         self._began = False
 
     @inline(.always)
-    fn __enter__(mut self):
+    def __enter__(mut self):
         """Begin a libkineto activity span if the profiler is enabled.
 
         Pairs with `__exit__`. The enabled state is captured into `_began` here
@@ -139,7 +139,7 @@ struct Range(ImplicitlyCopyable):
             self._began = True
 
     @inline(.always)
-    fn __exit__(self):
+    def __exit__(self):
         """Close the libkineto activity span if `__enter__` opened one.
 
         Pairs with the begin call in `__enter__`. Calling `disable()` between

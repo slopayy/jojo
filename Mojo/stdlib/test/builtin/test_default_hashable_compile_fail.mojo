@@ -28,6 +28,6 @@ struct HasBadField(Hashable):
 
 
 # CHECK: constraint failed: Could not derive Hashable for HasBadField - member field `field: NotHashable` does not implement Hashable
-fn main() raises:
+def main() raises:
     var a = HasBadField(NotHashable(1))
     _ = hash(a)

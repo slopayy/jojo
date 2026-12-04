@@ -49,13 +49,13 @@ struct MetalTargets(TargetAcceleratorCollection):
     # fmt: on
 
     @staticmethod
-    fn normalize_target_arch(target_arch0: StaticString) -> String:
+    def normalize_target_arch(target_arch0: StaticString) -> String:
         # "metal:4" -> "apple-m4". Idempotent: a canonical "apple-m4" has no
         # "metal:" substring to rewrite.
         return target_arch0.replace("metal:", "apple-m")
 
     @staticmethod
-    fn supported_archs_message() -> String:
+    def supported_archs_message() -> String:
         return String(
             "  ",
             _supported_archs_line[Self](),

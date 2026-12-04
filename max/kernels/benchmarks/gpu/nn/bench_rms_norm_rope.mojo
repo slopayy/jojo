@@ -24,7 +24,7 @@ from builtin_kernels.rowwise_normalization import rms_norm_rope
 from std.utils.index import Index, IndexList
 
 
-fn bench_rms_norm_rope_gpu[
+def bench_rms_norm_rope_gpu[
     rank: Int, //, dtype: DType, shape: IndexList[rank]
 ](ctx: DeviceContext, mut b: Bench, fn_name: String) raises:
     comptime cols = shape[rank - 1]
@@ -65,35 +65,35 @@ fn bench_rms_norm_rope_gpu[
     ctx.enqueue_copy(sin_d, sin_h)
 
     @inline(.always)
-    fn input_fn[
+    def input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var data_buf} -> SIMD[dtype, width]:
         var idx = data_buf.layout(coords)
         return data_buf.raw_load[width=width, alignment=alignment](idx)
 
     @inline(.always)
-    fn cos_fn[
+    def cos_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var cos_vals} -> SIMD[dtype, width]:
         var idx = cos_vals.layout(coords)
         return cos_vals.raw_load[width=width, alignment=alignment](idx)
 
     @inline(.always)
-    fn sin_fn[
+    def sin_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var sin_vals} -> SIMD[dtype, width]:
         var idx = sin_vals.layout(coords)
         return sin_vals.raw_load[width=width, alignment=alignment](idx)
 
     @inline(.always)
-    fn output_fn[
+    def output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) {var output_buf} -> None:
         var idx = output_buf.layout(coords)
         output_buf.raw_store[width=width, alignment=alignment](idx, val)
 
     @inline(.always)
-    fn bench_fn(
+    def bench_fn(
         mut b: Bencher,
     ) raises {
         var gamma,
@@ -106,7 +106,7 @@ fn bench_rms_norm_rope_gpu[
         imm,
     }:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext) raises {imm}:
+        def kernel_launch(ctx: DeviceContext) raises {imm}:
             rms_norm_rope[
                 dtype,
                 dtype,
@@ -150,7 +150,7 @@ fn bench_rms_norm_rope_gpu[
     _ = sin_h^
 
 
-fn main() raises:
+def main() raises:
     comptime dtype = get_defined_dtype["dtype", .bfloat16]()
     comptime shape = int_list_to_tuple[
         get_defined_shape["shape", "32x2048x12x128"]()

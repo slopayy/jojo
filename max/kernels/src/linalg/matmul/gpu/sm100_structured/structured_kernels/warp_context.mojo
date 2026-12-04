@@ -86,7 +86,7 @@ struct MmaWarpContext[
     var dealloc_barrier: Self.Dealloc
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         tmem: Self.Tmem,
         output_pipeline: Self.Pipeline,
@@ -98,7 +98,7 @@ struct MmaWarpContext[
 
     @staticmethod
     @inline(.always)
-    fn create(
+    def create(
         tmem_addr_storage: Self.Tmem.SmemAddrStorage,
         accum_barriers_ptr: MbarPtr,
         dealloc_mbar: Self.Dealloc.BarrierStorage,
@@ -124,16 +124,16 @@ struct MmaWarpContext[
         return Self(tmem, output_pipeline, Self.Dealloc(dealloc_mbar))
 
     @inline(.always)
-    fn __enter__(self) -> Self:
+    def __enter__(self) -> Self:
         Self.Sync.arrive()
         return self
 
     @inline(.always)
-    fn __exit__(self):
+    def __exit__(self):
         self.dealloc_barrier.complete_dealloc(self.tmem)
 
     @inline(.always)
-    fn per_k_stage(
+    def per_k_stage(
         mut self,
     ) -> MmaKStage[origin_of(self.output_pipeline), Self.opc]:
         """Get per-K stage for blockwise FP8 MMA loop.
@@ -184,7 +184,7 @@ struct EpilogueWarpContext[
     var dealloc_barrier: Self.Dealloc
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         tmem: Self.Tmem,
         output_pipeline: Self.Pipeline,
@@ -196,7 +196,7 @@ struct EpilogueWarpContext[
 
     @staticmethod
     @inline(.always)
-    fn create(
+    def create(
         tmem_addr_storage: Self.Tmem.SmemAddrStorage,
         accum_barriers_ptr: MbarPtr,
         dealloc_mbar: Self.Dealloc.BarrierStorage,
@@ -224,15 +224,15 @@ struct EpilogueWarpContext[
         return Self(tmem, output_pipeline, Self.Dealloc(dealloc_mbar))
 
     @inline(.always)
-    fn __enter__(self) -> Self:
+    def __enter__(self) -> Self:
         return self
 
     @inline(.always)
-    fn __exit__(self):
+    def __exit__(self):
         self.dealloc_barrier.signal_complete()
 
     @inline(.always)
-    fn per_k_stage[
+    def per_k_stage[
         input_origin: MutOrigin,
         Payload: TilePayload,
         num_group_stages: Int,
@@ -334,7 +334,7 @@ struct MmaWarp[
     var dealloc_barrier: Self.Dealloc
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         tmem: Self.Tmem,
         output_pipeline: Self.Pipeline,
@@ -346,7 +346,7 @@ struct MmaWarp[
 
     @staticmethod
     @inline(.always)
-    fn create(
+    def create(
         tmem_addr_storage: Self.Tmem.SmemAddrStorage,
         accum_barriers_ptr: MbarPtr,
         dealloc_mbar: Self.Dealloc.BarrierStorage,
@@ -373,7 +373,7 @@ struct MmaWarp[
         return Self(tmem, output_pipeline, Self.Dealloc(dealloc_mbar))
 
     @inline(.always)
-    fn per_k_stage(
+    def per_k_stage(
         mut self,
     ) -> MmaKStage[origin_of(self.output_pipeline), Self.opc]:
         """Get per-K stage context manager (for compatibility).
@@ -383,7 +383,7 @@ struct MmaWarp[
         return self.output_pipeline.per_k().produce()
 
     @inline(.always)
-    fn acquire_k_stage_linear(
+    def acquire_k_stage_linear(
         mut self,
     ) -> MmaStage[origin_of(self.output_pipeline), Self.opc]:
         """Acquire a per-K stage using linear types.
@@ -399,7 +399,7 @@ struct MmaWarp[
         return self.output_pipeline.acquire_mma_linear()
 
     @inline(.always)
-    fn release(deinit self):
+    def release(deinit self):
         """Wait for epilogue and deallocate TMEM.
 
         This is the only way to destroy this linear type.
@@ -443,7 +443,7 @@ struct EpilogueWarp[
     var dealloc_barrier: Self.Dealloc
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         tmem: Self.Tmem,
         output_pipeline: Self.Pipeline,
@@ -455,7 +455,7 @@ struct EpilogueWarp[
 
     @staticmethod
     @inline(.always)
-    fn create(
+    def create(
         tmem_addr_storage: Self.Tmem.SmemAddrStorage,
         accum_barriers_ptr: MbarPtr,
         dealloc_mbar: Self.Dealloc.BarrierStorage,
@@ -482,7 +482,7 @@ struct EpilogueWarp[
         return Self(tmem, output_pipeline, Self.Dealloc(dealloc_mbar))
 
     @inline(.always)
-    fn per_k_stage[
+    def per_k_stage[
         input_origin: MutOrigin,
         Payload: TilePayload,
         num_group_stages: Int,
@@ -519,7 +519,7 @@ struct EpilogueWarp[
         return self.output_pipeline.per_k_epilogue(input_pipeline.pipeline)
 
     @inline(.always)
-    fn acquire_k_stage_linear(
+    def acquire_k_stage_linear(
         mut self,
     ) -> EpilogueStage[origin_of(self.output_pipeline), Self.opc]:
         """Acquire a per-K stage using linear types.
@@ -534,7 +534,7 @@ struct EpilogueWarp[
         return self.output_pipeline.acquire_epilogue_linear()
 
     @inline(.always)
-    fn release(deinit self):
+    def release(deinit self):
         """Signal epilogue completion.
 
         This is the only way to destroy this linear type.

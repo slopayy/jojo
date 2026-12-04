@@ -31,7 +31,7 @@ from layout.layout_tensor import *
 from std.testing import assert_equal
 
 
-fn print_raw_major_tensor(tensor: TileTensor):
+def print_raw_major_tensor(tensor: TileTensor):
     comptime assert tensor.rank == tensor.flat_rank == 2
     comptime assert tensor.element_size == 1
     for i in range(tensor.dim[0]()):
@@ -40,7 +40,7 @@ fn print_raw_major_tensor(tensor: TileTensor):
         print("")
 
 
-fn print_tile_tensor(tensor: TileTensor):
+def print_tile_tensor(tensor: TileTensor):
     for i in range(tensor.dim[0]()):
         comptime if tensor.rank == 1:
             print(tensor[i])
@@ -51,7 +51,7 @@ fn print_tile_tensor(tensor: TileTensor):
 
 
 # Print for shape ((m, n), (p, q)) in a 2D format
-fn print_mode2_shape2_tensor[
+def print_mode2_shape2_tensor[
     layout: Layout, dtype: DType
 ](tensor: LayoutTensor[dtype, layout, MutAnyOrigin]):
     comptime assert (
@@ -68,7 +68,7 @@ fn print_mode2_shape2_tensor[
 
 
 # CHECK-LABEL: test_basic_tensor_ops
-fn test_basic_tensor_ops() raises:
+def test_basic_tensor_ops() raises:
     print("== test_basic_tensor_ops")
 
     var storage = Array[Float32, 8 * 4](fill={})
@@ -157,7 +157,7 @@ fn test_basic_tensor_ops() raises:
 #   TH_1    TH_3    TH_1    TH_3
 #   TH_0    TH_2    TH_0    TH_2
 #   TH_1    TH_3    TH_1    TH_3
-fn test_tesnsor_fragments() raises:
+def test_tesnsor_fragments() raises:
     print("== test_tesnsor_fragments")
 
     var storage = Array[Float32, 8 * 4](fill={})
@@ -191,7 +191,7 @@ fn test_tesnsor_fragments() raises:
 
 
 # CHECK-LABEL: test_tensor_tile_and_distribute
-fn test_tensor_tile_and_distribute() raises:
+def test_tensor_tile_and_distribute() raises:
     print("== test_tensor_tile_and_distribute")
 
     var storage = Array[Float32, 8 * 8](fill={})
@@ -278,7 +278,7 @@ fn test_tensor_tile_and_distribute() raises:
 
 
 # CHECK-LABEL: test_tensor_tile_and_distribute_custom_layout
-fn test_tensor_tile_and_distribute_custom_layout() raises:
+def test_tensor_tile_and_distribute_custom_layout() raises:
     print("== test_tensor_tile_and_distribute_custom_layout")
     var storage = Array[Float32, 2 * 4](fill={})
     var tensor = TileTensor(storage, col_major[2, 4]())
@@ -319,7 +319,7 @@ fn test_tensor_tile_and_distribute_custom_layout() raises:
 
 
 # CHECK-LABEL: test_copy_to_tile_major_layout
-fn test_copy_to_tile_major_layout():
+def test_copy_to_tile_major_layout():
     print("== test_copy_to_tile_major_layout")
     var row_major_storage = Array[Float32, 16](fill={})
     var mat_4x4_row_major = TileTensor(row_major_storage, row_major[4, 4]())
@@ -381,7 +381,7 @@ fn test_copy_to_tile_major_layout():
 # TH_1 TH_3 TH_5 TH_7 TH_1 TH_3 TH_5 TH_7
 # TH_0 TH_2 TH_4 TH_6 TH_0 TH_2 TH_4 TH_6
 # TH_1 TH_3 TH_5 TH_7 TH_1 TH_3 TH_5 TH_7
-fn test_distribute_tiled_layout():
+def test_distribute_tiled_layout():
     print("== test_distribute_tiled_layout")
     var tensor = LayoutTensor[
         .float32, Layout(IntTuple(4, 8), IntTuple(8, 1)), MutAnyOrigin
@@ -421,7 +421,7 @@ fn test_distribute_tiled_layout():
 
 
 # CHECK-LABEL: test_distribute_with_tile_size
-fn test_distribute_with_tile_size():
+def test_distribute_with_tile_size():
     print("== test_distribute_with_tile_size")
 
     var tensor0 = LayoutTensor[
@@ -541,7 +541,7 @@ fn test_distribute_with_tile_size():
 
 
 # CHECK-LABEL: test_vectorize_reads
-fn test_vectorize_reads():
+def test_vectorize_reads():
     print("== test_vectorize_reads")
     var tensor = LayoutTensor[
         .float32, Layout(IntTuple(8, 8), IntTuple(1, 8)), MutAnyOrigin
@@ -582,7 +582,7 @@ fn test_vectorize_reads():
 
 
 # CHECK-LABEL: test_vectorize_writes
-fn test_vectorize_writes():
+def test_vectorize_writes():
     print("== test_vectorize_writes")
     var tensor = (
         LayoutTensor[
@@ -607,7 +607,7 @@ fn test_vectorize_writes():
 
 
 # CHECK-LABEL: test_slice
-fn test_slice():
+def test_slice():
     print("==test_slice")
     var tensor = stack_allocation[.float32, alignment=16](col_major[4, 4]())
     arange(tensor)
@@ -648,7 +648,7 @@ fn test_slice():
 
 
 # CHECK-LABEL: test_copy_vectorized
-fn test_copy_vectorized():
+def test_copy_vectorized():
     print("== test_copy_vectorized")
     var tensor_8_8 = LayoutTensor[
         .float32, Layout(IntTuple(8, 8), IntTuple(8, 1)), MutAnyOrigin
@@ -728,7 +728,7 @@ fn test_copy_vectorized():
 
 
 # CHECK-LABEL: test_distribute_vectorized
-fn test_distribute_vectorized():
+def test_distribute_vectorized():
     print("== test_distribute_vectorized")
     var tensor_8_8 = stack_allocation[.float32, alignment=16](row_major[8, 8]())
     arange(tensor_8_8)
@@ -807,7 +807,7 @@ fn test_distribute_vectorized():
     print(tensor_4x16x64.distribute[thread_layout](111))
 
 
-fn test_distribute_axis_projection():
+def test_distribute_axis_projection():
     var tensor_4x4 = LayoutTensor[
         .float32, Layout(IntTuple(4, 4), IntTuple(4, 1)), MutAnyOrigin
     ].stack_allocation[stack_alignment=16]()
@@ -924,7 +924,7 @@ fn test_distribute_axis_projection():
         print("=====")
 
 
-fn test_split():
+def test_split():
     var tensor_4x4 = stack_allocation[.float32, alignment=16](row_major[4, 4]())
     arange(tensor_4x4)
 
@@ -959,7 +959,7 @@ fn test_split():
     _ = tensor_4x4
 
 
-fn test_copy_subtiles_scalars_back():
+def test_copy_subtiles_scalars_back():
     print("== test_copy_subtiles_scalars_back")
 
     var tensor_13x7 = (
@@ -1102,7 +1102,7 @@ fn test_copy_subtiles_scalars_back():
 
 
 # CHECK-LABEL: test_slice_with_offsets
-fn test_slice_with_offsets():
+def test_slice_with_offsets():
     print("== test_slice_with_offsets")
 
     var storage = Array[Float32, 4 * 3 * 2](fill={})
@@ -1155,7 +1155,7 @@ fn test_slice_with_offsets():
 
 
 # CHECK-LABEL: test_layout_tensor_iterator
-fn test_layout_tensor_iterator():
+def test_layout_tensor_iterator():
     print("== test_layout_tensor_iterator")
 
     comptime size = 64
@@ -1254,7 +1254,7 @@ fn test_layout_tensor_iterator():
 
 
 # CHECK-LABEL: test_nested_layout_tensor_iterator
-fn test_nested_layout_tensor_iterator():
+def test_nested_layout_tensor_iterator():
     print("== test_nested_layout_tensor_iterator")
     comptime N = 128
     comptime K = 8
@@ -1335,7 +1335,7 @@ fn test_nested_layout_tensor_iterator():
 
 
 # CHECK-LABEL: test_binary_math_ops
-fn test_binary_math_ops() raises:
+def test_binary_math_ops() raises:
     print("== test_binary_math_ops")
 
     var tensor_a_storage = Array[Float32, 32](fill=0)
@@ -1431,7 +1431,7 @@ fn test_binary_math_ops() raises:
     print_raw_major_tensor(mul)
 
 
-fn test_vectorized_tile() raises:
+def test_vectorized_tile() raises:
     var storage = Array[Float32, 8 * 4](fill=0)
     var tensor = TileTensor(storage, row_major[8, 4]())
     arange(tensor)
@@ -1450,7 +1450,7 @@ fn test_vectorized_tile() raises:
             )
 
 
-fn test_nested_tile() raises:
+def test_nested_tile() raises:
     comptime base_layout = Layout.row_major(8, 8)
     comptime tiler_layout = Layout.row_major(2, 2)
     comptime layout = blocked_product(base_layout, tiler_layout)
@@ -1464,7 +1464,7 @@ fn test_nested_tile() raises:
             assert_equal(vt[i, j], tensor_a[i, j])
 
 
-fn test_tensor_size() raises:
+def test_tensor_size() raises:
     comptime layout = row_major[4, 4]()
     var stack = Array[UInt32, 16](fill={})
     var tensor = TileTensor(stack, layout)
@@ -1474,7 +1474,7 @@ fn test_tensor_size() raises:
 
 
 # This test doesn't need to run, it just needs to compile
-fn test_merge():
+def test_merge():
     comptime layout = row_major[4, 4]()
     var stack = Array[UInt32, layout.static_product](fill={})
     var tensor = TileTensor(stack, layout).as_unsafe_any_origin()
@@ -1484,7 +1484,7 @@ fn test_merge():
     print(a)
 
 
-fn test_reshape_vectorize() raises:
+def test_reshape_vectorize() raises:
     """Check that vectorizing a runtime 1D view retains valid dimensions."""
     comptime W = 4
     var storage = Array[Float32, W * W](uninitialized=True)
@@ -1500,7 +1500,7 @@ fn test_reshape_vectorize() raises:
     assert_equal(v[3][3], Float32(15))
 
 
-fn main() raises:
+def main() raises:
     test_basic_tensor_ops()
     test_tesnsor_fragments()
     test_tensor_tile_and_distribute()

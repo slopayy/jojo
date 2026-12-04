@@ -47,7 +47,7 @@ from std.testing import assert_equal
 # ===----------------------------------------------------------------------=== #
 
 
-fn _fill_random_bf16(
+def _fill_random_bf16(
     buf: HostBuffer[.bfloat16],
     n: Int,
     lo: Float64 = -4.0,
@@ -59,7 +59,7 @@ fn _fill_random_bf16(
         buf[i] = BFloat16(random_float64(lo, hi))
 
 
-fn _build_routing(
+def _build_routing(
     a_offsets_host: HostBuffer[.uint32],
     num_tokens_by_expert: List[Int],
 ):
@@ -76,7 +76,7 @@ fn _build_routing(
 # ===----------------------------------------------------------------------=== #
 
 
-fn _run_fusion_check[
+def _run_fusion_check[
     hidden_size: Int,
     NUM_ACTIVE: Int,
     clamp_activation: Bool = False,
@@ -266,7 +266,7 @@ fn _run_fusion_check[
 # ===----------------------------------------------------------------------=== #
 
 
-fn _run_activation_probe[
+def _run_activation_probe[
     hidden_size: Int,
     NUM_ACTIVE: Int,
     clamp_activation: Bool = False,
@@ -476,7 +476,7 @@ fn _run_activation_probe[
     )
 
 
-fn main() raises:
+def main() raises:
     seed(0)
     var ctx = DeviceContext()
     comptime assert (

@@ -29,7 +29,7 @@ comptime NUM_THREADS_PER_BLOCK = 128
 
 
 @inline(.always)
-fn loadTile(
+def loadTile(
     T: UnsafePointer[Float32, _],
     lda: Int,
     maxRow: Int,
@@ -66,7 +66,7 @@ fn loadTile(
             T_s[row * ldas + col] = Float32(0.0)
 
 
-fn mm_tiled_kernel(
+def mm_tiled_kernel(
     A: UnsafePointer[Float32, ImmutAnyOrigin],
     B: UnsafePointer[Float32, ImmutAnyOrigin],
     C: UnsafePointer[Float32, MutAnyOrigin],
@@ -149,7 +149,7 @@ fn mm_tiled_kernel(
                 C[out_row * Int(N) + out_col] = Cr[row * tN + col]
 
 
-fn cpu_mm(
+def cpu_mm(
     A: UnsafePointer[Float32, _],
     B: UnsafePointer[Float32, _],
     C: UnsafePointer[mut=True, Float32, _],
@@ -174,7 +174,7 @@ fn cpu_mm(
         C[i * N + j] = sum
 
 
-fn main() raises:
+def main() raises:
     comptime M = 1024
     comptime N = 1024
     comptime K = 1024

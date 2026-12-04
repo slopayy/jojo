@@ -83,7 +83,7 @@ struct _NaiveRMSNormTileAdapter[
     var tile_consumer: Self.TileConsumerType
 
     @inline(.always)
-    fn __call__(self) capturing:
+    def __call__(self) capturing:
         comptime TM = Self.tile_shape[0]
         comptime TN = Self.tile_shape[1]
 
@@ -150,7 +150,7 @@ struct _NaiveRMSNormTileAdapter[
 )
 struct RMSNormTileSM100:
     @staticmethod
-    fn execute[
+    def execute[
         dtype: DType,
         rank: Int,
         target: StaticString,

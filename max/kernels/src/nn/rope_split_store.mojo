@@ -54,7 +54,7 @@ from nn.rope import get_safetensors_idx
 # views provably-disjoint origins instead of sharing the collection's.
 @__unsafe_nested_origins_read_only
 @inline(.always)
-fn _rope_split_store_ragged_impl[
+def _rope_split_store_ragged_impl[
     dtype: DType,
     freq_dtype: DType,
     cache_t: KVCacheT,
@@ -129,7 +129,7 @@ fn _rope_split_store_ragged_impl[
     var combined_dim = Int(qkv.dim[1]())
     var qk_offset = q_dim + k_dim
 
-    fn rope_split_store_fn[
+    def rope_split_store_fn[
         width: Int, alignment: Int = 1
     ](idx_arg: Coord) {
         var q_dim,
@@ -374,7 +374,7 @@ fn _rope_split_store_ragged_impl[
 # `_rope_split_store_ragged_impl` for the full rationale. Stopgap workaround.
 @__unsafe_nested_origins_read_only
 @inline(.always)
-fn _rope_split_store_ragged[
+def _rope_split_store_ragged[
     dtype: DType,
     freq_dtype: DType,
     cache_t: KVCacheT,
@@ -404,7 +404,7 @@ fn _rope_split_store_ragged[
         context: DeviceContext for GPU.
     """
 
-    fn get_freq_pos(
+    def get_freq_pos(
         dim_idx: Int, global_token_idx: Int, cache_pos: Int
     ) -> Int:
         return cache_pos
@@ -425,7 +425,7 @@ fn _rope_split_store_ragged[
 
 
 @inline(.always)
-fn rope_split_store_paged_ragged[
+def rope_split_store_paged_ragged[
     dtype: DType,
     freq_dtype: DType,
     q_out_dtype: DType = dtype,
@@ -491,7 +491,7 @@ fn rope_split_store_paged_ragged[
 # `_rope_split_store_ragged_impl` for the full rationale. Stopgap workaround.
 @__unsafe_nested_origins_read_only
 @inline(.always)
-fn _rope_split_store_ragged_with_position_ids[
+def _rope_split_store_ragged_with_position_ids[
     dtype: DType,
     freq_dtype: DType,
     cache_t: KVCacheT,
@@ -555,7 +555,7 @@ fn _rope_split_store_ragged_with_position_ids[
     var pos_ids_ptr = position_ids.ptr
     var pos_ids_stride = Int(position_ids.dim[1]())
 
-    fn get_freq_pos(
+    def get_freq_pos(
         dim_idx: Int, global_token_idx: Int, cache_pos: Int
     ) {var pos_ids_ptr, var pos_ids_stride} -> Int:
         comptime if case .Some(sections) = mrope_section:
@@ -587,7 +587,7 @@ fn _rope_split_store_ragged_with_position_ids[
 
 
 @inline(.always)
-fn rope_split_store_paged_ragged_with_position_ids[
+def rope_split_store_paged_ragged_with_position_ids[
     dtype: DType,
     freq_dtype: DType,
     q_out_dtype: DType = dtype,

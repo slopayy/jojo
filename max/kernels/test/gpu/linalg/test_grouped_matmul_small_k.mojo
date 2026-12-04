@@ -32,7 +32,7 @@ from std.utils.index import Index
 import std.itertools
 
 
-fn test[
+def test[
     in_type: DType,
     out_type: DType,
     num_experts: Int,
@@ -198,7 +198,7 @@ fn test[
     _ = expert_ids_dev_buffer^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # K=8: TMA path (stride=16 bytes, meets TMA alignment).
         test[

@@ -18,7 +18,7 @@ comptime tN = 4
 
 
 @inline(.always)
-fn mm(
+def mm(
     k: Int,
     a: UnsafePointer[Float32, _, address_space=.SHARED],
     lda: Int,
@@ -49,7 +49,7 @@ fn mm(
     return result
 
 
-fn main():
+def main():
     print("Figure 15.6 - Matrix multiplication compute function")
     print("This is a helper function used in matrix multiplication kernels.")
     print(

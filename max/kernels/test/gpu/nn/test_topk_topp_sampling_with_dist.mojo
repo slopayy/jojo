@@ -33,13 +33,13 @@ from nn.sampling.topk_fi import (
 )
 
 
-fn scrambled_logit(row: Int, col: Int) -> Float64:
+def scrambled_logit(row: Int, col: Int) -> Float64:
     """A deterministic, non-monotonic fill spanning a few logit decades."""
     var h = (col * 2654435761 + row * 97) % 1_000_003
     return Float64(h) / 1_000_003.0 * 12.0 - 6.0
 
 
-fn reference_masked_probs(
+def reference_masked_probs(
     logits: List[Float64],
     k: Int,
     top_p: Float64,
@@ -97,12 +97,12 @@ struct SamplingRun(Movable):
     var tokens: List[Int]
     var dist: List[Float64]
 
-    fn __init__(out self, var tokens: List[Int], var dist: List[Float64]):
+    def __init__(out self, var tokens: List[Int], var dist: List[Float64]):
         self.tokens = tokens^
         self.dist = dist^
 
 
-fn run_sampling[
+def run_sampling[
     dtype: DType = .float32, emit_dist: Bool = True
 ](
     ctx: DeviceContext,
@@ -238,7 +238,7 @@ fn run_sampling[
     return SamplingRun(tokens^, dist^)
 
 
-fn fill_logits[
+def fill_logits[
     dtype: DType
 ](ctx: DeviceContext, rows: Int, d: Int) raises -> HostBuffer[dtype]:
     var host = ctx.enqueue_create_host_buffer[dtype](rows * d)
@@ -248,7 +248,7 @@ fn fill_logits[
     return host^
 
 
-fn test_dist_matches_reference[
+def test_dist_matches_reference[
     dtype: DType = .float32
 ](
     ctx: DeviceContext,
@@ -316,7 +316,7 @@ fn test_dist_matches_reference[
         )
 
 
-fn test_tokens_match_without_dist(
+def test_tokens_match_without_dist(
     ctx: DeviceContext, rows: Int, d: Int, *, k: Int, top_p: Float64
 ) raises:
     """`emit_dist` must not change which token the sampler picks.
@@ -353,7 +353,7 @@ fn test_tokens_match_without_dist(
         )
 
 
-fn test_empirical_distribution(
+def test_empirical_distribution(
     ctx: DeviceContext, rows: Int, d: Int, *, k: Int, top_p: Float64
 ) raises:
     """Token frequencies over independently seeded rows match the reference.
@@ -408,7 +408,7 @@ fn test_empirical_distribution(
             )
 
 
-fn test_empirical_distribution_cluster(
+def test_empirical_distribution_cluster(
     ctx: DeviceContext,
     *,
     launches: Int,
@@ -469,7 +469,7 @@ fn test_empirical_distribution_cluster(
             )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_dist_matches_reference(
             ctx, rows=4, d=1024, k=-1, top_p=1.0, temperature=1.0

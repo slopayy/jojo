@@ -15,13 +15,13 @@ from std.sys import Endian
 from std.testing import TestSuite, assert_equal, assert_not_equal
 
 
-fn test_equality() raises:
+def test_equality() raises:
     assert_equal(Endian.big, Endian.big)
     assert_equal(Endian.little, Endian.little)
     assert_not_equal(Endian.big, Endian.little)
 
 
-fn test_write_to() raises:
+def test_write_to() raises:
     assert_equal(String(Endian.big), "Endian.big")
     assert_equal(String(Endian.little), "Endian.little")
 
@@ -32,5 +32,5 @@ fn test_write_to() raises:
             assert_equal(String(Endian.native()), "Endian.little")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

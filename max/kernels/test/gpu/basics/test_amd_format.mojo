@@ -22,11 +22,11 @@ struct Buffer[capacity: Int](Defaultable, Writer):
     var data: Array[UInt8, Self.capacity]
     var pos: Int
 
-    fn __init__(out self):
+    def __init__(out self):
         self.data = Array[UInt8, Self.capacity](fill=0)
         self.pos = 0
 
-    fn write_string(mut self, string: StringSlice):
+    def write_string(mut self, string: StringSlice):
         var data_ptr: Pointer[
             UInt8, origin_of(self.data)
         ] = self.data.unsafe_ptr()
@@ -35,7 +35,7 @@ struct Buffer[capacity: Int](Defaultable, Writer):
         self.pos += string.byte_length()
 
 
-fn check_float[
+def check_float[
     dtype: DType, //, expected: StaticString
 ](f8: Scalar[dtype]) where dtype.is_floating_point():
     var f8_str = Buffer[expected.byte_length()]()
@@ -45,15 +45,15 @@ fn check_float[
             abort()
 
 
-fn check_8e5m2[expected: StaticString](f8: Float8_e5m2):
+def check_8e5m2[expected: StaticString](f8: Float8_e5m2):
     check_float[expected](f8)
 
 
-fn check_8e4m3[expected: StaticString](f8: Float8_e4m3fn):
+def check_8e4m3[expected: StaticString](f8: Float8_e4m3fn):
     check_float[expected](f8)
 
 
-fn test_format_float8_e5m2():
+def test_format_float8_e5m2():
     check_8e5m2["0.0"](0)
     check_8e5m2["0.125"](0.125)
     check_8e5m2["1.25"](1.25)
@@ -66,7 +66,7 @@ fn test_format_float8_e5m2():
     check_8e5m2["-0.0"](FloatLiteral.negative_zero)
 
 
-fn test_format_float8_e4m3fn():
+def test_format_float8_e4m3fn():
     check_8e4m3["0.0"](0)
     check_8e4m3["0.001953125"](0.001953125)
     check_8e4m3["-0.01953125"](-0.01953125)
@@ -80,7 +80,7 @@ fn test_format_float8_e4m3fn():
     check_8e4m3["-104.0"](-104)
 
 
-fn main() raises:
+def main() raises:
     # TODO(KERN-1259): Add tests for fnuz types when they're working
     with DeviceContext() as ctx:
         print("== test_format_float8_e5m2")

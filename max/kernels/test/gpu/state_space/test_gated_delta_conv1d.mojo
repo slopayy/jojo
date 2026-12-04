@@ -31,7 +31,7 @@ from std.testing import TestSuite, assert_almost_equal, assert_equal
 from std.utils.index import Index, IndexList
 
 
-fn gated_delta_conv1d_sequential_reference[
+def gated_delta_conv1d_sequential_reference[
     work_dtype: DType,  # for qkv_input_ragged / conv_weight / conv_output_ragged
     state_dtype: DType,  # for the conv_state pool (typically bf16)
     KERNEL_SIZE: Int,
@@ -172,7 +172,7 @@ fn gated_delta_conv1d_sequential_reference[
         )
 
 
-fn run_slot_indexed_gpu[
+def run_slot_indexed_gpu[
     work_dtype: DType,
     state_dtype: DType,
     KERNEL_SIZE: Int,
@@ -535,7 +535,7 @@ fn run_slot_indexed_gpu[
         )
 
 
-fn test_slot_indexed_single_sequence_targets_chosen_slot() raises:
+def test_slot_indexed_single_sequence_targets_chosen_slot() raises:
     """One-sequence smoke test: writes only to the slot named in slot_idx."""
     var ctx = DeviceContext()
     run_slot_indexed_gpu[.float32, DType.float32, 4](
@@ -549,7 +549,7 @@ fn test_slot_indexed_single_sequence_targets_chosen_slot() raises:
     )
 
 
-fn test_slot_indexed_two_sequences_disjoint_slots() raises:
+def test_slot_indexed_two_sequences_disjoint_slots() raises:
     """Two sequences hitting non-adjacent slots; bf16 pool, fp32 work."""
     var ctx = DeviceContext()
     run_slot_indexed_gpu[.float32, DType.bfloat16, 4](
@@ -564,7 +564,7 @@ fn test_slot_indexed_two_sequences_disjoint_slots() raises:
     )
 
 
-fn test_slot_indexed_short_sequence_carries_state_forward() raises:
+def test_slot_indexed_short_sequence_carries_state_forward() raises:
     """When seq_len < K-1: window must carry forward from existing pool entry.
     """
     var ctx = DeviceContext()
@@ -579,7 +579,7 @@ fn test_slot_indexed_short_sequence_carries_state_forward() raises:
     )
 
 
-fn test_suppressing_the_window_write_leaves_the_pool_alone() raises:
+def test_suppressing_the_window_write_leaves_the_pool_alone() raises:
     """Checks ``WRITE_STATE = False`` leaves the pool unchanged."""
     var ctx = DeviceContext()
     run_slot_indexed_gpu[.float32, DType.bfloat16, 4, WRITE_STATE=False](
@@ -594,7 +594,7 @@ fn test_suppressing_the_window_write_leaves_the_pool_alone() raises:
     )
 
 
-fn test_suppressing_the_window_write_spares_a_carry_forward_row() raises:
+def test_suppressing_the_window_write_spares_a_carry_forward_row() raises:
     """Checks the same for a row shorter than the window."""
     var ctx = DeviceContext()
     run_slot_indexed_gpu[.float32, DType.float32, 4, WRITE_STATE=False](
@@ -608,7 +608,7 @@ fn test_suppressing_the_window_write_spares_a_carry_forward_row() raises:
     )
 
 
-fn _launch_conv[
+def _launch_conv[
     WRITE_STATE: Bool
 ](
     ctx: DeviceContext,
@@ -671,7 +671,7 @@ fn _launch_conv[
     ctx.synchronize()
 
 
-fn run_deferred_window_write(accepted: Int) raises:
+def run_deferred_window_write(accepted: Int) raises:
     """Checks a deferred window, written at `accepted` tokens, is the forward's.
 
     One launch covers a four-token window with the write suppressed, and a
@@ -753,12 +753,12 @@ fn run_deferred_window_write(accepted: Int) raises:
         )
 
 
-fn test_a_deferred_window_carries_the_old_window_forward() raises:
+def test_a_deferred_window_carries_the_old_window_forward() raises:
     run_deferred_window_write(1)
     run_deferred_window_write(2)
 
 
-fn test_a_deferred_window_rebuilt_from_inputs() raises:
+def test_a_deferred_window_rebuilt_from_inputs() raises:
     run_deferred_window_write(3)
 
 
@@ -767,7 +767,7 @@ fn test_a_deferred_window_rebuilt_from_inputs() raises:
 # =============================================================================
 
 
-fn test_gated_delta_conv1d_gpu_deep_slot_no_alias() raises:
+def test_gated_delta_conv1d_gpu_deep_slot_no_alias() raises:
     """A `conv_state` slot past 2**32 elements must not alias onto the front
     of the pool.
 
@@ -927,7 +927,7 @@ fn test_gated_delta_conv1d_gpu_deep_slot_no_alias() raises:
     assert_equal(deep_readback_h.raw_load(0), Scalar[state_dtype](x_val))
 
 
-fn test_slot_indexed_ragged_short_sequences() raises:
+def test_slot_indexed_ragged_short_sequences() raises:
     """Ragged batch of 5 sequences with lengths 1..5 (the K-1 boundary cases);
     bf16 work and state; conv_dim not a multiple of the block size."""
     var ctx = DeviceContext()
@@ -942,7 +942,7 @@ fn test_slot_indexed_ragged_short_sequences() raises:
     )
 
 
-fn test_slot_indexed_seq4_seq5_boundary() raises:
+def test_slot_indexed_seq4_seq5_boundary() raises:
     """Lengths equal to K and K+1: every head-thread output plus the first
     fast-path output at position K-1."""
     var ctx = DeviceContext()
@@ -958,7 +958,7 @@ fn test_slot_indexed_seq4_seq5_boundary() raises:
     )
 
 
-fn test_slot_indexed_ragged_mixed_lengths() raises:
+def test_slot_indexed_ragged_mixed_lengths() raises:
     """Ragged batch of 8 sequences mixing decode-length rows with a 2048-token
     prefill row, out-of-order slots."""
     var ctx = DeviceContext()
@@ -973,7 +973,7 @@ fn test_slot_indexed_ragged_mixed_lengths() raises:
     )
 
 
-fn test_slot_indexed_ragged_40_rows_binary_search() raises:
+def test_slot_indexed_ragged_40_rows_binary_search() raises:
     """40 rows (> warp size, so the binary-search lookup) mixing zero-length,
     short and one long row."""
     comptime BATCH = 40
@@ -1001,7 +1001,7 @@ fn test_slot_indexed_ragged_40_rows_binary_search() raises:
     )
 
 
-fn test_slot_indexed_production_prefill_2048() raises:
+def test_slot_indexed_production_prefill_2048() raises:
     """Single 2048-token prefill chunk at the production TP2 shard width
     (conv_dim = (key_dim*2 + value_dim)/2 = 5120 for Qwen3.8-27B)."""
     var ctx = DeviceContext()
@@ -1017,7 +1017,7 @@ fn test_slot_indexed_production_prefill_2048() raises:
     )
 
 
-fn test_slot_indexed_production_prefill_16384() raises:
+def test_slot_indexed_production_prefill_16384() raises:
     """16384-token sequence with conv_dim 10200 (not a multiple of the block
     size); exercises the 32-bit flat-offset arithmetic at scale."""
     var ctx = DeviceContext()
@@ -1033,7 +1033,7 @@ fn test_slot_indexed_production_prefill_16384() raises:
     )
 
 
-fn test_slot_indexed_decode_20_rows() raises:
+def test_slot_indexed_decode_20_rows() raises:
     """Decode shape: 20 rows x 1 token, every thread is a head thread."""
     var ctx = DeviceContext()
     run_slot_indexed_gpu[.bfloat16, DType.float32, 4](
@@ -1071,7 +1071,7 @@ fn test_slot_indexed_decode_20_rows() raises:
     )
 
 
-fn test_slot_indexed_spec_decode_20_rows() raises:
+def test_slot_indexed_spec_decode_20_rows() raises:
     """Spec-decode shape: 20 rows x 4 tokens (== K) at the unsharded
     conv_dim 10240, a multiple of the block size."""
     var ctx = DeviceContext()
@@ -1110,5 +1110,5 @@ fn test_slot_indexed_spec_decode_20_rows() raises:
     )
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -44,19 +44,19 @@ struct UInt128Decomposed(ImplicitlyCopyable, RegisterPassable):
     var high: UInt64
     var low: UInt64
 
-    fn __init__(out self, value: UInt128):
+    def __init__(out self, value: UInt128):
         self.high = UInt64(value >> 64)
         self.low = UInt64(value & 0xFFFFFFFFFFFFFFFF)
 
-    fn most_significant_bit(self) -> UInt64:
+    def most_significant_bit(self) -> UInt64:
         return self.high >> 63
 
 
-fn strip_unused_characters(x: StringSlice[_]) -> type_of(x):
+def strip_unused_characters(x: StringSlice[_]) -> type_of(x):
     return x.strip().removeprefix("+").removesuffix("f").removesuffix("F")
 
 
-fn get_sign(x: StringSlice[_]) -> Tuple[Float64, type_of(x)]:
+def get_sign(x: StringSlice[_]) -> Tuple[Float64, type_of(x)]:
     if x.startswith("-"):
         return (-1.0, x[byte=1:])
     return (1.0, x)
@@ -65,12 +65,12 @@ fn get_sign(x: StringSlice[_]) -> Tuple[Float64, type_of(x)]:
 # Powers of 10 and integers below 2**53 are exactly representable as Float64.
 # Thus any operation done on them must be exact.
 @inline(.always)
-fn can_use_clinger_fast_path(w: UInt64, q: Int64) -> Bool:
+def can_use_clinger_fast_path(w: UInt64, q: Int64) -> Bool:
     return w <= UInt64(2**53) and (Int64(-22) <= q <= Int64(22))
 
 
 @inline(.always)
-fn clinger_fast_path(w: UInt64, q: Int64) -> Float64:
+def clinger_fast_path(w: UInt64, q: Int64) -> Float64:
     if q >= 0:
         return Float64(w) * global_constant[POWERS_OF_10]()[q]
     else:
@@ -78,7 +78,7 @@ fn clinger_fast_path(w: UInt64, q: Int64) -> Float64:
 
 
 @inline(.always)
-fn full_multiplication(x: UInt64, y: UInt64) -> UInt128Decomposed:
+def full_multiplication(x: UInt64, y: UInt64) -> UInt128Decomposed:
     # Note that there are assembly instructions to
     # do all that on some architectures.
     # That should speed things up.
@@ -87,7 +87,7 @@ fn full_multiplication(x: UInt64, y: UInt64) -> UInt128Decomposed:
 
 
 @inline(.always)
-fn get_128_bit_truncated_product(w: UInt64, q: Int64) -> UInt128Decomposed:
+def get_128_bit_truncated_product(w: UInt64, q: Int64) -> UInt128Decomposed:
     comptime bit_precision = MANTISSA_EXPLICIT_BITS + 3
     var index = 2 * (q - SMALLEST_POWER_OF_5)
     var first_product = full_multiplication(w, get_power_of_5(Int(index)))
@@ -107,12 +107,12 @@ fn get_128_bit_truncated_product(w: UInt64, q: Int64) -> UInt128Decomposed:
     return first_product
 
 
-fn create_subnormal_float64(m: UInt64) -> Float64:
+def create_subnormal_float64(m: UInt64) -> Float64:
     return create_float64(m, -1023)
 
 
 @inline(.always)
-fn create_float64(m: UInt64, p: Int64) -> Float64:
+def create_float64(m: UInt64, p: Int64) -> Float64:
     var m_mask = UInt64(2**MANTISSA_EXPLICIT_BITS - 1)
     var p_shifted = UInt64(p + 1023) << MANTISSA_EXPLICIT_BITS
     var representation_as_int = (m & m_mask) | p_shifted
@@ -120,7 +120,7 @@ fn create_float64(m: UInt64, p: Int64) -> Float64:
 
 
 @inline(.always)
-fn lemire_algorithm(var w: UInt64, var q: Int64) -> Float64:
+def lemire_algorithm(var w: UInt64, var q: Int64) -> Float64:
     # This algorithm has 22 steps described
     # in https://arxiv.org/pdf/2101.11408 (algorithm 1)
     # Step 1
@@ -224,7 +224,7 @@ comptime _MAX_EXACT_DIGITS = 768
 # Second", section 5): a run of digits is consumed eight bytes at a time as
 # one little-endian word.
 @inline(.always)
-fn _load_eight(bytes: ImmSpan[Byte, _], pos: Int) -> UInt64:
+def _load_eight(bytes: ImmSpan[Byte, _], pos: Int) -> UInt64:
     comptime assert Endian.native() == .little
     return std.memory.bitcast[.uint64, 1](
         bytes.unsafe_ptr().unsafe_load[width=8](pos)
@@ -232,14 +232,14 @@ fn _load_eight(bytes: ImmSpan[Byte, _], pos: Int) -> UInt64:
 
 
 @inline(.always)
-fn _is_digit(byte: Byte) -> Bool:
+def _is_digit(byte: Byte) -> Bool:
     return byte >= Byte(ord("0")) and byte <= Byte(ord("9"))
 
 
 # Bytes of `word` that are zero get their high bit set (the classic SWAR
 # zero-byte test); everything else is cleared.
 @inline(.always)
-fn _zero_byte_mask(word: UInt64) -> UInt64:
+def _zero_byte_mask(word: UInt64) -> UInt64:
     var partial = (word & 0x7F7F7F7F7F7F7F7F) + 0x7F7F7F7F7F7F7F7F
     return ~(partial | word | 0x7F7F7F7F7F7F7F7F)
 
@@ -250,7 +250,7 @@ fn _zero_byte_mask(word: UInt64) -> UInt64:
 # byte after a non-digit, but that byte is above the first non-digit and
 # never affects the count.
 @inline(.always)
-fn _digit_prefix_length(chunk: UInt64) -> Int:
+def _digit_prefix_length(chunk: UInt64) -> Int:
     var t = chunk - 0x3030303030303030
     var nondigit = (
         ((t & 0x7F7F7F7F7F7F7F7F) + 0x7676767676767676) | t
@@ -265,7 +265,7 @@ fn _digit_prefix_length(chunk: UInt64) -> Int:
 # admitted by the range and rejected by the digit tests that follow). Same
 # construction as `_digit_prefix_length`.
 @inline(.always)
-fn _number_prefix_length(chunk: UInt64) -> Int:
+def _number_prefix_length(chunk: UInt64) -> Int:
     var t = chunk - 0x2D2D2D2D2D2D2D2D
     var other = (
         ((t & 0x7F7F7F7F7F7F7F7F) + 0x7373737373737373) | t
@@ -279,7 +279,7 @@ fn _number_prefix_length(chunk: UInt64) -> Int:
 # shifted to the most significant positions and the freed bytes become '0',
 # so the eight-digit fold yields the `count`-digit number.
 @inline(.always)
-fn _digit_prefix_value(chunk: UInt64, count: Int) -> UInt64:
+def _digit_prefix_value(chunk: UInt64, count: Int) -> UInt64:
     if count == 8:
         return _eight_digits_value(chunk)
     var shift = UInt64(64 - 8 * count)
@@ -293,7 +293,7 @@ fn _digit_prefix_value(chunk: UInt64, count: Int) -> UInt64:
 # A buffer of at least eight bytes uses one overlapping load ending at the
 # buffer end; only shorter buffers assemble the word byte by byte.
 @inline(.always)
-fn _load_up_to_eight(bytes: ImmSpan[Byte, _], pos: Int) -> UInt64:
+def _load_up_to_eight(bytes: ImmSpan[Byte, _], pos: Int) -> UInt64:
     var end = len(bytes)
     if pos >= end:
         return 0
@@ -309,7 +309,7 @@ fn _load_up_to_eight(bytes: ImmSpan[Byte, _], pos: Int) -> UInt64:
 
 
 @inline(.always)
-fn _eight_digits_value(var chunk: UInt64) -> UInt64:
+def _eight_digits_value(var chunk: UInt64) -> UInt64:
     chunk -= 0x3030303030303030
     chunk = chunk * 10 + (chunk >> 8)
     var mask = UInt64(0x000000FF000000FF)
@@ -336,7 +336,7 @@ struct DecimalParts(TrivialRegisterPassable):
     var truncated: Bool
     var truncated_nonzero: Bool
 
-    fn __init__(out self):
+    def __init__(out self):
         self.mantissa = 0
         self.exponent = 0
         self.digit_count = 0
@@ -344,7 +344,7 @@ struct DecimalParts(TrivialRegisterPassable):
         self.truncated_nonzero = False
 
     @inline(.always)
-    fn push_digit(mut self, digit: Byte, in_fraction: Bool):
+    def push_digit(mut self, digit: Byte, in_fraction: Bool):
         """Appends one decimal digit (0 to 9).
 
         Args:
@@ -362,7 +362,7 @@ struct DecimalParts(TrivialRegisterPassable):
                 self.exponent += 1
 
     @inline(.always)
-    fn push_digits(
+    def push_digits(
         mut self, value: UInt64, count: Int, in_fraction: Bool
     ) -> Bool:
         """Appends up to eight decimal digits at once when they fit the budget.
@@ -404,7 +404,7 @@ struct DecimalParts(TrivialRegisterPassable):
         return True
 
     @inline(.always)
-    fn scan_digits(
+    def scan_digits(
         mut self, bytes: ImmSpan[Byte, _], mut pos: Int, in_fraction: Bool
     ) -> Int:
         """Consumes the run of ASCII digits starting at `pos`.
@@ -476,7 +476,7 @@ comptime _FAST_FAIL = FastDecimal(0, 0, 0, 0, -1, False, False, 0)
 
 
 @inline(.always)
-fn scan_short_decimal(bytes: ImmSpan[Byte, _], start: Int) -> FastDecimal:
+def scan_short_decimal(bytes: ImmSpan[Byte, _], start: Int) -> FastDecimal:
     """Scans `[-]digits[.digits]` at `start` when the number is short.
 
     A number whose digits and point fit in one eight-byte word, the common
@@ -621,7 +621,7 @@ fn scan_short_decimal(bytes: ImmSpan[Byte, _], start: Int) -> FastDecimal:
 
 
 @inline(.always)
-fn short_decimal_to_float64(mantissa: UInt64, exponent: Int) -> Float64:
+def short_decimal_to_float64(mantissa: UInt64, exponent: Int) -> Float64:
     """Converts an untruncated mantissa and decimal exponent.
 
     Args:
@@ -638,7 +638,7 @@ fn short_decimal_to_float64(mantissa: UInt64, exponent: Int) -> Float64:
 
 
 @inline(.always)
-fn decimal_to_float64(
+def decimal_to_float64(
     parts: DecimalParts, explicit_exponent: Int, digits: ImmSpan[Byte, _]
 ) -> Float64:
     """Converts scanned decimal digits to the nearest `Float64`.
@@ -672,16 +672,16 @@ struct _BigUInt(Movable):
     var _limbs: Array[UInt32, Self.LIMBS]
     var _length: Int
 
-    fn __init__(out self, value: UInt64):
+    def __init__(out self, value: UInt64):
         self._limbs = {fill = 0}
         self._limbs[0] = UInt32(value & 0xFFFFFFFF)
         self._limbs[1] = UInt32(value >> 32)
         self._length = 2 if self._limbs[1] != 0 else (1 if value != 0 else 0)
 
-    fn is_zero(self) -> Bool:
+    def is_zero(self) -> Bool:
         return self._length == 0
 
-    fn multiply_add(mut self, factor: UInt32, addend: UInt32):
+    def multiply_add(mut self, factor: UInt32, addend: UInt32):
         var carry = UInt64(addend)
         debug_assert(
             carry == 0 or self._length < Self.LIMBS, "_BigUInt overflow"
@@ -694,7 +694,7 @@ struct _BigUInt(Movable):
             self._limbs[self._length] = UInt32(carry)
             self._length += 1
 
-    fn multiply_pow10(mut self, exponent: Int):
+    def multiply_pow10(mut self, exponent: Int):
         var remaining = exponent
         while remaining >= 9:
             self.multiply_add(1000000000, 0)
@@ -705,7 +705,7 @@ struct _BigUInt(Movable):
         if factor != 1:
             self.multiply_add(factor, 0)
 
-    fn shift_left(mut self, bits: Int):
+    def shift_left(mut self, bits: Int):
         var limb_shift = bits // 32
         var bit_shift = bits % 32
         if self._length == 0:
@@ -724,7 +724,7 @@ struct _BigUInt(Movable):
             self._length -= 1
 
     # Returns -1, 0 or 1.
-    fn compare(self, other: Self) -> Int:
+    def compare(self, other: Self) -> Int:
         if self._length != other._length:
             return 1 if self._length > other._length else -1
         for i in range(self._length - 1, -1, -1):
@@ -739,7 +739,7 @@ struct _BigUInt(Movable):
 # to the even mantissa. Only the first 768 significant digits are kept: any
 # later non-zero digit can only push the value above the midpoint, which is
 # all the comparison needs.
-fn _round_exactly(
+def _round_exactly(
     digits: ImmSpan[Byte, _], explicit_exponent: Int, low: Float64
 ) -> Float64:
     comptime ord_0 = Byte(ord("0"))
@@ -798,7 +798,7 @@ comptime _ascii_lower: Byte = Byte(ord("A") ^ ord("a"))
 
 
 @inline(.always)
-fn _is_nan(stripped: StringSlice) -> Bool:
+def _is_nan(stripped: StringSlice) -> Bool:
     comptime `n` = Byte(ord("n"))
     comptime `a` = Byte(ord("a"))
     var ptr = stripped.as_bytes().unsafe_ptr()
@@ -810,7 +810,7 @@ fn _is_nan(stripped: StringSlice) -> Bool:
 
 
 @inline(.always)
-fn _is_inf(stripped: StringSlice) -> Bool:
+def _is_inf(stripped: StringSlice) -> Bool:
     comptime `i` = Byte(ord("i"))
     comptime `n` = Byte(ord("n"))
     comptime `f` = Byte(ord("f"))
@@ -839,7 +839,7 @@ fn _is_inf(stripped: StringSlice) -> Bool:
 # Parses `[eE][+-]digits` at `pos`, which must be at the `e`. `pos` ends
 # after the digits.
 @inline(.always)
-fn _parse_exponent(
+def _parse_exponent(
     text: StringSpan, bytes: ImmSpan[Byte, _], mut pos: Int
 ) raises -> Int:
     comptime ord_0 = Byte(ord("0"))
@@ -869,7 +869,7 @@ fn _parse_exponent(
     return -value if negative else value
 
 
-fn _parse_decimal_text(text: StringSpan) raises -> Float64:
+def _parse_decimal_text(text: StringSpan) raises -> Float64:
     comptime ord_0 = Byte(ord("0"))
     comptime ord_9 = Byte(ord("9"))
     comptime ord_dot = Byte(ord("."))
@@ -937,7 +937,7 @@ fn _parse_decimal_text(text: StringSpan) raises -> Float64:
     return decimal_to_float64(parts, explicit_exponent, bytes[0:mantissa_end])
 
 
-fn _atof(x: StringSlice) raises -> Float64:
+def _atof(x: StringSlice) raises -> Float64:
     """Parses the given string as a floating point and returns that value.
 
     For example, `atof("2.25")` returns `2.25`.

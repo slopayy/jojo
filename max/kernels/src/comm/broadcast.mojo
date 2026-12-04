@@ -50,7 +50,7 @@ comptime _target_address_space = AddressSpace.GLOBAL if is_amd_gpu() else Addres
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
 @__name(t"broadcast_multimem_{dtype}")
-fn broadcast_multimem_kernel[
+def broadcast_multimem_kernel[
     dtype: DType,
     Layout: TensorLayout,
     BLOCK_SIZE: Int,
@@ -169,7 +169,7 @@ fn broadcast_multimem_kernel[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
 @__name(t"broadcast_pull_1stage_{dtype}")
-fn broadcast_pull_1stage_kernel[
+def broadcast_pull_1stage_kernel[
     dtype: DType,
     layout: TensorLayout,
     BLOCK_SIZE: Int,
@@ -248,7 +248,7 @@ fn broadcast_pull_1stage_kernel[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
 @__name(t"broadcast_pull_2stage_{dtype}")
-fn broadcast_pull_2stage_kernel[
+def broadcast_pull_2stage_kernel[
     dtype: DType,
     OutputLayout: TensorLayout,
     ngpus: Int,
@@ -448,7 +448,7 @@ fn broadcast_pull_2stage_kernel[
         _multi_gpu_barrier[ngpus, is_start=False](rank_sigs, my_sig, _my_rank)
 
 
-fn _should_use_2stage[ngpus: Int](num_bytes: Int) -> Bool:
+def _should_use_2stage[ngpus: Int](num_bytes: Int) -> Bool:
     """Determine if 2-stage broadcast should be used based on GPU count and size.
 
     Crossover points determined empirically:
@@ -469,7 +469,7 @@ fn _should_use_2stage[ngpus: Int](num_bytes: Int) -> Bool:
             return num_bytes >= 4 * 1024 * 1024  # 4 MiB
 
 
-fn broadcast[
+def broadcast[
     dtype: DType,
     in_layout: TensorLayout,
     in_origin: Origin,
@@ -598,7 +598,7 @@ fn broadcast[
             )
 
 
-fn broadcast_2stage[
+def broadcast_2stage[
     dtype: DType,
     in_layout: TensorLayout,
     in_origin: Origin,

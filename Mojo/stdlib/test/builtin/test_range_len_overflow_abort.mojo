@@ -18,7 +18,7 @@
 
 
 # CHECK-LABEL: test_range_len_overflow_aborts
-fn main():
+def main():
     print("== test_range_len_overflow_aborts")
     # CHECK: range length exceeds Int.MAX
     var n = range(UInt(0), UInt.MAX).__len__()

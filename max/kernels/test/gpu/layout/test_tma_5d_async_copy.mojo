@@ -34,7 +34,7 @@ from std.testing import assert_equal
 
 # Test loading a single 5d tile.
 @__llvm_arg_metadata(tma_tile, `nvvm.grid_constant`)
-fn test_tma_5d_load_kernel[
+def test_tma_5d_load_kernel[
     dtype: DType,
     dst_layout: Layout,
     cta_tile_shape: Coord,
@@ -142,7 +142,7 @@ fn test_tma_5d_load_kernel[
             dst_tile.copy_from(smem_tile_i)
 
 
-fn test_tma_5d_load_row_major[
+def test_tma_5d_load_row_major[
     dtype: DType,
     src_layout: Layout,
     cta_tile_layout: Layout,
@@ -298,7 +298,7 @@ fn test_tma_5d_load_row_major[
     _ = dst^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Basic 5D test with no swizzling
         test_tma_5d_load_row_major[

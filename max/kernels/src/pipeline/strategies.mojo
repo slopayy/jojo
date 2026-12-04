@@ -71,7 +71,7 @@ struct BarrierStrategy(Copyable, Movable):
     section in each block. See `ScheduleConfig.barrier_before_pre_ops`."""
 
     @staticmethod
-    fn default() -> Self:
+    def default() -> Self:
         """Returns the ping-pong default: full barriers, no minimal mode.
 
         Returns:
@@ -86,7 +86,7 @@ struct BarrierStrategy(Copyable, Movable):
         )
 
     @staticmethod
-    fn minimal_no_set_prio(
+    def minimal_no_set_prio(
         sched_barrier_mask: Int = 0,
         wrap_waits: Bool = False,
         barrier_before_pre_ops: Bool = False,
@@ -145,7 +145,7 @@ struct WaitStrategy(Copyable, Movable):
     (kernel emits its own partial drains via `bootstrap_frags`)."""
 
     @staticmethod
-    fn default() -> Self:
+    def default() -> Self:
         """Returns the ping-pong default: auto waits, no inter-block drain.
 
         Returns:
@@ -163,7 +163,7 @@ struct WaitStrategy(Copyable, Movable):
         )
 
     @staticmethod
-    fn auto_with_inter_block_drain(
+    def auto_with_inter_block_drain(
         partial_prologue_drain: Bool = False,
     ) -> Self:
         """Returns auto-derived waits plus inter-block lgkm drain (4-wave
@@ -208,7 +208,7 @@ struct LoadStrategy(Copyable, Movable):
     """`lgkmcnt` entries per channel-B frag-load."""
 
     @staticmethod
-    fn default() -> Self:
+    def default() -> Self:
         """Returns the ping-pong default: frags before globals, manual lgkm.
 
         Returns:

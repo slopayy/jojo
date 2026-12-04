@@ -17,7 +17,7 @@ from std.testing import assert_equal
 from std.testing import TestSuite
 
 
-fn test_uppercase_conversion() raises:
+def test_uppercase_conversion() raises:
     # a -> A
     var count1: Int
     count1, ref chars1 = _get_uppercase_mapping(Codepoint(97)).value()
@@ -47,5 +47,5 @@ fn test_uppercase_conversion() raises:
     assert_equal(chars3[2], Codepoint.from_u32(0x0301).value())
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

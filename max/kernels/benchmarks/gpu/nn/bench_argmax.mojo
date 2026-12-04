@@ -36,7 +36,7 @@ from nn.argmaxmin_gpu import argmax_gpu
 from nn.topk import topk_gpu
 
 
-fn bench_argmax[
+def bench_argmax[
     dtype: DType, out_idx_type: DType
 ](ctx: DeviceContext, mut m: Bench, batch: Int, num_elements: Int) raises:
     var in_host = ctx.enqueue_create_host_buffer[dtype](batch * num_elements)
@@ -58,9 +58,9 @@ fn bench_argmax[
     var suffix = String("/N=", num_elements, "/batch=", batch, "/", dtype)
 
     @inline(.always)
-    fn bench_streaming(mut b: Bencher) raises {imm}:
+    def bench_streaming(mut b: Bencher) raises {imm}:
         @inline(.always)
-        fn launch(ctx: DeviceContext) raises {imm}:
+        def launch(ctx: DeviceContext) raises {imm}:
             argmax_gpu(ctx, in_tensor, out_tensor)
 
         bencher_iter_custom(b, launch, ctx)
@@ -72,9 +72,9 @@ fn bench_argmax[
     )
 
     @inline(.always)
-    fn bench_topk_k1(mut b: Bencher) raises {imm}:
+    def bench_topk_k1(mut b: Bencher) raises {imm}:
         @inline(.always)
-        fn launch(ctx: DeviceContext) raises {imm}:
+        def launch(ctx: DeviceContext) raises {imm}:
             topk_gpu[sampling=False, largest=True](
                 ctx, 1, in_tensor, vals_tensor, out_tensor
             )
@@ -90,17 +90,17 @@ fn bench_argmax[
     var in_shape = Coord(batch, num_elements)
 
     @inline(.always)
-    fn launch_rowwise(
+    def launch_rowwise(
         ctx: DeviceContext,
     ) raises {mut out_tensor, imm}:
         @inline(.always)
-        fn input_fn[
+        def input_fn[
             width: Int, alignment: Int
         ](coords: Coord) {var in_tensor} -> SIMD[dtype, width]:
             return in_tensor.load[width=width](coords)
 
         @inline(.always)
-        fn output_fn[
+        def output_fn[
             width: SIMDLength
         ](coords: Coord, val: SIMD[.int64, width]) {var out_tensor}:
             out_tensor.store[width=Int(width)](coords, val.cast[out_idx_type]())
@@ -110,7 +110,7 @@ fn bench_argmax[
         )
 
     @inline(.always)
-    fn bench_rowwise(mut b: Bencher) raises {imm}:
+    def bench_rowwise(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, launch_rowwise, ctx)
 
     m.bench_function(
@@ -124,7 +124,7 @@ fn bench_argmax[
     _ = vals_dev^
 
 
-fn main() raises:
+def main() raises:
     seed(24301)
     var batch = Int(arg_parse("batch", 1))
     var num_elements = Int(arg_parse("N", 262144))

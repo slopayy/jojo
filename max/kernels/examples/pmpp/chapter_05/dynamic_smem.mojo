@@ -24,7 +24,7 @@ from max.gpu.memory import external_memory
 # ========================== KERNEL CODE ==========================
 
 
-fn matrixMulKernel(
+def matrixMulKernel(
     M: UnsafePointer[Float32, MutUntrackedOrigin],
     N: UnsafePointer[Float32, MutUntrackedOrigin],
     P: UnsafePointer[Float32, MutUntrackedOrigin],
@@ -96,7 +96,7 @@ fn matrixMulKernel(
 # ========================== Test CODE ==========================
 
 
-fn cpu_matmul(
+def cpu_matmul(
     a: UnsafePointer[Float32, MutUntrackedOrigin],
     b: UnsafePointer[Float32, MutUntrackedOrigin],
     c: UnsafePointer[Float32, MutUntrackedOrigin],
@@ -116,7 +116,7 @@ fn cpu_matmul(
                 c[row * width + col] += a[row * width + k] * b[k * width + col]
 
 
-fn initialize(
+def initialize(
     a: UnsafePointer[Float32, MutUntrackedOrigin],
     b: UnsafePointer[Float32, MutUntrackedOrigin],
     width: Int,
@@ -133,7 +133,7 @@ fn initialize(
         b[i] = Float32(i)
 
 
-fn main() raises:
+def main() raises:
     # Simulate device properties
     # Using reasonable values for a modern GPU
     var max_threads = 1024

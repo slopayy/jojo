@@ -14,7 +14,7 @@
 # RUN: not %mojo %s 2>&1 | FileCheck %s
 
 
-fn main() raises:
+def main() raises:
     var s = String("123")
     # CHECK: is not supported because Mojo strings are UTF-8 encoded
     print(len(s))

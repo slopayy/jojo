@@ -25,7 +25,7 @@ comptime BLOCK_DIM = 256
 
 
 # ========================== KERNEL CODE ==========================
-fn warp_reduce(val: Float32) -> Float32:
+def warp_reduce(val: Float32) -> Float32:
     """Warp-level reduction using shuffle operations (loop unrolled).
 
     Args:
@@ -46,7 +46,7 @@ fn warp_reduce(val: Float32) -> Float32:
     return partial_sum
 
 
-fn warp_level_sum_reduction_kernel(
+def warp_level_sum_reduction_kernel(
     input: UnsafePointer[Float32, ImmutAnyOrigin],
     output: UnsafePointer[Float32, MutAnyOrigin],
 ):
@@ -90,7 +90,7 @@ fn warp_level_sum_reduction_kernel(
 
 
 # ========================== TEST CODE ==========================
-fn cpu_sum(
+def cpu_sum(
     input: UnsafePointer[mut=False, Float32, _],
     output: UnsafePointer[mut=True, Float32, _],
     N: Int,
@@ -108,7 +108,7 @@ fn cpu_sum(
     output[0] = sum
 
 
-fn main() raises:
+def main() raises:
     """Example usage of warp-level sum reduction kernel."""
     comptime N = BLOCK_DIM * 2
 

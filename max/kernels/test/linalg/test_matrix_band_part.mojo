@@ -27,7 +27,7 @@ from std.testing import assert_equal
 from std.utils import IndexList
 
 
-fn matrix_band_part[
+def matrix_band_part[
     output_layout: TensorLayout,
     dtype: DType,
 ](
@@ -52,7 +52,7 @@ fn matrix_band_part[
     comptime rank = input.flat_rank
     var input_shape = IndexList[rank](Int(input.dim(0)), Int(input.dim(1)))
 
-    fn input_fn[width: Int](coords: Coord) {var input} -> SIMD[dtype, width]:
+    def input_fn[width: Int](coords: Coord) {var input} -> SIMD[dtype, width]:
         return input.load[width=width](coords)
 
     _matrix_band_part[
@@ -72,7 +72,7 @@ fn matrix_band_part[
     )
 
 
-fn test_matrix_band_part() raises:
+def test_matrix_band_part() raises:
     comptime layout = row_major(Idx[3], Idx[3])
     comptime dtype = DType.float32
 
@@ -126,5 +126,5 @@ fn test_matrix_band_part() raises:
     assert_equal(output[2, 2], 0)
 
 
-fn main() raises:
+def main() raises:
     test_matrix_band_part()

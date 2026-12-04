@@ -75,7 +75,7 @@ from std.random import random_float64, seed
 from std.testing import assert_almost_equal
 
 
-fn _build_tag_space_qk[
+def _build_tag_space_qk[
     qkv_type: DType
 ](
     mut q_host: List[Scalar[qkv_type]],
@@ -123,7 +123,7 @@ fn _build_tag_space_qk[
                 k_host[base + bucket] = tag
 
 
-fn run_mha_sparse[
+def run_mha_sparse[
     qkv_type: DType,
     mask_type: DType,
     depth: Int,
@@ -215,11 +215,11 @@ fn run_mha_sparse[
     if bench:
 
         @inline(.always)
-        fn bench_func(
+        def bench_func(
             mut b: Bencher,
         ) raises {var cb_q, var cb_k, var cb_v, var cb_o, imm}:
             @inline(.always)
-            fn _kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+            def _kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
                 # Construct device buffers with offsets.
                 var q_device = TileTensor(
                     cb_q.offset_ptr(iteration),
@@ -279,7 +279,7 @@ fn run_mha_sparse[
 
             bencher_iter_custom(b, _kernel_launch, ctx)
 
-        fn compute_flops() {imm} -> Int:
+        def compute_flops() {imm} -> Int:
             # Full (non-causal) mask: all tiles participate.
             return 2 * batch_size * num_heads * seq_len * num_keys * depth
 
@@ -454,7 +454,7 @@ fn run_mha_sparse[
     _ = v_host^
 
 
-fn main() raises:
+def main() raises:
     comptime qkv_type = get_defined_dtype["qkv_type", .bfloat16]()
     comptime mask_type = get_defined_dtype["mask_type", .float32]()
     comptime depth = get_defined_int["depth", 128]()

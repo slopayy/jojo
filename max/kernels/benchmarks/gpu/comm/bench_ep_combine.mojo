@@ -75,11 +75,11 @@ from std.utils.index import IndexList
 # Routing mode is read at run time, not baked in: measuring an optimization
 # means running both modes over the same binary, and a compile-time switch
 # would double every rebuild in that sweep.
-fn skew_enabled() -> Bool:
+def skew_enabled() -> Bool:
     return getenv("EP_SKEW") == "1"
 
 
-fn skew_exponent() raises -> Float64:
+def skew_exponent() raises -> Float64:
     var raw = getenv("EP_SKEW_S")
     if raw.byte_length() == 0:
         return 1.0
@@ -97,7 +97,7 @@ comptime TOP_K = get_defined_int["top_k", 4]()
 comptime N_EXPERTS = get_defined_int["n_experts", 128]()
 
 
-fn zipf_expert_weights[
+def zipf_expert_weights[
     n_experts: Int, n_ranks: Int
 ](s: Float64, out result: List[Float64]):
     """Per-expert sampling weight: Zipf popularity, balanced across GPUs.
@@ -144,7 +144,7 @@ fn zipf_expert_weights[
         filled[best] += 1
 
 
-fn routing_cdf[n_experts: Int, n_ranks: Int](out result: List[Float64]) raises:
+def routing_cdf[n_experts: Int, n_ranks: Int](out result: List[Float64]) raises:
     """Cumulative sampling distribution, empty for the uniform mode."""
     result = List[Float64]()
     if not skew_enabled():
@@ -160,7 +160,7 @@ fn routing_cdf[n_experts: Int, n_ranks: Int](out result: List[Float64]) raises:
         result.append(acc)
 
 
-fn fill_topk_ids[
+def fill_topk_ids[
     origin: MutOrigin, //, n_experts: Int, top_k: Int
 ](
     topk_ids: UnsafePointer[Int32, origin],
@@ -175,7 +175,7 @@ fn fill_topk_ids[
     var uniform = len(cdf) == 0
 
     @inline(.always)
-    fn draw() {imm} -> Int32:
+    def draw() {imm} -> Int32:
         if uniform:
             return Int32(Int(random_float64(0.0, Float64(n_experts))))
         var u = random_float64(0.0, 1.0)
@@ -205,7 +205,7 @@ fn fill_topk_ids[
             row[k] = pick
 
 
-fn bench_combine[
+def bench_combine[
     hidden_size: Int,
     top_k: Int,
     n_experts: Int,
@@ -390,24 +390,24 @@ fn bench_combine[
 
     # Dispatch helpers
     @inline(.always)
-    fn get_dispatch_send_buf_ptr(dev_idx: Int, slot_idx: Int, out result: UnsafePointer[UInt8, MutAnyOrigin]) raises {mut dispatch_send_bufs_list, imm}:
+    def get_dispatch_send_buf_ptr(dev_idx: Int, slot_idx: Int, out result: UnsafePointer[UInt8, MutAnyOrigin]) raises {mut dispatch_send_bufs_list, imm}:
         result = (dispatch_send_bufs_list[dev_idx].unsafe_ptr() + slot_idx * n_tokens_per_rank * msg_bytes).as_unsafe_any_origin()
 
     # Combine helpers
     @inline(.always)
-    fn get_combine_send_buf_ptr(dev_idx: Int, slot_idx: Int, out result: UnsafePointer[UInt8, MutAnyOrigin]) raises {mut combine_send_bufs_list, imm}:
+    def get_combine_send_buf_ptr(dev_idx: Int, slot_idx: Int, out result: UnsafePointer[UInt8, MutAnyOrigin]) raises {mut combine_send_bufs_list, imm}:
         result = (combine_send_bufs_list[dev_idx].unsafe_ptr() + slot_idx * max_recv_num_tokens * combine_msg_bytes).as_unsafe_any_origin()
 
     @inline(.always)
-    fn get_combine_recv_buf_ptr(dev_idx: Int, slot_idx: Int, out result: UnsafePointer[UInt8, MutAnyOrigin]) raises {mut combine_recv_bufs_list, imm}:
+    def get_combine_recv_buf_ptr(dev_idx: Int, slot_idx: Int, out result: UnsafePointer[UInt8, MutAnyOrigin]) raises {mut combine_recv_bufs_list, imm}:
         result = (combine_recv_bufs_list[dev_idx].unsafe_ptr() + slot_idx * n_tokens_per_rank * top_k * combine_msg_bytes).as_unsafe_any_origin()
 
     @inline(.always)
-    fn get_combine_recv_count_ptr(dev_idx: Int, slot_idx: Int, out result: UnsafePointer[UInt64, MutAnyOrigin]) raises {mut combine_recv_count_bufs_list, imm}:
+    def get_combine_recv_count_ptr(dev_idx: Int, slot_idx: Int, out result: UnsafePointer[UInt64, MutAnyOrigin]) raises {mut combine_recv_count_bufs_list, imm}:
         result = (combine_recv_count_bufs_list[dev_idx].unsafe_ptr() + slot_idx * n_experts).as_unsafe_any_origin()
 
     @inline(.always)
-    fn get_atomic_counters(dev_idx: Int, slot_idx: Int, out result: EPLocalSyncCounters[n_experts]) raises {mut atomic_counters_list, imm}:
+    def get_atomic_counters(dev_idx: Int, slot_idx: Int, out result: EPLocalSyncCounters[n_experts]) raises {mut atomic_counters_list, imm}:
         return EPLocalSyncCounters[n_experts](atomic_counters_list[dev_idx].unsafe_ptr() + slot_idx * EPLocalSyncCounters[n_experts].total_size())
 
     # fmt: off
@@ -416,7 +416,7 @@ fn bench_combine[
 
     comptime get_atomic_counters_tt_result_type = TileTensor[.int32, type_of(counters_layout), MutAnyOrigin]
     @inline(.always)
-    fn get_atomic_counters_tt(dev_idx: Int, slot_idx: Int, out result: get_atomic_counters_tt_result_type) raises {mut atomic_counters_list, imm}:
+    def get_atomic_counters_tt(dev_idx: Int, slot_idx: Int, out result: get_atomic_counters_tt_result_type) raises {mut atomic_counters_list, imm}:
         return type_of(result)(
             ptr=(atomic_counters_list[dev_idx].unsafe_ptr() + slot_idx * counters_size).as_unsafe_any_origin(), layout=counters_layout
         )
@@ -427,7 +427,7 @@ fn bench_combine[
     ]
 
     @inline(.always)
-    fn get_topk_ids_tensor(
+    def get_topk_ids_tensor(
         dev_idx: Int,
         slot_idx: Int,
         out result: get_topk_ids_tensor_result_type,
@@ -445,7 +445,7 @@ fn bench_combine[
     ]
 
     @inline(.always)
-    fn get_input_tokens_tensor(
+    def get_input_tokens_tensor(
         dev_idx: Int,
         slot_idx: Int,
         out result: get_input_tokens_tensor_result_type,
@@ -463,7 +463,7 @@ fn bench_combine[
     ]
 
     @inline(.always)
-    fn get_output_tensor(
+    def get_output_tensor(
         dev_idx: Int,
         slot_idx: Int,
         out result: get_output_tensor_result_type,
@@ -481,7 +481,7 @@ fn bench_combine[
     ]
 
     @inline(.always)
-    fn get_row_offsets_tensor(
+    def get_row_offsets_tensor(
         dev_idx: Int,
         slot_idx: Int,
         out result: get_row_offsets_tensor_result_type,
@@ -499,7 +499,7 @@ fn bench_combine[
     ]
 
     @inline(.always)
-    fn get_expert_ids_tensor(
+    def get_expert_ids_tensor(
         dev_idx: Int,
         slot_idx: Int,
         out result: get_expert_ids_tensor_result_type,
@@ -517,7 +517,7 @@ fn bench_combine[
     ]
 
     @inline(.always)
-    fn get_src_token_info_tensor(
+    def get_src_token_info_tensor(
         dev_idx: Int,
         slot_idx: Int,
         out result: get_src_token_info_tensor_result_type,
@@ -535,7 +535,7 @@ fn bench_combine[
     ]
 
     @inline(.always)
-    fn get_output_2_tensor(
+    def get_output_2_tensor(
         dev_idx: Int,
         slot_idx: Int,
         out result: get_output_2_tensor_result_type,
@@ -598,7 +598,7 @@ fn bench_combine[
     ]
 
     @inline(.always)
-    fn run_dispatch_async(dev_idx: Int, slot_idx: Int) raises {imm}:
+    def run_dispatch_async(dev_idx: Int, slot_idx: Int) raises {imm}:
         var ctx = list_of_ctx[dev_idx]
         ctx.enqueue_function[dispatch_async](
             get_input_tokens_tensor(dev_idx, slot_idx),
@@ -613,7 +613,7 @@ fn bench_combine[
         )
 
     @inline(.always)
-    fn run_dispatch_async_wait(dev_idx: Int, slot_idx: Int) raises {imm}:
+    def run_dispatch_async_wait(dev_idx: Int, slot_idx: Int) raises {imm}:
         var ctx = list_of_ctx[dev_idx]
         ctx.enqueue_function[dispatch_wait](
             type_of(format_handler)(get_output_tensor(dev_idx, slot_idx)),
@@ -629,7 +629,7 @@ fn bench_combine[
         )
 
     @inline(.always)
-    fn run_full_dispatch(dev_idx: Int, slot_idx: Int) raises {imm}:
+    def run_full_dispatch(dev_idx: Int, slot_idx: Int) raises {imm}:
         run_dispatch_async(dev_idx, slot_idx)
         run_dispatch_async_wait(dev_idx, slot_idx)
 
@@ -650,17 +650,17 @@ fn bench_combine[
 
     comptime get_c_send_ptrs_result_type = TileTensor[.uint64, type_of(c_ptrs_layout), ImmutAnyOrigin]
     @inline(.always)
-    fn get_c_send_ptrs(slot_idx: Int, out result: get_c_send_ptrs_result_type) raises {imm}:
+    def get_c_send_ptrs(slot_idx: Int, out result: get_c_send_ptrs_result_type) raises {imm}:
         return type_of(result)(ptr=(c_send_ptrs + slot_idx * n_ranks).as_unsafe_any_origin(), layout=c_ptrs_layout)
 
     comptime get_c_recv_ptrs_result_type = TileTensor[.uint64, type_of(c_ptrs_layout), ImmutAnyOrigin]
     @inline(.always)
-    fn get_c_recv_ptrs(slot_idx: Int, out result: get_c_recv_ptrs_result_type) raises {imm}:
+    def get_c_recv_ptrs(slot_idx: Int, out result: get_c_recv_ptrs_result_type) raises {imm}:
         return type_of(result)(ptr=(c_recv_ptrs + slot_idx * n_ranks).as_unsafe_any_origin(), layout=c_ptrs_layout)
 
     comptime get_c_recv_count_ptrs_result_type = TileTensor[.uint64, type_of(c_ptrs_layout), ImmutAnyOrigin]
     @inline(.always)
-    fn get_c_recv_count_ptrs(slot_idx: Int, out result: get_c_recv_count_ptrs_result_type) raises {imm}:
+    def get_c_recv_count_ptrs(slot_idx: Int, out result: get_c_recv_count_ptrs_result_type) raises {imm}:
         return type_of(result)(ptr=(c_recv_count_ptrs + slot_idx * n_ranks).as_unsafe_any_origin(), layout=c_ptrs_layout)
     # fmt: on
 
@@ -670,13 +670,13 @@ fn bench_combine[
     # weights, so the benchmark does too. Unit weights keep the arithmetic
     # identical in cost to the real thing.
     @inline(.always)
-    fn unit_router_weight[
+    def unit_router_weight[
         width: Int
     ](token_idx: Int, topk_id: Int) capturing -> SIMD[.float32, width]:
         return SIMD[.float32, width](1.0)
 
     @inline(.always)
-    fn run_combine_async(dev_idx: Int, slot_idx: Int) raises {imm}:
+    def run_combine_async(dev_idx: Int, slot_idx: Int) raises {imm}:
         var ctx = list_of_ctx[dev_idx]
         ep_combine_async_kernel_api[
             input_type,
@@ -699,14 +699,14 @@ fn bench_combine[
         )
 
     @inline(.always)
-    fn run_combine_async_wait(dev_idx: Int, slot_idx: Int) raises {imm}:
+    def run_combine_async_wait(dev_idx: Int, slot_idx: Int) raises {imm}:
         var ctx = list_of_ctx[dev_idx]
         var output_2_tensor = get_output_2_tensor(dev_idx, slot_idx)
 
         @inline(.always)
         @__parameter
         @__copy_capture(output_2_tensor)
-        fn store_output_2[
+        def store_output_2[
             dtype: DType, rank: Int, width: SIMDLength, *, alignment: Int = 1
         ](coords: IndexList[rank], val: SIMD[dtype, width]):
             output_2_tensor.store[
@@ -733,19 +733,19 @@ fn bench_combine[
         )
 
     @inline(.always)
-    fn run_e2e(dev_idx: Int, slot_idx: Int) raises {imm}:
+    def run_e2e(dev_idx: Int, slot_idx: Int) raises {imm}:
         run_combine_async(dev_idx, slot_idx)
         run_combine_async_wait(dev_idx, slot_idx)
 
     @inline(.always)
-    fn run_fused_combine(dev_idx: Int, slot_idx: Int) raises {imm}:
+    def run_fused_combine(dev_idx: Int, slot_idx: Int) raises {imm}:
         var ctx = list_of_ctx[dev_idx]
         var output_2_tensor = get_output_2_tensor(dev_idx, slot_idx)
 
         @inline(.always)
         @__parameter
         @__copy_capture(output_2_tensor)
-        fn store_output_2[
+        def store_output_2[
             dtype: DType, rank: Int, width: SIMDLength, *, alignment: Int = 1
         ](coords: IndexList[rank], val: SIMD[dtype, width]):
             output_2_tensor.store[
@@ -775,7 +775,7 @@ fn bench_combine[
         )
 
     @inline(.always)
-    fn clean_up(dev_idx: Int) raises {imm}:
+    def clean_up(dev_idx: Int) raises {imm}:
         var ctx = list_of_ctx[dev_idx]
         ctx.enqueue_memset(atomic_counters_list[dev_idx], Int32(0))
         ctx.enqueue_memset(
@@ -859,13 +859,13 @@ fn bench_combine[
         list_of_ctx[dev_i].synchronize()
 
     @inline(.always)
-    fn call_fn_combine(ctx: DeviceContext, cache_iter: Int) raises {imm}:
+    def call_fn_combine(ctx: DeviceContext, cache_iter: Int) raises {imm}:
         var dev_id = Int(ctx.id())
         run_combine_async(dev_id, cache_iter)
 
-    fn per_gpu_combine(i: Int) raises {mut results_b, imm}:
+    def per_gpu_combine(i: Int) raises {mut results_b, imm}:
         @inline(.always)
-        fn bench_iter(mut b: Bencher) raises {imm}:
+        def bench_iter(mut b: Bencher) raises {imm}:
             bencher_iter_custom(b, call_fn_combine, list_of_ctx[i])
 
         var bench_config = BenchConfig()
@@ -899,13 +899,13 @@ fn bench_combine[
         list_of_ctx[dev_i].synchronize()
 
     @inline(.always)
-    fn call_fn_combine_wait(ctx: DeviceContext, cache_iter: Int) raises {imm}:
+    def call_fn_combine_wait(ctx: DeviceContext, cache_iter: Int) raises {imm}:
         var dev_id = Int(ctx.id())
         run_combine_async_wait(dev_id, cache_iter)
 
-    fn per_gpu_combine_wait(i: Int) raises {mut results_b, imm}:
+    def per_gpu_combine_wait(i: Int) raises {mut results_b, imm}:
         @inline(.always)
-        fn bench_iter(mut b: Bencher) raises {imm}:
+        def bench_iter(mut b: Bencher) raises {imm}:
             bencher_iter_custom(b, call_fn_combine_wait, list_of_ctx[i])
 
         var bench_config = BenchConfig()
@@ -956,13 +956,13 @@ fn bench_combine[
         list_of_ctx[dev_i].synchronize()
 
     @inline(.always)
-    fn call_fn_e2e_split(ctx: DeviceContext, cache_iter: Int) raises {imm}:
+    def call_fn_e2e_split(ctx: DeviceContext, cache_iter: Int) raises {imm}:
         var dev_id = Int(ctx.id())
         run_e2e(dev_id, cache_iter + 1)
 
-    fn per_gpu_e2e_split(i: Int) raises {mut results_b, imm}:
+    def per_gpu_e2e_split(i: Int) raises {mut results_b, imm}:
         @inline(.always)
-        fn bench_iter(mut b: Bencher) raises {imm}:
+        def bench_iter(mut b: Bencher) raises {imm}:
             bencher_iter_custom(b, call_fn_e2e_split, list_of_ctx[i])
 
         # Slot 0 warms this rank up; the timed batch takes the rest, one
@@ -1007,13 +1007,13 @@ fn bench_combine[
         list_of_ctx[dev_i].synchronize()
 
     @inline(.always)
-    fn call_fn_e2e_fused(ctx: DeviceContext, cache_iter: Int) raises {imm}:
+    def call_fn_e2e_fused(ctx: DeviceContext, cache_iter: Int) raises {imm}:
         var dev_id = Int(ctx.id())
         run_fused_combine(dev_id, cache_iter + 1)
 
-    fn per_gpu_e2e_fused(i: Int) raises {mut results_b, imm}:
+    def per_gpu_e2e_fused(i: Int) raises {mut results_b, imm}:
         @inline(.always)
-        fn bench_iter(mut b: Bencher) raises {imm}:
+        def bench_iter(mut b: Bencher) raises {imm}:
             bencher_iter_custom(b, call_fn_e2e_fused, list_of_ctx[i])
 
         run_fused_combine(i, 0)
@@ -1049,7 +1049,7 @@ fn bench_combine[
         host_topk_ids_list[dev_idx].free()
 
 
-fn bench_all_dtypes[
+def bench_all_dtypes[
     n_ranks: Int, n_tokens_per_rank: Int, n_slots: Int
 ](list_of_ctx: List[DeviceContext]) raises:
     """Runs combine at one shape.
@@ -1082,7 +1082,7 @@ fn bench_all_dtypes[
     ](list_of_ctx)
 
 
-fn main() raises:
+def main() raises:
     comptime n_ranks = 8
 
     if enable_p2p():

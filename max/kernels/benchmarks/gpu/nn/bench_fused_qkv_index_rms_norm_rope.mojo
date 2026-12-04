@@ -96,7 +96,7 @@ comptime CB_BUDGET = 1024 * 1024 * 1024
 comptime CB_ALIGN = 8
 
 
-fn _bench_name[
+def _bench_name[
     dtype: DType,
     head_dim: Int,
     rope_dim: Int,
@@ -113,7 +113,7 @@ fn _bench_name[
     # fmt: on
 
 
-fn bench_fused_qkv_index_rms_norm_rope[
+def bench_fused_qkv_index_rms_norm_rope[
     dtype: DType,
     freq_dtype: DType,
     head_dim: Int,
@@ -349,7 +349,7 @@ fn bench_fused_qkv_index_rms_norm_rope[
     var bytes_per_iter = rw_bytes + freqs_bytes + gamma_bytes
 
     @inline(.always)
-    fn bench_unfused(
+    def bench_unfused(
         mut b: Bencher,
     ) {
         var cb_q_main,
@@ -374,7 +374,7 @@ fn bench_fused_qkv_index_rms_norm_rope[
         imm,
     }:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             var main_kv_tile = TileTensor(
                 cb_main_kv_unfused.offset_ptr(iteration), main_kv_layout
             )
@@ -405,7 +405,7 @@ fn bench_fused_qkv_index_rms_norm_rope[
             ).as_imm()
 
             @inline(.always)
-            fn q_main_fn[
+            def q_main_fn[
                 width: Int, alignment: Int
             ](token: Int, head: Int, col: Int) {var q_main_src} -> SIMD[
                 dtype, width
@@ -413,7 +413,7 @@ fn bench_fused_qkv_index_rms_norm_rope[
                 return q_main_src.load[width=width](Coord(token, head, col))
 
             @inline(.always)
-            fn q_index_fn[
+            def q_index_fn[
                 width: Int, alignment: Int
             ](token: Int, head: Int, col: Int) {var q_index_src} -> SIMD[
                 dtype, width
@@ -468,7 +468,7 @@ fn bench_fused_qkv_index_rms_norm_rope[
     )
 
     @inline(.always)
-    fn bench_fused(
+    def bench_fused(
         mut b: Bencher,
     ) {
         var cb_q_main,
@@ -493,7 +493,7 @@ fn bench_fused_qkv_index_rms_norm_rope[
         imm,
     }:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             var main_kv_tile = TileTensor(
                 cb_main_kv_fused.offset_ptr(iteration), main_kv_layout
             )
@@ -524,7 +524,7 @@ fn bench_fused_qkv_index_rms_norm_rope[
             ).as_imm()
 
             @inline(.always)
-            fn q_main_fn[
+            def q_main_fn[
                 width: Int, alignment: Int
             ](token: Int, head: Int, col: Int) {var q_main_src} -> SIMD[
                 dtype, width
@@ -532,7 +532,7 @@ fn bench_fused_qkv_index_rms_norm_rope[
                 return q_main_src.load[width=width](Coord(token, head, col))
 
             @inline(.always)
-            fn q_index_fn[
+            def q_index_fn[
                 width: Int, alignment: Int
             ](token: Int, head: Int, col: Int) {var q_index_src} -> SIMD[
                 dtype, width
@@ -597,7 +597,7 @@ fn bench_fused_qkv_index_rms_norm_rope[
     _ = freqs_d^
 
 
-fn main() raises:
+def main() raises:
     comptime dtype = DType.bfloat16
     comptime freq_dtype = DType.float32
     comptime head_dim = 128

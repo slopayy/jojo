@@ -23,7 +23,7 @@ from std.testing import assert_equal
 comptime dtype = DType.uint64
 
 
-fn warp_prefix_sum_kernel[
+def warp_prefix_sum_kernel[
     dtype: DType,
     exclusive: Bool,
 ](
@@ -40,7 +40,7 @@ fn warp_prefix_sum_kernel[
     )
 
 
-fn test_warp_prefix_sum[exclusive: Bool](ctx: DeviceContext) raises:
+def test_warp_prefix_sum[exclusive: Bool](ctx: DeviceContext) raises:
     comptime size = WARP_SIZE
     comptime BLOCK_SIZE = WARP_SIZE
 
@@ -85,7 +85,7 @@ fn test_warp_prefix_sum[exclusive: Bool](ctx: DeviceContext) raises:
         )
 
 
-fn block_prefix_sum_kernel[
+def block_prefix_sum_kernel[
     dtype: DType,
     block_size: Int,
     exclusive: Bool,
@@ -106,7 +106,7 @@ fn block_prefix_sum_kernel[
     )
 
 
-fn test_block_prefix_sum[exclusive: Bool](ctx: DeviceContext) raises:
+def test_block_prefix_sum[exclusive: Bool](ctx: DeviceContext) raises:
     # Initialize a block with several warps. The prefix sum for each warp is
     # tested above.
     comptime BLOCK_SIZE = WARP_SIZE * 13
@@ -155,7 +155,7 @@ fn test_block_prefix_sum[exclusive: Bool](ctx: DeviceContext) raises:
         )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_warp_prefix_sum[exclusive=True](ctx)
         test_warp_prefix_sum[exclusive=False](ctx)

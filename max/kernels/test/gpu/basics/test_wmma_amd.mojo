@@ -24,7 +24,7 @@ from max.gpu.compute.mma import mma
 from std.testing import assert_equal
 
 
-fn matmul_naive[
+def matmul_naive[
     a_dtype: DType,
     b_dtype: DType,
     out_dtype: DType,
@@ -53,7 +53,7 @@ fn matmul_naive[
 
 
 @inline(.always)
-fn load_matrix_a[
+def load_matrix_a[
     dtype: DType, //, mma_m: Int, mma_k: Int
 ](
     a_ptr: Pointer[mut=False, Scalar[dtype], _],
@@ -76,7 +76,7 @@ fn load_matrix_a[
 
 
 @inline(.always)
-fn load_matrix_b[
+def load_matrix_b[
     dtype: DType, //, mma_n: Int, mma_k: Int
 ](
     b_ptr: Pointer[mut=False, Scalar[dtype], _],
@@ -98,7 +98,7 @@ fn load_matrix_b[
 
 
 @inline(.always)
-fn store_matrix_d[
+def store_matrix_d[
     dtype: DType
 ](
     d_ptr: Pointer[mut=True, Scalar[dtype], _],
@@ -116,7 +116,7 @@ fn store_matrix_d[
         d_ptr[unsafe_offset=d_idx] = d[i]
 
 
-fn mma_kernel[
+def mma_kernel[
     in_dtype: DType,
     accum_dtype: DType,
     out_dtype: DType,
@@ -162,7 +162,7 @@ fn mma_kernel[
     store_matrix_d(c_ptr, d_reg, c_tile_row, c_tile_col, n)
 
 
-fn run_mma[
+def run_mma[
     in_dtype: DType,
     accum_dtype: DType,
     out_dtype: DType,
@@ -239,7 +239,7 @@ fn run_mma[
     assert_equal(errors, 0)
 
 
-fn run_mma[
+def run_mma[
     in_dtype: DType,
     mma_m: Int,
     mma_n: Int,
@@ -259,7 +259,7 @@ fn run_mma[
         )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         run_mma[.float32, 16, 16, 4](ctx)
 

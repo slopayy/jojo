@@ -66,18 +66,18 @@ struct PhaseAction(EnumLike, ImplicitlyCopyable, Movable):
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         return Int(self.value)
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
     ]:
         comptime assert False, "PhaseAction has no payload"
 
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self.value == other.value
 
 
@@ -104,7 +104,7 @@ struct PhaseStep(ImplicitlyCopyable, Movable):
     (`False`)."""
 
     @staticmethod
-    fn emit(
+    def emit(
         role: OpRole,
         *,
         subtile: Int = -1,
@@ -123,7 +123,7 @@ struct PhaseStep(ImplicitlyCopyable, Movable):
         )
 
     @staticmethod
-    fn barrier() -> Self:
+    def barrier() -> Self:
         """Emit an s_barrier infrastructure op."""
         return Self(
             action=PhaseAction.BARRIER,
@@ -135,7 +135,7 @@ struct PhaseStep(ImplicitlyCopyable, Movable):
         )
 
     @staticmethod
-    fn fence() -> Self:
+    def fence() -> Self:
         """Emit a schedule_barrier fence infrastructure op."""
         return Self(
             action=PhaseAction.FENCE,
@@ -147,7 +147,7 @@ struct PhaseStep(ImplicitlyCopyable, Movable):
         )
 
 
-fn apply_phase_recipe(
+def apply_phase_recipe(
     body: List[OpDesc],
     steps: List[PhaseStep],
     config: PipelineConfig,
@@ -218,7 +218,7 @@ fn apply_phase_recipe(
     return result^
 
 
-fn single_buffer_prologue_recipe() -> List[PhaseStep]:
+def single_buffer_prologue_recipe() -> List[PhaseStep]:
     """Recipe for single-buffer prologue.
 
     Sequence: load → store → barrier → load (prefetch) → LC frag → fence.
@@ -233,7 +233,7 @@ fn single_buffer_prologue_recipe() -> List[PhaseStep]:
     return steps^
 
 
-fn single_buffer_epilogue_recipe() -> List[PhaseStep]:
+def single_buffer_epilogue_recipe() -> List[PhaseStep]:
     """Recipe for single-buffer epilogue (2 drain passes).
 
     Drain 1: fence, non-LC frags, barrier, store, all computes, fence.
@@ -262,12 +262,12 @@ fn single_buffer_epilogue_recipe() -> List[PhaseStep]:
 # =============================================================================
 
 
-fn pipe_to_list[N: Int](p: Pipe[N]) -> List[OpDesc]:
+def pipe_to_list[N: Int](p: Pipe[N]) -> List[OpDesc]:
     """Convert a Pipe to a List[OpDesc]."""
     return List(length=N, fill_with=lambda (i: Int) -> OpDesc: p.ops[i])
 
 
-fn default_prologue(
+def default_prologue(
     body: List[OpDesc],
     config: PipelineConfig,
 ) -> List[ScheduleEntry]:
@@ -282,7 +282,7 @@ fn default_prologue(
     )
 
 
-fn default_kernel(body: List[OpDesc]) -> List[ScheduleEntry]:
+def default_kernel(body: List[OpDesc]) -> List[ScheduleEntry]:
     """Direct 1:1 mapping of body ops to kernel phase entries."""
     var ker = List[ScheduleEntry]()
     for i in range(len(body)):
@@ -297,7 +297,7 @@ fn default_kernel(body: List[OpDesc]) -> List[ScheduleEntry]:
     return ker^
 
 
-fn default_epilogue(
+def default_epilogue(
     body: List[OpDesc],
     config: PipelineConfig,
 ) -> List[ScheduleEntry]:
@@ -312,7 +312,7 @@ fn default_epilogue(
     )
 
 
-fn _strip_drain_fuse_blocks(
+def _strip_drain_fuse_blocks(
     blocks: List[MMABlockSpec],
     config: PipelineConfig,
 ) -> List[MMABlockSpec]:
@@ -408,7 +408,7 @@ fn _strip_drain_fuse_blocks(
     return out^
 
 
-fn _expand_epilogue_blocks(
+def _expand_epilogue_blocks(
     blocks: List[MMABlockSpec],
 ) -> List[ScheduleEntry]:
     """Expand stripped epilogue blocks to entries with trailing barrier."""
@@ -426,7 +426,7 @@ fn _expand_epilogue_blocks(
     return result^
 
 
-fn derive_epilogue_from_program(
+def derive_epilogue_from_program(
     program: PipelineProgram,
     config: PipelineConfig,
 ) -> List[ScheduleEntry]:
@@ -447,7 +447,7 @@ fn derive_epilogue_from_program(
 # =============================================================================
 
 
-fn _default_edge_rule() -> EdgeRule:
+def _default_edge_rule() -> EdgeRule:
     """Return an EdgeRule with all predicates at their "don't care" defaults."""
     return EdgeRule(
         producer_role=OpRole.NONE,
@@ -470,7 +470,7 @@ fn _default_edge_rule() -> EdgeRule:
     )
 
 
-fn double_buffer_edge_rules() -> List[EdgeRule]:
+def double_buffer_edge_rules() -> List[EdgeRule]:
     """5 rules encoding the 4 phases of double-buffer edge derivation.
 
     Phase 1: Register FLOW: fragment_load → compute (same-stage half,
@@ -558,7 +558,7 @@ fn double_buffer_edge_rules() -> List[EdgeRule]:
     return rules^
 
 
-fn single_buffer_edge_rules(config: PipelineConfig) -> List[EdgeRule]:
+def single_buffer_edge_rules(config: PipelineConfig) -> List[EdgeRule]:
     """8 rules encoding single-buffer structural dependencies.
 
     Rule 1: frag → compute (same subtile, non-lc, first match only)
@@ -647,7 +647,7 @@ fn single_buffer_edge_rules(config: PipelineConfig) -> List[EdgeRule]:
     return rules^
 
 
-fn apply_edge_rules(
+def apply_edge_rules(
     body: List[OpDesc],
     config: PipelineConfig,
     rules: List[EdgeRule],
@@ -668,7 +668,7 @@ fn apply_edge_rules(
         by_role.append(List[Int]())
 
     @inline(.always)
-    fn _role_idx(role: OpRole) -> Int:
+    def _role_idx(role: OpRole) -> Int:
         return role._value if role._value < 8 else 7
 
     # Per-op ordinal within its role (Nth occurrence).
@@ -692,12 +692,12 @@ fn apply_edge_rules(
 
     # Half assignment per op.
     @inline(.always)
-    fn _op_half(idx: Int) {half} -> Int:
+    def _op_half(idx: Int) {half} -> Int:
         return 0 if idx < half else 1
 
     # _in_half for Phase 1: op at idx is in the half that processes stage.
     @inline(.always)
-    fn _in_half(idx: Int, stage: Int) {half} -> Bool:
+    def _in_half(idx: Int, stage: Int) {half} -> Bool:
         return (stage == 0) == (idx < half)
 
     var edges = List[DepEdge]()
@@ -787,7 +787,7 @@ fn apply_edge_rules(
     return edges^
 
 
-fn derive_edges_from_ops(
+def derive_edges_from_ops(
     body: List[OpDesc],
     config: PipelineConfig,
 ) -> List[DepEdge]:
@@ -811,7 +811,7 @@ fn derive_edges_from_ops(
     return apply_edge_rules(body, config, double_buffer_edge_rules())
 
 
-fn derive_cross_stage_rotation_edges(body: List[OpDesc]) -> List[DepEdge]:
+def derive_cross_stage_rotation_edges(body: List[OpDesc]) -> List[DepEdge]:
     """Returns cross-partition FRAG→MMA + same-partition MMA→FRAG ANTI
     edges for cross-stage rotation patterns.
 
@@ -890,7 +890,7 @@ fn derive_cross_stage_rotation_edges(body: List[OpDesc]) -> List[DepEdge]:
     return edges^
 
 
-fn filter_spurious_cross_stage_flow(
+def filter_spurious_cross_stage_flow(
     raw_edges: List[DepEdge], body: List[OpDesc]
 ) -> List[DepEdge]:
     """Drops spurious same-partition FLOW edges that the default Phase 1
@@ -937,12 +937,12 @@ fn filter_spurious_cross_stage_flow(
     return edges^
 
 
-fn default_warp_stagger(prologue_len: Int) -> Int:
+def default_warp_stagger(prologue_len: Int) -> Int:
     """Default warp stagger: right after prologue."""
     return prologue_len + 1
 
 
-fn default_warp_stagger_double_buffer(body: List[OpDesc]) -> Int:
+def default_warp_stagger_double_buffer(body: List[OpDesc]) -> Int:
     """Count stage-0 prefetch loads in body for double-buffer warp stagger."""
     var count = 0
     for i in range(len(body)):
@@ -957,7 +957,7 @@ fn default_warp_stagger_double_buffer(body: List[OpDesc]) -> Int:
     return count
 
 
-fn derive_prologue_from_program(
+def derive_prologue_from_program(
     program: PipelineProgram,
     config: PipelineConfig,
     sched: ScheduleConfig = ScheduleConfig(),
@@ -990,7 +990,7 @@ fn derive_prologue_from_program(
     var slot = 0
 
     @inline(.always)
-    fn _emit(
+    def _emit(
         mut result: List[ScheduleEntry],
         op: OpDesc,
         mut slot: Int,
@@ -1005,14 +1005,14 @@ fn derive_prologue_from_program(
         )
         slot += 1
 
-    fn _vm_cost(op: OpDesc, config: PipelineConfig) -> Int:
+    def _vm_cost(op: OpDesc, config: PipelineConfig) -> Int:
         return config.vm_per_channel(op.channel)
 
     var num_blocks = len(program.blocks)
 
     # Helper to emit a global load as a prologue entry with the given k_offset.
     @inline(.always)
-    fn _emit_load(
+    def _emit_load(
         mut result: List[ScheduleEntry],
         gl: OpDesc,
         k_off: KOffsetKind,

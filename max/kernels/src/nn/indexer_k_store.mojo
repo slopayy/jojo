@@ -23,7 +23,7 @@ from linalg.fp4_utils import cast_fp32_to_fp4e2m1
 
 
 @inline(.always)
-fn _raw[
+def _raw[
     dtype: DType
 ](t: TileTensor[dtype, ...]) -> UnsafePointer[
     Scalar[dtype], MutUntrackedOrigin
@@ -39,7 +39,7 @@ fn _raw[
 
 
 @__llvm_metadata(MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](128))
-fn _indexer_k_store[
+def _indexer_k_store[
     fp4: Bool, ratio: Int
 ](
     keys: ImmPointer[SIMD[.bfloat16, 1], ImmutAnyOrigin],
@@ -130,7 +130,7 @@ fn _indexer_k_store[
             scales.unsafe_bitcast[Float32]()[unsafe_offset=0] = scale
 
 
-fn indexer_k_norm_rope_store[
+def indexer_k_norm_rope_store[
     fp4: Bool, ratio: Int
 ](
     keys: TileTensor[mut=False, .bfloat16, ...],

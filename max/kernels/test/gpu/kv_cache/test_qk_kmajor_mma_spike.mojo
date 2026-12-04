@@ -207,7 +207,7 @@ Stride ((k_dim, CM*k_dim), (1, gran))
 """
 
 
-fn cpu_qk_naive[
+def cpu_qk_naive[
     o_type: DType, ab_type: DType, M: Int, N: Int, D: Int
 ](
     O: TileTensor[
@@ -232,7 +232,7 @@ fn cpu_qk_naive[
 
 @__llvm_arg_metadata(q_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(k_tma_op, `nvvm.grid_constant`)
-fn qk_mma_kernel[
+def qk_mma_kernel[
     ab_type: DType,
     c_type: DType,
     q_tile_shape: Coord,
@@ -451,7 +451,7 @@ fn qk_mma_kernel[
                     )
 
 
-fn run_qk_spike[
+def run_qk_spike[
     use_native: Bool,
     swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_128B,
     M: Int = 64,
@@ -647,7 +647,7 @@ fn run_qk_spike[
     _ = o_ref^
 
 
-fn _print_layouts[mn: Int, k: Int]():
+def _print_layouts[mn: Int, k: Int]():
     """Host-side diagnostic: dump baseline / page-dense / true-chunk-inner
     k-major layouts, their derived SBO/LBO, and per-MMA_K offsets so the
     descriptor pairing can be debugged without guessing. Everything is evaluated
@@ -687,7 +687,7 @@ fn _print_layouts[mn: Int, k: Int]():
     )
 
 
-fn main() raises:
+def main() raises:
     comptime if not default_accelerator().is_nvidia_gpu():
         return
     with DeviceContext() as ctx:

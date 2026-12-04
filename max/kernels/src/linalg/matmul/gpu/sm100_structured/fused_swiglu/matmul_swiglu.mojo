@@ -44,7 +44,7 @@ from .matmul_swiglu_kernels import (
 )
 
 
-fn _blackwell_matmul_swiglu[
+def _blackwell_matmul_swiglu[
     transpose_b: Bool,
     *,
     config: FusedSwiGLUMatmulConfig[_, _, _, transpose_b],

@@ -38,7 +38,7 @@ from graph_utils import (
 comptime BLOCK_SIZE = 256
 
 
-fn bfs_kernel(
+def bfs_kernel(
     src_ptrs: UnsafePointer[UInt32, MutAnyOrigin],
     dst: UnsafePointer[UInt32, MutAnyOrigin],
     level: UnsafePointer[UInt32, MutAnyOrigin],
@@ -70,7 +70,7 @@ fn bfs_kernel(
                 curr_frontier[idx] = UInt32(neighbor)
 
 
-fn main() raises:
+def main() raises:
     print("Figure 18.12: Frontier-Based BFS")
     var ctx = DeviceContext()
 

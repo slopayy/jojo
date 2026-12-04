@@ -21,11 +21,11 @@ comptime NUM_WARMUP_ITERATIONS = 3
 comptime NUM_ITERATIONS = 1000
 
 
-fn empty_kernel():
+def empty_kernel():
     pass
 
 
-fn empty_kernel_many_params[
+def empty_kernel_many_params[
     layout_1: Layout,
     layout_2: Layout,
     layout_3: Layout,
@@ -39,15 +39,15 @@ fn empty_kernel_many_params[
     pass
 
 
-fn small_kernel(ptr: MutPointer[UInt64, MutAnyOrigin]):
+def small_kernel(ptr: MutPointer[UInt64, MutAnyOrigin]):
     _ = ptr[]
 
 
-fn bench_empty_launch_caller(mut m: Bench, ctx: DeviceContext) raises:
+def bench_empty_launch_caller(mut m: Bench, ctx: DeviceContext) raises:
     @inline(.always)
-    fn bench_empty_launch(mut b: Bencher) raises {imm}:
+    def bench_empty_launch(mut b: Bencher) raises {imm}:
         @inline(.always)
-        fn launch(ctx: DeviceContext) raises {imm}:
+        def launch(ctx: DeviceContext) raises {imm}:
             ctx.enqueue_function[empty_kernel](
                 grid_dim=Dim(1), block_dim=Dim(1)
             )
@@ -57,7 +57,7 @@ fn bench_empty_launch_caller(mut m: Bench, ctx: DeviceContext) raises:
     m.bench_function(bench_empty_launch, BenchId("bench_empty_launch"))
 
 
-fn bench_empty_launch_many_params_caller(
+def bench_empty_launch_many_params_caller(
     mut m: Bench, ctx: DeviceContext
 ) raises:
     comptime func_alias = empty_kernel_many_params[
@@ -73,8 +73,8 @@ fn bench_empty_launch_many_params_caller(
     ]
 
     @inline(.always)
-    fn bench_empty_launch_many_params(mut b: Bencher) raises {imm}:
-        fn launch() raises {imm}:
+    def bench_empty_launch_many_params(mut b: Bencher) raises {imm}:
+        def launch() raises {imm}:
             ctx.enqueue_function[func_alias](grid_dim=Dim(1), block_dim=Dim(1))
 
         b.iter(launch)
@@ -86,7 +86,7 @@ fn bench_empty_launch_many_params_caller(
     )
 
 
-fn bench_gpu_kernel_enqueue_caller(mut m: Bench, ctx: DeviceContext) raises:
+def bench_gpu_kernel_enqueue_caller(mut m: Bench, ctx: DeviceContext) raises:
     var size = 1
     var buf = ctx.create_buffer_sync[.uint64](size)
 
@@ -98,8 +98,8 @@ fn bench_gpu_kernel_enqueue_caller(mut m: Bench, ctx: DeviceContext) raises:
 
     # Benchmark Mojo function
     @inline(.always)
-    fn bench_gpu_kernel_enqueue(mut b: Bencher) raises {imm}:
-        fn launch() raises {imm}:
+    def bench_gpu_kernel_enqueue(mut b: Bencher) raises {imm}:
+        def launch() raises {imm}:
             for _ in range(NUM_KERNELS_PER_ITERATION):
                 ctx.enqueue_function[small_kernel](
                     buf, grid_dim=Dim(1), block_dim=Dim(1)
@@ -113,7 +113,7 @@ fn bench_gpu_kernel_enqueue_caller(mut m: Bench, ctx: DeviceContext) raises:
     )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         var m = Bench(
             BenchConfig(

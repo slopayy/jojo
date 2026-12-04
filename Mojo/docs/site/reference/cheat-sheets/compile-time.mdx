@@ -119,21 +119,21 @@ type. Parameterized code adapts to any shape.
 
 </Panel>
 
-<Panel title="Run code at compile time" summary="non-raising fn, no marker">
+<Panel title="Run code at compile time" summary="any function, no marker">
 
 ```mojo
-fn meters(ft: Float64) -> Float64:
+def meters(ft: Float64) -> Float64:
     return ft * 0.3048
-comptime track = meters(100.0)
+comptime track = meters(100.0) # runs while compiling
 ```
 
 Move work to compile time. Run expensive computation once while compiling
 for fixed and free runtime access.
 
 ```mojo
-fn slow_calc() -> Float64:
-    ...
-comptime FACTOR = slow_calc()
+def slow_calc() -> Float64:
+    ... # an expensive calculation
+comptime FACTOR = slow_calc() # compute at compile time
 ```
 
 For tables and other compile-time data, `global_constant[]()` gives O(1)

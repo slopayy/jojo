@@ -30,7 +30,7 @@ from linalg.matmul.gpu.amd.blockwise_scaled_fp8_grouped_matmul_amd import (
 from std.utils.index import Index
 
 
-fn _median(var xs: List[Float64]) -> Float64:
+def _median(var xs: List[Float64]) -> Float64:
     for i in range(len(xs)):
         var min_j = i
         for j in range(i + 1, len(xs)):
@@ -42,7 +42,7 @@ fn _median(var xs: List[Float64]) -> Float64:
     return xs[len(xs) // 2]
 
 
-fn bench_grouped_shape[
+def bench_grouped_shape[
     c_type: DType,
     num_experts: Int,
     N: Int,
@@ -113,7 +113,7 @@ fn bench_grouped_shape[
     var a_off_dev = TileTensor(a_off_buf, row_major(Coord(num_active + 1)))
     var eids_dev = TileTensor(eids_buf, row_major(Coord(num_active)))
 
-    fn run_mine(c: DeviceContext) raises {imm}:
+    def run_mine(c: DeviceContext) raises {imm}:
         blockwise_scaled_fp8_grouped_matmul_amd[
             transpose_b=transpose_b,
             N_SCALE=BLOCK_SCALE_N,
@@ -131,7 +131,7 @@ fn bench_grouped_shape[
             ctx=c,
         )
 
-    fn run_naive(c: DeviceContext) raises {imm}:
+    def run_naive(c: DeviceContext) raises {imm}:
         naive_blockwise_scaled_fp8_grouped_matmul[
             BLOCK_DIM_M=16,
             BLOCK_DIM_N=16,
@@ -197,7 +197,7 @@ fn bench_grouped_shape[
     )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # GLM gate_up prefill: 16384 tokens, N=4096, K=6144.
         bench_grouped_shape[.bfloat16, num_experts=8, N=4096, K=6144](

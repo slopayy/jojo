@@ -324,7 +324,7 @@ trait SwiGLUOutput(DevicePassable, TrivialRegisterPassable):
     comptime SfVectorSize: Int
     comptime Activation: swiglu_activation_type
 
-    fn store_packed_byte(self, m: Int, byte_pos: Int, val: UInt8):
+    def store_packed_byte(self, m: Int, byte_pos: Int, val: UInt8):
         """Store one output byte at GMEM (m, byte_pos).
 
         Args:
@@ -334,7 +334,7 @@ trait SwiGLUOutput(DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn store_packed_word(self, m: Int, byte_pos: Int, val: UInt32):
+    def store_packed_word(self, m: Int, byte_pos: Int, val: UInt32):
         """Store one 4-byte word at GMEM (m, byte_pos). `byte_pos` and
         the row stride must both be 4-byte aligned so this emits one
         ST.GLOBAL.B32 vs four scalar byte stores.
@@ -347,7 +347,7 @@ trait SwiGLUOutput(DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn set_sf(
+    def set_sf(
         self,
         m: Int,
         post_col: Int,
@@ -363,7 +363,7 @@ trait SwiGLUOutput(DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn input_scale(self, active_expert_idx: Int) -> Float32:
+    def input_scale(self, active_expert_idx: Int) -> Float32:
         """Read per-active-expert input scale (`tensor_sf` in ep_comm).
         Unused for MXFP8 (gated out by the kernel).
 
@@ -373,7 +373,7 @@ trait SwiGLUOutput(DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn pad_sf_zero_block(
+    def pad_sf_zero_block(
         self,
         sf_block_base: Int,
         tokens_e: Int,
@@ -428,27 +428,27 @@ struct NullSwiGLUOutput[
     comptime device_type: AnyType = Self
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         pass
 
     @inline(.always)
-    fn store_packed_byte(self, m: Int, byte_pos: Int, val: UInt8):
+    def store_packed_byte(self, m: Int, byte_pos: Int, val: UInt8):
         pass
 
     @inline(.always)
-    fn store_packed_word(self, m: Int, byte_pos: Int, val: UInt32):
+    def store_packed_word(self, m: Int, byte_pos: Int, val: UInt32):
         pass
 
     @inline(.always)
-    fn set_sf(self, m: Int, post_col: Int, sf: Scalar[Self.SfDtype]):
+    def set_sf(self, m: Int, post_col: Int, sf: Scalar[Self.SfDtype]):
         pass
 
     @inline(.always)
-    fn input_scale(self, active_expert_idx: Int) -> Float32:
+    def input_scale(self, active_expert_idx: Int) -> Float32:
         return Float32(0.0)
 
     @inline(.always)
-    fn pad_sf_zero_block(
+    def pad_sf_zero_block(
         self,
         sf_block_base: Int,
         tokens_e: Int,
@@ -457,13 +457,13 @@ struct NullSwiGLUOutput[
     ):
         pass
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         pass
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "NullSwiGLUOutput"
 
 
@@ -520,7 +520,7 @@ struct RealSwiGLUOutput[
     var c_input_scales_ptr: UnsafePointer[Float32, ImmutAnyOrigin]
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         c_packed_ptr: UnsafePointer[UInt8, MutAnyOrigin],
         c_swiglu_scales_ptr: UnsafePointer[
@@ -533,12 +533,12 @@ struct RealSwiGLUOutput[
         self.c_input_scales_ptr = c_input_scales_ptr
 
     @inline(.always)
-    fn store_packed_byte(self, m: Int, byte_pos: Int, val: UInt8):
+    def store_packed_byte(self, m: Int, byte_pos: Int, val: UInt8):
         # c_packed shape (M_total, c_packed_row_stride), row-major.
         self.c_packed_ptr.store(m * Self.c_packed_row_stride + byte_pos, val)
 
     @inline(.always)
-    fn store_packed_word(self, m: Int, byte_pos: Int, val: UInt32):
+    def store_packed_word(self, m: Int, byte_pos: Int, val: UInt32):
         # Caller guarantees `byte_pos` and `c_packed_row_stride` are
         # multiples of 4 so PTX lowers to one ST.GLOBAL.B32.
         self.c_packed_ptr.bitcast[UInt32]().store(
@@ -546,7 +546,7 @@ struct RealSwiGLUOutput[
         )
 
     @inline(.always)
-    fn set_sf(
+    def set_sf(
         self,
         m: Int,
         post_col: Int,
@@ -569,11 +569,11 @@ struct RealSwiGLUOutput[
         self.c_swiglu_scales_ptr.store(linear_idx, sf)
 
     @inline(.always)
-    fn input_scale(self, active_expert_idx: Int) -> Float32:
+    def input_scale(self, active_expert_idx: Int) -> Float32:
         return self.c_input_scales_ptr[active_expert_idx]
 
     @inline(.always)
-    fn pad_sf_zero_block(
+    def pad_sf_zero_block(
         self,
         sf_block_base: Int,
         tokens_e: Int,
@@ -608,13 +608,13 @@ struct RealSwiGLUOutput[
             ) * SF_ATOM_K
             ptr_u32.store(byte_idx // 4, UInt32(0))
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "RealSwiGLUOutput"
 
 
@@ -1165,7 +1165,7 @@ struct Grouped1D1DMatmulKernel[
     # ========== Validation ==========
 
     @staticmethod
-    fn validate_config():
+    def validate_config():
         """Compile-time validation of kernel configuration."""
         comptime assert block_scaled_operands_compatible[
             Self.a_type, Self.b_type
@@ -1198,7 +1198,7 @@ struct Grouped1D1DMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn init_barriers(
+    def init_barriers(
         elect_one_warp: Bool,
         elect_one_thread: Bool,
         a_tma_op: Self.ATmaOp,
@@ -1269,7 +1269,7 @@ struct Grouped1D1DMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn _load_sched_ctx(
+    def _load_sched_ctx(
         ref[AddressSpace.SHARED] smem: Self.SmemType, slot_idx: Int
     ) -> GroupedWorkContext1D1D:
         var s_m: UInt32 = 0
@@ -1302,7 +1302,7 @@ struct Grouped1D1DMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn _consume_sched_ctx(
+    def _consume_sched_ctx(
         ref[AddressSpace.SHARED] smem: Self.SmemType,
         mut sched_ci: Int,
         mut sched_phase: UInt32,
@@ -1319,7 +1319,7 @@ struct Grouped1D1DMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn _compute_iter0_ctx(
+    def _compute_iter0_ctx(
         num_active_experts: Int,
         a_offsets: Self.OffsetsTile,
         expert_ids: Self.ExpertIdsTile,
@@ -1367,7 +1367,7 @@ struct Grouped1D1DMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn _sched_terminal_slot() -> SchedulerSlot:
+    def _sched_terminal_slot() -> SchedulerSlot:
         return SchedulerSlot(
             UInt32(0),
             UInt32(0),
@@ -1381,7 +1381,7 @@ struct Grouped1D1DMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn _ctx_to_sched_slot(ctx: GroupedWorkContext1D1D) -> SchedulerSlot:
+    def _ctx_to_sched_slot(ctx: GroupedWorkContext1D1D) -> SchedulerSlot:
         """Convert a work context into a scheduler slot."""
         if ctx.is_done():
             return Self._sched_terminal_slot()
@@ -1398,7 +1398,7 @@ struct Grouped1D1DMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn _compute_sched_slot(
+    def _compute_sched_slot(
         ref[AddressSpace.SHARED] smem: Self.SmemType,
         num_active_experts: Int,
         a_offsets: Self.OffsetsTile,
@@ -1488,7 +1488,7 @@ struct Grouped1D1DMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn _publish_sched_slot(
+    def _publish_sched_slot(
         ref[AddressSpace.SHARED] smem: Self.SmemType,
         slot_idx: Int,
         sched_slot: SchedulerSlot,
@@ -1507,7 +1507,7 @@ struct Grouped1D1DMatmulKernel[
     @__llvm_arg_metadata(sfa_tma_op, `nvvm.grid_constant`)
     @__llvm_arg_metadata(sfb_tma_op, `nvvm.grid_constant`)
     @__name(StaticString(Self.config.get_kernel_name()))
-    fn run(
+    def run(
         # Grid-constant TMA descriptors
         a_tma_op: Self.ATmaOp,
         b_tma_op: Self.BTmaOp,
@@ -2691,7 +2691,7 @@ struct Grouped1D1DMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn _sfb_load_to_tmem(
+    def _sfb_load_to_tmem(
         sfb_tiles: Self.SmemType.Core.SFBTileArray,
         tmem_region: Self.TmemRegion,
         stage: UInt32,
@@ -2793,7 +2793,7 @@ struct Grouped1D1DMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn _get_sf_coords(
+    def _get_sf_coords(
         m_coord: UInt32,
         n_coord: UInt32,
         expert_id: Int32,
@@ -2826,7 +2826,7 @@ struct Grouped1D1DMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn load_input_tiles[
+    def load_input_tiles[
         tiles_origin: MutOrigin,
         //,
         split_txn: Bool = False,
@@ -3139,7 +3139,7 @@ struct Grouped1D1DMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn _compute_sfb_tmem_adj(
+    def _compute_sfb_tmem_adj(
         m_coord: UInt32, n_coord: UInt32, m_start: UInt32
     ) -> UInt32:
         """Compute SFB TMEM column adjustment for MMA_N < SF_MN_GROUP_SIZE.
@@ -3173,7 +3173,7 @@ struct Grouped1D1DMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn mma[
+    def mma[
         tiles_origin: MutOrigin,
         //,
     ](
@@ -3251,7 +3251,7 @@ struct Grouped1D1DMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn _swiglu_quant_epilogue_body(
+    def _swiglu_quant_epilogue_body(
         c_tiles: Self.SmemType.Core.CTileArray,
         output_stage: Self.TileWriterType.Stage,
         m_abs: UInt32,
@@ -4000,7 +4000,7 @@ struct Grouped1D1DMatmulKernel[
         # bf16 SMEM scratchpad is byte-identical to the standalone
         # matmul's BF16 GMEM output (chain reference).
         @inline(.always)
-        fn store_scaled_pair(
+        def store_scaled_pair(
             smem_idx_a: UInt32,
             smem_idx_b: UInt32,
             pair_fp32: SIMD[Self.accum_type, 2],
@@ -4307,7 +4307,7 @@ struct Grouped1D1DMatmulKernel[
 
     @staticmethod
     @inline(.always)
-    fn epilogue(
+    def epilogue(
         c_tiles: Self.SmemType.Core.CTileArray,
         c_tma_op: Self.CTmaOp,
         c_device: Self.CDeviceTile,

@@ -22,7 +22,7 @@ from linalg.fp8_quantization import naive_blockwise_scaled_fp8_matmul
 from std.utils.index import Index, IndexList
 
 
-fn test_naive_blockwise_fp8_matmul[
+def test_naive_blockwise_fp8_matmul[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -200,7 +200,7 @@ fn test_naive_blockwise_fp8_matmul[
     )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime for transpose_b in range(0, 2):
             test_naive_blockwise_fp8_matmul[

@@ -43,7 +43,7 @@ from .gpu import _matmul_gpu
 
 
 @inline(.always)
-fn matmul[
+def matmul[
     transpose_a: Bool = False,
     transpose_b: Bool = False,
     b_packed: Bool = False,
@@ -114,7 +114,7 @@ fn matmul[
             return
 
         @inline(.always)
-        fn description_fn() {imm} -> String:
+        def description_fn() {imm} -> String:
             var shape = GemmShape.get[transpose_b](c, a, b)
             # fmt: off
             return String(
@@ -154,7 +154,7 @@ fn matmul[
             return
 
         @inline(.always)
-        fn cpu_description_fn() {imm} -> String:
+        def cpu_description_fn() {imm} -> String:
             var shape = GemmShape.get[transpose_b](c, a, b)
             # fmt: off
             return String(
@@ -186,7 +186,7 @@ fn matmul[
             # Wrap it around an epilogue lambda instead.
             @__parameter
             @inline(.always)
-            fn compute_lambda_wrapper[
+            def compute_lambda_wrapper[
                 _type: DType, _width: SIMDLength, *, alignment: Int = 1
             ](coords: Coord, val: SIMD[_type, _width]):
                 comptime assert (

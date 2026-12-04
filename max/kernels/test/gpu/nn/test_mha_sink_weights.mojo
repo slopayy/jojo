@@ -35,7 +35,7 @@ from nn.attention.mha_mask import CausalMask
 from std.utils.numerics import min_or_neg_inf
 
 
-fn test[
+def test[
     qkv_type: DType,
     mask_type: DType,
     depth: Int,
@@ -224,7 +224,7 @@ fn test[
     _ = sink_device_ptr
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # gpt-oss shapes: num_heads=64, num_kv_heads=8, head_dim=64
         # group = num_heads / num_kv_heads = 8

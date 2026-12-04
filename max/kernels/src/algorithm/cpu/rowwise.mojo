@@ -116,12 +116,12 @@ struct SerialReducer(Reducer, TrivialRegisterPassable):
     accumulator into the scalar `acc` field exposed to bodies)."""
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         """Initializes the stateless single-participant reducer."""
         pass
 
     @inline(.always)
-    fn sum[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
+    def sum[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
         """Returns `val` unchanged — nothing to sum across on CPU.
 
         Parameters:
@@ -136,7 +136,7 @@ struct SerialReducer(Reducer, TrivialRegisterPassable):
         return val
 
     @inline(.always)
-    fn max[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
+    def max[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
         """Returns `val` unchanged — nothing to combine across on CPU.
 
         Parameters:
@@ -151,7 +151,7 @@ struct SerialReducer(Reducer, TrivialRegisterPassable):
         return val
 
     @inline(.always)
-    fn min[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
+    def min[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
         """Returns `val` unchanged — nothing to combine across on CPU.
 
         Parameters:
@@ -166,7 +166,7 @@ struct SerialReducer(Reducer, TrivialRegisterPassable):
         return val
 
     @inline(.always)
-    fn generic[S: ReduceOp](self, mut state: S):
+    def generic[S: ReduceOp](self, mut state: S):
         """No-op cross-thread combine — one worker per output on CPU.
 
         Parameters:
@@ -184,7 +184,7 @@ struct SerialReducer(Reducer, TrivialRegisterPassable):
 
 
 @inline(.always)
-fn _simd_walk_unrolled[
+def _simd_walk_unrolled[
     W: Int,
     rank: Int,
     //,
@@ -219,7 +219,7 @@ fn _simd_walk_unrolled[
 
 
 @inline(.always)
-fn _simd_walk_unrolled[
+def _simd_walk_unrolled[
     State: ReduceOp,
     W: Int,
     rank: Int,
@@ -258,7 +258,7 @@ fn _simd_walk_unrolled[
 
 
 @inline(.always)
-fn reduce[
+def reduce[
     params: ContextParams,
     rank: Int,
     //,
@@ -310,7 +310,7 @@ fn reduce[
 
 
 @inline(.always)
-fn reduce[
+def reduce[
     State: ReduceOp,
     params: ContextParams,
     rank: Int,
@@ -395,7 +395,7 @@ fn reduce[
 
 
 @inline(.always)
-fn pjoin[
+def pjoin[
     State: ReduceOp,
     params: ContextParams,
     //,
@@ -468,7 +468,7 @@ fn pjoin[
 
 
 @inline(.always)
-fn once[
+def once[
     Emit: ImplicitlyCopyable & RegisterPassable & (def() -> None),
     params: ContextParams,
     //,
@@ -507,7 +507,7 @@ fn once[
 
 
 @inline(.always)
-fn pointwise_splitk_store_partial[
+def pointwise_splitk_store_partial[
     State: ReduceOp, params: ContextParams, //
 ](mut state: State, ctx: Context[params], reduce_index: Int):
     """Stores this worker's raw width-1 partial for reduce `reduce_index`.
@@ -533,7 +533,7 @@ fn pointwise_splitk_store_partial[
 
 
 @inline(.always)
-fn pointwise_splitk_combine[
+def pointwise_splitk_combine[
     params: ContextParams, //, State: ReduceOp
 ](ctx: Context[params], reduce_index: Int) -> State:
     """Joins the row's `num_splits` partials for reduce `reduce_index` into
@@ -562,7 +562,7 @@ fn pointwise_splitk_combine[
 # ===-----------------------------------------------------------------------===#
 
 
-fn launch[
+def launch[
     Body: RowBody,
     //,
     axis: Int,
@@ -704,7 +704,7 @@ fn launch[
                 for phase in range(num_phases):
 
                     @inline(.always)
-                    fn phase_worker(
+                    def phase_worker(
                         w: Int,
                     ) {
                         var phased_buf, var num_splits, var phase, var body, imm
@@ -767,7 +767,7 @@ fn launch[
             unsafe_memset_zero(counters_buf, num_outputs)
 
             @inline(.always)
-            fn split_worker(
+            def split_worker(
                 w: Int,
             ) {
                 var partials_buf,
@@ -805,9 +805,9 @@ fn launch[
             var chunk = ceildiv(num_outputs, actual_workers)
 
             @inline(.always)
-            fn run_coop[params: ContextParams]() {imm}:
+            def run_coop[params: ContextParams]() {imm}:
                 @inline(.always)
-                fn row_worker(w: Int) {var body, imm}:
+                def row_worker(w: Int) {var body, imm}:
                     var start = w * chunk
                     var end = _min((w + 1) * chunk, num_outputs)
                     if start >= end:
@@ -883,7 +883,7 @@ fn launch[
         )
 
         @inline(.always)
-        fn slice_worker(w: Int) {var body, imm}:
+        def slice_worker(w: Int) {var body, imm}:
             var s_start = w * chunk
             var s_end = _min((w + 1) * chunk, slice_size)
             if s_start >= s_end:

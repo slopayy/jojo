@@ -22,7 +22,7 @@ from std.memory.unsafe import bitcast
 # ===-----------------------------------------------------------------------===#
 
 
-fn _neon_dotprod[
+def _neon_dotprod[
     a_type: DType, b_type: DType, c_type: DType, width: SIMDLength
 ](
     c: SIMD[c_type, width],
@@ -33,7 +33,7 @@ fn _neon_dotprod[
     comptime assert width == 4
 
     @inline(.always)
-    fn call_intrinsic[intrin: StaticString]() {imm} -> SIMD[c_type, width]:
+    def call_intrinsic[intrin: StaticString]() {imm} -> SIMD[c_type, width]:
         return llvm_intrinsic[intrin, SIMD[c_type, width]](c, a, b)
 
     comptime if a_type == .uint8 and b_type == .uint8:
@@ -44,7 +44,7 @@ fn _neon_dotprod[
         comptime assert False, "unsupported A and B types"
 
 
-fn _neon_dotprod_lane[
+def _neon_dotprod_lane[
     lane: Int,
     a_type: DType,
     b_type: DType,
@@ -71,7 +71,7 @@ fn _neon_dotprod_lane[
 # ===-----------------------------------------------------------------------===#
 
 
-fn _neon_matmul[
+def _neon_matmul[
     a_type: DType, b_type: DType, c_type: DType, width: SIMDLength
 ](
     c: SIMD[c_type, width],
@@ -82,7 +82,7 @@ fn _neon_matmul[
     comptime assert width == 4
 
     @inline(.always)
-    fn call_intrinsic[intrin: StaticString]() {imm} -> SIMD[c_type, width]:
+    def call_intrinsic[intrin: StaticString]() {imm} -> SIMD[c_type, width]:
         return llvm_intrinsic[intrin, SIMD[c_type, width]](c, a, b)
 
     comptime if a_type == .uint8 and b_type == .uint8:

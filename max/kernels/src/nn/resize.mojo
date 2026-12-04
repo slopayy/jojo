@@ -48,16 +48,16 @@ struct CoordinateTransformationMode(ImplicitlyCopyable):
     comptime HalfPixel1D = CoordinateTransformationMode(3)
 
     @inline(.always)
-    fn __init__(out self, value: Int):
+    def __init__(out self, value: Int):
         self.value = value
 
     @inline(.always)
-    fn __eq__(self, other: CoordinateTransformationMode) -> Bool:
+    def __eq__(self, other: CoordinateTransformationMode) -> Bool:
         return self.value == other.value
 
 
 @inline(.always)
-fn coord_transform[
+def coord_transform[
     mode: CoordinateTransformationMode
 ](out_coord: Int, in_dim: Int, out_dim: Int, scale: Float32) -> Float32:
     """Maps an output coordinate to an input coordinate according to the given transformation mode.
@@ -122,15 +122,15 @@ struct RoundMode(ImplicitlyCopyable):
     comptime Ceil = RoundMode(3)
 
     @inline(.always)
-    fn __init__(out self, value: Int):
+    def __init__(out self, value: Int):
         self.value = value
 
     @inline(.always)
-    fn __eq__(self, other: RoundMode) -> Bool:
+    def __eq__(self, other: RoundMode) -> Bool:
         return self.value == other.value
 
 
-fn _check_resize_shapes[
+def _check_resize_shapes[
     in_dtype: DType, out_dtype: DType, //
 ](input: TileTensor[in_dtype, ...], output: TileTensor[out_dtype, ...],):
     """Checks the shape relationship every resize mode requires.
@@ -155,7 +155,7 @@ fn _check_resize_shapes[
 
 
 @inline(.always)
-fn _axis_scale(in_dim: Int, out_dim: Int) -> Float32:
+def _axis_scale(in_dim: Int, out_dim: Int) -> Float32:
     """Returns the scale of one resize axis: its output size over its input
     size.
 
@@ -173,7 +173,7 @@ fn _axis_scale(in_dim: Int, out_dim: Int) -> Float32:
 
 
 @inline(.always)
-fn _round_coordinate[
+def _round_coordinate[
     round_mode: RoundMode, dtype: DType
 ](val: Scalar[dtype]) -> Scalar[dtype]:
     """Rounds a fractional coordinate to an integer index the way
@@ -204,7 +204,7 @@ fn _round_coordinate[
 
 
 @inline(.always)
-fn _nearest_source_index[
+def _nearest_source_index[
     coordinate_transformation_mode: CoordinateTransformationMode,
     round_mode: RoundMode,
 ](out_coord: Int, in_dim: Int, out_dim: Int, scale: Float32) -> Int:
@@ -243,7 +243,7 @@ fn _nearest_source_index[
     )
 
 
-fn resize_nearest_neighbor[
+def resize_nearest_neighbor[
     coordinate_transformation_mode: CoordinateTransformationMode,
     round_mode: RoundMode,
     dtype: DType,
@@ -350,7 +350,7 @@ fn resize_nearest_neighbor[
 
             if all_pow2_runtime:
 
-                fn nn_shift[
+                def nn_shift[
                     simd_width: Int, alignment: Int = 1
                 ](out_coords: Coord) {var}:
                     var in_coords = IndexList[input.rank](0)
@@ -377,7 +377,7 @@ fn resize_nearest_neighbor[
                 )
             else:
 
-                fn nn_div[
+                def nn_div[
                     simd_width: Int, alignment: Int = 1
                 ](out_coords: Coord) {var}:
                     var in_coords = IndexList[input.rank](0)
@@ -403,7 +403,7 @@ fn resize_nearest_neighbor[
             return
 
     @inline(.always)
-    fn round[dtype: DType](val: Scalar[dtype]) -> Scalar[dtype]:
+    def round[dtype: DType](val: Scalar[dtype]) -> Scalar[dtype]:
         comptime match round_mode:
             case .HalfDown:
                 return ceil(val - 0.5)
@@ -417,7 +417,7 @@ fn resize_nearest_neighbor[
                 comptime assert False, "round_mode not implemented"
 
     @inline(.always)
-    fn source_index(
+    def source_index(
         out_coord: Int, in_dim: Int, out_dim: Int, scale: Float32
     ) -> Int:
         # Floor with half_pixel maps the first output coordinate of an
@@ -439,7 +439,7 @@ fn resize_nearest_neighbor[
     # Every lane of a vector shares its outer coordinates, so the outer source
     # indices are computed once per vector and only the innermost axis is
     # gathered per lane. The innermost output axis is contiguous.
-    fn nn_interpolate[
+    def nn_interpolate[
         simd_width: Int, alignment: Int = 1
     ](out_coords: Coord) {var}:
         comptime last = input.rank - 1
@@ -481,7 +481,7 @@ fn resize_nearest_neighbor[
 
 
 @inline(.always)
-fn linear_filter(x: Float32) -> Float32:
+def linear_filter(x: Float32) -> Float32:
     """This is a tent filter.
 
     f(x) = 1 + x, x < 0
@@ -503,7 +503,7 @@ the antialiased filter."""
 
 
 @inline(.always)
-fn cubic_filter(x: Float32, a: Float32) -> Float32:
+def cubic_filter(x: Float32, a: Float32) -> Float32:
     """Evaluates the Keys cubic convolution filter.
 
     A more negative `a` gives a sharper result.
@@ -524,7 +524,7 @@ fn cubic_filter(x: Float32, a: Float32) -> Float32:
 
 
 @inline(.always)
-fn interpolate_point_1d[
+def interpolate_point_1d[
     InputLayoutType: TensorLayout,
     //,
     coordinate_transformation_mode: CoordinateTransformationMode,
@@ -586,7 +586,7 @@ fn interpolate_point_1d[
     output.raw_store(out_idx, (acc / sum).cast[dtype]())
 
 
-fn resize_linear[
+def resize_linear[
     coordinate_transformation_mode: CoordinateTransformationMode,
     antialias: Bool,
     dtype: DType,
@@ -695,7 +695,7 @@ fn resize_linear[
     _ = tmp_buffer2^
 
 
-fn resize_linear_gpu[
+def resize_linear_gpu[
     coordinate_transformation_mode: CoordinateTransformationMode,
     antialias: Bool,
     dtype: DType,
@@ -736,7 +736,7 @@ fn resize_linear_gpu[
 
     if len(resize_dims) == 0:
 
-        fn copy[simd_width: Int, alignment: Int = 1](coords: Coord) {var}:
+        def copy[simd_width: Int, alignment: Int = 1](coords: Coord) {var}:
             output.raw_store(
                 output.layout(coords), input.raw_load(input.layout(coords))
             )
@@ -764,7 +764,7 @@ fn resize_linear_gpu[
         var out_buf = TileTensor(out_ptr, row_major(Coord(out_shape)))
         var scale = scales[resize_dim]
 
-        fn interpolate[
+        def interpolate[
             simd_width: Int, alignment: Int = 1
         ](coords: Coord) {var}:
             interpolate_point_1d[
@@ -789,7 +789,7 @@ fn resize_linear_gpu[
     _ = scratch^
 
 
-fn resize_cubic[
+def resize_cubic[
     in_dtype: DType, //
 ](input: ImmTileTensor[in_dtype, ...], output: MutTileTensor[.float32, ...],):
     """Resizes the height and width of an `[outer, H, W, inner]` tensor with
@@ -884,7 +884,7 @@ struct _AxisTaps(Movable):
     var coeffs: List[Float32]
     var max_count: Int
 
-    fn __init__(out self, in_dim: Int, out_dim: Int):
+    def __init__(out self, in_dim: Int, out_dim: Int):
         """Builds the taps of a resize of in_dim inputs to out_dim: the
         normalized weights of a cubic window around each output's center,
         stretched by the downscale factor. Equal sizes give each output one
@@ -930,29 +930,29 @@ struct _AxisTaps(Movable):
                     self.coeffs[k] /= sum
             self._add_output(first)
 
-    fn _add_output(mut self, start: Int):
+    def _add_output(mut self, start: Int):
         """Ends the next output's taps at the end of coeffs."""
         self.start.append(start)
         self.offset.append(len(self.coeffs))
         self.max_count = max(self.max_count, self.count_of(len(self.start) - 1))
 
     @inline(.always)
-    fn start_of(self, i: Int) -> Int:
+    def start_of(self, i: Int) -> Int:
         """Returns the first input that output i reads."""
         return self.start.unsafe_get(i)
 
     @inline(.always)
-    fn count_of(self, i: Int) -> Int:
+    def count_of(self, i: Int) -> Int:
         """Returns how many inputs output i reads."""
         return self.offset.unsafe_get(i + 1) - self.offset.unsafe_get(i)
 
     @inline(.always)
-    fn end_of(self, i: Int) -> Int:
+    def end_of(self, i: Int) -> Int:
         """Returns the input after the last one output i reads."""
         return self.start_of(i) + self.count_of(i)
 
     @inline(.always)
-    fn weights(self, i: Int) -> Span[Float32, origin_of(self.coeffs)]:
+    def weights(self, i: Int) -> Span[Float32, origin_of(self.coeffs)]:
         """Returns the weights of output i, one per input it reads."""
         return Span(self.coeffs).unsafe_subspan(
             offset=self.offset.unsafe_get(i), length=self.count_of(i)
@@ -960,7 +960,7 @@ struct _AxisTaps(Movable):
 
 
 @inline(.always)
-fn _half_pixel_center(i: Int, in_dim: Int, out_dim: Int) -> Float32:
+def _half_pixel_center(i: Int, in_dim: Int, out_dim: Int) -> Float32:
     """Returns the center of output i in input pixels.
 
     It multiplies by the input-to-output ratio in float32, as torch does.
@@ -970,14 +970,14 @@ fn _half_pixel_center(i: Int, in_dim: Int, out_dim: Int) -> Float32:
 
 
 @inline(.always)
-fn _window_edge(x: Float32) -> Int:
+def _window_edge(x: Float32) -> Int:
     """Rounds a window edge, center - support or center + support, to the
     input index it starts or ends at. The shift is in float64."""
     return Int(Float64(x) + 0.5)
 
 
 @inline(.always)
-fn _tap_offset(pos: Int, center: Float32, inv_stretch: Float32) -> Float32:
+def _tap_offset(pos: Int, center: Float32, inv_stretch: Float32) -> Float32:
     """Returns the signed distance from center to input pos, in filter units.
     The subtraction is in float32, and the shift and the stretch are in
     float64."""
@@ -987,7 +987,7 @@ fn _tap_offset(pos: Int, center: Float32, inv_stretch: Float32) -> Float32:
 
 
 @inline(.always)
-fn _weighted_row_sum[
+def _weighted_row_sum[
     wraps: Bool
 ](
     taps: _AxisTaps,
@@ -1039,7 +1039,7 @@ fn _weighted_row_sum[
         c += 1
 
 
-fn _lane_group_mask[
+def _lane_group_mask[
     width: Int, *, halves: Bool, high: Bool
 ]() -> IndexList[width]:
     """Returns a two-vector shuffle that works within each group of 4 lanes.
@@ -1060,7 +1060,7 @@ fn _lane_group_mask[
 
 
 @inline(.always)
-fn _load_lane_groups[
+def _load_lane_groups[
     dtype: DType, //, width: Int
 ](src: TileTensor[dtype, ...], row: Int, col: Int) -> SIMD[dtype, width]:
     """Loads columns [col, col + 4) of rows row, row + 4, ... into
@@ -1077,7 +1077,7 @@ fn _load_lane_groups[
 
 
 @inline(.always)
-fn _load_transposed[
+def _load_transposed[
     dtype: DType, //, width: Int
 ](src: TileTensor[dtype, ...], row: Int, col: Int) -> Array[
     SIMD[dtype, width], width
@@ -1112,7 +1112,7 @@ fn _load_transposed[
 
 
 @inline(.always)
-fn _move_block[
+def _move_block[
     to_tile: Bool
 ](
     src: TileTensor[.float32, ...],
@@ -1133,7 +1133,7 @@ fn _move_block[
 
 
 @inline(.always)
-fn _move_columns[
+def _move_columns[
     to_tile: Bool
 ](
     src: TileTensor[.float32, ...],
@@ -1175,7 +1175,7 @@ fn _move_columns[
 
 
 @inline(.always)
-fn _add_tap[
+def _add_tap[
     n: Int, //, channels: Int, first: Int
 ](
     mut acc: Array[SIMD[.float32, _WIDTH], n],
@@ -1194,7 +1194,7 @@ fn _add_tap[
         )
 
 
-fn _tap_pixels(channels: Int) -> Int:
+def _tap_pixels(channels: Int) -> Int:
     """Returns how many outputs a transposed pass interleaves, which keeps 4
     to 8 accumulators in flight."""
     if channels <= 2:
@@ -1206,7 +1206,7 @@ fn _tap_pixels(channels: Int) -> Int:
 
 
 @inline(.always)
-fn _apply_taps_interleaved[
+def _apply_taps_interleaved[
     channels: Int, pixels: Int
 ](
     taps: _AxisTaps,
@@ -1251,7 +1251,7 @@ fn _apply_taps_interleaved[
 
 
 @inline(.always)
-fn _apply_taps_to_tile(
+def _apply_taps_to_tile(
     taps: _AxisTaps,
     tile: TileTensor[.float32, ...],
     out_tile: MutTileTensor[.float32, ...],
@@ -1332,7 +1332,7 @@ struct _TransposedPlan(Movable):
     var lookahead: Int
     var position_bytes: Int
 
-    fn __init__(
+    def __init__(
         out self,
         taps: _AxisTaps,
         in_dim: Int,
@@ -1370,7 +1370,7 @@ struct _TransposedPlan(Movable):
             )
             first = end
 
-    fn _window_end(self, taps: _AxisTaps, first: Int) -> Int:
+    def _window_end(self, taps: _AxisTaps, first: Int) -> Int:
         """Returns the end of the window that starts at output first: as many
         outputs as the ring and _TILE_BYTES hold, and at least one."""
         var lo = taps.start_of(first)
@@ -1387,7 +1387,7 @@ struct _TransposedPlan(Movable):
             end += 1
         return end
 
-    fn _add_window(
+    def _add_window(
         mut self,
         taps: _AxisTaps,
         first: Int,
@@ -1442,7 +1442,7 @@ struct _SlabPass(Movable):
     var tile: List[Float32]
     var out_tile: List[Float32]
 
-    fn __init__(
+    def __init__(
         out self,
         var taps: _AxisTaps,
         in_dim: Int,
@@ -1479,13 +1479,13 @@ struct _SlabPass(Movable):
         )
         self.taps = taps^
 
-    fn batch(self, slabs_left: Int) -> Int:
+    def batch(self, slabs_left: Int) -> Int:
         """Returns how many slabs the next resize takes: a vector of them on
         the transposed path, while that many are left."""
         return _WIDTH if self.inner < _WIDTH and slabs_left >= _WIDTH else 1
 
     @inline(.always)
-    fn resize(
+    def resize(
         mut self,
         src: TileTensor[.float32, ...],
         dst: MutTileTensor[.float32, ...],
@@ -1508,7 +1508,7 @@ struct _SlabPass(Movable):
                 )
             col = col_end
 
-    fn _resize_transposed(
+    def _resize_transposed(
         mut self,
         src: TileTensor[.float32, ...],
         dst: MutTileTensor[.float32, ...],
@@ -1574,19 +1574,19 @@ struct _SlabPass(Movable):
             )
 
 
-fn _cast_rows[
+def _cast_rows[
     in_dtype: DType, dtype: DType, //
 ](src: TileTensor[in_dtype, ...], dst: MutTileTensor[dtype, ...]):
     """Copies [rows, cols] src into dst, converting each element."""
     for r in range(Int(src.dim[0]())):
 
-        fn cast_at[width: Int](c: Int) {imm}:
+        def cast_at[width: Int](c: Int) {imm}:
             dst.store((r, c), src.load[width=width]((r, c)).cast[dtype]())
 
         vectorize[simd_width_of[dtype]()](Int(src.dim[1]()), cast_at)
 
 
-fn _resize_rows[
+def _resize_rows[
     in_dtype: DType, //
 ](
     mut w_pass: _SlabPass,
@@ -1607,7 +1607,7 @@ fn _resize_rows[
         w_pass.resize(stage[0:rows, :], dst)
 
 
-fn _resize_2d_fused[
+def _resize_2d_fused[
     in_dtype: DType, //
 ](
     var taps_w: _AxisTaps,

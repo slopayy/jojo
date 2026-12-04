@@ -47,7 +47,7 @@ from ...structuring import RegTile
 
 
 @inline(.nodebug)
-fn _check_scheduler_constraints[
+def _check_scheduler_constraints[
     prob_shape_nk: IndexList[2],
     tile_shape: IndexList[3],
     splits: UInt32,
@@ -76,7 +76,7 @@ fn _check_scheduler_constraints[
 
 
 @inline(.nodebug)
-fn _view_row_major[
+def _view_row_major[
     *new_shape: Int
 ](
     tensor: TileTensor,
@@ -166,11 +166,11 @@ struct ReductionMode(EnumLike, TrivialRegisterPassable):
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -178,11 +178,11 @@ struct ReductionMode(EnumLike, TrivialRegisterPassable):
         comptime assert False, "ReductionMode has no payload"
 
     @inline(.always)
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
     @inline(.always)
-    fn __ne__(self, other: Self) -> Bool:
+    def __ne__(self, other: Self) -> Bool:
         return self._value != other._value
 
 
@@ -253,7 +253,7 @@ struct SplitKTileScheduler[
     )
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         prob_shape: IndexList[3],
         block_id_in_cluster: IndexList[2],
@@ -319,7 +319,7 @@ struct SplitKTileScheduler[
         )
 
     @inline(.always)
-    fn get_sm_num(self) -> UInt32:
+    def get_sm_num(self) -> UInt32:
         comptime if Self.raster_order == RasterOrder.AlongN:
             return UInt32(block_idx.x) + UInt32(grid_dim.x) * UInt32(
                 block_idx.y
@@ -331,7 +331,7 @@ struct SplitKTileScheduler[
 
     @staticmethod
     @inline(.always)
-    fn get_problem_blocks_shape(
+    def get_problem_blocks_shape(
         problem_shape: IndexList[3],
         dyn_tile_shape: IndexList[3],
         dyn_cluster_shape: IndexList[2],
@@ -352,11 +352,11 @@ struct SplitKTileScheduler[
         )
 
     @inline(.always)
-    fn initial_work_tile_info(mut self) -> WorkInfo:
+    def initial_work_tile_info(mut self) -> WorkInfo:
         return self.get_current_work_info()
 
     @inline(.always)
-    fn get_current_work_info(mut self) -> WorkInfo:
+    def get_current_work_info(mut self) -> WorkInfo:
         if (
             self.current_work_linear_idx
             >= self.blocks_per_problem * Self.splits
@@ -371,7 +371,7 @@ struct SplitKTileScheduler[
         return work_tile_info
 
     @inline(.always)
-    fn get_worktile_m_n_idx(
+    def get_worktile_m_n_idx(
         mut self,
         mut work_tile_info: WorkInfo,
         linear_tile_id: UInt32,
@@ -420,7 +420,7 @@ struct SplitKTileScheduler[
         work_tile_info.n = work_idx_n
 
     @inline(.always)
-    fn assign_work(mut self, mut work_tile_info: WorkInfo, linear_idx: UInt32):
+    def assign_work(mut self, mut work_tile_info: WorkInfo, linear_idx: UInt32):
         var linear_tile_id = self.get_k_start_and_linear_tile_id(
             work_tile_info, linear_idx
         )
@@ -428,7 +428,7 @@ struct SplitKTileScheduler[
         self.get_worktile_m_n_idx(work_tile_info, linear_tile_id)
 
     @inline(.always)
-    fn get_k_start_and_linear_tile_id(
+    def get_k_start_and_linear_tile_id(
         mut self, mut work_tile_info: WorkInfo, linear_idx: UInt32
     ) -> UInt32:
         var linear_cluster_id = linear_idx >> UInt32(self.log_cluster_size)
@@ -464,12 +464,12 @@ struct SplitKTileScheduler[
         return linear_tile_id  # basically linear index of the output tile
 
     @inline(.always)
-    fn fetch_next_work(mut self, mut work_tile_info: WorkInfo) -> WorkInfo:
+    def fetch_next_work(mut self, mut work_tile_info: WorkInfo) -> WorkInfo:
         self.advance_to_next_work()
         return self.get_current_work_info()
 
     @inline(.always)
-    fn requires_reduction(self, work_tile_info: WorkInfo) -> Bool:
+    def requires_reduction(self, work_tile_info: WorkInfo) -> Bool:
         var m = work_tile_info.m * UInt32(self.tile_shape[0])
         var n = work_tile_info.n * UInt32(self.tile_shape[1])
         var is_valid = m < UInt32(self.prob_shape[0]) and n < UInt32(
@@ -483,13 +483,13 @@ struct SplitKTileScheduler[
         )
 
     @inline(.always)
-    fn advance_to_next_work(mut self):
+    def advance_to_next_work(mut self):
         self.current_work_linear_idx += (
             UInt32(grid_dim.x) * UInt32(grid_dim.y) * UInt32(grid_dim.z)
         )
 
     @inline(.always)
-    fn is_last_split(
+    def is_last_split(
         self,
         work_tile_info: WorkInfo,
     ) -> Bool:
@@ -506,7 +506,7 @@ struct SplitKTileScheduler[
 
     @staticmethod
     @inline(.always)
-    fn get_grid_shape(
+    def get_grid_shape(
         dyn_cluster_shape: IndexList[3],
         dyn_raster_order: RasterOrder = RasterOrder.AlongN,
     ) raises -> IndexList[3]:
@@ -534,7 +534,7 @@ struct SplitKTileScheduler[
 
     @staticmethod
     @inline(.always)
-    fn get_num_tiles(
+    def get_num_tiles(
         problem_shape: IndexList[3],
         dyn_tile_shape: IndexList[3],
         dyn_cluster_shape: IndexList[2],
@@ -555,7 +555,7 @@ struct SplitKTileScheduler[
 
     @staticmethod
     @inline(.always)
-    fn get_required_locks_buffer_size_bytes[
+    def get_required_locks_buffer_size_bytes[
         accum_type: DType, dyn_num_consumer: UInt32
     ](
         problem_shape: IndexList[3],
@@ -577,7 +577,7 @@ struct SplitKTileScheduler[
         return Int(locks_workspace_bytes)
 
     @inline(.always)
-    fn get_linear_idx_from_m_and_n(
+    def get_linear_idx_from_m_and_n(
         self, tile_m: UInt32, tile_n: UInt32
     ) -> UInt32:
         var minor_work_idx: UInt32
@@ -623,13 +623,13 @@ struct SplitKTileScheduler[
         return linear_idx
 
     @inline(.always)
-    fn output_tile_index(self, work_tile_info: WorkInfo) -> UInt32:
+    def output_tile_index(self, work_tile_info: WorkInfo) -> UInt32:
         return self.get_linear_idx_from_m_and_n(
             work_tile_info.m, work_tile_info.n
         )
 
     @inline(.always)
-    fn reduction[
+    def reduction[
         accum_type: DType,
         c_reg_layout: Layout,
         workspace_layout: TensorLayout,
@@ -733,7 +733,7 @@ struct SplitKTileScheduler[
 
     @staticmethod
     @inline(.always)
-    fn wait_eq(
+    def wait_eq(
         lock_ptr: UnsafePointer[mut=True, Int32, _],
         barrier_id: Int32,
         barrier_group_thread_idx: Int,
@@ -747,7 +747,7 @@ struct SplitKTileScheduler[
 
     @staticmethod
     @inline(.always)
-    fn wait_lt(
+    def wait_lt(
         lock_ptr: UnsafePointer[mut=True, Int32, _],
         barrier_id: Int32,
         barrier_group_thread_idx: Int,
@@ -761,7 +761,7 @@ struct SplitKTileScheduler[
 
     @staticmethod
     @inline(.always)
-    fn arrive_set(
+    def arrive_set(
         lock_ptr: UnsafePointer[mut=True, Int32, _],
         barrier_id: Int32,
         barrier_group_thread_idx: Int,
@@ -774,7 +774,7 @@ struct SplitKTileScheduler[
         sema.arrive_set(barrier_id, Int32(increment))
 
     @inline(.always)
-    fn store_accumulator[
+    def store_accumulator[
         accum_type: DType,
         c_reg_layout: Layout,
         workspace_layout: TensorLayout,
@@ -819,7 +819,7 @@ struct SplitKTileScheduler[
                 )
 
     @inline(.always)
-    fn reduce_add[
+    def reduce_add[
         accum_type: DType,
         c_reg_layout: Layout,
         workspace_layout: TensorLayout,
@@ -887,7 +887,7 @@ struct SplitKTileScheduler[
                     c_reg_tile[mma_id, i] = sum_val
 
     @inline(.always)
-    fn _workspace_slab_reshaped[
+    def _workspace_slab_reshaped[
         accum_type: DType,
         workspace_layout: TensorLayout,
         workspace_origin: MutOrigin,

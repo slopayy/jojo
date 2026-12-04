@@ -73,7 +73,7 @@ struct TypeDict[
     """
 
     @staticmethod
-    fn _assert_key_is_present[key: Self.T]() -> Int:
+    def _assert_key_is_present[key: Self.T]() -> Int:
         """Checks if `key` is present in `keys`.
 
         Parameters:
@@ -88,7 +88,7 @@ struct TypeDict[
         return Int.MAX
 
     @always_inline("builtin")
-    fn __init__(out self):
+    def __init__(out self):
         """Constructs a `TypeDict`.
 
         Constraints:
@@ -99,7 +99,7 @@ struct TypeDict[
         ), "TypeDict requires one type per key"
 
     @inline(.always)
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         """Gets the number of entries in the map.
 
         Returns:

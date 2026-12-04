@@ -46,7 +46,7 @@ from std.testing import assert_almost_equal
 from std.utils.index import Index
 
 
-fn _run_one[
+def _run_one[
     M: Int,
     N: Int,
     K: Int,
@@ -198,7 +198,7 @@ fn _run_one[
     print("  PASSED")
 
 
-fn main() raises:
+def main() raises:
     seed(2758)
     var ctx = DeviceContext()
 

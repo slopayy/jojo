@@ -25,7 +25,7 @@ from std.math import sqrt
 from dcs_utils import GridDim, init_atoms, compute_total_energy
 
 
-fn cenergy_cpu_unoptimized(
+def cenergy_cpu_unoptimized(
     energygrid: UnsafePointer[mut=True, Float32, _],
     grid: GridDim,
     gridspacing: Float32,
@@ -68,7 +68,7 @@ fn cenergy_cpu_unoptimized(
             energygrid[grid.x * grid.y * k + grid.x * j + i] = energy
 
 
-fn main() raises:
+def main() raises:
     print("Figure 21.3: CPU Unoptimized DCS")
 
     # Setup

@@ -20,7 +20,7 @@ from max.gpu.host import DeviceContext
 # ========================== KERNEL CODE ==========================
 
 
-fn vec_add(
+def vec_add(
     a: UnsafePointer[Float32, MutUntrackedOrigin],
     b: UnsafePointer[Float32, MutUntrackedOrigin],
     c: UnsafePointer[Float32, MutUntrackedOrigin],

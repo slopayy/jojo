@@ -43,7 +43,7 @@ from layout.tma_async import (
 
 
 @__llvm_arg_metadata(act_tma_op, `nvvm.grid_constant`)
-fn im2col_load_kernel[
+def im2col_load_kernel[
     dtype: DType,
     tile_shape: Coord,
     desc_shape: Coord,
@@ -113,7 +113,7 @@ fn im2col_load_kernel[
 # ============================================================================
 
 
-fn im2col_reference[
+def im2col_reference[
     dtype: DType,
 ](
     output: MutPointer[Scalar[dtype], _],
@@ -194,7 +194,7 @@ fn im2col_reference[
 # ============================================================================
 
 
-fn run_im2col_test[
+def run_im2col_test[
     dtype: DType,
     batch: Int,
     in_height: Int,
@@ -410,7 +410,7 @@ fn run_im2col_test[
     return errors == 0
 
 
-fn main() raises:
+def main() raises:
     print("=" * 70)
     print("TMA Im2Col Unit Tests (ported from CUTLASS)")
     print("=" * 70)

@@ -64,7 +64,7 @@ struct _c_stat(Copyable, Defaultable, Writable):
     var unused: Array[Int64, 2]
     """RESERVED: DO NOT USE!."""
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         # fmt: off
         writer.write(
             "{\nst_dev: ", self.st_dev,
@@ -85,7 +85,7 @@ struct _c_stat(Copyable, Defaultable, Writable):
         )
         # fmt: on
 
-    fn _to_stat_result(self) -> stat_result:
+    def _to_stat_result(self) -> stat_result:
         return stat_result(
             st_dev=Int(self.st_dev),
             st_mode=Int(self.st_mode),
@@ -106,7 +106,7 @@ struct _c_stat(Copyable, Defaultable, Writable):
 
 
 @inline(.always)
-fn _stat(var path: String) raises -> _c_stat:
+def _stat(var path: String) raises -> _c_stat:
     var stat = _c_stat()
     var err = external_call["__xstat", Int32](
         Int32(0), path.as_c_string_span(), Pointer(to=stat)
@@ -117,7 +117,7 @@ fn _stat(var path: String) raises -> _c_stat:
 
 
 @inline(.always)
-fn _lstat(var path: String) raises -> _c_stat:
+def _lstat(var path: String) raises -> _c_stat:
     var stat = _c_stat()
     var err = external_call["__lxstat", Int32](
         Int32(0), path.as_c_string_span(), Pointer(to=stat)

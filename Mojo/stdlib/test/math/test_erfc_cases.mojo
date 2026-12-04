@@ -18,7 +18,7 @@ from std.math import erfc, ulp
 from std.testing import assert_true, TestSuite
 
 
-fn _within_one_ulp[
+def _within_one_ulp[
     dtype: DType
 ](
     got: Scalar[dtype], want: Scalar[dtype]
@@ -26,7 +26,7 @@ fn _within_one_ulp[
     return abs(got - want) <= ulp(want)
 
 
-fn test_erfc_hard_cases() raises:
+def test_erfc_hard_cases() raises:
     var x: List[Float64] = [
         0.8291682292057292,
         0.8324116746883992,
@@ -43,5 +43,5 @@ fn test_erfc_hard_cases() raises:
         assert_true(_within_one_ulp(erfc(x[i]), want[i]), String(t"x = {x[i]}"))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

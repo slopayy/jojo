@@ -30,14 +30,14 @@ from nn.attention.mha_mask import (
 from std.testing import assert_almost_equal, assert_equal
 
 
-fn is_benchmark() -> Bool:
+def is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark" or arg == "-benchmark":
             return True
     return False
 
 
-fn test[
+def test[
     MaskType: MHAMask,
     //,
     qkv_type: DType,
@@ -129,7 +129,7 @@ fn test[
     )
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext,
     ) raises {var q_device, var k_device, var v_device, var output_device, imm}:
         flash_attention(
@@ -259,7 +259,7 @@ fn test[
     _ = output_ref_device_ptr
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime depth = get_defined_int["depth", 128]()
 
@@ -510,7 +510,7 @@ fn main() raises:
         # buffer with `_ = ...^` AFTER the `test` call, which is what actually
         # pins the allocation across the kernel. `test` synchronizes before it
         # returns, so that is the full extent of the launch.
-        fn vl_buffer(
+        def vl_buffer(
             val: UInt32, ctx: DeviceContext
         ) raises -> DeviceBuffer[.uint32]:
             var dev_buf = ctx.enqueue_create_buffer[.uint32](1)
@@ -519,7 +519,7 @@ fn main() raises:
 
         # `mut buf`: `unsafe_origin_cast` can only retarget an origin of the
         # same mutability, so the pointer has to come from a mutable borrow.
-        fn vl_view(
+        def vl_view(
             mut buf: DeviceBuffer[.uint32],
         ) -> TileTensor[
             .uint32, RowMajorLayout[ComptimeInt[1]], MutUntrackedOrigin

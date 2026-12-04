@@ -31,7 +31,7 @@ comptime max_ulp_wide = 2
 comptime max_ulp_narrow = 1
 
 
-fn _is_tiny_identity[
+def _is_tiny_identity[
     dtype: DType
 ](x: Scalar[dtype]) -> Bool where dtype.is_floating_point():
     comptime FP = FPUtils[dtype]
@@ -47,7 +47,7 @@ fn _is_tiny_identity[
     )
 
 
-fn _ulp_diff[
+def _ulp_diff[
     dtype: DType
 ](a: Scalar[dtype], b: Scalar[dtype]) -> Int where dtype.is_floating_point():
     if isnan(a) or isnan(b):
@@ -63,7 +63,7 @@ fn _ulp_diff[
     return Int(max(a_bits, b_bits) - min(a_bits, b_bits))
 
 
-fn _check_comparator[dtype: DType]() raises where dtype.is_floating_point():
+def _check_comparator[dtype: DType]() raises where dtype.is_floating_point():
     comptime T = Scalar[dtype]
     var infinity = inf[dtype]()
     var largest = max_finite[dtype]()
@@ -99,18 +99,18 @@ fn _check_comparator[dtype: DType]() raises where dtype.is_floating_point():
     assert_true(not _is_tiny_identity(T(1)))
 
 
-fn test_comparator() raises:
+def test_comparator() raises:
     _check_comparator[.float32]()
     _check_comparator[.float64]()
     _check_comparator[.float16]()
     _check_comparator[.bfloat16]()
 
 
-fn _exp10(e: Float64) -> Float64:
+def _exp10(e: Float64) -> Float64:
     return exp(e * LN_10)
 
 
-fn _fill_inputs[
+def _fill_inputs[
     dtype: DType, is_acosh: Bool
 ](in_host: HostBuffer[dtype]) raises where dtype.is_floating_point():
     """Fills specials, then a linear, a log-scale, and a near-domain sweep."""
@@ -190,7 +190,7 @@ fn _fill_inputs[
         in_host[idx] = T(0.25)
 
 
-fn _run[
+def _run[
     dtype: DType,
     is_acosh: Bool,
     max_ulp: Int,
@@ -206,7 +206,7 @@ fn _run[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=length)
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -296,7 +296,7 @@ fn _run[
     )
 
 
-fn _run_all_dtypes[is_acosh: Bool]() raises:
+def _run_all_dtypes[is_acosh: Bool]() raises:
     with DeviceContext() as ctx:
         _run[.float32, is_acosh, max_ulp_wide](ctx)
         _run[.float16, is_acosh, max_ulp_narrow](ctx)
@@ -305,7 +305,7 @@ fn _run_all_dtypes[is_acosh: Bool]() raises:
             _run[.float64, is_acosh, max_ulp_wide](ctx)
 
 
-fn _check_hard_cases[
+def _check_hard_cases[
     dtype: DType, is_acosh: Bool
 ](
     ctx: DeviceContext,
@@ -327,7 +327,7 @@ fn _check_hard_cases[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=padded)
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -354,7 +354,7 @@ fn _check_hard_cases[
             )
 
 
-fn test_hard_cases() raises:
+def test_hard_cases() raises:
     with DeviceContext() as ctx:
         _check_hard_cases[.float32, True](
             ctx,
@@ -376,7 +376,7 @@ fn test_hard_cases() raises:
             )
 
 
-fn _check_log_subnormals[
+def _check_log_subnormals[
     dtype: DType
 ](
     ctx: DeviceContext,
@@ -396,7 +396,7 @@ fn _check_log_subnormals[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=padded)
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -415,7 +415,7 @@ fn _check_log_subnormals[
             )
 
 
-fn test_log_subnormals() raises:
+def test_log_subnormals() raises:
     """The shared log reduction reads a subnormal's exponent from its bits, so
     the smallest and largest subnormal inputs survive flush-to-zero targets."""
     with DeviceContext() as ctx:
@@ -442,13 +442,13 @@ fn test_log_subnormals() raises:
             )
 
 
-fn test_asinh() raises:
+def test_asinh() raises:
     _run_all_dtypes[False]()
 
 
-fn test_acosh() raises:
+def test_acosh() raises:
     _run_all_dtypes[True]()
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -34,18 +34,18 @@ comptime SENTINEL = Float32(-91)
 
 
 @inline(.always)
-fn _previous(thread: Int, row: Int) -> Float32:
+def _previous(thread: Int, row: Int) -> Float32:
     return Float32(-1) + Float32(thread % 7) / 8 - Float32(row) / 16
 
 
 @inline(.always)
-fn _next(thread: Int, row: Int) -> Float32:
+def _next(thread: Int, row: Int) -> Float32:
     return (
         _previous(thread, row) + Float32(row + 1) / 4 + Float32(thread % 3) / 16
     )
 
 
-fn _kernel[
+def _kernel[
     N: Int, STRIDE: Int, USE_EXP2: Bool, OutputLayout: TensorLayout
 ](output: TileTensor[.float32, OutputLayout, MutAnyOrigin]) where (
     output.flat_rank == 2
@@ -78,7 +78,7 @@ fn _kernel[
         output[thread_idx.x, storage_size + i] = next_storage[i]
 
 
-fn _check[N: Int, STRIDE: Int, USE_EXP2: Bool](ctx: DeviceContext) raises:
+def _check[N: Int, STRIDE: Int, USE_EXP2: Bool](ctx: DeviceContext) raises:
     comptime extent = (N - 1) * STRIDE + 1
     comptime storage_size = extent + 2 * GUARD
     comptime fields = 2 * storage_size
@@ -122,7 +122,7 @@ fn _check[N: Int, STRIDE: Int, USE_EXP2: Bool](ctx: DeviceContext) raises:
                 assert_equal(host[base + storage_size + i], SENTINEL)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         _check[1, 1, False](ctx)
         _check[1, 1, True](ctx)

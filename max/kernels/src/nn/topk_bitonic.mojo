@@ -58,7 +58,7 @@ trait TopkSink(TrivialRegisterPassable):
     sink can derive more than one output from a selection in the same pass.
     """
 
-    fn store(self, idx: Int, col: Int32):
+    def store(self, idx: Int, col: Int32):
         """Writes output slot `idx` of the flat `[rows, K]` output.
 
         Args:
@@ -75,7 +75,7 @@ struct PlainSink(TopkSink):
     """Flat `[rows, K]` output buffer."""
 
     @inline(.always)
-    fn __init__(out self, out_idxs: UnsafePointer[Int32, MutAnyOrigin]):
+    def __init__(out self, out_idxs: UnsafePointer[Int32, MutAnyOrigin]):
         """Wraps an output buffer.
 
         Args:
@@ -84,7 +84,7 @@ struct PlainSink(TopkSink):
         self.out_idxs = out_idxs.unsafe_origin_cast[MutUntrackedOrigin]()
 
     @inline(.always)
-    fn store(self, idx: Int, col: Int32):
+    def store(self, idx: Int, col: Int32):
         """Writes `col` to `out_idxs[idx]`.
 
         Args:
@@ -106,7 +106,7 @@ trait RowBound(DevicePassable, TrivialRegisterPassable):
     comptime Sink: TopkSink
     """Sink type the kernels write the row's selections through."""
 
-    fn row(
+    def row(
         self, row: Int, out_idxs: UnsafePointer[Int32, MutAnyOrigin]
     ) -> Tuple[Int, Self.Sink]:
         """Returns the live leading column count of `row` and its sink.
@@ -135,7 +135,7 @@ struct RowBoundsPtr(RowBound):
     """Device pointer to one int32 bound per row."""
 
     @inline(.always)
-    fn __init__(out self, bounds: UnsafePointer[Int32, ImmutAnyOrigin]):
+    def __init__(out self, bounds: UnsafePointer[Int32, ImmutAnyOrigin]):
         """Wraps a device buffer of per-row bounds.
 
         Args:
@@ -144,7 +144,7 @@ struct RowBoundsPtr(RowBound):
         self.bounds = bounds.unsafe_origin_cast[ImmUntrackedOrigin]()
 
     @inline(.always)
-    fn row(
+    def row(
         self, row: Int, out_idxs: UnsafePointer[Int32, MutAnyOrigin]
     ) -> Tuple[Int, PlainSink]:
         """Returns `bounds[row]` and a plain sink.
@@ -158,13 +158,13 @@ struct RowBoundsPtr(RowBound):
         """
         return (Int(self.bounds[row]), PlainSink(out_idxs))
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         """Returns the type name for runtime diagnostics.
 
         Returns:
@@ -198,7 +198,7 @@ comptime _V4_ALIGN: Int = align_of[SIMD[.float32, _PTOPK_ITEMS]]()
 
 
 @inline(.always)
-fn _elems_per_16b[dtype: DType]() -> Int:
+def _elems_per_16b[dtype: DType]() -> Int:
     """Elements spanning 16 B -- the element multiple an offset must meet to
     carry a 16 B-aligned vector load. 4 at f32, 8 at bf16.
 
@@ -209,7 +209,7 @@ fn _elems_per_16b[dtype: DType]() -> Int:
 
 
 @inline(.always)
-fn _widen_scores[
+def _widen_scores[
     in_dtype: DType, width: Int
 ](v: SIMD[in_dtype, width]) -> SIMD[.float32, width]:
     """Scores as f32, whatever width they were read at.
@@ -237,7 +237,7 @@ fn _widen_scores[
 
 
 @inline(.always)
-fn _widen_score[in_dtype: DType](v: Scalar[in_dtype]) -> Float32:
+def _widen_score[in_dtype: DType](v: Scalar[in_dtype]) -> Float32:
     """`_widen_scores` for a single score, which the refine loops read one at a
     time. Spelled separately because `Scalar` does not unify against the vector
     form's width parameter."""
@@ -245,7 +245,7 @@ fn _widen_score[in_dtype: DType](v: Scalar[in_dtype]) -> Float32:
 
 
 @inline(.always)
-fn _load4_scores[
+def _load4_scores[
     in_dtype: DType, //
 ](
     in_scores: UnsafePointer[Scalar[in_dtype], ImmutAnyOrigin],
@@ -295,7 +295,7 @@ fn _load4_scores[
 
 
 @inline(.always)
-fn _halfclean4[
+def _halfclean4[
     cv_origin: MutOrigin,
     sv_origin: MutOrigin,
 ](
@@ -329,7 +329,7 @@ fn _halfclean4[
 
 
 @inline(.always)
-fn _ranks_below[
+def _ranks_below[
     tiebreak: Bool
 ](v0: Float32, i0: Int32, v1: Float32, i1: Int32,) -> Bool:
     """Whether `(v0, i0)` belongs after `(v1, i1)` in the sorted output.
@@ -346,7 +346,7 @@ fn _ranks_below[
 
 
 @inline(.always)
-fn _select_lane_after_xor[
+def _select_lane_after_xor[
     tiebreak: Bool = False
 ](
     v: Float32,
@@ -367,7 +367,7 @@ fn _select_lane_after_xor[
 
 
 @inline(.always)
-fn _swap_pair_if[
+def _swap_pair_if[
     tiebreak: Bool = False
 ](
     v0: Float32,
@@ -392,7 +392,7 @@ fn _swap_pair_if[
 
 
 @inline(.always)
-fn _bitonic_sort_desc[
+def _bitonic_sort_desc[
     sv_origin: MutOrigin,
     si_origin: MutOrigin,
     tiebreak: Bool = False,
@@ -563,7 +563,7 @@ fn _bitonic_sort_desc[
 
 
 @inline(.always)
-fn _pack_key[
+def _pack_key[
     phi_dtype: DType, //
 ](phi: Scalar[phi_dtype], rcol: UInt32) -> UInt64:
     """The select's key as one word: `phi` above, `~column` below.
@@ -584,13 +584,13 @@ fn _pack_key[
 
 
 @inline(.always)
-fn _key_column(key: UInt64) -> Int32:
+def _key_column(key: UInt64) -> Int32:
     """The column a packed key came from."""
     return Int32(~UInt32(key & UInt64(0xFFFFFFFF)))
 
 
 @inline(.always)
-fn _bitonic_merge_desc[
+def _bitonic_merge_desc[
     sv_origin: MutOrigin,
     si_origin: MutOrigin,
 ](
@@ -703,7 +703,7 @@ fn _bitonic_merge_desc[
 
 
 @__name(t"persistent_topk_2048_{in_dtype}")
-fn _persistent_topk_2048_kernel[
+def _persistent_topk_2048_kernel[
     in_dtype: DType
 ](
     in_scores: UnsafePointer[Scalar[in_dtype], ImmutAnyOrigin],
@@ -716,7 +716,7 @@ fn _persistent_topk_2048_kernel[
 
 
 @__name(t"persistent_topk_2048_bounded_{in_dtype}")
-fn _persistent_topk_2048_bounded_kernel[
+def _persistent_topk_2048_bounded_kernel[
     in_dtype: DType, RB: RowBound
 ](
     in_scores: UnsafePointer[Scalar[in_dtype], ImmutAnyOrigin],
@@ -739,7 +739,7 @@ fn _persistent_topk_2048_bounded_kernel[
 
 
 @inline(.always)
-fn _persistent_topk_2048_impl[
+def _persistent_topk_2048_impl[
     in_dtype: DType, S: TopkSink, //
 ](
     in_scores: UnsafePointer[Scalar[in_dtype], ImmutAnyOrigin],
@@ -801,7 +801,7 @@ fn _persistent_topk_2048_impl[
 
 
 @__name(t"streaming_topk_{in_dtype}")
-fn _streaming_topk_kernel[
+def _streaming_topk_kernel[
     in_dtype: DType
 ](
     in_scores: UnsafePointer[Scalar[in_dtype], ImmutAnyOrigin],
@@ -982,7 +982,7 @@ comptime _HSEL_SEL_CAP: Int = 2 * _PTOPK_TOTAL
 
 
 @inline(.always)
-fn _hsel_sig_bits[in_dtype: DType]() -> Int:
+def _hsel_sig_bits[in_dtype: DType]() -> Int:
     """Bits of a key half's 32-bit register that a score can actually occupy.
 
     A bf16 widens to f32 by a 16-bit shift (`_widen_scores`), so `_phi` of the
@@ -999,7 +999,7 @@ fn _hsel_sig_bits[in_dtype: DType]() -> Int:
 
 
 @inline(.always)
-fn _hsel_phi_dtype[in_dtype: DType]() -> DType:
+def _hsel_phi_dtype[in_dtype: DType]() -> DType:
     """Width the in-register `phi` payload is carried at.
 
     32 at every score dtype, bf16 included, where `phi` would fit in 16. A
@@ -1013,7 +1013,7 @@ fn _hsel_phi_dtype[in_dtype: DType]() -> DType:
 
 
 @inline(.always)
-fn _score_bits[in_dtype: DType]() -> DType:
+def _score_bits[in_dtype: DType]() -> DType:
     """The unsigned integer type holding a score's raw bits.
 
     The scan group is carried in this type rather than in the score type or in
@@ -1030,13 +1030,13 @@ fn _score_bits[in_dtype: DType]() -> DType:
 
 
 @inline(.always)
-fn _phi_bits[phi_dtype: DType]() -> Int:
+def _phi_bits[phi_dtype: DType]() -> Int:
     """Bits of the register a `phi` payload occupies."""
     return 8 * size_of[phi_dtype]()
 
 
 @inline(.always)
-fn _hsel_prefetch_scan_items[in_dtype: DType, phi_dtype: DType]() -> Int:
+def _hsel_prefetch_scan_items[in_dtype: DType, phi_dtype: DType]() -> Int:
     """Columns a thread carries per scan step on the PREFETCH arm.
 
     What the prefetch buys is BYTES in flight, not columns: at f32 a group is
@@ -1062,14 +1062,14 @@ fn _hsel_prefetch_scan_items[in_dtype: DType, phi_dtype: DType]() -> Int:
 
 
 @inline(.always)
-fn _hsel_half_rounds[tail_bits: Int, sig_bits: Int = 32]() -> Int:
+def _hsel_half_rounds[tail_bits: Int, sig_bits: Int = 32]() -> Int:
     """Rounds needed to resolve a key half's significant bits at these digit
     widths."""
     return 1 + ceildiv(max(0, sig_bits - _HSEL_BITS), tail_bits)
 
 
 @inline(.always)
-fn _hsel_w_in[tail_bits: Int, r: Int, reg_bits: Int = 32]() -> Int:
+def _hsel_w_in[tail_bits: Int, r: Int, reg_bits: Int = 32]() -> Int:
     """Bits of the key half still unresolved when round `r` starts.
 
     `reg_bits` is the width of the register the half lives in, which is 32 for
@@ -1080,7 +1080,7 @@ fn _hsel_w_in[tail_bits: Int, r: Int, reg_bits: Int = 32]() -> Int:
 
 
 @inline(.always)
-fn _hsel_w_out[
+def _hsel_w_out[
     tail_bits: Int, r: Int, sig_bits: Int = 32, reg_bits: Int = 32
 ]() -> Int:
     """Bits left unresolved after round `r` takes its digit.
@@ -1104,7 +1104,7 @@ fn _hsel_w_out[
 
 
 @inline(.always)
-fn _hsel_exact_key[
+def _hsel_exact_key[
     phi_dtype: DType, //, pad_bits: Int
 ](lo: Scalar[phi_dtype]) -> Scalar[phi_dtype]:
     """The one representable key in a bracket `pad_bits` short of resolved.
@@ -1208,7 +1208,7 @@ comptime HSEL_TRACE_EVENTS: Int = 32
 
 
 @inline(.always)
-fn _phi(v: Float32) -> UInt32:
+def _phi(v: Float32) -> UInt32:
     """The monotone float-to-uint32 bijection: flip the sign bit of a positive,
     every bit of a negative. Comparing the results as unsigned orders the
     scores, so a radix digit of one is a range of scores.
@@ -1217,7 +1217,7 @@ fn _phi(v: Float32) -> UInt32:
 
 
 @inline(.always)
-fn _score_pad[
+def _score_pad[
     in_dtype: DType, width: Int
 ]() -> SIMD[_score_bits[in_dtype](), width]:
     """The raw bits standing in for a column past the row end: all ones.
@@ -1245,7 +1245,7 @@ fn _score_pad[
 
 
 @inline(.always)
-fn _phi_of[
+def _phi_of[
     bits_dtype: DType, //, in_dtype: DType, phi_dtype: DType, width: Int
 ](bits: SIMD[bits_dtype, width]) -> SIMD[phi_dtype, width]:
     """`_phi` of a score's raw bits, produced at the payload's width.
@@ -1296,7 +1296,7 @@ fn _phi_of[
 
 
 @inline(.always)
-fn _load_scan_group[
+def _load_scan_group[
     in_dtype: DType, //, scan_items: Int
 ](
     in_scores: UnsafePointer[Scalar[in_dtype], ImmutAnyOrigin],
@@ -1351,7 +1351,7 @@ fn _load_scan_group[
 
 
 @inline(.always)
-fn _phi4[
+def _phi4[
     in_dtype: DType, //, phi_dtype: DType
 ](
     in_scores: UnsafePointer[Scalar[in_dtype], ImmutAnyOrigin],
@@ -1388,7 +1388,7 @@ fn _phi4[
 
 
 @inline(.always)
-fn _warp_sum_u32(val: UInt32) -> UInt32:
+def _warp_sum_u32(val: UInt32) -> UInt32:
     """Warp-wide sum of `val`, broadcast to every lane.
 
     `redux` reduces a warp in a single instruction on recent NVIDIA parts, but the
@@ -1407,7 +1407,7 @@ fn _warp_sum_u32(val: UInt32) -> UInt32:
 
 
 @inline(.always)
-fn _hsel_block_scan[
+def _hsel_block_scan[
     block_size: Int, mut_origin: MutOrigin
 ](
     val: UInt32,
@@ -1440,7 +1440,7 @@ fn _hsel_block_scan[
 
 
 @inline(.always)
-fn _hsel_split_scan[
+def _hsel_split_scan[
     block_size: Int, one_barrier: Bool, mut_origin: MutOrigin
 ](
     val: UInt32,
@@ -1467,7 +1467,7 @@ fn _hsel_split_scan[
 
 
 @inline(.always)
-fn _hsel_contested[
+def _hsel_contested[
     phi_dtype: DType, //, half: Int
 ](
     phi: Scalar[phi_dtype],
@@ -1496,7 +1496,7 @@ fn _hsel_contested[
 
 
 @inline(.always)
-fn _hsel_digit[
+def _hsel_digit[
     phi_dtype: DType, //, half: Int, w_out: Int, nbins: Int
 ](phi: Scalar[phi_dtype], rcol: UInt32) -> Int:
     """The radix digit this round splits on, from whichever key half it owns."""
@@ -1509,7 +1509,7 @@ fn _hsel_digit[
 
 
 @inline(.always)
-fn _hsel_selected[
+def _hsel_selected[
     phi_dtype: DType, //
 ](
     phi: Scalar[phi_dtype],
@@ -1522,7 +1522,7 @@ fn _hsel_selected[
 
 
 @__name(t"histsel_topk_{in_dtype}")
-fn _histsel_topk_kernel[
+def _histsel_topk_kernel[
     TraceBufT: TraceBuf,
     enable_trace: Bool = False,
     prefetch: Bool = False,
@@ -1561,7 +1561,7 @@ fn _histsel_topk_kernel[
 
 
 @__name(t"histsel_topk_bounded_{in_dtype}")
-fn _histsel_topk_bounded_kernel[
+def _histsel_topk_bounded_kernel[
     TraceBufT: TraceBuf,
     enable_trace: Bool = False,
     prefetch: Bool = False,
@@ -1611,7 +1611,7 @@ fn _histsel_topk_bounded_kernel[
 
 
 @inline(.always)
-fn _histsel_topk_impl[
+def _histsel_topk_impl[
     in_dtype: DType,
     S: TopkSink,
     //,
@@ -2192,7 +2192,7 @@ fn _histsel_topk_impl[
 
 
 @inline(.always)
-fn _hsel_vary_positions[rank_bits: Int](vary: UInt64) -> SIMD[.uint64, 2]:
+def _hsel_vary_positions[rank_bits: Int](vary: UInt64) -> SIMD[.uint64, 2]:
     """The `rank_bits` most significant set bits of `vary`, as positions.
 
     Packed six bits each so the block shares them through a shared-memory
@@ -2222,13 +2222,13 @@ comptime _HSEL_COARSE_SHIFT: Int = 64 - _HSEL_BITS
 
 
 @inline(.always)
-fn _hsel_coarse_bin(key: UInt64) -> Int:
+def _hsel_coarse_bin(key: UInt64) -> Int:
     """The select's round-0 digit, recovered from the packed key."""
     return Int((key >> UInt64(_HSEL_COARSE_SHIFT)) & UInt64(_HSEL_BINS - 1))
 
 
 @inline(.always)
-fn _hsel_bin_shifts(nocc: Int, nbins: Int, rank_bits: Int) -> Tuple[Int, Int]:
+def _hsel_bin_shifts(nocc: Int, nbins: Int, rank_bits: Int) -> Tuple[Int, Int]:
     """How `nocc` dense bin numbers fit into `nbins` rank bins.
 
     Returns `(left, right)`. `left` is how many bits the bin number leaves over
@@ -2248,7 +2248,7 @@ fn _hsel_bin_shifts(nocc: Int, nbins: Int, rank_bits: Int) -> Tuple[Int, Int]:
 
 
 @inline(.always)
-fn _hsel_rank_digit[
+def _hsel_rank_digit[
     rank_bits: Int
 ](key: UInt64, packed: SIMD[.uint64, 2]) -> Int:
     """Gather the key's varying bits, most significant first."""
@@ -2263,7 +2263,7 @@ fn _hsel_rank_digit[
 
 
 @inline(.always)
-fn _hsel_digit_of[
+def _hsel_digit_of[
     rank_bits: Int, bin_digit: Bool, d_origin: MutOrigin
 ](
     key: UInt64,
@@ -2293,7 +2293,7 @@ fn _hsel_digit_of[
 
 
 @inline(.always)
-fn _hsel_rank_write[
+def _hsel_rank_write[
     S: TopkSink,
     //,
     TraceBufT: TraceBuf,
@@ -2622,7 +2622,7 @@ fn _hsel_rank_write[
     ),
 )
 @__name(t"histsel_resident_topk_{in_dtype}")
-fn _histsel_resident_kernel[
+def _histsel_resident_kernel[
     TraceBufT: TraceBuf,
     enable_trace: Bool = False,
     sel_cap: Int = _HSEL_SEL_CAP,
@@ -2660,7 +2660,7 @@ fn _histsel_resident_kernel[
     ),
 )
 @__name(t"histsel_resident_topk_bounded_{in_dtype}")
-fn _histsel_resident_bounded_kernel[
+def _histsel_resident_bounded_kernel[
     TraceBufT: TraceBuf,
     enable_trace: Bool = False,
     sel_cap: Int = _HSEL_SEL_CAP,
@@ -2701,7 +2701,7 @@ fn _histsel_resident_bounded_kernel[
 
 
 @inline(.always)
-fn _histsel_resident_impl[
+def _histsel_resident_impl[
     in_dtype: DType,
     S: TopkSink,
     //,
@@ -3430,7 +3430,7 @@ fn _histsel_resident_impl[
 
 
 @__name(t"split_partial_topk_{in_dtype}")
-fn _split_partial_kernel[
+def _split_partial_kernel[
     in_dtype: DType
 ](
     in_scores: UnsafePointer[Scalar[in_dtype], ImmutAnyOrigin],
@@ -3579,7 +3579,7 @@ fn _split_partial_kernel[
 
 
 @__name(t"reduce_partials_topk")
-fn _reduce_partials_kernel(
+def _reduce_partials_kernel(
     in_v: UnsafePointer[Float32, ImmutAnyOrigin],
     in_i: UnsafePointer[Int32, ImmutAnyOrigin],
     out_v: UnsafePointer[Float32, MutAnyOrigin],
@@ -3709,7 +3709,7 @@ fn _reduce_partials_kernel(
 
 
 @__name(t"merge_partials_topk")
-fn _merge_partials_kernel(
+def _merge_partials_kernel(
     part_v: UnsafePointer[Float32, ImmutAnyOrigin],
     part_i: UnsafePointer[Int32, ImmutAnyOrigin],
     out_idxs: UnsafePointer[Int32, MutAnyOrigin],
@@ -3838,7 +3838,7 @@ fn _merge_partials_kernel(
 
 
 @inline(.always)
-fn _assert_scores_16b_aligned[
+def _assert_scores_16b_aligned[
     in_dtype: DType, //
 ](
     in_scores: UnsafePointer[Scalar[in_dtype], ImmutAnyOrigin],
@@ -3857,7 +3857,7 @@ fn _assert_scores_16b_aligned[
     )
 
 
-fn persistent_topk_block[
+def persistent_topk_block[
     in_dtype: DType, //, RB: RowBound = RowBoundsPtr
 ](
     ctx: DeviceContext,
@@ -3953,7 +3953,7 @@ fn persistent_topk_block[
 
 
 @inline(.always)
-fn _choose_split_factor(rows: Int, num_tiles: Int, sm_count: Int) -> Int:
+def _choose_split_factor(rows: Int, num_tiles: Int, sm_count: Int) -> Int:
     """Pick the N-split factor `S` for the streaming top-k.
 
     Returns 1 (no split) when the rows already fill the GPU (splitting would
@@ -3972,7 +3972,7 @@ fn _choose_split_factor(rows: Int, num_tiles: Int, sm_count: Int) -> Int:
     return S
 
 
-fn persistent_topk_block_split[
+def persistent_topk_block_split[
     in_dtype: DType,
     //,
     ordered: Bool = False,
@@ -4083,7 +4083,7 @@ fn persistent_topk_block_split[
         # wider the payload the more that is true, which is why the width below is
         # chosen by `N` rather than fixed at the widest that fits.
         @inline(.always)
-        fn launch_resident[res_vecs: Int]() raises {imm}:
+        def launch_resident[res_vecs: Int]() raises {imm}:
             comptime if not ordered:
                 # With no rank to feed there is no reason to hand over a superset
                 # and no reason for the per-bin digit -- both exist only to make

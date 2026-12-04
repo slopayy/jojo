@@ -29,7 +29,7 @@ from std.testing import assert_almost_equal, assert_equal, assert_true
 from nn.rand_uniform import keyed_uniform
 
 
-fn _draw(ctx: DeviceContext, seeds: List[UInt64]) raises -> List[Float32]:
+def _draw(ctx: DeviceContext, seeds: List[UInt64]) raises -> List[Float32]:
     """Runs one launch and returns the drawn value per row."""
     var rows = len(seeds)
     var seeds_host = ctx.enqueue_create_host_buffer[.uint64](rows)
@@ -59,7 +59,7 @@ fn _draw(ctx: DeviceContext, seeds: List[UInt64]) raises -> List[Float32]:
     return out^
 
 
-fn test_draw_is_uniform(ctx: DeviceContext) raises:
+def test_draw_is_uniform(ctx: DeviceContext) raises:
     """The marginal over distinct seeds is uniform on [0, 1).
 
     Sixteen equal-width buckets over 65536 rows, each checked against its
@@ -109,7 +109,7 @@ fn test_draw_is_uniform(ctx: DeviceContext) raises:
         )
 
 
-fn test_equal_seeds_draw_equal_values(ctx: DeviceContext) raises:
+def test_equal_seeds_draw_equal_values(ctx: DeviceContext) raises:
     """A row's value is a function of its seed, and distinct seeds differ.
 
     The accept coin keys one seed per (request, draft position), so equal
@@ -128,7 +128,7 @@ fn test_equal_seeds_draw_equal_values(ctx: DeviceContext) raises:
     assert_true(out[1] != out[3], "seeds 7 and 9 drew the same value")
 
 
-fn test_draw_ignores_row_position(ctx: DeviceContext) raises:
+def test_draw_ignores_row_position(ctx: DeviceContext) raises:
     """A seed draws the same value wherever it sits, in any size of launch.
 
     This is the property `random_uniform` cannot offer: it keys the whole
@@ -154,7 +154,7 @@ fn test_draw_ignores_row_position(ctx: DeviceContext) raises:
     assert_equal(out[256], alone[0], "the last row must match")
 
 
-fn test_empty_batch(ctx: DeviceContext) raises:
+def test_empty_batch(ctx: DeviceContext) raises:
     """Zero rows must be a no-op, not a zero-sized grid launch.
 
     The rejection sampler runs with no rows on every step that has no
@@ -172,7 +172,7 @@ fn test_empty_batch(ctx: DeviceContext) raises:
     _ = out_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_empty_batch(ctx)
         test_draw_is_uniform(ctx)

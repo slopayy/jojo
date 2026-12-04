@@ -19,7 +19,7 @@ comptime NUM_THREADS_PER_BLOCK = 128
 
 
 @inline(.always)
-fn loadTile(
+def loadTile(
     T: UnsafePointer[Float32, _],
     lda: Int,
     maxRow: Int,
@@ -56,7 +56,7 @@ fn loadTile(
             T_s[row * ldas + col] = Float32(0.0)
 
 
-fn main():
+def main():
     print("Figure 15.5 - LoadTile function for shared memory loading")
     print("This is a helper function used in matrix multiplication kernels.")
     print(

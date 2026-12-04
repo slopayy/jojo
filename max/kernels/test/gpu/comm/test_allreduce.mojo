@@ -58,7 +58,7 @@ comptime test_dtypes = (DType.bfloat16, DType.float32)
 comptime test_gpu_counts = (2, 4, 8)
 
 
-fn allreduce_test[
+def allreduce_test[
     dtype: DType,
     ngpus: Int,
     *,
@@ -176,7 +176,7 @@ fn allreduce_test[
     @inline(.always)
     @__parameter
     @__copy_capture(out_tensors_capture)
-    fn outputs_lambda[
+    def outputs_lambda[
         input_index: Int,
         _dtype: DType,
         _width: SIMDLength,
@@ -285,7 +285,7 @@ fn allreduce_test[
         host_buffers[i].free()
 
 
-fn _get_test_str[
+def _get_test_str[
     dtype: DType,
     use_multimem: Bool,
     use_custom_epilogue: Bool = False,
@@ -304,7 +304,7 @@ fn _get_test_str[
     )
 
 
-fn allreduce_naive_test() raises -> None:
+def allreduce_naive_test() raises -> None:
     """Explicit smoke test for the allreduce naive path."""
     print("====allreduce-naive-smoke-DType.float32-2-8Ki elements")
     comptime ngpus = 2
@@ -361,7 +361,7 @@ fn allreduce_naive_test() raises -> None:
     @inline(.always)
     @__parameter
     @__copy_capture(out_tensors_capture)
-    fn outputs_lambda[
+    def outputs_lambda[
         input_index: Int,
         _dtype: DType,
         _width: SIMDLength,
@@ -401,7 +401,7 @@ fn allreduce_naive_test() raises -> None:
         host_ptrs[i].free()
 
 
-fn run_allreduce_sweep[use_multimem: Bool]() raises:
+def run_allreduce_sweep[use_multimem: Bool]() raises:
     # Run tests for each configuration.
     comptime for gpu_idx, dtype_idx, length_idx, epilogue_idx in product(
         range(len(test_gpu_counts)),
@@ -460,7 +460,7 @@ fn run_allreduce_sweep[use_multimem: Bool]() raises:
                 raise e^
 
 
-fn main() raises:
+def main() raises:
     assert_true(
         DeviceContext.number_of_devices() > 1, "must have multiple GPUs"
     )

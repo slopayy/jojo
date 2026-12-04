@@ -14,7 +14,7 @@
 from std.testing import assert_equal, assert_false, assert_true, TestSuite
 
 
-fn test_add() raises:
+def test_add() raises:
     assert_equal(IntLiteral.__add__(3, 3), 6)
     assert_equal(IntLiteral.__add__(-2, 3), 1)
     assert_equal(IntLiteral.__add__(2, -3), -1)
@@ -22,7 +22,7 @@ fn test_add() raises:
     assert_equal(IntLiteral.__add__(-5, -4), -9)
 
 
-fn test_sub() raises:
+def test_sub() raises:
     assert_equal(IntLiteral.__sub__(3, 3), 0)
     assert_equal(IntLiteral.__sub__(-2, 3), -5)
     assert_equal(IntLiteral.__sub__(2, -3), 5)
@@ -30,32 +30,32 @@ fn test_sub() raises:
     assert_equal(IntLiteral.__sub__(4, 5), -1)
 
 
-fn test_ceil() raises:
+def test_ceil() raises:
     assert_equal(IntLiteral.__ceil__(5), 5)
     assert_equal(IntLiteral.__ceil__(0), 0)
     assert_equal(IntLiteral.__ceil__(-5), -5)
 
 
-fn test_floor() raises:
+def test_floor() raises:
     assert_equal(IntLiteral.__floor__(5), 5)
     assert_equal(IntLiteral.__floor__(0), 0)
     assert_equal(IntLiteral.__floor__(-5), -5)
 
 
-fn test_trunc() raises:
+def test_trunc() raises:
     assert_equal(IntLiteral.__trunc__(5), 5)
     assert_equal(IntLiteral.__trunc__(0), 0)
     assert_equal(IntLiteral.__trunc__(-5), -5)
 
 
-fn test_floordiv() raises:
+def test_floordiv() raises:
     assert_equal(IntLiteral.__floordiv__(2, 2), 1)
     assert_equal(IntLiteral.__floordiv__(2, 3), 0)
     assert_equal(IntLiteral.__floordiv__(2, -2), -1)
     assert_equal(IntLiteral.__floordiv__(99, -2), -50)
 
 
-fn test_mod() raises:
+def test_mod() raises:
     assert_equal(IntLiteral.__mod__(99, 1), 0)
     assert_equal(IntLiteral.__mod__(99, 3), 0)
     assert_equal(IntLiteral.__mod__(99, -2), -1)
@@ -67,23 +67,23 @@ fn test_mod() raises:
     assert_equal(IntLiteral.__mod__(-3, 2), 1)
 
 
-fn test_abs() raises:
+def test_abs() raises:
     assert_equal(abs(-5), 5)
     assert_equal(abs(2), 2)
     assert_equal(abs(0), 0)
 
 
-fn test_indexer() raises:
+def test_indexer() raises:
     assert_true(1 == index(1))
     assert_true(88 == index(88))
 
 
-fn test_bool() raises:
+def test_bool() raises:
     assert_true(IntLiteral.__bool__(5))
     assert_false(IntLiteral.__bool__(0))
 
 
-fn test_comparison() raises:
+def test_comparison() raises:
     assert_true((5).__lt__(10))
     assert_true((-10).__lt__(-5))
     assert_false((0).__lt__(0))
@@ -115,14 +115,14 @@ fn test_comparison() raises:
     assert_false((5).__ge__(10))
 
 
-fn test_shift() raises:
+def test_shift() raises:
     assert_equal(IntLiteral.__lshift__(1, -42), 0)  # Dubious.
     assert_equal(IntLiteral.__lshift__(1, 0), 1)
     assert_equal(IntLiteral.__lshift__(1, 1), 2)
     assert_equal(IntLiteral.__lshift__(1, 6), 64)
 
 
-fn test_pow() raises:
+def test_pow() raises:
     assert_equal(IntLiteral.__pow__(2, 64), 18446744073709551616)
     assert_equal(
         IntLiteral.__pow__(2, 255),
@@ -142,29 +142,29 @@ fn test_pow() raises:
     assert_equal(IntLiteral.__pow__(-1, -2), 1)
 
 
-fn test_add_float_literal() raises:
+def test_add_float_literal() raises:
     assert_equal(2 + 0.5, 2.5)
     assert_equal(IntLiteral.__add__(3, 2.0), 5.0)
     assert_equal(IntLiteral.__add__(-2, 0.5), -1.5)
 
 
-fn test_sub_float_literal() raises:
+def test_sub_float_literal() raises:
     assert_equal(2 - 0.5, 1.5)
     assert_equal(IntLiteral.__sub__(3, 2.0), 1.0)
     assert_equal(IntLiteral.__sub__(-2, 0.5), -2.5)
 
 
-fn test_mul_float_literal() raises:
+def test_mul_float_literal() raises:
     assert_equal(2 * 0.5, 1.0)
     assert_equal(IntLiteral.__mul__(3, 2.0), 6.0)
     assert_equal(IntLiteral.__mul__(-2, 0.5), -1.0)
 
 
-fn test_truediv_float_literal() raises:
+def test_truediv_float_literal() raises:
     assert_equal(2 / 0.5, 4.0)
     assert_equal(IntLiteral.__truediv__(3, 2.0), 1.5)
     assert_equal(IntLiteral.__truediv__(-2, 0.5), -4.0)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

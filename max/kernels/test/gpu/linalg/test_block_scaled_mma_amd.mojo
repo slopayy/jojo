@@ -38,7 +38,7 @@ from linalg.arch.amd.block_scaled_mma import (
 
 
 @inline(.always)
-fn _pack_e8m0_scale_word(value: Float32) -> Int32:
+def _pack_e8m0_scale_word(value: Float32) -> Int32:
     """Packs one exact E8M0 scale into all four bytes of the MFMA scale word."""
     var scale = _convert_f32_to_float8_ue8m0[target=DType.float8_e8m0fnu](value)
     var scale_byte = bitcast[.uint8](scale)
@@ -53,7 +53,7 @@ fn _pack_e8m0_scale_word(value: Float32) -> Int32:
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(WARP_SIZE))
 )
-fn _block_scaled_mma_smoke_kernel[
+def _block_scaled_mma_smoke_kernel[
     BaselineLayout: TensorLayout,
     ScaledLayout: TensorLayout,
     accum_width: Int,
@@ -98,7 +98,7 @@ fn _block_scaled_mma_smoke_kernel[
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(WARP_SIZE))
 )
-fn _fp6_padding_kernel[
+def _fp6_padding_kernel[
     ZeroPadLayout: TensorLayout,
     OnePadLayout: TensorLayout,
     accum_width: Int,
@@ -148,7 +148,7 @@ fn _fp6_padding_kernel[
     one_pad_out.store(Coord(lane, 0), one_pad_acc)
 
 
-fn _run_fp6_padding_check[
+def _run_fp6_padding_check[
     matrix_format: CDNA4F8F6F4MatrixFormat,
     accum_width: Int,
 ](ctx: DeviceContext) raises:
@@ -196,7 +196,7 @@ fn _run_fp6_padding_check[
     assert_true(saw_nonzero, "FP6 padding check should produce non-zero output")
 
 
-fn _run_block_scaled_mma_amd_smoke[
+def _run_block_scaled_mma_amd_smoke[
     matrix_format: CDNA4F8F6F4MatrixFormat,
     accum_width: Int,
 ](ctx: DeviceContext) raises:
@@ -249,7 +249,7 @@ fn _run_block_scaled_mma_amd_smoke[
     )
 
 
-fn test_block_scaled_mma_amd_smoke(ctx: DeviceContext) raises:
+def test_block_scaled_mma_amd_smoke(ctx: DeviceContext) raises:
     comptime for matrix_format in [
         CDNA4F8F6F4MatrixFormat.FLOAT8_E4M3,
         CDNA4F8F6F4MatrixFormat.FLOAT8_E5M2,
@@ -261,7 +261,7 @@ fn test_block_scaled_mma_amd_smoke(ctx: DeviceContext) raises:
         _run_block_scaled_mma_amd_smoke[matrix_format, 16](ctx)
 
 
-fn test_fp6_ignores_fragment_padding(ctx: DeviceContext) raises:
+def test_fp6_ignores_fragment_padding(ctx: DeviceContext) raises:
     comptime for matrix_format in [
         CDNA4F8F6F4MatrixFormat.FLOAT6_E2M3,
         CDNA4F8F6F4MatrixFormat.FLOAT6_E3M2,
@@ -270,7 +270,7 @@ fn test_fp6_ignores_fragment_padding(ctx: DeviceContext) raises:
         _run_fp6_padding_check[matrix_format, 16](ctx)
 
 
-fn main() raises:
+def main() raises:
     var ctx = DeviceContext()
     comptime assert (
         ctx.default_device_info == MI355X

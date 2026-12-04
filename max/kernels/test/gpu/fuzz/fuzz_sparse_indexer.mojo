@@ -108,7 +108,7 @@ comptime IDX_BOUNDARY_TIE = 7  # distinct highs + a tie for the last slot
 comptime NUM_DISTS = 8
 
 
-fn _dist_name(d: Int) -> String:
+def _dist_name(d: Int) -> String:
     if d == VD_NORMAL:
         return "normal"
     if d == VD_SPARSE:
@@ -126,7 +126,7 @@ fn _dist_name(d: Int) -> String:
     return "uniform"
 
 
-fn _is_selectable(v: Float32) -> Bool:
+def _is_selectable(v: Float32) -> Bool:
     """True iff `v` can win a slot (finite or +inf; never NaN or the -inf dead
     sentinel) -- matches `block_select_topk`'s `elem > dead_val` selection rule.
     """
@@ -145,7 +145,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var force: Int  # 0/1: pin one block to 1e30 (it must be selected)
     var seed: Int  # drives the value fill + the forced index
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "num_rows=",
             self.num_rows,
@@ -164,7 +164,7 @@ struct CaseSpec(Copyable, Movable, Writable):
         )
 
 
-fn _pick_block_dim() -> Int:
+def _pick_block_dim() -> Int:
     """A warp-multiple launch width, biased to 128 (the kernel's canonical CTA).
 
     `block_select_topk` requires `block_dim.x` to be a multiple of the warp size
@@ -184,7 +184,7 @@ fn _pick_block_dim() -> Int:
     return 1024
 
 
-fn _snap_block_dim(bd: Int) -> Int:
+def _snap_block_dim(bd: Int) -> Int:
     """Round `bd` up to a valid launch width: a multiple of 64 in [64, 1024].
 
     64 is a multiple of both the NVIDIA (32) and AMD (64) warp sizes, so a snapped
@@ -197,7 +197,7 @@ fn _snap_block_dim(bd: Int) -> Int:
     return max(64, min(1024, up))
 
 
-fn gen_specs(n: Int) -> List[CaseSpec]:
+def gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         var num_rows = boundary_int(1, 64, 8)
@@ -238,7 +238,7 @@ fn gen_specs(n: Int) -> List[CaseSpec]:
 # ===----------------------------------------------------------------------=== #
 
 
-fn _select_test_kernel[
+def _select_test_kernel[
     ScoresLT: TensorLayout,
     OutLT: TensorLayout,
 ](
@@ -264,7 +264,7 @@ fn _select_test_kernel[
 # ===----------------------------------------------------------------------=== #
 
 
-fn _fill_scores(
+def _fill_scores(
     scores_host: MutPointer[Scalar[score_type], _],
     num_rows: Int,
     num_blocks: Int,
@@ -301,7 +301,7 @@ fn _fill_scores(
 # ===----------------------------------------------------------------------=== #
 
 
-fn run_one_case(
+def run_one_case(
     ctx: DeviceContext,
     spec: CaseSpec,
     check: Bool = False,
@@ -469,7 +469,7 @@ fn run_one_case(
     _ = out_dev
 
 
-fn run_schedule_case(ctx: DeviceContext, spec: CaseSpec, repeats: Int) raises:
+def run_schedule_case(ctx: DeviceContext, spec: CaseSpec, repeats: Int) raises:
     """Cross-launch-width determinism oracle (the `schedule` decomposition).
 
     `block_select_topk` documents a width-independent contract: "ties broken by
@@ -564,7 +564,7 @@ fn run_schedule_case(ctx: DeviceContext, spec: CaseSpec, repeats: Int) raises:
         _ = out_dev
 
 
-fn _apply_inject(
+def _apply_inject(
     inject: Int,
     out_host: MutPointer[Scalar[out_idx_type], _],
     scores_host: MutPointer[Scalar[score_type], _],
@@ -598,7 +598,7 @@ fn _apply_inject(
         out_host[0] = Scalar[out_idx_type](worst_idx)
 
 
-fn _check_topk_invariant(
+def _check_topk_invariant(
     scores_host: MutPointer[Scalar[score_type], _],
     base: Int,
     num_blocks: Int,
@@ -651,7 +651,7 @@ fn _check_topk_invariant(
 # ===----------------------------------------------------------------------=== #
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

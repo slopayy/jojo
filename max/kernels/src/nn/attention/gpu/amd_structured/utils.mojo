@@ -25,7 +25,7 @@ from std.math.uutils import udivmod
 
 
 @inline(.always)
-fn get_warp_coords[BN: Int, WN: Int]() -> Tuple[Int, Int]:
+def get_warp_coords[BN: Int, WN: Int]() -> Tuple[Int, Int]:
     """Return `(warp_row, warp_col)` for the current warp given a BN×WN grid.
 
     Python-style: `var row, col = get_warp_coords[BN, WN]()`.

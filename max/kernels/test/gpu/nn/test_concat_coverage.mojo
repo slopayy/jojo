@@ -37,7 +37,7 @@ from std.utils import IndexList, StaticTuple
 from std.utils.index import product
 
 
-fn test_concat_d2d_copy_path(ctx: DeviceContext) raises:
+def test_concat_d2d_copy_path(ctx: DeviceContext) raises:
     """Test the device-to-device copy optimization path.
 
     This path is taken when outer_dims == 1 and no epilogue function.
@@ -175,7 +175,7 @@ fn test_concat_d2d_copy_path(ctx: DeviceContext) raises:
     _ = output_device_buffer
 
 
-fn test_concat_non_last_axis(ctx: DeviceContext) raises:
+def test_concat_non_last_axis(ctx: DeviceContext) raises:
     """Test concatenation along non-last axis (general elementwise path)."""
     print("== test_concat_non_last_axis")
 
@@ -279,7 +279,7 @@ fn test_concat_non_last_axis(ctx: DeviceContext) raises:
     _ = output_device_buffer
 
 
-fn test_concat_last_axis_vectorized(ctx: DeviceContext) raises:
+def test_concat_last_axis_vectorized(ctx: DeviceContext) raises:
     """Test concatenation along last axis with SIMD vectorization."""
     print("== test_concat_last_axis_vectorized")
 
@@ -382,7 +382,7 @@ fn test_concat_last_axis_vectorized(ctx: DeviceContext) raises:
     _ = output_device_buffer
 
 
-fn test_concat_last_axis_unaligned(ctx: DeviceContext) raises:
+def test_concat_last_axis_unaligned(ctx: DeviceContext) raises:
     """Test concatenation along last axis with unaligned dimensions (scalar path).
     """
     print("== test_concat_last_axis_unaligned")
@@ -486,7 +486,7 @@ fn test_concat_last_axis_unaligned(ctx: DeviceContext) raises:
     _ = output_device_buffer
 
 
-fn test_fused_concat_gpu(ctx: DeviceContext) raises:
+def test_fused_concat_gpu(ctx: DeviceContext) raises:
     """Test fused concat with epilogue function on GPU."""
     print("== test_fused_concat_gpu")
 
@@ -511,7 +511,7 @@ fn test_fused_concat_gpu(ctx: DeviceContext) raises:
 
     # Input lambda: generates data on-the-fly
     @inline(.always)
-    fn input_fn[
+    def input_fn[
         input_index: Int, width: Int, alignment: Int = 1
     ](coords: Coord) -> SIMD[dtype, width]:
         comptime if input_index == 0:
@@ -523,7 +523,7 @@ fn test_fused_concat_gpu(ctx: DeviceContext) raises:
 
     # Output epilogue: add 10 to every value
     @inline(.always)
-    fn output_fn[
+    def output_fn[
         c_type: DType, width: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[c_type, width]) {var output_dyn}:
         comptime assert output_dyn.flat_rank >= coords.flat_rank
@@ -574,7 +574,7 @@ fn test_fused_concat_gpu(ctx: DeviceContext) raises:
     _ = output_device_buffer
 
 
-fn test_concat_with_epilogue(ctx: DeviceContext) raises:
+def test_concat_with_epilogue(ctx: DeviceContext) raises:
     """Test concat with epilogue function (scales values by 2)."""
     print("== test_concat_with_epilogue")
 
@@ -625,7 +625,7 @@ fn test_concat_with_epilogue(ctx: DeviceContext) raises:
     )
 
     @inline(.always)
-    fn epilogue_scale_by_2[
+    def epilogue_scale_by_2[
         c_type: DType, width: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[c_type, width]) {var output_dyn}:
         comptime assert output_dyn.flat_rank >= coords.flat_rank
@@ -686,7 +686,7 @@ fn test_concat_with_epilogue(ctx: DeviceContext) raises:
     _ = output_device_buffer
 
 
-fn test_concat_different_dtypes(ctx: DeviceContext) raises:
+def test_concat_different_dtypes(ctx: DeviceContext) raises:
     """Test concat with different data types."""
     print("== test_concat_different_dtypes")
 
@@ -787,7 +787,7 @@ fn test_concat_different_dtypes(ctx: DeviceContext) raises:
     _ = output_device_buffer
 
 
-fn test_concat_high_rank(ctx: DeviceContext) raises:
+def test_concat_high_rank(ctx: DeviceContext) raises:
     """Test concat with high-rank tensors (rank 5)."""
     print("== test_concat_high_rank")
 
@@ -892,7 +892,7 @@ fn test_concat_high_rank(ctx: DeviceContext) raises:
     _ = output_device_buffer
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_concat_d2d_copy_path(ctx)
         test_concat_non_last_axis(ctx)

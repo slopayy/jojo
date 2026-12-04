@@ -33,12 +33,12 @@ from std.testing import (
 from test_utils import check_write_to
 
 
-fn test_stopping_criteria() raises:
+def test_stopping_criteria() raises:
     # Stop when min_runtime_secs has elapsed and either max_runtime_secs or max_iters
     # is reached
 
     @inline(.always)
-    fn time_me():
+    def time_me():
         sleep(0.002)
         clobber_memory()
         return
@@ -49,7 +49,7 @@ fn test_stopping_criteria() raises:
     # stop after ub (max_runtime_secs)
     var max_iters_1 = 1000_000_000
 
-    fn timer() raises {var lb, var ub, mut max_iters_1}:
+    def timer() raises {var lb, var ub, mut max_iters_1}:
         var report = run(
             time_me,
             max_iters=max_iters_1,
@@ -66,7 +66,7 @@ fn test_stopping_criteria() raises:
     var ub_big = 1  # 1s
     var max_iters_2 = 1
 
-    fn timer2() raises {var ub_big, var lb, mut max_iters_2}:
+    def timer2() raises {var ub_big, var lb, mut max_iters_2}:
         var report = run(
             time_me,
             max_iters=max_iters_2,
@@ -85,7 +85,7 @@ fn test_stopping_criteria() raises:
     # stop on or before max_iters
     var max_iters_3 = 3
 
-    fn timer3() raises {var ub_big, mut max_iters_3}:
+    def timer3() raises {var ub_big, mut max_iters_3}:
         var report = run(
             time_me,
             max_iters=max_iters_3,
@@ -105,7 +105,7 @@ struct SomeStruct(TrivialRegisterPassable):
     var y: Int
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         self.x = 5
         self.y = 4
 
@@ -115,13 +115,13 @@ struct SomeTrivialStruct(TrivialRegisterPassable):
     var y: Int
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         self.x = 3
         self.y = 5
 
 
 # There is nothing to test here other than the code executes and does not crash.
-fn test_keep() raises:
+def test_keep() raises:
     keep(False)
     keep(33)
 
@@ -138,23 +138,23 @@ fn test_keep() raises:
     keep(s1)
 
 
-fn sleeper():
+def sleeper():
     sleep(0.001)
 
 
-fn test_non_capturing() raises:
+def test_non_capturing() raises:
     var report = run(sleeper, min_runtime_secs=0.1, max_runtime_secs=0.3)
     assert_true(report.mean() > 0.001)
 
 
-fn test_change_units() raises:
+def test_change_units() raises:
     var report = run(sleeper, min_runtime_secs=0.1, max_runtime_secs=0.3)
     assert_true(report.mean("ms") > 1.0)
     assert_true(report.mean("us") > 1_000)
     assert_true(report.mean("ns") > 1_000_000.0)
 
 
-fn test_report() raises:
+def test_report() raises:
     var report = run(sleeper, min_runtime_secs=0.1, max_runtime_secs=0.3)
 
     var report_string = report.as_string()
@@ -167,7 +167,7 @@ fn test_report() raises:
     assert_true("Slowest Mean: " in report_string)
 
 
-fn test_bench_metric_write_repr_to() raises:
+def test_bench_metric_write_repr_to() raises:
     var s = String()
     BenchMetric.elements.write_repr_to(s)
     assert_true(s.startswith("BenchMetric("))
@@ -176,7 +176,7 @@ fn test_bench_metric_write_repr_to() raises:
     assert_true("unit=" in s)
 
 
-fn test_format_write_repr_to() raises:
+def test_format_write_repr_to() raises:
     var s = String()
     Format.csv.write_repr_to(s)
     assert_equal(s, "Format('csv')")
@@ -186,7 +186,7 @@ fn test_format_write_repr_to() raises:
     assert_equal(s, "Format('table')")
 
 
-fn test_throughput_measure_write_repr_to() raises:
+def test_throughput_measure_write_repr_to() raises:
     var m = ThroughputMeasure(BenchMetric.elements, 1024)
     var s = String()
     m.write_repr_to(s)
@@ -195,7 +195,7 @@ fn test_throughput_measure_write_repr_to() raises:
     assert_true("value=1024" in s)
 
 
-fn test_batch_write_to() raises:
+def test_batch_write_to() raises:
     var b = Batch(duration=1000, iterations=10, _is_significant=True)
     check_write_to(
         b,
@@ -204,7 +204,7 @@ fn test_batch_write_to() raises:
     )
 
 
-fn test_batch_write_repr_to() raises:
+def test_batch_write_repr_to() raises:
     var b = Batch(duration=2000, iterations=5, _is_significant=False)
     check_write_to(
         b,
@@ -213,14 +213,14 @@ fn test_batch_write_repr_to() raises:
     )
 
 
-fn test_bencher_iter_unified() raises:
+def test_bencher_iter_unified() raises:
     """Tests Bencher.iter with a unified closure."""
     var bencher = Bencher(3)
 
     var count = 0
 
     @inline(.always)
-    fn increment() {
+    def increment() {
         mut count,
     }:
         count += 1
@@ -229,7 +229,7 @@ fn test_bencher_iter_unified() raises:
     assert_equal(count, 3)
 
 
-fn test_bencher_iter_unified_raising() raises:
+def test_bencher_iter_unified_raising() raises:
     """Tests Bencher.iter with a raising unified closure."""
     var bencher = Bencher(3)
 
@@ -237,7 +237,7 @@ fn test_bencher_iter_unified_raising() raises:
     var data = [1, 2, 3]
 
     @inline(.always)
-    fn increment() raises {
+    def increment() raises {
         mut count,
         var data^,
     }:
@@ -249,14 +249,14 @@ fn test_bencher_iter_unified_raising() raises:
     assert_equal(count, 9)
 
 
-fn test_bencher_iter_unified_raising_propagates() raises:
+def test_bencher_iter_unified_raising_propagates() raises:
     """Tests Bencher.iter propagating an error out of a unified closure."""
     var bencher = Bencher(3)
 
     var count = 0
 
     @inline(.always)
-    fn fail_on_second() raises {
+    def fail_on_second() raises {
         mut count,
     }:
         count += 1
@@ -269,7 +269,7 @@ fn test_bencher_iter_unified_raising_propagates() raises:
     assert_equal(count, 2)
 
 
-fn test_bencher_iter_preproc_unified() raises:
+def test_bencher_iter_preproc_unified() raises:
     """Tests Bencher.iter_preproc with unified closures."""
     var bencher = Bencher(2)
 
@@ -277,12 +277,12 @@ fn test_bencher_iter_preproc_unified() raises:
     var state = 0
 
     @inline(.always)
-    fn work(mut state: Int) {mut count}:
+    def work(mut state: Int) {mut count}:
         count += 1
         state += 1
 
     @inline(.always)
-    fn preproc(mut state: Int):
+    def preproc(mut state: Int):
         state += 10
 
     bencher.iter_preproc(state, work, preproc)
@@ -290,30 +290,30 @@ fn test_bencher_iter_preproc_unified() raises:
     assert_equal(state, 22)
 
 
-fn test_bencher_iter_custom_unified() raises:
+def test_bencher_iter_custom_unified() raises:
     """Tests Bencher.iter_custom with a unified closure."""
     var bencher = Bencher(5)
 
     @inline(.always)
-    fn custom_timer(num_iters: Int) -> Int:
+    def custom_timer(num_iters: Int) -> Int:
         return num_iters * 100
 
     bencher.iter_custom(custom_timer)
     assert_equal(bencher.elapsed, 500)
 
 
-fn test_bench_function_unified() raises:
+def test_bench_function_unified() raises:
     """Tests Bench.bench_function with a unified closure taking mut Bencher."""
     var bench = Bench(BenchConfig(max_iters=2, max_runtime_secs=0.01))
 
     var call_count = 0
 
     @inline(.always)
-    fn noop():
+    def noop():
         pass
 
     @inline(.always)
-    fn my_bench(
+    def my_bench(
         mut b: Bencher,
     ) {mut call_count,}:
         call_count += 1
@@ -324,21 +324,21 @@ fn test_bench_function_unified() raises:
     assert_equal(len(bench.info_vec), 1)
 
 
-fn test_bench_with_input_unified() raises:
+def test_bench_with_input_unified() raises:
     """Tests Bench.bench_with_input with a unified closure."""
     var bench = Bench(BenchConfig(max_iters=2, max_runtime_secs=0.01))
 
     var call_count = 0
 
     @inline(.always)
-    fn my_bench(
+    def my_bench(
         mut b: Bencher,
         input: Int,
     ) {mut call_count,}:
         call_count += 1
 
         @inline(.always)
-        fn noop():
+        def noop():
             pass
 
         b.iter(noop)
@@ -348,14 +348,14 @@ fn test_bench_with_input_unified() raises:
     assert_equal(len(bench.info_vec), 1)
 
 
-fn test_bench_function_no_arg_unified() raises:
+def test_bench_function_no_arg_unified() raises:
     """Tests Bench.bench_function with a no-arg unified closure."""
     var bench = Bench(BenchConfig(max_iters=2, max_runtime_secs=0.01))
 
     var count = 0
 
     @inline(.always)
-    fn my_func() {
+    def my_func() {
         mut count,
     }:
         count += 1
@@ -364,14 +364,14 @@ fn test_bench_function_no_arg_unified() raises:
     assert_true(count > 0)
 
 
-fn test_bench_function_no_arg_raising_unified() raises:
+def test_bench_function_no_arg_raising_unified() raises:
     """Tests Bench.bench_function with a raising no-arg unified closure."""
     var bench = Bench(BenchConfig(max_iters=2, max_runtime_secs=0.01))
 
     var count = 0
 
     @inline(.always)
-    fn my_func() raises {
+    def my_func() raises {
         mut count,
     }:
         count += 1
@@ -380,7 +380,7 @@ fn test_bench_function_no_arg_raising_unified() raises:
     assert_true(count > 0)
 
 
-fn test_bench_id_hash() raises:
+def test_bench_id_hash() raises:
     var bench_id1 = BenchId("foo()", "123")
 
     assert_equal(hash(bench_id1), hash(bench_id1))
@@ -388,7 +388,7 @@ fn test_bench_id_hash() raises:
     assert_not_equal(hash(bench_id1), hash(BenchId("bar()", "123")))
 
 
-fn test_bench_id_eq() raises:
+def test_bench_id_eq() raises:
     var bench_id1 = BenchId("foo()", "123")
 
     assert_equal(bench_id1, bench_id1)
@@ -397,5 +397,5 @@ fn test_bench_id_eq() raises:
     assert_not_equal(bench_id1, BenchId("bar()", "123"))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

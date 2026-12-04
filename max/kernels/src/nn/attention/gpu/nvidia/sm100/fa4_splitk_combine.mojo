@@ -133,7 +133,7 @@ comptime P_MAX = get_defined_int["FA4_COMBINE_P_MAX", 160]()
 @__name(
     t"sm100_mha_splitk_combine_d{ov_depth}_{output_type}_{intermediate_type}_p{P_STATIC}",
 )
-fn _fa4_splitk_combine_kernel[
+def _fa4_splitk_combine_kernel[
     output_type: DType,
     ov_depth: Int,
     intermediate_type: DType = output_type,
@@ -422,7 +422,7 @@ fn _fa4_splitk_combine_kernel[
 
 
 @inline(.always)
-fn fa4_splitk_combine[
+def fa4_splitk_combine[
     output_type: DType,
     ov_depth: Int,
     intermediate_type: DType = output_type,
@@ -477,7 +477,7 @@ fn fa4_splitk_combine[
     comptime sm_count = ctx.default_device_info.sm_count
 
     @inline(.always)
-    fn enqueue[P_STATIC: Int]() raises {imm}:
+    def enqueue[P_STATIC: Int]() raises {imm}:
         comptime kernel = _fa4_splitk_combine_kernel[
             output_type, ov_depth, intermediate_type, P_STATIC=P_STATIC
         ]

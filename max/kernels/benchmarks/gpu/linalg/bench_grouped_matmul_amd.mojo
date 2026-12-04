@@ -55,7 +55,7 @@ from linalg.matmul.gpu.amd import Shuffler, block_scaled_grouped_matmul_amd_preb
 # ===----------------------------------------------------------------------=== #
 
 
-fn _parse_csv_ints(s: String) raises -> List[Int]:
+def _parse_csv_ints(s: String) raises -> List[Int]:
     # Accept "," or ";" as delimiter. kbench evals every yaml value as Python,
     # so a comma-separated string becomes a tuple and expands into a sweep
     # dimension that explodes the build matrix. Use ";" in yaml to keep the
@@ -78,7 +78,7 @@ fn _parse_csv_ints(s: String) raises -> List[Int]:
 # ===----------------------------------------------------------------------=== #
 
 
-fn _format_name(lane_bytes: Int) -> String:
+def _format_name(lane_bytes: Int) -> String:
     if lane_bytes == 32:
         return "mxfp8"
     if lane_bytes == 24:
@@ -86,7 +86,7 @@ fn _format_name(lane_bytes: Int) -> String:
     return "mxfp4"
 
 
-fn _run_name(
+def _run_name(
     tag: String,
     lane_bytes: Int,
     num_experts: Int,
@@ -130,7 +130,7 @@ fn _run_name(
 # ===----------------------------------------------------------------------=== #
 
 
-fn _verify_buffers_gpu[
+def _verify_buffers_gpu[
     c_type: DType, BLOCK_SIZE: Int
 ](
     output: UnsafePointer[Scalar[c_type], ImmutAnyOrigin],
@@ -208,7 +208,7 @@ fn _verify_buffers_gpu[
         result[base + 5] = nan_mismatch
 
 
-fn _block_scaled_matmul_fp8_ref(
+def _block_scaled_matmul_fp8_ref(
     a_ptr: ImmPointer[UInt8, ImmutAnyOrigin],
     b_ptr: ImmPointer[UInt8, ImmutAnyOrigin],
     a_scales_ptr: ImmPointer[Float8_e8m0fnu, ImmutAnyOrigin],
@@ -264,7 +264,7 @@ fn _block_scaled_matmul_fp8_ref(
 # ===----------------------------------------------------------------------=== #
 
 
-fn bench_preb[
+def bench_preb[
     num_experts: Int,
     N: Int,
     K: Int,
@@ -382,7 +382,7 @@ fn bench_preb[
     var ei_tt = TileTensor(expert_ids_dev, row_major(num_active_experts))
 
     @inline(.always)
-    fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+    def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
         var a_tt = TileTensor[mut=False](
             cb_a.offset_ptr(iteration),
             row_major(total_routes, Idx[packed_K]),
@@ -421,7 +421,7 @@ fn bench_preb[
         )
 
     @inline(.always)
-    fn bench_func(mut bencher: Bencher) {imm}:
+    def bench_func(mut bencher: Bencher) {imm}:
         bencher_iter_custom(bencher, kernel_launch, ctx)
 
     bench.bench_function(
@@ -646,7 +646,7 @@ fn bench_preb[
 # ===----------------------------------------------------------------------=== #
 
 
-fn main() raises:
+def main() raises:
     comptime num_experts = get_defined_int["num_experts", 8]()
     comptime N = get_defined_int["N", 4096]()
     comptime K = get_defined_int["K", 7168]()

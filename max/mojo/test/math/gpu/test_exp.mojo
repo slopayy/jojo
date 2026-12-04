@@ -21,7 +21,7 @@ from std.testing import *
 from std.utils.coord import Coord
 
 
-fn run_elementwise[
+def run_elementwise[
     dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     comptime length = 256
@@ -39,7 +39,7 @@ fn run_elementwise[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=length)
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -79,12 +79,12 @@ fn run_elementwise[
                 )
 
 
-fn test_exp() raises:
+def test_exp() raises:
     with DeviceContext() as ctx:
         run_elementwise[.float16](ctx)
         run_elementwise[.bfloat16](ctx)
         run_elementwise[.float32](ctx)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

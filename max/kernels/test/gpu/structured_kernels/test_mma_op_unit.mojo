@@ -110,43 +110,43 @@ comptime DEPTH = 64
 
 
 @inline(.always)
-fn _pattern_K_bf16(gr: Int, gc: Int) -> BFloat16:
+def _pattern_K_bf16(gr: Int, gc: Int) -> BFloat16:
     return BFloat16(Float32(gr) + Float32(gc) * 0.01)
 
 
 @inline(.always)
-fn _pattern_Q_bf16(gr: Int, gc: Int) -> BFloat16:
+def _pattern_Q_bf16(gr: Int, gc: Int) -> BFloat16:
     return BFloat16(Float32(gr) - Float32(gc) * 0.01)
 
 
 @inline(.always)
-fn _pattern_V_bf16(k: Int, m: Int) -> BFloat16:
+def _pattern_V_bf16(k: Int, m: Int) -> BFloat16:
     return BFloat16((Float32(k) * 0.1 + Float32(m)) / 32.0)
 
 
 @inline(.always)
-fn _pattern_P_bf16(k: Int, n: Int) -> BFloat16:
+def _pattern_P_bf16(k: Int, n: Int) -> BFloat16:
     return BFloat16((Float32(k) + Float32(n) * 0.1) / 64.0)
 
 
 @inline(.always)
-fn _pattern_K_fp8(gr: Int, gc: Int) -> Float8_e4m3fn:
+def _pattern_K_fp8(gr: Int, gc: Int) -> Float8_e4m3fn:
     # FP8 e4m3: peak representable ~448. Keep inputs in [0, ~4).
     return Float8_e4m3fn((Float32(gr) + Float32(gc) * 0.01) / 32.0)
 
 
 @inline(.always)
-fn _pattern_Q_fp8(gr: Int, gc: Int) -> Float8_e4m3fn:
+def _pattern_Q_fp8(gr: Int, gc: Int) -> Float8_e4m3fn:
     return Float8_e4m3fn((Float32(gr) - Float32(gc) * 0.01) / 32.0)
 
 
 @inline(.always)
-fn _pattern_V_fp8(k: Int, m: Int) -> Float8_e4m3fn:
+def _pattern_V_fp8(k: Int, m: Int) -> Float8_e4m3fn:
     return Float8_e4m3fn((Float32(k) * 0.1 + Float32(m)) / 256.0)
 
 
 @inline(.always)
-fn _pattern_P_fp8(k: Int, n: Int) -> Float8_e4m3fn:
+def _pattern_P_fp8(k: Int, n: Int) -> Float8_e4m3fn:
     return Float8_e4m3fn((Float32(k) + Float32(n) * 0.1) / 512.0)
 
 
@@ -157,7 +157,7 @@ fn _pattern_P_fp8(k: Int, n: Int) -> Float8_e4m3fn:
 # --------------------------------------------------------------------------- #
 
 
-fn kernel_mma_QK[
+def kernel_mma_QK[
     cfg: MhaConfigV2,
     T: DType,
 ](dump_ptr: MutPointer[Float32, MutAnyOrigin],):
@@ -232,7 +232,7 @@ fn kernel_mma_QK[
                 dump_ptr[idx] = frag[k_local]
 
 
-fn test_mma_QK[T: DType](ctx: DeviceContext) raises -> Bool:
+def test_mma_QK[T: DType](ctx: DeviceContext) raises -> Bool:
     var dtype_name = "BF16" if T == DType.bfloat16 else "FP8"
     print("--- test_mma_QK[", dtype_name, "] ---")
 
@@ -388,7 +388,7 @@ fn test_mma_QK[T: DType](ctx: DeviceContext) raises -> Bool:
 # --------------------------------------------------------------------------- #
 
 
-fn kernel_mma_PV[
+def kernel_mma_PV[
     cfg: MhaConfigV2,
     T: DType,
 ](dump_ptr: MutPointer[Float32, MutAnyOrigin],):
@@ -475,7 +475,7 @@ fn kernel_mma_PV[
                 dump_ptr[idx] = frag[k_local]
 
 
-fn test_mma_PV[T: DType](ctx: DeviceContext) raises -> Bool:
+def test_mma_PV[T: DType](ctx: DeviceContext) raises -> Bool:
     var dtype_name = "BF16" if T == DType.bfloat16 else "FP8"
     print("--- test_mma_PV[", dtype_name, "] ---")
 
@@ -594,7 +594,7 @@ fn test_mma_PV[T: DType](ctx: DeviceContext) raises -> Bool:
         return False
 
 
-fn main() raises:
+def main() raises:
     print("=" * 60)
     print("MhaMmaOp mma_QK / mma_PV unit tests")
     print("=" * 60)

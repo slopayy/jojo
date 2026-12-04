@@ -63,7 +63,7 @@ from std.utils.numerics import get_accum_type
 from std.utils.static_tuple import StaticTuple
 
 
-fn is_benchmark() -> Bool:
+def is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark":
             return True
@@ -74,7 +74,7 @@ fn is_benchmark() -> Bool:
 @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(c_tma_op, `nvvm.grid_constant`)
-fn kernel_5[
+def kernel_5[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -430,7 +430,7 @@ fn kernel_5[
     cluster_sync()
 
 
-fn blackwell_kernel_5[
+def blackwell_kernel_5[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -519,7 +519,7 @@ fn blackwell_kernel_5[
     )
 
 
-fn test_blackwell_kernel_5[
+def test_blackwell_kernel_5[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -612,7 +612,7 @@ fn test_blackwell_kernel_5[
         comptime num_warmup = 20
 
         @inline(.always)
-        fn run_kernel(ctx: DeviceContext) raises {mut c, imm}:
+        def run_kernel(ctx: DeviceContext) raises {mut c, imm}:
             blackwell_kernel_5[
                 transpose_b=transpose_b,
                 umma_shape=mma_shape,
@@ -672,7 +672,7 @@ fn test_blackwell_kernel_5[
     print("\n=== TEST PASSED ===")
 
 
-fn get_dic_of_shapes(
+def get_dic_of_shapes(
     index: Int, dic_bro: Dict[Int, Tuple[Int, Int, Int], ...]
 ) -> Tuple[Int, Int, Int]:
     try:
@@ -682,7 +682,7 @@ fn get_dic_of_shapes(
         return (128, 128, 128)
 
 
-fn make_dic_of_shapes() -> (
+def make_dic_of_shapes() -> (
     Dict[Int, Tuple[Int, Int, Int], default_comp_time_hasher]
 ):
     var dic = Dict[Int, Tuple[Int, Int, Int], default_comp_time_hasher]()
@@ -690,7 +690,7 @@ fn make_dic_of_shapes() -> (
     return dic^
 
 
-fn benchmark_blackwell_matmul(ctx: DeviceContext) raises:
+def benchmark_blackwell_matmul(ctx: DeviceContext) raises:
     comptime a_type = DType.bfloat16
     comptime b_type = DType.bfloat16
     comptime c_type = DType.bfloat16
@@ -731,7 +731,7 @@ fn benchmark_blackwell_matmul(ctx: DeviceContext) raises:
         ](ctx)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         if is_benchmark():
             # Run the benchmark

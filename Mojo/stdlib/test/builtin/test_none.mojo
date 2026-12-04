@@ -15,7 +15,7 @@ from std.testing import TestSuite
 from test_utils import check_write_to
 
 
-fn test_write_to() raises:
+def test_write_to() raises:
     check_write_to(NoneType(), expected="None", is_repr=False)
     check_write_to(NoneType(), expected="None", is_repr=True)
 
@@ -24,21 +24,21 @@ struct FromNone:
     var value: Int
 
     @implicit
-    fn __init__(out self, none: NoneType):
+    def __init__(out self, none: NoneType):
         self.value = -1
 
     # FIXME: None literal should be of NoneType not !kgen.none.
     @inline(.always)
     @implicit
-    fn __init__(out self, none: __mlir_type.`!kgen.none`):
+    def __init__(out self, none: __mlir_type.`!kgen.none`):
         self = NoneType()
 
     @implicit
-    fn __init__(out self, value: Int):
+    def __init__(out self, value: Int):
         self.value = value
 
 
-fn test_type_from_none() raises:
+def test_type_from_none() raises:
     _ = FromNone(5)
 
     _ = FromNone(None)
@@ -47,7 +47,7 @@ fn test_type_from_none() raises:
     # Test implicit conversion from `None`
     # -------------------------------------
 
-    fn foo(arg: FromNone):
+    def foo(arg: FromNone):
         pass
 
     # FIXME:
@@ -60,5 +60,5 @@ fn test_type_from_none() raises:
     var _obj2: FromNone = None
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

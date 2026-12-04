@@ -30,7 +30,7 @@ from max.gpu.host import DeviceContext
 
 
 @inline(.always)
-fn sync_parallelize[
+def sync_parallelize[
     FuncType: def(Int) raises -> None,
 ](func: FuncType, num_work_items: Int, ctx: Optional[DeviceContext.CPU] = None):
     """Executes func(0) ... func(num_work_items-1) as parallel sub-tasks,
@@ -58,7 +58,7 @@ fn sync_parallelize[
     var parent_id = tracing.get_current_trace_id[TraceLevel.THREAD]()
 
     @inline(.always)
-    fn func_wrapped(i: Int) {imm}:
+    def func_wrapped(i: Int) {imm}:
         with FlushDenormals():
             try:
                 with Trace[TraceLevel.THREAD, target=StaticString("cpu")](
@@ -82,7 +82,7 @@ fn sync_parallelize[
 
 
 @inline(.always)
-fn parallelize[
+def parallelize[
     FuncType: def(Int) -> None,
 ](func: FuncType, num_work_items: Int, ctx: Optional[DeviceContext.CPU] = None):
     """Executes func(0) ... func(num_work_items-1) as sub-tasks in parallel, and
@@ -100,7 +100,7 @@ fn parallelize[
 
 
 @inline(.always)
-fn parallelize[
+def parallelize[
     FuncType: def(Int) -> None,
 ](
     func: FuncType,
@@ -124,7 +124,7 @@ fn parallelize[
 
 
 @inline(.always)
-fn _parallelize_impl[
+def _parallelize_impl[
     FuncType: def(Int) -> None,
 ](
     func: FuncType,
@@ -151,7 +151,7 @@ fn _parallelize_impl[
     # We coalesce consecutive groups of work items into a single dispatch by
     # using the coarse_grained_func below.
     @inline(.always)
-    fn coarse_grained_func(
+    def coarse_grained_func(
         thread_idx: Int,
     ) {imm func, imm chunk_size, imm extra_items,}:
         # Calculate the consecutive range of work items this invocation is
@@ -169,7 +169,7 @@ fn _parallelize_impl[
 
 
 @inline(.always)
-fn _get_num_workers(
+def _get_num_workers(
     problem_size: Int,
     grain_size: Int = 32768,
     ctx: Optional[DeviceContext.CPU] = None,
@@ -197,7 +197,7 @@ fn _get_num_workers(
 # ===-----------------------------------------------------------------------===#
 
 
-fn parallelize_over_rows[
+def parallelize_over_rows[
     FuncType: def(Int, Int) -> None,
 ](
     func: FuncType,
@@ -232,7 +232,7 @@ fn parallelize_over_rows[
     var chunk_size = ceildiv(num_rows, num_workers)
 
     @inline(.always)
-    fn task_func(
+    def task_func(
         task_id: Int,
     ) {imm func, imm chunk_size, imm num_rows,}:
         var start_row = task_id * chunk_size

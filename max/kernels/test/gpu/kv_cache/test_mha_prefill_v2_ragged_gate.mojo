@@ -65,7 +65,7 @@ from std.testing import assert_almost_equal, assert_true
 from std.utils import IndexList
 
 
-fn _run_ragged_at[
+def _run_ragged_at[
     num_q_heads: Int,
     dtype: DType,
     kv_params: KVCacheStaticParams,
@@ -531,7 +531,7 @@ fn _run_ragged_at[
                         raise e^
 
 
-fn main() raises:
+def main() raises:
     seed(42)
     with DeviceContext() as ctx:
         # Case 1: single sequence, seq_len = 4096 (BM-aligned). Smoke

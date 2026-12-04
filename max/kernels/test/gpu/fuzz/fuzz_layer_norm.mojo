@@ -41,11 +41,11 @@ struct CaseSpec(Copyable, Movable, Writable):
     var rows: Int
     var cols: Int
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write("rows=", self.rows, " cols=", self.cols)
 
 
-fn gen_specs(n: Int) -> List[CaseSpec]:
+def gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         specs.append(
@@ -54,7 +54,7 @@ fn gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-fn _layer_norm_ref[
+def _layer_norm_ref[
     dtype: DType
 ](
     src: Span[Scalar[dtype], _],
@@ -85,7 +85,7 @@ fn _layer_norm_ref[
             dst[base + c] = (((x - mean) * norm) * g + b).cast[dtype]()
 
 
-fn run_one_case[
+def run_one_case[
     dtype: DType = ln_type
 ](ctx: DeviceContext, spec: CaseSpec, check: Bool = False) raises:
     var rows = spec.rows
@@ -119,14 +119,14 @@ fn run_one_case[
     var epsilon = Float32(1e-5)
 
     @inline(.always)
-    fn input_fn[
+    def input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var data_buf} -> SIMD[dtype, width]:
         var idx = data_buf.layout(coords)
         return data_buf.raw_load[width=width, alignment=alignment](idx)
 
     @inline(.always)
-    fn output_fn[
+    def output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) {var out_buf}:
         var idx = out_buf.layout(coords)
@@ -171,7 +171,7 @@ fn run_one_case[
     _ = out_buf
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

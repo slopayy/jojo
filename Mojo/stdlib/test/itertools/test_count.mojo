@@ -15,7 +15,7 @@ from std.itertools import count
 from std.testing import TestSuite, assert_equal
 
 
-fn test_count() raises:
+def test_count() raises:
     var it = count()
     var elem = next(it)
     assert_equal(elem, 0)
@@ -23,7 +23,7 @@ fn test_count() raises:
     assert_equal(elem, 1)
 
 
-fn test_count_strided() raises:
+def test_count_strided() raises:
     var it = count(start=10, step=20)
     var elem = next(it)
     assert_equal(elem, 10)
@@ -31,5 +31,5 @@ fn test_count_strided() raises:
     assert_equal(elem, 30)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

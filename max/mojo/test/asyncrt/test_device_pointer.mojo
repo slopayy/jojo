@@ -43,56 +43,56 @@ comptime _LENGTH = 64
 # ===-----------------------------------------------------------------------===#
 
 
-fn test_device_ptr_starts_at_offset_zero() raises:
+def test_device_ptr_starts_at_offset_zero() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
     assert_equal(p.offset(), 0)
 
 
-fn test_device_ptr_accepts_length_minus_1() raises:
+def test_device_ptr_accepts_length_minus_1() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = DevicePointer(buf, _LENGTH - 1)
     assert_equal(p.offset(), _LENGTH - 1)
 
 
-fn test_device_ptr_preserves_buffer_size() raises:
+def test_device_ptr_preserves_buffer_size() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
     assert_equal(len(p.buffer()), _LENGTH)
 
 
-fn test_init_zero_size_buffer_raises() raises:
+def test_init_zero_size_buffer_raises() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](0)
     with assert_raises(contains="size of DeviceBuffer must not be 0"):
         _ = DevicePointer(buf)
 
 
-fn test_init_zero_size_buffer_with_offset_raises() raises:
+def test_init_zero_size_buffer_with_offset_raises() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](0)
     with assert_raises(contains="invalid DeviceBuffer of size '0'"):
         _ = DevicePointer(buf, 0)
 
 
-fn test_init_negative_offset_raises() raises:
+def test_init_negative_offset_raises() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     with assert_raises(contains="invalid offset '-1'"):
         _ = DevicePointer(buf, -1)
 
 
-fn test_init_offset_equal_to_size_raises() raises:
+def test_init_offset_equal_to_size_raises() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     with assert_raises(contains="invalid offset"):
         _ = DevicePointer(buf, _LENGTH)
 
 
-fn test_init_offset_past_end_raises() raises:
+def test_init_offset_past_end_raises() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     with assert_raises(contains="invalid offset"):
@@ -104,7 +104,7 @@ fn test_init_offset_past_end_raises() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-fn test_pointer_outlives_buffer_last_use() raises:
+def test_pointer_outlives_buffer_last_use() raises:
     """Regression guard: a `DevicePointer` keeps its `DeviceBuffer` alive.
 
     `buf`'s last *textual* use is the `device_ptr()` call, yet the pointer is
@@ -127,7 +127,7 @@ fn test_pointer_outlives_buffer_last_use() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-fn test_add_advances_offset() raises:
+def test_add_advances_offset() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
@@ -137,7 +137,7 @@ fn test_add_advances_offset() raises:
     assert_equal(p.offset(), 0)
 
 
-fn test_add_zero_is_noop() raises:
+def test_add_zero_is_noop() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
@@ -145,7 +145,7 @@ fn test_add_zero_is_noop() raises:
     assert_equal(q.offset(), 0)
 
 
-fn test_add_chained() raises:
+def test_add_chained() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
@@ -153,7 +153,7 @@ fn test_add_chained() raises:
     assert_equal(q.offset(), 8)
 
 
-fn test_add_negative_offsets_backward() raises:
+def test_add_negative_offsets_backward() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
@@ -163,7 +163,7 @@ fn test_add_negative_offsets_backward() raises:
     assert_equal(r.offset(), 7)
 
 
-fn test_add_below_zero_raises() raises:
+def test_add_below_zero_raises() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
@@ -171,7 +171,7 @@ fn test_add_below_zero_raises() raises:
         _ = p + -1
 
 
-fn test_add_past_end_raises() raises:
+def test_add_past_end_raises() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
@@ -184,7 +184,7 @@ fn test_add_past_end_raises() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-fn test_sub_decreases_offset() raises:
+def test_sub_decreases_offset() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
@@ -193,7 +193,7 @@ fn test_sub_decreases_offset() raises:
     assert_equal(r.offset(), 12)
 
 
-fn test_sub_zero_is_noop() raises:
+def test_sub_zero_is_noop() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
@@ -201,7 +201,7 @@ fn test_sub_zero_is_noop() raises:
     assert_equal(q.offset(), 8)
 
 
-fn test_sub_round_trip() raises:
+def test_sub_round_trip() raises:
     """`(p + n) - n` returns to the original offset."""
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
@@ -210,7 +210,7 @@ fn test_sub_round_trip() raises:
     assert_equal(q.offset(), p.offset())
 
 
-fn test_sub_negative_advances_forward() raises:
+def test_sub_negative_advances_forward() raises:
     """`p - (-n)` is equivalent to `p + n`."""
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
@@ -219,7 +219,7 @@ fn test_sub_negative_advances_forward() raises:
     assert_equal(q.offset(), 8)
 
 
-fn test_sub_below_zero_raises() raises:
+def test_sub_below_zero_raises() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
@@ -227,7 +227,7 @@ fn test_sub_below_zero_raises() raises:
         _ = p - 1
 
 
-fn test_sub_negative_past_end_raises() raises:
+def test_sub_negative_past_end_raises() raises:
     """`p - (-n)` is equivalent to `p + n`."""
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
@@ -241,7 +241,7 @@ fn test_sub_negative_past_end_raises() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-fn test_iadd_mutates_offset() raises:
+def test_iadd_mutates_offset() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
@@ -249,7 +249,7 @@ fn test_iadd_mutates_offset() raises:
     assert_equal(p.offset(), 12)
 
 
-fn test_isub_mutates_offset() raises:
+def test_isub_mutates_offset() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
@@ -258,7 +258,7 @@ fn test_isub_mutates_offset() raises:
     assert_equal(p.offset(), 15)
 
 
-fn test_iadd_past_end_raises() raises:
+def test_iadd_past_end_raises() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
@@ -268,7 +268,7 @@ fn test_iadd_past_end_raises() raises:
     assert_equal(p.offset(), 0)
 
 
-fn test_isub_below_zero_raises() raises:
+def test_isub_below_zero_raises() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
@@ -284,7 +284,7 @@ fn test_isub_below_zero_raises() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-fn test_equality_same_buffer_same_offset() raises:
+def test_equality_same_buffer_same_offset() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
@@ -293,7 +293,7 @@ fn test_equality_same_buffer_same_offset() raises:
     assert_false(p != q)
 
 
-fn test_equality_same_buffer_different_offset() raises:
+def test_equality_same_buffer_different_offset() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
@@ -302,7 +302,7 @@ fn test_equality_same_buffer_different_offset() raises:
     assert_true(p != q)
 
 
-fn test_equality_different_buffer() raises:
+def test_equality_different_buffer() raises:
     var ctx = create_test_device_context()
     var abuf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var a = abuf.device_ptr()
@@ -312,7 +312,7 @@ fn test_equality_different_buffer() raises:
     assert_true(a != b)
 
 
-fn test_equality_buffer_copies_same_allocation() raises:
+def test_equality_buffer_copies_same_allocation() raises:
     """Pointers from two `DeviceBuffer` copies of one allocation compare equal.
 
     `DeviceBuffer` is refcounted: a copy names the *same* device allocation but
@@ -335,7 +335,7 @@ fn test_equality_buffer_copies_same_allocation() raises:
     assert_false(p > q)
 
 
-fn test_ordering_same_buffer() raises:
+def test_ordering_same_buffer() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr()
@@ -346,7 +346,7 @@ fn test_ordering_same_buffer() raises:
     assert_true(q >= p)
 
 
-fn test_lt_cross_buffer_raises() raises:
+def test_lt_cross_buffer_raises() raises:
     var ctx = create_test_device_context()
     var buf_a = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var buf_b = ctx.enqueue_create_buffer[.float32](_LENGTH)
@@ -367,7 +367,7 @@ fn test_lt_cross_buffer_raises() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-fn test_unsafe_ptr_matches_buffer_at_offset_zero() raises:
+def test_unsafe_ptr_matches_buffer_at_offset_zero() raises:
     """At offset 0, `unsafe_ptr()` should resolve to the same address as
     `DeviceBuffer.unsafe_ptr()`. The CPU backend exposes raw pointers."""
     var ctx = create_test_device_context()
@@ -376,7 +376,7 @@ fn test_unsafe_ptr_matches_buffer_at_offset_zero() raises:
     assert_equal(p.unsafe_ptr(), buf.unsafe_ptr().as_unsafe_any_origin())
 
 
-fn test_unsafe_ptr_advances_by_offset() raises:
+def test_unsafe_ptr_advances_by_offset() raises:
     """`(p + n).unsafe_ptr()` must point `n` elements past `p.unsafe_ptr()`."""
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
@@ -394,15 +394,15 @@ fn test_unsafe_ptr_advances_by_offset() raises:
 # result type below fails to compile if its cast did not take effect.
 
 
-fn _offset_of_imm(p: DevicePointer[mut=False, DType.float32, _]) -> Int:
+def _offset_of_imm(p: DevicePointer[mut=False, DType.float32, _]) -> Int:
     return p.offset()
 
 
-fn _offset_of_mut(p: DevicePointer[mut=True, DType.float32, _]) -> Int:
+def _offset_of_mut(p: DevicePointer[mut=True, DType.float32, _]) -> Int:
     return p.offset()
 
 
-fn test_as_imm_yields_immutable_borrow() raises:
+def test_as_imm_yields_immutable_borrow() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr() + 4
@@ -412,14 +412,14 @@ fn test_as_imm_yields_immutable_borrow() raises:
     assert_true(q == p)
 
 
-fn test_unsafe_mut_cast_restores_mutability() raises:
+def test_unsafe_mut_cast_restores_mutability() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr().as_imm() + 16
     assert_equal(_offset_of_mut(p.unsafe_mut_cast[True]()), 16)
 
 
-fn test_unsafe_origin_cast_retargets_origin() raises:
+def test_unsafe_origin_cast_retargets_origin() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr() + 4
@@ -430,7 +430,7 @@ fn test_unsafe_origin_cast_retargets_origin() raises:
     assert_true(q == p)
 
 
-fn test_as_unsafe_any_origin_discards_origin() raises:
+def test_as_unsafe_any_origin_discards_origin() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = buf.device_ptr() + 8
@@ -446,7 +446,7 @@ fn test_as_unsafe_any_origin_discards_origin() raises:
 # ===-----------------------------------------------------------------------===#
 
 
-fn test_write_to() raises:
+def test_write_to() raises:
     var ctx = create_test_device_context()
     var buf = ctx.enqueue_create_buffer[.float32](_LENGTH)
     var p = DevicePointer(buf, 5)
@@ -457,5 +457,5 @@ fn test_write_to() raises:
     assert_equal(String(p), expected)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

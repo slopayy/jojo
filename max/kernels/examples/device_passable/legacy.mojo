@@ -21,7 +21,7 @@ comptime N = 256
 comptime SCALE: Float32 = 3.0
 
 
-fn scale_kernel[
+def scale_kernel[
     epilogue: def(Int, Float32) capturing -> None
 ](src: MutPointer[Float32, MutAnyOrigin], n: Int32):
     """Named kernel. `src` is an explicit argument: `DevicePassable` rewrites
@@ -34,7 +34,7 @@ fn scale_kernel[
     epilogue(i, src[unsafe_offset=i] * SCALE)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         var src_buf = ctx.enqueue_create_buffer[.float32](N)
         var out_buf = ctx.enqueue_create_buffer[.float32](N)
@@ -50,7 +50,7 @@ fn main() raises:
 
         @__parameter
         @__copy_capture(out_ptr)
-        fn epilogue(i: Int, val: Float32) capturing -> None:
+        def epilogue(i: Int, val: Float32) capturing -> None:
             out_ptr[unsafe_offset=i] = val
 
         # `src_buf` is a `DeviceBuffer` argument. `DevicePassable` encodes it

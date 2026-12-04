@@ -18,7 +18,7 @@ from std.testing import *
 
 
 # TODO: rewrite c-layout comments according to the new struct.
-fn test_maybe_partial_load() raises:
+def test_maybe_partial_load() raises:
     comptime simd_size = 4
     comptime size = simd_size + 1
 
@@ -33,7 +33,7 @@ fn test_maybe_partial_load() raises:
     assert_equal(vec, SIMD[.float32, simd_size](1.0, 0.0, 0.0, 0.0))
 
 
-fn test_accumulate[
+def test_accumulate[
     simd_size: Int = 4, num_rows: Int = 2, num_cols: Int = 2, length: Int = 2
 ]() raises:
     comptime type = DType.float32
@@ -126,7 +126,7 @@ fn test_accumulate[
     )
 
 
-fn test_accumulate_with_offsets[
+def test_accumulate_with_offsets[
     simd_size: Int = 4, num_rows: Int = 2, num_cols: Int = 2, length: Int = 2
 ]() raises:
     comptime type = DType.float32
@@ -239,7 +239,7 @@ fn test_accumulate_with_offsets[
     )
 
 
-fn test_load_store[
+def test_load_store[
     simd_size: Int = 4, num_rows: Int = 2, num_cols: Int = 2, length: Int = 2
 ]() raises:
     comptime type = DType.float32
@@ -307,7 +307,7 @@ fn test_load_store[
 
     # TODO: replace the following with simd.mojo:insert (after resolving its issue).
     @inline(.always)
-    fn simd_insert(mut x: SIMD[type, _], y: SIMD[type, _]):
+    def simd_insert(mut x: SIMD[type, _], y: SIMD[type, _]):
         comptime assert x.length >= y.length
 
         comptime for i in range(y.length):
@@ -327,7 +327,7 @@ fn test_load_store[
     )
 
 
-fn main() raises:
+def main() raises:
     test_maybe_partial_load()
     test_accumulate()
     test_accumulate_with_offsets()

@@ -21,7 +21,7 @@ def create_closure():
     var x = 1
 
     @__parameter
-    fn add(i: Int) -> Int:
+    def add(i: Int) -> Int:
         return x + i
 
     var y = use_closure[add](2)

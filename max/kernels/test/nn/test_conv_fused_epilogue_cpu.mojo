@@ -41,7 +41,7 @@ comptime dtype = DType.float32
 comptime SCALE = Scalar[dtype](3.0)
 
 
-fn test_conv_nhwc_direct_fused() raises:
+def test_conv_nhwc_direct_fused() raises:
     print("== test_conv_nhwc_direct_fused")
 
     comptime rank = 2
@@ -99,7 +99,7 @@ fn test_conv_nhwc_direct_fused() raises:
     # Scale each computed element, so a coordinate the wrapper's internal
     # closure mis-translates lands on the wrong element and fails the compare.
     @inline(.always)
-    fn scale_epilogue[
+    def scale_epilogue[
         _dtype: DType, _width: SIMDLength, _alignment: Int = 1
     ](coords: Coord, val: SIMD[_dtype, _width]) {
         var out_ptr, var col_stride, var row_stride, var plane_stride
@@ -119,7 +119,7 @@ fn test_conv_nhwc_direct_fused() raises:
     var fused_tt = lt_to_tt(fused_lt)
 
     @inline(.always)
-    fn null_epilogue[
+    def null_epilogue[
         _dtype: DType, _width: SIMDLength, _alignment: Int = 1
     ](coords: Coord, val: SIMD[_dtype, _width]):
         pass
@@ -171,7 +171,7 @@ fn test_conv_nhwc_direct_fused() raises:
     print("PASS")
 
 
-fn test_conv_transposed_cpu_fused() raises:
+def test_conv_transposed_cpu_fused() raises:
     print("== test_conv_transposed_cpu_fused")
 
     comptime rank = 2
@@ -222,7 +222,7 @@ fn test_conv_transposed_cpu_fused() raises:
     var plane_stride = output_dims[0] * row_stride
 
     @inline(.always)
-    fn scale_epilogue[
+    def scale_epilogue[
         _dtype: DType, _width: SIMDLength, _alignment: Int = 1
     ](coords: Coord, val: SIMD[_dtype, _width]) {
         var out_ptr, var col_stride, var row_stride, var plane_stride
@@ -237,7 +237,7 @@ fn test_conv_transposed_cpu_fused() raises:
         (out_ptr + flat).store(val.cast[dtype]() * SCALE)
 
     @inline(.always)
-    fn null_epilogue[
+    def null_epilogue[
         _dtype: DType, _width: SIMDLength, _alignment: Int = 1
     ](coords: Coord, val: SIMD[_dtype, _width]):
         pass
@@ -273,6 +273,6 @@ fn test_conv_transposed_cpu_fused() raises:
     print("PASS")
 
 
-fn main() raises:
+def main() raises:
     test_conv_nhwc_direct_fused()
     test_conv_transposed_cpu_fused()

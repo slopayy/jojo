@@ -41,7 +41,7 @@ comptime TileProjection[
 
 
 @inline(.always)
-fn to_tile_tensor[
+def to_tile_tensor[
     TensorType: DenseTensor, //, *, mut: Bool = False
 ](tensor: TensorType) -> TileProjection[mut, TensorType]:
     """Projects a dense tensor argument to a `TileTensor` view.
@@ -65,7 +65,7 @@ fn to_tile_tensor[
 
 
 @inline(.always)
-fn to_tile_tensor[
+def to_tile_tensor[
     TensorType: Output & DenseTensor, //
 ](tensor: TensorType) -> TileProjection[True, TensorType]:
     """Projects an output dense tensor argument to a mutable `TileTensor` view.
@@ -90,7 +90,7 @@ fn to_tile_tensor[
 
 
 @inline(.always)
-fn to_tile_tensor[
+def to_tile_tensor[
     TensorType: MutableInput & DenseTensor, //
 ](tensor: TensorType) -> TileProjection[True, TensorType]:
     """Projects a mutable-input dense tensor argument to a mutable `TileTensor`.

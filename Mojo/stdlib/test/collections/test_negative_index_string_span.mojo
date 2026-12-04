@@ -18,7 +18,7 @@
 
 
 # CHECK-LABEL: test_negative_index_string_span
-fn main():
+def main():
     print("== test_negative_index_string_span")
     var s = StringSlice("abc")
     var i = -1

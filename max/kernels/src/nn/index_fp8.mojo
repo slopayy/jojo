@@ -69,7 +69,7 @@ struct IndexSmemStorage[
 
 
 @__name(t"fp8_index_{dtype}")
-fn fp8_index_kernel[
+def fp8_index_kernel[
     dtype: DType,
     OutputLT: TensorLayout,
     QLT: TensorLayout,
@@ -309,7 +309,7 @@ fn fp8_index_kernel[
 
 
 @inline(.always)
-fn _has_gfx950_accelerator() -> Bool:
+def _has_gfx950_accelerator() -> Bool:
     """True when building for an AMD gfx950 (CDNA4) accelerator target.
 
     `is_amd_gpu()` / `_cdna_4_or_newer()` read the compilation target's
@@ -330,7 +330,7 @@ comptime _AMD_BN_KEY = 128
 
 
 @__name(t"fp8_index_score_amd_{dtype}")
-fn _fp8_index_score_amd_kernel[
+def _fp8_index_score_amd_kernel[
     dtype: DType,
     OutputLT: TensorLayout,
     QLT: TensorLayout,
@@ -540,7 +540,7 @@ fn _fp8_index_score_amd_kernel[
 
 
 @inline(.always)
-fn fp8_index_score_amd[
+def fp8_index_score_amd[
     dtype: DType,
     KOperand: MHAOperand,
     KSOperand: MHAOperand,
@@ -645,7 +645,7 @@ fn fp8_index_score_amd[
 
 
 @inline(.always)
-fn fp8_index[
+def fp8_index[
     dtype: DType,
     output_layout: TensorLayout,
     q_layout: TensorLayout,
@@ -856,7 +856,7 @@ fn fp8_index[
 
 
 @__name(t"fp8_index_matmul_max_{dtype}")
-fn _index_matmul_max[
+def _index_matmul_max[
     dtype: DType,
     output_layout: TensorLayout,
     q_layout: TensorLayout,
@@ -914,7 +914,7 @@ fn _index_matmul_max[
 
 
 @__name(t"fp8_index_reduce_logits")
-fn _reduce_logits[
+def _reduce_logits[
     logits_layout: TensorLayout,
     output_layout: TensorLayout,
     ks_layout: TensorLayout,
@@ -957,7 +957,7 @@ fn _reduce_logits[
 
 
 @inline(.always)
-fn fp8_index_naive[
+def fp8_index_naive[
     dtype: DType,
     output_layout: TensorLayout,
     q_layout: TensorLayout,

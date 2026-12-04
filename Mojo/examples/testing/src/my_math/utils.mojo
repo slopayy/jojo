@@ -21,7 +21,7 @@ from my_math import inc
 """
 
 
-fn inc(n: Int) raises -> Int:
+def inc(n: Int) raises -> Int:
     """Returns an incremented integer value.
 
     ```mojo
@@ -54,7 +54,7 @@ fn inc(n: Int) raises -> Int:
     return n + 1
 
 
-fn dec(n: Int) raises -> Int:
+def dec(n: Int) raises -> Int:
     """Returns a decremented integer value.
 
     ```mojo

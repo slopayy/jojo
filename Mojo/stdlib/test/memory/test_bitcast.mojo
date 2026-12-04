@@ -16,7 +16,7 @@ from std.testing import TestSuite
 from std.testing import assert_equal
 
 
-fn test_bitcast() raises:
+def test_bitcast() raises:
     assert_equal(
         bitcast[.int8, 8](SIMD[.int16, 4](1, 2, 3, 4)),
         SIMD[.int8, 8](1, 0, 2, 0, 3, 0, 4, 0),
@@ -28,7 +28,7 @@ fn test_bitcast() raises:
     )
 
 
-fn test_pack_bits() raises:
+def test_pack_bits() raises:
     comptime b1 = Scalar[.bool](True)
     assert_equal(pack_bits(b1).cast[.bool](), b1)
     assert_equal(pack_bits(b1).cast[.uint8](), UInt8(0b0000_0001))
@@ -52,5 +52,5 @@ fn test_pack_bits() raises:
     )
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

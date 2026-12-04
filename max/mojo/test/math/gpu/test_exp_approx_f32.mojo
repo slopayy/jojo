@@ -19,7 +19,7 @@ from std.testing import *
 from std.utils.coord import Coord
 
 
-fn run_exp_approx_test[
+def run_exp_approx_test[
     simd_width: Int
 ](ctx: DeviceContext, *, half_range: Float32, rtol: Float64) raises:
     comptime dtype = DType.float32
@@ -39,7 +39,7 @@ fn run_exp_approx_test[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=length)
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -71,7 +71,7 @@ fn run_exp_approx_test[
             )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Full-domain sweep spanning roughly [-87, 87] (staying below the
         # float32 exp overflow threshold ~88.7).

@@ -25,13 +25,13 @@ import std.itertools
 
 
 @inline(.always)
-fn test_epilogue[
+def test_epilogue[
     dtype: DType
 ](m: Int, n: Int, val: Scalar[dtype]) -> Scalar[dtype]:
     return val + 4 * (Scalar[dtype]((m + n) % 21 - 10))
 
 
-fn test[
+def test[
     in_type: DType,
     out_type: DType,
     num_experts: Int,
@@ -198,7 +198,7 @@ fn test[
     comptime if qkv_perm_dim:
 
         @inline(.always)
-        fn perm_dim_fn[
+        def perm_dim_fn[
             dtype: DType, width: SIMDLength, *, alignment: Int
         ](idx: Coord, val: SIMD[dtype, width]) {
             var c_out_ptr, var total_num_tokens
@@ -236,7 +236,7 @@ fn test[
     elif has_epilogue:
 
         @inline(.always)
-        fn epilogue_fn[
+        def epilogue_fn[
             dtype: DType, width: SIMDLength, *, alignment: Int
         ](idx: Coord, val: SIMD[dtype, width]) {var c_out_ptr}:
             comptime assert (
@@ -268,7 +268,7 @@ fn test[
     elif has_compute_epilogue:
 
         @inline(.always)
-        fn compute_fn[
+        def compute_fn[
             dtype: DType, width: SIMDLength, *, alignment: Int
         ](idx: Coord, val: SIMD[dtype, width]) -> SIMD[dtype, width]:
             comptime assert (
@@ -355,7 +355,7 @@ fn test[
     _ = expert_ids_dev_buffer^
 
 
-fn test_negative_lora_id[
+def test_negative_lora_id[
     in_type: DType,
     out_type: DType,
     num_experts: Int,
@@ -554,7 +554,7 @@ fn test_negative_lora_id[
     _ = expert_ids_dev_buffer^
 
 
-fn test_step3p5_moe_dims[
+def test_step3p5_moe_dims[
     in_type: DType,
     out_type: DType,
     expert_shape: IndexList[2],
@@ -700,7 +700,7 @@ fn test_step3p5_moe_dims[
     _ = eid_dev_buf^
 
 
-fn test_expert_offset_past_int32(ctx: DeviceContext) raises:
+def test_expert_offset_past_int32(ctx: DeviceContext) raises:
     """Routes experts on both sides of the 32-bit element offset.
 
     The shape is Kimi K3's routed gate/up weight at eight devices. Only the two
@@ -773,7 +773,7 @@ fn test_expert_offset_past_int32(ctx: DeviceContext) raises:
     _ = ids_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Single matmul
         test[

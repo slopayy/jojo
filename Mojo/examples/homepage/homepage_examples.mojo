@@ -41,7 +41,7 @@ comptime layout = row_major[size]()
 # there's no explanation of where "size" comes from.
 
 
-fn vector_add(
+def vector_add(
     a: TileTensor[
         float_dtype,
         type_of(layout),
@@ -67,7 +67,7 @@ fn vector_add(
         result[i] = a[i] + b[i]
 
 
-fn run_gpu_programming_example() raises:
+def run_gpu_programming_example() raises:
     comptime assert (
         has_accelerator()
     ), "This example requires a supported accelerator"
@@ -103,7 +103,7 @@ fn run_gpu_programming_example() raises:
     comptime num_blocks = ceildiv(size, BLOCK_SIZE)
 
     # wrapper closure for the actual kernel
-    fn wrapper() {var}:
+    def wrapper() {var}:
         vector_add(a_tensor, b_tensor, result_tensor)
 
     # Launch the compiled function on the GPU. The last two named parameters
@@ -119,18 +119,18 @@ fn run_gpu_programming_example() raises:
 # Python interop example
 
 
-fn mojo_square_array(array_obj: PythonObject) raises:
+def mojo_square_array(array_obj: PythonObject) raises:
     comptime simd_width = simd_width_of[DType.int64]()
     var ptr = array_obj.ctypes.data.unsafe_get_as_pointer[.int64]()
 
-    fn pow[width: Int](i: Int) {mut ptr}:
+    def pow[width: Int](i: Int) {mut ptr}:
         var elem = ptr.unsafe_load[width=width](i)
         ptr.unsafe_store[width=width](i, elem * elem)
 
     vectorize[simd_width](len(array_obj), pow)
 
 
-fn run_python_interop_example() raises:
+def run_python_interop_example() raises:
     var np = Python.import_module("numpy")
     # values: List[Int64] = [1, 3, 5, 7, 11]
     var pylist = Python.list(1, 3, 5, 7, 11)
@@ -144,7 +144,7 @@ fn run_python_interop_example() raises:
 
 trait FauxEquatable(Deinitable):
     # Generic implementation using reflection: compare all fields
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         comptime r = reflect[Self]
 
         comptime for i in range(r.field_names().length):
@@ -160,7 +160,7 @@ struct EqTest(Copyable, FauxEquatable):
     var s: String
 
 
-fn run_metaprogramming_example():
+def run_metaprogramming_example():
     var v1 = EqTest(1, "Lucy")
     var v2 = EqTest(1, "Lucy")
     var v3 = EqTest(2, "Linus")
@@ -168,7 +168,7 @@ fn run_metaprogramming_example():
     print(v1 == v3)
 
 
-fn main() raises:
+def main() raises:
     run_gpu_programming_example()
     run_python_interop_example()
     run_metaprogramming_example()

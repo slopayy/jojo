@@ -43,7 +43,7 @@ comptime epilogue_func_type = def[
 
 @__parameter
 @inline(.always)
-fn epilogue_test_fn[
+def epilogue_test_fn[
     dtype: DType, width: SIMDLength, *, alignment: Int = 1
 ](
     idx: IndexList[2],
@@ -64,7 +64,7 @@ fn epilogue_test_fn[
     return val + bias
 
 
-fn select_max_ulp_distance[
+def select_max_ulp_distance[
     lambda_fn: Optional[epilogue_func_type]
 ](max_ulp_distance: Optional[Int]) -> Int:
     if case .Some(max_ulp_distance) = max_ulp_distance:
@@ -75,7 +75,7 @@ fn select_max_ulp_distance[
         return 2
 
 
-fn test[
+def test[
     dtype: DType,
     /,
     *,
@@ -180,7 +180,7 @@ fn test[
     @__parameter
     @inline(.always)
     @__copy_capture(c_device, m, n)
-    fn epilogue_fn[
+    def epilogue_fn[
         _dtype: DType,
         width: SIMDLength,
         *,
@@ -199,7 +199,7 @@ fn test[
     comptime if case .Some(func) = lambda_fn:
         comptime if case .Some(cfg) = config:
 
-            fn compute_fn[
+            def compute_fn[
                 _dtype: DType, width: SIMDLength, *, alignment: Int
             ](idx: Coord, val: SIMD[_dtype, width]) {var m, var n} -> SIMD[
                 _dtype, width
@@ -270,7 +270,7 @@ fn test[
     comptime pack_size = simd_width_of[dtype, target=ctx.target]()
 
     @inline(.always)
-    fn func[simd_width: Int, alignment: Int = 1](idx0: Coord) {var}:
+    def func[simd_width: Int, alignment: Int = 1](idx0: Coord) {var}:
         var val = c_device_ref.load[width=simd_width](idx0)
 
         var update_val = val
@@ -316,7 +316,7 @@ fn test[
     _ = c_device_ref_buffer^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         print("===> tfloat32-float32 mma")
         test[

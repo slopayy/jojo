@@ -49,7 +49,7 @@ from linalg.matmul.gpu.amd import Shuffler
 from shmem.ep_comm import fused_silu_mxfp6_kernel
 
 
-fn _fill_random_bf16(mut buf: HostBuffer[.bfloat16], n: Int, span: Float64):
+def _fill_random_bf16(mut buf: HostBuffer[.bfloat16], n: Int, span: Float64):
     # Each 32-value run spans `span / 4^j`, j random in 0..3, so neighboring
     # blocks rarely share a scale and gate 2 sees a misplaced one.
     for run in range(0, n, MXFP6_SF_VECTOR_SIZE):
@@ -58,7 +58,7 @@ fn _fill_random_bf16(mut buf: HostBuffer[.bfloat16], n: Int, span: Float64):
             buf[i] = BFloat16(random_float64(-s, s))
 
 
-fn _build_routing(
+def _build_routing(
     mut a_off: HostBuffer[.uint32], num_tokens_by_expert: List[Int]
 ):
     a_off[0] = UInt32(0)
@@ -66,7 +66,7 @@ fn _build_routing(
         a_off[i + 1] = a_off[i] + UInt32(num_tokens_by_expert[i])
 
 
-fn _decode_fp6_e2m3(code: UInt8) -> Float32:
+def _decode_fp6_e2m3(code: UInt8) -> Float32:
     """Decodes one 6-bit E2M3 code to fp32 (sign, 2-bit exp, 3-bit mantissa)."""
     var sign = Float32(-1.0) if (code & 0x20) != 0 else Float32(1.0)
     var exp_bits = Int((code >> 3) & 0x3)
@@ -77,7 +77,7 @@ fn _decode_fp6_e2m3(code: UInt8) -> Float32:
     return ldexp(sign * m, Int32(exp_bits - 1))
 
 
-fn _unpack_fp6_code(bytes: HostBuffer[.uint8], base: Int, idx: Int) -> UInt8:
+def _unpack_fp6_code(bytes: HostBuffer[.uint8], base: Int, idx: Int) -> UInt8:
     """Reads code `idx` from a 4-codes-per-3-bytes packed run at `base`."""
     var group, lane = divmod(idx, 4)
     var b0 = Int(bytes[base + group * 3 + 0])
@@ -87,7 +87,7 @@ fn _unpack_fp6_code(bytes: HostBuffer[.uint8], base: Int, idx: Int) -> UInt8:
     return UInt8((bits >> (lane * 6)) & 0x3F)
 
 
-fn _run_check[
+def _run_check[
     hidden_size: Int,
     NUM_ACTIVE: Int,
     clamp_activation: Bool = False,
@@ -305,7 +305,7 @@ fn _run_check[
     print("    OK: ", slot_bytes, " scale bytes match; dequant verified")
 
 
-fn main() raises:
+def main() raises:
     seed(0)
     var ctx = DeviceContext()
     comptime assert (

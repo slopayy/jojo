@@ -17,10 +17,10 @@ from nn.gather_scatter import gather_elements
 from std.testing import assert_equal
 
 
-fn main() raises:
+def main() raises:
     var ctx = DeviceContext(api="cpu")
 
-    fn test_gather_ax1(ctx: DeviceContext) raises:
+    def test_gather_ax1(ctx: DeviceContext) raises:
         print("== test_gather_ax1")
 
         var data_stack: Array[Float32, 4] = [Float32(1), 2, 3, 4]
@@ -43,7 +43,7 @@ fn main() raises:
     # CHECK-NOT: FAIL
     test_gather_ax1(ctx)
 
-    fn test_gather_ax0(ctx: DeviceContext) raises:
+    def test_gather_ax0(ctx: DeviceContext) raises:
         print("== test_gather_ax0")
 
         var data_stack: Array[Float32, 9] = [
@@ -78,7 +78,7 @@ fn main() raises:
     # CHECK-NOT: FAIL
     test_gather_ax0(ctx)
 
-    fn test_gather_neg_indices(ctx: DeviceContext) raises:
+    def test_gather_neg_indices(ctx: DeviceContext) raises:
         print("== test_gather_neg_indices")
 
         var data_stack: Array[Float32, 9] = [

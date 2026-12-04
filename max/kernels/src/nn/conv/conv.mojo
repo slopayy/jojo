@@ -192,7 +192,7 @@ struct Naive2dConvolution[
     var filter_shape: DynamicCoord[.int64, 5]  # QRSCF layout.
 
     @staticmethod
-    fn run(
+    def run(
         output: UnsafePointer[Scalar[Self.output_type], Self.output_origin],
         input: UnsafePointer[Scalar[Self.input_type], Self.input_origin],
         filter: UnsafePointer[Scalar[Self.filter_type], Self.filter_origin],
@@ -227,7 +227,7 @@ struct Naive2dConvolution[
         # Run the actual loops and computations.
         naive2d_convolution._outer_loop()
 
-    fn __init__(
+    def __init__(
         out self,
         output: UnsafePointer[Scalar[Self.output_type], Self.output_origin],
         input: UnsafePointer[Scalar[Self.input_type], Self.input_origin],
@@ -255,7 +255,7 @@ struct Naive2dConvolution[
         self.dilation = Coord(dilation)
         self.num_groups = num_groups
 
-    fn _outer_loop(self):
+    def _outer_loop(self):
         """Implementation of the outermost loop of a convolution operator with
         loops covering the iteration space of batch, filter count, height and wi-
         dth dimensions.
@@ -274,7 +274,7 @@ struct Naive2dConvolution[
                             #  ion.
                             self._compute_point(n, do, ho, wo, f)
 
-    fn _compute_point(self, n: Int, do: Int, ho: Int, wo: Int, f: Int):
+    def _compute_point(self, n: Int, do: Int, ho: Int, wo: Int, f: Int):
         """Implementation of the inner loop computation of a conv2d operator
         producing a single scalar value at the given output tensor index.
         """
@@ -359,7 +359,7 @@ struct Naive2dConvolution[
 
 
 @inline(.always)
-fn _m_to_n_ho_wo_nhwc(m: Int, HO: Int, WO: Int) -> IndexList[3]:
+def _m_to_n_ho_wo_nhwc(m: Int, HO: Int, WO: Int) -> IndexList[3]:
     """Converts post-im2col m dimension index to pre-im2col coordinates on
     (N, Hout, Wout) dimensions.
         Args:
@@ -378,7 +378,7 @@ fn _m_to_n_ho_wo_nhwc(m: Int, HO: Int, WO: Int) -> IndexList[3]:
 
 # Reduce helper when the input channel dimension is partitioned.
 @inline(.always)
-fn _reduce_output[
+def _reduce_output[
     dtype: DType,
     EpilogueFnType: ConvEpilogueFn,
     //,
@@ -400,12 +400,12 @@ fn _reduce_output[
 
     # Reduce from the output scratch buffer to the actual output.
     @inline(.always)
-    fn reduce_task(tid: Int) {imm}:
+    def reduce_task(tid: Int) {imm}:
         # Use all threads in reduction.
         var reduce_range = partition_work(tid, num_threads, num_rows, 1)
 
         @inline(.always)
-        fn sum[
+        def sum[
             width: Int
         ](offset: Int) {F, scratch, num_partitions, output, imm buf_size, mut}:
             var tid_output_offset = reduce_range[0] * F + offset
@@ -433,7 +433,7 @@ fn _reduce_output[
 
 
 @inline(.always)
-fn _shape_known[layout: TensorLayout, start: Int, end: Int]() -> Bool:
+def _shape_known[layout: TensorLayout, start: Int, end: Int]() -> Bool:
     """Returns True when every shape dim in `[start, end)` is static."""
     comptime for i in range(start, end):
         comptime if layout.static_shape[i] == UNKNOWN_VALUE:
@@ -525,7 +525,7 @@ struct ConvDirectNHWC[
     )
 
     @staticmethod
-    fn run(
+    def run(
         output: TileTensor[
             Self.output_type, Self.output_layout, Self.output_origin
         ],
@@ -556,7 +556,7 @@ struct ConvDirectNHWC[
     # is safe: each row is read only after it has been fully written.
     @staticmethod
     @__unsafe_nested_origins_read_only
-    fn run(
+    def run(
         output: TileTensor[
             Self.output_type, Self.output_layout, Self.output_origin
         ],
@@ -629,7 +629,7 @@ struct ConvDirectNHWC[
         var output_scratch = TileTensor(output_ptr, row_major(scratch_size))
 
         @inline(.always)
-        fn task_func(
+        def task_func(
             task_id: Int,
         ) {
             var num_partitions,
@@ -714,12 +714,12 @@ struct ConvDirectNHWC[
             # Use sync to work around #12624
             sync_parallelize(task_func, num_tasks, ctx)
 
-    fn _batch_group_loop(self):
+    def _batch_group_loop(self):
         """Loop over the batch and group dimensions. The two dimension are
         merged and partitioned for parallelism."""
 
         @inline(.always)
-        fn body[padded: Bool]() {imm}:
+        def body[padded: Bool]() {imm}:
             for ng in range(
                 self.partition.ng_offset,
                 self.partition.ng_offset + self.partition.ng_size,
@@ -731,7 +731,7 @@ struct ConvDirectNHWC[
 
         unswitch(self.conv_shape.padded(), body)
 
-    fn _c_tile_loop[padded: Bool](self, n: Int, g: Int, tile_size: Int):
+    def _c_tile_loop[padded: Bool](self, n: Int, g: Int, tile_size: Int):
         """Loop over C tiles."""
 
         # TODO: Extend to 1D/3D.
@@ -744,7 +744,7 @@ struct ConvDirectNHWC[
         # fmt: on
 
         @inline(.always)
-        fn c_tile_iteration(c_tile_offset: Int, c_tile_size: Int) {imm}:
+        def c_tile_iteration(c_tile_offset: Int, c_tile_size: Int) {imm}:
             # Only apply static shape optimizations to shapes with padding since
             # there is a fast path for pointwise (no padding) conv with strides.
             # Grouped conv logic has not been plumbed into static specialized funcs yet.
@@ -795,7 +795,7 @@ struct ConvDirectNHWC[
                     c_round_by_tile_residual,
                 )
 
-    fn _f_tile_loop[
+    def _f_tile_loop[
         padded: Bool, last_c_tile: Bool
     ](self, n: Int, g: Int, c_tile_offset: Int, c_tile_size: Int):
         """Loop over F tiles."""
@@ -811,7 +811,7 @@ struct ConvDirectNHWC[
         ) and Self.input_layout.rank == 4
 
         @inline(.always)
-        fn f_tile_iteration[
+        def f_tile_iteration[
             size: Int
         ](f_tile_offset: Int, f_tile_size: Int) {imm}:
             comptime if not merge_output_space_loops:
@@ -878,13 +878,13 @@ struct ConvDirectNHWC[
                 )
 
     @inline(.always)
-    fn is_new_c_accum(self, c_idx: Int) -> Bool:
+    def is_new_c_accum(self, c_idx: Int) -> Bool:
         # returns true when processing first C in a group or first C in a C partition
         if self.conv_shape.num_groups > 1:
             return self.conv_shape.c_in_group(c_idx) == 0
         return c_idx == self.partition.c_offset
 
-    fn update_output_tile_no_padding[
+    def update_output_tile_no_padding[
         micro_kernel_height: Int,
         micro_kernel_width: Int,
         c_fully_cached: Bool,
@@ -1045,7 +1045,7 @@ struct ConvDirectNHWC[
                 )
 
     @inline(.always)
-    fn _init_output_micro_tile[
+    def _init_output_micro_tile[
         micro_kernel_height: Int,
         micro_kernel_width: Int,
         simd_size: Int,
@@ -1065,7 +1065,7 @@ struct ConvDirectNHWC[
                 )
 
     @inline(.always)
-    fn _load_output_micro_tile[
+    def _load_output_micro_tile[
         micro_kernel_height: Int,
         micro_kernel_width: Int,
         simd_size: Int,
@@ -1116,7 +1116,7 @@ struct ConvDirectNHWC[
                 output_ptr = output_ptr + self.conv_shape.f
 
     @inline(.always)
-    fn _store_output_micro_tile[
+    def _store_output_micro_tile[
         micro_kernel_height: Int,
         micro_kernel_width: Int,
         simd_size: Int,
@@ -1168,7 +1168,7 @@ struct ConvDirectNHWC[
                 output_ptr = output_ptr + self.conv_shape.f
 
     @inline(.always)
-    fn _accumulate[
+    def _accumulate[
         micro_kernel_height: Int,
         micro_kernel_width: Int,
         simd_size: Int,
@@ -1207,7 +1207,7 @@ struct ConvDirectNHWC[
         )
 
     @inline(.always)
-    fn _accumulate[
+    def _accumulate[
         micro_kernel_height: Int,
         micro_kernel_width: Int,
         simd_size: Int,
@@ -1254,7 +1254,7 @@ struct ConvDirectNHWC[
             F % simd_size,
         )
 
-    fn output_space_flat_loop[
+    def output_space_flat_loop[
         micro_kernel_f_size: Int, has_residual: Bool, last_c_tile: Bool
     ](
         self,
@@ -1269,9 +1269,9 @@ struct ConvDirectNHWC[
         comptime micro_kernel_width = micro_kernel_f_size // simd_size
 
         @inline(.always)
-        fn iteration[tile_size: Int](output_flat_coord: Int) {imm}:
+        def iteration[tile_size: Int](output_flat_coord: Int) {imm}:
             @inline(.always)
-            fn body[c_fully_cached: Bool]() {imm}:
+            def body[c_fully_cached: Bool]() {imm}:
                 self.update_output_tile_no_padding[
                     tile_size,  # micro kernel height
                     micro_kernel_width,
@@ -1299,7 +1299,7 @@ struct ConvDirectNHWC[
             iteration,
         )
 
-    fn output_space_loop[
+    def output_space_loop[
         micro_kernel_height: Int,
         micro_kernel_width: Int,
         has_residual: Bool,
@@ -1432,7 +1432,7 @@ struct ConvDirectNHWC[
                     right_pad_impact_start,
                 )
 
-    fn output_space_loop_1d[
+    def output_space_loop_1d[
         micro_kernel_height: Int,
         micro_kernel_width: Int,
         has_residual: Bool,
@@ -1468,7 +1468,7 @@ struct ConvDirectNHWC[
         # The bases can't be captured mutably, so derive the per-tile
         # pointers from wo instead of incrementing across calls.
         @inline(.always)
-        fn work_fn[height: Int, effected_by_padding: Bool](wo: Int) {imm}:
+        def work_fn[height: Int, effected_by_padding: Bool](wo: Int) {imm}:
             conv1d_update_wo_tile[
                 height,
                 micro_kernel_width,
@@ -1501,7 +1501,7 @@ struct ConvDirectNHWC[
             work_fn,
         )
 
-    fn output_space_loop_2d[
+    def output_space_loop_2d[
         micro_kernel_height: Int,
         micro_kernel_width: Int,
         has_residual: Bool,
@@ -1551,7 +1551,7 @@ struct ConvDirectNHWC[
             # TODO(MOCO-4664): `var ho` copy-captures the loop variable to work
             # around wrong debug-info scopes on implicit nested-scope captures.
             @inline(.always)
-            fn work_fn[
+            def work_fn[
                 height: Int, effected_by_padding: Bool
             ](wo: Int) {var ho, imm}:
                 conv2d_update_wo_tile[
@@ -1588,7 +1588,7 @@ struct ConvDirectNHWC[
                 work_fn,
             )
 
-    fn output_space_loop_3d[
+    def output_space_loop_3d[
         micro_kernel_height: Int,
         micro_kernel_width: Int,
         has_residual: Bool,
@@ -1648,7 +1648,7 @@ struct ConvDirectNHWC[
                 # The bases can't be captured mutably, so derive the per-tile
                 # pointers from wo instead of incrementing across calls.
                 @inline(.always)
-                fn work_fn[
+                def work_fn[
                     height: Int, effected_by_padding: Bool
                 ](wo: Int) {
                     var input_base,
@@ -1698,7 +1698,7 @@ struct ConvDirectNHWC[
                     work_fn,
                 )
 
-    fn _f_tile_loop_static[
+    def _f_tile_loop_static[
         last_c_tile: Bool
     ](self, n: Int, c_tile_offset: Int, c_tile_size: Int):
         comptime assert Self.conv_attr_rank == Self.input_layout.rank - 2
@@ -1715,7 +1715,7 @@ struct ConvDirectNHWC[
         ) * simd_size
 
         @inline(.always)
-        fn f_tile_iteration[
+        def f_tile_iteration[
             size: Int
         ](f_tile_offset: Int, f_tile_size: Int) {imm}:
             self._h_loop_static[
@@ -1750,7 +1750,7 @@ struct ConvDirectNHWC[
             ](n, f_round_by_simd, simd_size, c_tile_offset, c_tile_size)
 
     @inline(.always)
-    fn _h_loop_static[
+    def _h_loop_static[
         micro_kernel_height: Int,
         micro_kernel_width: Int,
         has_residual: Bool,
@@ -1877,7 +1877,7 @@ struct ConvDirectNHWC[
                 var stride_w = conv_attr_dyn.strides()[1]
 
                 @inline(.always)
-                fn update_middle[
+                def update_middle[
                     height: Int
                 ](wo: Int) {
                     var conv,
@@ -1948,7 +1948,7 @@ struct ConvDirectNHWC[
                 )
 
     @inline(.always)
-    fn _inner_loops_static[
+    def _inner_loops_static[
         micro_kernel_height: Int,
         micro_kernel_width: Int,
         padded_left: Bool,
@@ -2113,7 +2113,7 @@ struct ConvDirectNHWC[
 
 
 @inline(.always)
-fn accumulate_wo_tile_1d[
+def accumulate_wo_tile_1d[
     micro_kernel_height: Int,
     micro_kernel_width: Int,
     simd_size: Int,
@@ -2191,7 +2191,7 @@ fn accumulate_wo_tile_1d[
         )
 
 
-fn conv1d_update_wo_tile[
+def conv1d_update_wo_tile[
     EpilogueFnType: ConvEpilogueFn,
     //,
     micro_kernel_height: Int,
@@ -2347,7 +2347,7 @@ fn conv1d_update_wo_tile[
 
 
 @inline(.always)
-fn accumulate_wo_tile_2d[
+def accumulate_wo_tile_2d[
     micro_kernel_height: Int,
     micro_kernel_width: Int,
     simd_size: Int,
@@ -2444,7 +2444,7 @@ fn accumulate_wo_tile_2d[
         )
 
 
-fn conv2d_update_wo_tile[
+def conv2d_update_wo_tile[
     EpilogueFnType: ConvEpilogueFn,
     //,
     micro_kernel_height: Int,
@@ -2620,7 +2620,7 @@ fn conv2d_update_wo_tile[
 
 # TODO: Simplify this with a rank parameter + recursion.
 @inline(.always)
-fn accumulate_wo_tile_3d[
+def accumulate_wo_tile_3d[
     micro_kernel_height: Int,
     micro_kernel_width: Int,
     simd_size: Int,
@@ -2718,7 +2718,7 @@ fn accumulate_wo_tile_3d[
         )
 
 
-fn conv3d_update_wo_tile[
+def conv3d_update_wo_tile[
     EpilogueFnType: ConvEpilogueFn,
     //,
     micro_kernel_height: Int,
@@ -2890,7 +2890,7 @@ fn conv3d_update_wo_tile[
 
 
 @inline(.always)
-fn pack_filter_shape_impl[
+def pack_filter_shape_impl[
     filter_type: DType
 ](Q: Int, R: Int, S: Int, C: Int, F: Int, num_groups: Int) -> IndexList[6]:
     """
@@ -2933,7 +2933,7 @@ fn pack_filter_shape_impl[
 
 
 @inline(.always)
-fn pack_conv_filter_shape(
+def pack_conv_filter_shape(
     filter: TileTensor, num_groups: Int
 ) -> IndexList[filter.flat_rank + 1]:
     """
@@ -2971,7 +2971,7 @@ fn pack_conv_filter_shape(
 
 
 @inline(.always)
-fn pack_filter_shape[
+def pack_filter_shape[
     filter_type: DType,
     input_shape: IntTuple,
     filter_shape: IntTuple,
@@ -3057,7 +3057,7 @@ fn pack_filter_shape[
 
 
 @inline(.always)
-fn _get_group_filter_base(
+def _get_group_filter_base(
     packed_filter: TileTensor, group_idx: Int, f_per_group: Int
 ) -> UnsafePointer[
     Scalar[packed_filter.dtype],
@@ -3093,7 +3093,7 @@ fn _get_group_filter_base(
 
 
 @inline(.always)
-fn pack_filter(
+def pack_filter(
     filter: TileTensor,
     packed_filter: TileTensor[mut=True, ...],
     num_groups: Int,
@@ -3125,7 +3125,7 @@ fn pack_filter(
 
 
 @inline(.always)
-fn pack_filter[
+def pack_filter[
     simd_size: Int,
     micro_kernel_f_size: Int,  # 64
 ](
@@ -3193,7 +3193,7 @@ fn pack_filter[
         # TODO(MOCO-4664): `var g` copy-captures the loop variable to work
         # around wrong debug-info scopes on implicit nested-scope captures.
         @inline(.always)
-        fn pack[
+        def pack[
             f_tile_size: Int
         ](f_tile_start: Int) {
             var g, var group_start, var F_per_group, var F, imm
@@ -3255,7 +3255,7 @@ fn pack_filter[
 
 
 @inline(.always)
-fn pack_filter_from_fcrs(
+def pack_filter_from_fcrs(
     filter: TileTensor,
     packed_filter: TileTensor[mut=True, ...],
     num_groups: Int,
@@ -3355,7 +3355,7 @@ fn pack_filter_from_fcrs(
 
 
 @inline(.always)
-fn conv_shape[
+def conv_shape[
     input_type: DType,
     filter_type: DType,
     strides_type: DType,
@@ -3475,7 +3475,7 @@ fn conv_shape[
 # `elementwise_lambda` may read and write `output`, which is safe: it is
 # applied to each output row only after that row has been fully written.
 @__unsafe_nested_origins_read_only
-fn conv_nhwc_direct[
+def conv_nhwc_direct[
     conv_info_rank: Int,
     EpilogueFnType: ConvSimdEpilogueFn,
     //,
@@ -3548,7 +3548,7 @@ fn conv_nhwc_direct[
     var output_tt = TileTensor(output.ptr, output.layout)
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return ";".join(
             [
                 trace_arg(
@@ -3585,11 +3585,11 @@ fn conv_nhwc_direct[
 
         # The closure updates a row segment of the output.
         @inline(.always)
-        fn elementwise_epilogue(coords: Coord, f_size: Int) {imm}:
+        def elementwise_epilogue(coords: Coord, f_size: Int) {imm}:
             comptime simd_size = simd_width_of[output_type]()
 
             @inline(.always)
-            fn body[width: Int](idx: Int) {coords, output, imm}:
+            def body[width: Int](idx: Int) {coords, output, imm}:
                 comptime last = input.rank - 1
                 var curr_coords = coords
                 curr_coords.replace_dynamic[last](
@@ -3634,7 +3634,7 @@ fn conv_nhwc_direct[
 @__name(
     t"conv2d_gpu_naive_nhwc_rscf_{input_type}_{filter_type}_{output_type}",
 )
-fn conv2d_gpu_naive_nhwc_rscf[
+def conv2d_gpu_naive_nhwc_rscf[
     input_layout: TensorLayout,
     filter_layout: TensorLayout,
     output_layout: TensorLayout,
@@ -3758,7 +3758,7 @@ fn conv2d_gpu_naive_nhwc_rscf[
 
 
 @inline(.always)
-fn check_cudnn_error(stat: cudnnStatus_t) raises:
+def check_cudnn_error(stat: cudnnStatus_t) raises:
     """Raises an error if a cuDNN call returns a non-success status.
 
     Args:
@@ -3790,7 +3790,7 @@ struct CuDNNConvMeta(ImplicitlyCopyable, RegisterPassable):
     @__allow_legacy_any_origin_fields
     var ptr_output_desc: UnsafePointer[cudnnTensorStruct, AnyOrigin[mut=True]]
 
-    fn __init__(out self) raises:
+    def __init__(out self) raises:
         var ptr_handle: Optional[type_of(self.ptr_handle)] = None
         check_cudnn_error(cudnnCreate(UnsafePointer(to=ptr_handle)))
 
@@ -3820,7 +3820,7 @@ struct CuDNNConvMeta(ImplicitlyCopyable, RegisterPassable):
         self.ptr_conv_desc = ptr_conv_desc.value()
         self.ptr_output_desc = ptr_output_desc.value()
 
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         try:
             check_cudnn_error(
                 cudnnDestroyTensorDescriptor(self.ptr_output_desc)
@@ -3837,7 +3837,7 @@ struct CuDNNConvMeta(ImplicitlyCopyable, RegisterPassable):
             abort(String(e))
 
 
-fn _get_cudnn_meta(
+def _get_cudnn_meta(
     ctx: DeviceContext,
 ) raises -> UnsafePointer[CuDNNConvMeta, AnyOrigin[mut=True]]:
     """Get the cuDNN metadata with proper device context management.
@@ -3883,7 +3883,7 @@ fn _get_cudnn_meta(
     return new_ptr_meta.as_unsafe_any_origin()
 
 
-fn get_cudnn_dtype[dtype: DType]() raises -> cudnnDataType_t:
+def get_cudnn_dtype[dtype: DType]() raises -> cudnnDataType_t:
     """Map Mojo DType to cuDNN data type.
 
     Support only floating point dtypes for now.
@@ -3946,7 +3946,7 @@ struct CachedCuDNNMetaNHWCFull(ImplicitlyCopyable):
     var stride: Tuple[Int, Int]
     var dil: Tuple[Int, Int]
 
-    fn __init__(out self) raises:
+    def __init__(out self) raises:
         var ptr_handle: Optional[type_of(self.ptr_handle)] = None
         check_cudnn_error(cudnnCreate(UnsafePointer(to=ptr_handle)))
 
@@ -3991,7 +3991,7 @@ struct CachedCuDNNMetaNHWCFull(ImplicitlyCopyable):
         self.dil = (0, 0)
 
 
-fn _get_cached_cudnn_meta_nhwc_full(
+def _get_cached_cudnn_meta_nhwc_full(
     ctx: DeviceContext,
 ) raises -> UnsafePointer[CachedCuDNNMetaNHWCFull, AnyOrigin[mut=True]]:
     var cache_key = "CUDA_CUDNN_CACHED_META_NHWC_FULL_" + String(ctx.id())
@@ -4017,7 +4017,7 @@ fn _get_cached_cudnn_meta_nhwc_full(
     return new_ptr_meta.as_unsafe_any_origin()
 
 
-fn _conv_cudnn[
+def _conv_cudnn[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -4234,7 +4234,7 @@ fn _conv_cudnn[
     _ = workspace_buffer^
 
 
-fn conv_cudnn[
+def conv_cudnn[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -4310,7 +4310,7 @@ struct CachedMIOpenMeta[conv_rank: Int](Movable):
     var stride: Array[Int32, Self.conv_rank]
     var dilation: Array[Int32, Self.conv_rank]
 
-    fn __init__(out self) raises:
+    def __init__(out self) raises:
         self.handle = MIOpenHandle()
         check_miopen_error(
             miopenCreate(UnsafePointer(to=self.handle).bitcast[NoneType]())
@@ -4357,7 +4357,7 @@ struct CachedMIOpenMeta[conv_rank: Int](Movable):
         self.dilation = Array[Int32, Self.conv_rank](fill=0)
 
 
-fn _get_cached_miopen_meta[
+def _get_cached_miopen_meta[
     conv_rank: Int
 ](
     ctx: DeviceContext,
@@ -4391,7 +4391,7 @@ fn _get_cached_miopen_meta[
     return new_ptr_meta.as_unsafe_any_origin()
 
 
-fn _conv_miopen[
+def _conv_miopen[
     conv_rank: Int,
     input_type: DType,
     filter_type: DType,
@@ -4433,7 +4433,7 @@ fn _conv_miopen[
         var S_dim = Int(filter.dim[3]())
 
         @inline(.always)
-        fn transpose_fcrs_to_frsc[
+        def transpose_fcrs_to_frsc[
             _width: Int, alignment: Int = 1
         ](coords: Coord) {
             var filter,
@@ -4468,7 +4468,7 @@ fn _conv_miopen[
         var F_dim = Int(filter.dim[3]())
 
         @inline(.always)
-        fn transpose_rscf_to_frsc[
+        def transpose_rscf_to_frsc[
             _width: Int, alignment: Int = 1
         ](coords: Coord) {
             var filter,
@@ -4507,7 +4507,7 @@ fn _conv_miopen[
         var F_dim = Int(filter.dim[4]())
 
         @inline(.always)
-        fn transpose_qrscf_to_fqrsc[
+        def transpose_qrscf_to_fqrsc[
             _width: Int, alignment: Int = 1
         ](coords: Coord) {
             var filter,
@@ -4543,7 +4543,7 @@ fn _conv_miopen[
         filter_shape[4] = UInt64(S_dim)
 
     @inline(.always)
-    fn image_shape_from_tensor(
+    def image_shape_from_tensor(
         tensor: TileTensor,
     ) -> Array[UInt64, tensor_rank]:
         # Convert to channels first format.
@@ -4558,7 +4558,7 @@ fn _conv_miopen[
     var output_shape = image_shape_from_tensor(output)
 
     @inline(.always)
-    fn int32_array_from_list[
+    def int32_array_from_list[
         name: StaticString
     ](list: IndexList[conv_rank],) raises -> Array[Int32, conv_rank]:
         var array = Array[Int32, conv_rank](fill=0)
@@ -4586,7 +4586,7 @@ fn _conv_miopen[
     ):
 
         @inline(.always)
-        fn strides_from_shape(
+        def strides_from_shape(
             shape: Array[UInt64, tensor_rank]
         ) -> Array[UInt64, tensor_rank]:
             # For logical image (NCHW) or filter (FCRS) shapes, the innermost physical
@@ -4739,7 +4739,7 @@ fn _conv_miopen[
     )
 
 
-fn _conv_miopen[
+def _conv_miopen[
     conv_rank: Int,
     input_type: DType,
     filter_type: DType,
@@ -4778,7 +4778,7 @@ fn _conv_miopen[
         )
 
         @inline(.always)
-        fn miopen_epilogue[
+        def miopen_epilogue[
             _width: Int, alignment: Int = 1
         ](coords: Coord) {var output_tmp}:
             epilogue(
@@ -4808,7 +4808,7 @@ fn _conv_miopen[
         )
 
 
-fn conv_miopen[
+def conv_miopen[
     conv_rank: Int,
     input_type: DType,
     filter_type: DType,
@@ -4853,7 +4853,7 @@ fn conv_miopen[
     )
 
 
-fn conv_gpu[
+def conv_gpu[
     conv_rank: Int,
     //,
     input_type: DType,
@@ -5084,7 +5084,7 @@ fn conv_gpu[
             ):
 
                 @inline(.always)
-                fn _sm100_dispatch[
+                def _sm100_dispatch[
                     _epilogue: Optional[elementwise_epilogue_type] = None,
                 ]() raises {imm}:
                     dispatch_sm100_conv2d[
@@ -5113,7 +5113,7 @@ fn conv_gpu[
                     @__parameter
                     @inline(.always)
                     @__copy_capture(hw, out_w)
-                    fn sm100_void_epilogue[
+                    def sm100_void_epilogue[
                         _dtype: DType,
                         _width: SIMDLength,
                         *,
@@ -5255,7 +5255,7 @@ fn conv_gpu[
             from linalg.utils import elementwise_epilogue_type as _ew_2d_t
 
             @inline(.always)
-            fn _amd_4wave_dispatch[
+            def _amd_4wave_dispatch[
                 _epilogue_2d: Optional[_ew_2d_t] = None,
             ]() raises {imm} -> Bool:
                 return dispatch_amd_4wave_conv2d[
@@ -5301,7 +5301,7 @@ fn conv_gpu[
             # in-kernel. We pull `source_ptr`'s contents to host along
             # with the other two buffers and combine them in the loop.
             @inline(.always)
-            fn _audit_amd_4wave_vs_miopen() raises {imm}:
+            def _audit_amd_4wave_vs_miopen() raises {imm}:
                 if getenv("MODULAR_CONV_AUDIT_MIOPEN", "0") != "1":
                     return
 
@@ -5451,7 +5451,7 @@ fn conv_gpu[
                 @__parameter
                 @inline(.always)
                 @__copy_capture(_amd_4wave_hw, _amd_4wave_out_w)
-                fn _amd_4wave_void_epilogue[
+                def _amd_4wave_void_epilogue[
                     _dtype: DType,
                     _width: SIMDLength,
                     *,
@@ -5559,7 +5559,7 @@ fn conv_gpu[
                 )
 
                 @inline(.always)
-                fn epilogue_wrapper[
+                def epilogue_wrapper[
                     _width: Int, alignment: Int = 1
                 ](coords: Coord) {var output_tmp}:
                     var vec = output_tmp.load[
@@ -5699,7 +5699,7 @@ fn conv_gpu[
                     @__parameter
                     @inline(.always)
                     @__copy_capture(_amd_3d_DHW, _amd_3d_HW, _amd_3d_W_out)
-                    fn amd_3d_void_epilogue[
+                    def amd_3d_void_epilogue[
                         _dtype: DType,
                         _width: SIMDLength,
                         *,
@@ -5798,7 +5798,7 @@ fn conv_gpu[
 @__name(
     t"conv3d_gpu_naive_ndhwc_qrscf_{input_type}_{filter_type}_{output_type}",
 )
-fn conv3d_gpu_naive_ndhwc_qrscf[
+def conv3d_gpu_naive_ndhwc_qrscf[
     input_layout: TensorLayout,
     filter_layout: TensorLayout,
     output_layout: TensorLayout,
@@ -5980,7 +5980,7 @@ struct _Conv3dAlgoCacheEntry(Copyable, Movable):
     var workspace_size: Int
 
 
-fn _conv3d_cudnn_depth_tiled[
+def _conv3d_cudnn_depth_tiled[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -6254,7 +6254,7 @@ fn _conv3d_cudnn_depth_tiled[
     dealloc(dilation_a_alloc^)
 
 
-fn _conv3d_cudnn[
+def _conv3d_cudnn[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -6653,7 +6653,7 @@ fn _conv3d_cudnn[
         raise String("cudnnConvolutionForward failed: ", fwd_status)
 
 
-fn conv3d_cudnn[
+def conv3d_cudnn[
     input_type: DType,
     filter_type: DType,
     output_type: DType,

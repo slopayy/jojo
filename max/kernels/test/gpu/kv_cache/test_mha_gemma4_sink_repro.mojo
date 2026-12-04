@@ -52,7 +52,7 @@ from nn.kv_cache_ragged import generic_flash_attention_kv_cache_ragged
 from nn.attention.mha_mask import CausalMask
 
 
-fn execute_sink_prefill_repro[
+def execute_sink_prefill_repro[
     num_q_heads: Int, dtype: DType, kv_params: KVCacheStaticParams
 ](
     valid_lengths: List[Int],
@@ -193,7 +193,7 @@ fn execute_sink_prefill_repro[
     ctx.synchronize()
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         seed(42)
 

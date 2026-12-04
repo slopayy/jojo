@@ -20,14 +20,14 @@ from nn.slice import slice_dim_as_view
 from std.utils.index import IndexList
 
 
-fn print_elements[dtype: DType](tensor: TileTensor[dtype, ...]) raises:
+def print_elements[dtype: DType](tensor: TileTensor[dtype, ...]) raises:
     var shape = tensor.layout.shape_coord()
     var stride = coord_to_index_list(tensor.layout.stride_coord())
     print("New shape:", coord_to_index_list(shape))
     print("New strides:", stride)
 
     @inline(.always)
-    fn print_elements_lambda[
+    def print_elements_lambda[
         simd_width: Int, alignment: Int = 1
     ](coords: Coord) {var}:
         var idx = tensor.layout(coords)
@@ -37,7 +37,7 @@ fn print_elements[dtype: DType](tensor: TileTensor[dtype, ...]) raises:
 
 
 # slice_dim
-fn test_slice_dim[
+def test_slice_dim[
     dtype: DType, numelems: Int, outer_rank: Int, dim: Int
 ](dims: IndexList[outer_rank], start: Int, stop: Int, step: Int) raises:
     var memory1 = Array[Scalar[dtype], numelems](
@@ -65,7 +65,7 @@ fn test_slice_dim[
 
 
 # CHECK-LABEL: == test_slice_dim_basic
-fn test_slice_dim_basic() raises:
+def test_slice_dim_basic() raises:
     print("== test_slice_dim_basic")
 
     # CHECK-NEXT: In shape: (4, 4)
@@ -101,5 +101,5 @@ fn test_slice_dim_basic() raises:
     test_slice_dim[.float32, 16, 2, 1]((4, 4), 2, 4, 1)
 
 
-fn main() raises:
+def main() raises:
     test_slice_dim_basic()

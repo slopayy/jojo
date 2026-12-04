@@ -26,7 +26,7 @@ from std._plugin import CurrentPlugin
 
 
 @inline(.always)
-fn unsafe_stack_allocation[
+def unsafe_stack_allocation[
     count: Int,
     dtype: DType,
     /,
@@ -62,7 +62,7 @@ comptime _StackAllocationPluginHookFnType[address_space: AddressSpace] = def[
 
 
 @inline(.always)
-fn unsafe_stack_allocation[
+def unsafe_stack_allocation[
     count: Int,
     type: AnyType,
     /,
@@ -158,7 +158,7 @@ fn unsafe_stack_allocation[
 
 
 @inline(.always)
-fn stack_allocation[
+def stack_allocation[
     count: Int,
     dtype: DType,
     /,
@@ -187,7 +187,7 @@ fn stack_allocation[
 
 
 @inline(.always)
-fn stack_allocation[
+def stack_allocation[
     count: Int,
     type: AnyType,
     /,

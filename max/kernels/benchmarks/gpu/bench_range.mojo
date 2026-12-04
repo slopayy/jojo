@@ -57,7 +57,7 @@ comptime GRID_DIM = 1024
 # very check these cases exist to measure.
 
 
-fn zero_start_kernel(
+def zero_start_kernel(
     dst: Pointer[Scalar[DTYPE], MutAnyOrigin],
     src: Pointer[Scalar[DTYPE], ImmutAnyOrigin],
     n_arg: Int64,
@@ -69,7 +69,7 @@ fn zero_start_kernel(
     dst[unsafe_offset=Int(global_idx.x)] = acc
 
 
-fn sequential_kernel(
+def sequential_kernel(
     dst: Pointer[Scalar[DTYPE], MutAnyOrigin],
     src: Pointer[Scalar[DTYPE], ImmutAnyOrigin],
     n_arg: Int64,
@@ -81,7 +81,7 @@ fn sequential_kernel(
     dst[unsafe_offset=Int(global_idx.x)] = acc
 
 
-fn strided_static_step_kernel(
+def strided_static_step_kernel(
     dst: Pointer[Scalar[DTYPE], MutAnyOrigin],
     src: Pointer[Scalar[DTYPE], ImmutAnyOrigin],
     n_arg: Int64,
@@ -93,7 +93,7 @@ fn strided_static_step_kernel(
     dst[unsafe_offset=Int(global_idx.x)] = acc
 
 
-fn strided_dynamic_step_kernel(
+def strided_dynamic_step_kernel(
     dst: Pointer[Scalar[DTYPE], MutAnyOrigin],
     src: Pointer[Scalar[DTYPE], ImmutAnyOrigin],
     n_arg: Int64,
@@ -106,7 +106,7 @@ fn strided_dynamic_step_kernel(
     dst[unsafe_offset=Int(global_idx.x)] = acc
 
 
-fn strided_negative_step_kernel(
+def strided_negative_step_kernel(
     dst: Pointer[Scalar[DTYPE], MutAnyOrigin],
     src: Pointer[Scalar[DTYPE], ImmutAnyOrigin],
     n_arg: Int64,
@@ -122,7 +122,7 @@ fn strided_negative_step_kernel(
 # loop has. The extents are the same as the other cases rather than a real grid
 # partition, which at this thread count would leave most threads with nothing to
 # iterate and nothing to time.
-fn grid_stride_kernel(
+def grid_stride_kernel(
     dst: Pointer[Scalar[DTYPE], MutAnyOrigin],
     src: Pointer[Scalar[DTYPE], ImmutAnyOrigin],
     n_arg: Int64,
@@ -137,7 +137,7 @@ fn grid_stride_kernel(
 
 
 @inline(.never)
-fn bench_range(mut b: Bench, ctx: DeviceContext) raises:
+def bench_range(mut b: Bench, ctx: DeviceContext) raises:
     var threads = GRID_DIM * BLOCK_DIM
     var src_host = List(length=SIZE, fill=Scalar[DTYPE](1))
     var src = ctx.enqueue_create_buffer[DTYPE](SIZE)
@@ -148,10 +148,10 @@ fn bench_range(mut b: Bench, ctx: DeviceContext) raises:
     # throughput is per cursor step and comparable across the cases.
     var strided_elems = threads * ceildiv(SIZE, STEP)
 
-    fn run[
+    def run[
         LaunchFn: def(DeviceContext) raises -> None
     ](launch: LaunchFn, name: StaticString, elems: Int) raises:
-        fn bench_func(mut bencher: Bencher) raises {imm launch, imm ctx}:
+        def bench_func(mut bencher: Bencher) raises {imm launch, imm ctx}:
             bencher_iter_custom(bencher, launch, ctx)
 
         b.bench_function(
@@ -160,22 +160,22 @@ fn bench_range(mut b: Bench, ctx: DeviceContext) raises:
             [ThroughputMeasure(BenchMetric.elements, elems)],
         )
 
-    fn launch_zero_start(c: DeviceContext) raises {imm src, imm dst}:
+    def launch_zero_start(c: DeviceContext) raises {imm src, imm dst}:
         c.enqueue_function[zero_start_kernel](
             dst, src, Int64(SIZE), grid_dim=GRID_DIM, block_dim=BLOCK_DIM
         )
 
-    fn launch_sequential(c: DeviceContext) raises {imm src, imm dst}:
+    def launch_sequential(c: DeviceContext) raises {imm src, imm dst}:
         c.enqueue_function[sequential_kernel](
             dst, src, Int64(SIZE), grid_dim=GRID_DIM, block_dim=BLOCK_DIM
         )
 
-    fn launch_static_step(c: DeviceContext) raises {imm src, imm dst}:
+    def launch_static_step(c: DeviceContext) raises {imm src, imm dst}:
         c.enqueue_function[strided_static_step_kernel](
             dst, src, Int64(SIZE), grid_dim=GRID_DIM, block_dim=BLOCK_DIM
         )
 
-    fn launch_dynamic_step(c: DeviceContext) raises {imm src, imm dst}:
+    def launch_dynamic_step(c: DeviceContext) raises {imm src, imm dst}:
         c.enqueue_function[strided_dynamic_step_kernel](
             dst,
             src,
@@ -185,12 +185,12 @@ fn bench_range(mut b: Bench, ctx: DeviceContext) raises:
             block_dim=BLOCK_DIM,
         )
 
-    fn launch_negative_step(c: DeviceContext) raises {imm src, imm dst}:
+    def launch_negative_step(c: DeviceContext) raises {imm src, imm dst}:
         c.enqueue_function[strided_negative_step_kernel](
             dst, src, Int64(SIZE), grid_dim=GRID_DIM, block_dim=BLOCK_DIM
         )
 
-    fn launch_grid_stride(c: DeviceContext) raises {imm src, imm dst}:
+    def launch_grid_stride(c: DeviceContext) raises {imm src, imm dst}:
         c.enqueue_function[grid_stride_kernel](
             dst,
             src,
@@ -212,7 +212,7 @@ fn bench_range(mut b: Bench, ctx: DeviceContext) raises:
     _ = src_host^
 
 
-fn main() raises:
+def main() raises:
     var b = Bench()
     update_bench_config_args(b)
     with DeviceContext() as ctx:

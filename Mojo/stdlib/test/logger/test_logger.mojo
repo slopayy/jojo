@@ -17,7 +17,7 @@ from std.testing import TestSuite
 
 
 # CHECK-LABEL: Test logging at trace level
-fn test_log_trace() raises:
+def test_log_trace() raises:
     print("=== Test logging at trace level")
     var log = Logger[Level.TRACE]()
 
@@ -30,7 +30,7 @@ fn test_log_trace() raises:
 
 
 # CHECK-LABEL: Test logging at info level
-fn test_log_info() raises:
+def test_log_info() raises:
     print("=== Test logging at info level")
     var log = Logger[Level.INFO]()
 
@@ -42,7 +42,7 @@ fn test_log_info() raises:
 
 
 # CHECK-LABEL: Test no logging by default
-fn test_log_noset() raises:
+def test_log_noset() raises:
     print("=== Test no logging by default")
     var log = Logger()
 
@@ -54,7 +54,7 @@ fn test_log_noset() raises:
 
 
 # CHECK-LABEL: Test logging with prefix
-fn test_log_with_prefix() raises:
+def test_log_with_prefix() raises:
     print("=== Test logging with prefix")
 
     var log = Logger[Level.TRACE](prefix="[XYZ] ")
@@ -65,7 +65,7 @@ fn test_log_with_prefix() raises:
 
 
 # CHECK-LABEL: Test logging with location
-fn test_log_with_location() raises:
+def test_log_with_location() raises:
     print("=== Test logging with location")
 
     comptime log = Logger[Level.TRACE](prefix="", source_location=True)
@@ -75,7 +75,7 @@ fn test_log_with_location() raises:
 
 
 # CHECK-LABEL: Test logging with custom location
-fn test_log_with_custom_location() raises:
+def test_log_with_custom_location() raises:
     print("=== Test logging with custom location")
 
     comptime log = Logger[Level.TRACE](prefix="", source_location=True)
@@ -85,7 +85,7 @@ fn test_log_with_custom_location() raises:
 
 
 # CHECK-LABEL: Test logging with sep/end
-fn test_log_with_sep_end() raises:
+def test_log_with_sep_end() raises:
     print("=== Test logging with sep/end")
 
     var log = Logger[Level.TRACE]()
@@ -94,5 +94,5 @@ fn test_log_with_sep_end() raises:
     log.trace("hello", "world", sep=" mojo ", end="!!!\n")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

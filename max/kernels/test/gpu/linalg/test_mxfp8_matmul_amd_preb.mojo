@@ -63,7 +63,7 @@ comptime DET_RUNS = 8
 # ===----------------------------------------------------------------------=== #
 
 
-fn block_scaled_matmul_fp8_ref(
+def block_scaled_matmul_fp8_ref(
     a_ptr: ImmPointer[UInt8, ImmutAnyOrigin],
     b_ptr: ImmPointer[UInt8, ImmutAnyOrigin],
     a_scales_ptr: ImmPointer[Float8_e8m0fnu, ImmutAnyOrigin],
@@ -132,7 +132,7 @@ fn block_scaled_matmul_fp8_ref(
         )
     )
 )
-fn _preb_fp8_grid_kernel[
+def _preb_fp8_grid_kernel[
     BM: Int,
     BN: Int,
     BK_ELEMS: Int,
@@ -197,12 +197,12 @@ fn _preb_fp8_grid_kernel[
 # ===----------------------------------------------------------------------=== #
 
 
-fn _e4m3_byte(f: Float32) -> UInt8:
+def _e4m3_byte(f: Float32) -> UInt8:
     """Byte encoding of `f` as E4M3."""
     return bitcast[.uint8, 1](Float8_e4m3fn(f.cast[.float8_e4m3fn]()))[0]
 
 
-fn _rand_e4m3_byte() -> UInt8:
+def _rand_e4m3_byte() -> UInt8:
     """Random finite E4M3 byte in [-1, 1].
 
     A uniform byte fill is unusable: 0x7F/0xFF are NaN and 0x7E is 448.
@@ -210,7 +210,7 @@ fn _rand_e4m3_byte() -> UInt8:
     return _e4m3_byte(Float32(Int(random_ui64(0, 2000))) / 1000.0 - 1.0)
 
 
-fn _fnv1a64[dtype: DType](buf: HostBuffer[dtype], n: Int) -> UInt64:
+def _fnv1a64[dtype: DType](buf: HostBuffer[dtype], n: Int) -> UInt64:
     """FNV-1a over the buffer's raw bytes."""
     var ptr = buf.unsafe_ptr().bitcast[UInt8]()
     var h = UInt64(0xCBF29CE484222325)
@@ -219,7 +219,7 @@ fn _fnv1a64[dtype: DType](buf: HostBuffer[dtype], n: Int) -> UInt64:
     return h
 
 
-fn _count_nans[dtype: DType](buf: HostBuffer[dtype], n: Int) -> Int:
+def _count_nans[dtype: DType](buf: HostBuffer[dtype], n: Int) -> Int:
     var count = 0
     for i in range(n):
         if isnan(buf[i]):
@@ -227,7 +227,7 @@ fn _count_nans[dtype: DType](buf: HostBuffer[dtype], n: Int) -> Int:
     return count
 
 
-fn _test_case[
+def _test_case[
     M_static: Int,
     N_static: Int,
     K_static: Int,
@@ -439,7 +439,7 @@ fn _test_case[
 # ===----------------------------------------------------------------------=== #
 
 
-fn _test_grouped_case[
+def _test_grouped_case[
     num_experts: Int,
     N: Int,
     K: Int,
@@ -640,7 +640,7 @@ fn _test_grouped_case[
     _ = c_ref_d^
 
 
-fn _probe_grouped_determinism[
+def _probe_grouped_determinism[
     num_experts: Int,
     N: Int,
     K: Int,
@@ -879,7 +879,7 @@ fn _probe_grouped_determinism[
     return ok
 
 
-fn main() raises:
+def main() raises:
     seed(0)
     var ctx = DeviceContext()
     comptime assert (

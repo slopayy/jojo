@@ -21,13 +21,13 @@ from std.testing import assert_true
 comptime MI355X_TARGET = get_gpu_target["mi355x"]()
 
 
-fn readfirstlane_kernel[
+def readfirstlane_kernel[
     dtype: DType
 ](y: MutPointer[Scalar[dtype], MutAnyOrigin], x: Scalar[dtype]):
     y[0] = readfirstlane(x)
 
 
-fn test_readfirstlane_scalar_types() raises:
+def test_readfirstlane_scalar_types() raises:
     """Verifies readfirstlane emits the correct LLVM intrinsic for each
     scalar type."""
 
@@ -72,11 +72,11 @@ fn test_readfirstlane_scalar_types() raises:
     )
 
 
-fn test_readfirstlane_u64() raises:
+def test_readfirstlane_u64() raises:
     """Verifies that readfirstlane on a 64-bit type emits the correct
     LLVM intrinsic (llvm.amdgcn.readfirstlane.i64)."""
 
-    fn readfirstlane_u64_kernel(
+    def readfirstlane_u64_kernel(
         y: MutPointer[UInt64, MutAnyOrigin], x: UInt64
     ):
         y[0] = readfirstlane(x)
@@ -92,14 +92,14 @@ fn test_readfirstlane_u64() raises:
     )
 
 
-fn test_warp_id_broadcast_single_readfirstlane() raises:
+def test_warp_id_broadcast_single_readfirstlane() raises:
     """Verifies that readfirstlane on warp_id (derived from thread_idx.x)
     does not produce two v_readfirstlane_b32 ops in the final assembly.
     The AMDGPU backend marks thread_idx.x with a known range of 0..1023,
     so thread_idx.x / WARP_SIZE fits in 32 bits and the second
     readfirstlane for the high bits should be elided."""
 
-    fn warp_id_broadcast_kernel(
+    def warp_id_broadcast_kernel(
         y: MutPointer[Int, MutAnyOrigin],
     ):
         var res = ufloordiv(thread_idx.x, WARP_SIZE)
@@ -121,7 +121,7 @@ fn test_warp_id_broadcast_single_readfirstlane() raises:
     )
 
 
-fn main() raises:
+def main() raises:
     test_readfirstlane_scalar_types()
     test_readfirstlane_u64()
     test_warp_id_broadcast_single_readfirstlane()

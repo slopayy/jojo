@@ -40,7 +40,7 @@ from .conv2d_kernel import conv2d_kernel_rdna
 
 
 @__name(t"rdna_im2col_nhwc_{dtype}")
-fn _im2col_nhwc_kernel[
+def _im2col_nhwc_kernel[
     dtype: DType,
 ](
     output_ptr: UnsafePointer[Scalar[dtype], MutAnyOrigin],
@@ -101,7 +101,7 @@ fn _im2col_nhwc_kernel[
 
 
 @__name(t"rdna_transpose_rscf_to_nk_{dtype}")
-fn _transpose_rscf_to_nk[
+def _transpose_rscf_to_nk[
     dtype: DType,
 ](
     src_ptr: UnsafePointer[Scalar[dtype], ImmutAnyOrigin],
@@ -128,7 +128,7 @@ fn _transpose_rscf_to_nk[
 
 
 @__name(t"rdna_transpose_fcrs_to_nk_{dtype}")
-fn _transpose_fcrs_to_nk[
+def _transpose_fcrs_to_nk[
     dtype: DType,
 ](
     src_ptr: UnsafePointer[Scalar[dtype], ImmutAnyOrigin],
@@ -164,7 +164,7 @@ fn _transpose_fcrs_to_nk[
 # =========================================================================
 
 
-fn dispatch_rdna_conv2d[
+def dispatch_rdna_conv2d[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -304,7 +304,7 @@ fn dispatch_rdna_conv2d[
 
         # --- Helper to launch the implicit GEMM kernel ---
         @inline(.always)
-        fn _launch_implicit_gemm[
+        def _launch_implicit_gemm[
             _epilogue: Optional[elementwise_epilogue_type] = None,
         ]() raises {imm}:
             comptime NUM_WARPS = 16  # 8x2 warp grid
@@ -348,7 +348,7 @@ fn dispatch_rdna_conv2d[
 
         # --- Helper to launch explicit im2col + matmul fallback ---
         @inline(.always)
-        fn _launch_explicit_im2col[
+        def _launch_explicit_im2col[
             _epilogue: Optional[elementwise_epilogue_type] = None,
         ]() raises {imm}:
             var im2col_size = M * K
@@ -403,7 +403,7 @@ fn dispatch_rdna_conv2d[
             @__parameter
             @inline(.always)
             @__copy_capture(hw, out_w, N, resid_src, resid_beta, out_ptr)
-            fn _gemm_epilogue[
+            def _gemm_epilogue[
                 _dtype: DType,
                 _width: SIMDLength,
                 *,

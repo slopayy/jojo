@@ -21,7 +21,7 @@ from std.memory import Pointer
 # CHECK: UNINIT_READ at {{.*}}: dtype={{.*}}: load matched debug allocator poison sentinel
 # CHECK: UNINIT_READ at {{.*}}: dtype={{.*}}: load matched debug allocator poison sentinel
 # CHECK: SURVIVED
-fn main():
+def main():
     var first = UInt32(0x7F7FFFFF)
     _ = Pointer(to=first).unsafe_bitcast[Float32]().unsafe_load()
 

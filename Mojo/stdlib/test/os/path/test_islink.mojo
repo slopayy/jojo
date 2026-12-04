@@ -24,7 +24,7 @@ from std.testing import TestSuite, assert_false, assert_true
 comptime TEMP_DIR = get_defined_string["TEMP_DIR"]()
 
 
-fn test_islink() raises:
+def test_islink() raises:
     assert_true(
         isdir(Path(TEMP_DIR)), String("Not a directory: {0}").format(TEMP_DIR)
     )
@@ -35,5 +35,5 @@ fn test_islink() raises:
     assert_false(islink(String(Path(TEMP_DIR) / "nonexistent")))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

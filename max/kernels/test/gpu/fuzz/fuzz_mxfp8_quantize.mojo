@@ -93,13 +93,13 @@ struct CaseSpec(Copyable, Movable, Writable):
     var m: Int
     var dist: Int  # input value-distribution id (see _fuzz: VD_*)
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "m=", self.m, " N=", N, " dist=", value_dist_name(self.dist)
         )
 
 
-fn gen_specs(n: Int) -> List[CaseSpec]:
+def gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         var m = boundary_int(1, 4096, SF_MN_GROUP_SIZE)
@@ -111,7 +111,7 @@ fn gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-fn _check_contract(
+def _check_contract(
     inp: Span[Scalar[in_dtype], _],
     outp: Span[Scalar[out_dtype], _],
     scales: TileTensor[mut=True, scales_dtype, ...],
@@ -157,7 +157,7 @@ fn _check_contract(
     return True
 
 
-fn _check_roundtrip(
+def _check_roundtrip(
     inp: Span[Scalar[in_dtype], _],
     outp: Span[Scalar[out_dtype], _],
     scales: TileTensor[mut=True, scales_dtype, ...],
@@ -201,7 +201,7 @@ fn _check_roundtrip(
     return True
 
 
-fn run_one_case(
+def run_one_case(
     ctx: DeviceContext,
     spec: CaseSpec,
     check: Bool = False,
@@ -318,7 +318,7 @@ fn run_one_case(
         _ = scales_dev
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

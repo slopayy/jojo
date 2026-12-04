@@ -28,7 +28,7 @@ from nn.moe import (
 )
 
 
-fn bench_single_group_router_eplb[
+def bench_single_group_router_eplb[
     num_tokens: Int,
     n_routed_experts: Int,
     n_experts_per_tok: Int,
@@ -100,7 +100,7 @@ fn bench_single_group_router_eplb[
     var routed_scaling_factor = Float32(1.0)
 
     @inline(.always)
-    fn bench_fn(
+    def bench_fn(
         mut b: Bencher,
     ) raises {
         var expert_indices,
@@ -115,7 +115,7 @@ fn bench_single_group_router_eplb[
         imm,
     }:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext) raises {imm}:
+        def kernel_launch(ctx: DeviceContext) raises {imm}:
             single_group_router_eplb[
                 scores_type=dtype,
                 bias_type=dtype,
@@ -174,7 +174,7 @@ fn bench_single_group_router_eplb[
     _ = log2phy_h^
 
 
-fn bench_moe_create_indices[
+def bench_moe_create_indices[
     num_tokens: Int, num_experts: Int
 ](ctx: DeviceContext, mut b: Bench) raises:
     var topk_h = ctx.enqueue_create_host_buffer[.uint32](num_tokens)
@@ -206,7 +206,7 @@ fn bench_moe_create_indices[
     var topk_ids = TileTensor(topk_d, row_major[num_tokens]())
 
     @inline(.always)
-    fn bench_fn(
+    def bench_fn(
         mut b: Bencher,
     ) raises {
         var token_expert_order,
@@ -218,7 +218,7 @@ fn bench_moe_create_indices[
         imm,
     }:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext) raises {imm}:
+        def kernel_launch(ctx: DeviceContext) raises {imm}:
             moe_create_indices[input_type=DType.uint32, target="gpu"](
                 token_expert_order,
                 expert_start_indices,
@@ -250,7 +250,7 @@ fn bench_moe_create_indices[
     _ = expert_usage_stats_d
 
 
-fn bench_router_group_limited[
+def bench_router_group_limited[
     num_tokens: Int,
     n_routed_experts: Int,
     n_experts_per_tok: Int,
@@ -296,7 +296,7 @@ fn bench_router_group_limited[
     var routed_scaling_factor = Float32(1.0)
 
     @inline(.always)
-    fn bench_fn(
+    def bench_fn(
         mut b: Bencher,
     ) raises {
         var expert_indices,
@@ -307,7 +307,7 @@ fn bench_router_group_limited[
         imm,
     }:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext) raises {imm}:
+        def kernel_launch(ctx: DeviceContext) raises {imm}:
             router_group_limited[
                 scores_type=dtype,
                 bias_type=dtype,
@@ -353,7 +353,7 @@ fn bench_router_group_limited[
     _ = scores_h^
 
 
-fn bench_single_group_router[
+def bench_single_group_router[
     num_tokens: Int,
     n_routed_experts: Int,
     n_experts_per_tok: Int,
@@ -394,7 +394,7 @@ fn bench_single_group_router[
     var routed_scaling_factor = Float32(1.0)
 
     @inline(.always)
-    fn bench_fn(
+    def bench_fn(
         mut b: Bencher,
     ) raises {
         var expert_indices,
@@ -405,7 +405,7 @@ fn bench_single_group_router[
         imm,
     }:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext) raises {imm}:
+        def kernel_launch(ctx: DeviceContext) raises {imm}:
             single_group_router[
                 scores_type=dtype,
                 bias_type=dtype,
@@ -449,7 +449,7 @@ fn bench_single_group_router[
     _ = scores_h^
 
 
-fn bench_eplb_remap[
+def bench_eplb_remap[
     num_tokens: Int,
     num_log: Int,
     K: Int,
@@ -503,7 +503,7 @@ fn bench_eplb_remap[
     var layer_idx = TileTensor(layer_idx_d, row_major[1]())
 
     @inline(.always)
-    fn bench_fn(
+    def bench_fn(
         mut b: Bencher,
     ) raises {
         var phy,
@@ -514,7 +514,7 @@ fn bench_eplb_remap[
         imm,
     }:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext) raises {imm}:
+        def kernel_launch(ctx: DeviceContext) raises {imm}:
             eplb_remap[
                 num_log=num_log,
                 max_replicas=max_replicas,
@@ -562,7 +562,7 @@ fn bench_eplb_remap[
     _ = log2phy_h^
 
 
-fn main() raises:
+def main() raises:
     comptime num_tokens = get_defined_int["num_tokens", 4096]()
     comptime num_experts = get_defined_int["num_experts", 256]()
     comptime n_experts_per_tok = get_defined_int["n_experts_per_tok", 8]()

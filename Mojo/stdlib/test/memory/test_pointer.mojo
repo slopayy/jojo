@@ -22,7 +22,7 @@ from std.testing import (
 )
 
 
-fn test_copy_reference_explicitly() raises:
+def test_copy_reference_explicitly() raises:
     var a = [1, 2, 3]
 
     var b = Pointer(to=a)
@@ -34,7 +34,7 @@ fn test_copy_reference_explicitly() raises:
     assert_equal(c[][0], 4)
 
 
-fn test_equality() raises:
+def test_equality() raises:
     var a = [1, 2, 3]
     var b = [4, 5, 6]
 
@@ -43,20 +43,20 @@ fn test_equality() raises:
     assert_true(Pointer(to=a) != Pointer(to=b))
 
 
-fn test_str() raises:
+def test_str() raises:
     var a = Int(42)
     var a_ref = Pointer(to=a)
     assert_true(String(a_ref).startswith("0x"))
 
 
-fn test_write_to() raises:
+def test_write_to() raises:
     var a = Int(42)
     check_write_to(Pointer(to=a), contains="0x", is_repr=False)
     var s = String("hello")
     check_write_to(Pointer(to=s), contains="0x", is_repr=False)
 
 
-fn test_write_repr_to() raises:
+def test_write_repr_to() raises:
     var n = Int(42)
     check_write_to(
         Pointer(to=n),
@@ -85,17 +85,17 @@ fn test_write_repr_to() raises:
     )
 
 
-fn test_pointer_to() raises:
+def test_pointer_to() raises:
     var local = 1
     assert_not_equal(0, Pointer(to=local)[])
 
 
 # Test pointer merging with ternary operation.
-fn test_merge() raises:
+def test_merge() raises:
     var a: List = [1, 2, 3]
     var b: List = [4, 5, 6]
 
-    fn inner(cond: Bool, x: Int, mut a: List[Int], mut b: List[Int]):
+    def inner(cond: Bool, x: Int, mut a: List[Int], mut b: List[Int]):
         var either = Pointer(to=a) if cond else Pointer(to=b)
         either[].append(x)
 
@@ -106,7 +106,7 @@ fn test_merge() raises:
     assert_equal(b, [4, 5, 6, 8])
 
 
-fn test_nicheable() raises:
+def test_nicheable() raises:
     var x = 42
     comptime PointerType = Pointer[Int, ImmOrigin(origin_of(x))]
 
@@ -123,13 +123,13 @@ fn test_nicheable() raises:
 
 # We don't actually need to run this,
 # but Mojo's exclusivity check shouldn't complain
-fn _test_get_imm() raises -> Int:
-    fn foo(x: ImmPointer[Int, ...], y: ImmPointer[Int, ...]) -> Int:
+def _test_get_imm() raises -> Int:
+    def foo(x: ImmPointer[Int, ...], y: ImmPointer[Int, ...]) -> Int:
         return x[]
 
     var x = Int(0)
     return foo(Pointer(to=x), Pointer(to=x))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

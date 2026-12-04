@@ -33,20 +33,20 @@ comptime DTYPES = [
 # The bug was triggered when a function using range(Int, Int) was declared
 # before main/test functions, causing a cyclic dependency during overload
 # resolution: range -> Int -> Equatable.__eq__ -> range.
-fn _range_with_int_params_helper(start: Int, end: Int) -> Int:
+def _range_with_int_params_helper(start: Int, end: Int) -> Int:
     var sum = 0
     for i in range(start, end):
         sum += i
     return sum
 
 
-fn test_range_with_int_params_declaration_order() raises:
+def test_range_with_int_params_declaration_order() raises:
     assert_equal(_range_with_int_params_helper(0, 5), 10)  # 0+1+2+3+4
     assert_equal(_range_with_int_params_helper(1, 4), 6)  # 1+2+3
     assert_equal(_range_with_int_params_helper(5, 5), 0)  # empty range
 
 
-fn _test_range_iter_bounds[
+def _test_range_iter_bounds[
     I: Iterator
 ](var range_iter: I, len: Int) raises where conforms_to(I.Element, Deinitable):
     var iter = range_iter^
@@ -62,7 +62,7 @@ fn _test_range_iter_bounds[
     assert_equal(Optional(0), upper)
 
 
-fn test_range_int_bounds() raises:
+def test_range_int_bounds() raises:
     _test_range_iter_bounds(range(0), 0)
     _test_range_iter_bounds(range(10), 10)
     _test_range_iter_bounds(range(0, 10), 10)
@@ -73,7 +73,7 @@ fn test_range_int_bounds() raises:
     _test_range_iter_bounds(range(38, -13, -23), 3)
 
 
-fn test_range_uint_bounds() raises:
+def test_range_uint_bounds() raises:
     _test_range_iter_bounds(range(UInt(0)), 0)
     _test_range_iter_bounds(range(UInt(10)), 10)
     _test_range_iter_bounds(range(UInt(0), UInt(10)), 10)
@@ -82,7 +82,7 @@ fn test_range_uint_bounds() raises:
     _test_range_iter_bounds(range(UInt(0), UInt(11), UInt(2)), 6)
 
 
-fn _test_range_scalar_bounds[dtype: DType]() raises:
+def _test_range_scalar_bounds[dtype: DType]() raises:
     comptime scalar = Scalar[dtype]
 
     _test_range_iter_bounds(range(scalar(0)), 0)
@@ -97,13 +97,13 @@ fn _test_range_scalar_bounds[dtype: DType]() raises:
         _test_range_iter_bounds(range(scalar(38), scalar(-13), scalar(-23)), 3)
 
 
-fn test_range_scalar_bounds() raises:
+def test_range_scalar_bounds() raises:
     comptime for dtype in DTYPES:
         _test_range_scalar_bounds[dtype]()
 
 
-fn test_larger_than_int_max_bounds() raises:
-    fn test[I: Iterator](iter: I) raises:
+def test_larger_than_int_max_bounds() raises:
+    def test[I: Iterator](iter: I) raises:
         var lower, upper = iter.bounds()
         assert_equal(lower, Int.MAX)
         assert_false(upper)
@@ -123,7 +123,7 @@ fn test_larger_than_int_max_bounds() raises:
     test(reversed(range(UInt64(1), UInt64.MAX, UInt64(1))))
 
 
-fn test_range_len() raises:
+def test_range_len() raises:
     # Usual cases
     assert_equal(range(10).__len__(), 10, "len(range(10))")
     assert_equal(range(0, 10).__len__(), 10, "len(range(0, 10))")
@@ -147,7 +147,7 @@ fn test_range_len() raises:
     assert_equal(range(10, 5, -20).__len__(), 1, "len(range(10, 5, -20))")
 
 
-fn test_range_len_uint_maxuint() raises:
+def test_range_len_uint_maxuint() raises:
     # `__len__()` returns `Int`. A count that exceeds `Int.MAX` asserts rather
     # than clamping, so it can't be exercised here under `-D ASSERT=all`; the
     # clamped size hint for that case is covered by
@@ -160,7 +160,7 @@ fn test_range_len_uint_maxuint() raises:
     )
 
 
-fn test_range_len_uint_empty() raises:
+def test_range_len_uint_empty() raises:
     assert_equal(
         range(UInt(0), UInt(0), UInt(1)).__len__(), 0, "len(range(0, 0, 1))"
     )
@@ -169,7 +169,7 @@ fn test_range_len_uint_empty() raises:
     )
 
 
-fn test_range_len_uint() raises:
+def test_range_len_uint() raises:
     assert_equal(range(UInt(10)).__len__(), 10, "len(range(10))")
 
     # start < end
@@ -184,7 +184,7 @@ fn test_range_len_uint() raises:
     )
 
 
-fn _test_range_len_scalar[dtype: DType]() raises:
+def _test_range_len_scalar[dtype: DType]() raises:
     comptime scalar = Scalar[dtype]
 
     # empty
@@ -203,12 +203,12 @@ fn _test_range_len_scalar[dtype: DType]() raises:
     assert_equal(range(scalar(10), scalar(0), scalar(1)).__len__(), 0)
 
 
-fn test_range_len_scalar() raises:
+def test_range_len_scalar() raises:
     comptime for dtype in DTYPES:
         _test_range_len_scalar[dtype]()
 
 
-fn test_range_getitem() raises:
+def test_range_getitem() raises:
     # Usual cases
     assert_equal(range(10)[3], 3, "range(10)[3]")
     assert_equal(range(0, 10)[3], 3, "range(0, 10)[3]")
@@ -219,7 +219,7 @@ fn test_range_getitem() raises:
     assert_equal(range(38, -13, -23)[1], 15, "range(38, -13, -23)[1]")
 
 
-fn test_range_getitem_uint() raises:
+def test_range_getitem_uint() raises:
     assert_equal(range(UInt(10))[3], 3, "range(10)[3]")
 
     assert_equal(range(UInt(0), UInt(10))[3], 3, "range(0, 10)[3]")
@@ -235,9 +235,9 @@ fn test_range_getitem_uint() raises:
     assert_equal(UInt(0), UInt(bad_strided_uint_range_iter.__len__()))
 
 
-fn test_range_reversed() raises:
+def test_range_reversed() raises:
     # `reversed()` produces exactly the forward elements in reverse order.
-    fn assert_reversed_matches(start: Int, end: Int, step: Int) raises:
+    def assert_reversed_matches(start: Int, end: Int, step: Int) raises:
         var forward = List[Int]()
         for x in range(start, end, step):
             forward.append(x)
@@ -279,7 +279,7 @@ fn test_range_reversed() raises:
     assert_reversed_matches(5, 10, -1)
 
     # A reversed range's sum and length match the original's.
-    fn test_sum_reversed(start: Int, end: Int, step: Int) raises:
+    def test_sum_reversed(start: Int, end: Int, step: Int) raises:
         var forward = range(start, end, step)
         var ibackward = forward.__reversed__()
         assert_equal(
@@ -302,7 +302,7 @@ fn test_range_reversed() raises:
         test_sum_reversed(20, end, -3)
 
 
-fn _assert_scalar_reversed_matches[
+def _assert_scalar_reversed_matches[
     dtype: DType, //
 ](start: Scalar[dtype], end: Scalar[dtype], step: Scalar[dtype]) raises:
     """Asserts `reversed()` yields the forward elements in reverse order."""
@@ -318,7 +318,7 @@ fn _assert_scalar_reversed_matches[
         assert_equal(backward[i], forward[len(forward) - 1 - i])
 
 
-fn _assert_forward_terminates[
+def _assert_forward_terminates[
     dtype: DType, //
 ](start: Scalar[dtype], end: Scalar[dtype], step: Scalar[dtype]) raises:
     """Asserts forward iteration yields exactly the `len()` grid elements."""
@@ -334,7 +334,7 @@ fn _assert_forward_terminates[
         assert_equal(seen[i], start + Scalar[dtype](i) * step)
 
 
-fn test_range_forward_step_past_dtype_limit() raises:
+def test_range_forward_step_past_dtype_limit() raises:
     # On the last element, `start + step` can fall outside the dtype. The
     # wrapped cursor re-entered the range and iterated forever, disagreeing
     # with `len()` (MSTDL-2975).
@@ -356,7 +356,7 @@ fn test_range_forward_step_past_dtype_limit() raises:
     _assert_scalar_reversed_matches(Int8(120), Int8(127), Int8(5))
 
 
-fn _prop_forward_terminates[dtype: DType](var draw: SIMD[dtype, 4]) raises:
+def _prop_forward_terminates[dtype: DType](var draw: SIMD[dtype, 4]) raises:
     comptime T = Scalar[dtype]
     var step = (draw[1] & 7) + 1
     # A raw offset, not a whole number of steps, so `end` usually sits off the
@@ -379,7 +379,7 @@ fn _prop_forward_terminates[dtype: DType](var draw: SIMD[dtype, 4]) raises:
         _assert_forward_terminates(T.MAX, T.MAX - span, -step)
 
 
-fn test_range_forward_scalar_properties() raises:
+def test_range_forward_scalar_properties() raises:
     # The seed is pinned: a property test that picks its own seed reports a
     # failure no one else can reproduce.
     comptime for dtype in DTYPES:
@@ -388,7 +388,7 @@ fn test_range_forward_scalar_properties() raises:
         ](SIMD[dtype, 4].strategy())
 
 
-fn test_range_forward_step_past_int_limit() raises:
+def test_range_forward_step_past_int_limit() raises:
     # The `Indexer` overloads reach the same cursor through `DType.int`.
     var seen = List[Int]()
     for x in range(Int.MAX - 1, Int.MAX, 5):
@@ -407,7 +407,7 @@ fn test_range_forward_step_past_int_limit() raises:
     assert_equal(descending[0], Int.MIN + 1)
 
 
-fn test_range_forward_bounds_past_dtype_limit() raises:
+def test_range_forward_bounds_past_dtype_limit() raises:
     # The step off the last element wraps out of the dtype and lands the cursor
     # back inside `[start, end)`. The iterator is spent at that point, and its
     # size hint has to say so rather than count from where the cursor landed.
@@ -419,7 +419,7 @@ fn test_range_forward_bounds_past_dtype_limit() raises:
     _test_range_iter_bounds(range(Int.MIN + 1, Int.MIN, -5), 1)
 
 
-fn test_range_forward_step_past_dtype_limit_comptime() raises:
+def test_range_forward_step_past_dtype_limit_comptime() raises:
     # Unrolling the same ranges must terminate too: a cursor that wrapped back
     # into the range would hang the compiler rather than the program.
     var unsigned = List[UInt8]()
@@ -438,7 +438,7 @@ fn test_range_forward_step_past_dtype_limit_comptime() raises:
     assert_equal(descending, [Int8(-120), Int8(-125)])
 
 
-fn test_range_reversed_scalar_at_dtype_bounds() raises:
+def test_range_reversed_scalar_at_dtype_bounds() raises:
     # A reversed range must not depend on `start - step` being representable:
     # these all sit within `step` of the dtype's limit (MSTDL-2973).
     _assert_scalar_reversed_matches(Int8.MIN, Int8.MIN + 8, Int8(1))
@@ -456,7 +456,7 @@ fn test_range_reversed_scalar_at_dtype_bounds() raises:
     _assert_scalar_reversed_matches(UInt8(0), UInt8(0), UInt8(1))
 
 
-fn test_range_reversed_scalar_wide_span() raises:
+def test_range_reversed_scalar_wide_span() raises:
     # `end - start` overflows the dtype, so deriving the last element by
     # snapping `end` with `%` would land the cursor off the range's grid and
     # the reverse walk would miss `start` — wandering, or never terminating.
@@ -467,7 +467,7 @@ fn test_range_reversed_scalar_wide_span() raises:
     _assert_scalar_reversed_matches(Int16.MIN, Int16(30000), Int16(3))
 
 
-fn test_range_reversed_scalar_unsigned() raises:
+def test_range_reversed_scalar_unsigned() raises:
     # An unsigned strided range is reversible; its step keeps pointing forward.
     _assert_scalar_reversed_matches(UInt8(0), UInt8(8), UInt8(2))
     _assert_scalar_reversed_matches(UInt8(0), UInt8(7), UInt8(2))
@@ -482,7 +482,7 @@ fn test_range_reversed_scalar_unsigned() raises:
     _assert_scalar_reversed_matches(UInt8(248), UInt8(254), UInt8(2))
 
 
-fn _prop_reversed_matches[dtype: DType](var draw: SIMD[dtype, 4]) raises:
+def _prop_reversed_matches[dtype: DType](var draw: SIMD[dtype, 4]) raises:
     comptime T = Scalar[dtype]
     var step = (draw[1] & 7) + 1
     # A raw offset now that the forward cursor stops on an `end` it steps over,
@@ -504,7 +504,7 @@ fn _prop_reversed_matches[dtype: DType](var draw: SIMD[dtype, 4]) raises:
         _assert_scalar_reversed_matches(T.MIN + span, T.MIN, -step)
 
 
-fn test_range_reversed_scalar_properties() raises:
+def test_range_reversed_scalar_properties() raises:
     # The seed is pinned: a property test that picks its own seed reports a
     # failure no one else can reproduce.
     comptime for dtype in DTYPES:
@@ -513,7 +513,7 @@ fn test_range_reversed_scalar_properties() raises:
         ](SIMD[dtype, 4].strategy())
 
 
-fn test_range_reversed_scalar_sequential() raises:
+def test_range_reversed_scalar_sequential() raises:
     # The one- and two-argument scalar forms reverse to the same inclusive
     # bound, so they hold at the dtype's limit too.
     var descending = List[Int8]()
@@ -541,7 +541,7 @@ fn test_range_reversed_scalar_sequential() raises:
     assert_equal(zero_starting_empty, 0)
 
 
-fn test_range_reversed_bounds() raises:
+def test_range_reversed_bounds() raises:
     # A reversed iterator's size hint has to shrink as it is consumed, the
     # same as a forward one's, so collections built from it preallocate right.
     _test_range_iter_bounds(reversed(range(10)), 10)
@@ -553,7 +553,7 @@ fn test_range_reversed_bounds() raises:
     _test_range_iter_bounds(reversed(range(5, 5)), 0)
 
 
-fn test_range_reversed_getitem() raises:
+def test_range_reversed_getitem() raises:
     # A reversed range indexes down from its first element, so `r[i]` has to
     # agree with the `i`th value the walk yields.
     var ascending = reversed(range(0, 10, 3))
@@ -580,7 +580,7 @@ fn test_range_reversed_getitem() raises:
     assert_equal(unsigned[3], UInt8(0))
 
 
-fn test_range_reversed_scalar_strided() raises:
+def test_range_reversed_scalar_strided() raises:
     # Both step directions, on and off the grid.
     _assert_scalar_reversed_matches(Int32(1), Int32(10), Int32(2))
     _assert_scalar_reversed_matches(Int32(0), Int32(20), Int32(2))
@@ -596,10 +596,10 @@ fn test_range_reversed_scalar_strided() raises:
     _assert_scalar_reversed_matches(UInt8(5), UInt8(10), UInt8(0))
 
 
-fn test_range_reversed_float() raises:
+def test_range_reversed_float() raises:
     # `reversed()` must equal forward in reverse order, element-for-element,
     # exact even for steps not representable in binary.
-    fn assert_reversed_matches(
+    def assert_reversed_matches(
         start: Float64, end: Float64, step: Float64
     ) raises:
         var forward = List[Float64]()
@@ -648,7 +648,7 @@ fn test_range_reversed_float() raises:
     assert_equal(actual, expected)
 
 
-fn test_range_float_forward_count() raises:
+def test_range_float_forward_count() raises:
     # Non-representable step used to drift to 11 elements for [0, 1) by 0.1.
     var values = List[Float64]()
     for x in range(0.0, 1.0, 0.1):
@@ -658,7 +658,7 @@ fn test_range_float_forward_count() raises:
     assert_equal(values[1], 0.1)
 
 
-fn test_range_float_zero_step() raises:
+def test_range_float_zero_step() raises:
     # Zero step is empty both directions, not an infinite loop.
     var count = 0
     for _ in range(5.0, 0.0, 0.0):
@@ -670,7 +670,7 @@ fn test_range_float_zero_step() raises:
     assert_equal(reverse_count, 0)
 
 
-fn _test_range_int_zero_step[dtype: DType]() raises:
+def _test_range_int_zero_step[dtype: DType]() raises:
     comptime scalar = Scalar[dtype]
 
     # A zero step has no direction, so the range is empty whichever way the
@@ -694,7 +694,7 @@ fn _test_range_int_zero_step[dtype: DType]() raises:
     assert_equal(upper, Optional(0))
 
 
-fn test_range_int_zero_step() raises:
+def test_range_int_zero_step() raises:
     comptime for dtype in DTYPES:
         _test_range_int_zero_step[dtype]()
 
@@ -710,7 +710,7 @@ fn test_range_int_zero_step() raises:
     assert_equal(reverse_count, 0)
 
 
-fn test_range_int_zero_step_comptime() raises:
+def test_range_int_zero_step_comptime() raises:
     # Unrolling a zero-step range used to hang the compiler forever.
     var count = 0
     comptime for _ in range(3, 0, 0):
@@ -722,7 +722,7 @@ fn test_range_int_zero_step_comptime() raises:
     assert_equal(count, 0)
 
 
-fn test_range_float_grid() raises:
+def test_range_float_grid() raises:
     # On-grid `end` is excluded, no `// + 1` overcount (1.0 = 4 * 0.25).
     var v = List[Float64]()
     for x in range(0.0, 1.0, 0.25):
@@ -730,7 +730,7 @@ fn test_range_float_grid() raises:
     assert_equal(v, [0.0, 0.25, 0.5, 0.75])
 
 
-fn test_range_float_empty() raises:
+def test_range_float_empty() raises:
     # Wrong-direction ranges are empty for either step sign.
     var forward = 0
     for _ in range(5.0, 0.0, 0.5):  # positive step, end < start
@@ -742,13 +742,13 @@ fn test_range_float_empty() raises:
     assert_equal(backward, 0)
 
 
-fn test_indexing() raises:
+def test_indexing() raises:
     var r = range(10)
     assert_equal(r[Int(4)], 4)
     assert_equal(r[3], 3)
 
 
-fn test_range_bounds() raises:
+def test_range_bounds() raises:
     var start = 0
     var end = 10
 
@@ -764,13 +764,13 @@ fn test_range_bounds() raises:
     assert_equal(r[ln - 1], last_seen)
 
 
-fn test_scalar_range() raises:
+def test_scalar_range() raises:
     var r = range(UInt8(2), 16, 4)
     assert_equal(r.start, 2)
     assert_equal(r.end, 16)
     assert_equal(r.step, 4)
 
-    fn append_many[T: Copyable, //](mut list: List[T], *values: T):
+    def append_many[T: Copyable, //](mut list: List[T], *values: T):
         for value in values:
             list.append(value.copy())
 
@@ -782,7 +782,7 @@ fn test_scalar_range() raises:
     assert_equal(actual_elements, expected_elements)
 
 
-fn test_range_compile_time() raises:
+def test_range_compile_time() raises:
     """Tests that verify compile-time parameter loops work correctly with
     various scalar types.
     """
@@ -817,7 +817,7 @@ fn test_range_compile_time() raises:
         assert_true(i <= 10)
 
 
-fn test_range_iterable() raises:
+def test_range_iterable() raises:
     var ai = 0
     var bi = UInt8(0)
     var ci = 0
@@ -830,5 +830,5 @@ fn test_range_iterable() raises:
         ci += 2
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -2174,7 +2174,13 @@ LogicalResult DefASTDecl::resolveSignature(Lexer &lexer) {
   assert(p.getToken().isAny(Token::kw___async, Token::kw_def, Token::kw_fn) &&
          "not a function definition?");
   bool isAsync = p.consumeIf(Token::kw___async);
-  bool isDef = p.getToken().is(Token::kw_def);
+  bool isJojo = shared.isJojo(p.getToken().getLoc());
+  if (!isJojo && p.getToken().is(Token::kw_fn)) {
+    shared.emitError(p.getToken().getLoc(),
+                     "'fn' has been removed; use 'def' instead")
+        << FixIt::replaceToken(p.getToken().getLoc(), "def");
+  }
+  bool isDef = isJojo && p.getToken().is(Token::kw_def);
   p.consumeToken();
 
   StringAttr baseName;

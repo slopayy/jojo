@@ -173,7 +173,7 @@ comptime RTOL: Float32 = 0.02
 # GPU kernel
 # ---------------------------------------------------------------------------
 @__llvm_arg_metadata(v_tma_op, `nvvm.grid_constant`)
-fn pv_ts_batched_kernel[
+def pv_ts_batched_kernel[
     depth: Int,
     natural_load: Bool,
     v_tile_shape: Coord,
@@ -318,7 +318,7 @@ fn pv_ts_batched_kernel[
     # All 4 warps store to the SAME address a_tmem (datapaths=32); the hardware
     # subpartition routes warp g's store to quarter g (no per-warp offset). This
     # single packed P feeds ALL depth-tile MMAs (P is depth-independent).
-    fn frag_at(j: Int) {imm} -> UInt32:
+    def frag_at(j: Int) {imm} -> UInt32:
         var pair = SIMD[OP_TYPE, 2]()
         pair[0] = p_input[row, g * PART_KEYS + 2 * j]
         pair[1] = p_input[row, g * PART_KEYS + 2 * j + 1]
@@ -416,7 +416,7 @@ fn pv_ts_batched_kernel[
 # ---------------------------------------------------------------------------
 # Test
 # ---------------------------------------------------------------------------
-fn test_pv_ts_batched[
+def test_pv_ts_batched[
     depth: Int, natural_load: Bool = False
 ](ctx: DeviceContext) raises:
     comptime num_d_tiles = depth // DEPTH_TILE
@@ -599,7 +599,7 @@ fn test_pv_ts_batched[
     _ = o_out_buf^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime if not _is_sm10x_gpu(ctx.default_device_info):
             print("Skipping: this test requires B200 (SM100)")

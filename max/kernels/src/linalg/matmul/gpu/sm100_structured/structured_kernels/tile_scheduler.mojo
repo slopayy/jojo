@@ -57,16 +57,16 @@ struct WorkInfo(TrivialRegisterPassable, Writable):
     var is_valid_tile: Bool
 
     @inline(.always)
-    fn is_valid(self) -> Bool:
+    def is_valid(self) -> Bool:
         return self.is_valid_tile
 
     @inline(.always)
-    fn coord(self) -> Tuple[Int, Int]:
+    def coord(self) -> Tuple[Int, Int]:
         """Get (m, n) tile coordinates as a tuple."""
         return (Int(self.m), Int(self.n))
 
     @inline(.never)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "(",
             self.m,
@@ -105,7 +105,7 @@ struct WaitAndAdvanceContext[
     var next_work: WorkInfo
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         work_info_ptr: Pointer[WorkInfo, Self.work_origin],
         next_work: WorkInfo,
@@ -114,11 +114,11 @@ struct WaitAndAdvanceContext[
         self.next_work = next_work
 
     @inline(.always)
-    fn __enter__(self) -> WorkInfo:
+    def __enter__(self) -> WorkInfo:
         return self.work_info_ptr[]
 
     @inline(.always)
-    fn __exit__(mut self):
+    def __exit__(mut self):
         self.work_info_ptr[] = self.next_work
 
 
@@ -147,7 +147,7 @@ struct WaitAndAdvanceHandle[
     var next_work: WorkInfo
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         work_info_ptr: Pointer[WorkInfo, Self.work_origin],
         next_work: WorkInfo,
@@ -157,7 +157,7 @@ struct WaitAndAdvanceHandle[
         self.next_work = next_work
 
     @inline(.always)
-    fn release(deinit self):
+    def release(deinit self):
         """Release the handle and advance to next work."""
         self.work_info_ptr[] = self.next_work
 
@@ -208,7 +208,7 @@ struct WorkIterator[
     ]: Iterator = Self
 
     @inline(.always)
-    fn __init__(out self, scheduler: Self.SchedulerType, work_info: WorkInfo):
+    def __init__(out self, scheduler: Self.SchedulerType, work_info: WorkInfo):
         """Create work iterator with initial work_info.
 
         Args:
@@ -221,11 +221,11 @@ struct WorkIterator[
         self.needs_fetch = False
 
     @inline(.always)
-    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self.copy()
 
     @inline(.always)
-    fn __next__(mut self) raises StopIteration -> WorkInfo:
+    def __next__(mut self) raises StopIteration -> WorkInfo:
         """Return current work item, deferring fetch to next call.
 
         On the first call, returns the initial work_info without fetching.
@@ -302,7 +302,7 @@ struct SchedulerWorkIterator[
     ]: Iterator = Self
 
     @inline(.always)
-    fn __init__(out self, scheduler: Self.SchedulerType, work_info: WorkInfo):
+    def __init__(out self, scheduler: Self.SchedulerType, work_info: WorkInfo):
         """Create scheduler iterator. Throttle pipeline from scheduler.
 
         Args:
@@ -317,11 +317,11 @@ struct SchedulerWorkIterator[
         self.needs_fetch = False
 
     @inline(.always)
-    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self.copy()
 
     @inline(.always)
-    fn __next__(mut self) raises StopIteration -> WorkInfo:
+    def __next__(mut self) raises StopIteration -> WorkInfo:
         """Return current work item, deferring fetch to next call.
 
         Raises:
@@ -340,7 +340,7 @@ struct SchedulerWorkIterator[
     # ========== CLC Throttle + Work Request ==========
 
     @inline(.always)
-    fn signal_and_advance(mut self):
+    def signal_and_advance(mut self):
         """Signal CLC throttle consumer and advance to next work request.
 
         Combines two operations that always happen together in Scheduler warp:
@@ -355,7 +355,7 @@ struct SchedulerWorkIterator[
     # ========== Cleanup ==========
 
     @inline(.always)
-    fn drain(mut self):
+    def drain(mut self):
         """Drain all pending CLC requests before kernel exit.
 
         Must be called after the work loop completes to ensure all
@@ -422,7 +422,7 @@ struct TileScheduler[
     var throttle_pipeline: Self.ThrottlePipeline
 
     @staticmethod
-    fn init_throttle_barriers(
+    def init_throttle_barriers(
         storage_ptr: SMemPtr[SharedMemBarrier],
         producer_arv_count: Int32,
         consumer_arv_count: Int32,
@@ -438,7 +438,7 @@ struct TileScheduler[
         pipeline.init_mbars(producer_arv_count, consumer_arv_count)
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         cluster_dim: StaticTuple[Int32, 3],
         clc_response: Self.ClcResponseArray,
@@ -476,7 +476,7 @@ struct TileScheduler[
 
     @inline(.always)
     @staticmethod
-    fn work_info_from_clc_response(result: SMemPtr[UInt128]) -> WorkInfo:
+    def work_info_from_clc_response(result: SMemPtr[UInt128]) -> WorkInfo:
         comptime asm = """{
             .reg .pred p1;
             .reg .b128 clc_result;
@@ -503,7 +503,7 @@ struct TileScheduler[
 
     @inline(.always)
     @staticmethod
-    fn work_info_from_cluster(
+    def work_info_from_cluster(
         work_info: WorkInfo,
         cluster_dim: StaticTuple[Int32, 3],
         log_cluster_dim_m: FastDiv[.uint32],
@@ -581,7 +581,7 @@ struct TileScheduler[
         )
 
     @inline(.always)
-    fn initial_work_info(self) -> WorkInfo:
+    def initial_work_info(self) -> WorkInfo:
         return self.work_info_from_cluster(
             WorkInfo(
                 UInt32(block_idx.x),
@@ -595,7 +595,7 @@ struct TileScheduler[
         )
 
     @inline(.always)
-    fn fetch_next_work(
+    def fetch_next_work(
         self,
         work_info: WorkInfo,
         consumer_state: PipelineState[Self.num_stages],
@@ -623,7 +623,7 @@ struct TileScheduler[
     # =========================================================================
 
     @inline(.always)
-    fn throttle_signal(mut self, is_first_cta_in_cluster: Bool):
+    def throttle_signal(mut self, is_first_cta_in_cluster: Bool):
         """Signal CLC throttle if this is the first CTA in cluster.
 
         The Load warp acts as producer for CLC throttle, signaling that it has
@@ -641,7 +641,7 @@ struct TileScheduler[
     # =========================================================================
 
     @inline(.always)
-    fn wait_and_advance_work[
+    def wait_and_advance_work[
         work_origin: MutOrigin, //
     ](
         self,
@@ -672,7 +672,7 @@ struct TileScheduler[
         return WaitAndAdvanceContext(Pointer(to=work_info), next)
 
     @inline(.always)
-    fn work_iterator(
+    def work_iterator(
         self,
     ) -> WorkIterator[
         Self.num_stages,
@@ -694,7 +694,7 @@ struct TileScheduler[
         return WorkIterator(self, self.initial_work_info())
 
     @inline(.always)
-    fn scheduler_iterator(
+    def scheduler_iterator(
         self,
     ) -> SchedulerWorkIterator[
         Self.num_stages,
@@ -716,7 +716,7 @@ struct TileScheduler[
         return SchedulerWorkIterator(self, self.initial_work_info())
 
     @inline(.always)
-    fn advance_to_next_work(
+    def advance_to_next_work(
         self,
         mut clc_state: PipelineState[Self.num_stages],
     ) -> PipelineState[Self.num_stages]:

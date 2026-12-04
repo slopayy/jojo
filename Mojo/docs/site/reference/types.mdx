@@ -234,16 +234,17 @@ def fatal() -> Never:
 
 ### None
 
-`None` is the only value of type `NoneType`. A `fn` with no declared return type
-(or a `def` whose body contains no value-bearing `return` statement) returns
-`None`:
+`None` is the only value of type `NoneType`. A function with no
+declared return type returns `None`:
 
 ```mojo
-fn implicit_greet(name: String):
+def implicit_greet(name: String):
     print("hello", name)
+    # returns None implicitly
 
-fn explicit_greet(name: String) -> None:
+def explicit_greet(name: String) -> None:
     print("hello", name)
+    # returns None explicitly
 ```
 
 ### Slice

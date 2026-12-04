@@ -62,7 +62,7 @@ comptime num_n_mmas = WN // mma_shape[1]
 comptime c_regs = num_m_mmas * num_n_mmas * frag[2]
 
 
-fn _gmem_layout[
+def _gmem_layout[
     rows: Int, cols: Int, row_stride: Int
 ]() -> TileLayout[
     shape_types=Coord[ComptimeInt[rows], ComptimeInt[cols]].element_types,
@@ -74,7 +74,7 @@ fn _gmem_layout[
     }
 
 
-fn _dump(
+def _dump(
     c: TileTensor[mut=True, accum_type, ...],
     out_ptr: UnsafePointer[Scalar[accum_type], MutAnyOrigin],
 ):
@@ -87,7 +87,7 @@ fn _dump(
             out_ptr[base + i * frag[2] + j] = c[i, j][0]
 
 
-fn global_pipeline_kernel[
+def global_pipeline_kernel[
     use_tile_iter: Bool,
     transpose_b: Bool,
     masked_a: Bool,
@@ -228,7 +228,7 @@ fn global_pipeline_kernel[
     _dump(c, out_ptr)
 
 
-fn smem_pipeline_kernel[
+def smem_pipeline_kernel[
     use_tile_iter: Bool
 ](out_ptr: UnsafePointer[Scalar[accum_type], MutAnyOrigin],):
     """QK-style: both operands already in shared memory, static trip count."""
@@ -316,7 +316,7 @@ comptime local_num_n_mmas = LWN // mma_shape[1]
 comptime local_c_regs = num_m_mmas * local_num_n_mmas * frag[2]
 
 
-fn local_a_kernel[
+def local_a_kernel[
     use_tile_iter: Bool
 ](out_ptr: UnsafePointer[Scalar[accum_type], MutAnyOrigin],):
     """PV-style: A operand is an fp32 register tile, B comes from shared."""
@@ -429,7 +429,7 @@ fn local_a_kernel[
             out_ptr[base + i * frag[2] + j] = c[i, j][0]
 
 
-fn run_smem(ctx: DeviceContext) raises:
+def run_smem(ctx: DeviceContext) raises:
     comptime out_len = num_threads * c_regs
     var legacy = ctx.enqueue_create_buffer[accum_type](out_len)
     var native = ctx.enqueue_create_buffer[accum_type](out_len)
@@ -445,7 +445,7 @@ fn run_smem(ctx: DeviceContext) raises:
     print("shared-memory static pipeline: bitwise match")
 
 
-fn run_local_a(ctx: DeviceContext) raises:
+def run_local_a(ctx: DeviceContext) raises:
     comptime out_len = local_threads * local_c_regs
     var legacy = ctx.enqueue_create_buffer[accum_type](out_len)
     var native = ctx.enqueue_create_buffer[accum_type](out_len)
@@ -469,7 +469,7 @@ fn run_local_a(ctx: DeviceContext) raises:
     print("register A operand pipeline: bitwise match")
 
 
-fn _assert_bitwise_equal(
+def _assert_bitwise_equal(
     lg: HostBuffer[accum_type], nt: HostBuffer[accum_type], length: Int
 ) raises:
     var mismatches = 0
@@ -484,7 +484,7 @@ fn _assert_bitwise_equal(
     assert_true(nonzero > length // 2)
 
 
-fn run_global[
+def run_global[
     transpose_b: Bool, masked_a: Bool
 ](ctx: DeviceContext, M: Int) raises:
     var a_len = ceildiv(M, BM) * BM * K
@@ -544,7 +544,7 @@ fn run_global[
     )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         run_global[transpose_b=True, masked_a=False](ctx, 128)
         run_global[transpose_b=False, masked_a=False](ctx, 128)

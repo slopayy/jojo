@@ -18,18 +18,18 @@ from std.testing import assert_equal, assert_raises, assert_true, TestSuite
 struct CustomError(Movable, Writable):
     var message: String
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write("CustomError: ", self.message)
 
 
-fn test_assert_raises_catches_error() raises:
+def test_assert_raises_catches_error() raises:
     with assert_raises():
         raise Error("SomeError")
     # The assert_raises should catch the error and not propagate it.
     # Hence the test will succeed.
 
 
-fn test_assert_raises_catches_matched_error() raises:
+def test_assert_raises_catches_matched_error() raises:
     with assert_raises(contains="Some"):
         raise Error("SomeError")
 
@@ -40,7 +40,7 @@ fn test_assert_raises_catches_matched_error() raises:
         raise Error("SomeError")
 
 
-fn test_assert_raises_no_error() raises:
+def test_assert_raises_no_error() raises:
     try:
         with assert_raises():  # col 27
             pass
@@ -51,7 +51,7 @@ fn test_assert_raises_no_error() raises:
         assert_true(String(e) != "This should not be reachable.")
 
 
-fn test_assert_raises_no_match() raises:
+def test_assert_raises_no_match() raises:
     try:
         with assert_raises(contains="Some"):
             raise Error("OtherError")
@@ -60,17 +60,17 @@ fn test_assert_raises_no_match() raises:
         assert_equal(String(e), "OtherError")
 
 
-fn test_assert_raises_catches_custom_error() raises:
+def test_assert_raises_catches_custom_error() raises:
     with assert_raises():
         raise CustomError("something broke")
 
 
-fn test_assert_raises_catches_matched_custom_error() raises:
+def test_assert_raises_catches_matched_custom_error() raises:
     with assert_raises(contains="something"):
         raise CustomError("something broke")
 
 
-fn test_assert_raises_no_match_custom_error() raises:
+def test_assert_raises_no_match_custom_error() raises:
     try:
         with assert_raises(contains="other"):
             raise CustomError("something broke")
@@ -79,5 +79,5 @@ fn test_assert_raises_no_match_custom_error() raises:
         assert_equal(String(e), "CustomError: something broke")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

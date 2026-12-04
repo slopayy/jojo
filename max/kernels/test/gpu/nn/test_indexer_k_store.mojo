@@ -20,7 +20,7 @@ from max.gpu.host import DeviceContext
 from nn.indexer_k_store import indexer_k_norm_rope_store
 
 
-fn _fp4_code(value: Float32) -> UInt8:
+def _fp4_code(value: Float32) -> UInt8:
     # Independent nearest-even oracle, including negative zero.
     var magnitude = abs(value)
     var code: UInt8 = 0
@@ -41,7 +41,7 @@ fn _fp4_code(value: Float32) -> UInt8:
     return code | UInt8((bitcast[.uint32](value) >> 28) & 8)
 
 
-fn _case[
+def _case[
     fp4: Bool, ratio: Int
 ](
     ctx: DeviceContext, count: Int, page_size: Int, seed: Int, epsilon: Float32
@@ -215,7 +215,7 @@ fn _case[
         assert_equal(actual[i], expected[i])
 
 
-fn main() raises:
+def main() raises:
     var ctx = DeviceContext()
     comptime for mode in range(2):
         comptime fp4 = Bool(mode)

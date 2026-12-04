@@ -24,7 +24,7 @@ from std.utils.coord import Coord
 from layout import TileTensor, row_major
 
 
-fn run_elementwise[
+def run_elementwise[
     dtype: DType, distribution: String = "uniform"
 ](ctx: DeviceContext) raises:
     comptime length = 256
@@ -38,7 +38,7 @@ fn run_elementwise[
     var out_buffer = TileTensor(out_device, row_major(length))
 
     @inline(.always)
-    fn func_uniform[simd_width: Int, alignment: Int = 1](idx0: Coord) {var}:
+    def func_uniform[simd_width: Int, alignment: Int = 1](idx0: Coord) {var}:
         var rng_state = Random(seed=UInt64(idx0[0].value()))
         var rng = rng_state.step_uniform()
 
@@ -52,7 +52,7 @@ fn run_elementwise[
                 ]()
 
     @inline(.always)
-    fn func_normal[simd_width: Int, alignment: Int = 1](idx0: Coord) {var}:
+    def func_normal[simd_width: Int, alignment: Int = 1](idx0: Coord) {var}:
         var rng_state = NormalRandom(seed=UInt64(idx0[0].value()))
         var rng = rng_state.step_normal()
 
@@ -78,7 +78,7 @@ fn run_elementwise[
         print(out_host[i])
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         run_elementwise[.float16](ctx)
         run_elementwise[.float32](ctx)

@@ -51,7 +51,7 @@ comptime kv_params_llama3 = KVCacheStaticParams(num_heads=8, head_size=128)
 comptime llama_num_q_heads = 32
 
 
-fn _initialize_ragged_inputs[
+def _initialize_ragged_inputs[
     dtype: DType, hidden_size: Int
 ](
     input_row_offsets_host_ptr: MutPointer[UInt32, _],
@@ -136,7 +136,7 @@ fn _initialize_ragged_inputs[
     )
 
 
-fn execute_matmul_kv_cache_ragged[
+def execute_matmul_kv_cache_ragged[
     num_q_heads: Int,
     dtype: DType,
     kv_params: KVCacheStaticParams,
@@ -392,7 +392,7 @@ fn execute_matmul_kv_cache_ragged[
     _ = input_row_offsets_device^
 
 
-fn execute_matmul_k_cache_ragged[
+def execute_matmul_k_cache_ragged[
     num_q_heads: Int,
     dtype: DType,
     kv_params: KVCacheStaticParams,
@@ -600,7 +600,7 @@ fn execute_matmul_k_cache_ragged[
     _ = paged_lut^
 
 
-fn generic_assert_output_equals[
+def generic_assert_output_equals[
     cache_t: KVCacheT, dtype: DType, //, num_q_heads: Int, rtol: Float64
 ](
     k_cache: cache_t,
@@ -712,7 +712,7 @@ fn generic_assert_output_equals[
 # the nested-origin exclusivity check as a stopgap; the proper fix is to give the
 # k/v views provably-disjoint origins instead of sharing the collection's.
 @__unsafe_nested_origins_read_only
-fn generic_execute_fused_qkv_cache_ragged[
+def generic_execute_fused_qkv_cache_ragged[
     cache_t: KVCacheT,
     //,
     kv_params: KVCacheStaticParams,
@@ -852,7 +852,7 @@ fn generic_execute_fused_qkv_cache_ragged[
     )
 
 
-fn execute_paged_fused_qkv_matmul[
+def execute_paged_fused_qkv_matmul[
     num_q_heads: Int,
     dtype: DType,
     kv_params: KVCacheStaticParams,
@@ -987,7 +987,7 @@ fn execute_paged_fused_qkv_matmul[
     _ = paged_lut^
 
 
-fn execute_cont_batch_fused_qkv_matmul[
+def execute_cont_batch_fused_qkv_matmul[
     num_q_heads: Int,
     dtype: DType,
     kv_params: KVCacheStaticParams,
@@ -1155,7 +1155,7 @@ fn execute_cont_batch_fused_qkv_matmul[
     _ = test_output_device^
 
 
-fn execute_fused_matmul_suite[
+def execute_fused_matmul_suite[
     dtype: DType, rtol: Float64
 ](ctx: DeviceContext) raises:
     comptime test_kernel = get_defined_string["test_kernel", "all"]()
@@ -1223,7 +1223,7 @@ fn execute_fused_matmul_suite[
             ](tg_seq_lens, 1024, tg_cache_sizes, 4, 3, ctx)
 
 
-fn main() raises:
+def main() raises:
     seed(42)
 
     comptime test_dtype = get_defined_string["test_dtype", "all"]()

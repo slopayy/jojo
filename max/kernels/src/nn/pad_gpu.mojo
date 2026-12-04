@@ -25,7 +25,7 @@ from std.utils.index import IndexList
 from nn.pad import _pad_reflect_repeat_src_index
 
 
-fn _fill_strides_indexlist[
+def _fill_strides_indexlist[
     rank: Int,
 ](input_shape: IndexList[rank], mut strides: Array[Int, rank],):
     """
@@ -46,7 +46,7 @@ fn _fill_strides_indexlist[
 
 
 @inline(.always)
-fn _vectorized_copy_row[
+def _vectorized_copy_row[
     dtype: DType,
     simd_width: Int,
 ](
@@ -82,7 +82,7 @@ fn _vectorized_copy_row[
 
     if src_aligned and dst_aligned:
 
-        fn _copy_aligned[n: Int](blk: Int) {input_ptr, output_ptr, mut}:
+        def _copy_aligned[n: Int](blk: Int) {input_ptr, output_ptr, mut}:
             for j in range(n):
                 var off = my_start + (blk + j) * stride
                 output_ptr.store[width=simd_width, alignment=alignment](
@@ -93,7 +93,7 @@ fn _vectorized_copy_row[
         vectorize[simd_width](num_blocks, _copy_aligned)
     else:
 
-        fn _copy[n: Int](blk: Int) {input_ptr, output_ptr, mut}:
+        def _copy[n: Int](blk: Int) {input_ptr, output_ptr, mut}:
             for j in range(n):
                 var off = my_start + (blk + j) * stride
                 output_ptr.store[width=simd_width](
@@ -108,7 +108,7 @@ fn _vectorized_copy_row[
 
 
 @__name(t"padded_copy_{dtype}_w{simd_width}")
-fn padded_copy_kernel[
+def padded_copy_kernel[
     InputLayoutType: TensorLayout,
     input_origin: ImmOrigin,
     OutputLayoutType: TensorLayout,
@@ -155,7 +155,7 @@ fn padded_copy_kernel[
         )
 
 
-fn _pad_constant_impl[
+def _pad_constant_impl[
     dtype: DType,
     simd_width: Int = 4,
     max_threads: Int = 256,
@@ -218,7 +218,7 @@ fn _pad_constant_impl[
     )
 
 
-fn pad_constant[
+def pad_constant[
     rank: Int, dtype: DType, padding_type: DType
 ](
     output: UnsafePointer[mut=True, Scalar[dtype], _],
@@ -295,7 +295,7 @@ fn pad_constant[
     )
 
 
-fn get_padding_output_shape[
+def get_padding_output_shape[
     rank: Int
 ](
     input_shape: IndexList[rank],
@@ -331,7 +331,7 @@ comptime _pad_src_index = _pad_reflect_repeat_src_index
 
 
 @__name(t"padded_{mode}_{dtype}")
-fn padded_index_mode_kernel[
+def padded_index_mode_kernel[
     mode: StaticString,
     InputLayoutType: TensorLayout,
     input_origin: ImmOrigin,
@@ -403,7 +403,7 @@ fn padded_index_mode_kernel[
             output_ptr[j] = input_ptr[src_last * in_stride_last]
 
 
-fn _pad_index_mode_impl[
+def _pad_index_mode_impl[
     mode: StaticString,
     rank: Int,
     dtype: DType,
@@ -492,7 +492,7 @@ fn _pad_index_mode_impl[
     )
 
 
-fn pad_reflect[
+def pad_reflect[
     rank: Int, dtype: DType, padding_type: DType
 ](
     output: UnsafePointer[mut=True, Scalar[dtype], _],
@@ -535,7 +535,7 @@ fn pad_reflect[
     )
 
 
-fn pad_repeat[
+def pad_repeat[
     rank: Int, dtype: DType, padding_type: DType
 ](
     output: UnsafePointer[mut=True, Scalar[dtype], _],

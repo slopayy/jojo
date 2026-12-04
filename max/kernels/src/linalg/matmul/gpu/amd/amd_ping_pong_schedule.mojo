@@ -94,7 +94,7 @@ struct PingPongOps(EnumLike, ScheduleOps):
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         match self.value:
             case Self.LOAD_A.value:
                 return 0
@@ -122,7 +122,7 @@ struct PingPongOps(EnumLike, ScheduleOps):
                 return -1
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -150,7 +150,7 @@ comptime _FL = OpRole.FRAGMENT_LOAD
 comptime _C = OpRole.COMPUTE
 
 
-fn _load_a(
+def _load_a(
     *,
     stage: Int = 0,
     subtile: Int = 0,
@@ -170,7 +170,7 @@ fn _load_a(
     )
 
 
-fn _load_b(
+def _load_b(
     *,
     stage: Int = 0,
     subtile: Int = 0,
@@ -190,19 +190,19 @@ fn _load_b(
     )
 
 
-fn _mma_load_a(*, stage: Int = 0, subtile: Int = 0) -> OpDesc:
+def _mma_load_a(*, stage: Int = 0, subtile: Int = 0) -> OpDesc:
     return OpDesc.op(
         MMA_LOAD_A, _LDS, 20, _FL, channel=0, stage=stage, subtile=subtile
     )
 
 
-fn _mma_load_b(*, stage: Int = 0, subtile: Int = 0) -> OpDesc:
+def _mma_load_b(*, stage: Int = 0, subtile: Int = 0) -> OpDesc:
     return OpDesc.op(
         MMA_LOAD_B, _LDS, 20, _FL, channel=1, stage=stage, subtile=subtile
     )
 
 
-fn _mma(*, stage: Int = 0, subtile: Int = 0) -> OpDesc:
+def _mma(*, stage: Int = 0, subtile: Int = 0) -> OpDesc:
     return OpDesc.op(MMA, _MMA_RES, 16, _C, stage=stage, subtile=subtile)
 
 
@@ -211,7 +211,7 @@ fn _mma(*, stage: Int = 0, subtile: Int = 0) -> OpDesc:
 # =============================================================================
 
 
-fn _logical_half[h: Int]() -> List[OpDesc]:
+def _logical_half[h: Int]() -> List[OpDesc]:
     """Logical op table for one half of the ping-pong algorithm.
 
     Pure data: declares WHAT ops exist with buffer metadata only.
@@ -266,7 +266,7 @@ struct DeclarativeSchedule[
     var _schedule_config: ScheduleConfig
     var _target: TargetProfile
 
-    fn __init__(
+    def __init__(
         out self,
         config: ScheduleConfig = ScheduleConfig(
             scheduling=SchedulingStrategy.CSP, auto_waits=True
@@ -277,7 +277,7 @@ struct DeclarativeSchedule[
         self._target = target
 
     # Backward-compatible constructor: accepts separate PipelineConfig + TargetCostModel.
-    fn __init__(
+    def __init__(
         out self,
         config: ScheduleConfig,
         hw_config: PipelineConfig,
@@ -290,10 +290,10 @@ struct DeclarativeSchedule[
     # PipelineSchedule trait implementation
     # -----------------------------------------------------------------
 
-    fn config(self) -> PipelineConfig:
+    def config(self) -> PipelineConfig:
         return self._target.pipeline
 
-    fn declare_ops(self) -> List[OpDesc]:
+    def declare_ops(self) -> List[OpDesc]:
         """Algorithm description: WHAT ops exist, with buffer metadata only.
 
         Returns 24 logical ops (2 halves x 12 ops) from the ping-pong op
@@ -304,7 +304,7 @@ struct DeclarativeSchedule[
         ops.extend(_logical_half[1]())
         return ops^
 
-    fn build_body(self) -> List[OpDesc]:
+    def build_body(self) -> List[OpDesc]:
         """Apply cost model to logical ops, then reorder for execution.
 
         1. declare_ops() → logical ops (no hardware costs)
@@ -315,7 +315,7 @@ struct DeclarativeSchedule[
         var annotated = annotate_ops(logical, self._target.cost_model)
         return double_buffer_reorder(annotated, self.config())
 
-    fn schedule_config(self) -> ScheduleConfig:
+    def schedule_config(self) -> ScheduleConfig:
         """Return tuning knobs with lgkm counts from type params."""
         var sched = self._schedule_config
         sched.lgkm_per_load_a = Self.lgkm_a
@@ -323,7 +323,7 @@ struct DeclarativeSchedule[
         return sched
 
 
-fn build_schedule[
+def build_schedule[
     is_fp8: Bool,
     lgkm_a: Int,
     lgkm_b: Int,

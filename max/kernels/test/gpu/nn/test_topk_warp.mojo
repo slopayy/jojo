@@ -48,7 +48,7 @@ comptime K3_N = 896
 comptime K3_K = 16
 
 
-fn fill_row_major[
+def fill_row_major[
     dtype: DType
 ](
     ptr: UnsafePointer[Scalar[dtype], MutUntrackedOrigin],
@@ -75,7 +75,7 @@ fn fill_row_major[
             ptr[b * n + i] = Scalar[dtype](Float64(v))
 
 
-fn check_matches_two_stage[
+def check_matches_two_stage[
     dtype: DType, largest: Bool = True
 ](
     ctx: DeviceContext,
@@ -148,7 +148,7 @@ fn check_matches_two_stage[
     _ = ref_idxs^
 
 
-fn check_per_row_k(ctx: DeviceContext) raises:
+def check_per_row_k(ctx: DeviceContext) raises:
     """Per-row k, including the k=0 and k=-1 (means max_k) encodings.
 
     `_topk_warp` reads the same per-row `K` buffer the two-stage kernels do,
@@ -209,7 +209,7 @@ fn check_per_row_k(ctx: DeviceContext) raises:
     _ = idxs^
 
 
-fn check_bound_edges(ctx: DeviceContext) raises:
+def check_bound_edges(ctx: DeviceContext) raises:
     """The rows either side of the `N <= 2048` dispatch bound must agree.
 
     2048 is the last length whose two-stage block partition is still
@@ -221,7 +221,7 @@ fn check_bound_edges(ctx: DeviceContext) raises:
     check_matches_two_stage[.float32](ctx, 2, 2048, 16, "tied", num_distinct=6)
 
 
-fn check_neg_inf_rows(ctx: DeviceContext) raises:
+def check_neg_inf_rows(ctx: DeviceContext) raises:
     """A -inf element is invisible to both paths, and must stay that way.
 
     `TopK_2.insert` folds with a strict `>` against a -inf seed, so a -inf
@@ -265,7 +265,7 @@ fn check_neg_inf_rows(ctx: DeviceContext) raises:
     _ = idxs^
 
 
-fn main() raises:
+def main() raises:
     seed(0)
     with DeviceContext() as ctx:
         # The shape this path exists for.

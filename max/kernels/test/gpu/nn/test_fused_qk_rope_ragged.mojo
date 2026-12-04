@@ -32,7 +32,7 @@ from std.testing import assert_almost_equal
 from std.utils import Index, IndexList
 
 
-fn execute_fused_qk_rope_ragged(
+def execute_fused_qk_rope_ragged(
     ctx: DeviceContext,
 ) raises:
     comptime num_q_heads = 32
@@ -605,7 +605,7 @@ fn execute_fused_qk_rope_ragged(
 # and the first 128 elements in each head are simply copied from the input Q tensor.
 # For KV cache, we confirm that the only the last 64 elements in each head are correctly roped,
 # and the first 512 elements are left unchanged.
-fn execute_fused_qk_rope_ragged_mla(ctx: DeviceContext) raises:
+def execute_fused_qk_rope_ragged_mla(ctx: DeviceContext) raises:
     comptime num_q_heads = 16
     comptime q_head_size = 192
     comptime kv_params = KVCacheStaticParams(num_heads=1, head_size=576)
@@ -1062,7 +1062,7 @@ fn execute_fused_qk_rope_ragged_mla(ctx: DeviceContext) raises:
     _ = cache_lengths_device^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         execute_fused_qk_rope_ragged(ctx)
         execute_fused_qk_rope_ragged_mla(ctx)

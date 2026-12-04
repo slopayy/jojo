@@ -18,7 +18,7 @@ from layout._host_device_tile_tensor import HostDeviceTileTensor
 
 
 trait BaseT(TrivialRegisterPassable):
-    fn get_val(self, idx: Int) -> Float32:
+    def get_val(self, idx: Int) -> Float32:
         ...
 
 
@@ -27,20 +27,20 @@ struct ImplT(BaseT):
     @__allow_legacy_any_origin_fields
     var values: TileTensor[.float32, RowMajorLayout[Int], MutAnyOrigin]
 
-    fn __init__(
+    def __init__(
         out self,
         buf: TileTensor[mut=True, .float32, RowMajorLayout[Int], _],
     ) raises:
         self.values = buf.as_unsafe_any_origin()
 
-    fn get_val(self, idx: Int) -> Float32:
+    def get_val(self, idx: Int) -> Float32:
         return self.values[idx]
 
 
-fn trait_repro_sub[t: BaseT](thing: t, ctx: DeviceContext, size: Int) raises:
+def trait_repro_sub[t: BaseT](thing: t, ctx: DeviceContext, size: Int) raises:
     @__parameter
     @__copy_capture(thing)
-    fn kernel_fn():
+    def kernel_fn():
         var idx = thread_idx.x
         print(thing.get_val(idx) * 2)
 
@@ -48,7 +48,7 @@ fn trait_repro_sub[t: BaseT](thing: t, ctx: DeviceContext, size: Int) raises:
     ctx.enqueue_function[kernel](grid_dim=(1,), block_dim=(size))
 
 
-fn trait_repro(ctx: DeviceContext) raises:
+def trait_repro(ctx: DeviceContext) raises:
     comptime size = 5
     var managed_buf = HostDeviceTileTensor[.float32](row_major(size), ctx)
     var host_buf = managed_buf.host_tensor()
@@ -64,6 +64,6 @@ fn trait_repro(ctx: DeviceContext) raises:
         print(host_buf[i])
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         trait_repro(ctx)

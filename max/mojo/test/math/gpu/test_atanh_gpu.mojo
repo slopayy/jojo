@@ -25,7 +25,7 @@ from std.testing import assert_equal, assert_true, TestSuite
 from std.utils.coord import Coord
 
 
-fn _ulp_distance[
+def _ulp_distance[
     dtype: DType
 ](a: Scalar[dtype], b: Scalar[dtype]) -> Int where dtype.is_floating_point():
     """Distance between `a` and `b` in representable values of `dtype`.
@@ -52,7 +52,7 @@ fn _ulp_distance[
     return abs(ma - mb)
 
 
-fn _test_ulp_distance_impl[
+def _test_ulp_distance_impl[
     dtype: DType
 ]() raises where dtype.is_floating_point():
     comptime T = Scalar[dtype]
@@ -82,12 +82,12 @@ fn _test_ulp_distance_impl[
     assert_equal(_ulp_distance(T(-1e-30), T(1e-30)), Int.MAX)
 
 
-fn test_ulp_distance() raises:
+def test_ulp_distance() raises:
     _test_ulp_distance_impl[.float32]()
     _test_ulp_distance_impl[.float64]()
 
 
-fn _check[
+def _check[
     dtype: DType
 ](
     ctx: DeviceContext, inputs: List[Scalar[dtype]], max_ulp: Int
@@ -105,7 +105,7 @@ fn _check[
     var out_ptr = out_device.unsafe_ptr()
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_ptr, var in_ptr}:
         var idx = Int(idx0[0].value())
@@ -154,7 +154,7 @@ fn _check[
     )
 
 
-fn _specials[
+def _specials[
     dtype: DType
 ]() -> List[Scalar[dtype]] where dtype.is_floating_point():
     return [
@@ -174,7 +174,7 @@ fn _specials[
     ]
 
 
-fn _atanh_inputs[
+def _atanh_inputs[
     dtype: DType
 ]() -> List[Scalar[dtype]] where dtype.is_floating_point():
     var xs = _specials[dtype]()
@@ -195,7 +195,7 @@ fn _atanh_inputs[
     return xs^
 
 
-fn _subnormals[
+def _subnormals[
     dtype: DType
 ]() -> List[Scalar[dtype]] where dtype.is_floating_point():
     """The smallest and largest subnormal, the smallest normal, and an interior
@@ -214,7 +214,7 @@ fn _subnormals[
     ]
 
 
-fn _check_frexp_bits[
+def _check_frexp_bits[
     dtype: DType
 ](
     ctx: DeviceContext, inputs: List[Scalar[dtype]]
@@ -237,7 +237,7 @@ fn _check_frexp_bits[
     var exp_ptr = exp_device.unsafe_ptr()
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var frac_ptr, var exp_ptr, var in_ptr}:
         var idx = Int(idx0[0].value())
@@ -263,7 +263,7 @@ fn _check_frexp_bits[
                 )
 
 
-fn test_frexp_bits_f32() raises:
+def test_frexp_bits_f32() raises:
     with DeviceContext() as ctx:
         var xs = _subnormals[.float32]()
         xs.append(1.0)
@@ -273,7 +273,7 @@ fn test_frexp_bits_f32() raises:
         _check_frexp_bits[.float32](ctx, xs)
 
 
-fn test_frexp_bits_f64() raises:
+def test_frexp_bits_f64() raises:
     with DeviceContext() as ctx:
         comptime if not default_accelerator().is_apple_gpu():
             var xs = _subnormals[.float64]()
@@ -284,20 +284,20 @@ fn test_frexp_bits_f64() raises:
             _check_frexp_bits[.float64](ctx, xs)
 
 
-fn test_atanh_f64() raises:
+def test_atanh_f64() raises:
     with DeviceContext() as ctx:
         comptime if not default_accelerator().is_apple_gpu():
             comptime max_ulp = 3
             _check[.float64](ctx, _atanh_inputs[.float64](), max_ulp)
 
 
-fn test_atanh_f32() raises:
+def test_atanh_f32() raises:
     comptime max_ulp = 2
     with DeviceContext() as ctx:
         _check[.float32](ctx, _atanh_inputs[.float32](), max_ulp)
 
 
-fn _check_subnormals[
+def _check_subnormals[
     dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     """Checks that `atanh` returns every subnormal input of `dtype` unchanged
@@ -327,7 +327,7 @@ fn _check_subnormals[
     var out_ptr = out_device.unsafe_ptr()
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_ptr, var in_ptr}:
         var idx = Int(idx0[0].value())
@@ -345,12 +345,12 @@ fn _check_subnormals[
             )
 
 
-fn test_atanh_subnormals() raises:
+def test_atanh_subnormals() raises:
     with DeviceContext() as ctx:
         _check_subnormals[.float32](ctx)
         _check_subnormals[.float16](ctx)
         _check_subnormals[.bfloat16](ctx)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

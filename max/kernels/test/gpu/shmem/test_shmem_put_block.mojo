@@ -18,7 +18,7 @@ from shmem import *
 from std.testing import assert_equal
 
 
-fn set_and_shift_kernel(
+def set_and_shift_kernel(
     send_data: Pointer[Float32, MutAnyOrigin],
     recv_data: Pointer[Float32, MutAnyOrigin],
     num_elems: Int,
@@ -55,7 +55,7 @@ fn set_and_shift_kernel(
         )
 
 
-fn test_shmem_put[use_nbi: Bool](ctx: SHMEMContext) raises:
+def test_shmem_put[use_nbi: Bool](ctx: SHMEMContext) raises:
     comptime num_elems: Int = 8192
     comptime threads_per_block: Int = 256
     assert (
@@ -103,8 +103,8 @@ fn test_shmem_put[use_nbi: Bool](ctx: SHMEMContext) raises:
     print("[", mype, "of", npes, "] run complete. use_nbi=", use_nbi)
 
 
-fn main() raises:
-    fn test_both(ctx: SHMEMContext) raises:
+def main() raises:
+    def test_both(ctx: SHMEMContext) raises:
         test_shmem_put[False](ctx)
         # Test the non-blocking version of `shmem_put` primitive, which returns
         # after initiating the operation.

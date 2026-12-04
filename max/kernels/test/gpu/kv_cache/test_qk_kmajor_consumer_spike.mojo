@@ -92,7 +92,7 @@ comptime _CM_NUM_ROWS = 8
 comptime MAX_TMEM_COLS: UInt32 = 512
 
 
-fn cpu_qk_naive[
+def cpu_qk_naive[
     o_type: DType, ab_type: DType, M: Int, N: Int, D: Int
 ](
     O: TileTensor[
@@ -117,7 +117,7 @@ fn cpu_qk_naive[
 
 @__llvm_arg_metadata(q_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(k_tma_op, `nvvm.grid_constant`)
-fn qk_consumer_kernel[
+def qk_consumer_kernel[
     ab_type: DType,
     c_type: DType,
     q_tile_shape: Coord,
@@ -275,7 +275,7 @@ fn qk_consumer_kernel[
         tcgen05_dealloc[1](tmem_addr, MAX_TMEM_COLS)
 
 
-fn run_qk_consumer[
+def run_qk_consumer[
     use_pagedense: Bool,
     swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_128B,
     M: Int = 128,
@@ -445,7 +445,7 @@ fn run_qk_consumer[
     _ = o_ref^
 
 
-fn main() raises:
+def main() raises:
     comptime if not default_accelerator().is_nvidia_gpu():
         return
     with DeviceContext() as ctx:

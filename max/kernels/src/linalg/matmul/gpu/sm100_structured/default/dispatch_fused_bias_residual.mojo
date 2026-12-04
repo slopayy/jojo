@@ -51,7 +51,7 @@ comptime logger = Logger()
 
 
 @inline(.always)
-fn fused_bias_residual_matmul_dispatch_sm100[
+def fused_bias_residual_matmul_dispatch_sm100[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -126,7 +126,7 @@ fn fused_bias_residual_matmul_dispatch_sm100[
     # broadcasting row 0 for a 1D bias. Every non-TMA kernel (GEMV, small-MN,
     # cuBLAS) applies this exactly once.
     @inline(.always)
-    fn bias_residual_compute_fn[
+    def bias_residual_compute_fn[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var epilogue_tensor} -> SIMD[
         dtype, width

@@ -62,13 +62,13 @@ comptime TOL = Float32(5.0e-3)
 
 
 # Deterministic LCG -> Float32 in [-1, 1) (no RNG-API/`Math.random` dep).
-fn _rng(mut state: UInt64) -> Float32:
+def _rng(mut state: UInt64) -> Float32:
     state = state * 6364136223846793005 + 1442695040888963407
     var top = (state >> 40) & 0xFFFFFF  # 24 bits
     return (Float32(top) / Float32(0x800000)) - 1.0
 
 
-fn run_case[depth: Int, seq_q: Int, num_keys: Int](ctx: DeviceContext) raises:
+def run_case[depth: Int, seq_q: Int, num_keys: Int](ctx: DeviceContext) raises:
     comptime SIZE_Q = seq_q * depth
     comptime SIZE_KV = num_keys * depth
     comptime SIZE_OUT = seq_q * depth
@@ -179,7 +179,7 @@ fn run_case[depth: Int, seq_q: Int, num_keys: Int](ctx: DeviceContext) raises:
     print("  PASSED")
 
 
-fn main() raises:
+def main() raises:
     print("=" * 64)
     print("MHA i2i random-input vs reference regression")
     print("=" * 64)

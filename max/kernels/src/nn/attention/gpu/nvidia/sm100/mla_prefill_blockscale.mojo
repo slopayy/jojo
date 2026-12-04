@@ -125,12 +125,12 @@ struct WarpRole(EnumLike, Equatable, TrivialRegisterPassable):
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         """Return the active case index."""
         return Int(self._role)
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -139,11 +139,11 @@ struct WarpRole(EnumLike, Equatable, TrivialRegisterPassable):
         comptime assert False, "WarpRole has no payload"
 
     @inline(.always)
-    fn __eq__(self, other: Int) -> Bool:
+    def __eq__(self, other: Int) -> Bool:
         return self == Self(Int32(other))
 
 
-fn warp_idx_to_role(warp_idx: UInt32) -> WarpRole:
+def warp_idx_to_role(warp_idx: UInt32) -> WarpRole:
     """Maps a global warp index to its `WarpRole` based on warpgroup assignment.
 
     Args:
@@ -186,7 +186,7 @@ __extension SM100MLA:
     @__name(
         t"sm100_mla_prefill_blockscale_{Self.qkv_dtype}_{Self.output_dtype}_{blockwise_scale}_nqh{Self.config.num_q_heads}_nkvh{Self.config.num_kv_heads}",
     )
-    fn mla_prefill_kernel_blockscale[
+    def mla_prefill_kernel_blockscale[
         blockwise_scale: Int = 0,
     ](
         q_tma_op: QTMATilePrefill[
@@ -526,7 +526,7 @@ __extension SM100MLA:
 
     @staticmethod
     @inline(.always)
-    fn load(
+    def load(
         mut tma_to_cvt_pipeline: TMAtoCvtPipeline,
         score_row: UInt32,
         num_keys: UInt32,
@@ -679,7 +679,7 @@ __extension SM100MLA:
         )
 
         @inline(.always)
-        fn _k_num_valid_pages(current_kv_row: UInt32) {imm} -> UInt32:
+        def _k_num_valid_pages(current_kv_row: UInt32) {imm} -> UInt32:
             """Valid K_nope/V sub-tile pages at `current_kv_row`."""
             if current_kv_row >= num_keys:
                 return UInt32(0)
@@ -689,7 +689,7 @@ __extension SM100MLA:
             )
 
         @inline(.always)
-        fn _rope_num_valid_pages(current_kv_row: UInt32) {imm} -> UInt32:
+        def _rope_num_valid_pages(current_kv_row: UInt32) {imm} -> UInt32:
             """Valid K_rope sub-tile pages at `current_kv_row`."""
             if current_kv_row >= num_keys:
                 return UInt32(0)
@@ -725,7 +725,7 @@ __extension SM100MLA:
         comptime produce_k_rope_rope_pages_type = type_of(rope_paged_rows)
 
         @inline(.always)
-        fn _produce_k_rope[
+        def _produce_k_rope[
             partial: Bool,
         ](
             rope_pages: produce_k_rope_rope_pages_type,
@@ -797,7 +797,7 @@ __extension SM100MLA:
         comptime produce_v_paged_type = type_of(paged_rows)
 
         @inline(.always)
-        fn _produce_v[
+        def _produce_v[
             partial: Bool,
         ](
             paged: produce_v_paged_type,
@@ -851,7 +851,7 @@ __extension SM100MLA:
             kv_pipeline.state._phase = 1  # producer starts at phase 1
 
             @inline(.always)
-            fn _fused_rope_smem_ptr() {
+            def _fused_rope_smem_ptr() {
                 imm
             } -> SharedMemPointer[Scalar[Self.KRopeType.dtype]]:
                 """FP8 base of the current rope-buffer slot.
@@ -875,7 +875,7 @@ __extension SM100MLA:
             )
 
             @inline(.always)
-            fn _produce_k_fused[
+            def _produce_k_fused[
                 partial: Bool,
                 with_q: Bool = False,
             ](
@@ -928,7 +928,7 @@ __extension SM100MLA:
                 )
 
             @inline(.always)
-            fn _fused_v_smem_ptr() {
+            def _fused_v_smem_ptr() {
                 imm
             } -> SharedMemPointer[Scalar[Self.KVLUTType.dtype]]:
                 """V destination smem ptr at the current KV stage."""
@@ -1099,7 +1099,7 @@ __extension SM100MLA:
             comptime produce_k_split_mbar_type = type_of(k0_mbar)
 
             @inline(.always)
-            fn _produce_k_split[
+            def _produce_k_split[
                 partial: Bool,
                 with_q: Bool = False,
             ](
@@ -1174,7 +1174,7 @@ __extension SM100MLA:
             )
 
             @inline(.always)
-            fn _split_v_smem_ptr(
+            def _split_v_smem_ptr(
                 pair: split_v_smem_ptr_pair_type,
             ) -> SharedMemPointer[Scalar[Self.KVLUTType.dtype]]:
                 """V destination smem ptr for non-shared-KV's V pipeline pair.
@@ -1317,7 +1317,7 @@ __extension SM100MLA:
 
     @staticmethod
     @inline(.always)
-    fn convert_fp8_to_bf16(
+    def convert_fp8_to_bf16(
         mut iter_count: UInt32,
         mut tma_to_cvt_pipeline: TMAtoCvtPipeline,
         mut cvt_to_mma_pipeline: CvtToMMAPipeline,
@@ -1415,7 +1415,7 @@ __extension SM100MLA:
 
     @staticmethod
     @inline(.always)
-    fn mma(
+    def mma(
         tmem_addr: UInt32,
         mut cvt_to_mma_pipeline: CvtToMMAPipeline,
         seq_id: UInt32,
@@ -1734,7 +1734,7 @@ __extension SM100MLA:
 
 
 @inline(.always)
-fn mla_sm100_prefill_blockscale[
+def mla_sm100_prefill_blockscale[
     output_dtype: DType,
     q_type: DType,
     KVType: MHAOperand,
@@ -1932,7 +1932,7 @@ fn mla_sm100_prefill_blockscale[
 
 
 @inline(.always)
-fn _mla_prefill_sm100_valid_length_dispatch[
+def _mla_prefill_sm100_valid_length_dispatch[
     KVType: MHAOperand,
     output_dtype: DType,
     q_type: DType,

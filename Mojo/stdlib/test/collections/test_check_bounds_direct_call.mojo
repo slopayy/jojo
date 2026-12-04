@@ -22,12 +22,12 @@
 from std.collections import check_bounds
 
 
-fn index_directly(idx: Int, size: Int):
+def index_directly(idx: Int, size: Int):
     check_bounds(idx, size)
 
 
 # CHECK-LABEL: test_direct
-fn main():
+def main():
     print("== test_direct")
 
     # CHECK: test_check_bounds_direct_call.mojo:26:17: Assert Error: index 5 is out of bounds, valid range is 0 to 2

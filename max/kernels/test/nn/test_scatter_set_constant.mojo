@@ -16,7 +16,7 @@ from max.gpu.host import DeviceContext
 from nn.gather_scatter import scatter_set_constant
 
 
-fn test_scatter_set_constant() raises:
+def test_scatter_set_constant() raises:
     # TODO not sure why this doesn't work with Array?
     var data_stack = Array[Float32, 9](fill=0.0)
     var data = TileTensor(data_stack, row_major[3, 3]())
@@ -61,5 +61,5 @@ fn test_scatter_set_constant() raises:
                 )
 
 
-fn main() raises:
+def main() raises:
     test_scatter_set_constant()

@@ -153,7 +153,7 @@ struct BlockwiseFP8TileWriter[
 
     @staticmethod
     @inline(.always)
-    fn write[
+    def write[
         c_tile_shape: Coord,
         c_desc_shape: Coord,
         cluster_size: Int,
@@ -193,7 +193,7 @@ struct BlockwiseFP8TileWriter[
 
     @staticmethod
     @inline(.always)
-    fn _write_impl[
+    def _write_impl[
         c_tile_shape: Coord,
         c_desc_shape: Coord,
         cluster_size: Int,
@@ -299,7 +299,7 @@ struct BlockwiseFP8TileWriter[
 
     @staticmethod
     @inline(.always)
-    fn write_absolute_with_bounds_check[
+    def write_absolute_with_bounds_check[
         c_tensor_layout: TensorLayout,
         cluster_size: Int,
     ](
@@ -345,7 +345,7 @@ struct BlockwiseFP8TileWriter[
 
     @staticmethod
     @inline(.always)
-    fn _write_absolute_impl[
+    def _write_absolute_impl[
         c_tensor_layout: TensorLayout,
         cluster_size: Int,
     ](
@@ -463,7 +463,7 @@ struct BlockwiseFP8TileWriter[
 
     @staticmethod
     @inline(.always)
-    fn _store_with_bounds_check[
+    def _store_with_bounds_check[
         c_tensor_layout: TensorLayout,
         c_smem_layout: TensorLayout,
     ](

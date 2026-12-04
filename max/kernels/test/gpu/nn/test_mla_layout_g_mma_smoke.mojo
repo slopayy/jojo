@@ -182,7 +182,7 @@ comptime PV_TOTAL_SMEM = PV_META_OFFSET + 32
 # ---------------------------------------------------------------------------
 @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
-fn qk_smoke_kernel[
+def qk_smoke_kernel[
     a_tile_shape: Coord,
     a_desc_shape: Coord,
     b_tile_shape: Coord,
@@ -341,7 +341,7 @@ fn qk_smoke_kernel[
 # ---------------------------------------------------------------------------
 @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
-fn pv_smoke_kernel[
+def pv_smoke_kernel[
     a_tile_shape: Coord,
     a_desc_shape: Coord,
     b_tile_shape: Coord,
@@ -488,7 +488,7 @@ fn pv_smoke_kernel[
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-fn fill_random_fp8[dtype: DType](ptr: MutPointer[Scalar[dtype], _], n: Int):
+def fill_random_fp8[dtype: DType](ptr: MutPointer[Scalar[dtype], _], n: Int):
     """Generates random FP8 values via float32 RNG -> cast.
 
     randn doesn't directly support float8_e4m3fn, so we draw float32
@@ -508,7 +508,7 @@ fn fill_random_fp8[dtype: DType](ptr: MutPointer[Scalar[dtype], _], n: Int):
     f32_buf.free()
 
 
-fn dequant_fp8_to_bf16[
+def dequant_fp8_to_bf16[
     src_dtype: DType, dst_dtype: DType
 ](
     src: ImmPointer[Scalar[src_dtype], _],
@@ -522,7 +522,7 @@ fn dequant_fp8_to_bf16[
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------
-fn test_qk_smoke(ctx: DeviceContext) raises:
+def test_qk_smoke(ctx: DeviceContext) raises:
     print("=" * 70)
     print(
         "test_qk_smoke: tcgen05.mma.ws.cta_group::1.kind::f8f6f4"
@@ -718,7 +718,7 @@ fn test_qk_smoke(ctx: DeviceContext) raises:
     _ = c_out_buf^
 
 
-fn test_pv_smoke(ctx: DeviceContext) raises:
+def test_pv_smoke(ctx: DeviceContext) raises:
     print("=" * 70)
     print(
         "test_pv_smoke: tcgen05.mma.ws.cta_group::1.kind::f8f6f4"
@@ -921,7 +921,7 @@ fn test_pv_smoke(ctx: DeviceContext) raises:
     _ = c_out_buf^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Skip if not B200 (SM100).
         comptime if not _is_sm10x_gpu(ctx.default_device_info):

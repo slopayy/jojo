@@ -56,7 +56,7 @@ from linalg.matmul.gpu.sm100_structured.fused_swiglu.dispatch import (
 from std.utils.index import Index
 
 
-fn swiglu_bias_reference(
+def swiglu_bias_reference(
     full_ptr: ImmPointer[Float32, _],
     bias_ptr: ImmPointer[BFloat16, _],
     ref_ptr: MutPointer[BFloat16, MutAnyOrigin],
@@ -86,7 +86,7 @@ fn swiglu_bias_reference(
             ref_ptr.store(m * H + h, (gate * sigmoid * up).cast[.bfloat16]())
 
 
-fn test_swiglu_bias[
+def test_swiglu_bias[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -209,7 +209,7 @@ fn test_swiglu_bias[
     _ = c_device^
 
 
-fn main() raises:
+def main() raises:
     print("=" * 60)
     print("SM100 FUSED GEMM+SwiGLU+BIAS 2SM TEST")
     print("=" * 60)

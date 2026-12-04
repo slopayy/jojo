@@ -16,7 +16,7 @@ from nn._ragged_utils import get_batch_from_row_offsets
 from std.testing import assert_equal
 
 
-fn test_get_batch_from_row_offsets() raises:
+def test_get_batch_from_row_offsets() raises:
     comptime batch_size = 9
     var storage = Array[UInt32, batch_size + 1](
         fill_with=lambda (i: Int) -> UInt32: UInt32(i * 100)
@@ -41,5 +41,5 @@ fn test_get_batch_from_row_offsets() raises:
     )
 
 
-fn main() raises:
+def main() raises:
     test_get_batch_from_row_offsets()

@@ -25,7 +25,7 @@ from layout import Coord, Idx
 comptime bf16 = DType.bfloat16
 
 
-fn main() raises:
+def main() raises:
     print("\n" + "=" * 60)
     print("SWAPAB COMPARISON TEST SUITE")
     print("=" * 60 + "\n")
@@ -353,7 +353,7 @@ fn main() raises:
         # Using larger offsets that are significant in bf16 precision
         # If indexing is wrong, the reference and swapAB results will mismatch
         @inline(.always)
-        fn coord_lambda[
+        def coord_lambda[
             _dtype: DType, width: SIMDLength, *, alignment: Int
         ](idx: Coord, val: SIMD[_dtype, width]) -> SIMD[_dtype, width]:
             comptime assert (

@@ -23,7 +23,7 @@ from max.gpu.host import DeviceContext, HostBuffer
 from nn.mtp_eh_norm import mtp_eh_norm_kernel
 
 
-fn _reference_row[
+def _reference_row[
     hidden_size: Int
 ](
     src: HostBuffer[.bfloat16],
@@ -59,7 +59,7 @@ fn _reference_row[
     )
 
 
-fn test_mtp_eh_norm[
+def test_mtp_eh_norm[
     hidden_size: Int, block_threads: Int
 ](num_tokens: Int, ctx: DeviceContext) raises:
     """Checks every output channel of every token against an f64 reference.
@@ -226,7 +226,7 @@ fn test_mtp_eh_norm[
     _ = out_d
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # GLM-5.3-Flash / DeepSeek-V3.2 draft width.
         test_mtp_eh_norm[hidden_size=4096, block_threads=256](

@@ -80,7 +80,7 @@ from structured_kernels.tile_types import (
 
 
 @inline(.always)
-fn _get_accumulator_size[
+def _get_accumulator_size[
     *,
     c_smem_layout: Layout,
     block_tile_shape: IndexList[3],
@@ -115,7 +115,7 @@ fn _get_accumulator_size[
 
 
 @inline(.always)
-fn load_AB[
+def load_AB[
     a_type: DType,
     b_type: DType,
     a_scales_type: DType,
@@ -304,7 +304,7 @@ fn load_AB[
 
 
 @inline(.always)
-fn multi_stage_reg_epilogue[
+def multi_stage_reg_epilogue[
     c_tile_shape: Coord,
     c_desc_shape: Coord,
     accum_type: DType,
@@ -508,7 +508,7 @@ fn multi_stage_reg_epilogue[
 
 
 @inline(.always)
-fn promote_accumulators[
+def promote_accumulators[
     pipeline_stages: Int,
     num_accum_pipeline_stages: Int,
     accum_type: DType,
@@ -886,7 +886,7 @@ fn promote_accumulators[
 @__name(
     t"blackwell_warp_specialized_blockwise_fp8_{a_type}_{b_type}_{c_type}_{transpose_b}_s{num_pipeline_stages}",
 )
-fn blackwell_tma_umma_warp_specialized_blockwise_fp8_kernel[
+def blackwell_tma_umma_warp_specialized_blockwise_fp8_kernel[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -1473,7 +1473,7 @@ fn blackwell_tma_umma_warp_specialized_blockwise_fp8_kernel[
         _ = tmem_dealloc_mbar[].arrive()
 
 
-fn sm100_warp_specialized_blockwise_fp8[
+def sm100_warp_specialized_blockwise_fp8[
     transpose_b: Bool,
     a_scales_type: DType,
     b_scales_type: DType,

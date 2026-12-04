@@ -34,14 +34,14 @@ from layout.layout_tensor import LayoutTensorIter
 from std.utils import IndexList
 
 
-fn print_tile_tensor(tensor: TileTensor):
+def print_tile_tensor(tensor: TileTensor):
     for i in range(tensor.dim[0]()):
         for j in range(tensor.dim[1]()):
             print(tensor[i, j], end=" ")
         print()
 
 
-fn print_static_layout(tensor: TileTensor):
+def print_static_layout(tensor: TileTensor):
     print(
         TileLayout(
             coord[tensor.static_shape[0], tensor.static_shape[1]],
@@ -51,7 +51,7 @@ fn print_static_layout(tensor: TileTensor):
 
 
 #  CHECK-LABEL: test_fill_and_print
-fn test_fill_and_print() raises:
+def test_fill_and_print() raises:
     print("== test_fill_and_print")
 
     var storage = List(length=4 * 8, fill=Float32(0))
@@ -68,7 +68,7 @@ fn test_fill_and_print() raises:
 
 
 #  CHECK-LABEL: test_set_and_get_items
-fn test_set_and_get_items() raises:
+def test_set_and_get_items() raises:
     print("== test_set_and_get_items")
 
     var storage = List(length=4 * 4, fill=Float32(0))
@@ -87,7 +87,7 @@ fn test_set_and_get_items() raises:
 
 
 #  CHECK-LABEL: test_tile
-fn test_tile() raises:
+def test_tile() raises:
     print("== test_tile")
 
     var storage = List(length=4 * 4, fill=Float32(0))
@@ -121,7 +121,7 @@ fn test_tile() raises:
             print_tile_tensor(tile_2x2)
 
 
-fn test_tile_and_distribute():
+def test_tile_and_distribute():
     print("== test_tile_and_distribute")
 
     var storage = List(length=8 * 8, fill=Float32(0))
@@ -210,7 +210,7 @@ fn test_tile_and_distribute():
 
 
 # CHECK-LABEL: test_tile_and_vectorize
-fn test_tile_and_vectorize():
+def test_tile_and_vectorize():
     print("== test_tile_and_vectorize")
 
     comptime layout = Layout.row_major(UNKNOWN_VALUE, UNKNOWN_VALUE)
@@ -430,7 +430,7 @@ fn test_tile_and_vectorize():
 
 
 # CHECK-LABEL: test_copy_from
-fn test_copy_from() raises:
+def test_copy_from() raises:
     print("== test_copy_from")
     var dynamic_layout = TileLayout(coord[8, 8], Coord(Int32(8), Int32(1)))
     var src_engine = List(length=64, fill=Float32(0))
@@ -452,7 +452,7 @@ fn test_copy_from() raises:
 
 
 # CHECK-LABEL: test_linspace_fill
-fn test_linspace_fill():
+def test_linspace_fill():
     print("== test_linspace_fill")
     var dynamic_layout = TileLayout(coord[8, 8], Coord(Int32(8), Int32(1)))
     var src_engine = List(length=64, fill=Float32(0))
@@ -504,7 +504,7 @@ fn test_linspace_fill():
 
 
 # CHECK-LABEL: test_random_fill
-fn test_random_fill():
+def test_random_fill():
     print("== test_random_fill")
     comptime count = 8 * 8 * 8 * 8
     var src_engine = List(length=count, fill=Float32(0))
@@ -532,7 +532,7 @@ fn test_random_fill():
 
 
 # CHECK-LABEL: test_iterator
-fn test_iterator():
+def test_iterator():
     print("== test_iterator")
     comptime layout = Layout(IntTuple(UNKNOWN_VALUE, 8), IntTuple(8, 1))
 
@@ -637,7 +637,7 @@ fn test_iterator():
 
 
 # CHECK-LABEL: test_split
-fn test_split():
+def test_split():
     print("== test_split")
 
     var ptr = List(length=16, fill=Float32(0))
@@ -737,7 +737,7 @@ fn test_split():
     print_tile_tensor(tensor_8x2_split2)
 
 
-fn main() raises:
+def main() raises:
     test_fill_and_print()
     test_set_and_get_items()
     test_tile()

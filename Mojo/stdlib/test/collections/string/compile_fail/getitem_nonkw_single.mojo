@@ -14,7 +14,7 @@
 # RUN: not %mojo %s 2>&1 | FileCheck %s
 
 
-fn main() raises:
+def main() raises:
     var s = "123"
     # CHECK: String does not support direct positional indexing
     print(s[0])

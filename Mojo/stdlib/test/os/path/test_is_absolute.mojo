@@ -16,7 +16,7 @@ from std.os.path import is_absolute
 from std.testing import TestSuite, assert_false, assert_true
 
 
-fn test_is_absolute() raises:
+def test_is_absolute() raises:
     assert_true(is_absolute("/"))
     assert_true(is_absolute("/foo"))
     assert_true(is_absolute("/foo/bar"))
@@ -25,5 +25,5 @@ fn test_is_absolute() raises:
     assert_false(is_absolute("foo/bar"))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

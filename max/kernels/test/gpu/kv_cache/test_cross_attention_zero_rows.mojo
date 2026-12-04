@@ -30,7 +30,7 @@ from layout._host_device_tile_tensor import HostDeviceTileTensor
 from nn.kv_cache_ragged import generic_cross_attention_kv_cache
 
 
-fn execute_cross_attention_zero_rows[
+def execute_cross_attention_zero_rows[
     num_q_heads: Int, dtype: DType, kv_params: KVCacheStaticParams
 ](kv_lengths: List[Int], ctx: DeviceContext) raises:
     comptime page_size = 128
@@ -148,7 +148,7 @@ fn execute_cross_attention_zero_rows[
             )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime kv_params = KVCacheStaticParams(num_heads=4, head_size=128)
         var kv_lengths: List = [37, 129]

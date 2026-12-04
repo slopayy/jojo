@@ -57,7 +57,7 @@ from layout import TileTensor, row_major
 from linalg.matmul.gpu.amd.amd_4wave_matmul import structured_4wave_matmul
 
 
-fn test_nonaligned_n(ctx: DeviceContext) raises:
+def test_nonaligned_n(ctx: DeviceContext) raises:
     """N-axis SRD-OOB non-contamination check."""
 
     comptime a_type = DType.float8_e4m3fn
@@ -157,7 +157,7 @@ fn test_nonaligned_n(ctx: DeviceContext) raises:
         raise Error("non-aligned-N matmul output contamination detected")
 
 
-fn test_nonaligned_m(ctx: DeviceContext) raises:
+def test_nonaligned_m(ctx: DeviceContext) raises:
     """M-axis SRD-OOB non-contamination check."""
 
     comptime a_type = DType.float8_e4m3fn
@@ -253,7 +253,7 @@ fn test_nonaligned_m(ctx: DeviceContext) raises:
         raise Error("non-aligned-M matmul output contamination detected")
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_nonaligned_n(ctx)
         test_nonaligned_m(ctx)

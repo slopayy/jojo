@@ -31,7 +31,7 @@ from std.utils.index import Index, IndexList
 from std.utils.static_tuple import StaticTuple
 
 
-fn test_blackwell_matmul_with_epilogue_tensor[
+def test_blackwell_matmul_with_epilogue_tensor[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -232,7 +232,7 @@ fn test_blackwell_matmul_with_epilogue_tensor[
     _ = epilogue_device^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime dtype = DType.bfloat16
         comptime cta_group = 1

@@ -24,14 +24,14 @@ from std.utils.index import IndexList
 # ===-----------------------------------------------------------------------===#
 # Benchmark elementwise
 # ===-----------------------------------------------------------------------===#
-fn bench_elementwise[n: Int](mut b: Bencher) raises:
+def bench_elementwise[n: Int](mut b: Bencher) raises:
     var vector = Array[Int, n](fill=-1)
     var span = MutSpan(vector)
 
     @inline(.always)
-    fn call_fn() raises {var}:
+    def call_fn() raises {var}:
         @inline(.always)
-        fn func[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
+        def func[simd_width: Int, alignment: Int = 1](idx: Coord) {var}:
             span[Int(idx[0].value())] = 42
 
         elementwise[simd_width=simd_width_of[DType.int]()](
@@ -41,7 +41,7 @@ fn bench_elementwise[n: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn main() raises:
+def main() raises:
     var m = Bench(BenchConfig(num_repetitions=1))
     m.bench_function(bench_elementwise[32], BenchId("bench_elementwise_32"))
     m.bench_function(bench_elementwise[128], BenchId("bench_elementwise_128"))

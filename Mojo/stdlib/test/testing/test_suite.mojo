@@ -21,27 +21,27 @@ from std.testing import (
 from std.testing.suite import TestResult, TestReport, TestSuiteReport
 
 
-fn nonconforming_name() raises:
+def nonconforming_name() raises:
     raise Error("should not be run")
 
 
-fn test_failing() raises:
+def test_failing() raises:
     raise Error("should be raised")
 
 
-fn test_passing_1() raises:
+def test_passing_1() raises:
     pass
 
 
-fn test_passing_2() raises:
+def test_passing_2() raises:
     pass
 
 
-fn test_skipped() raises:
+def test_skipped() raises:
     raise Error("should be skipped")
 
 
-fn main() raises:
+def main() raises:
     comptime funcs = __functions_in_module()
     var suite = TestSuite.discover_tests[funcs]()
 
@@ -92,7 +92,7 @@ fn main() raises:
     # The `__functions_in_module()` reflection returns a Tuple, which we can't
     # slice into, so we manually build a list of functions to test that
     # discovery fails if a test function has a nonconforming signature.
-    fn test_nonconforming_signature(x: Int) raises:
+    def test_nonconforming_signature(x: Int) raises:
         raise Error("should not be run")
 
     comptime failing_funcs = Tuple(

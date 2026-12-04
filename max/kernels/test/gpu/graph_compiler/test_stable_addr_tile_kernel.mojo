@@ -46,11 +46,11 @@ comptime _TILE_ROW0 = 2
 comptime _TILE_COL0 = 4
 
 
-fn _value(r: Int, c: Int) -> Float32:
+def _value(r: Int, c: Int) -> Float32:
     return Float32(10 * r + c + 1)
 
 
-fn fill_tile_through_slot_kernel[
+def fill_tile_through_slot_kernel[
     LayoutType: TensorLayout,
 ](tile: StableTileTensor[.float32, LayoutType]):
     """Writes a distinct value at every position of `tile`.
@@ -69,7 +69,7 @@ fn fill_tile_through_slot_kernel[
             tile.raw_store[width=1](idx, _value(r, c))
 
 
-fn _slot_over(mut slot: DeviceBuffer[.uint64]) -> StableAddr:
+def _slot_over(mut slot: DeviceBuffer[.uint64]) -> StableAddr:
     return StableAddr(
         slot.unsafe_ptr()
         .unsafe_bitcast[Pointer[NoneType, MutUntrackedOrigin]]()
@@ -77,7 +77,7 @@ fn _slot_over(mut slot: DeviceBuffer[.uint64]) -> StableAddr:
     )
 
 
-fn _point_slot_at(
+def _point_slot_at(
     ctx: DeviceContext,
     slot: DeviceBuffer[.uint64],
     target: DeviceBuffer[.float32],
@@ -87,7 +87,7 @@ fn _point_slot_at(
     ctx.enqueue_copy(slot, value)
 
 
-fn _check_written(
+def _check_written(
     ctx: DeviceContext, buf: DeviceBuffer[.float32], written: Bool
 ) raises:
     var host = ctx.enqueue_create_host_buffer[.float32](_NUM_ELEMENTS)
@@ -106,7 +106,7 @@ fn _check_written(
             assert_equal(host[r * _COLS + c], expected)
 
 
-fn test_host_tile_writes_through_retargeted_slot(
+def test_host_tile_writes_through_retargeted_slot(
     ctx: DeviceContext,
 ) raises:
     print("== test_host_tile_writes_through_retargeted_slot")
@@ -141,6 +141,6 @@ fn test_host_tile_writes_through_retargeted_slot(
     _check_written(ctx, buf_b, written=True)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_host_tile_writes_through_retargeted_slot(ctx)

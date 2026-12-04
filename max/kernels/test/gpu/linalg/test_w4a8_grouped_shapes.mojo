@@ -23,7 +23,7 @@ from linalg.matmul.gpu.amd.block_scaled_grouped_matmul_amd import (
 )
 
 
-fn _bad(c_rows: Int, a_rows: Int, a_scale_rows: Int) raises:
+def _bad(c_rows: Int, a_rows: Int, a_scale_rows: Int) raises:
     var rejected = False
     try:
         _validate_block_scaled_grouped_rows(c_rows, a_rows, a_scale_rows)
@@ -32,7 +32,7 @@ fn _bad(c_rows: Int, a_rows: Int, a_scale_rows: Int) raises:
     assert_true(rejected, "malformed row metadata must be rejected in release")
 
 
-fn main() raises:
+def main() raises:
     _bad(2, 3, 3)
     _bad(3, 3, 2)
     _bad(-1, -1, -1)

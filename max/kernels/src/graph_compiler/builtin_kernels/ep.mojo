@@ -87,7 +87,7 @@ struct Struct_ep_init:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         dispatch_dtype: DType,
         combine_dtype: DType,
         hidden_size: Int,
@@ -323,7 +323,7 @@ struct Struct_ep_dispatch_async:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         input_dtype: DType,
         dispatch_dtype: DType,
         dispatch_scale_dtype: DType,
@@ -447,7 +447,7 @@ struct Struct_ep_dispatch_async_block_scaled_nv:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         input_dtype: DType,
         dispatch_dtype: DType,
         dispatch_scale_dtype: DType,
@@ -512,7 +512,7 @@ struct Struct_ep_dispatch_async_block_scaled_nv:
         @__parameter
         @inline(.always)
         @__copy_capture(input_scales_tensor)
-        fn input_scales_fn[dtype: DType](expert_id: Int) -> Scalar[dtype]:
+        def input_scales_fn[dtype: DType](expert_id: Int) -> Scalar[dtype]:
             # Currently only use one global input scale for all experts
             return rebind[Scalar[dtype]](input_scales_tensor[0].cast[dtype]())
 
@@ -550,7 +550,7 @@ struct Struct_ep_dispatch_async_mxfp4:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         input_dtype: DType,
         dispatch_dtype: DType,
         dispatch_scale_dtype: DType,
@@ -653,7 +653,7 @@ struct Struct_ep_dispatch_wait:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         hidden_size: Int,
         top_k: Int,
         n_experts: Int,
@@ -711,7 +711,7 @@ struct Struct_ep_dispatch_wait_fp8:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         dispatch_dtype: DType,
         dispatch_scale_dtype: DType,
         hidden_size: Int,
@@ -777,7 +777,7 @@ struct Struct_ep_dispatch_wait_block_scaled_nv:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         dispatch_dtype: DType,
         dispatch_scale_dtype: DType,
         hidden_size: Int,
@@ -845,7 +845,7 @@ struct Struct_ep_dispatch_wait_mxfp4:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         dispatch_dtype: DType,
         dispatch_scale_dtype: DType,
         hidden_size: Int,
@@ -929,7 +929,7 @@ struct Struct_ep_dispatch:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         dispatch_dtype: DType,
         hidden_size: Int,
         top_k: Int,
@@ -1047,7 +1047,7 @@ struct Struct_ep_dispatch_fp8:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         input_dtype: DType,
         dispatch_dtype: DType,
         dispatch_scale_dtype: DType,
@@ -1118,7 +1118,7 @@ struct Struct_ep_dispatch_block_scaled_nv:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         input_dtype: DType,
         dispatch_dtype: DType,
         dispatch_scale_dtype: DType,
@@ -1215,7 +1215,7 @@ struct Struct_ep_dispatch_block_scaled_nv:
         @__parameter
         @inline(.always)
         @__copy_capture(input_scales_tensor)
-        fn input_scales_fn[dtype: DType](expert_id: Int) -> Scalar[dtype]:
+        def input_scales_fn[dtype: DType](expert_id: Int) -> Scalar[dtype]:
             # Currently only use one global input scale for all experts
             return rebind[Scalar[dtype]](input_scales_tensor[0].cast[dtype]())
 
@@ -1252,7 +1252,7 @@ struct Struct_ep_dispatch_block_scaled_nv:
 
 
 @inline(.always)
-fn _check_rowwise_scales_rows(
+def _check_rowwise_scales_rows(
     output_rowwise_scales: OutputTensor[dtype=.bfloat16, rank=1, ...],
     output_tokens: OutputTensor[rank=2, ...],
 ) raises:
@@ -1275,7 +1275,7 @@ struct Struct_ep_dispatch_block_scaled_nv_dyn_global_scales:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         input_dtype: DType,
         dispatch_dtype: DType,
         dispatch_scale_dtype: DType,
@@ -1413,7 +1413,7 @@ struct Struct_ep_dispatch_mxfp4:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         input_dtype: DType,
         dispatch_dtype: DType,
         dispatch_scale_dtype: DType,
@@ -1502,7 +1502,7 @@ struct DistributedEPDispatchBlockScaledNV:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         input_dtype: DType,
         dispatch_dtype: DType,
         dispatch_scale_dtype: DType,
@@ -1597,7 +1597,7 @@ struct DistributedEPDispatchBlockScaledNV:
         var gpu_ctxs = dev_ctxs.filter_gpu_contexts[num_devices]()
 
         @inline(.always)
-        fn launch_dispatch[
+        def launch_dispatch[
             index: Int
         ]() raises {
             imm output_tokens,
@@ -1624,7 +1624,7 @@ struct DistributedEPDispatchBlockScaledNV:
             @__parameter
             @inline(.always)
             @__copy_capture(in_scales)
-            fn input_scales_fn[dtype: DType](expert_id: Int) -> Scalar[dtype]:
+            def input_scales_fn[dtype: DType](expert_id: Int) -> Scalar[dtype]:
                 return rebind[Scalar[dtype]](in_scales[0].cast[dtype]())
 
             var format_handler = NVBlockScaledTokenFormat[hidden_size, top_k](
@@ -1669,7 +1669,7 @@ struct DistributedEPDispatchBlockScaledNVDynGlobalScales:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         input_dtype: DType,
         dispatch_dtype: DType,
         dispatch_scale_dtype: DType,
@@ -1773,7 +1773,7 @@ struct DistributedEPDispatchBlockScaledNVDynGlobalScales:
             )
 
         @inline(.always)
-        fn launch_dispatch[
+        def launch_dispatch[
             index: Int
         ]() raises {
             imm output_tokens,
@@ -1831,7 +1831,7 @@ struct DistributedEPDispatchMXFP4:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         input_dtype: DType,
         dispatch_dtype: DType,
         dispatch_scale_dtype: DType,
@@ -1931,7 +1931,7 @@ struct DistributedEPDispatchMXFP4:
         var gpu_ctxs = dev_ctxs.filter_gpu_contexts[num_devices]()
 
         @inline(.always)
-        fn launch_dispatch[
+        def launch_dispatch[
             index: Int
         ]() raises {
             imm output_tokens,
@@ -1993,7 +1993,7 @@ struct DistributedEPDispatch:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         dispatch_dtype: DType,
         hidden_size: Int,
         top_k: Int,
@@ -2067,7 +2067,7 @@ struct DistributedEPDispatch:
         var gpu_ctxs = dev_ctxs.filter_gpu_contexts[num_devices]()
 
         @inline(.always)
-        fn launch_dispatch[
+        def launch_dispatch[
             index: Int
         ]() raises {
             imm output_tokens,
@@ -2115,7 +2115,7 @@ struct DistributedEPDispatchFP8:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         input_dtype: DType,
         dispatch_dtype: DType,
         dispatch_scale_dtype: DType,
@@ -2207,7 +2207,7 @@ struct DistributedEPDispatchFP8:
         var gpu_ctxs = dev_ctxs.filter_gpu_contexts[num_devices]()
 
         @inline(.always)
-        fn launch_dispatch[
+        def launch_dispatch[
             index: Int
         ]() raises {
             imm output_tokens,
@@ -2259,7 +2259,7 @@ struct DistributedEPCombine:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         combine_dtype: DType,
         router_weights_dtype: DType,
         hidden_size: Int,
@@ -2329,7 +2329,7 @@ struct DistributedEPCombine:
         var gpu_ctxs = dev_ctxs.filter_gpu_contexts[num_devices]()
 
         @inline(.always)
-        fn launch_combine[
+        def launch_combine[
             index: Int
         ]() raises {
             imm output_tokens,
@@ -2351,7 +2351,7 @@ struct DistributedEPCombine:
             @__parameter
             @inline(.always)
             @__copy_capture(rw_tensor)
-            fn router_weights_fn[
+            def router_weights_fn[
                 width: Int
             ](token_idx: Int, topk_id: Int) -> SIMD[.float32, width]:
                 return rw_tensor.load[width=width]((token_idx, topk_id)).cast[
@@ -2360,7 +2360,7 @@ struct DistributedEPCombine:
 
             @__parameter
             @inline(.always)
-            fn output_fn[
+            def output_fn[
                 dtype: DType,
                 rank: Int,
                 width: SIMDLength,
@@ -2405,7 +2405,7 @@ struct Struct_ep_combine_async:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         combine_dtype: DType,
         hidden_size: Int,
         top_k: Int,
@@ -2486,7 +2486,7 @@ struct Struct_ep_combine_wait:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         combine_dtype: DType,
         router_weights_dtype: DType,
         //,
@@ -2550,7 +2550,7 @@ struct Struct_ep_combine_wait:
         @__parameter
         @inline(.always)
         @__copy_capture(router_weights_tensor)
-        fn router_weights_fn[
+        def router_weights_fn[
             width: Int
         ](token_idx: Int, topk_id: Int) -> SIMD[.float32, width]:
             return router_weights_tensor.load[width=width](
@@ -2559,7 +2559,7 @@ struct Struct_ep_combine_wait:
 
         @__parameter
         @inline(.always)
-        fn output_fn[
+        def output_fn[
             dtype: DType,
             rank: Int,
             width: SIMDLength,
@@ -2599,7 +2599,7 @@ struct Struct_ep_combine:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         combine_dtype: DType,
         router_weights_dtype: DType,
         hidden_size: Int,
@@ -2688,7 +2688,7 @@ struct Struct_ep_combine:
         @__parameter
         @inline(.always)
         @__copy_capture(router_weights_tensor)
-        fn router_weights_fn[
+        def router_weights_fn[
             width: Int
         ](token_idx: Int, topk_id: Int) -> SIMD[.float32, width]:
             return router_weights_tensor.load[width=width](
@@ -2697,7 +2697,7 @@ struct Struct_ep_combine:
 
         @__parameter
         @inline(.always)
-        fn output_fn[
+        def output_fn[
             dtype: DType,
             rank: Int,
             width: SIMDLength,
@@ -2741,7 +2741,7 @@ struct Struct_ep_combine_skip_a2a:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         combine_dtype: DType,
         router_weights_dtype: DType,
         hidden_size: Int,
@@ -2837,7 +2837,7 @@ struct Struct_ep_combine_skip_a2a:
         @__parameter
         @inline(.always)
         @__copy_capture(router_weights_tensor)
-        fn router_weights_fn[
+        def router_weights_fn[
             width: Int
         ](token_idx: Int, topk_id: Int) -> SIMD[.float32, width]:
             return router_weights_tensor.load[width=width](
@@ -2846,7 +2846,7 @@ struct Struct_ep_combine_skip_a2a:
 
         @__parameter
         @inline(.always)
-        fn output_fn[
+        def output_fn[
             dtype: DType,
             rank: Int,
             width: SIMDLength,
@@ -2892,7 +2892,7 @@ struct Struct_ep_fused_silu:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         output_dtype: DType,
         input_dtype: DType,
         //,
@@ -2954,7 +2954,7 @@ struct Struct_ep_fused_silu:
         ]
 
         @inline(.always)
-        fn description_fn() {imm} -> String:
+        def description_fn() {imm} -> String:
             # fmt: off
             return String(
                 "output_dtype=", output_dtype,
@@ -2984,7 +2984,7 @@ struct Struct_ep_fused_silu_mxfp4:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         quant_dtype: DType,
         scales_dtype: DType,
         input_dtype: DType,
@@ -3064,7 +3064,7 @@ struct Struct_ep_fused_silu_mxfp4:
         ]
 
         @inline(.always)
-        fn description_fn() {imm} -> String:
+        def description_fn() {imm} -> String:
             # fmt: off
             return String(
                 "quant_dtype=", quant_dtype,
@@ -3097,7 +3097,7 @@ struct Struct_ep_fused_silu_mxfp8:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         fp8_dtype: DType,
         scales_dtype: DType,
         input_dtype: DType,
@@ -3138,7 +3138,7 @@ struct Struct_ep_fused_silu_mxfp6:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         scales_dtype: DType,
         input_dtype: DType,
         target: StaticString,
@@ -3204,7 +3204,7 @@ struct Struct_ep_fused_silu_mxfp6:
         ]
 
         @inline(.always)
-        fn description_fn() {imm} -> String:
+        def description_fn() {imm} -> String:
             # fmt: off
             return String(
                 "scales_dtype=", scales_dtype,
@@ -3237,7 +3237,7 @@ struct Struct_ep_fused_silu_nvfp4:
 
     @inline(.always)
     @staticmethod
-    fn execute[
+    def execute[
         fp4_dtype: DType,
         scales_dtype: DType,
         input_dtype: DType,
@@ -3310,7 +3310,7 @@ struct Struct_ep_fused_silu_nvfp4:
         ]
 
         @inline(.always)
-        fn description_fn() {imm} -> String:
+        def description_fn() {imm} -> String:
             # fmt: off
             return String(
                 "fp4_dtype=", fp4_dtype,

@@ -36,11 +36,11 @@ comptime test_gpu_counts = (2, 4)
 
 
 @inline(.always)
-fn _input_value[dtype: DType](root: Int, j: Int) -> Scalar[dtype]:
+def _input_value[dtype: DType](root: Int, j: Int) -> Scalar[dtype]:
     return Scalar[dtype](root + 1) + Scalar[dtype](j % 251)
 
 
-fn broadcast_subgroup_test[
+def broadcast_subgroup_test[
     dtype: DType,
     ngpus: Int,
 ](
@@ -124,7 +124,7 @@ fn broadcast_subgroup_test[
                 )
 
 
-fn main() raises:
+def main() raises:
     var num_devices = DeviceContext.number_of_devices()
     assert_true(num_devices > 1, "must have multiple GPUs")
     assert_true(enable_p2p(), "failed to enable P2P access between GPUs")

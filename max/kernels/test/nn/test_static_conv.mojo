@@ -31,7 +31,7 @@ from nn.conv.conv_utils import (
 from std.utils.index import Index, IndexList
 
 
-fn test[
+def test[
     N: Int,
     H: Int,
     W: Int,
@@ -212,7 +212,7 @@ fn test[
     _ = input_ptr^
 
 
-fn main() raises:
+def main() raises:
     test[
         1,  # N
         14,  # H

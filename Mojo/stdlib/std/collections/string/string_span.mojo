@@ -176,14 +176,14 @@ struct StringSpan[origin: ImmOrigin](
     # ===------------------------------------------------------------------===#
 
     @inline(.nodebug)
-    fn __init__(out self):
+    def __init__(out self):
         """Create an empty / zero-length slice."""
         self._slice = Span[Byte, Self.origin]()
 
     @doc_hidden
     @implicit
     @inline(.nodebug)
-    fn __init__(
+    def __init__(
         other: StringSpan,
         out self: StringSpan[ImmOrigin(other.origin)],
     ):
@@ -192,7 +192,7 @@ struct StringSpan[origin: ImmOrigin](
 
     @doc_hidden
     @inline(.always)
-    fn __init__(out self: StaticString, _kgen: __mlir_type.`!kgen.string`):
+    def __init__(out self: StaticString, _kgen: __mlir_type.`!kgen.string`):
         # FIXME(MSTDL-160): !kgen.string's are not guaranteed to be UTF-8
         # encoded, they can be arbitrary binary data.
         var length: Int = Int(
@@ -205,7 +205,7 @@ struct StringSpan[origin: ImmOrigin](
 
     @inline(.always)
     @implicit
-    fn __init__(out self: StaticString, lit: StringLiteral):
+    def __init__(out self: StaticString, lit: StringLiteral):
         """Construct a new `StringSpan` from a `StringLiteral`.
 
         Args:
@@ -221,7 +221,7 @@ struct StringSpan[origin: ImmOrigin](
         self = StaticString(lit.value)
 
     @always_inline("builtin")
-    fn __init__(out self, *, unsafe_from_utf8: ImmSpan[Byte, Self.origin]):
+    def __init__(out self, *, unsafe_from_utf8: ImmSpan[Byte, Self.origin]):
         """Construct a new `StringSpan` from a sequence of UTF-8 encoded bytes.
 
         Args:
@@ -244,7 +244,7 @@ struct StringSpan[origin: ImmOrigin](
         )
 
     @inline(.always)
-    fn __init__[
+    def __init__[
         cstring_origin: ImmOrigin,
         //,
     ](
@@ -265,7 +265,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         self._slice = unsafe_from_utf8.as_bytes()
 
-    fn __init__(out self, *, from_utf8: ImmSpan[Byte, Self.origin]) raises:
+    def __init__(out self, *, from_utf8: ImmSpan[Byte, Self.origin]) raises:
         """Construct a new `StringSpan` from a buffer containing UTF-8 encoded
         data.
 
@@ -282,7 +282,7 @@ struct StringSpan[origin: ImmOrigin](
         self = Self(unsafe_from_utf8=from_utf8)
 
     @implicit
-    fn __init__(out self, ref[Self.origin] value: String):
+    def __init__(out self, ref[Self.origin] value: String):
         """Construct a StringSpan from a String.
 
         Args:
@@ -294,7 +294,7 @@ struct StringSpan[origin: ImmOrigin](
     # Trait implementations
     # ===------------------------------------------------------------------===#
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Formats this string span to the provided `Writer`.
 
         Args:
@@ -302,7 +302,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         writer.write_string(self)
 
-    fn write_repr_to(self, mut writer: Some[Writer]):
+    def write_repr_to(self, mut writer: Some[Writer]):
         """Formats this string span to the provided `Writer`.
 
         Args:
@@ -344,7 +344,7 @@ struct StringSpan[origin: ImmOrigin](
 
         writer.write_string("'")
 
-    fn __bool__(self) -> Bool:
+    def __bool__(self) -> Bool:
         """Check if a string span is non-empty.
 
         Returns:
@@ -352,7 +352,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return len(self._slice) > 0
 
-    fn __hash__[H: Hasher](self, mut hasher: H):
+    def __hash__[H: Hasher](self, mut hasher: H):
         """Updates hasher with the underlying bytes.
 
         Parameters:
@@ -365,7 +365,7 @@ struct StringSpan[origin: ImmOrigin](
             Span(unsafe_ptr=self.unsafe_ptr(), length=self.byte_length())
         )
 
-    fn __fspath__(self) -> String:
+    def __fspath__(self) -> String:
         """Return the file system path representation of this string.
 
         Returns:
@@ -374,7 +374,7 @@ struct StringSpan[origin: ImmOrigin](
         return String(self)
 
     @inline(.always)
-    fn __getitem__(self, *, byte: ContiguousSlice) -> Self:
+    def __getitem__(self, *, byte: ContiguousSlice) -> Self:
         """Gets a substring at the specified byte positions.
 
         This performs byte-level slicing, not character (codepoint) slicing.
@@ -410,7 +410,7 @@ struct StringSpan[origin: ImmOrigin](
         )
         return Self(unsafe_from_utf8=self._slice[byte])
 
-    fn _codepoint_byte_offset(self, count: Int) -> Int:
+    def _codepoint_byte_offset(self, count: Int) -> Int:
         # Byte offset of the boundary before the `count`-th codepoint.
         # Requires `0 <= count <= self.count_codepoints()`.
         var ptr = self.unsafe_ptr()
@@ -421,7 +421,7 @@ struct StringSpan[origin: ImmOrigin](
             )
         return offset
 
-    fn __getitem__(self, *, codepoint: Some[Indexer]) -> Self:
+    def __getitem__(self, *, codepoint: Some[Indexer]) -> Self:
         """Gets the character at the specified position.
 
         Aborts if `codepoint` is out of bounds.
@@ -446,7 +446,7 @@ struct StringSpan[origin: ImmOrigin](
         )
 
     @inline(.always)
-    fn __getitem__(self, *, codepoint: ContiguousSlice) -> Self:
+    def __getitem__(self, *, codepoint: ContiguousSlice) -> Self:
         """Gets a substring at the specified codepoint positions.
 
         Aborts if `codepoint`'s start or end index is out of bounds (valid
@@ -474,7 +474,7 @@ struct StringSpan[origin: ImmOrigin](
         )
 
     @inline(.always)
-    fn __getitem__(self, *, grapheme: Some[Indexer]) -> Self:
+    def __getitem__(self, *, grapheme: Some[Indexer]) -> Self:
         """Gets the character at the specified position.
 
         Args:
@@ -490,7 +490,7 @@ struct StringSpan[origin: ImmOrigin](
         return char.take()
 
     @doc_hidden
-    fn __init__(
+    def __init__(
         out self: StringSpan[ImmutAnyOrigin],
         *,
         unsafe_borrowed_obj: PythonObject,
@@ -528,7 +528,7 @@ struct StringSpan[origin: ImmOrigin](
         " `len(s.codepoints())` for Unicode code points, or"
         " `len(s.graphemes())` for grapheme clusters."
     )
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         ...
 
     # This decorator informs the compiler that indirect address spaces are not
@@ -536,7 +536,7 @@ struct StringSpan[origin: ImmOrigin](
     # TODO: replace with a safe model that checks the body of the method for
     # accesses to the origin.
     @__unsafe_nested_origins_read_only
-    fn __eq__(self, rhs_same: Self) -> Bool:
+    def __eq__(self, rhs_same: Self) -> Bool:
         """Verify if a `StringSpan` is equal to another `StringSpan` with the
         same origin.
 
@@ -548,7 +548,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return Self.__eq__(self, rhs=rhs_same)
 
-    fn __eq__(self, rhs: String) -> Bool:
+    def __eq__(self, rhs: String) -> Bool:
         """Verify if a `StringSpan` is equal to another `String`.
 
         Args:
@@ -564,7 +564,7 @@ struct StringSpan[origin: ImmOrigin](
     # TODO: replace with a safe model that checks the body of the method for
     # accesses to the origin.
     @__unsafe_nested_origins_read_only
-    fn __eq__(self, rhs: StringSpan) -> Bool:
+    def __eq__(self, rhs: StringSpan) -> Bool:
         """Verify if a `StringSpan` is equal to another `StringSpan`.
 
         Args:
@@ -585,7 +585,7 @@ struct StringSpan[origin: ImmOrigin](
         return unsafe_memcmp(s_ptr, rhs_ptr, s_len) == 0
 
     @__unsafe_nested_origins_read_only
-    fn __ne__(self, rhs_same: Self) -> Bool:
+    def __ne__(self, rhs_same: Self) -> Bool:
         """Verify if a `StringSpan` is not equal to another `StringSpan` with
         the same origin.
 
@@ -600,7 +600,7 @@ struct StringSpan[origin: ImmOrigin](
 
     @__unsafe_nested_origins_read_only
     @inline(.always)
-    fn __ne__(self, rhs: StringSpan) -> Bool:
+    def __ne__(self, rhs: StringSpan) -> Bool:
         """Verify if span is not equal to another `StringSpan`.
 
         Args:
@@ -613,7 +613,7 @@ struct StringSpan[origin: ImmOrigin](
         return not self == rhs
 
     @inline(.always)
-    fn __lt__(self, rhs: StringSpan) -> Bool:
+    def __lt__(self, rhs: StringSpan) -> Bool:
         """Verify if the `StringSpan` bytes are strictly less than the input in
         overlapping content.
 
@@ -631,7 +631,7 @@ struct StringSpan[origin: ImmOrigin](
         )
 
     @inline(.always)
-    fn __gt__(self, rhs: StringSpan) -> Bool:
+    def __gt__(self, rhs: StringSpan) -> Bool:
         """Define whether this String span is strictly greater than the RHS.
 
         Args:
@@ -644,7 +644,7 @@ struct StringSpan[origin: ImmOrigin](
         return not (self <= rhs)
 
     @inline(.always)
-    fn __le__(self, rhs: StringSpan) -> Bool:
+    def __le__(self, rhs: StringSpan) -> Bool:
         """Define whether this String span is less than or equal to the RHS.
 
         Args:
@@ -657,7 +657,7 @@ struct StringSpan[origin: ImmOrigin](
         return not (rhs < self)
 
     @inline(.always)
-    fn __lt__(self, rhs: String) -> Bool:
+    def __lt__(self, rhs: String) -> Bool:
         """Define whether this String span is strictly less than the RHS.
 
         Args:
@@ -670,7 +670,7 @@ struct StringSpan[origin: ImmOrigin](
         return self < StringSpan(rhs)
 
     @inline(.always)
-    fn __le__(self, rhs: String) -> Bool:
+    def __le__(self, rhs: String) -> Bool:
         """Define whether this String span is less than or equal to the RHS.
 
         Args:
@@ -682,7 +682,7 @@ struct StringSpan[origin: ImmOrigin](
         return self <= StringSpan(rhs)
 
     @inline(.always)
-    fn __gt__(self, rhs: String) -> Bool:
+    def __gt__(self, rhs: String) -> Bool:
         """Define whether this String span is strictly greater than the RHS.
 
         Args:
@@ -694,7 +694,7 @@ struct StringSpan[origin: ImmOrigin](
         return self > StringSpan(rhs)
 
     @inline(.always)
-    fn __ge__(self, rhs: String) -> Bool:
+    def __ge__(self, rhs: String) -> Bool:
         """Define whether this String span is greater than or equal to the RHS.
 
         Args:
@@ -705,7 +705,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return StringSpan(rhs) <= self
 
-    fn __iter__(self) -> GraphemeSliceIter[Self.origin]:
+    def __iter__(self) -> GraphemeSliceIter[Self.origin]:
         """Iterate over the grapheme clusters in the string span.
 
         A grapheme cluster is what a user would typically think of as a
@@ -720,7 +720,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return self.graphemes()
 
-    fn __reversed__(self) -> GraphemeSliceIter[Self.origin, False]:
+    def __reversed__(self) -> GraphemeSliceIter[Self.origin, False]:
         """Iterate backwards over the grapheme clusters in the string span.
 
         A grapheme cluster is what a user would typically think of as a
@@ -734,7 +734,7 @@ struct StringSpan[origin: ImmOrigin](
         return self.graphemes_reversed()
 
     @inline(.always)
-    fn __getitem__[I: Indexer, //](self, *, byte: I) -> Self:
+    def __getitem__[I: Indexer, //](self, *, byte: I) -> Self:
         """Gets a single byte at the specified byte index.
 
         This performs byte-level indexing, not character (codepoint) indexing.
@@ -757,7 +757,7 @@ struct StringSpan[origin: ImmOrigin](
         return self._unchecked_get_byte(idx)
 
     @inline(.always)
-    fn __getitem__(self, *, byte: IntLiteral) -> Self:
+    def __getitem__(self, *, byte: IntLiteral) -> Self:
         """Gets a single byte at the specified byte index.
 
         This performs byte-level indexing, not character (codepoint) indexing.
@@ -781,7 +781,7 @@ struct StringSpan[origin: ImmOrigin](
         return self._unchecked_get_byte(idx)
 
     @inline(.always)
-    fn __getitem__(self, *, grapheme: ContiguousSlice) -> Self:
+    def __getitem__(self, *, grapheme: ContiguousSlice) -> Self:
         """Gets a substring at the specified grapheme-cluster positions.
 
         A grapheme cluster is what a user would typically think of as a
@@ -872,7 +872,7 @@ struct StringSpan[origin: ImmOrigin](
         )
 
     @inline(.always)
-    fn _check_valid_index(self, idx: Int):
+    def _check_valid_index(self, idx: Int):
         # Show source location where user provided incorrect index by skipping
         # two levels of inlining above this function call.
         var location = call_location[inline_count=2]()
@@ -888,7 +888,7 @@ struct StringSpan[origin: ImmOrigin](
         )
 
     @inline(.always)
-    fn _unchecked_get_byte(self, idx: Int) -> Self:
+    def _unchecked_get_byte(self, idx: Int) -> Self:
         return StringSpan(
             unsafe_from_utf8=Span[Byte, Self.origin](
                 unsafe_ptr=self.unsafe_ptr().unsafe_offset(idx),
@@ -898,7 +898,7 @@ struct StringSpan[origin: ImmOrigin](
             )
         )
 
-    fn __contains__(self, substr: StringSpan) -> Bool:
+    def __contains__(self, substr: StringSpan) -> Bool:
         """Returns True if the substring is contained within the current string.
 
         Args:
@@ -910,7 +910,7 @@ struct StringSpan[origin: ImmOrigin](
         return self.find(substr) != -1
 
     @inline(.always)
-    fn __int__(self) raises -> Int:
+    def __int__(self) raises -> Int:
         """Parses the given string as a base-10 integer and returns that value.
         If the string cannot be parsed as an int, an error is raised.
 
@@ -923,7 +923,7 @@ struct StringSpan[origin: ImmOrigin](
         return atol(self)
 
     @inline(.always)
-    fn __float__(self) raises -> Float64:
+    def __float__(self) raises -> Float64:
         """Parses the string as a float point number and returns that value. If
         the string cannot be parsed as a float, an error is raised.
 
@@ -935,7 +935,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return atof(self)
 
-    fn __add__(self, rhs: StringSpan) -> String:
+    def __add__(self, rhs: StringSpan) -> String:
         """Returns a string with this value prefixed on another string.
 
         Args:
@@ -946,7 +946,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return String._add(self._slice, rhs._slice)
 
-    fn __radd__(self, lhs: StringSpan) -> String:
+    def __radd__(self, lhs: StringSpan) -> String:
         """Returns a string with this value appended to another string.
 
         Args:
@@ -957,7 +957,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return lhs + self
 
-    fn __mul__(self, n: Int) -> String:
+    def __mul__(self, n: Int) -> String:
         """Concatenates the string `n` times.
 
         Args:
@@ -977,7 +977,7 @@ struct StringSpan[origin: ImmOrigin](
         return result^
 
     @inline(.nodebug)
-    fn __merge_with__[
+    def __merge_with__[
         other_type: type_of(StringSpan[_]),
     ](self, out result: StringSpan[origin_of(Self.origin, other_type.origin)],):
         """Returns a string span with merged origins.
@@ -1004,7 +1004,7 @@ struct StringSpan[origin: ImmOrigin](
     @deprecated(use=as_c_string_span)
     @__allow_legacy_custom_self_type
     @inline(.always)
-    fn as_c_string_slice(
+    def as_c_string_slice(
         self: StaticString,
     ) -> CStringSpan[ImmStaticOrigin]:
         """Return a CStringSpan for this StaticString.
@@ -1016,7 +1016,7 @@ struct StringSpan[origin: ImmOrigin](
 
     @__allow_legacy_custom_self_type
     @inline(.always)
-    fn as_c_string_span(
+    def as_c_string_span(
         self: StaticString,
     ) -> CStringSpan[ImmStaticOrigin]:
         """Return a CStringSpan for this StaticString.
@@ -1027,7 +1027,7 @@ struct StringSpan[origin: ImmOrigin](
         return {unsafe_from_ptr = self.unsafe_ptr().unsafe_bitcast[c_char]()}
 
     @inline(.always)
-    fn as_imm(self) -> Self.Immutable:
+    def as_imm(self) -> Self.Immutable:
         """Return an immutable version of this Span.
 
         Returns:
@@ -1035,7 +1035,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return rebind[Self.Immutable](self)
 
-    fn replace(self, old: StringSpan, new: StringSpan) -> String:
+    def replace(self, old: StringSpan, new: StringSpan) -> String:
         """Return a copy of the string with all occurrences of substring `old`
         if replaced by `new`.
 
@@ -1082,7 +1082,7 @@ struct StringSpan[origin: ImmOrigin](
 
         return res^
 
-    fn _interleave(self, val: StringSpan) -> String:
+    def _interleave(self, val: StringSpan) -> String:
         var res = String(
             capacity_bytes=val.byte_length() * self.count_codepoints()
             + self.byte_length()
@@ -1092,7 +1092,7 @@ struct StringSpan[origin: ImmOrigin](
             res += codepoint
         return res^
 
-    fn _strip[forward: Bool](self, chars: StringSpan) -> Self:
+    def _strip[forward: Bool](self, chars: StringSpan) -> Self:
         var iter = CodepointSliceIter[forward=forward](self)
         while True:
             try:
@@ -1106,7 +1106,7 @@ struct StringSpan[origin: ImmOrigin](
         return iter._slice
 
     @inline(.always)
-    fn strip(self, chars: StringSpan) -> Self:
+    def strip(self, chars: StringSpan) -> Self:
         """Returns a view of the string with leading and trailing characters
         removed. Note character is defined as a single unicode code-point,
         not any kind of displayed character, and strip can break apart
@@ -1128,7 +1128,7 @@ struct StringSpan[origin: ImmOrigin](
         return self.lstrip(chars).rstrip(chars)
 
     @inline(.always)
-    fn strip(self) -> Self:
+    def strip(self) -> Self:
         """Returns a view of the string with leading and trailing whitespaces
         removed. This only takes ASCII whitespace into account:
         `" \\t\\n\\v\\f\\r\\x1c\\x1d\\x1e"`.
@@ -1145,7 +1145,7 @@ struct StringSpan[origin: ImmOrigin](
         return self.lstrip().rstrip()
 
     @inline(.always)
-    fn rstrip(self, chars: StringSpan) -> Self:
+    def rstrip(self, chars: StringSpan) -> Self:
         """Returns a view of the string with trailing characters removed.
 
         Args:
@@ -1164,7 +1164,7 @@ struct StringSpan[origin: ImmOrigin](
         return self._strip[forward=False](chars)
 
     @inline(.always)
-    fn rstrip(self) -> Self:
+    def rstrip(self) -> Self:
         """Returns a view of the string with trailing whitespaces removed. This
         only takes ASCII whitespace into account:
         `" \\t\\n\\v\\f\\r\\x1c\\x1d\\x1e"`.
@@ -1191,7 +1191,7 @@ struct StringSpan[origin: ImmOrigin](
         return Self(unsafe_from_utf8=self.as_bytes()[:r_idx])
 
     @inline(.always)
-    fn lstrip(self, chars: StringSpan) -> Self:
+    def lstrip(self, chars: StringSpan) -> Self:
         """Returns a view of the string with leading characters removed.
 
         Args:
@@ -1210,7 +1210,7 @@ struct StringSpan[origin: ImmOrigin](
         return self._strip[forward=True](chars)
 
     @inline(.always)
-    fn lstrip(self) -> Self:
+    def lstrip(self) -> Self:
         """Returns a view of the string with leading whitespaces removed. This
         only takes ASCII whitespace into account:
         `" \\t\\n\\v\\f\\r\\x1c\\x1d\\x1e"`.
@@ -1237,7 +1237,7 @@ struct StringSpan[origin: ImmOrigin](
             l_idx += 1
         return Self(unsafe_from_utf8=self.as_bytes()[l_idx:])
 
-    fn bytes(self) -> BytesIter[Self.origin]:
+    def bytes(self) -> BytesIter[Self.origin]:
         """Returns an iterator over the raw bytes of this string span.
 
         Unlike `codepoints()` and `graphemes()`, this iterator operates at the
@@ -1279,7 +1279,7 @@ struct StringSpan[origin: ImmOrigin](
         return BytesIter(_slice=self)
 
     @inline(.always)
-    fn codepoints(self) -> CodepointsIter[Self.origin]:
+    def codepoints(self) -> CodepointsIter[Self.origin]:
         """Returns an iterator over the `Codepoint`s encoded in this string span.
 
         Returns:
@@ -1322,7 +1322,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return CodepointsIter(self)
 
-    fn codepoint_slices(self) -> CodepointSliceIter[Self.origin]:
+    def codepoint_slices(self) -> CodepointSliceIter[Self.origin]:
         """Iterate over the string, returning immutable references.
 
         Returns:
@@ -1330,7 +1330,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return CodepointSliceIter[Self.origin](self)
 
-    fn codepoint_slices_reversed(
+    def codepoint_slices_reversed(
         self,
     ) -> CodepointSliceIter[Self.origin, False]:
         """Iterates backwards over the string span, returning single-character slices.
@@ -1344,7 +1344,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return CodepointSliceIter[Self.origin, forward=False](self)
 
-    fn graphemes(self) -> GraphemeSliceIter[Self.origin]:
+    def graphemes(self) -> GraphemeSliceIter[Self.origin]:
         """Return an iterator over the grapheme clusters in this string.
 
         A grapheme cluster is what a user would typically think of as a
@@ -1369,7 +1369,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return GraphemeSliceIter(self)
 
-    fn graphemes_reversed(self) -> GraphemeSliceIter[Self.origin, False]:
+    def graphemes_reversed(self) -> GraphemeSliceIter[Self.origin, False]:
         """Return an iterator over the grapheme clusters in this string,
         yielding them in reverse order.
 
@@ -1400,7 +1400,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return GraphemeSliceIter[Self.origin, False](self)
 
-    fn grapheme_indices(self) -> GraphemeIndicesIter[Self.origin]:
+    def grapheme_indices(self) -> GraphemeIndicesIter[Self.origin]:
         """Return an iterator over grapheme clusters paired with their byte
         offsets.
 
@@ -1430,7 +1430,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return GraphemeIndicesIter[Self.origin](self)
 
-    fn split_at_grapheme(
+    def split_at_grapheme(
         self, n: Int
     ) -> Tuple[Self.Immutable, Self.Immutable]:
         """Split this string at the `n`-th grapheme-cluster boundary.
@@ -1484,7 +1484,7 @@ struct StringSpan[origin: ImmOrigin](
         )
         return (prefix, suffix)
 
-    fn count_graphemes(self) -> Int:
+    def count_graphemes(self) -> Int:
         """Count the number of grapheme clusters in this string.
 
         This is an O(n) operation that scans the full string to identify
@@ -1504,7 +1504,7 @@ struct StringSpan[origin: ImmOrigin](
         return len(self.graphemes())
 
     @inline(.always)
-    fn as_bytes(self) -> Span[Byte, Self.origin]:
+    def as_bytes(self) -> Span[Byte, Self.origin]:
         """Get the sequence of encoded bytes of the underlying string.
 
         Returns:
@@ -1513,7 +1513,7 @@ struct StringSpan[origin: ImmOrigin](
         return self._slice
 
     @inline(.always)
-    fn unsafe_ptr(self) -> Pointer[Byte, Self.origin]:
+    def unsafe_ptr(self) -> Pointer[Byte, Self.origin]:
         """Gets a pointer to the first element of this string span.
 
         Returns:
@@ -1522,7 +1522,7 @@ struct StringSpan[origin: ImmOrigin](
         return self._slice.unsafe_ptr()
 
     @inline(.always)
-    fn byte_length(self) -> Int:
+    def byte_length(self) -> Int:
         """Get the length of this string span in bytes.
 
         Returns:
@@ -1531,7 +1531,7 @@ struct StringSpan[origin: ImmOrigin](
 
         return len(self._slice)
 
-    fn count_codepoints(self) -> Int:
+    def count_codepoints(self) -> Int:
         """Calculates the length in Unicode codepoints encoded in the
         UTF-8 representation of this string.
 
@@ -1590,7 +1590,7 @@ struct StringSpan[origin: ImmOrigin](
         var continuation_count = _count_utf8_continuation_bytes(self.as_bytes())
         return self.byte_length() - continuation_count
 
-    fn is_codepoint_boundary(self, index: Int) -> Bool:
+    def is_codepoint_boundary(self, index: Int) -> Bool:
         """Returns True if `index` is the position of the first byte in a UTF-8
         codepoint sequence, or is at the end of the string.
 
@@ -1684,7 +1684,7 @@ struct StringSpan[origin: ImmOrigin](
         # If this is not a continuation byte, then it must be a start byte.
         return not _is_utf8_continuation_byte(byte)
 
-    fn startswith(
+    def startswith(
         self, prefix: StringSpan, start: Int = 0, end: Int = -1
     ) -> Bool:
         """Verify if the `StringSpan` starts with the specified prefix between
@@ -1703,7 +1703,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return _affix_matches[from_end=False](self, prefix, start, end)
 
-    fn endswith(
+    def endswith(
         self, suffix: StringSpan, start: Int = 0, end: Int = -1
     ) -> Bool:
         """Verify if the `StringSpan` end with the specified suffix between
@@ -1722,7 +1722,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return _affix_matches[from_end=True](self, suffix, start, end)
 
-    fn removeprefix(self, prefix: StringSpan, /) -> Self:
+    def removeprefix(self, prefix: StringSpan, /) -> Self:
         """Returns a view of the string with the prefix removed if it was
         present.
 
@@ -1744,7 +1744,7 @@ struct StringSpan[origin: ImmOrigin](
             return self[byte = prefix.byte_length() :]
         return self
 
-    fn removesuffix(self, suffix: StringSpan, /) -> Self:
+    def removesuffix(self, suffix: StringSpan, /) -> Self:
         """Returns a view of the string with the suffix removed if it was
         present.
 
@@ -1767,7 +1767,7 @@ struct StringSpan[origin: ImmOrigin](
         return self
 
     @inline(.always)
-    fn format[*Ts: Writable](self, *args: *Ts) raises -> String:
+    def format[*Ts: Writable](self, *args: *Ts) raises -> String:
         """Produce a formatted string using the current string as a template.
 
         The template, or "format string" can contain literal text and/or
@@ -1801,7 +1801,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return _FormatUtils.format(self, *args)
 
-    fn find(self, substr: StringSpan, start: Int = 0) -> Int:
+    def find(self, substr: StringSpan, start: Int = 0) -> Int:
         """Finds the offset in bytes of the first occurrence of `substr`
         starting at `start`. If not found, returns `-1`.
 
@@ -1836,7 +1836,7 @@ struct StringSpan[origin: ImmOrigin](
 
         return Int(loc.unsafe_value()) - Int(self.unsafe_ptr())
 
-    fn rfind(self, substr: StringSpan, start: Int = 0) -> Int:
+    def rfind(self, substr: StringSpan, start: Int = 0) -> Int:
         """Finds the offset in bytes of the last occurrence of `substr` starting at
         `start`. If not found, returns `-1`.
 
@@ -1873,10 +1873,10 @@ struct StringSpan[origin: ImmOrigin](
 
     @doc_hidden
     @deprecated(use=is_ascii_whitespace)
-    fn isspace[single_character: Bool = False](self) -> Bool:
+    def isspace[single_character: Bool = False](self) -> Bool:
         return self.is_ascii_whitespace[single_character=single_character]()
 
-    fn is_ascii_whitespace[single_character: Bool = False](self) -> Bool:
+    def is_ascii_whitespace[single_character: Bool = False](self) -> Bool:
         """Determines whether every character in the given StringSpan is a
         python whitespace String. This corresponds to Python's
         [universal separators](
@@ -1910,7 +1910,7 @@ struct StringSpan[origin: ImmOrigin](
         ```
         """
 
-        fn _is_space_char(s: StringSpan) -> Bool:
+        def _is_space_char(s: StringSpan) -> Bool:
             # sorry for readability, but this has less overhead than memcmp
             # highly performance sensitive code, benchmark before touching
             comptime ` ` = UInt8(ord(" "))
@@ -1964,7 +1964,7 @@ struct StringSpan[origin: ImmOrigin](
             return self.byte_length() != 0
 
     @inline(.always)
-    fn split(self, sep: StringSpan) -> List[Self.Immutable]:
+    def split(self, sep: StringSpan) -> List[Self.Immutable]:
         """Split the string by a separator.
 
         Args:
@@ -1989,7 +1989,7 @@ struct StringSpan[origin: ImmOrigin](
         return _split[has_maxsplit=False](self.as_imm(), sep, -1)
 
     @inline(.always)
-    fn split(self, sep: StringSpan, maxsplit: Int) -> List[Self.Immutable]:
+    def split(self, sep: StringSpan, maxsplit: Int) -> List[Self.Immutable]:
         """Split the string by a separator.
 
         Args:
@@ -2012,7 +2012,7 @@ struct StringSpan[origin: ImmOrigin](
         return _split[has_maxsplit=True](self.as_imm(), sep, maxsplit)
 
     @inline(.always)
-    fn split(self, sep: NoneType = None) -> List[Self.Immutable]:
+    def split(self, sep: NoneType = None) -> List[Self.Immutable]:
         """Split the string by every Whitespace separator.
 
         Args:
@@ -2039,7 +2039,7 @@ struct StringSpan[origin: ImmOrigin](
         return _split[has_maxsplit=False](self.as_imm(), sep, -1)
 
     @inline(.always)
-    fn split(
+    def split(
         self, sep: NoneType = None, *, maxsplit: Int
     ) -> List[Self.Immutable]:
         """Split the string by every Whitespace separator.
@@ -2059,7 +2059,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return _split[has_maxsplit=True](self.as_imm(), sep, maxsplit)
 
-    fn isnewline[single_character: Bool = False](self) -> Bool:
+    def isnewline[single_character: Bool = False](self) -> Bool:
         """Determines whether every character in the given StringSpan is a
         python newline character. This corresponds to Python's
         [universal newlines:](
@@ -2093,7 +2093,7 @@ struct StringSpan[origin: ImmOrigin](
                 offset += b_len
             return length != 0
 
-    fn splitlines(self, keepends: Bool = False) -> List[Self.Immutable]:
+    def splitlines(self, keepends: Bool = False) -> List[Self.Immutable]:
         """Split the string at line boundaries. This corresponds to Python's
         [universal newlines:](
         https://docs.python.org/3/library/stdtypes.html#str.splitlines)
@@ -2117,7 +2117,7 @@ struct StringSpan[origin: ImmOrigin](
         var prev_b0 = Byte(0)
 
         @inline(.always)
-        fn _splitlines[keep: Bool]() {mut}:
+        def _splitlines[keep: Bool]() {mut}:
             while line_start < length:
                 var line_end = line_start
                 var is_new_line = False
@@ -2179,7 +2179,7 @@ struct StringSpan[origin: ImmOrigin](
 
         return output^
 
-    fn count(self, substr: StringSpan) -> Int:
+    def count(self, substr: StringSpan) -> Int:
         """Return the number of non-overlapping occurrences of substring
         `substr` in the string.
 
@@ -2208,7 +2208,7 @@ struct StringSpan[origin: ImmOrigin](
 
         return res
 
-    fn is_ascii_digit(self) -> Bool:
+    def is_ascii_digit(self) -> Bool:
         """A string is a digit string if all characters in the string are digits
         and there is at least one character in the string.
 
@@ -2224,7 +2224,7 @@ struct StringSpan[origin: ImmOrigin](
                 return False
         return True
 
-    fn isupper(self) -> Bool:
+    def isupper(self) -> Bool:
         """Returns True if all cased characters in the string are uppercase and
         there is at least one cased character.
 
@@ -2234,7 +2234,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return self.byte_length() > 0 and is_uppercase(self)
 
-    fn islower(self) -> Bool:
+    def islower(self) -> Bool:
         """Returns True if all cased characters in the string are lowercase and
         there is at least one cased character.
 
@@ -2244,7 +2244,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return self.byte_length() > 0 and is_lowercase(self)
 
-    fn lower(self) -> String:
+    def lower(self) -> String:
         """Returns a copy of the string with all cased characters
         converted to lowercase.
 
@@ -2255,7 +2255,7 @@ struct StringSpan[origin: ImmOrigin](
         # TODO: the _unicode module does not support locale sensitive conversions yet.
         return to_lowercase(self)
 
-    fn upper(self) -> String:
+    def upper(self) -> String:
         """Returns a copy of the string with all cased characters
         converted to uppercase.
 
@@ -2266,7 +2266,7 @@ struct StringSpan[origin: ImmOrigin](
         # TODO: the _unicode module does not support locale sensitive conversions yet.
         return to_uppercase(self)
 
-    fn is_ascii_printable(self) -> Bool:
+    def is_ascii_printable(self) -> Bool:
         """Returns True if all characters in the string are ASCII printable.
 
         Note that this currently only works with ASCII strings.
@@ -2279,7 +2279,7 @@ struct StringSpan[origin: ImmOrigin](
                 return False
         return True
 
-    fn ascii_rjust(self, width: Int, fillchar: StaticString = " ") -> String:
+    def ascii_rjust(self, width: Int, fillchar: StaticString = " ") -> String:
         """Returns the string span right justified in a string of specified width.
 
         Pads the string span on the left with the specified fill character so
@@ -2310,7 +2310,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return self._justify(width - self.byte_length(), width, fillchar)
 
-    fn ascii_ljust(self, width: Int, fillchar: StaticString = " ") -> String:
+    def ascii_ljust(self, width: Int, fillchar: StaticString = " ") -> String:
         """Returns the string span left justified in a string of specified width.
 
         Pads the string span on the right with the specified fill character so
@@ -2341,7 +2341,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return self._justify(0, width, fillchar)
 
-    fn ascii_center(self, width: Int, fillchar: StaticString = " ") -> String:
+    def ascii_center(self, width: Int, fillchar: StaticString = " ") -> String:
         """Returns the string span center justified in a string of specified width.
 
         Pads the string span on both sides with the specified fill character so
@@ -2373,7 +2373,7 @@ struct StringSpan[origin: ImmOrigin](
         """
         return self._justify(width - self.byte_length() >> 1, width, fillchar)
 
-    fn _justify(
+    def _justify(
         self, start: Int, width: Int, fillchar: StaticString
     ) -> String:
         """Internal helper function to justify a string with padding.
@@ -2414,7 +2414,7 @@ struct StringSpan[origin: ImmOrigin](
         bytes[start + length :].fill(fill)
         return result^
 
-    fn join[
+    def join[
         T: Copyable & Writable,
         //,
     ](self, elems: Span[T, _]) -> String:
@@ -2467,7 +2467,7 @@ struct StringSpan[origin: ImmOrigin](
 
 
 @inline(.nodebug)
-fn _get_kgen_string[
+def _get_kgen_string[
     string: StaticString, *extra: StaticString
 ]() -> __mlir_type.`!kgen.string`:
     """Form a `!kgen.string` from compile-time StringSpan values concatenated.
@@ -2489,7 +2489,7 @@ fn _get_kgen_string[
 
 
 @inline(.nodebug)
-fn get_static_string[
+def get_static_string[
     string: StaticString, *extra: StaticString
 ]() -> StaticString:
     """Form a StaticString from compile-time StringSpan values. This
@@ -2507,7 +2507,7 @@ fn get_static_string[
     return StaticString(_get_kgen_string[string, *extra]())
 
 
-fn _to_string_list[
+def _to_string_list[
     O: ImmOrigin,
     T: Copyable,
     //,
@@ -2535,7 +2535,7 @@ fn _to_string_list[
 
 
 @inline(.always)
-fn _to_string_list[
+def _to_string_list[
     O: ImmOrigin, //
 ](items: List[StringSpan[O]]) -> List[String]:
     """Create a list of Strings **copying** the existing data.
@@ -2557,7 +2557,7 @@ fn _to_string_list[
 
 
 @inline(.always)
-fn _to_string_list[
+def _to_string_list[
     O: ImmOrigin, //
 ](items: List[Span[Byte, O]]) -> List[String]:
     """Create a list of Strings **copying** the existing data.
@@ -2578,11 +2578,11 @@ fn _to_string_list[
     ](items)
 
 
-fn _normalize_affix_bound(bound: Int, length: Int) -> Int:
+def _normalize_affix_bound(bound: Int, length: Int) -> Int:
     return bound if bound >= 0 else max(bound + length, 0)
 
 
-fn _affix_matches[
+def _affix_matches[
     from_end: Bool
 ](haystack: StringSpan, affix: StringSpan, start: Int, end: Int) -> Bool:
     var length = haystack.byte_length()
@@ -2623,7 +2623,7 @@ fn _affix_matches[
 
 
 @inline(.always)
-fn _unsafe_strlen(ptr: ImmPointer[Byte, _], max: Int = Int.MAX) -> Int:
+def _unsafe_strlen(ptr: ImmPointer[Byte, _], max: Int = Int.MAX) -> Int:
     """Get the length of a null-terminated string from a pointer.
 
     Args:
@@ -2643,7 +2643,7 @@ fn _unsafe_strlen(ptr: ImmPointer[Byte, _], max: Int = Int.MAX) -> Int:
 
 
 @inline(.always)
-fn _memchr[
+def _memchr[
     dtype: DType, //
 ](source: ImmSpan[Scalar[dtype], _], char: Scalar[dtype]) -> OptionalPointer[
     Scalar[dtype], source.origin
@@ -2663,7 +2663,7 @@ fn _memchr[
 
 
 @inline(.always)
-fn _memchr_impl[
+def _memchr_impl[
     dtype: DType, //
 ](
     source: ImmSpan[Scalar[dtype], _],
@@ -2693,7 +2693,7 @@ fn _memchr_impl[
 
 
 @inline(.always)
-fn _memmem[
+def _memmem[
     dtype: DType, //
 ](
     haystack_span: ImmSpan[Scalar[dtype], _],
@@ -2730,7 +2730,7 @@ fn _memmem[
 
 
 @inline(.always)
-fn _memmem_impl[
+def _memmem_impl[
     dtype: DType, //
 ](
     haystack_span: ImmSpan[Scalar[dtype], _],
@@ -2799,7 +2799,7 @@ fn _memmem_impl[
 
 
 @inline(.always)
-fn _memrchr[
+def _memrchr[
     dtype: DType
 ](
     source: ImmSpan[Scalar[dtype], _],
@@ -2815,7 +2815,7 @@ fn _memrchr[
 
 
 @inline(.always)
-fn _memrmem[
+def _memrmem[
     dtype: DType
 ](
     haystack: ImmSpan[Scalar[dtype], _],
@@ -2843,7 +2843,7 @@ fn _memrmem[
     return {}
 
 
-fn _split[
+def _split[
     has_maxsplit: Bool
 ](
     src_str: StringSpan,
@@ -2903,7 +2903,7 @@ fn _split[
         lhs = rhs + sep_len
 
 
-fn _split[
+def _split[
     has_maxsplit: Bool
 ](
     src_str: StringSpan,
@@ -2927,7 +2927,7 @@ fn _split[
     comptime PointerType = type_of(ptr)
 
     @inline(.nodebug)
-    fn _build_slice(p: PointerType, start: Int, end: Int) -> S:
+    def _build_slice(p: PointerType, start: Int, end: Int) -> S:
         return S(
             unsafe_from_utf8=Span(
                 unsafe_ptr=p.unsafe_offset(start), length=end - start

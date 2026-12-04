@@ -20,7 +20,7 @@ from max.gpu.host import DeviceContext
 from std.os import abort
 
 
-fn abort_kernel():
+def abort_kernel():
     abort("gpu abort message")
 
 
@@ -29,7 +29,7 @@ fn abort_kernel():
 # CHECK-COUNT-1: ABORT:
 # CHECK-SAME: block: [0,0,0] thread: [0,0,0]: gpu abort message
 # CHECK-NOT: gpu abort message
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         ctx.enqueue_function[abort_kernel](grid_dim=2, block_dim=32)
         ctx.synchronize()

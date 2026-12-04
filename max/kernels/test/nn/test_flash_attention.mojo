@@ -32,7 +32,7 @@ from std.utils import IndexList
 from std.utils.index import Index
 
 
-fn reference_attention_bshd[
+def reference_attention_bshd[
     dtype: DType
 ](
     q_nd: TileTensor[dtype, address_space=.GENERIC, ...],
@@ -45,7 +45,7 @@ fn reference_attention_bshd[
     comptime assert dtype.is_floating_point(), "dtype must be floating point"
     comptime Layout4D = RowMajorLayout[Int64, Int64, Int64, Int64]
 
-    fn reshape_4d(
+    def reshape_4d(
         buf: TileTensor[dtype, ...]
     ) -> TileTensor[
         dtype,
@@ -61,7 +61,7 @@ fn reference_attention_bshd[
         var shape_4d = Index(shape[0], shape[1], num_heads, shape[buf.rank - 1])
         return buf.reshape(Coord(shape_4d))
 
-    fn reshape_mask_4d(
+    def reshape_mask_4d(
         buf: TileTensor[dtype, ...]
     ) -> TileTensor[
         dtype,
@@ -168,7 +168,7 @@ fn reference_attention_bshd[
     _ = score_ptr^
 
 
-fn reference_attention_bshd_with_sinks[
+def reference_attention_bshd_with_sinks[
     dtype: DType
 ](
     q_nd: TileTensor[dtype, ...],
@@ -184,7 +184,7 @@ fn reference_attention_bshd_with_sinks[
 
     comptime Layout4D = RowMajorLayout[Int64, Int64, Int64, Int64]
 
-    fn reshape_4d(
+    def reshape_4d(
         buf: TileTensor[dtype, ...]
     ) -> TileTensor[
         dtype,
@@ -200,7 +200,7 @@ fn reference_attention_bshd_with_sinks[
         var shape_4d = Index(shape[0], shape[1], num_heads, shape[buf.rank - 1])
         return buf.reshape(Coord(shape_4d))
 
-    fn reshape_mask_4d(
+    def reshape_mask_4d(
         buf: TileTensor[dtype, ...]
     ) -> TileTensor[
         dtype,
@@ -317,12 +317,12 @@ struct TestCaseConfig[batch_rank: Int](TrivialRegisterPassable):
     var scale: Float32
 
     @inline(.always)
-    fn prev_seq_len(self) -> Int:
+    def prev_seq_len(self) -> Int:
         """Returns the KV cache length from previous iterations."""
         return self.kv_seq_len - self.seq_len
 
     @inline(.always)
-    fn build_shape[
+    def build_shape[
         *, shape_rank: Int = Self.rank, is_kv: Bool = False
     ](self, x: Int, y: Int) -> IndexList[shape_rank]:
         var shape = IndexList[shape_rank]()
@@ -348,7 +348,7 @@ struct TestCaseConfig[batch_rank: Int](TrivialRegisterPassable):
         return shape
 
     @inline(.always)
-    fn build_shape_bshd[
+    def build_shape_bshd[
         *, shape_rank: Int = Self.rank, is_kv: Bool = False
     ](self, x: Int, y: Int) -> IndexList[shape_rank]:
         var shape = IndexList[shape_rank]()
@@ -377,7 +377,7 @@ struct TestCaseConfig[batch_rank: Int](TrivialRegisterPassable):
         return shape
 
 
-fn verify_output[
+def verify_output[
     dtype: DType, batch_rank: Int
 ](
     output: TileTensor[dtype, ...],
@@ -414,7 +414,7 @@ fn verify_output[
     assert_equal(mismatches, 0, "Flash attention output differs from reference")
 
 
-fn build_ndbuffer[
+def build_ndbuffer[
     dtype: DType,
     rank: Int,
     *,
@@ -440,7 +440,7 @@ fn build_ndbuffer[
     )
 
 
-fn test_case[
+def test_case[
     dtype: DType,
     batch_rank: Int,
     *,
@@ -474,7 +474,7 @@ fn test_case[
     reference_attention_bshd(q, k, v, mask, ref_output, cfg.scale)
 
     @inline(.always)
-    fn input_k_fn[
+    def input_k_fn[
         simd_width: Int, _rank: Int
     ](idx: IndexList[_rank]) {imm} -> SIMD[dtype, simd_width]:
         return k.load[width=simd_width, alignment=align_of[dtype]()](
@@ -482,7 +482,7 @@ fn test_case[
         )
 
     @inline(.always)
-    fn input_v_fn[
+    def input_v_fn[
         simd_width: Int, _rank: Int
     ](idx: IndexList[_rank]) {imm} -> SIMD[dtype, simd_width]:
         return v.load[width=simd_width, alignment=align_of[dtype]()](
@@ -490,7 +490,7 @@ fn test_case[
         )
 
     @inline(.always)
-    fn mask_fn[
+    def mask_fn[
         simd_width: Int, _rank: Int
     ](idx: IndexList[_rank]) {imm} -> SIMD[dtype, simd_width]:
         return mask.load[width=simd_width, alignment=align_of[dtype]()](
@@ -519,7 +519,7 @@ fn test_case[
     ref_output.ptr.free()
 
 
-fn test_flash_attention[dtype: DType]() raises:
+def test_flash_attention[dtype: DType]() raises:
     test_case[dtype](
         TestCaseConfig(
             batch_dims=Index(1, 8),
@@ -604,7 +604,7 @@ fn test_flash_attention[dtype: DType]() raises:
     )
 
 
-fn test_case_split_kv[
+def test_case_split_kv[
     dtype: DType,
     batch_rank: Int,
     output_static_shape: IndexList[batch_rank + 2] = IndexList[batch_rank + 2](
@@ -642,7 +642,7 @@ fn test_case_split_kv[
 
     # Define input lambdas for split KV cache attn `flash_attention_split_kv`.
     @inline(.always)
-    fn input_k_fn[
+    def input_k_fn[
         simd_width: Int, _rank: Int
     ](idx: IndexList[_rank]) {imm} -> SIMD[dtype, simd_width]:
         return k.load[width=simd_width, alignment=align_of[dtype]()](
@@ -650,7 +650,7 @@ fn test_case_split_kv[
         )
 
     @inline(.always)
-    fn input_v_fn[
+    def input_v_fn[
         simd_width: Int, _rank: Int
     ](idx: IndexList[_rank]) {imm} -> SIMD[dtype, simd_width]:
         return v.load[width=simd_width, alignment=align_of[dtype]()](
@@ -658,7 +658,7 @@ fn test_case_split_kv[
         )
 
     @inline(.always)
-    fn input_k_cache_fn[
+    def input_k_cache_fn[
         simd_width: Int, _rank: Int
     ](idx: IndexList[_rank]) {imm} -> SIMD[dtype, simd_width]:
         return k.load[width=simd_width, alignment=align_of[dtype]()](
@@ -666,7 +666,7 @@ fn test_case_split_kv[
         )
 
     @inline(.always)
-    fn input_v_cache_fn[
+    def input_v_cache_fn[
         simd_width: Int, _rank: Int
     ](idx: IndexList[_rank]) {imm} -> SIMD[dtype, simd_width]:
         return v.load[width=simd_width, alignment=align_of[dtype]()](
@@ -674,7 +674,7 @@ fn test_case_split_kv[
         )
 
     @inline(.always)
-    fn mask_fn[
+    def mask_fn[
         simd_width: Int, _rank: Int
     ](idx: IndexList[_rank]) {imm} -> SIMD[dtype, simd_width]:
         return mask.load[width=simd_width, alignment=align_of[dtype]()](
@@ -714,7 +714,7 @@ fn test_case_split_kv[
     ref_output.ptr.free()
 
 
-fn test_flash_attention_split_kv[dtype: DType]() raises:
+def test_flash_attention_split_kv[dtype: DType]() raises:
     for kv_seq_len in range(1, 128):
         test_case_split_kv[dtype](
             TestCaseConfig(
@@ -768,7 +768,7 @@ fn test_flash_attention_split_kv[dtype: DType]() raises:
     )
 
 
-fn test_flash_attention_with_sinks[dtype: DType]() raises:
+def test_flash_attention_with_sinks[dtype: DType]() raises:
     """Test flash attention with and without sink weights."""
     print("Testing flash attention with sink weights...")
 
@@ -813,7 +813,7 @@ fn test_flash_attention_with_sinks[dtype: DType]() raises:
 
     # Test flash attention without sinks
     @inline(.always)
-    fn input_k_fn[
+    def input_k_fn[
         simd_width: Int, _rank: Int
     ](idx: IndexList[_rank]) {imm} -> SIMD[dtype, simd_width]:
         return k.load[width=simd_width, alignment=align_of[dtype]()](
@@ -821,7 +821,7 @@ fn test_flash_attention_with_sinks[dtype: DType]() raises:
         )
 
     @inline(.always)
-    fn input_v_fn[
+    def input_v_fn[
         simd_width: Int, _rank: Int
     ](idx: IndexList[_rank]) {imm} -> SIMD[dtype, simd_width]:
         return v.load[width=simd_width, alignment=align_of[dtype]()](
@@ -829,7 +829,7 @@ fn test_flash_attention_with_sinks[dtype: DType]() raises:
         )
 
     @inline(.always)
-    fn mask_fn[
+    def mask_fn[
         simd_width: Int, _rank: Int
     ](idx: IndexList[_rank]) {imm} -> SIMD[dtype, simd_width]:
         return mask.load[width=simd_width, alignment=align_of[dtype]()](
@@ -959,7 +959,7 @@ fn test_flash_attention_with_sinks[dtype: DType]() raises:
     ref_output_with_sinks.ptr.free()
 
 
-fn main() raises:
+def main() raises:
     test_flash_attention[.float32]()
     test_flash_attention_split_kv[.float32]()
     test_flash_attention_with_sinks[.float32]()

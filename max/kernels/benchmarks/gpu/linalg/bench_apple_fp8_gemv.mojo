@@ -64,7 +64,7 @@ from linalg.matmul.gpu.apple.fp8_gemv import (
 from linalg.matmul.gpu.apple.matmul2d_fp8 import enqueue_matmul2d_fp8
 
 
-fn _bench_fp8_shape(
+def _bench_fp8_shape(
     n: Int,
     k: Int,
     m: Int,
@@ -224,7 +224,7 @@ fn _bench_fp8_shape(
     _ = out_dev^
 
 
-fn main() raises:
+def main() raises:
     comptime if "metal" not in _accelerator_arch():
         print("SKIP: Apple GPU required")
         return

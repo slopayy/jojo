@@ -164,7 +164,7 @@ struct AppleM5Fp4MatMul[
 
     @__name(t"apple_fp4_matmul_run_{Self.c_type}_bm{Self.BM}_bk{Self.BK}")
     @staticmethod
-    fn run[
+    def run[
         c_layout: TensorLayout,
         a_layout: TensorLayout,
         packed_layout: TensorLayout,
@@ -345,7 +345,7 @@ struct AppleM5Fp4MatMul[
         # the one block scale the run shares (`COLS_PER_THREAD <= 16`). Shared by
         # the interior path and the bounded path's in-bounds run.
         @inline(.always)
-        fn _decode_run(
+        def _decode_run(
             n_abs: Int,
             k0: Int,
             col0: Int,
@@ -379,7 +379,7 @@ struct AppleM5Fp4MatMul[
         # and a clean zero elsewhere. `k_valid` is the in-bounds K width of this
         # strip (used only on the bounded path).
         @inline(.always)
-        fn _stage_dequant[
+        def _stage_dequant[
             bounded: Bool
         ](k0: Int32, k_valid: Int32, buf: Int) {imm}:
             var t = Int(tid)
@@ -464,7 +464,7 @@ struct AppleM5Fp4MatMul[
         # scattered 1-byte DRAM load. The caller barriers after this before the
         # decode reads it. Only emitted when `coalesce_scales`.
         @inline(.always)
-        fn _stage_scales(k0: Int32, buf: Int) {imm}:
+        def _stage_scales(k0: Int32, buf: Int) {imm}:
             comptime NSCALE = BN * NBLK
             var t = Int(tid)
             if t < NSCALE:
@@ -481,7 +481,7 @@ struct AppleM5Fp4MatMul[
                 )
 
         @inline(.always)
-        fn _mma_from_smem[
+        def _mma_from_smem[
             bounded: Bool
         ](buf: Int, k_strip_local: Int32, valid_rows: Int32) {mut accum, imm}:
             # Select this buffer's (BN, BK) plane from the double-buffered view,
@@ -518,7 +518,7 @@ struct AppleM5Fp4MatMul[
         var valid_rows = max(Int32(0), min(SG_M_i32, m_i32 - row_base))
 
         @inline(.always)
-        fn _run_strips[bounded: Bool]() {imm}:
+        def _run_strips[bounded: Bool]() {imm}:
             comptime use_coalesced = Self.coalesce_scales and not bounded
             comptime if use_coalesced:
                 # Lever 1c (interior only): per strip, coalesced scale-stage ->
@@ -572,7 +572,7 @@ struct AppleM5Fp4MatMul[
             var tile_col_base = Int(col_base)
 
             @inline(.always)
-            fn _write4(
+            def _write4(
                 lrow: Int,
                 lcol: Int,
                 acol: Int,
@@ -712,7 +712,7 @@ comptime _M2D_DEEPK_M_THRESHOLD = 1024
 
 
 @inline(.always)
-fn _enqueue_apple_fp4_materialize_dense[
+def _enqueue_apple_fp4_materialize_dense[
     c_type: DType,
 ](
     c: TileTensor[mut=True, c_type, ...],
@@ -795,7 +795,7 @@ fn _enqueue_apple_fp4_materialize_dense[
 
 
 @inline(.always)
-fn _launch_apple_fp4_matmul[
+def _launch_apple_fp4_matmul[
     c_type: DType,
     *,
     BM: Int,
@@ -864,7 +864,7 @@ fn _launch_apple_fp4_matmul[
 
 
 @inline(.always)
-fn enqueue_apple_fp4_matmul[
+def enqueue_apple_fp4_matmul[
     c_type: DType = .float32,
     *,
     use_matmul2d: Bool = False,

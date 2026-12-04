@@ -28,11 +28,11 @@ from max.gpu.host import DeviceContext
 from nn.moe import sink_gate_router
 
 
-fn sigmoid_ref(x: Float32) -> Float32:
+def sigmoid_ref(x: Float32) -> Float32:
     return 1.0 / (1.0 + exp(-x))
 
 
-fn test_sink_gate_router[
+def test_sink_gate_router[
     n_routed: Int,
     topk: Int,
     n_shared: Int,
@@ -165,7 +165,7 @@ fn test_sink_gate_router[
     )
 
 
-fn test_every_shape[dtype: DType](ctx: DeviceContext) raises:
+def test_every_shape[dtype: DType](ctx: DeviceContext) raises:
     # Inkling-Small geometry: 256 routed experts, 6 selected, 2 sinks.
     test_sink_gate_router[256, 6, 2, dtype](1, ctx)
     test_sink_gate_router[256, 6, 2, dtype](17, ctx)
@@ -174,7 +174,7 @@ fn test_every_shape[dtype: DType](ctx: DeviceContext) raises:
     test_sink_gate_router[64, 2, 2, dtype](5, ctx)
 
 
-fn main() raises:
+def main() raises:
     seed(0)
     with DeviceContext() as ctx:
         test_every_shape[.float32](ctx)

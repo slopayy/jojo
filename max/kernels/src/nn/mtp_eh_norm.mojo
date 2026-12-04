@@ -49,7 +49,7 @@ from nn.normalization import block_reduce_dual_sum
 
 
 @__name(t"mtp_eh_norm_{hidden_size}_{max_warps_per_block}")
-fn mtp_eh_norm_kernel[
+def mtp_eh_norm_kernel[
     dtype: DType,
     OutLayoutType: TensorLayout,
     out_origin: MutOrigin,

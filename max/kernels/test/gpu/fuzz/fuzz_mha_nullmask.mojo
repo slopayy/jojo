@@ -43,11 +43,11 @@ struct CaseSpec(Copyable, Movable, Writable):
     var seq_len: Int
     var num_keys: Int
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write("seq_len=", self.seq_len, " num_keys=", self.num_keys)
 
 
-fn gen_specs(n: Int) -> List[CaseSpec]:
+def gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         var num_keys = boundary_int(1, 1024, TILE)
@@ -60,7 +60,7 @@ fn gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-fn run_one_case(
+def run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False
 ) raises:
     comptime batch_size = 1
@@ -139,7 +139,7 @@ fn run_one_case(
     _ = o_ref_dev
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

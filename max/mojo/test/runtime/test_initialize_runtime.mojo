@@ -19,7 +19,7 @@ from std.testing import assert_equal, assert_true, TestSuite
 # The runtime is already initialized by the test's main wrapper, so this only
 # exercises the idempotent path. The cold path (no Mojo main at all) is
 # covered by the C-host lit test in KGEN/test/mojo-integration/shared-lib-c-host.
-fn test_initialize_runtime_idempotent() raises:
+def test_initialize_runtime_idempotent() raises:
     initialize_runtime()
     initialize_runtime()
     assert_true(parallelism_level() >= 1)
@@ -27,7 +27,7 @@ fn test_initialize_runtime_idempotent() raises:
     comptime N = 64
     var results = List[Int](length=N, fill=0)
 
-    fn fill(i: Int) {mut results}:
+    def fill(i: Int) {mut results}:
         results[i] = i
 
     parallelize(fill, N)
@@ -36,5 +36,5 @@ fn test_initialize_runtime_idempotent() raises:
         assert_equal(results[i], i)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

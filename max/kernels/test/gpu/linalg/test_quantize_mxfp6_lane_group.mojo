@@ -54,7 +54,7 @@ comptime SF = MXFP6_SF_VECTOR_SIZE  # 32
 
 
 @__name(t"mxfp6_lane_group_probe_w{width}")
-fn _lane_group_kernel[
+def _lane_group_kernel[
     out_layout: TensorLayout,
     scale_layout: TensorLayout,
     in_layout: TensorLayout,
@@ -99,7 +99,7 @@ fn _lane_group_kernel[
         scales[Coord(row, col // SF)] = e8m0
 
 
-fn _run_case[
+def _run_case[
     width: Int, fmt: FP6Format
 ](rows: Int, cols: Int, name: String, ctx: DeviceContext) raises:
     comptime assert width % 4 == 0, "width must be a multiple of 4"
@@ -204,11 +204,11 @@ fn _run_case[
     _ = d_got_sc^
 
 
-fn ceildiv_int(a: Int, b: Int) -> Int:
+def ceildiv_int(a: Int, b: Int) -> Int:
     return ceildiv(a, b)
 
 
-fn main() raises:
+def main() raises:
     seed(7)
     with DeviceContext() as ctx:
         _run_case[16, FP6Format.E2M3](4, 6144, "E2M3 6144", ctx)

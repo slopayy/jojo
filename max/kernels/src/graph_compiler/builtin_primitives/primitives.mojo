@@ -94,7 +94,7 @@ comptime logger = Logger()
 # ===-----------------------------------------------------------------------===#
 
 
-fn pack_string_res(
+def pack_string_res(
     str_ptr: Pointer[mut=False, Byte, _], str_len: Int
 ) raises -> String:
     var span = Span(unsafe_ptr=str_ptr, length=str_len)
@@ -107,28 +107,28 @@ fn pack_string_res(
 # ===-----------------------------------------------------------------------===#
 
 
-fn create_index_async_value(value: Int) -> AnyAsyncValueRef:
+def create_index_async_value(value: Int) -> AnyAsyncValueRef:
     var handle = external_call[
         "MGP_RT_CreateAsync_ssizet", _AsyncValuePtr[mut=True]
     ](value)
     return AnyAsyncValueRef(handle)
 
 
-fn create_si64_async_value(value: Int64) -> AnyAsyncValueRef:
+def create_si64_async_value(value: Int64) -> AnyAsyncValueRef:
     var handle = external_call[
         "MGP_RT_CreateAsync_int64t", _AsyncValuePtr[mut=True]
     ](value)
     return AnyAsyncValueRef(handle)
 
 
-fn create_i1_async_value(value: Bool) -> AnyAsyncValueRef:
+def create_i1_async_value(value: Bool) -> AnyAsyncValueRef:
     var handle = external_call[
         "MGP_RT_CreateAsync_bool", _AsyncValuePtr[mut=True]
     ](value)
     return AnyAsyncValueRef(handle)
 
 
-fn create_tensor_spec_async_value[
+def create_tensor_spec_async_value[
     spec_rank: Int
 ](spec: IndexList[spec_rank]) -> AnyAsyncValueRef:
     var storage = Array[_, spec_rank](
@@ -153,7 +153,7 @@ struct OwnedByteBuffer(DeviceGraphInput, ImplicitlyCopyable, Movable):
     var view: MutByteBuffer
     var storage: AnyAsyncValueRef
 
-    fn __init__(out self, view: MutByteBuffer, var storage: AnyAsyncValueRef):
+    def __init__(out self, view: MutByteBuffer, var storage: AnyAsyncValueRef):
         """Builds the composite from a view and its storage handle.
 
         Args:
@@ -163,7 +163,7 @@ struct OwnedByteBuffer(DeviceGraphInput, ImplicitlyCopyable, Movable):
         self.view = view
         self.storage = storage^
 
-    fn __init__(out self, var buffer: DeviceBuffer[.int8]):
+    def __init__(out self, var buffer: DeviceBuffer[.int8]):
         """Builds the composite from a DeviceBuffer.
 
         Args:
@@ -176,7 +176,7 @@ struct OwnedByteBuffer(DeviceGraphInput, ImplicitlyCopyable, Movable):
 
         self = Self(view, storage^)
 
-    fn unsafe_ptr(self) -> Pointer[Int8, MutAnyOrigin]:
+    def unsafe_ptr(self) -> Pointer[Int8, MutAnyOrigin]:
         """Returns the view's raw device data pointer.
 
         Returns:
@@ -184,7 +184,7 @@ struct OwnedByteBuffer(DeviceGraphInput, ImplicitlyCopyable, Movable):
         """
         return self.view.unsafe_ptr()
 
-    fn size(self) -> Int:
+    def size(self) -> Int:
         """Returns the view's size in bytes.
 
         Returns:
@@ -192,7 +192,7 @@ struct OwnedByteBuffer(DeviceGraphInput, ImplicitlyCopyable, Movable):
         """
         return self.view.size()
 
-    fn take_storage(deinit self) -> AnyAsyncValueRef:
+    def take_storage(deinit self) -> AnyAsyncValueRef:
         """Hands the owning storage handle to the pack site, consuming self.
 
         Returns:
@@ -200,7 +200,7 @@ struct OwnedByteBuffer(DeviceGraphInput, ImplicitlyCopyable, Movable):
         """
         return self.storage^
 
-    fn async_pack(self) -> AnyAsyncValueRef:
+    def async_pack(self) -> AnyAsyncValueRef:
         """Packs the buffer into a freshly allocated `AsyncValue`.
 
         Unlike `mogg.async.pack`, which fills a runtime-provided async slot, this
@@ -221,7 +221,7 @@ struct OwnedByteBuffer(DeviceGraphInput, ImplicitlyCopyable, Movable):
         ](storage^.take_handle(), ptr, n)
         return AnyAsyncValueRef(handle)
 
-    fn to_device_buffer(self, ctx: DeviceContext) -> DeviceBuffer[.int8]:
+    def to_device_buffer(self, ctx: DeviceContext) -> DeviceBuffer[.int8]:
         """Wraps the view's memory in a non-owning `DeviceBuffer` for a copy.
 
         Rebuilds a fresh view from the origin-erased data pointer so the
@@ -238,10 +238,10 @@ struct OwnedByteBuffer(DeviceGraphInput, ImplicitlyCopyable, Movable):
             self.unsafe_ptr(), Index(self.size())
         ).to_device_buffer(ctx)
 
-    fn write_graph_key(self, mut writer: Some[Writer]):
+    def write_graph_key(self, mut writer: Some[Writer]):
         writer.write(t"Buffer({self.size()})")
 
-    fn allocate_stable(self, mut builder: DeviceGraphBuilder) raises -> Self:
+    def allocate_stable(self, mut builder: DeviceGraphBuilder) raises -> Self:
         # An `mgp.buffer` graph input is a mutable buffer the graph writes in
         # place (a KV cache, say), so giving it a private stable location would
         # silently discard those writes.
@@ -287,7 +287,7 @@ struct OwnedTensor[
     var tensor: DynamicTensor[Self.dtype, Self.rank]
     var storage: AnyAsyncValueRef
 
-    fn __init__(
+    def __init__(
         out self,
         tensor: DynamicTensor[Self.dtype, Self.rank],
         var storage: AnyAsyncValueRef,
@@ -301,7 +301,7 @@ struct OwnedTensor[
         self.tensor = tensor
         self.storage = storage^
 
-    fn unsafe_ptr(self) -> Pointer[Scalar[Self.dtype], MutAnyOrigin]:
+    def unsafe_ptr(self) -> Pointer[Scalar[Self.dtype], MutAnyOrigin]:
         """Returns the view's raw device data pointer.
 
         Returns:
@@ -309,7 +309,7 @@ struct OwnedTensor[
         """
         return self.tensor.unsafe_ptr()
 
-    fn shape(self) -> IndexList[Self.rank]:
+    def shape(self) -> IndexList[Self.rank]:
         """Returns the tensor view's shape.
 
         Returns:
@@ -317,7 +317,7 @@ struct OwnedTensor[
         """
         return self.tensor.shape()
 
-    fn bytecount(self) -> Int:
+    def bytecount(self) -> Int:
         """Returns the tensor view's size in bytes.
 
         Returns:
@@ -325,7 +325,7 @@ struct OwnedTensor[
         """
         return self.tensor.bytecount()
 
-    fn take_storage(deinit self) -> AnyAsyncValueRef:
+    def take_storage(deinit self) -> AnyAsyncValueRef:
         """Hands the owning storage handle to the pack site, consuming self.
 
         Returns:
@@ -333,7 +333,7 @@ struct OwnedTensor[
         """
         return self.storage^
 
-    fn async_pack(self) -> AnyAsyncValueRef:
+    def async_pack(self) -> AnyAsyncValueRef:
         """Packs the tensor into a freshly allocated `AsyncValue`.
 
         The tensor analogue of `OwnedByteBuffer.async_pack`: builds a new
@@ -363,7 +363,7 @@ struct OwnedTensor[
         )
         return AnyAsyncValueRef(handle)
 
-    fn write_graph_key(self, mut writer: Some[Writer]):
+    def write_graph_key(self, mut writer: Some[Writer]):
         comptime assert not (
             Self.mut and Self.host
         ), "a device-graph input cannot be both mutable and host-resident"
@@ -391,7 +391,7 @@ struct OwnedTensor[
             else:
                 writer.write(t"Tensor({self.dtype}, {self.shape()})")
 
-    fn allocate_stable(self, mut builder: DeviceGraphBuilder) raises -> Self:
+    def allocate_stable(self, mut builder: DeviceGraphBuilder) raises -> Self:
         comptime assert not (
             Self.mut and Self.host
         ), "a device-graph input cannot be both mutable and host-resident"
@@ -446,12 +446,12 @@ struct OwnedTensor[
 
 
 @export
-fn empty_destructor(ptr: Pointer[UInt8, MutUntrackedOrigin]) abi("Mojo"):
+def empty_destructor(ptr: Pointer[UInt8, MutUntrackedOrigin]) abi("Mojo"):
     pass
 
 
 @inline(.never)
-fn unpack_state_ctx(
+def unpack_state_ctx(
     async_ref: AnyAsyncValueRef,
 ) -> StateContext:
     var ptr = external_call[
@@ -463,7 +463,7 @@ fn unpack_state_ctx(
 
 
 @inline(.never)
-fn unpack_device_ctx(
+def unpack_device_ctx(
     async_ref: AnyAsyncValueRef,
 ) -> DeviceContext:
     var ptr = external_call[
@@ -475,7 +475,7 @@ fn unpack_device_ctx(
 
 
 @inline(.never)
-fn unpack_buffer_ref(
+def unpack_buffer_ref(
     async_ref: AnyAsyncValueRef,
 ) -> OwnedByteBuffer:
     var value = async_ref.get_handle()
@@ -492,7 +492,7 @@ fn unpack_buffer_ref(
 
 
 @inline(.never)
-fn unpack_tensor[
+def unpack_tensor[
     buffer_rank: Int,
     tensor_rank: Int,
     dtype: DType,
@@ -523,7 +523,7 @@ fn unpack_tensor[
 
 
 @inline(.never)
-fn unpack_tensor_spec[
+def unpack_tensor_spec[
     spec_rank: Int
 ](async_ref: AnyAsyncValueRef) -> IndexList[spec_rank]:
     var storage = Array[Int, spec_rank](uninitialized=True)
@@ -540,7 +540,7 @@ fn unpack_tensor_spec[
 
 
 @inline(.always)
-fn get_buffer_data(
+def get_buffer_data(
     buffer: MutByteBuffer,
 ) -> Pointer[Int8, MutAnyOrigin]:
     return buffer.unsafe_ptr()
@@ -553,7 +553,7 @@ fn get_buffer_data(
 
 @register_internal("mgp.tensor.create")
 @inline(.never)
-fn mgp_tensor_create[
+def mgp_tensor_create[
     spec_rank: Int,
     buffer_rank: Int,
     dtype: DType,
@@ -587,7 +587,7 @@ fn mgp_tensor_create[
 
 @register_internal("mgp.device_graph.stable.tensor")
 @inline(.never)
-fn mgp_device_graph_stable_tensor[
+def mgp_device_graph_stable_tensor[
     spec_rank: Int,
     buffer_rank: Int,
     dtype: DType,
@@ -628,7 +628,7 @@ fn mgp_device_graph_stable_tensor[
 
 @register_internal("mgp.tensor.extract.tensor_spec")
 @inline(.never)
-fn mgp_tensor_extract_tensor_spec[
+def mgp_tensor_extract_tensor_spec[
     tensor_rank: Int,
     buffer_rank: Int,
     dtype: DType,
@@ -643,7 +643,7 @@ fn mgp_tensor_extract_tensor_spec[
 
 @register_internal("mgp.tensor.extract.buffer")
 @inline(.never)
-fn mgp_tensor_extract_buffer[
+def mgp_tensor_extract_buffer[
     buffer_rank: Int,
     dtype: DType,
 ](tensor: OwnedTensor[dtype, buffer_rank, _, _]) -> OwnedByteBuffer:
@@ -658,7 +658,7 @@ fn mgp_tensor_extract_buffer[
 
 @register_internal("mgp.tensor.slice")
 @inline(.never)
-fn mgp_tensor_slice[
+def mgp_tensor_slice[
     rank: Int,
     dtype: DType,
 ](
@@ -728,7 +728,7 @@ fn mgp_tensor_slice[
 
 @register_internal("mgp.buffer.alloc")
 @inline(.never)
-fn mgp_buffer_alloc(
+def mgp_buffer_alloc(
     byte_size: Int, dev_context: DeviceContext
 ) raises -> OwnedByteBuffer:
     # Default to alignment of 0 which means kPreferredMemoryAlignment if cRawAlign is kUnknownSize (SizeUtils.h).
@@ -740,7 +740,7 @@ fn mgp_buffer_alloc(
 
 @register_internal("mgp.device_graph.alloc")
 @inline(.never)
-fn mgp_device_graph_alloc[
+def mgp_device_graph_alloc[
     is_host: Bool
 ](byte_size: Int, builder: DeviceGraphBuilder) raises -> OwnedByteBuffer:
     return {builder.create_buffer[.int8](byte_size, is_host=is_host)}
@@ -748,7 +748,7 @@ fn mgp_device_graph_alloc[
 
 @register_internal("mgp.buffer.constant")
 @export
-fn mgp_buffer_constant(
+def mgp_buffer_constant(
     resource_ptr: OpaquePointer[MutAnyOrigin],
     resource_bytecount: Int,
 ) abi("Mojo") -> OwnedByteBuffer:
@@ -763,7 +763,7 @@ fn mgp_buffer_constant(
 
 
 @inline(.never)
-fn fill_buffer[dtype: DType](buf: MutByteBuffer, *vals: Int):
+def fill_buffer[dtype: DType](buf: MutByteBuffer, *vals: Int):
     var ptr = buf.unsafe_ptr().unsafe_bitcast[Scalar[dtype]]()
     var offset: Int = 0
     for val in vals:
@@ -773,7 +773,7 @@ fn fill_buffer[dtype: DType](buf: MutByteBuffer, *vals: Int):
 
 @register_internal("mgp.buffer.set_with_index")
 @inline(.never)
-fn mgp_buffer_set_with_index[
+def mgp_buffer_set_with_index[
     bDevice: StaticString
 ](buffer: OwnedByteBuffer, *vals: Int) raises:
     assert is_cpu[bDevice](), "set_with_index can only work on cpu buffers"
@@ -794,7 +794,7 @@ fn mgp_buffer_set_with_index[
 
 @register_internal("mgp.buffer.to_bool")
 @inline(.never)
-fn mgp_buffer_to_bool[bDevice: StaticString](buffer: OwnedByteBuffer) -> Bool:
+def mgp_buffer_to_bool[bDevice: StaticString](buffer: OwnedByteBuffer) -> Bool:
     assert is_cpu[bDevice](), "to_bool can only work on cpu buffers"
     var bufSize = buffer.size()
     assert bufSize == 1, "buffer size must be a size of 1"
@@ -803,7 +803,7 @@ fn mgp_buffer_to_bool[bDevice: StaticString](buffer: OwnedByteBuffer) -> Bool:
 
 @register_internal("mgp.buffer.to_index")
 @inline(.never)
-fn mgp_buffer_to_index(
+def mgp_buffer_to_index(
     buffer: OwnedByteBuffer,
 ) raises -> Int:
     var bufSize = buffer.size()
@@ -819,7 +819,7 @@ fn mgp_buffer_to_index(
 
 @register_internal("mgp.buffer.slice")
 @inline(.never)
-fn mgp_buffer_slice(
+def mgp_buffer_slice(
     buffer: OwnedByteBuffer, offset: Int, size: Int, dev_context: DeviceContext
 ) raises -> OwnedByteBuffer:
     """Returns a sub-buffer view of `buffer` at byte `offset` for `size` bytes.
@@ -850,7 +850,7 @@ fn mgp_buffer_slice(
 
 @register_internal("mgp.buffer.bulk_slice")
 @inline(.never)
-fn mgp_buffer_bulk_slice[
+def mgp_buffer_bulk_slice[
     N: Int,
     //,
 ](
@@ -901,7 +901,7 @@ fn mgp_buffer_bulk_slice[
 
 @register_internal("mgp.buffer.plan")
 @inline(.never)
-fn mgp_buffer_plan[
+def mgp_buffer_plan[
     num_static_sizes: Int,
     num_runtime_sizes: Int,
     //,
@@ -945,7 +945,7 @@ fn mgp_buffer_plan[
         - offsets: Offsets for each allocation (static_sizes first, then runtime_sizes).
     """
 
-    fn compute_static_allocations(
+    def compute_static_allocations(
         out result: BufferPlanState[
             alignments,
             can_share,
@@ -974,7 +974,7 @@ fn mgp_buffer_plan[
 
 @register_internal("mgp.buffer.concat")
 @inline(.never)
-fn mgp_buffer_concat[
+def mgp_buffer_concat[
     bDevice: StaticString
 ](
     output: OwnedByteBuffer,
@@ -1001,7 +1001,7 @@ fn mgp_buffer_concat[
 
 @register_internal("mgp.buffer.device_to_host")
 @inline(.never)
-fn mgp_buffer_device_to_host[
+def mgp_buffer_device_to_host[
     cOtherDevice: StaticString,
     dHostDevice: StaticString,
 ](
@@ -1023,7 +1023,7 @@ fn mgp_buffer_device_to_host[
 
 @register_internal("mgp.buffer.device_to_device")
 @inline(.never)
-fn mgp_buffer_device_to_device[
+def mgp_buffer_device_to_device[
     cSrcDevice: StaticString,
     dDstDevice: StaticString,
 ](
@@ -1054,7 +1054,7 @@ fn mgp_buffer_device_to_device[
 
 
 @inline(.never)
-fn _memset_buffer[
+def _memset_buffer[
     dtype: DType, bDevice: StaticString
 ](
     buffer: OwnedByteBuffer, val: Scalar[dtype], dev_context: DeviceContext
@@ -1094,7 +1094,7 @@ fn _memset_buffer[
 
 @register_internal("mgp.buffer.memset")
 @inline(.never)
-fn mgp_buffer_memset[
+def mgp_buffer_memset[
     bDevice: StaticString
 ](
     buffer: OwnedByteBuffer,
@@ -1148,7 +1148,7 @@ fn mgp_buffer_memset[
 
 @register_internal("mgp.buffer.host_to_device")
 @inline(.never)
-fn mgp_buffer_host_to_device[
+def mgp_buffer_host_to_device[
     cHostDevice: StaticString,
     dOtherDevice: StaticString,
 ](
@@ -1170,19 +1170,19 @@ fn mgp_buffer_host_to_device[
 
 @register_internal("mgp.int.cache")
 @inline(.never)
-fn mgp_int_cache[bIntSlot: UInt64](ctx: StateContext, value: Int):
+def mgp_int_cache[bIntSlot: UInt64](ctx: StateContext, value: Int):
     ctx.cache_int(Int(bIntSlot), value)
 
 
 @register_internal("mgp.int.get_cached")
 @inline(.never)
-fn mgp_int_get_cached(ctx: StateContext, buffer_slot: Int) -> Int:
+def mgp_int_get_cached(ctx: StateContext, buffer_slot: Int) -> Int:
     return ctx.get_cached_int(buffer_slot)
 
 
 @register_internal("mgp.buffer.get_size")
 @inline(.never)
-fn mgp_buffer_get_size(
+def mgp_buffer_get_size(
     buf: OwnedByteBuffer,
 ) -> Int:
     return buf.size()
@@ -1195,7 +1195,7 @@ fn mgp_buffer_get_size(
 
 @register_internal("mgp.tensor_spec.create")
 @inline(.never)
-fn mgp_tensor_spec_create[
+def mgp_tensor_spec_create[
     aRawDims: IntTuple,
     aRawDimsRank: Int,
 ](*runtimeDims: Int) -> IndexList[aRawDimsRank]:
@@ -1214,7 +1214,7 @@ fn mgp_tensor_spec_create[
 
 @register_internal("mgp.tensor_spec.get_dim")
 @inline(.never)
-fn mgp_tensor_spec_get_dim[
+def mgp_tensor_spec_get_dim[
     spec_rank: Int, axis: UInt64
 ](spec: IndexList[spec_rank]) -> Int:
     comptime assert axis < UInt64(
@@ -1229,20 +1229,20 @@ fn mgp_tensor_spec_get_dim[
 
 
 @export
-fn mgp_device_context_destroy(dev_ctx: DeviceContext) abi("Mojo"):
+def mgp_device_context_destroy(dev_ctx: DeviceContext) abi("Mojo"):
     # DeviceContext is refcounted, we don't need to explicitly destroy it
     pass
 
 
 @register_internal("mgp.sync")
 @inline(.never)
-fn mgp_sync(ctx: StateContext, dev_ctx: DeviceContext) raises:
+def mgp_sync(ctx: StateContext, dev_ctx: DeviceContext) raises:
     dev_ctx.synchronize()
 
 
 @register_internal("mgp.device_wait")
 @inline(.never)
-fn mgp_device_wait(
+def mgp_device_wait(
     ctx: StateContext,
     waiting_dev_ctx: DeviceContext,
     signaling_dev_ctx: DeviceContext,
@@ -1255,7 +1255,7 @@ fn mgp_device_wait(
 
 @register_internal("mgp.debug.print")
 @inline(.never)
-fn mgp_debug_print[
+def mgp_debug_print[
     aDebugString: StaticString,
     bLabel: StaticString,
 ](ctx: StateContext) raises:
@@ -1267,7 +1267,7 @@ fn mgp_debug_print[
 
 @register_internal("mgp.debug.print.int")
 @inline(.never)
-fn mgp_debug_print_int[
+def mgp_debug_print_int[
     aLabel: StaticString,
 ](ctx: StateContext, value: Int):
     var prefix = String()
@@ -1278,7 +1278,7 @@ fn mgp_debug_print_int[
 
 @register_internal("mgp.debug.tensor.print")
 @inline(.never)
-fn mgp_debug_tensor_print[
+def mgp_debug_tensor_print[
     spec_rank: Int,
     dtype: DType,
 ](
@@ -1304,7 +1304,7 @@ fn mgp_debug_tensor_print[
 
 
 @inline(.always)
-fn get_simd_width_for_dtypes[
+def get_simd_width_for_dtypes[
     dtypes: StaticTuple[DType, _], target: StaticString
 ]() -> Int:
     comptime assert dtypes.size > 0
@@ -1320,7 +1320,7 @@ fn get_simd_width_for_dtypes[
 # TODO: this should take IOSpec as a param -- will require graph compiler changes
 # Used by the graph compiler to construct tensors from MGP repr. of tensor
 @inline(.always)
-fn to_managed_tensor_slice[
+def to_managed_tensor_slice[
     dtype: DType, rank: Int, mut: Bool, input: IO
 ](
     data: Pointer[Scalar[dtype], MutAnyOrigin],
@@ -1346,7 +1346,7 @@ fn to_managed_tensor_slice[
 
 # Extract a scalar from a managed tensor slice.
 @inline(.always)
-fn _get_scalar_from_managed_tensor_slice[
+def _get_scalar_from_managed_tensor_slice[
     dtype: DType,
 ](tensor: ManagedTensorSlice[dtype=dtype, ...]) -> Scalar[dtype]:
     # Assumes that tensor is on the host!
@@ -1426,7 +1426,7 @@ struct StateContext(ImplicitlyCopyable, RegisterPassable):
     var _handle: StateContextRef
 
     @inline(.always)
-    fn __init__(out self, handle: StateContextRef):
+    def __init__(out self, handle: StateContextRef):
         """Builds the handle from the underlying C pointer.
 
         Args:
@@ -1435,7 +1435,7 @@ struct StateContext(ImplicitlyCopyable, RegisterPassable):
         self._handle = handle
 
     @inline(.always)
-    fn cache_int(self, slot: Int, value: Int):
+    def cache_int(self, slot: Int, value: Int):
         """Caches an integer value in the state slot at the given index.
 
         Args:
@@ -1447,7 +1447,7 @@ struct StateContext(ImplicitlyCopyable, RegisterPassable):
         )
 
     @inline(.always)
-    fn get_cached_int(self, slot: Int) -> Int:
+    def get_cached_int(self, slot: Int) -> Int:
         """Returns the integer value cached in the state slot at the given index.
 
         Args:
@@ -1459,7 +1459,7 @@ struct StateContext(ImplicitlyCopyable, RegisterPassable):
         return external_call["MGP_RT_GetCachedInt", Int](slot, self._handle)
 
     @inline(.always)
-    fn get_cached_buffer(
+    def get_cached_buffer(
         self, slot: Int
     ) -> Tuple[MutByteBuffer, AnyAsyncValueRef]:
         """Returns a reference to the buffer cached in the given state slot.
@@ -1492,7 +1492,7 @@ struct StateContext(ImplicitlyCopyable, RegisterPassable):
         return {buffer, AnyAsyncValueRef(handle=async_value)}
 
     @inline(.always)
-    fn get_device_graph_cache(
+    def get_device_graph_cache(
         self,
     ) -> ref[MutUntrackedOrigin] DeviceGraphCache:
         """Returns the device graph cache, creating it on first use.
@@ -1508,7 +1508,7 @@ struct StateContext(ImplicitlyCopyable, RegisterPassable):
         # Allocating and initializing in one step keeps creation indivisible, so
         # the state context can never publish storage that is not yet a usable
         # `DeviceGraphCache`.
-        fn create() -> Pointer[DeviceGraphCache, MutUntrackedOrigin]:
+        def create() -> Pointer[DeviceGraphCache, MutUntrackedOrigin]:
             # Leaked because the state context takes over ownership; `destroy`
             # below pairs the pointer back up with this layout to release it.
             var cache = OwnedPointer(value=DeviceGraphCache())
@@ -1516,7 +1516,7 @@ struct StateContext(ImplicitlyCopyable, RegisterPassable):
 
         # The corresponding desructor function. Convert the raw pointer back to
         # an OwnedPointer for destruction.
-        fn destroy(cache: Pointer[DeviceGraphCache, MutUntrackedOrigin]):
+        def destroy(cache: Pointer[DeviceGraphCache, MutUntrackedOrigin]):
             _ = OwnedPointer(unsafe_from_raw_pointer=cache)
 
         return external_call[
@@ -1532,13 +1532,13 @@ struct StateContext(ImplicitlyCopyable, RegisterPassable):
 
 @register_internal("mogg.as_scalar")
 @inline(.always)
-fn mogg_as_scalar(tensor: ManagedTensorSlice) -> Scalar[tensor.dtype]:
+def mogg_as_scalar(tensor: ManagedTensorSlice) -> Scalar[tensor.dtype]:
     return _get_scalar_from_managed_tensor_slice(tensor)
 
 
 @register_internal("mogg.async.unpack")
 @inline(.never)
-fn mogg_async_unpack[
+def mogg_async_unpack[
     T: TrivialRegisterPassable
 ](async_ref: AnyAsyncValueRef) -> T:
     """
@@ -1556,29 +1556,29 @@ fn mogg_async_unpack[
 # ===-----------------------------------------------------------------------===#
 
 
-fn mogg_async_pack_value(data: Int) -> AnyAsyncValueRef:
+def mogg_async_pack_value(data: Int) -> AnyAsyncValueRef:
     """Packs an `Int` into a fresh async value."""
     return create_index_async_value(data)
 
 
-fn mogg_async_pack_value(data: Int64) -> AnyAsyncValueRef:
+def mogg_async_pack_value(data: Int64) -> AnyAsyncValueRef:
     """Packs an `Int64` into a fresh async value."""
     return create_si64_async_value(data)
 
 
-fn mogg_async_pack_value(data: Bool) -> AnyAsyncValueRef:
+def mogg_async_pack_value(data: Bool) -> AnyAsyncValueRef:
     """Packs a `Bool` into a fresh async value."""
     return create_i1_async_value(data)
 
 
-fn mogg_async_pack_value[
+def mogg_async_pack_value[
     spec_rank: Int
 ](data: IndexList[spec_rank]) -> AnyAsyncValueRef:
     """Packs an `IndexList` into a fresh async value."""
     return create_tensor_spec_async_value(data)
 
 
-fn mogg_async_pack_value(var data: OwnedByteBuffer) -> AnyAsyncValueRef:
+def mogg_async_pack_value(var data: OwnedByteBuffer) -> AnyAsyncValueRef:
     """Packs an `OwnedByteBuffer` into a fresh `AsyncValue[TensorBufferRef]`."""
     var ptr = data.unsafe_ptr()
     var n = data.size()
@@ -1594,7 +1594,7 @@ fn mogg_async_pack_value(var data: OwnedByteBuffer) -> AnyAsyncValueRef:
     return AnyAsyncValueRef(handle=handle)
 
 
-fn mogg_async_pack_owned_tensor_value[
+def mogg_async_pack_owned_tensor_value[
     spec_rank: Int,
 ](var data: OwnedTensor) -> AnyAsyncValueRef:
     """Packs an `OwnedTensor` into a fresh `AsyncValue[Tensor]`."""
@@ -1620,7 +1620,7 @@ fn mogg_async_pack_owned_tensor_value[
     return AnyAsyncValueRef(handle=handle)
 
 
-fn mogg_async_pack_value(var data: DeviceGraph) -> AnyAsyncValueRef:
+def mogg_async_pack_value(var data: DeviceGraph) -> AnyAsyncValueRef:
     """Packs a `DeviceGraph` into a fresh `AsyncValue[DeviceGraphRef]`."""
     # AsyncValue *MGP_RT_CreateAsyncDeviceGraphRefByTakingHandle(
     #     DeviceGraph *handle)
@@ -1631,7 +1631,7 @@ fn mogg_async_pack_value(var data: DeviceGraph) -> AnyAsyncValueRef:
     return AnyAsyncValueRef(handle=handle)
 
 
-fn mogg_async_pack_value(
+def mogg_async_pack_value(
     var data: Some[Movable & Deinitable],
 ) -> AnyAsyncValueRef:
     """Packs a generic Mojo value into a fresh `AsyncValue[MojoValue]`.
@@ -1643,7 +1643,7 @@ fn mogg_async_pack_value(
     comptime Type = type_of(data)
 
     @inline(.nodebug)
-    fn erased_destructor(ptr: Pointer[UInt8, MutUntrackedOrigin]):
+    def erased_destructor(ptr: Pointer[UInt8, MutUntrackedOrigin]):
         ptr.unsafe_bitcast[Type]().unsafe_deinit_pointee()
 
     var dst_ptr = external_call[
@@ -1661,7 +1661,7 @@ fn mogg_async_pack_value(
     return AnyAsyncValueRef(handle=handle)
 
 
-fn mogg_async_ready_value() -> AnyAsyncValueRef:
+def mogg_async_ready_value() -> AnyAsyncValueRef:
     """Returns a fresh chain `AsyncValue`."""
     var handle = external_call[
         "MGP_RT_CreateAsync_chain", _AsyncValuePtr[mut=True]
@@ -1669,7 +1669,7 @@ fn mogg_async_ready_value() -> AnyAsyncValueRef:
     return AnyAsyncValueRef(handle=handle)
 
 
-fn mogg_async_error_value(
+def mogg_async_error_value(
     err: Error, source_notes: String = ""
 ) -> AnyAsyncValueRef:
     """Returns a fresh error `AsyncValue`."""
@@ -1685,7 +1685,7 @@ fn mogg_async_error_value(
     return AnyAsyncValueRef(handle=handle)
 
 
-fn mogg_assign_async_value(
+def mogg_assign_async_value(
     slot: AnyAsyncValueRefPtr, var value: AnyAsyncValueRef
 ):
     """Assigns `value` to the async output slot."""
@@ -1697,7 +1697,7 @@ fn mogg_assign_async_value(
 
 @register_internal("mogg.tensor.__init__")
 @inline(.always)
-fn mogg_tensor_init[
+def mogg_tensor_init[
     LayoutType: TensorLayout,
     //,
     dtype: DType,
@@ -1728,7 +1728,7 @@ fn mogg_tensor_init[
 
 @register_internal("mogg.tensor.__init__.stable")
 @inline(.always)
-fn mogg_stable_tensor_init[
+def mogg_stable_tensor_init[
     LayoutType: TensorLayout,
     //,
     dtype: DType,
@@ -1768,7 +1768,7 @@ fn mogg_stable_tensor_init[
 
 @register_internal("mogg.async.join")
 @inline(.never)
-fn mogg_async_check_task_error(mut error: Optional[Error]) raises:
+def mogg_async_check_task_error(mut error: Optional[Error]) raises:
     """Raises the captured error from an async task, if present.
 
     Raises:
@@ -1780,7 +1780,7 @@ fn mogg_async_check_task_error(mut error: Optional[Error]) raises:
 
 @register_internal("mogg.raise")
 @inline(.never)
-fn mogg_format_kernel_error(
+def mogg_format_kernel_error(
     kernel_name: String,
     error: Error,
     fusion_info: String = "",
@@ -1806,7 +1806,7 @@ fn mogg_format_kernel_error(
 
 @register_internal("mogg.format_region_error")
 @inline(.never)
-fn mogg_format_region_error(
+def mogg_format_region_error(
     region_name: String,
     error: Error,
 ) -> Error:
@@ -1824,7 +1824,7 @@ fn mogg_format_region_error(
 
 @register_internal("mogg.tensor.reshape")
 @inline(.always)
-fn reshape_contiguous_buffer[
+def reshape_contiguous_buffer[
     static_layout: TensorLayout, new_rank: Int
 ](
     buffer: ManagedTensorSlice,
@@ -1850,7 +1850,7 @@ fn reshape_contiguous_buffer[
 
 @register_internal("mgp.buffer.get_cached")
 @inline(.never)
-fn mgp_buffer_get_cached(
+def mgp_buffer_get_cached(
     ctx: StateContext,
     buffer_slot: Int,
 ) -> OwnedByteBuffer:
@@ -1865,7 +1865,7 @@ fn mgp_buffer_get_cached(
 
 @register_internal("mgp.assert")
 @inline(.never)
-fn mgp_assert(
+def mgp_assert(
     cond: Bool, msg_ptr: Pointer[mut=False, Byte, _], msg_len: Int
 ) raises:
     """
@@ -1875,7 +1875,7 @@ fn mgp_assert(
         raise Error(pack_string_res(msg_ptr, msg_len))
 
 
-fn all_zeros(indices: IndexList) -> Bool:
+def all_zeros(indices: IndexList) -> Bool:
     comptime for i in range(indices.size):
         if indices[i] != 0:
             return False
@@ -1888,7 +1888,7 @@ fn all_zeros(indices: IndexList) -> Bool:
 
 
 @inline(.always)
-fn _reshape_num_non_ones(shape: IntTuple, upto: Int) -> Int:
+def _reshape_num_non_ones(shape: IntTuple, upto: Int) -> Int:
     # Count of non-1 dims in shape[0:upto].
     var n = 0
     for i in range(upto):
@@ -1898,7 +1898,7 @@ fn _reshape_num_non_ones(shape: IntTuple, upto: Int) -> Int:
 
 
 @inline(.always)
-fn _reshape_nth_non_one_pos(shape: IntTuple, k: Int) -> Int:
+def _reshape_nth_non_one_pos(shape: IntTuple, k: Int) -> Int:
     # Position of the k-th (0-indexed) non-1 dim in shape.
     var count = 0
     for i in range(len(shape)):
@@ -1910,7 +1910,7 @@ fn _reshape_nth_non_one_pos(shape: IntTuple, k: Int) -> Int:
 
 
 @inline(.always)
-fn _reshape_same_dropping_ones(a: IntTuple, b: IntTuple) -> Bool:
+def _reshape_same_dropping_ones(a: IntTuple, b: IntTuple) -> Bool:
     # True iff a and b have identical non-1 dims in the same order, i.e. the
     # reshape only inserts/removes size-1 dims. Bounded loop (comptime-safe):
     # each iteration consumes at least one non-1 dim from each side.
@@ -1931,7 +1931,7 @@ fn _reshape_same_dropping_ones(a: IntTuple, b: IntTuple) -> Bool:
 
 
 @inline(.always)
-fn _reshape_common_prefix(a: IntTuple, b: IntTuple) -> Int:
+def _reshape_common_prefix(a: IntTuple, b: IntTuple) -> Int:
     # Length of the leading run of dims STATICALLY equal in both shapes. A
     # dynamic dim (`-1`, `UNKNOWN_VALUE`) never matches -- two distinct dynamic
     # dims both print as -1 but are not known equal -- so it ends the run.
@@ -1947,7 +1947,7 @@ fn _reshape_common_prefix(a: IntTuple, b: IntTuple) -> Int:
 
 
 @inline(.always)
-fn _reshape_common_suffix(a: IntTuple, b: IntTuple, avoid: Int) -> Int:
+def _reshape_common_suffix(a: IntTuple, b: IntTuple, avoid: Int) -> Int:
     # Length of the trailing run of dims statically equal in both shapes, not
     # overlapping the `avoid` dims already claimed as a common prefix.
     var la = len(a)
@@ -1964,7 +1964,7 @@ fn _reshape_common_suffix(a: IntTuple, b: IntTuple, avoid: Int) -> Int:
 
 
 @inline(.always)
-fn _reshape_num_dynamic_non_ones(shape: IntTuple) -> Int:
+def _reshape_num_dynamic_non_ones(shape: IntTuple) -> Int:
     # Count of dynamic (`-1`, `UNKNOWN_VALUE`) dims among the non-1 dims.
     var n = 0
     for i in range(len(shape)):
@@ -1975,7 +1975,7 @@ fn _reshape_num_dynamic_non_ones(shape: IntTuple) -> Int:
 
 
 @inline(.always)
-fn _reshape_static_index_list[rank: Int, shape: IntTuple]() -> IndexList[rank]:
+def _reshape_static_index_list[rank: Int, shape: IntTuple]() -> IndexList[rank]:
     # The comptime `shape` as a runtime `IndexList` (a dynamic dim becomes -1).
     # Only used as the default when a caller omits the runtime shape, which the
     # graph compiler does exactly when the shape is fully static, so no -1
@@ -1988,7 +1988,7 @@ fn _reshape_static_index_list[rank: Int, shape: IntTuple]() -> IndexList[rank]:
 
 @register_internal("mogg.index.reshape")
 @inline(.always)
-fn mogg_index_reshape[
+def mogg_index_reshape[
     from_rank: Int,
     //,
     to_rank: Int,
@@ -2096,7 +2096,7 @@ fn mogg_index_reshape[
 
 @register_internal("mogg.index.slice.select")
 @inline(.always)
-fn mogg_index_slice_select[
+def mogg_index_slice_select[
     rank: Int,
     //,
     static_starts: IntTuple,
@@ -2191,7 +2191,7 @@ fn mogg_index_slice_select[
 
 @register_internal("pop.select")
 @inline(.always)
-fn select[
+def select[
     T: TrivialRegisterPassable
 ](cond: Bool, true_case: T, false_case: T) -> T:
     if cond:
@@ -2202,7 +2202,7 @@ fn select[
 
 @register_internal("pop.simd.select")
 @inline(.always)
-fn simd_select[
+def simd_select[
     T: TrivialRegisterPassable
 ](cond: Bool, true_case: T, false_case: T) -> T:
     return select(cond, true_case, false_case)
@@ -2214,7 +2214,7 @@ fn simd_select[
 
 
 @inline(.never)
-fn foreach[
+def foreach[
     dtype: DType,
     rank: Int,
     //,
@@ -2257,7 +2257,7 @@ fn foreach[
     # The wrapper captures `func` (passed by value) and `tensor` so the
     # store can route through `_fused_store` when output-store fusion is
     # present.
-    fn wrapper[
+    def wrapper[
         width: Int, alignment: Int = 1
     ](index: Coord) {var func^, var tensor}:
         var idx = rebind[IndexList[rank]](coord_to_index_list(index))
@@ -2272,7 +2272,7 @@ fn foreach[
 
 
 @register_internal("mogg.call.foreach")
-fn _foreach[
+def _foreach[
     Lambda: ImplicitlyCopyable
     & RegisterPassable
     & def[width: Int, alignment: Int = 1](Coord) -> None,
@@ -2330,7 +2330,7 @@ comptime _MoggSliceStrideTypes[
 ]()
 
 
-fn _dense_row_major_anchor_stride(
+def _dense_row_major_anchor_stride(
     rank: Int, shape: IntTuple, strides: IntTuple
 ) -> Int:
     """Returns a stride that every dynamic stride of this layout is a whole
@@ -2363,7 +2363,7 @@ fn _dense_row_major_anchor_stride(
     return anchor
 
 
-fn _mogg_slice_view_alignment[
+def _mogg_slice_view_alignment[
     rank: Int,
     dtype: DType,
     input_shape: IntTuple,
@@ -2432,7 +2432,7 @@ fn _mogg_slice_view_alignment[
 
 
 @register_internal("mogg.tensor.create.slice")
-fn mogg_tensor_create_slice[
+def mogg_tensor_create_slice[
     dtype: DType,
     rank: Int,
     start_type: DType,
@@ -2510,7 +2510,7 @@ fn mogg_tensor_create_slice[
     }
 
 
-fn _mogg_broadcast_view_strides[
+def _mogg_broadcast_view_strides[
     out_rank: Int,
     in_rank: Int,
     input_shape: IntTuple,
@@ -2539,7 +2539,7 @@ fn _mogg_broadcast_view_strides[
 
 
 @register_internal("mogg.tensor.create.broadcast")
-fn mogg_tensor_create_broadcast[
+def mogg_tensor_create_broadcast[
     dtype: DType,
     in_rank: Int,
     //,
@@ -2594,7 +2594,7 @@ fn mogg_tensor_create_broadcast[
 
 
 @register_internal("mogg.tensor.create.reshape")
-fn mogg_tensor_create_reshape[
+def mogg_tensor_create_reshape[
     dtype: DType,
     in_rank: Int,
     out_rank: Int,
@@ -2679,7 +2679,7 @@ comptime _MoggTransposeStrideTypes[
 
 
 @register_internal("mogg.tensor.create.transpose")
-fn mogg_tensor_create_transpose[
+def mogg_tensor_create_transpose[
     dtype: DType,
     rank: Int,
     perm_type: DType,
@@ -2809,7 +2809,7 @@ struct _ElementwiseFusionTileAdapter[
     ]
 
     @inline(.always)
-    fn __call__(self) capturing:
+    def __call__(self) capturing:
         # One block per output tile: `block_idx.(y, x)` selects the tile row and
         # column. Carried into the kernel as a closure (the adapter is not
         # `DevicePassable`, so its captures cross via the same mechanism
@@ -2859,7 +2859,7 @@ struct _ElementwiseFusionTileAdapter[
 
 @register_internal("mogg.call.foreach_tile")
 @inline(.never)
-fn foreach_fusion_tile[
+def foreach_fusion_tile[
     dtype: DType,
     rank: Int,
     //,
@@ -2932,7 +2932,7 @@ fn foreach_fusion_tile[
 
 
 @inline(.never)
-fn foreach_out_func[
+def foreach_out_func[
     dtype: DType,
     rank: Int,
     //,
@@ -2963,7 +2963,7 @@ fn foreach_out_func[
     """
 
     @inline(.always)
-    fn out_func_shim[_width: Int, _alignment: Int = 1](index: Coord) {var}:
+    def out_func_shim[_width: Int, _alignment: Int = 1](index: Coord) {var}:
         var idx = rebind[IndexList[rank]](coord_to_index_list(index))
         out_func[_width](idx)
 
@@ -2978,7 +2978,7 @@ fn foreach_out_func[
 # z is a kernel output, and x a view of the input.
 @doc_hidden
 @inline(.never)
-fn view_copy_impl[
+def view_copy_impl[
     dtype: DType,
     rank: Int,
     InFusion: InputFusion,
@@ -3002,7 +3002,7 @@ fn view_copy_impl[
     assert x.shape() == z.shape(), "runtime shapes not compatible"
 
     @inline(.always)
-    fn func[
+    def func[
         width: Int, element_alignment: Int
     ](idx: IndexList[z.rank]) {var x} -> SIMD[z.dtype, width]:
         return simd_load_from_managed_tensor_slice[

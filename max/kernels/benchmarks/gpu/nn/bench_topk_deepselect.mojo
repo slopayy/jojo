@@ -62,7 +62,7 @@ comptime SLOW_ITERS = 5
 
 
 @inline(.always)
-fn _mix64(x: UInt64) -> UInt64:
+def _mix64(x: UInt64) -> UInt64:
     var z = x
     z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9
     z = (z ^ (z >> 27)) * 0x94D049BB133111EB
@@ -70,12 +70,12 @@ fn _mix64(x: UInt64) -> UInt64:
 
 
 @inline(.always)
-fn _u01(x: UInt64) -> Float32:
+def _u01(x: UInt64) -> Float32:
     return Float32(Float64(_mix64(x) >> 11) * (1.0 / 9007199254740992.0))
 
 
 @inline(.always)
-fn _normal(i: UInt64, seed: UInt64) -> Float32:
+def _normal(i: UInt64, seed: UInt64) -> Float32:
     # Irwin-Hall sum of six uniforms; each term has variance 1/2, hence the
     # scale. Hash-keyed so any thread can produce any element.
     var base = (i + seed * 0x9E3779B97F4A7C15) * UInt64(IH_TERMS)
@@ -85,7 +85,7 @@ fn _normal(i: UInt64, seed: UInt64) -> Float32:
     return (acc - Float32(IH_TERMS) / 2) * IH_SCALE
 
 
-fn _fill_normal_kernel[
+def _fill_normal_kernel[
     dtype: DType, LT: TensorLayout
 ](dst: TileTensor[dtype, LT, MutAnyOrigin], n: Int64, seed: UInt64):
     comptime assert dst.flat_rank == 1
@@ -98,7 +98,7 @@ fn _fill_normal_kernel[
             )
 
 
-fn _fill_normal[
+def _fill_normal[
     dtype: DType
 ](ctx: DeviceContext, buf: DeviceBuffer[dtype], n: Int, seed: UInt64) raises:
     var layout = row_major(n)
@@ -113,7 +113,7 @@ fn _fill_normal[
     )
 
 
-fn _measure[
+def _measure[
     FuncType: def(DeviceContext) raises -> None
 ](
     ctx: DeviceContext,
@@ -135,7 +135,7 @@ fn _measure[
     return Float64(total_ns) / Float64(n) / 1000.0
 
 
-fn _verify[
+def _verify[
     dtype: DType, idx_type: DType
 ](
     ctx: DeviceContext,
@@ -191,7 +191,7 @@ fn _verify[
     return ok
 
 
-fn _report(
+def _report(
     kernel: StaticString,
     dtype: DType,
     idx_type: DType,
@@ -225,7 +225,7 @@ fn _report(
     )
 
 
-fn bench_topk_gpu[
+def bench_topk_gpu[
     dtype: DType, idx_type: DType
 ](
     ctx: DeviceContext,
@@ -246,7 +246,7 @@ fn bench_topk_gpu[
     ctx.synchronize()
 
     @inline(.always)
-    fn launch(c: DeviceContext) raises {imm}:
+    def launch(c: DeviceContext) raises {imm}:
         topk_gpu[sampling=False, largest=True](c, K, in_tt, vals_tt, idxs_tt)
 
     var mean_us = _measure(ctx, launch, flush, iters)
@@ -270,7 +270,7 @@ fn bench_topk_gpu[
     _ = idxs_buf^
 
 
-fn bench_bitonic(
+def bench_bitonic(
     ctx: DeviceContext,
     flush: DeviceBuffer[.uint8],
     rows: Int,
@@ -285,7 +285,7 @@ fn bench_bitonic(
     ctx.synchronize()
 
     @inline(.always)
-    fn launch(c: DeviceContext) raises {imm}:
+    def launch(c: DeviceContext) raises {imm}:
         persistent_topk_block_split[ordered=False, deterministic=False](
             c,
             rebind[ImmPointer[Float32, ImmutAnyOrigin]](in_buf.unsafe_ptr()),
@@ -307,7 +307,7 @@ fn bench_bitonic(
     _ = idxs_buf^
 
 
-fn _run_shape[
+def _run_shape[
     dtype: DType, idx_type: DType
 ](
     ctx: DeviceContext,
@@ -325,7 +325,7 @@ fn _run_shape[
         bench_bitonic(ctx, flush, rows, N, K, iters, verify)
 
 
-fn _sweep[
+def _sweep[
     dtype: DType, idx_type: DType
 ](
     ctx: DeviceContext,
@@ -366,7 +366,7 @@ fn _sweep[
         )
 
 
-fn main() raises:
+def main() raises:
     var kernel = arg_parse("kernel", String("all"))
     var sweep = arg_parse("sweep", String(""))
     var dtype = arg_parse("dtype", String(""))

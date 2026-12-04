@@ -20,7 +20,7 @@ from layout import TileTensor, row_major
 from nn.attention.gpu.mha import mha_splitk_reduce
 
 
-fn test_reduce[
+def test_reduce[
     depth: Int, use_exp2: Bool, partitions: Int = 3
 ](ctx: DeviceContext) raises:
     comptime batches = 2
@@ -105,7 +105,7 @@ fn test_reduce[
         assert_true(isnan(output_host[i]))
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_reduce[32, False](ctx)
         test_reduce[128, True](ctx)

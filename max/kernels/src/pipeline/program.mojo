@@ -84,7 +84,7 @@ struct MMABlockSpec(ImplicitlyCopyable, Movable):
     on both sides as an LLVM machine-scheduler fence."""
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         *,
         mma: OpDesc,
@@ -134,24 +134,24 @@ struct MMABlockSpec(ImplicitlyCopyable, Movable):
         self.wrap_waits_with_sched_barrier = wrap_waits_with_sched_barrier
 
     @inline(.always)
-    fn _has_entry_wait_group(self) -> Bool:
+    def _has_entry_wait_group(self) -> Bool:
         """True if entry_wait or entry_wait_lgkm is present."""
         return self.entry_wait.is_present() or self.entry_wait_lgkm.is_present()
 
     @inline(.always)
-    fn _has_pre_mma_sync_group(self) -> Bool:
+    def _has_pre_mma_sync_group(self) -> Bool:
         """True if a `pre_sync` + barrier section will fire."""
         return self.pre_sync.is_present() or self.pre_mma_barrier
 
     @inline(.always)
-    fn _entry_wait_wrap(self) -> Int:
+    def _entry_wait_wrap(self) -> Int:
         """0 or 2 schedule_barrier ops wrapping the entry_wait group."""
         if self.wrap_waits_with_sched_barrier and self._has_entry_wait_group():
             return 2
         return 0
 
     @inline(.always)
-    fn _pre_mma_sync_wrap(self) -> Int:
+    def _pre_mma_sync_wrap(self) -> Int:
         """0 or 2 schedule_barrier ops wrapping the pre_sync+barrier group."""
         if (
             self.wrap_waits_with_sched_barrier
@@ -161,7 +161,7 @@ struct MMABlockSpec(ImplicitlyCopyable, Movable):
         return 0
 
     @inline(.always)
-    fn _n_pre_barrier_ops(self) -> Int:
+    def _n_pre_barrier_ops(self) -> Int:
         """Count optional ops before the barrier (entry_wait, pre_op_0/1, drain, global loads, pre_sync).
         """
         var n = 0
@@ -191,7 +191,7 @@ struct MMABlockSpec(ImplicitlyCopyable, Movable):
         return n
 
     @inline(.always)
-    fn entry_count(self) -> Int:
+    def entry_count(self) -> Int:
         """Count the number of schedule entries this block will expand to.
 
         With all flags True (the default ping-pong layout), 5 mandatory
@@ -220,7 +220,7 @@ struct MMABlockSpec(ImplicitlyCopyable, Movable):
         return n
 
     @inline(.always)
-    fn mma_position(self) -> Int:
+    def mma_position(self) -> Int:
         """Return the offset of the MMA op within this block's entries."""
         var n = self._n_pre_barrier_ops()
         if self.pre_mma_barrier:
@@ -234,7 +234,7 @@ struct MMABlockSpec(ImplicitlyCopyable, Movable):
         return n
 
     @inline(.always)
-    fn _n_ops_before_barrier_section(self) -> Int:
+    def _n_ops_before_barrier_section(self) -> Int:
         """Count ops emitted before the barrier section.
 
         With `barrier_before_pre_ops=False` (default) the barrier sits
@@ -260,7 +260,7 @@ struct MMABlockSpec(ImplicitlyCopyable, Movable):
         return n
 
     @inline(.always)
-    fn post_barrier_lgkm_position(self) -> Int:
+    def post_barrier_lgkm_position(self) -> Int:
         """Return the offset of the post-barrier wait_lgkm(0) within entries.
 
         Returns -1 if `post_barrier_lgkm` is False or the pre-MMA
@@ -274,7 +274,7 @@ struct MMABlockSpec(ImplicitlyCopyable, Movable):
         return n
 
     @inline(.always)
-    fn expand[N: Int, phase: Phase](self, mut b: EntryBuilder[N, phase]):
+    def expand[N: Int, phase: Phase](self, mut b: EntryBuilder[N, phase]):
         """Expand this block spec into schedule entries via an EntryBuilder.
 
         Emission shape is controlled by two per-block flags:
@@ -302,7 +302,7 @@ struct MMABlockSpec(ImplicitlyCopyable, Movable):
             b.emit(OpDesc.schedule_barrier())
 
         @inline(.always)
-        fn emit_sync_section() {mut b, imm}:
+        def emit_sync_section() {mut b, imm}:
             if self._pre_mma_sync_wrap() > 0:
                 b.emit(OpDesc.schedule_barrier())
             b.emit_if(self.pre_sync)
@@ -314,7 +314,7 @@ struct MMABlockSpec(ImplicitlyCopyable, Movable):
                 b.emit(OpDesc.schedule_barrier())
 
         @inline(.always)
-        fn emit_load_section() {mut b, imm}:
+        def emit_load_section() {mut b, imm}:
             if self.global_before_frag:
                 b.emit_if(self.global_load, self.global_load_prefetch)
                 b.emit_if(self.global_load_1, self.global_load_1_prefetch)
@@ -346,7 +346,7 @@ struct MMABlockSpec(ImplicitlyCopyable, Movable):
             b.emit_flag(OpDesc.schedule_barrier(), self.trailing_sched_barrier)
 
     @inline(.always)
-    fn expand_to_list(self, mut out: List[ScheduleEntry], phase: Phase):
+    def expand_to_list(self, mut out: List[ScheduleEntry], phase: Phase):
         """Expand this block spec by appending to a List.
 
         Emission shape mirrors `expand`; see that method for the per-block
@@ -354,7 +354,7 @@ struct MMABlockSpec(ImplicitlyCopyable, Movable):
         """
 
         @inline(.always)
-        fn _e(
+        def _e(
             mut out: List[ScheduleEntry],
             op: OpDesc,
             phase: Phase,
@@ -468,7 +468,7 @@ struct MMABlockSpec(ImplicitlyCopyable, Movable):
 # =============================================================================
 
 
-fn emit_minimal_barrier_block(
+def emit_minimal_barrier_block(
     block: MMABlockSpec, wrap_waits: Bool, global_before_frag: Bool = False
 ) -> List[OpDesc]:
     """Emit one block in the "minimal-barrier + cross-stage rotation"
@@ -616,7 +616,7 @@ struct PipelineProgram(Copyable, Movable):
     var trailing_barrier: Bool
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self, num_blocks: Int = 0, *, trailing_barrier: Bool = False
     ):
         self.blocks = List[MMABlockSpec]()
@@ -627,7 +627,7 @@ struct PipelineProgram(Copyable, Movable):
         self.trailing_barrier = trailing_barrier
 
     @inline(.always)
-    fn _block_entry_count(self, block_idx: Int) -> Int:
+    def _block_entry_count(self, block_idx: Int) -> Int:
         """Entry count for one block: explicit override if non-empty,
         else the flag-driven template count.
         """
@@ -639,7 +639,7 @@ struct PipelineProgram(Copyable, Movable):
         return self.blocks[block_idx].entry_count()
 
     @inline(.always)
-    fn total_entries(self) -> Int:
+    def total_entries(self) -> Int:
         """Count total schedule entries this program will expand to."""
         var n = 0
         for i in range(len(self.blocks)):
@@ -649,7 +649,7 @@ struct PipelineProgram(Copyable, Movable):
         return n
 
     @inline(.always)
-    fn block_start(self, block_idx: Int) -> Int:
+    def block_start(self, block_idx: Int) -> Int:
         """Return the starting entry index for the given block."""
         var n = 0
         for i in range(block_idx):
@@ -657,7 +657,7 @@ struct PipelineProgram(Copyable, Movable):
         return n
 
     @inline(.always)
-    fn mma_entry(self, block_idx: Int) -> Int:
+    def mma_entry(self, block_idx: Int) -> Int:
         """Return the entry index of the MMA op in the given block.
 
         For explicit-override blocks: scans the op list for the first
@@ -678,7 +678,7 @@ struct PipelineProgram(Copyable, Movable):
         return start + self.blocks[block_idx].mma_position()
 
     @inline(.always)
-    fn expand_to_list(self, phase: Phase) -> List[ScheduleEntry]:
+    def expand_to_list(self, phase: Phase) -> List[ScheduleEntry]:
         """Expand all blocks into a List of schedule entries.
 
         For each block: emit `explicit_blocks[i]` verbatim if non-empty,

@@ -26,7 +26,7 @@ from std.math.polynomial import polynomial_evaluate
 
 
 @inline(.always)
-fn polynomial_evaluate[
+def polynomial_evaluate[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -55,7 +55,7 @@ fn polynomial_evaluate[
 
 
 @inline(.always)
-fn _horner_evaluate[
+def _horner_evaluate[
     dtype: DType,
     width: SIMDLength,
     //,

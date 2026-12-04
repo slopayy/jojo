@@ -49,7 +49,7 @@ struct _block_QK_K:
     comptime quantized_k = 256
 
     @staticmethod
-    fn calc_group_count[group_size: Int]() -> Int:
+    def calc_group_count[group_size: Int]() -> Int:
         return _block_QK_K.quantized_k // group_size
 
 
@@ -99,7 +99,7 @@ struct _packed_bit_array[bit_width: Int, block_m: Int, block_n: Int]:
     """
 
     @inline(.always)
-    fn _pack_int4(mut self, var src_ptr: UnsafePointer[UInt8, ...]):
+    def _pack_int4(mut self, var src_ptr: UnsafePointer[UInt8, ...]):
         comptime assert Self.bit_width == 4
         comptime assert (Self.block_m % (2 * Self._tuple_width)) == 0
 
@@ -125,7 +125,7 @@ struct _packed_bit_array[bit_width: Int, block_m: Int, block_n: Int]:
             src_ptr += Self._packed_stride
 
     @inline(.always)
-    fn _unpack_int4(self, var dst_ptr: UnsafePointer[mut=True, UInt8, _]):
+    def _unpack_int4(self, var dst_ptr: UnsafePointer[mut=True, UInt8, _]):
         comptime assert Self.bit_width == 4
         comptime assert (Self.block_m % (2 * Self._tuple_width)) == 0
 
@@ -153,7 +153,7 @@ struct _packed_bit_array[bit_width: Int, block_m: Int, block_n: Int]:
     #     [ d5 d6 c5 c4 c3 c2 c1 c0 ]
 
     @inline(.always)
-    fn _pack_int6(mut self, var src_ptr: UnsafePointer[UInt8, ...]):
+    def _pack_int6(mut self, var src_ptr: UnsafePointer[UInt8, ...]):
         comptime assert Self.bit_width == 6
         comptime assert (Self.block_m % (4 * Self._tuple_width)) == 0
 
@@ -185,7 +185,7 @@ struct _packed_bit_array[bit_width: Int, block_m: Int, block_n: Int]:
             src_ptr += Self._packed_stride * 4
 
     @inline(.always)
-    fn _unpack_int6[
+    def _unpack_int6[
         zero_point: UInt8
     ](self, var dst_ptr: UnsafePointer[mut=True, UInt8, _]):
         comptime assert Self.bit_width == 6
@@ -220,7 +220,7 @@ struct _packed_bit_array[bit_width: Int, block_m: Int, block_n: Int]:
             dst_ptr += Self._packed_stride * 4
 
     @inline(.always)
-    fn pack(mut self, var src_ptr: UnsafePointer[UInt8, ...]):
+    def pack(mut self, var src_ptr: UnsafePointer[UInt8, ...]):
         """Packs the supplied external buffer to local storage."""
         comptime assert (Self._packed_stride % Self._simd_width) == 0
 
@@ -233,7 +233,7 @@ struct _packed_bit_array[bit_width: Int, block_m: Int, block_n: Int]:
                 comptime assert False, "unsupported bit width"
 
     @inline(.always)
-    fn unpack[
+    def unpack[
         *, zero_point: UInt8 = 0
     ](self, var dst_ptr: UnsafePointer[mut=True, UInt8, _]):
         """Unpacks the local storage to the supplied external buffer."""
@@ -272,7 +272,7 @@ struct _block_Q8_K_packed[group_size: Int, tile_m: Int = 1]:
     var group_sums: Array[Int16, Self.group_count * Self.tile_m]
 
 
-fn _quantize_a_Q8_K[
+def _quantize_a_Q8_K[
     group_size: Int, dtype: DType, *, interleave_group_sums: Bool = False
 ](a: TileTensor[mut=False, dtype, ...]) -> Allocation[
     _block_Q8_K_packed[group_size]
@@ -297,7 +297,7 @@ fn _quantize_a_Q8_K[
         var am_ptr = a.ptr + ko
 
         @inline(.always)
-        fn process_rows[tile_m: Int](m: Int) {mut am_ptr, mut packed_ptr, imm}:
+        def process_rows[tile_m: Int](m: Int) {mut am_ptr, mut packed_ptr, imm}:
             comptime assert (
                 size_of[_block_Q8_K_packed[group_size]]() * tile_m
                 == size_of[_block_Q8_K_packed[group_size, tile_m]]()
@@ -354,7 +354,7 @@ fn _quantize_a_Q8_K[
     return packed_base_alloc^
 
 
-fn _expand_q_bits_lo[
+def _expand_q_bits_lo[
     *, width: Int
 ](
     var src_ptr: UnsafePointer[UInt8, ...],
@@ -369,7 +369,7 @@ fn _expand_q_bits_lo[
             dst_ptr += width
 
 
-fn _expand_and_merge_q_bits_hi[
+def _expand_and_merge_q_bits_hi[
     *, width: Int, bit_count: Int
 ](
     var src_ptr: UnsafePointer[UInt8, ...],
@@ -391,7 +391,7 @@ fn _expand_and_merge_q_bits_hi[
             dst_ptr += width
 
 
-fn _copy_column_q_bits_to_block[
+def _copy_column_q_bits_to_block[
     block_n: Int
 ](
     var src_ptr: UnsafePointer[UInt8, _],
@@ -406,7 +406,7 @@ fn _copy_column_q_bits_to_block[
         dst_ptr += block_n * 4
 
 
-fn _pack_block_Q4_K[
+def _pack_block_Q4_K[
     block_n: Int,
 ](
     var src_ptr: UnsafePointer[mut=False, _block_Q4_K, _],
@@ -525,7 +525,7 @@ fn _pack_block_Q4_K[
     dst_ptr[].q_bits.pack(q_bits_block_buf.unsafe_ptr())
 
 
-fn _pack_block_Q6_K[
+def _pack_block_Q6_K[
     block_n: Int,
 ](
     var src_ptr: UnsafePointer[mut=False, _block_Q6_K, _],
@@ -568,7 +568,7 @@ fn _pack_block_Q6_K[
     dst_ptr[].q_bits.pack(q_bits_block_buf)
 
 
-fn matmul_Q4_K_pack_b(
+def matmul_Q4_K_pack_b(
     b_tt: TileTensor[mut=False, .uint8, address_space=.GENERIC, ...],
     b_packed_tt: TileTensor[mut=True, .uint8, address_space=.GENERIC, ...],
 ):
@@ -602,7 +602,7 @@ fn matmul_Q4_K_pack_b(
         src_ptr += 1
 
 
-fn matmul_Q6_K_pack_b(
+def matmul_Q6_K_pack_b(
     b_tt: TileTensor[mut=False, .uint8, address_space=.GENERIC, ...],
     b_packed_tt: TileTensor[mut=True, .uint8, address_space=.GENERIC, ...],
 ):
@@ -637,7 +637,7 @@ fn matmul_Q6_K_pack_b(
 
 
 @inline(.always)
-fn _matmul_group_stream_x86[
+def _matmul_group_stream_x86[
     tile_m: Int,
     tile_n: Int,
     simd_width: Int,
@@ -682,7 +682,7 @@ fn _matmul_group_stream_x86[
 
 
 @inline(.always)
-fn _matmul_group_stream_neon_dotprod[
+def _matmul_group_stream_neon_dotprod[
     tile_m: Int,
     tile_n: Int,
     simd_width: Int,
@@ -726,7 +726,7 @@ fn _matmul_group_stream_neon_dotprod[
 
 
 @inline(.always)
-fn _matmul_group_stream[
+def _matmul_group_stream[
     tile_m: Int,
     tile_n: Int,
     simd_width: Int,
@@ -759,7 +759,7 @@ fn _matmul_group_stream[
 
 
 @inline(.always)
-fn _matmul_group_unpacked[
+def _matmul_group_unpacked[
     tile_m: Int,
     tile_n: Int,
     simd_width: Int,
@@ -774,7 +774,7 @@ fn _matmul_group_unpacked[
     local storage.
     """
 
-    fn stream_b_vals(
+    def stream_b_vals(
         mut b_vals: Array[SIMD[.uint8, SIMDLength(simd_width) * 4], tile_n * 1]
     ) {mut b_q_bits_ptr, imm}:
         comptime for col in range(tile_n):
@@ -787,7 +787,7 @@ fn _matmul_group_unpacked[
 
 
 @inline(.always)
-fn _apply_base_scales[
+def _apply_base_scales[
     tile_m: Int, tile_n: Int, simd_width: Int
 ](
     b_base_scales_ptr: UnsafePointer[Float16, _],
@@ -809,7 +809,7 @@ fn _apply_base_scales[
 
 
 @inline(.always)
-fn _apply_zero_point_correction[
+def _apply_zero_point_correction[
     group_count: Int, tile_m: Int, tile_n: Int, simd_width: Int
 ](
     a_group_sums_ptr: UnsafePointer[Int16, _],
@@ -909,7 +909,7 @@ fn _apply_zero_point_correction[
 
 
 @inline(.always)
-fn _apply_a_scales[
+def _apply_a_scales[
     tile_m: Int, tile_n: Int, simd_width: Int
 ](
     a_scales_ptr: UnsafePointer[Float32, _],
@@ -934,7 +934,7 @@ fn _apply_a_scales[
 
 
 @inline(.always)
-fn _accumulate_and_store[
+def _accumulate_and_store[
     tile_m: Int,
     tile_n: Int,
     simd_width: Int,
@@ -970,7 +970,7 @@ fn _accumulate_and_store[
 
 
 @inline(.always)
-fn _matmul_group_packed_Q4_K[
+def _matmul_group_packed_Q4_K[
     tile_m: Int,
     tile_n: Int,
     simd_width: Int,
@@ -983,7 +983,7 @@ fn _matmul_group_packed_Q4_K[
     comptime group_size = _block_Q4_K.group_size
     comptime tile_k = 2
 
-    fn stream_b_vals(
+    def stream_b_vals(
         mut b_vals: Array[
             SIMD[.uint8, SIMDLength(simd_width) * 4], tile_n * tile_k
         ]
@@ -1004,7 +1004,7 @@ fn _matmul_group_packed_Q4_K[
 
 
 @inline(.always)
-fn _matmul_Q4_K_tile[
+def _matmul_Q4_K_tile[
     tile_m: Int,
     tile_n: Int,
     simd_width: Int,
@@ -1092,7 +1092,7 @@ fn _matmul_Q4_K_tile[
     )
 
 
-fn _matmul_Q4_K_columns[
+def _matmul_Q4_K_columns[
     tile_n: Int,
     simd_width: Int,
     elementwise_lambda_fn: Optional[elementwise_epilogue_type] = None,
@@ -1134,7 +1134,7 @@ fn _matmul_Q4_K_columns[
             .unsafe_origin_cast[ImmutAnyOrigin]()
         )
 
-        fn matmul_group_packed(
+        def matmul_group_packed(
             a_q_bits_ptr: UnsafePointer[Int8, ImmutAnyOrigin],
             mut c_int32_group: _Accumulator[.int32, 1, tile_n, simd_width],
         ) {mut b_q_bits_ptr, imm}:
@@ -1163,7 +1163,7 @@ fn _matmul_Q4_K_columns[
     b_tile_ptr[].q_bits.unpack(b_q_bits)
 
     @inline(.always)
-    fn process_rows[
+    def process_rows[
         tile_m: Int
     ](m: Int) {
         var b_q_scales_and_mins_buf,
@@ -1174,7 +1174,7 @@ fn _matmul_Q4_K_columns[
     }:
         var b_q_bits_ptr = b_q_bits.unsafe_origin_cast[MutAnyOrigin]()
 
-        fn matmul_group_unpacked(
+        def matmul_group_unpacked(
             a_ptr: UnsafePointer[Int8, ImmutAnyOrigin],
             mut c_int32_group: _Accumulator[.int32, tile_m, tile_n, simd_width],
         ) {mut b_q_bits_ptr, imm}:
@@ -1203,7 +1203,7 @@ fn _matmul_Q4_K_columns[
 
 
 @inline(.always)
-fn _matmul_group_packed_Q6_K[
+def _matmul_group_packed_Q6_K[
     tile_m: Int,
     tile_n: Int,
     simd_width: Int,
@@ -1218,7 +1218,7 @@ fn _matmul_group_packed_Q6_K[
     comptime group_size = _block_Q6_K.group_size
     comptime tile_k = 4
 
-    fn stream_b_vals(
+    def stream_b_vals(
         mut b_vals: Array[
             SIMD[.uint8, SIMDLength(simd_width) * 4], tile_n * tile_k
         ]
@@ -1245,7 +1245,7 @@ fn _matmul_group_packed_Q6_K[
 
 
 @inline(.always)
-fn _matmul_Q6_K_tile[
+def _matmul_Q6_K_tile[
     tile_m: Int,
     tile_n: Int,
     simd_width: Int,
@@ -1340,7 +1340,7 @@ fn _matmul_Q6_K_tile[
     )
 
 
-fn _matmul_Q6_K_columns[
+def _matmul_Q6_K_columns[
     tile_n: Int,
     simd_width: Int,
     elementwise_lambda_fn: Optional[elementwise_epilogue_type] = None,
@@ -1378,7 +1378,7 @@ fn _matmul_Q6_K_columns[
             .unsafe_origin_cast[ImmutAnyOrigin]()
         )
 
-        fn matmul_group_packed(
+        def matmul_group_packed(
             a_q_bits_ptr: UnsafePointer[Int8, ImmutAnyOrigin],
             mut c_int32_group: _Accumulator[.int32, 1, tile_n, simd_width],
         ) {mut b_q_bits_ptr, imm}:
@@ -1408,12 +1408,12 @@ fn _matmul_Q6_K_columns[
     b_tile_ptr[].q_bits.unpack[zero_point=UInt8(b_zero_point)](b_q_bits)
 
     @inline(.always)
-    fn process_rows[
+    def process_rows[
         tile_m: Int
     ](m: Int) {var b_q_bits, mut a_ptr, mut c_ptr, imm}:
         var b_q_bits_ptr = b_q_bits.as_unsafe_any_origin()
 
-        fn matmul_group_unpacked(
+        def matmul_group_unpacked(
             a_ptr: UnsafePointer[Int8, ImmutAnyOrigin],
             mut c_int32_group: _Accumulator[.int32, tile_m, tile_n, simd_width],
         ) {mut b_q_bits_ptr}:
@@ -1441,7 +1441,7 @@ fn _matmul_Q6_K_columns[
 
 
 @inline(.always)
-fn _matmul_Qb_K[
+def _matmul_Qb_K[
     group_size: Int,
     b_type: AnyType,
     //,
@@ -1491,7 +1491,7 @@ fn _matmul_Qb_K[
     var work_count = ceildiv(N, grain_size)
     var num_workers = min(work_count, parallelism_level(ctx))
 
-    fn task_func(
+    def task_func(
         task_id: Int,
     ) {
         var a_packed_base_ptr,
@@ -1519,7 +1519,7 @@ fn _matmul_Qb_K[
             var is_last_k_iter = k_block == k_blocks - 1
 
             @inline(.always)
-            fn process_cols[
+            def process_cols[
                 tile_n: Int
             ](n_idx: Int) {
                 mut a_packed_ptr, mut bn_packed_ptr, mut cn_ptr, imm
@@ -1557,7 +1557,7 @@ fn _matmul_Qb_K[
     dealloc(a_packed_base_alloc^)
 
 
-fn matmul_Q4_K[
+def matmul_Q4_K[
     elementwise_lambda_fn: Optional[elementwise_epilogue_type] = None
 ](
     a_tt: TileTensor[mut=False, .float32, address_space=.GENERIC, ...],
@@ -1592,7 +1592,7 @@ fn matmul_Q4_K[
     ](a_tt, b_tt, c_tt, ctx)
 
 
-fn matmul_Q6_K[
+def matmul_Q6_K[
     elementwise_lambda_fn: Optional[elementwise_epilogue_type] = None
 ](
     a_tt: TileTensor[mut=False, .float32, address_space=.GENERIC, ...],

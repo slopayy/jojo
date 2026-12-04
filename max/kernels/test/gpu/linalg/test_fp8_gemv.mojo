@@ -55,7 +55,7 @@ from linalg.matmul.gpu.apple.matmul2d_fp8 import enqueue_matmul2d_fp8
 # ===----------------------------------------------------------------------=== #
 
 
-fn _fill_random_fp8_weight(
+def _fill_random_fp8_weight(
     weight: HostBuffer[.float8_e4m3fn],
     N: Int,
     K: Int,
@@ -70,7 +70,7 @@ fn _fill_random_fp8_weight(
         weight[i] = (random_float64() * 8.0 - 4.0).cast[.float8_e4m3fn]()
 
 
-fn _check_vs_host_ref[
+def _check_vs_host_ref[
     c_type: DType
 ](
     out_host: HostBuffer[c_type],
@@ -106,7 +106,7 @@ fn _check_vs_host_ref[
         raise Error("FAILED (", name, "; see FAIL lines above)")
 
 
-fn _run_fp8_matmul[
+def _run_fp8_matmul[
     c_type: DType
 ](ctx: DeviceContext, M: Int, N: Int, K: Int, name: String) raises:
     """Run `enqueue_apple_fp8_matmul` and check vs the fp32 host reference.
@@ -152,7 +152,7 @@ fn _run_fp8_matmul[
     print("PASS")
 
 
-fn _run_fp8_matmul_epilogue(
+def _run_fp8_matmul_epilogue(
     ctx: DeviceContext, M: Int, N: Int, K: Int, name: String
 ) raises:
     """Runs `enqueue_apple_fp8_matmul` with a fused epilogue.
@@ -184,7 +184,7 @@ fn _run_fp8_matmul_epilogue(
     var epi_ptr = epi_dev.unsafe_ptr()
 
     @inline(.always)
-    fn epilogue_fn[
+    def epilogue_fn[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var epi_ptr, var N}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -218,7 +218,7 @@ fn _run_fp8_matmul_epilogue(
     print("PASS")
 
 
-fn _run_fp8_gemv_direct[
+def _run_fp8_gemv_direct[
     c_type: DType
 ](ctx: DeviceContext, N: Int, K: Int, name: String) raises:
     """Call `enqueue_apple_fp8_gemv` directly (M == 1) and check vs host ref.
@@ -259,7 +259,7 @@ fn _run_fp8_gemv_direct[
     print("PASS")
 
 
-fn _run_tiled_fp8[
+def _run_tiled_fp8[
     c_type: DType,
     check_host: Bool = True,
 ](ctx: DeviceContext, M: Int, N: Int, K: Int, name: String) raises:
@@ -367,7 +367,7 @@ fn _run_tiled_fp8[
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_decode_gemv(ctx: DeviceContext) raises:
+def test_decode_gemv(ctx: DeviceContext) raises:
     """M == 1 decode (the GEMV): production-shaped 1 x hidden, bf16 + fp32 out.
     """
     seed(0)
@@ -384,7 +384,7 @@ fn test_decode_gemv(ctx: DeviceContext) raises:
     _run_fp8_matmul[.bfloat16](ctx, 1, 512, 256, "launch-gemv-bf16")
 
 
-fn test_multi_row_launcher(ctx: DeviceContext) raises:
+def test_multi_row_launcher(ctx: DeviceContext) raises:
     """M > 1 via the production launcher: routes to the tiled FP8 matmul.
 
     `enqueue_apple_fp8_matmul` sends every `M > 1` shape (wide-N AND narrow-N) to
@@ -409,7 +409,7 @@ fn test_multi_row_launcher(ctx: DeviceContext) raises:
     _run_fp8_matmul_epilogue(ctx, 1, 512, 256, "epilogue-gemv")
 
 
-fn test_k_tail_edge(ctx: DeviceContext) raises:
+def test_k_tail_edge(ctx: DeviceContext) raises:
     """K not a multiple of TILE_K=16: exercises the GEMV width-1 scalar tail."""
     seed(2)
     # M == 1 GEMV tail (one full 16-chunk + partial, and sub-16 K).
@@ -421,7 +421,7 @@ fn test_k_tail_edge(ctx: DeviceContext) raises:
     _run_fp8_matmul[.float32](ctx, 16, 64, 48, "multi-row-k48")
 
 
-fn test_tiled_matmul2d(ctx: DeviceContext) raises:
+def test_tiled_matmul2d(ctx: DeviceContext) raises:
     """Tiled `matmul2d` FP8 path (Slice 4): cooperative-SMEM + per-lane reg.
 
     Interior-only (N tile-aligned, K a multiple of the strip depth). Reduced
@@ -462,7 +462,7 @@ fn test_tiled_matmul2d(ctx: DeviceContext) raises:
     )
 
 
-fn main() raises:
+def main() raises:
     var ctx = DeviceContext()
     if ctx.compute_capability() != 5:
         print("SKIP: Apple M5 (compute_capability == 5) required")

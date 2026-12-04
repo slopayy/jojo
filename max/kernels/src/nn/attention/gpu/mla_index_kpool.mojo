@@ -44,7 +44,7 @@ comptime KPOOL_EXPAND_BLOCK_SIZE = 128
 
 
 @inline(.always)
-fn pool_channel[
+def pool_channel[
     kpool: Int
 ](logits: Array[Float32, kpool], vals: Array[Float32, kpool]) -> Float32:
     """One pooled channel: softmax over `logits`, weighted sum of `vals`.
@@ -65,7 +65,7 @@ fn pool_channel[
 
 
 @inline(.always)
-fn _batch_of_pool_row(
+def _batch_of_pool_row(
     pool_row_offsets: TileTensor[mut=False, .uint32, ...],
     batch_size: Int,
     pool_row: Int,
@@ -78,7 +78,7 @@ fn _batch_of_pool_row(
 
 
 @__name(t"mla_kpool_compress_{kpool}_{head_dim}")
-fn kpool_compress_kernel[
+def kpool_compress_kernel[
     dtype: DType,
     KLayoutType: TensorLayout,
     k_origin: ImmOrigin,
@@ -204,7 +204,7 @@ fn kpool_compress_kernel[
 
 
 @__name(t"mla_kpool_tail_update_{kpool}_{head_dim}")
-fn kpool_tail_update_kernel[
+def kpool_tail_update_kernel[
     dtype: DType,
     TailLayoutType: TensorLayout,
     tail_origin: MutOrigin,
@@ -381,7 +381,7 @@ fn kpool_tail_update_kernel[
 
 
 @__name(t"mla_kpool_seed_tail_{kpool}_{head_dim}")
-fn kpool_seed_tail_kernel[
+def kpool_seed_tail_kernel[
     dtype: DType,
     TailLayoutType: TensorLayout,
     tail_origin: MutOrigin,
@@ -493,7 +493,7 @@ fn kpool_seed_tail_kernel[
 
 
 @__name(t"mla_kpool_ring_close_{kpool}_{head_dim}")
-fn kpool_ring_close_kernel[
+def kpool_ring_close_kernel[
     dtype: DType,
     OutLayoutType: TensorLayout,
     out_origin: MutOrigin,
@@ -678,7 +678,7 @@ fn kpool_ring_close_kernel[
 
 
 @__name(t"mla_kpool_expand_topk_{kpool}_{pool_topk}_{always_select_tail}")
-fn kpool_expand_topk_kernel[
+def kpool_expand_topk_kernel[
     OutLayoutType: TensorLayout,
     out_origin: MutOrigin,
     PoolLayoutType: TensorLayout,

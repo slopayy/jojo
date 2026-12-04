@@ -21,7 +21,7 @@ from std.utils import IndexList, StaticTuple
 comptime num_reductions = 2
 
 
-fn fused_reduce_inner_test[
+def fused_reduce_inner_test[
     reduce_fn: def[ty: DType, width: SIMDLength, reduction_idx: Int](
         SIMD[ty, width], SIMD[ty, width]
     ) capturing[_] -> SIMD[ty, width],
@@ -73,7 +73,7 @@ fn fused_reduce_inner_test[
 
     @__copy_capture(input_buf_device, shape)
     @__parameter
-    fn input_fn[
+    def input_fn[
         dtype: DType,
         width: Int,
     ](coords: Coord) -> SIMD[dtype, width]:
@@ -89,7 +89,7 @@ fn fused_reduce_inner_test[
 
     @__copy_capture(output_buf_device0, output_buf_device1, out_shape)
     @__parameter
-    fn output_fn[
+    def output_fn[
         _dtype: DType, width: SIMDLength
     ](coords: Coord, val: StaticTuple[SIMD[_dtype, width], num_reductions],):
         var linear_idx = 0
@@ -134,7 +134,7 @@ fn fused_reduce_inner_test[
     _ = res_device1
 
 
-fn reduce_inner_test[
+def reduce_inner_test[
     reduce_fn: def[dtype: DType, width: SIMDLength](
         SIMD[dtype, width], SIMD[dtype, width]
     ) capturing[_] -> SIMD[dtype, width],
@@ -176,7 +176,7 @@ fn reduce_inner_test[
     )
 
     @inline(.always)
-    fn reduce_wrapper[
+    def reduce_wrapper[
         dtype: DType, width: SIMDLength, reduction_idx: Int
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[dtype, width]:
         comptime assert reduction_idx < num_reductions, "invalid reduction idx"
@@ -185,7 +185,7 @@ fn reduce_inner_test[
 
     @__copy_capture(input_buf_device, shape)
     @__parameter
-    fn input_fn[
+    def input_fn[
         dtype: DType,
         width: Int,
     ](coords: Coord) -> SIMD[dtype, width]:
@@ -201,7 +201,7 @@ fn reduce_inner_test[
 
     @__copy_capture(output_buf_device, out_shape)
     @__parameter
-    fn output_fn[
+    def output_fn[
         _dtype: DType, width: SIMDLength
     ](coords: Coord, val: StaticTuple[SIMD[_dtype, width], num_reductions],):
         var linear_idx = 0
@@ -233,20 +233,20 @@ fn reduce_inner_test[
     _ = res_device
 
 
-fn test_reduce() raises:
-    fn reduce_add[
+def test_reduce() raises:
+    def reduce_add[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width], y: SIMD[dtype, width]) -> SIMD[dtype, width]:
         return x + y
 
-    fn reduce_max[
+    def reduce_max[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width], y: SIMD[dtype, width]) -> SIMD[dtype, width]:
         return max(x, y)
 
-    fn fused_reduce_add_max[
+    def fused_reduce_add_max[
         dtype: DType,
         width: SIMDLength,
         reduction_idx: Int,
@@ -417,17 +417,17 @@ fn test_reduce() raises:
         )
 
 
-fn test_multiblock_reduce() raises:
+def test_multiblock_reduce() raises:
     """Tests the multiblock_reduce_kernel path for under-saturated cases
     where num_rows is small but the reduction axis is large."""
 
-    fn reduce_add[
+    def reduce_add[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width], y: SIMD[dtype, width]) -> SIMD[dtype, width]:
         return x + y
 
-    fn reduce_max[
+    def reduce_max[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width], y: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -474,7 +474,7 @@ fn test_multiblock_reduce() raises:
         )
 
 
-fn test_thread_saturated_contiguous_reduce() raises:
+def test_thread_saturated_contiguous_reduce() raises:
     """Regression test for a contiguous last-axis reduction that saturates the
     device.
 
@@ -492,7 +492,7 @@ fn test_thread_saturated_contiguous_reduce() raises:
     boundary.
     """
 
-    fn reduce_add[
+    def reduce_add[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width], y: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -519,5 +519,5 @@ fn test_thread_saturated_contiguous_reduce() raises:
             )
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

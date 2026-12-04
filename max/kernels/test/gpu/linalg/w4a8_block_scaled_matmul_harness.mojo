@@ -79,11 +79,11 @@ comptime FP32_UNIT_ROUNDOFF: Float32 = 1.0 / 16777216.0
 """2**-24."""
 
 
-fn _e8m0_pow2(exponent: Int) -> Scalar[SF_DTYPE]:
+def _e8m0_pow2(exponent: Int) -> Scalar[SF_DTYPE]:
     return _convert_f32_to_float8_ue8m0[SF_DTYPE](Float32(1 << exponent))
 
 
-fn _sf_offset(row: Int, col: Int, k_groups: Int) -> Int:
+def _sf_offset(row: Int, col: Int, k_groups: Int) -> Int:
     """Returns the offset of `(row, col)`'s scale in one batch's scale block.
 
     The block is row-major `(rows/128, K/128, 32, 4, 4)`, the coordinates
@@ -103,7 +103,7 @@ fn _sf_offset(row: Int, col: Int, k_groups: Int) -> Int:
     ) * SF_ATOM_K + (col // SF_VECTOR_SIZE) % SF_ATOM_K
 
 
-fn run_w4a8_block_scaled_matmul[
+def run_w4a8_block_scaled_matmul[
     N: Int,
     K: Int,
     *,
@@ -295,7 +295,7 @@ fn run_w4a8_block_scaled_matmul[
         )
 
         @inline(.always)
-        fn double[
+        def double[
             _dtype: DType, width: SIMDLength, *, alignment: Int
         ](idx: Coord, val: SIMD[_dtype, width]) -> SIMD[_dtype, width]:
             comptime assert (
@@ -343,7 +343,7 @@ fn run_w4a8_block_scaled_matmul[
     _ = sfb_dev^
 
 
-fn fill_w4a8_operands[
+def fill_w4a8_operands[
     N: Int, K: Int, realistic_data: Bool
 ](
     a_host: HostBuffer[W4A8_A_DTYPE],
@@ -392,7 +392,7 @@ fn fill_w4a8_operands[
                 ] = _e8m0_pow2(Int(random_ui64(0, 2)))
 
 
-fn assert_w4a8_output_matches_reference[
+def assert_w4a8_output_matches_reference[
     N: Int, K: Int, realistic_data: Bool
 ](
     c_host: HostBuffer[C_DTYPE],

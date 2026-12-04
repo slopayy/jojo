@@ -27,7 +27,7 @@ from std.utils.numerics import FPUtils
 # ===----------------------------------------------------------------------=== #
 
 
-fn _flat_to_nd_index(flat_idx: Int, shape: List[Int]) -> String:
+def _flat_to_nd_index(flat_idx: Int, shape: List[Int]) -> String:
     """Convert a flat index to an N-dimensional index string.
 
     Args:
@@ -45,7 +45,7 @@ fn _flat_to_nd_index(flat_idx: Int, shape: List[Int]) -> String:
     # dimensions from last to first -- matching the row-major unravel order.
     var remaining = flat_idx
 
-    fn next_digit(i: Int) {mut remaining, imm shape} -> Int:
+    def next_digit(i: Int) {mut remaining, imm shape} -> Int:
         var dim_size = shape[len(shape) - 1 - i]
         var digit = remaining % dim_size
         remaining //= dim_size
@@ -63,7 +63,7 @@ fn _flat_to_nd_index(flat_idx: Int, shape: List[Int]) -> String:
     return result
 
 
-fn _format_index(i: Int, shape: List[Int]) -> String:
+def _format_index(i: Int, shape: List[Int]) -> String:
     """Format an index for error messages.
 
     Args:
@@ -80,7 +80,7 @@ fn _format_index(i: Int, shape: List[Int]) -> String:
         return String(t"i={i}")
 
 
-fn _check_span_length(
+def _check_span_length(
     a: Span[...], b: Span[...], location: SourceLocation
 ) raises:
     if len(a) != len(b):
@@ -95,7 +95,7 @@ fn _check_span_length(
 
 
 @inline(.always)
-fn assert_almost_equal[
+def assert_almost_equal[
     dtype: DType,
     //,
 ](
@@ -147,7 +147,7 @@ fn assert_almost_equal[
 
 
 @inline(.always)
-fn assert_almost_equal[
+def assert_almost_equal[
     dtype: DType,
     //,
 ](
@@ -213,7 +213,7 @@ fn assert_almost_equal[
 
 
 @inline(.always)
-fn assert_equal[
+def assert_equal[
     dtype: DType,
     //,
 ](
@@ -262,7 +262,7 @@ fn assert_equal[
 
 
 @inline(.always)
-fn assert_equal[
+def assert_equal[
     dtype: DType,
     //,
 ](
@@ -301,7 +301,7 @@ fn assert_equal[
 
 
 @inline(.always)
-fn assert_with_measure[
+def assert_with_measure[
     dtype: DType,
     //,
     measure: def[dtype: DType](
@@ -374,7 +374,7 @@ fn assert_with_measure[
 
 
 @inline(.always)
-fn pytorch_like_tolerances_for[dtype: DType]() -> Tuple[Float64, Float64]:
+def pytorch_like_tolerances_for[dtype: DType]() -> Tuple[Float64, Float64]:
     """Get PyTorch-like default tolerances for a given dtype.
 
     Returns tolerance values modeled after PyTorch's default tolerances
@@ -412,7 +412,7 @@ fn pytorch_like_tolerances_for[dtype: DType]() -> Tuple[Float64, Float64]:
 
 
 @inline(.always)
-fn test_value_for_gpu_element[
+def test_value_for_gpu_element[
     dtype: DType,
     modulo: Int = 251 if dtype == .float32 else 13,
 ](gpu_rank: Int, element_idx: Int) -> Scalar[dtype]:

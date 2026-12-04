@@ -117,7 +117,7 @@ from .sync import (
 @__name(
     t"allreduce_rmsnorm_fp8_warp_tiling_{in_dtype}_{out_dtype}_{ngpus}_{has_residual}",
 )
-fn _allreduce_rmsnorm_fp8_kernel_warp_tiling[
+def _allreduce_rmsnorm_fp8_kernel_warp_tiling[
     mut: Bool,
     origin: Origin[mut=mut],
     LayoutType: TensorLayout,
@@ -310,7 +310,7 @@ fn _allreduce_rmsnorm_fp8_kernel_warp_tiling[
 @__name(
     t"allreduce_rmsnorm_fp8_2stage_{in_dtype}_{out_dtype}_{ngpus}_{has_residual}",
 )
-fn _allreduce_rmsnorm_fp8_kernel_2stage[
+def _allreduce_rmsnorm_fp8_kernel_2stage[
     mut: Bool,
     origin: Origin[mut=mut],
     LayoutType: TensorLayout,
@@ -681,7 +681,7 @@ fn _allreduce_rmsnorm_fp8_kernel_2stage[
 comptime _ZeroSizedLayout = type_of(row_major(Idx[0], Idx[0]))
 
 
-fn _allreduce_rmsnorm_fp8_launch[
+def _allreduce_rmsnorm_fp8_launch[
     simd_width: Int,
     in_dtype: DType,
     out_dtype: DType,
@@ -732,7 +732,7 @@ fn _allreduce_rmsnorm_fp8_launch[
     comptime assert output.flat_rank >= 2
 
     @inline(.always)
-    fn output_fn[
+    def output_fn[
         width: SIMDLength
     ](row: Int, col: Int, val: SIMD[out_dtype, width]) {var output}:
         output.store[width=width](Coord(row, col), val)
@@ -775,7 +775,7 @@ fn _allreduce_rmsnorm_fp8_launch[
     )
 
 
-fn _allreduce_rmsnorm_fp8_launch_2stage[
+def _allreduce_rmsnorm_fp8_launch_2stage[
     simd_width: Int,
     in_dtype: DType,
     out_dtype: DType,
@@ -890,7 +890,7 @@ fn _allreduce_rmsnorm_fp8_launch_2stage[
     comptime assert output.flat_rank >= 2
 
     @inline(.always)
-    fn output_fn[
+    def output_fn[
         width: SIMDLength
     ](row: Int, col: Int, val: SIMD[out_dtype, width]) {var output}:
         output.store[width=width](Coord(row, col), val)
@@ -936,7 +936,7 @@ fn _allreduce_rmsnorm_fp8_launch_2stage[
 # --- Split (2-kernel) path ---
 
 
-fn _launch_split_allreduce_rmsnorm_fp8[
+def _launch_split_allreduce_rmsnorm_fp8[
     in_dtype: DType,
     out_dtype: DType,
     scales_dtype: DType,
@@ -975,7 +975,7 @@ fn _launch_split_allreduce_rmsnorm_fp8[
     @__copy_capture(residual_output, _cols)
     @inline(.always)
     @__parameter
-    fn input_fn[
+    def input_fn[
         width: Int, _rank: Int
     ](idx: IndexList[_rank]) -> SIMD[in_dtype, width]:
         var li = idx[0] * _cols + idx[1]
@@ -1007,7 +1007,7 @@ fn _launch_split_allreduce_rmsnorm_fp8[
     @__copy_capture(residual, residual_output, _cols)
     @inline(.always)
     @__parameter
-    fn add_epilogue[
+    def add_epilogue[
         _dtype: DType,
         _width: SIMDLength,
         *,
@@ -1049,7 +1049,7 @@ fn _launch_split_allreduce_rmsnorm_fp8[
 # --- Dispatch ---
 
 
-fn _dispatch_fused_kernel[
+def _dispatch_fused_kernel[
     in_dtype: DType,
     out_dtype: DType,
     scales_dtype: DType,
@@ -1127,13 +1127,13 @@ fn _dispatch_fused_kernel[
     #   MI355 8GPU:  80 KB non-res,  96 KB residual
     #   B200  4GPU: 512 KB non-res, 256 KB residual
     #   B200  8GPU:  80 KB non-res, 80/100 KB residual (column-aware, see below)
-    fn _rank_4_per_rank_thresh() -> Int:
+    def _rank_4_per_rank_thresh() -> Int:
         comptime if ctx.target.is_amd_gpu():
             return 128 * 1024 if not has_residual else 96 * 1024
         else:
             return 512 * 1024 if not has_residual else 256 * 1024
 
-    fn _rank_8_per_rank_thresh() -> Int:
+    def _rank_8_per_rank_thresh() -> Int:
         comptime if ctx.target.is_amd_gpu():
             return 80 * 1024 if not has_residual else 96 * 1024
         else:
@@ -1150,7 +1150,7 @@ fn _dispatch_fused_kernel[
     # 36.3us, a 12% loss). Use a column-aware threshold: 100 KB for wide
     # columns (>= 6144, the large-hidden regime), 80 KB otherwise (matches the
     # validated narrow-column crossover; cols=4096 crosses near 72 KB).
-    fn _rank_8_residual_thresh_for_cols(c: Int) -> Int:
+    def _rank_8_residual_thresh_for_cols(c: Int) -> Int:
         comptime if ctx.target.is_amd_gpu():
             return _rank_8_per_rank_thresh()
         else:
@@ -1177,13 +1177,13 @@ fn _dispatch_fused_kernel[
     #          split beats 2-stage for cols > 8192. See dispatch below.
     #   B200 4GPU: 1536 KB per-rank crossover
     #   B200 8GPU: conservative, same as 2-stage threshold
-    fn _rank_4_split_thresh() -> Int:
+    def _rank_4_split_thresh() -> Int:
         comptime if ctx.target.is_amd_gpu():
             return _rank_4_per_rank_thresh()
         else:
             return 1536 * 1024
 
-    fn _rank_8_split_thresh() -> Int:
+    def _rank_8_split_thresh() -> Int:
         # For 8 GPUs the split threshold equals the 2-stage threshold on
         # both AMD and NVIDIA.  This intentionally means the 2-stage
         # *residual* path is never selected at 8 GPUs: once per-rank
@@ -1244,7 +1244,7 @@ fn _dispatch_fused_kernel[
             else:
                 use_2stage = ngpus <= 8 and per_rank_bytes >= threshold
 
-    fn launch_1stage[sw: Int]() raises {imm}:
+    def launch_1stage[sw: Int]() raises {imm}:
         _allreduce_rmsnorm_fp8_launch[
             sw,
             in_dtype,
@@ -1270,7 +1270,7 @@ fn _dispatch_fused_kernel[
             residual_output,
         )
 
-    fn launch_2stage[sw: Int]() raises {imm}:
+    def launch_2stage[sw: Int]() raises {imm}:
         _allreduce_rmsnorm_fp8_launch_2stage[
             sw,
             in_dtype,
@@ -1346,7 +1346,7 @@ fn _dispatch_fused_kernel[
 # --- Public API ---
 
 
-fn allreduce_rmsnorm[
+def allreduce_rmsnorm[
     in_dtype: DType,
     out_dtype: DType,
     scales_dtype: DType,
@@ -1468,7 +1468,7 @@ fn allreduce_rmsnorm[
     )
 
 
-fn allreduce_residual_rmsnorm[
+def allreduce_residual_rmsnorm[
     in_dtype: DType,
     out_dtype: DType,
     scales_dtype: DType,

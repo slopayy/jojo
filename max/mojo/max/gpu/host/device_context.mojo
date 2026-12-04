@@ -144,13 +144,13 @@ struct _LaunchBits[size: Int, alignment: Int](
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode(self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "_LaunchBits"
 
 
@@ -217,7 +217,7 @@ comptime _DumpPath = Variant[Bool, Path, StaticString, def() capturing -> Path]
 # Define helper methods to call AsyncRT bindings.
 
 
-fn _string_from_owned_charptr(c_str: _CString) -> String:
+def _string_from_owned_charptr(c_str: _CString) -> String:
     var result = String()
     if case .Some(c_str) = c_str:
         result = String(unsafe_from_utf8_ptr=c_str.ptr())
@@ -227,7 +227,7 @@ fn _string_from_owned_charptr(c_str: _CString) -> String:
 
 
 @inline(.always)
-fn _checked(
+def _checked(
     err: _CString,
     *,
     msg: String = "",
@@ -238,7 +238,7 @@ fn _checked(
 
 
 @inline(.always)
-fn _checked_call[
+def _checked_call[
     func: Some[TrivialRegisterPassable]
 ](
     err: _CString,
@@ -260,7 +260,7 @@ fn _checked_call[
 
 
 @inline(.never)
-fn _raise_call_error(
+def _raise_call_error(
     err: _CString,
     *,
     func_name: StaticString,
@@ -285,7 +285,7 @@ fn _raise_call_error(
 
 
 @inline(.never)
-fn _raise_checked_impl(
+def _raise_checked_impl(
     err_msg: _CString, msg: String, location: SourceLocation
 ) raises:
     var err = _string_from_owned_charptr(err_msg)
@@ -293,7 +293,7 @@ fn _raise_checked_impl(
 
 
 # Checks that the given `dim` has only positive integers in them.
-fn _check_dim[
+def _check_dim[
     func_name_for_msg: StringLiteral, dim_name_for_msg: StringLiteral
 ](dim: Dim, *, location: SourceLocation) raises:
     if dim.x() <= 0:
@@ -325,10 +325,10 @@ fn _check_dim[
 struct _DeviceTimer:
     var _handle: _DeviceTimerPtr[mut=True]
 
-    fn __init__(out self, ptr: _DeviceTimerPtr[mut=True]):
+    def __init__(out self, ptr: _DeviceTimerPtr[mut=True]):
         self._handle = ptr
 
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         # void AsyncRT_DeviceTimer_release(const DviceTimer *timer)
         external_call["AsyncRT_DeviceTimer_release", NoneType](self._handle)
 
@@ -348,7 +348,7 @@ struct StreamPriorityRange(TrivialRegisterPassable, Writable):
     """The highest (numerically largest) priority value."""
 
     @inline(.always)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes the stream priority range to the given writer.
 
         Args:
@@ -370,7 +370,7 @@ struct _DeviceBufferMode(TrivialRegisterPassable):
     comptime _SYNC = _DeviceBufferMode(0)
     comptime _ASYNC = _DeviceBufferMode(1)
 
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self._mode == other._mode
 
 
@@ -406,7 +406,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
     # ===-------------------------------------------------------------------===#
 
     @doc_hidden
-    fn __init__(
+    def __init__(
         out self,
         ctx: DeviceContext,
         size: Int,
@@ -437,7 +437,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         self._handle = cpp_handle
 
     @doc_hidden
-    fn __init__(
+    def __init__(
         out self, handle: _DeviceBufferPtr[mut=True], host_ptr: Self._HostPtr
     ):
         comptime assert not is_gpu(), "HostBuffer is not supported on GPUs"
@@ -445,7 +445,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         self._handle = handle
 
     @doc_hidden
-    fn __init__(
+    def __init__(
         out self,
         ctx: DeviceContext,
         host_ptr: Self._HostPtr,
@@ -480,7 +480,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         self._host_ptr = host_ptr
         self._handle = cpp_handle
 
-    fn __init__(out self, *, copy: Self):
+    def __init__(out self, *, copy: Self):
         """Creates a copy of an existing host buffer by incrementing its reference count.
 
         This copy constructor creates a new reference to the same underlying host buffer
@@ -502,7 +502,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         self._host_ptr = copy._host_ptr
         self._handle = copy._handle
 
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         """Releases resources associated with this host buffer.
 
         This function schedules an owned buffer free using the stream in the
@@ -522,7 +522,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn __getitem__(self, idx: Int) -> Scalar[Self.dtype]:
+    def __getitem__(self, idx: Int) -> Scalar[Self.dtype]:
         """Retrieves the element at the specified index from the host buffer.
 
         This operator allows direct access to individual elements in the host buffer
@@ -538,7 +538,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         return self._host_ptr[unsafe_offset=idx]
 
     @inline(.always)
-    fn __setitem__(self, idx: Int, val: Scalar[Self.dtype]):
+    def __setitem__(self, idx: Int, val: Scalar[Self.dtype]):
         """Sets the element at the specified index in the host buffer.
 
         This operator allows direct modification of individual elements in the host buffer
@@ -555,7 +555,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
     # Trait implementations
     # ===-------------------------------------------------------------------===#
 
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         """Returns the number of elements in this buffer.
 
         This method calculates the number of elements by dividing the total byte size
@@ -573,7 +573,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
             // size_of[Self.dtype]()
         )
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes a string representation of this buffer to the provided writer.
 
         This method formats the buffer's contents as a string and writes it to
@@ -586,7 +586,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         writer.write("HostBuffer")
         writer.write("(")
 
-        fn serialize[T: Writable](val: T) {mut writer}:
+        def serialize[T: Writable](val: T) {mut writer}:
             writer.write(val)
 
         var size = len(self)
@@ -606,7 +606,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
     # Methods
     # ===-------------------------------------------------------------------===#
 
-    fn create_sub_buffer[
+    def create_sub_buffer[
         view_type: DType
     ](self, offset: Int, size: Int) raises -> HostBuffer[view_type]:
         """Creates a sub-buffer view of this buffer with a different element dtype.
@@ -654,7 +654,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
             new_handle, new_host_ptr._unsafe_nullable()
         )
 
-    fn enqueue_copy_to(self, dst: HostBuffer[Self.dtype]) raises:
+    def enqueue_copy_to(self, dst: HostBuffer[Self.dtype]) raises:
         """Enqueues an asynchronous copy from this buffer to another host buffer.
 
         This method schedules a memory copy operation from this buffer to the destination
@@ -669,7 +669,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         """
         dst.context().enqueue_copy(dst, self)
 
-    fn enqueue_copy_to(self, dst: DeviceBuffer[Self.dtype]) raises:
+    def enqueue_copy_to(self, dst: DeviceBuffer[Self.dtype]) raises:
         """Enqueues an asynchronous copy from this buffer to a device buffer.
 
         This method schedules a memory copy operation from this buffer to the destination
@@ -689,7 +689,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         comptime assert not is_gpu(), "HostBuffer is not supported on GPUs"
         dst.context().enqueue_copy(dst, self)
 
-    fn enqueue_copy_to(
+    def enqueue_copy_to(
         self, dst_ptr: Pointer[mut=True, Scalar[Self.dtype], _]
     ) raises:
         """Enqueues an asynchronous copy from this buffer to host memory.
@@ -707,7 +707,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         comptime assert not is_gpu(), "HostBuffer is not supported on GPUs"
         self.context().enqueue_copy(dst_ptr, self)
 
-    fn enqueue_copy_from(self, src: HostBuffer[Self.dtype]) raises:
+    def enqueue_copy_from(self, src: HostBuffer[Self.dtype]) raises:
         """Enqueues an asynchronous copy to this buffer from another host buffer.
 
         This method schedules a memory copy operation to this buffer from the source
@@ -723,7 +723,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         comptime assert not is_gpu(), "HostBuffer is not supported on GPUs"
         self.context().enqueue_copy(self, src)
 
-    fn enqueue_copy_from(self, src: DeviceBuffer[Self.dtype]) raises:
+    def enqueue_copy_from(self, src: DeviceBuffer[Self.dtype]) raises:
         """Enqueues an asynchronous copy to this buffer from a device buffer.
 
         This method schedules a memory copy operation to this buffer from the source
@@ -743,7 +743,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         comptime assert not is_gpu(), "HostBuffer is not supported on GPUs"
         self.context().enqueue_copy(self, src)
 
-    fn enqueue_copy_from(
+    def enqueue_copy_from(
         self, src_ptr: Pointer[mut=False, Scalar[Self.dtype], _]
     ) raises:
         """Enqueues an asynchronous copy to this buffer from host memory.
@@ -761,7 +761,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         comptime assert not is_gpu(), "HostBuffer is not supported on GPUs"
         self.context().enqueue_copy(self, src_ptr)
 
-    fn enqueue_copy_from(
+    def enqueue_copy_from(
         self, src: Span[mut=False, Scalar[Self.dtype], _]
     ) raises:
         """Enqueues an asynchronous copy to this buffer from a `Span`.
@@ -782,7 +782,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         comptime assert not is_gpu(), "HostBuffer is not supported on GPUs"
         self.context().enqueue_copy(self, src)
 
-    fn enqueue_copy_to(
+    def enqueue_copy_to(
         self, dst: Span[mut=True, Scalar[Self.dtype], _]
     ) raises:
         """Enqueues an asynchronous copy from this buffer to a `Span`.
@@ -803,7 +803,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         comptime assert not is_gpu(), "HostBuffer is not supported on GPUs"
         self.context().enqueue_copy(dst, self)
 
-    fn enqueue_fill(self, val: Scalar[Self.dtype]) raises:
+    def enqueue_fill(self, val: Scalar[Self.dtype]) raises:
         """Enqueues an operation to fill this buffer with a specified value.
 
         This method schedules a memory set operation that fills the entire buffer
@@ -819,7 +819,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         comptime assert not is_gpu(), "HostBuffer is not supported on GPUs"
         self.context().enqueue_memset(self, val)
 
-    fn reassign_ownership_to(self, ctx: DeviceContext) raises:
+    def reassign_ownership_to(self, ctx: DeviceContext) raises:
         """Transfers ownership of this buffer to another device context.
 
         This method changes the device context that owns this buffer. This can be
@@ -843,7 +843,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
             ](self._handle, ctx._handle)
         )
 
-    fn take_ptr(
+    def take_ptr(
         deinit self,
     ) -> Self._HostPtr:
         """Takes ownership of the device pointer from this buffer.
@@ -865,7 +865,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         return self._host_ptr
 
     @inline(.always)
-    fn unsafe_ptr(
+    def unsafe_ptr(
         self,
     ) -> Self._HostPtr:
         """Returns the raw device pointer without transferring ownership.
@@ -879,7 +879,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         comptime assert not is_gpu(), "HostBuffer is not supported on GPUs"
         return self._host_ptr
 
-    fn context(self) raises -> DeviceContext:
+    def context(self) raises -> DeviceContext:
         """Returns the device context associated with this buffer.
 
         This method retrieves the device context that owns this buffer and is
@@ -904,7 +904,7 @@ struct HostBuffer[dtype: DType](ImplicitlyCopyable, Sized, Writable):
         return DeviceContext(ctx_ptr)
 
     @__unsafe_nested_origins_read_only
-    fn as_span[
+    def as_span[
         origin: Origin, //
     ](ref[origin] self) -> Span[
         Scalar[Self.dtype], origin_of(self)._get_owned_interior["buffer"]
@@ -979,7 +979,7 @@ struct DevicePointer[
     # Constructors
     # ===------------------------------------------------------------------=== #
 
-    fn __init__(
+    def __init__(
         out self, ref[Self.origin] buffer: DeviceBuffer[Self.dtype]
     ) raises:
         """Constructs a `DevicePointer` referencing the start of `buffer`.
@@ -998,7 +998,7 @@ struct DevicePointer[
         self._offset = 0
         self._size = size
 
-    fn __init__(
+    def __init__(
         out self, ref[Self.origin] buffer: DeviceBuffer[Self.dtype], offset: Int
     ) raises:
         """Constructs a `DevicePointer` into `buffer` at `offset` with `size`
@@ -1029,7 +1029,7 @@ struct DevicePointer[
     # Accessors
     # ===------------------------------------------------------------------=== #
 
-    fn buffer(self) -> ref[Self.origin] DeviceBuffer[Self.dtype]:
+    def buffer(self) -> ref[Self.origin] DeviceBuffer[Self.dtype]:
         """Returns a reference to the `DeviceBuffer` this pointer references.
 
         The reference is non-owning; the underlying `DeviceBuffer` must
@@ -1040,7 +1040,7 @@ struct DevicePointer[
         """
         return self._buffer[]
 
-    fn offset(self) -> Int:
+    def offset(self) -> Int:
         """Returns the element offset from the start of the owning buffer.
 
         Returns:
@@ -1049,7 +1049,7 @@ struct DevicePointer[
         return self._offset
 
     @doc_hidden
-    fn unsafe_ptr(
+    def unsafe_ptr(
         ref self,
     ) -> Pointer[Scalar[Self.dtype], MutAnyOrigin]:
         """Returns the raw device pointer, if supported by the target.
@@ -1072,7 +1072,7 @@ struct DevicePointer[
             .as_unsafe_any_origin()
         )
 
-    fn _buffer_handle(
+    def _buffer_handle(
         ref self,
     ) -> Optional[OpaquePointer[MutUntrackedOrigin]]:
         return Optional(
@@ -1091,7 +1091,7 @@ struct DevicePointer[
     ] = DevicePointer[Self.dtype, target_origin]
 
     @always_inline("builtin")
-    fn unsafe_mut_cast[
+    def unsafe_mut_cast[
         target_mut: Bool
     ](self) -> Self._OriginCastType[Self.origin.unsafe_mut_cast[target_mut]()]:
         """Changes the mutability of the borrow of the `DeviceBuffer`.
@@ -1119,7 +1119,7 @@ struct DevicePointer[
         ](self)
 
     @always_inline("builtin")
-    fn unsafe_origin_cast[
+    def unsafe_origin_cast[
         target_origin: Origin[mut=Self.mut]
     ](self) -> Self._OriginCastType[target_origin]:
         """Changes the origin of the borrow of the `DeviceBuffer`.
@@ -1143,7 +1143,7 @@ struct DevicePointer[
         return rebind[Self._OriginCastType[target_origin]](self)
 
     @always_inline("builtin")
-    fn as_imm(self) -> Self._OriginCastType[ImmOrigin(Self.origin)]:
+    def as_imm(self) -> Self._OriginCastType[ImmOrigin(Self.origin)]:
         """Changes the borrow of the `DeviceBuffer` to immutable.
 
         Unlike `unsafe_mut_cast` this is always safe: dropping mutability
@@ -1156,7 +1156,7 @@ struct DevicePointer[
         return self.unsafe_mut_cast[False]()
 
     @always_inline("builtin")
-    fn as_unsafe_any_origin(
+    def as_unsafe_any_origin(
         self,
     ) -> Self._OriginCastType[UnsafeAnyOrigin[mut=Self.mut]]:
         """Discards the origin of the borrow of the `DeviceBuffer`.
@@ -1177,7 +1177,7 @@ struct DevicePointer[
     # Pointer arithmetic
     # ===------------------------------------------------------------------=== #
 
-    fn __add__(self, n: Int) raises -> Self:
+    def __add__(self, n: Int) raises -> Self:
         """Returns a new `DevicePointer` offset forward by `n` elements.
 
         Args:
@@ -1199,7 +1199,7 @@ struct DevicePointer[
             )
         return DevicePointer(self._buffer[], offset)
 
-    fn __sub__(self, n: Int) raises -> Self:
+    def __sub__(self, n: Int) raises -> Self:
         """Returns a new `DevicePointer` offset backward by `n` elements.
 
         Args:
@@ -1221,7 +1221,7 @@ struct DevicePointer[
             )
         return DevicePointer(self._buffer[], offset)
 
-    fn __iadd__(mut self, n: Int) raises:
+    def __iadd__(mut self, n: Int) raises:
         """Offsets this `DevicePointer` forward by `n` elements in place.
 
         Args:
@@ -1239,7 +1239,7 @@ struct DevicePointer[
             )
         self._offset = offset
 
-    fn __isub__(mut self, n: Int) raises:
+    def __isub__(mut self, n: Int) raises:
         """Offsets this `DevicePointer` backward by `n` elements in place.
 
         Args:
@@ -1262,7 +1262,7 @@ struct DevicePointer[
     # ===------------------------------------------------------------------=== #
 
     @__unsafe_nested_origins_read_only
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         """Returns `True` if `self` and `other` reference the same buffer and
         offset.
 
@@ -1278,7 +1278,7 @@ struct DevicePointer[
         )
 
     @__unsafe_nested_origins_read_only
-    fn __eq__(self, other: DevicePointer[Self.dtype, _]) -> Bool:
+    def __eq__(self, other: DevicePointer[Self.dtype, _]) -> Bool:
         """Returns `True` if `self` and `other` reference the same buffer and
         offset.
 
@@ -1294,7 +1294,7 @@ struct DevicePointer[
         )
 
     @__unsafe_nested_origins_read_only
-    fn __ne__(self, other: Self) -> Bool:
+    def __ne__(self, other: Self) -> Bool:
         """Returns `True` if `self` and `other` differ in buffer or offset.
 
         Args:
@@ -1306,7 +1306,7 @@ struct DevicePointer[
         return not (self == other)
 
     @__unsafe_nested_origins_read_only
-    fn __ne__(self, other: DevicePointer[Self.dtype, _]) -> Bool:
+    def __ne__(self, other: DevicePointer[Self.dtype, _]) -> Bool:
         """Returns `True` if `self` and `other` differ in buffer or offset.
 
         Args:
@@ -1318,7 +1318,7 @@ struct DevicePointer[
         return not (self == other)
 
     @__unsafe_nested_origins_read_only
-    fn __lt__(self, other: DevicePointer[Self.dtype, _]) raises -> Bool:
+    def __lt__(self, other: DevicePointer[Self.dtype, _]) raises -> Bool:
         """Returns `True` if `self` precedes `other` within the same buffer.
 
         Args:
@@ -1338,7 +1338,7 @@ struct DevicePointer[
         return self._offset < other._offset
 
     @__unsafe_nested_origins_read_only
-    fn __le__(self, other: DevicePointer[Self.dtype, _]) raises -> Bool:
+    def __le__(self, other: DevicePointer[Self.dtype, _]) raises -> Bool:
         """Returns `True` if `self` precedes or equals `other` within the
         same buffer.
 
@@ -1359,7 +1359,7 @@ struct DevicePointer[
         return self._offset <= other._offset
 
     @__unsafe_nested_origins_read_only
-    fn __gt__(self, other: DevicePointer[Self.dtype, _]) raises -> Bool:
+    def __gt__(self, other: DevicePointer[Self.dtype, _]) raises -> Bool:
         """Returns `True` if `self` follows `other` within the same buffer.
 
         Args:
@@ -1379,7 +1379,7 @@ struct DevicePointer[
         return self._offset > other._offset
 
     @__unsafe_nested_origins_read_only
-    fn __ge__(self, other: DevicePointer[Self.dtype, _]) raises -> Bool:
+    def __ge__(self, other: DevicePointer[Self.dtype, _]) raises -> Bool:
         """Returns `True` if `self` follows or equals `other` within the same
         buffer.
 
@@ -1403,7 +1403,7 @@ struct DevicePointer[
     # Writable
     # ===------------------------------------------------------------------=== #
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes a string representation of this `DevicePointer` to `writer`.
 
         Args:
@@ -1429,7 +1429,7 @@ struct DevicePointer[
     """`DevicePointer` is remapped to a device `Pointer` when passed to
     accelerator devices."""
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         """Device type mapping from `DevicePointer` to the device's
@@ -1438,7 +1438,7 @@ struct DevicePointer[
         encoder.encode_device_ptr(self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         """Gets this type's name, for use in error messages when handing
         arguments to kernels.
 
@@ -1454,7 +1454,7 @@ struct DefaultDeviceTypeEncoder(DeviceTypeEncoder):
 
     comptime _raw_mlir_target = _device_type_encoder_target()
 
-    fn encode_device_ptr[
+    def encode_device_ptr[
         DevicePointerType: DevicePointerLike
     ](mut self, value: DevicePointerType, dst: MutOpaquePointer[_],):
         """Encodes a device pointer into `dst` as its raw pointer.
@@ -1502,7 +1502,7 @@ struct DeviceBuffer[dtype: DType](
 
     @doc_hidden
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         ctx: DeviceContext,
         size: Int,
@@ -1546,7 +1546,7 @@ struct DeviceBuffer[dtype: DType](
         self._handle = cpp_handle
 
     @doc_hidden
-    fn __init__(
+    def __init__(
         out self,
         handle: _DeviceBufferPtr[mut=True],
         device_ptr: Self._DevicePtr,
@@ -1556,7 +1556,7 @@ struct DeviceBuffer[dtype: DType](
         self._handle = handle
 
     @doc_hidden
-    fn __init__(
+    def __init__(
         out self,
         ctx: DeviceContext,
         ptr: Self._DevicePtr,
@@ -1592,7 +1592,7 @@ struct DeviceBuffer[dtype: DType](
         self._handle = cpp_handle
 
     @doc_hidden
-    fn __init__[
+    def __init__[
         _dtype: DType,
     ](
         out self: DeviceBuffer[_dtype],
@@ -1645,7 +1645,7 @@ struct DeviceBuffer[dtype: DType](
         self._device_ptr = device_ptr
         self._handle = cpp_handle
 
-    fn __init__(out self, *, copy: Self):
+    def __init__(out self, *, copy: Self):
         """Creates a copy of an existing device buffer by incrementing its reference count.
 
         This copy constructor creates a new reference to the same underlying device buffer
@@ -1668,7 +1668,7 @@ struct DeviceBuffer[dtype: DType](
         self._handle = copy._handle
 
     @inline(.always)
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         """Releases resources associated with this device buffer.
 
         This function schedules an owned buffer free using the stream in the
@@ -1689,7 +1689,7 @@ struct DeviceBuffer[dtype: DType](
 
     @staticmethod
     @doc_hidden
-    fn empty(context: DeviceContext) -> Self:
+    def empty(context: DeviceContext) -> Self:
         return Self(
             context,
             Self._DevicePtr.unsafe_dangling(),
@@ -1711,7 +1711,7 @@ struct DeviceBuffer[dtype: DType](
     ]
     """DeviceBuffer dtypes are remapped to a device `Pointer` when passed to accelerator devices."""
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         """Device dtype mapping from DeviceBuffer to the device's `Pointer`."""
@@ -1721,7 +1721,7 @@ struct DeviceBuffer[dtype: DType](
             pass
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         """
         Gets this dtype's name, for use in error messages when handing arguments
         to kernels.
@@ -1737,7 +1737,7 @@ struct DeviceBuffer[dtype: DType](
     # Trait implementations
     # ===-------------------------------------------------------------------===#
 
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         """Returns the number of elements in this buffer.
 
         This method calculates the number of elements by dividing the total byte size
@@ -1760,7 +1760,7 @@ struct DeviceBuffer[dtype: DType](
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn create_sub_buffer[
+    def create_sub_buffer[
         view_type: DType
     ](self, offset: Int, size: Int) raises -> DeviceBuffer[view_type]:
         """Creates a sub-buffer view of this buffer with a different element dtype.
@@ -1807,7 +1807,7 @@ struct DeviceBuffer[dtype: DType](
         )
         return DeviceBuffer[view_type](new_handle, new_device_ptr.value())
 
-    fn enqueue_copy_to(self, dst: DeviceBuffer[Self.dtype]) raises:
+    def enqueue_copy_to(self, dst: DeviceBuffer[Self.dtype]) raises:
         """Enqueues an asynchronous copy from this buffer to another device buffer.
 
         This method schedules a memory copy operation from this buffer to the destination
@@ -1823,7 +1823,7 @@ struct DeviceBuffer[dtype: DType](
         comptime assert not is_gpu(), "DeviceBuffer is not supported on GPUs"
         dst.context().enqueue_copy(dst, self)
 
-    fn enqueue_copy_to(self, dst: HostBuffer[Self.dtype]) raises:
+    def enqueue_copy_to(self, dst: HostBuffer[Self.dtype]) raises:
         """Enqueues an asynchronous copy from this buffer to a host buffer.
 
         This method schedules a memory copy operation from this buffer to the destination
@@ -1843,7 +1843,7 @@ struct DeviceBuffer[dtype: DType](
         comptime assert not is_gpu(), "DeviceBuffer is not supported on GPUs"
         dst.context().enqueue_copy(dst, self)
 
-    fn enqueue_copy_to(
+    def enqueue_copy_to(
         self, dst_ptr: Pointer[mut=True, Scalar[Self.dtype], _]
     ) raises:
         """Enqueues an asynchronous copy from this buffer to host memory.
@@ -1865,7 +1865,7 @@ struct DeviceBuffer[dtype: DType](
         comptime assert not is_gpu(), "DeviceBuffer is not supported on GPUs"
         self.context().enqueue_copy(dst_ptr, self)
 
-    fn enqueue_copy_from(self, src: DeviceBuffer[Self.dtype]) raises:
+    def enqueue_copy_from(self, src: DeviceBuffer[Self.dtype]) raises:
         """Enqueues an asynchronous copy to this buffer from another device buffer.
 
         This method schedules a memory copy operation to this buffer from the source
@@ -1881,7 +1881,7 @@ struct DeviceBuffer[dtype: DType](
         comptime assert not is_gpu(), "DeviceBuffer is not supported on GPUs"
         self.context().enqueue_copy(self, src)
 
-    fn enqueue_copy_from(self, src: HostBuffer[Self.dtype]) raises:
+    def enqueue_copy_from(self, src: HostBuffer[Self.dtype]) raises:
         """Enqueues an asynchronous copy to this buffer from a host buffer.
 
         This method schedules a memory copy operation to this buffer from the source
@@ -1901,7 +1901,7 @@ struct DeviceBuffer[dtype: DType](
         comptime assert not is_gpu(), "DeviceBuffer is not supported on GPUs"
         self.context().enqueue_copy(self, src)
 
-    fn enqueue_copy_from(
+    def enqueue_copy_from(
         self, src_ptr: Pointer[mut=False, Scalar[Self.dtype], _]
     ) raises:
         """Enqueues an asynchronous copy to this buffer from host memory.
@@ -1923,7 +1923,7 @@ struct DeviceBuffer[dtype: DType](
         comptime assert not is_gpu(), "DeviceBuffer is not supported on GPUs"
         self.context().enqueue_copy(self, src_ptr)
 
-    fn enqueue_copy_from(
+    def enqueue_copy_from(
         self, src: Span[mut=False, Scalar[Self.dtype], _]
     ) raises:
         """Enqueues an asynchronous copy to this buffer from a `Span`.
@@ -1948,7 +1948,7 @@ struct DeviceBuffer[dtype: DType](
         comptime assert not is_gpu(), "DeviceBuffer is not supported on GPUs"
         self.context().enqueue_copy(self, src)
 
-    fn enqueue_copy_to(
+    def enqueue_copy_to(
         self, dst: Span[mut=True, Scalar[Self.dtype], _]
     ) raises:
         """Enqueues an asynchronous copy from this buffer to a `Span`.
@@ -1973,7 +1973,7 @@ struct DeviceBuffer[dtype: DType](
         comptime assert not is_gpu(), "DeviceBuffer is not supported on GPUs"
         self.context().enqueue_copy(dst, self)
 
-    fn enqueue_fill(self, val: Scalar[Self.dtype]) raises:
+    def enqueue_fill(self, val: Scalar[Self.dtype]) raises:
         """Enqueues an operation to fill this buffer with a specified value.
 
         This method schedules a memory set operation that fills the entire buffer
@@ -1989,7 +1989,7 @@ struct DeviceBuffer[dtype: DType](
         comptime assert not is_gpu(), "DeviceBuffer is not supported on GPUs"
         self.context().enqueue_memset(self, val)
 
-    fn reassign_ownership_to(self, ctx: DeviceContext) raises:
+    def reassign_ownership_to(self, ctx: DeviceContext) raises:
         """Transfers ownership of this buffer to another device context.
 
         This method changes the device context that owns this buffer. This can be
@@ -2016,7 +2016,7 @@ struct DeviceBuffer[dtype: DType](
     # NOTE: This is var self and not deinit self, since we still need
     # the destructor to run otherwise we hit memory leaks.
     @inline(.always)
-    fn take_ptr(
+    def take_ptr(
         var self,
     ) -> Self._DevicePtr:
         """Takes ownership of the device pointer from this buffer.
@@ -2039,7 +2039,7 @@ struct DeviceBuffer[dtype: DType](
 
     @doc_hidden
     @inline(.always)
-    fn take_handle(deinit self) -> _DeviceBufferPtr[mut=True]:
+    def take_handle(deinit self) -> _DeviceBufferPtr[mut=True]:
         """Transfers the owning native handle out without releasing it.
 
         Unlike `take_ptr()`, which is `var self` so the destructor still runs to
@@ -2056,7 +2056,7 @@ struct DeviceBuffer[dtype: DType](
         return self._handle
 
     @inline(.always)
-    fn unsafe_ptr[
+    def unsafe_ptr[
         mut: Bool,
         //,
         origin: Origin[mut=mut],
@@ -2079,7 +2079,7 @@ struct DeviceBuffer[dtype: DType](
         ]()
 
     @inline(.always)
-    fn unsafe_host_ptr[
+    def unsafe_host_ptr[
         mut: Bool,
         //,
         origin: Origin[mut=mut],
@@ -2128,7 +2128,7 @@ struct DeviceBuffer[dtype: DType](
             host_ptr.value().unsafe_mut_cast[mut]().unsafe_origin_cast[origin]()
         )
 
-    fn device_ptr(
+    def device_ptr(
         ref self,
     ) raises -> DevicePointer[Self.dtype, origin_of(self)]:
         """Returns a `DevicePointer` referencing the start of this buffer.
@@ -2148,7 +2148,7 @@ struct DeviceBuffer[dtype: DType](
         comptime assert not is_gpu(), "DeviceBuffer is not supported on GPUs"
         return DevicePointer[Self.dtype, origin_of(self)](self)
 
-    fn context(self) raises -> DeviceContext:
+    def context(self) raises -> DeviceContext:
         """Returns the device context associated with this buffer.
 
         This method retrieves the device context that owns this buffer and is
@@ -2172,7 +2172,7 @@ struct DeviceBuffer[dtype: DType](
         #   target used by this runtime DeviceContext instance?
         return DeviceContext(ctx_ptr)
 
-    fn map_to_host(
+    def map_to_host(
         self,
         out mapped_buffer: _HostMappedBuffer[Self.dtype],
     ) raises:
@@ -2213,7 +2213,7 @@ struct DeviceBuffer[dtype: DType](
         comptime assert not is_gpu(), "DeviceBuffer is not supported on GPUs"
         mapped_buffer = _HostMappedBuffer[Self.dtype](self.context(), self)
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes a string representation of this buffer to the provided writer.
 
         This method formats the buffer's contents as a string and writes it to
@@ -2228,7 +2228,7 @@ struct DeviceBuffer[dtype: DType](
                 writer.write("DeviceBuffer")
                 writer.write("(")
 
-                fn serialize[T: Writable](val: T) {mut writer}:
+                def serialize[T: Writable](val: T) {mut writer}:
                     writer.write(val)
 
                 var size = len(self)
@@ -2262,7 +2262,7 @@ trait _FunctionEnqueuer:
     the underlying function called varies between implementers.
     """
 
-    fn enqueue[
+    def enqueue[
         args_origin: MutOrigin, //
     ](
         self,
@@ -2348,7 +2348,7 @@ struct DeviceStream(ImplicitlyCopyable, _FunctionEnqueuer):
 
     @doc_hidden
     @inline(.always)
-    fn __init__(out self, handle: _DeviceStreamPtr[mut=True]):
+    def __init__(out self, handle: _DeviceStreamPtr[mut=True]):
         """Initializes a new DeviceStream with the given stream handle.
 
         Args:
@@ -2358,7 +2358,7 @@ struct DeviceStream(ImplicitlyCopyable, _FunctionEnqueuer):
 
     @doc_hidden
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         # FIXME(MSTDL-3258): DeviceContext target type erasure.
         ctx: DeviceContext.Generic,
@@ -2382,7 +2382,7 @@ struct DeviceStream(ImplicitlyCopyable, _FunctionEnqueuer):
         self._handle = result
 
     @doc_hidden
-    fn __init__(out self, *, copy: Self):
+    def __init__(out self, *, copy: Self):
         """Creates a copy of an existing stream by incrementing its reference count.
 
         Args:
@@ -2397,7 +2397,7 @@ struct DeviceStream(ImplicitlyCopyable, _FunctionEnqueuer):
 
     @doc_hidden
     @inline(.always)
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         """Releases resources associated with this stream."""
         # void AsyncRT_DeviceStream_release(const DeviceStream *stream)
         external_call["AsyncRT_DeviceStream_release", NoneType](
@@ -2409,7 +2409,7 @@ struct DeviceStream(ImplicitlyCopyable, _FunctionEnqueuer):
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn enqueue[
+    def enqueue[
         args_origin: MutOrigin, //
     ](
         self,
@@ -2468,7 +2468,7 @@ struct DeviceStream(ImplicitlyCopyable, _FunctionEnqueuer):
         )
 
     @inline(.always)
-    fn synchronize(self) raises:
+    def synchronize(self) raises:
         """Blocks the calling CPU thread until all operations in this stream complete.
 
         This function waits until all previously issued commands in this stream
@@ -2504,7 +2504,7 @@ struct DeviceStream(ImplicitlyCopyable, _FunctionEnqueuer):
         )
 
     @inline(.always)
-    fn enqueue_wait_for(self, event: DeviceEvent) raises:
+    def enqueue_wait_for(self, event: DeviceEvent) raises:
         """Makes this stream wait for the specified event.
 
         This function inserts a wait operation into this stream that will
@@ -2526,7 +2526,7 @@ struct DeviceStream(ImplicitlyCopyable, _FunctionEnqueuer):
         )
 
     @inline(.always)
-    fn record_event(self, event: DeviceEvent) raises:
+    def record_event(self, event: DeviceEvent) raises:
         """Records an event in this stream.
 
         This function records the given event at the current point in this stream.
@@ -2568,7 +2568,7 @@ struct DeviceStream(ImplicitlyCopyable, _FunctionEnqueuer):
         )
 
     @inline(.always)
-    fn enqueue_host_func(
+    def enqueue_host_func(
         self,
         func: def(OpaquePointer[MutAnyOrigin]) thin -> None,
         user_data: OpaquePointer[MutAnyOrigin],
@@ -2601,7 +2601,7 @@ struct DeviceStream(ImplicitlyCopyable, _FunctionEnqueuer):
         )
 
     @inline(.always)
-    fn wait_for_host_value(
+    def wait_for_host_value(
         self,
         flag: CompletionFlag,
         value: UInt64,
@@ -2643,7 +2643,7 @@ struct DeviceStream(ImplicitlyCopyable, _FunctionEnqueuer):
         )
 
     @inline(.always)
-    fn enqueue_function[
+    def enqueue_function[
         *Ts: DevicePassable
     ](
         self,
@@ -2725,7 +2725,7 @@ struct EventFlags(TrivialRegisterPassable):
     # Life cycle methods
     # ===-------------------------------------------------------------------===#
 
-    fn __init__(out self, flags: c_uint):
+    def __init__(out self, flags: c_uint):
         """Initializes a new EventFlags.
 
         Args:
@@ -2737,7 +2737,7 @@ struct EventFlags(TrivialRegisterPassable):
     # Operator dunders
     # ===-------------------------------------------------------------------===#
 
-    fn __ior__(mut self, other: Self):
+    def __ior__(mut self, other: Self):
         """Combines the current flags with another flag in-place.
 
         Args:
@@ -2745,7 +2745,7 @@ struct EventFlags(TrivialRegisterPassable):
         """
         self._flags |= other._flags
 
-    fn __or__(self, other: Self) -> Self:
+    def __or__(self, other: Self) -> Self:
         """Returns the current flags combined with another flag.
 
         Args:
@@ -2791,7 +2791,7 @@ struct CompletionFlag(ImplicitlyCopyable):
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn __init__(out self, *, handle: _CompletionFlagPtr[mut=True]):
+    def __init__(out self, *, handle: _CompletionFlagPtr[mut=True]):
         """Constructs a non-owning handle from a raw pointer to the C++
         ``M::Driver::CompletionFlag``.
 
@@ -2803,7 +2803,7 @@ struct CompletionFlag(ImplicitlyCopyable):
         self._handle = handle
 
     @inline(.always)
-    fn __init__(out self, *, unsafe_from_address: Int):
+    def __init__(out self, *, unsafe_from_address: Int):
         """Constructs a non-owning handle from an integer address.
 
         Intended for graph-op execute methods that extract a packed
@@ -2827,7 +2827,7 @@ struct CompletionFlag(ImplicitlyCopyable):
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn device_ptr(self) -> UInt64:
+    def device_ptr(self) -> UInt64:
         """Returns the device-visible 64-bit address of the flag's slot.
 
         This is the same value the host-side ``signal()`` writes through
@@ -2884,7 +2884,7 @@ struct DeviceEvent(ImplicitlyCopyable):
 
     @doc_hidden
     @inline(.always)
-    fn __init__(out self, ctx: DeviceContext) raises:
+    def __init__(out self, ctx: DeviceContext) raises:
         """Creates a new event recorded on the given context's default stream.
 
         Args:
@@ -2905,7 +2905,7 @@ struct DeviceEvent(ImplicitlyCopyable):
 
     @doc_hidden
     @inline(.always)
-    fn __init__(out self, existing: _DeviceEventPtr[mut=True]):
+    def __init__(out self, existing: _DeviceEventPtr[mut=True]):
         """Creates a DeviceEvent from an existing pointer.
 
         Args:
@@ -2916,7 +2916,7 @@ struct DeviceEvent(ImplicitlyCopyable):
         self._handle = existing
 
     @doc_hidden
-    fn __init__(out self, *, copy: Self):
+    def __init__(out self, *, copy: Self):
         """Creates a copy of an existing event by incrementing its reference count.
 
         Args:
@@ -2926,7 +2926,7 @@ struct DeviceEvent(ImplicitlyCopyable):
         external_call["AsyncRT_DeviceEvent_retain", NoneType](copy._handle)
         self._handle = copy._handle
 
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         """Releases resources associated with this event."""
         # void AsyncRT_DeviceEvent_release(const DeviceEvent *event)
         external_call["AsyncRT_DeviceEvent_release", NoneType](
@@ -2938,7 +2938,7 @@ struct DeviceEvent(ImplicitlyCopyable):
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn synchronize(self) raises:
+    def synchronize(self) raises:
         """Blocks the calling CPU thread until this event completes.
 
         This function waits until the event has been recorded and all
@@ -2956,7 +2956,7 @@ struct DeviceEvent(ImplicitlyCopyable):
         )
 
 
-fn _max_dynamic_shared_bytes_for_load[
+def _max_dynamic_shared_bytes_for_load[
     target: CompilationTarget
 ](func_attribute: OptionalReg[FuncAttribute]) raises -> Int32:
     """Returns the dynamic shared-memory cap to load with, or -1 for none."""
@@ -2980,7 +2980,7 @@ fn _max_dynamic_shared_bytes_for_load[
 
 
 @inline(.never)
-fn _enqueue_packed_checked(
+def _enqueue_packed_checked(
     ctx: Some[_FunctionEnqueuer],
     *,
     func_handle: _DeviceFunctionPtr[mut=True],
@@ -3032,7 +3032,7 @@ fn _enqueue_packed_checked(
         )
 
 
-fn _is_path_like(ss: StringSlice) -> Bool:
+def _is_path_like(ss: StringSlice) -> Bool:
     return ss.startswith("/") or ss.startswith("~") or ss.startswith("./")
 
 
@@ -3109,7 +3109,7 @@ struct DeviceFunction[
     # Life cycle methods
     # ===-------------------------------------------------------------------===#
 
-    fn __init__(out self, *, copy: Self):
+    def __init__(out self, *, copy: Self):
         """Creates a copy of an existing DeviceFunction.
 
         This increases the reference count of the underlying device function handle.
@@ -3130,7 +3130,7 @@ struct DeviceFunction[
         self._capture_sizes = copy._capture_sizes.copy()
         self._context = copy._context
 
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         """Releases resources associated with this DeviceFunction.
 
         This decrements the reference count of the underlying device function handle.
@@ -3150,7 +3150,7 @@ struct DeviceFunction[
 
     @staticmethod
     @inline(.always)
-    fn _snapshot_capture_sizes(
+    def _snapshot_capture_sizes(
         info: CompiledFunctionInfo[Self.func_type, Self.func, Self.target]
     ) raises -> Array[UInt64, Self._max_captures]:
         """Copies the compiler's capture sizes into owned storage.
@@ -3179,14 +3179,14 @@ struct DeviceFunction[
         return sizes^
 
     @inline(.always)
-    fn _capture_sizes_ptr(self) -> Pointer[UInt64, ImmUntrackedOrigin]:
+    def _capture_sizes_ptr(self) -> Pointer[UInt64, ImmUntrackedOrigin]:
         return (
             self._capture_sizes.unsafe_ptr()
             .as_imm()
             .unsafe_origin_cast[ImmUntrackedOrigin]()
         )
 
-    fn _copy_to_constant_memory(
+    def _copy_to_constant_memory(
         imm self, mapping: ConstantMemoryMapping
     ) raises:
         # const char *AsyncRT_DeviceFunction_copyToConstantMemory(
@@ -3212,7 +3212,7 @@ struct DeviceFunction[
         )
 
     @staticmethod
-    fn _dump_q[name: String, val: _DumpPath]() -> Tuple[Bool, _DumpPath]:
+    def _dump_q[name: String, val: _DumpPath]() -> Tuple[Bool, _DumpPath]:
         comptime env_var = "DUMP_GPU_" + name.upper()
 
         comptime if is_defined[env_var]():
@@ -3248,7 +3248,7 @@ struct DeviceFunction[
             return val.isa[def() capturing -> Path](), val
 
     @staticmethod
-    fn _cleanup_asm(s: StringSlice) -> String:
+    def _cleanup_asm(s: StringSlice) -> String:
         return (
             String(s)
             .replace("\t// begin inline asm\n", "")
@@ -3257,14 +3257,14 @@ struct DeviceFunction[
             .replace("\t;;#ASMEND\n", "")
         )
 
-    fn _expand_path(imm self, path: Path) -> Path:
+    def _expand_path(imm self, path: Path) -> Path:
         """If the path contains a `%` character, it is replaced with the module
         name. This allows one to dump multiple kernels which are disambiguated
         by the module name.
         """
         return String(path).replace("%", self._func_impl.module_name)
 
-    fn _expand_path(imm self, path: StaticString) -> Path:
+    def _expand_path(imm self, path: StaticString) -> Path:
         """If the path contains a `%` character, it is replaced with the module
         name. This allows one to dump multiple kernels which are disambiguated
         by the module name.
@@ -3272,7 +3272,7 @@ struct DeviceFunction[
         return String(path).replace("%", self._func_impl.module_name)
 
     @inline(.never)
-    fn dump_rep[
+    def dump_rep[
         dump_asm: _DumpPath = False,
         dump_llvm: _DumpPath = False,
         _dump_sass: _DumpPath = False,
@@ -3301,7 +3301,7 @@ struct DeviceFunction[
         """
 
         # Get ASM - either from the pre-compiled func_impl or by compiling now
-        fn get_asm() {imm} -> StaticString:
+        def get_asm() {imm} -> StaticString:
             comptime if Self._emission_kind == "asm":
                 return self._func_impl.asm
             return _compile_code[
@@ -3394,7 +3394,7 @@ struct DeviceFunction[
     # Enqueue function on a stream
     @inline(.always)
     @__parameter
-    fn _call_with_pack[
+    def _call_with_pack[
         *Ts: AnyType,
     ](
         imm self,
@@ -3542,7 +3542,7 @@ struct DeviceFunction[
 
     @inline(.always)
     @staticmethod
-    fn _validate_arguments[
+    def _validate_arguments[
         *Ts: DevicePassable,
         num_args: Int,
         extra_declared: Int = 0,
@@ -3564,7 +3564,7 @@ struct DeviceFunction[
             comptime declared_arg_type = Self.declared_arg_types[i]
             comptime actual_arg_type = Ts[i]
 
-            fn declared_arg_type_name() -> String:
+            def declared_arg_type_name() -> String:
                 comptime if conforms_to(declared_arg_type, DevicePassable):
                     return declared_arg_type.get_type_name()
                 else:
@@ -3600,7 +3600,7 @@ struct DeviceFunction[
 
     @inline(.always)
     @staticmethod
-    fn _check_trailing_host[Host: RegisterPassable, index: Int]():
+    def _check_trailing_host[Host: RegisterPassable, index: Int]():
         """Require `Host` to be the declared kernel argument at `index`."""
         comptime declared_host_type = Self.declared_arg_types[index]
         comptime assert Host == declared_host_type, String(
@@ -3613,7 +3613,7 @@ struct DeviceFunction[
 
     @inline(.always)
     @__parameter
-    fn _call_with_pack_checked[
+    def _call_with_pack_checked[
         *Ts: DevicePassable,
         extra_host_count: Int = 0,
     ](
@@ -3668,7 +3668,7 @@ struct DeviceFunction[
         # We need the total byte size of arguments as a compile time constant,
         # so we break out the calculation into a function executed at compile
         # time.
-        fn calculate_args_size() -> Int:
+        def calculate_args_size() -> Int:
             var tmp_args_size = 8  # always reserve 8 extra bytes for alignment.
 
             comptime for i in range(num_encoded):
@@ -3856,7 +3856,7 @@ struct DeviceFunction[
 
     @inline(.always)
     @__parameter
-    fn _call_with_pack_checked[
+    def _call_with_pack_checked[
         Host: RegisterPassable,
         *Encoded: DevicePassable,
     ](
@@ -3903,7 +3903,7 @@ struct DeviceFunction[
 
     @inline(.always)
     @__parameter
-    fn _call_with_pack_checked[
+    def _call_with_pack_checked[
         Host0: RegisterPassable,
         Host1: RegisterPassable,
         *Encoded: DevicePassable,
@@ -3959,7 +3959,7 @@ struct DeviceFunction[
 
     @inline(.always)
     @__parameter
-    fn _call_with_pack_checked[
+    def _call_with_pack_checked[
         Host0: RegisterPassable,
         Host1: RegisterPassable,
         Host2: RegisterPassable,
@@ -4029,7 +4029,7 @@ struct DeviceFunction[
 
     @inline(.always)
     @__parameter
-    fn _call_with_pack_checked[
+    def _call_with_pack_checked[
         Host0: RegisterPassable,
         Host1: RegisterPassable,
         Host2: RegisterPassable,
@@ -4112,7 +4112,7 @@ struct DeviceFunction[
 
     @inline(.always)
     @__parameter
-    fn _call_with_pack_checked[
+    def _call_with_pack_checked[
         Host0: RegisterPassable,
         Host1: RegisterPassable,
         Host2: RegisterPassable,
@@ -4207,7 +4207,7 @@ struct DeviceFunction[
         )
 
     @inline(.always)
-    fn get_attribute(self, attr: Attribute) raises -> Int:
+    def get_attribute(self, attr: Attribute) raises -> Int:
         """Retrieves a specific attribute value from the compiled device function.
 
         This method queries the device function for information about its resource
@@ -4256,7 +4256,7 @@ struct DeviceFunction[
         return Int(result)
 
     @inline(.always)
-    fn occupancy_max_active_blocks_per_multiprocessor(
+    def occupancy_max_active_blocks_per_multiprocessor(
         self, block_size: Int, dynamic_shared_mem_size: Int
     ) raises -> Int:
         """Returns the maximum number of active blocks per multiprocessor for the given function.
@@ -4325,7 +4325,7 @@ struct DeviceExternalFunction[
     # Life cycle methods
     # ===-------------------------------------------------------------------===#
 
-    fn __init__(out self, *, copy: Self):
+    def __init__(out self, *, copy: Self):
         """Creates a copy of an existing device function by incrementing its reference count.
 
         Args:
@@ -4344,7 +4344,7 @@ struct DeviceExternalFunction[
 
     @doc_hidden
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         ctx: DeviceContext.Generic[Self.target],
         info: CompiledFunctionInfo,
@@ -4374,7 +4374,7 @@ struct DeviceExternalFunction[
 
     @doc_hidden
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         ctx: DeviceContext.Generic[Self.target],
         *,
@@ -4434,7 +4434,7 @@ struct DeviceExternalFunction[
         )
         self._handle = result
 
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         """Releases resources associated with this device function."""
         # Decrement the reference count held by this struct.
         #
@@ -4450,7 +4450,7 @@ struct DeviceExternalFunction[
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn _copy_to_constant_memory(
+    def _copy_to_constant_memory(
         imm self, mapping: ConstantMemoryMapping
     ) raises:
         """Copies data to constant memory for use by the device function.
@@ -4484,7 +4484,7 @@ struct DeviceExternalFunction[
         )
 
     @inline(.always)
-    fn get_attribute(self, attr: Attribute) raises -> Int:
+    def get_attribute(self, attr: Attribute) raises -> Int:
         """Retrieves a specific attribute of this device function.
 
         Args:
@@ -4598,7 +4598,7 @@ struct DeviceContextBase[
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         device_id: Int = 0,
         *,
@@ -4649,7 +4649,7 @@ struct DeviceContextBase[
         self._handle = result
         self._owning = True
 
-    fn _retain(self):
+    def _retain(self):
         # Increment the reference count.
         #
         # void AsyncRT_DeviceContext_retain(const DeviceContext *ctx)
@@ -4660,14 +4660,14 @@ struct DeviceContextBase[
         ](self._handle)
 
     @doc_hidden
-    fn __init__(out self, ctx_ptr: _DeviceContextPtr[mut=True]):
+    def __init__(out self, ctx_ptr: _DeviceContextPtr[mut=True]):
         """Create a Mojo DeviceContext from a pointer to an existing C++ object.
         """
         self._handle = ctx_ptr
         self._owning = False
 
     @doc_hidden
-    fn __init__(out self, handle: OpaquePointer[UntrackedOrigin[mut=True]]):
+    def __init__(out self, handle: OpaquePointer[UntrackedOrigin[mut=True]]):
         """Create a non-owning Mojo `DeviceContext` from a raw, type-erased
         pointer to an existing C++ `DeviceContext`.
 
@@ -4681,7 +4681,7 @@ struct DeviceContextBase[
         self._handle = ctx_ptr
         self._owning = False
 
-    fn __init__(out self, *, copy: Self):
+    def __init__(out self, *, copy: Self):
         """Creates a copy of an existing device context by incrementing its reference count.
 
         This copy constructor creates a new reference to the same underlying device context
@@ -4697,7 +4697,7 @@ struct DeviceContextBase[
         self._handle = copy._handle
         self._owning = copy._owning
 
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         """Releases resources associated with this device context.
 
         This destructor decrements the reference count of the native device context.
@@ -4720,7 +4720,7 @@ struct DeviceContextBase[
     # ===-------------------------------------------------------------------===#
 
     @staticmethod
-    fn cpu() -> DeviceContext.CPU:
+    def cpu() -> DeviceContext.CPU:
         """Creates a CPU `DeviceContext`.
 
         Returns:
@@ -4736,7 +4736,7 @@ struct DeviceContextBase[
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn assert_cpu_target(var self) -> DeviceContext.CPU:
+    def assert_cpu_target(var self) -> DeviceContext.CPU:
         """Temporary function to assert and cast this DeviceContext to the CPU
         target.
 
@@ -4762,7 +4762,7 @@ struct DeviceContextBase[
     # FIXME: The more obvious spelling of this currently crashes the compiler:
     #    context.map(DeviceContext.assert_cpu_target)
     @staticmethod
-    fn _map_assert_cpu_target(
+    def _map_assert_cpu_target(
         ctx: Optional[DeviceContext],
     ) -> Optional[DeviceContext.CPU]:
         var cpu_ctx = Optional[DeviceContext.CPU]()
@@ -4772,7 +4772,7 @@ struct DeviceContextBase[
 
     # TODO(MSTDL-3258): Remove once all APIs fully support generic DeviceContext
     @inline(.always)
-    fn assert_default_target(self) -> DeviceContext:
+    def assert_default_target(self) -> DeviceContext:
         """Temporary function to assert and cast this DeviceContext to the
         default target.
 
@@ -4798,7 +4798,7 @@ struct DeviceContextBase[
     # Operator dunders
     # ===-------------------------------------------------------------------===#
 
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         """Returns `True` if `self` and `other` refer to the same underlying
         runtime context (same internal handle), not merely the same device ID.
 
@@ -4815,7 +4815,7 @@ struct DeviceContextBase[
         """
         return self._handle == other._handle
 
-    fn __ne__(self, other: Self) -> Bool:
+    def __ne__(self, other: Self) -> Bool:
         """Returns `True` if `self` and `other` refer to different runtime
         contexts.
 
@@ -4827,7 +4827,7 @@ struct DeviceContextBase[
         """
         return not self == other
 
-    fn __enter__(var self) -> Self:
+    def __enter__(var self) -> Self:
         """Enables the use of DeviceContext in a 'with' statement context manager.
 
         This method allows DeviceContext to be used with Python-style context managers,
@@ -4854,7 +4854,7 @@ struct DeviceContextBase[
     # Methods
     # ===-------------------------------------------------------------------===#
 
-    fn name(self) -> String:
+    def name(self) -> String:
         """Returns the device name, an ASCII string identifying this device,
         defined by the native device API.
 
@@ -4884,7 +4884,7 @@ struct DeviceContextBase[
         )
         return _string_from_owned_charptr(name_ptr)
 
-    fn api(self) -> String:
+    def api(self) -> String:
         """Returns the name of the API used to program the device.
 
         This method queries the underlying device context to determine which GPU programming
@@ -4925,7 +4925,7 @@ struct DeviceContextBase[
         return String(api_ptr)
 
     @inline(.always)
-    fn _func_attribute_for_launch(
+    def _func_attribute_for_launch(
         self,
         func_attribute: OptionalReg[FuncAttribute],
         shared_mem_bytes: OptionalReg[Int],
@@ -4943,7 +4943,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn enqueue[
+    def enqueue[
         args_origin: MutOrigin, //
     ](
         self,
@@ -5004,7 +5004,7 @@ struct DeviceContextBase[
             arg_sizes,
         )
 
-    fn enqueue_create_buffer[
+    def enqueue_create_buffer[
         dtype: DType
     ](self, size: Int) raises -> DeviceBuffer[dtype]:
         """Enqueues a buffer creation using the `DeviceBuffer` constructor.
@@ -5027,7 +5027,7 @@ struct DeviceContextBase[
             self.assert_default_target(), size, _DeviceBufferMode._ASYNC
         )
 
-    fn create_buffer_sync[
+    def create_buffer_sync[
         dtype: DType
     ](self, size: Int) raises -> DeviceBuffer[dtype]:
         """Creates a buffer synchronously using the `DeviceBuffer` constructor.
@@ -5050,7 +5050,7 @@ struct DeviceContextBase[
         self.synchronize()
         return result
 
-    fn enqueue_create_host_buffer[
+    def enqueue_create_host_buffer[
         dtype: DType
     ](self, size: Int) raises -> HostBuffer[dtype]:
         """Enqueues the creation of a HostBuffer.
@@ -5099,7 +5099,7 @@ struct DeviceContextBase[
         return HostBuffer[dtype](self.assert_default_target(), size)
 
     @inline(.always)
-    fn wrap_host_memory[
+    def wrap_host_memory[
         origin: MutOrigin, //, dtype: DType
     ](
         self,
@@ -5179,7 +5179,7 @@ struct DeviceContextBase[
         return DeviceBuffer[dtype](cpp_handle, device_ptr.value())
 
     @inline(.always)
-    fn compile_function[
+    def compile_function[
         declared_arg_types: TypeList[Trait=AnyType, ...],
         //,
         func: def(* args: * declared_arg_types) capturing -> None,
@@ -5254,7 +5254,7 @@ struct DeviceContextBase[
             _dump_sass=_dump_sass,
         ]()
 
-    fn load_function[
+    def load_function[
         func_type: TrivialRegisterPassable,
         //,
         func: func_type,
@@ -5321,7 +5321,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn enqueue_function[
+    def enqueue_function[
         *Ts: AnyType
     ](
         self,
@@ -5409,7 +5409,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn enqueue_function[
+    def enqueue_function[
         FuncType: DevicePassable & def() -> None,
         //,
         dump_asm: _DumpPath = False,
@@ -5559,7 +5559,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn enqueue_function[
+    def enqueue_function[
         FuncType: RegisterPassable & def() -> None,
         //,
         dump_asm: _DumpPath = False,
@@ -5662,7 +5662,7 @@ struct DeviceContextBase[
 
     @__parameter
     @inline(.always)
-    fn enqueue_function[
+    def enqueue_function[
         declared_arg_types: TypeList[Trait=AnyType, ...],
         //,
         func: def(* args: * declared_arg_types) capturing -> None,
@@ -5781,7 +5781,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn enqueue_cpu_function[
+    def enqueue_cpu_function[
         FuncType: def() -> None,
     ](self, func: FuncType) raises:
         """Enqueues a function for execution on CPU.
@@ -5801,7 +5801,7 @@ struct DeviceContextBase[
                 "enqueue_cpu_function is only supported on CPU DeviceContexts"
             )
 
-        __async fn wrapper() capturing -> None:
+        __async def wrapper() capturing -> None:
             func()
 
         var coro = wrapper()
@@ -5819,7 +5819,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn enqueue_cpu_range[
+    def enqueue_cpu_range[
         FuncType: def(Int) -> None,
     ](self, func: FuncType, count: Int) raises:
         """Enqueues a function to be executed in parallel over a 1D range.
@@ -5847,7 +5847,7 @@ struct DeviceContextBase[
 
         var handles = List[AnyCoroutine](capacity=count)
 
-        __async fn wrapper(idx: Int) capturing -> None:
+        __async def wrapper(idx: Int) capturing -> None:
             func(idx)
 
         for j in range(count):
@@ -5869,7 +5869,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn execution_time[
+    def execution_time[
         FuncType: def(Self) raises -> None,
     ](self, func: FuncType, num_iters: Int) raises -> Int:
         """Measures the execution time of a function that takes a DeviceContext parameter.
@@ -5932,7 +5932,7 @@ struct DeviceContextBase[
         )
         return elapsed_nanos
 
-    fn push_context(self) raises -> _DeviceContextScope[Self.target]:
+    def push_context(self) raises -> _DeviceContextScope[Self.target]:
         """Returns a context manager that ensures this device's driver context is active.
 
         This method returns a context manager that pushes this device's driver
@@ -5962,7 +5962,7 @@ struct DeviceContextBase[
         comptime assert not is_gpu(), "DeviceContext is not supported on GPUs"
         return _DeviceContextScope[Self.target](self)
 
-    fn set_as_current(self) raises:
+    def set_as_current(self) raises:
         """For use with libraries that require a specific GPU context to be
         active. Sets the current device to the one associated with this
         DeviceContext.
@@ -5986,7 +5986,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn execution_time[
+    def execution_time[
         FuncType: def() raises -> None,
     ](self, func: FuncType, num_iters: Int) raises -> Int:
         """Measures the execution time of a function over multiple iterations.
@@ -6050,7 +6050,7 @@ struct DeviceContextBase[
         return elapsed_nanos
 
     @inline(.always)
-    fn execution_time_iter[
+    def execution_time_iter[
         FuncType: def(Self, Int) raises -> None,
     ](self, func: FuncType, num_iters: Int) raises -> Int:
         """Measures the execution time of a function that takes iteration index as input.
@@ -6115,7 +6115,7 @@ struct DeviceContextBase[
         return elapsed_nanos
 
     @inline(.always)
-    fn enqueue_copy[
+    def enqueue_copy[
         dtype: DType
     ](
         self,
@@ -6153,7 +6153,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn enqueue_copy[
+    def enqueue_copy[
         dtype: DType
     ](
         self,
@@ -6187,7 +6187,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn enqueue_copy[
+    def enqueue_copy[
         dtype: DType
     ](
         self,
@@ -6224,7 +6224,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn enqueue_copy[
+    def enqueue_copy[
         dtype: DType
     ](
         self,
@@ -6257,7 +6257,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn enqueue_copy[
+    def enqueue_copy[
         dtype: DType
     ](
         self,
@@ -6280,7 +6280,7 @@ struct DeviceContextBase[
             If the operation fails.
         """
 
-        fn to_device_buffer(
+        def to_device_buffer(
             pointer: Pointer[Scalar[dtype], _]
         ) {imm} -> DeviceBuffer[dtype]:
             return DeviceBuffer[dtype](
@@ -6293,7 +6293,7 @@ struct DeviceContextBase[
         self.enqueue_copy(to_device_buffer(dst_ptr), to_device_buffer(src_ptr))
 
     @inline(.always)
-    fn enqueue_copy[
+    def enqueue_copy[
         dtype: DType
     ](
         self,
@@ -6327,7 +6327,7 @@ struct DeviceContextBase[
         self.enqueue_copy(dst_buf, src.unsafe_ptr())
 
     @inline(.always)
-    fn enqueue_copy[
+    def enqueue_copy[
         dtype: DType
     ](
         self,
@@ -6358,7 +6358,7 @@ struct DeviceContextBase[
         self.enqueue_copy(dst_buf, src.unsafe_ptr())
 
     @inline(.always)
-    fn enqueue_copy[
+    def enqueue_copy[
         dtype: DType
     ](
         self,
@@ -6393,7 +6393,7 @@ struct DeviceContextBase[
         self.enqueue_copy(dst.unsafe_ptr(), src_buf)
 
     @inline(.always)
-    fn enqueue_copy[
+    def enqueue_copy[
         dtype: DType
     ](
         self,
@@ -6424,7 +6424,7 @@ struct DeviceContextBase[
         self.enqueue_copy(dst.unsafe_ptr(), src_buf)
 
     @inline(.always)
-    fn enqueue_copy[
+    def enqueue_copy[
         dtype: DType
     ](self, dst_buf: DeviceBuffer[dtype], src_buf: DeviceBuffer[dtype]) raises:
         """Enqueues an async copy from one device buffer to another. The amount
@@ -6457,7 +6457,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn enqueue_copy_no_cross_stream_sync[
+    def enqueue_copy_no_cross_stream_sync[
         dtype: DType
     ](self, dst_buf: DeviceBuffer[dtype], src_buf: DeviceBuffer[dtype]) raises:
         """Enqueues a device-to-device copy without cross-stream synchronization.
@@ -6497,7 +6497,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn enqueue_copy[
+    def enqueue_copy[
         dtype: DType
     ](self, dst_buf: DeviceBuffer[dtype], src_buf: HostBuffer[dtype]) raises:
         """Enqueues an async copy from one device buffer to another. The amount
@@ -6534,7 +6534,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn enqueue_copy[
+    def enqueue_copy[
         dtype: DType
     ](self, dst_buf: HostBuffer[dtype], src_buf: DeviceBuffer[dtype]) raises:
         """Enqueues an async copy from one device buffer to another. The amount
@@ -6571,7 +6571,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn enqueue_copy[
+    def enqueue_copy[
         dtype: DType
     ](self, dst_buf: HostBuffer[dtype], src_buf: HostBuffer[dtype]) raises:
         """Enqueues an async copy from one device buffer to another. The amount
@@ -6604,7 +6604,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn enqueue_memset[
+    def enqueue_memset[
         dtype: DType
     ](self, dst: DeviceBuffer[dtype, ...], val: Scalar[dtype]) raises:
         """Enqueues an async memset operation, setting all of the elements in
@@ -6653,7 +6653,7 @@ struct DeviceContextBase[
             )
         )
 
-    fn enqueue_memset[
+    def enqueue_memset[
         dtype: DType
     ](self, dst: HostBuffer[dtype, ...], val: Scalar[dtype]) raises:
         """Enqueues an async memset operation, setting all of the elements in
@@ -6704,11 +6704,11 @@ struct DeviceContextBase[
 
     @doc_hidden
     @inline(.always)
-    fn stream(self) raises -> DeviceStream:
+    def stream(self) raises -> DeviceStream:
         return DeviceStream(self.assert_default_target())
 
     @inline(.always)
-    fn create_event[
+    def create_event[
         *,
         blocking_sync: Bool = False,
         disable_timing: Bool = True,
@@ -6780,7 +6780,7 @@ struct DeviceContextBase[
         )
         return DeviceEvent(result)
 
-    fn stream_priority_range(self) raises -> StreamPriorityRange:
+    def stream_priority_range(self) raises -> StreamPriorityRange:
         """Returns the range of stream priorities supported by this device context.
 
         Returns:
@@ -6804,7 +6804,7 @@ struct DeviceContextBase[
         )
         return StreamPriorityRange(Int(least_priority), Int(greatest_priority))
 
-    fn create_stream(self, *, priority: Int = 0) raises -> DeviceStream:
+    def create_stream(self, *, priority: Int = 0) raises -> DeviceStream:
         """Creates a new stream associated with the given device context.
 
         To create a stream with the highest priority, use:
@@ -6836,7 +6836,7 @@ struct DeviceContextBase[
         )
         return DeviceStream(result)
 
-    fn create_external_stream(
+    def create_external_stream(
         self, external_stream: OptionalPointer[mut=True, NoneType, _]
     ) raises -> DeviceStream:
         """Creates a non-owning stream wrapper around an externally managed GPU stream.
@@ -6869,7 +6869,7 @@ struct DeviceContextBase[
         return DeviceStream(result)
 
     @inline(.always)
-    fn synchronize(self) raises:
+    def synchronize(self) raises:
         """Blocks until all asynchronous calls on the stream associated with
         this device context have completed.
 
@@ -6890,7 +6890,7 @@ struct DeviceContextBase[
             location=call_location(),
         )
 
-    fn enqueue_wait_for(self, other: DeviceContext) raises:
+    def enqueue_wait_for(self, other: DeviceContext) raises:
         """Enqueues a wait operation for another device context to complete its work.
 
         This method creates a dependency between two device contexts, ensuring that operations
@@ -6934,7 +6934,7 @@ struct DeviceContextBase[
             ](self._handle, other._handle)
         )
 
-    fn num_streams(self) -> Int:
+    def num_streams(self) -> Int:
         """Returns the number of streams available on this device context.
 
         Returns:
@@ -6948,7 +6948,7 @@ struct DeviceContextBase[
             ](self._handle)
         )
 
-    fn select_stream(
+    def select_stream(
         self, stream_id: Int
     ) raises -> DeviceContext.Generic[Self.target]:
         """Returns a view of this device context bound to the given stream.
@@ -6988,7 +6988,7 @@ struct DeviceContextBase[
         return view^
 
     @inline(.always)
-    fn get_api_version(self) raises -> Int:
+    def get_api_version(self) raises -> Int:
         """Returns the API version associated with this device.
 
         This method retrieves the version number of the GPU driver currently installed
@@ -7028,7 +7028,7 @@ struct DeviceContextBase[
         return Int(value)
 
     @inline(.always)
-    fn get_attribute(self, attr: DeviceAttribute) raises -> Int:
+    def get_attribute(self, attr: DeviceAttribute) raises -> Int:
         """Returns the specified attribute for this device.
 
         Use the aliases defined by
@@ -7070,7 +7070,7 @@ struct DeviceContextBase[
         return Int(value)
 
     @inline(.always)
-    fn is_compatible(self) -> Bool:
+    def is_compatible(self) -> Bool:
         """Returns True if this device is compatible with MAX.
 
         This method checks whether the current device is compatible with the
@@ -7106,7 +7106,7 @@ struct DeviceContextBase[
             return False
 
     @inline(.always)
-    fn run_healthcheck(self) raises:
+    def run_healthcheck(self) raises:
         """Runs lightweight GPU health validation.
 
         Checks for hardware throttling, uncorrectable ECC errors, and stuck
@@ -7130,7 +7130,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn id(self) raises -> Int64:
+    def id(self) raises -> Int64:
         """Returns the ID associated with this device.
 
         This method retrieves the unique identifier for the current device.
@@ -7163,7 +7163,7 @@ struct DeviceContextBase[
 
     @doc_hidden
     @inline(.always)
-    fn compute_capability(self) raises -> Int:
+    def compute_capability(self) raises -> Int:
         """Returns the compute capability of this NVIDIA GPU device.
 
         This internal method retrieves the compute capability version of the current
@@ -7193,7 +7193,7 @@ struct DeviceContextBase[
 
     @doc_hidden
     @inline(.always)
-    fn arch_name(self) raises -> String:
+    def arch_name(self) raises -> String:
         """Returns the architecture name of this device.
 
         This internal method retrieves the architecture name of AMD GPUs.
@@ -7216,7 +7216,7 @@ struct DeviceContextBase[
         return String(arch_name)
 
     @inline(.always)
-    fn get_memory_info(self) raises -> Tuple[c_size_t, c_size_t]:
+    def get_memory_info(self) raises -> Tuple[c_size_t, c_size_t]:
         """Returns the free and total memory size for this device.
 
         This method queries the current state of device memory, providing information
@@ -7265,7 +7265,7 @@ struct DeviceContextBase[
         return (free, total)
 
     @inline(.always)
-    fn max_single_alloc_size(self) raises -> c_size_t:
+    def max_single_alloc_size(self) raises -> c_size_t:
         """Returns the largest single contiguous allocation, in bytes.
 
         On Metal this is `maxBufferLength`; on other backends it is the
@@ -7294,7 +7294,7 @@ struct DeviceContextBase[
         return result
 
     @inline(.always)
-    fn can_access(self, peer: DeviceContext) raises -> Bool:
+    def can_access(self, peer: DeviceContext) raises -> Bool:
         """Returns True if this device can access the identified peer device.
 
         This method checks whether the current device can directly access memory on
@@ -7347,7 +7347,7 @@ struct DeviceContextBase[
         return result
 
     @inline(.always)
-    fn enable_peer_access(self, peer: DeviceContext) raises:
+    def enable_peer_access(self, peer: DeviceContext) raises:
         """Enables direct memory access to the peer device.
 
         This method establishes peer-to-peer access from the current device to the
@@ -7405,7 +7405,7 @@ struct DeviceContextBase[
         )
 
     @inline(.always)
-    fn supports_multicast(self) raises -> Bool:
+    def supports_multicast(self) raises -> Bool:
         """Returns True if this device supports multicast memory mappings.
 
         Returns:
@@ -7431,7 +7431,7 @@ struct DeviceContextBase[
         return result
 
     @inline(.always)
-    fn is_host_unified(self) raises -> Bool:
+    def is_host_unified(self) raises -> Bool:
         """Returns True if this device and the host share one physical memory
         pool.
 
@@ -7462,7 +7462,7 @@ struct DeviceContextBase[
 
     @staticmethod
     @inline(.always)
-    fn number_of_devices(
+    def number_of_devices(
         *, var api: String = String(Self.default_device_info.api)
     ) -> Int:
         """Returns the number of devices available that support the specified API.
@@ -7499,7 +7499,7 @@ struct DeviceContextBase[
         )
 
     @staticmethod
-    fn enable_all_peer_access() raises:
+    def enable_all_peer_access() raises:
         """Enable peer-to-peer memory access between all available accelerators.
 
         This function detects all available accelerators in the system and enables
@@ -7540,7 +7540,7 @@ struct DeviceContextBase[
 
     @staticmethod
     @inline(.always)
-    fn all_peer_access_enabled() raises -> Bool:
+    def all_peer_access_enabled() raises -> Bool:
         """Check whether peer-to-peer memory access is enabled between all GPU pairs.
 
         This function queries whether P2P access has been successfully enabled
@@ -7618,7 +7618,7 @@ struct DeviceContextArray[length: Int](Copyable, Sized):
     # Life cycle methods
     # ===-------------------------------------------------------------------===#
 
-    fn __init__(out self) raises:
+    def __init__(out self) raises:
         """Initialize with DeviceContext(device_id=id) for id in [0, length).
 
         Raises:
@@ -7634,7 +7634,7 @@ struct DeviceContextArray[length: Int](Copyable, Sized):
         )
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self, var device_contexts: Array[DeviceContext, Self.length]
     ):
         """Initialize from an `Array` of `DeviceContext` values.
@@ -7645,7 +7645,7 @@ struct DeviceContextArray[length: Int](Copyable, Sized):
         self.device_contexts = device_contexts^
 
     @inline(.always)
-    fn __init__[
+    def __init__[
         *, __literal_size__: Int
     ](
         out self: DeviceContextArray[__literal_size__],
@@ -7684,7 +7684,7 @@ struct DeviceContextArray[length: Int](Copyable, Sized):
     # Operator dunders
     # ===-------------------------------------------------------------------===#
 
-    fn __getitem_param__[index: Int](self) -> DeviceContext:
+    def __getitem_param__[index: Int](self) -> DeviceContext:
         """Access a `DeviceContext` at a compile-time known index.
 
         Parameters:
@@ -7695,7 +7695,7 @@ struct DeviceContextArray[length: Int](Copyable, Sized):
         """
         return self.device_contexts[index]
 
-    fn __getitem__[I: Indexer, //](self, idx: I) -> DeviceContext:
+    def __getitem__[I: Indexer, //](self, idx: I) -> DeviceContext:
         """Access a `DeviceContext` using a runtime index value.
 
         Parameters:
@@ -7713,7 +7713,7 @@ struct DeviceContextArray[length: Int](Copyable, Sized):
     # Trait implementations
     # ===-------------------------------------------------------------------===#
 
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         """Get the number of `DeviceContext` values in the collection.
 
         Returns:
@@ -7725,7 +7725,7 @@ struct DeviceContextArray[length: Int](Copyable, Sized):
     # Methods
     # ===-------------------------------------------------------------------===#
 
-    fn filter_gpu_contexts[
+    def filter_gpu_contexts[
         num_gpu_devices: Int
     ](self) raises -> Array[DeviceContext, num_gpu_devices]:
         """Filters CPU contexts out and returns the GPU contexts in order.
@@ -7802,7 +7802,7 @@ struct DeviceMulticastBuffer[dtype: DType]:
     # ===-------------------------------------------------------------------===#
 
     @doc_hidden
-    fn __init__(
+    def __init__(
         out self,
         var contexts: List[DeviceContext],
         size: Int,
@@ -7836,7 +7836,7 @@ struct DeviceMulticastBuffer[dtype: DType]:
     # ===-------------------------------------------------------------------===#
 
     @doc_hidden
-    fn unicast_buffer_for(
+    def unicast_buffer_for(
         self, ctx: DeviceContext
     ) raises -> DeviceBuffer[Self.dtype]:
         # const char* AsyncRT_DeviceMulticastBuffer_unicastBufferFor(const DeviceBuffer **result, void **devicePtr, const DeviceMulticastBuffer *multiBuffer, const DeviceContext* ctx)
@@ -7858,7 +7858,7 @@ struct DeviceMulticastBuffer[dtype: DType]:
         return DeviceBuffer[Self.dtype](buf_handle, buf_ptr.value())
 
     @doc_hidden
-    fn multicast_buffer_for(
+    def multicast_buffer_for(
         self, ctx: DeviceContext
     ) raises -> DeviceBuffer[Self.dtype]:
         # const char* AsyncRT_DeviceMulticastBuffer_multicastBufferFor(const DeviceBuffer **result, void **devicePtr, const DeviceMulticastBuffer *multiBuffer, const DeviceContext* ctx)
@@ -7885,7 +7885,7 @@ struct _HostMappedBuffer[dtype: DType]:
     var _dev_buf: DeviceBuffer[Self.dtype]
     var _cpu_buf: HostBuffer[Self.dtype]
 
-    fn __init__(
+    def __init__(
         out self, ctx: DeviceContext, buf: DeviceBuffer[Self.dtype]
     ) raises:
         var cpu_buf = ctx.enqueue_create_host_buffer[Self.dtype](len(buf))
@@ -7893,15 +7893,15 @@ struct _HostMappedBuffer[dtype: DType]:
         self._dev_buf = buf
         self._cpu_buf = cpu_buf
 
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         pass
 
-    fn __enter__(mut self) raises -> HostBuffer[Self.dtype]:
+    def __enter__(mut self) raises -> HostBuffer[Self.dtype]:
         self._dev_buf.enqueue_copy_to(self._cpu_buf)
         self._ctx.synchronize()
         return self._cpu_buf
 
-    fn __exit__(mut self) raises:
+    def __exit__(mut self) raises:
         self._ctx.synchronize()
         self._cpu_buf.enqueue_copy_to(self._dev_buf)
         self._ctx.synchronize()
@@ -7911,16 +7911,16 @@ struct _DeviceContextScope[target: CompilationTarget]:
     var _ctx: DeviceContext.Generic[Self.target]
     var _handle: _DeviceContextScopePtr[mut=True]
 
-    fn __init__(out self, ctx: DeviceContext.Generic[Self.target]):
+    def __init__(out self, ctx: DeviceContext.Generic[Self.target]):
         self._ctx = ctx
         self._handle = {}
 
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         # Ensure that the C++ scope is removed in all cases.
         if self._handle:
             self._release()
 
-    fn __enter__(mut self) raises -> DeviceContext.Generic[Self.target]:
+    def __enter__(mut self) raises -> DeviceContext.Generic[Self.target]:
         # Create a C++ DeviceContextScope
         var cpp_handle: _DeviceContextScopePtr[mut=True] = {}
 
@@ -7938,12 +7938,12 @@ struct _DeviceContextScope[target: CompilationTarget]:
 
         return self._ctx
 
-    fn __exit__(mut self) raises:
+    def __exit__(mut self) raises:
         # Release the C++ DeviceContextScope
         self._release()
         self._handle = {}
 
-    fn _release(mut self):
+    def _release(mut self):
         # void AsyncRT_DeviceContextScope_release(const DeviceContextScope *scope)
         external_call[
             "AsyncRT_DeviceContextScope_release",

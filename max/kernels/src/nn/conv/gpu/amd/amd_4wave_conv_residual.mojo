@@ -56,7 +56,7 @@ from nn.conv.gpu.nvidia.sm100.conv_config import Conv2dProblemShape
 
 
 @__name(t"amd_4wave_conv_residual_kpad_{dtype}")
-fn _kpad_filter_frsc[
+def _kpad_filter_frsc[
     dtype: DType
 ](
     src_ptr: UnsafePointer[Scalar[dtype], ImmutAnyOrigin],
@@ -86,7 +86,7 @@ fn _kpad_filter_frsc[
 
 
 @inline(.always)
-fn amd_4wave_conv_fprop_with_residual[
+def amd_4wave_conv_fprop_with_residual[
     act_type: DType,
     filter_type: DType,
     out_type: DType,
@@ -247,7 +247,7 @@ fn amd_4wave_conv_fprop_with_residual[
         var filter_2d = TileTensor(filter_padded_buf, _filter_2d_layout)
 
         @inline(.always)
-        fn _launch_kpad[stride_v: Int, pad_v: Int]() raises {imm}:
+        def _launch_kpad[stride_v: Int, pad_v: Int]() raises {imm}:
             amd_4wave_conv[
                 has_residual=True,
                 elementwise_lambda_fn=elementwise_lambda_fn,
@@ -296,7 +296,7 @@ fn amd_4wave_conv_fprop_with_residual[
         var filter_2d_no_pad = filter.reshape(_filter_2d_layout_no_pad)
 
         @inline(.always)
-        fn _launch_no_pad[stride_v: Int, pad_v: Int]() raises {imm}:
+        def _launch_no_pad[stride_v: Int, pad_v: Int]() raises {imm}:
             amd_4wave_conv[
                 has_residual=True,
                 elementwise_lambda_fn=elementwise_lambda_fn,
@@ -348,7 +348,7 @@ fn amd_4wave_conv_fprop_with_residual[
 
 
 @inline(.always)
-fn _launch_plain_conv[
+def _launch_plain_conv[
     act_type: DType,
     filter_type: DType,
     out_type: DType,
@@ -395,7 +395,7 @@ fn _launch_plain_conv[
     @__parameter
     @inline(.always)
     @__copy_capture(output, H_out, W_out, HW_out)
-    fn composed_epilogue[
+    def composed_epilogue[
         _dtype: DType,
         width: SIMDLength,
         *,
@@ -441,7 +441,7 @@ fn _launch_plain_conv[
         var filter_2d = TileTensor(filter_padded_buf, _filter_2d_layout)
 
         @inline(.always)
-        fn _launch_kpad[stride_v: Int, pad_v: Int]() raises {imm}:
+        def _launch_kpad[stride_v: Int, pad_v: Int]() raises {imm}:
             comptime if Bool(elementwise_lambda_fn):
                 amd_4wave_conv[
                     elementwise_lambda_fn=composed_epilogue,
@@ -492,7 +492,7 @@ fn _launch_plain_conv[
         var filter_2d_no_pad = filter.reshape(_filter_2d_layout_no_pad)
 
         @inline(.always)
-        fn _launch_no_pad[stride_v: Int, pad_v: Int]() raises {imm}:
+        def _launch_no_pad[stride_v: Int, pad_v: Int]() raises {imm}:
             comptime if Bool(elementwise_lambda_fn):
                 amd_4wave_conv[
                     elementwise_lambda_fn=composed_epilogue,

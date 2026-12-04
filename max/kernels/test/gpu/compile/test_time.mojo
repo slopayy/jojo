@@ -36,31 +36,31 @@ comptime _GFX11_AND_LATER_ARCHS: List[StaticString] = [
 ]
 
 
-fn clock_functions():
+def clock_functions():
     _ = perf_counter_ns()
 
 
 @inline(.always)
-fn _verify_clock_functions_nvidia(asm: StringSlice) raises -> None:
+def _verify_clock_functions_nvidia(asm: StringSlice) raises -> None:
     # NVIDIA uses globaltimer for perf_counter_ns (nanosecond resolution).
     assert_true("globaltimer" in asm)
 
 
-fn test_clock_functions_sm80() raises:
+def test_clock_functions_sm80() raises:
     var asm = _compile_code[
         clock_functions, target=get_gpu_target["sm_80"]()
     ]().asm
     _verify_clock_functions_nvidia(asm)
 
 
-fn test_clock_functions_sm90() raises:
+def test_clock_functions_sm90() raises:
     var asm = _compile_code[
         clock_functions, target=get_gpu_target["sm_90"]()
     ]().asm
     _verify_clock_functions_nvidia(asm)
 
 
-fn test_clock_functions_gfx10_and_earlier() raises:
+def test_clock_functions_gfx10_and_earlier() raises:
     comptime for target_arch in _GFX10_AND_EARLIER_ARCHS:
         var asm = _compile_code[
             clock_functions, target=get_gpu_target[target_arch]()
@@ -68,7 +68,7 @@ fn test_clock_functions_gfx10_and_earlier() raises:
         assert_true("s_memrealtime" in asm)
 
 
-fn test_clock_functions_gfx11_and_later() raises:
+def test_clock_functions_gfx11_and_later() raises:
     comptime for target_arch in _GFX11_AND_LATER_ARCHS:
         var asm = _compile_code[
             clock_functions, target=get_gpu_target[target_arch]()
@@ -76,31 +76,31 @@ fn test_clock_functions_gfx11_and_later() raises:
         assert_true("sendmsg(MSG_RTN_GET_REALTIME)" in asm)
 
 
-fn global_clock_functions():
+def global_clock_functions():
     _ = global_perf_counter_ns()
 
 
 @inline(.always)
-fn _verify_global_clock_functions_nvidia(asm: StringSlice) raises -> None:
+def _verify_global_clock_functions_nvidia(asm: StringSlice) raises -> None:
     # NVIDIA uses globaltimer for global_perf_counter_ns.
     assert_true("globaltimer" in asm)
 
 
-fn test_global_clock_functions_sm80() raises:
+def test_global_clock_functions_sm80() raises:
     var asm = _compile_code[
         global_clock_functions, target=get_gpu_target["sm_80"]()
     ]().asm
     _verify_global_clock_functions_nvidia(asm)
 
 
-fn test_global_clock_functions_sm90() raises:
+def test_global_clock_functions_sm90() raises:
     var asm = _compile_code[
         global_clock_functions, target=get_gpu_target["sm_90"]()
     ]().asm
     _verify_global_clock_functions_nvidia(asm)
 
 
-fn test_global_clock_functions_gfx10_and_earlier() raises:
+def test_global_clock_functions_gfx10_and_earlier() raises:
     comptime for target_arch in _GFX10_AND_EARLIER_ARCHS:
         var asm = _compile_code[
             global_clock_functions, target=get_gpu_target[target_arch]()
@@ -108,7 +108,7 @@ fn test_global_clock_functions_gfx10_and_earlier() raises:
         assert_true("s_memrealtime" in asm)
 
 
-fn test_global_clock_functions_gfx11_and_later() raises:
+def test_global_clock_functions_gfx11_and_later() raises:
     comptime for target_arch in _GFX11_AND_LATER_ARCHS:
         var asm = _compile_code[
             global_clock_functions, target=get_gpu_target[target_arch]()
@@ -116,11 +116,11 @@ fn test_global_clock_functions_gfx11_and_later() raises:
         assert_true("sendmsg(MSG_RTN_GET_REALTIME)" in asm)
 
 
-fn time_functions(some_value: Int) -> Int:
+def time_functions(some_value: Int) -> Int:
     var tmp = some_value
 
     @inline(.always)
-    fn something() {mut tmp}:
+    def something() {mut tmp}:
         tmp += 1
 
     _ = time_function(something)
@@ -129,20 +129,20 @@ fn time_functions(some_value: Int) -> Int:
 
 
 @inline(.always)
-fn _verify_time_functions(asm: StringSlice) raises -> None:
+def _verify_time_functions(asm: StringSlice) raises -> None:
     # time_function uses perf_counter_ns which reads globaltimer on NVIDIA.
     assert_true("globaltimer" in asm)
     assert_true("add.s64" in asm)
 
 
-fn test_time_functions_sm80() raises:
+def test_time_functions_sm80() raises:
     var asm = _compile_code[
         time_functions, target=get_gpu_target["sm_80"]()
     ]().asm
     _verify_time_functions(asm)
 
 
-fn test_time_functions_sm90() raises:
+def test_time_functions_sm90() raises:
     var asm = _compile_code[
         time_functions, target=get_gpu_target["sm_90"]()
     ]().asm
@@ -155,14 +155,14 @@ fn test_time_functions_sm90() raises:
 # verified through the clock_functions and sleep_function tests.
 
 
-fn sleep_function():
+def sleep_function():
     # Sleep for 1 second - this should generate a loop with nanosleep
     # since NVIDIA's nanosleep has a max duration of 1ms.
     sleep(1.0)
 
 
 @inline(.always)
-fn _verify_sleep_function_nvidia(asm: StringSlice) raises -> None:
+def _verify_sleep_function_nvidia(asm: StringSlice) raises -> None:
     # Verify the nanosleep instruction is present.
     assert_true("nanosleep" in asm, "Expected nanosleep instruction in PTX")
     # Verify globaltimer read is present (used to track elapsed time).
@@ -171,21 +171,21 @@ fn _verify_sleep_function_nvidia(asm: StringSlice) raises -> None:
     assert_true("bra" in asm, "Expected branch instruction for sleep loop")
 
 
-fn test_sleep_function_sm80() raises:
+def test_sleep_function_sm80() raises:
     var asm = _compile_code[
         sleep_function, target=get_gpu_target["sm_80"]()
     ]().asm
     _verify_sleep_function_nvidia(asm)
 
 
-fn test_sleep_function_sm90() raises:
+def test_sleep_function_sm90() raises:
     var asm = _compile_code[
         sleep_function, target=get_gpu_target["sm_90"]()
     ]().asm
     _verify_sleep_function_nvidia(asm)
 
 
-fn test_sleep_function_gfx10_and_earlier() raises:
+def test_sleep_function_gfx10_and_earlier() raises:
     comptime for target_arch in _GFX10_AND_EARLIER_ARCHS:
         var asm = _compile_code[
             sleep_function, target=get_gpu_target[target_arch]()
@@ -194,7 +194,7 @@ fn test_sleep_function_gfx10_and_earlier() raises:
         assert_true("s_sleep" in asm)
 
 
-fn test_sleep_function_gfx11_and_later() raises:
+def test_sleep_function_gfx11_and_later() raises:
     comptime for target_arch in _GFX11_AND_LATER_ARCHS:
         var asm = _compile_code[
             sleep_function, target=get_gpu_target[target_arch]()
@@ -203,5 +203,5 @@ fn test_sleep_function_gfx11_and_later() raises:
         assert_true("s_sleep" in asm)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -26,17 +26,17 @@ from std.testing import assert_equal
 from std.testing import TestSuite
 
 
-fn my_func() -> Int:
+def my_func() -> Int:
     return 0
 
 
-fn test_get_linkage_name() raises:
+def test_get_linkage_name() raises:
     var name = get_linkage_name[my_func]()
     assert_equal(name, "test_type_info::my_func()")
 
 
-fn test_get_linkage_name_nested() raises:
-    fn _nested_func(x: Int) {var} -> Int:
+def test_get_linkage_name_nested() raises:
+    def _nested_func(x: Int) {var} -> Int:
         return x
 
     var name = get_linkage_name[type_of(_nested_func).__call__]()
@@ -49,11 +49,11 @@ fn test_get_linkage_name_nested() raises:
     )
 
 
-fn your_func[x: Int]() raises -> Int:
+def your_func[x: Int]() raises -> Int:
     return x
 
 
-fn test_get_linkage_name_parameterized() raises:
+def test_get_linkage_name_parameterized() raises:
     var name = get_linkage_name[your_func[7]]()
     assert_equal(
         name,
@@ -61,35 +61,35 @@ fn test_get_linkage_name_parameterized() raises:
     )
 
 
-fn test_get_linkage_name_on_itself() raises:
+def test_get_linkage_name_on_itself() raises:
     var name = get_linkage_name[_current_target]()
     assert_equal(name, "std::sys::info::_current_target()")
 
 
 @export("export_as_other_name")
-fn export_func() abi("Mojo"):
+def export_func() abi("Mojo"):
     pass
 
 
-fn test_get_linkage_name_export() raises:
+def test_get_linkage_name_export() raises:
     var name = get_linkage_name[export_func]()
     assert_equal(name, "export_as_other_name")
 
 
-fn test_get_function_name() raises:
+def test_get_function_name() raises:
     var name = get_function_name[my_func]()
     assert_equal(name, "my_func")
 
 
-fn test_get_function_name_nested() raises:
-    fn nested_func(x: Int) -> Int:
+def test_get_function_name_nested() raises:
+    def nested_func(x: Int) -> Int:
         return x
 
     var name2 = get_function_name[nested_func]()
     assert_equal(name2, "nested_func")
 
 
-fn test_get_function_name_parameterized() raises:
+def test_get_function_name_parameterized() raises:
     var name = get_function_name[your_func]()
     assert_equal(name, "your_func")
 
@@ -97,7 +97,7 @@ fn test_get_function_name_parameterized() raises:
     assert_equal(name2, "your_func")
 
 
-fn test_get_function_name_export() raises:
+def test_get_function_name_export() raises:
     var name = get_function_name[export_func]()
     assert_equal(name, "export_func")
 
@@ -110,7 +110,7 @@ struct ImGeneric[T: AnyType]:
     pass
 
 
-fn test_unqualified_type_name() raises:
+def test_unqualified_type_name() raises:
     assert_equal(_unqualified_type_name[WhatsMyName](), "WhatsMyName")
     assert_equal(_unqualified_type_name[Int](), "SIMD[DType.int, 1]")
     assert_equal(_unqualified_type_name[String](), "String")
@@ -123,7 +123,7 @@ fn test_unqualified_type_name() raises:
     )
 
 
-fn test_get_type_name() raises:
+def test_get_type_name() raises:
     var name = reflect[Int].name()
     assert_equal(name, "SIMD[DType.int, 1]")
 
@@ -131,15 +131,15 @@ fn test_get_type_name() raises:
     assert_equal(name, "std.simd.SIMD[std.builtin.dtype.DType.int, 1]")
 
 
-fn test_get_type_name_nested() raises:
-    fn nested_func[T: AnyType]() -> StaticString:
+def test_get_type_name_nested() raises:
+    def nested_func[T: AnyType]() -> StaticString:
         return reflect[T].name()
 
     var name = nested_func[String]()
     assert_equal(name, "String")
 
 
-fn test_get_type_name_simd() raises:
+def test_get_type_name_simd() raises:
     var name = reflect[Float32].name()
     assert_equal(name, "SIMD[DType.float32, 1]")
 
@@ -149,7 +149,7 @@ fn test_get_type_name_simd() raises:
 
 @fieldwise_init
 struct Bar[x: Int, f: Float32 = 1.3](Intable):
-    fn __int__(self) -> Int:
+    def __int__(self) -> Int:
         return self.x
 
     var y: Int
@@ -163,7 +163,7 @@ struct Foo[
     pass
 
 
-fn test_get_type_name_non_scalar_simd_value() raises:
+def test_get_type_name_non_scalar_simd_value() raises:
     var name = reflect[Foo[SIMD[.float32, 4](1.0, 2.0, 3.0, 4.0), True]].name()
     assert_equal(
         name,
@@ -185,7 +185,7 @@ fn test_get_type_name_non_scalar_simd_value() raises:
     )
 
 
-fn test_get_type_name_struct() raises:
+def test_get_type_name_struct() raises:
     var name = reflect[Foo[Bar[2](y=3, z=4.1), True]].name()
     assert_equal(
         name,
@@ -198,7 +198,7 @@ fn test_get_type_name_struct() raises:
     )
 
 
-fn test_get_type_name_unprintable() raises:
+def test_get_type_name_unprintable() raises:
     var name = reflect[CompilationTarget[_mlir_value=_current_target()]].name()
     assert_equal(name, "std.sys.info.CompilationTarget[<unprintable>]")
 
@@ -213,7 +213,7 @@ struct SimpleParam(TrivialRegisterPassable):
     var b: Bool
 
 
-fn test_get_type_name_ctor_param_direct() raises:
+def test_get_type_name_ctor_param_direct() raises:
     """Test that direct usage of types with constructor calls works."""
     var name = reflect[WrapperWithValue[SimpleParam(True)]].name()
     assert_equal(
@@ -232,7 +232,7 @@ struct Pair[T: AnyType, U: AnyType]:
     pass
 
 
-fn test_get_type_name_nested_parametric_direct() raises:
+def test_get_type_name_nested_parametric_direct() raises:
     """Test that directly using nested parametric types works."""
     # Direct usage works fine
     var name = reflect[GenericWrapper[List[String]]].name()
@@ -249,7 +249,7 @@ fn test_get_type_name_nested_parametric_direct() raises:
     )
 
 
-fn test_get_type_name_alias() raises:
+def test_get_type_name_alias() raises:
     comptime T = Bar[5]
     var name = reflect[T].name()
     assert_equal(
@@ -261,12 +261,12 @@ fn test_get_type_name_alias() raises:
     )
 
 
-fn _get_type_name_generic[T: AnyType]() -> StaticString:
+def _get_type_name_generic[T: AnyType]() -> StaticString:
     """Helper function to test name through generic parameter."""
     return reflect[T].name()
 
 
-fn test_get_type_name_through_generic() raises:
+def test_get_type_name_through_generic() raises:
     """Test reflect[T].name() through a generic function."""
     assert_equal(_get_type_name_generic[Int](), "SIMD[DType.int, 1]")
     assert_equal(_get_type_name_generic[String](), "String")
@@ -280,7 +280,7 @@ struct IndexParam[value: Int]:
     pass
 
 
-fn test_get_type_name_uint_int_simd_value() raises:
+def test_get_type_name_uint_int_simd_value() raises:
     """Test that DType.uint and DType.int SIMD values are printed correctly."""
 
     # Test unsigned uindex value - should print as large positive number
@@ -314,7 +314,7 @@ fn test_get_type_name_uint_int_simd_value() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_get_base_type_name_basic() raises:
+def test_get_base_type_name_basic() raises:
     """Test base_name with simple and parameterized types."""
     # For non-parameterized types, base_name returns the type's name
     assert_equal(reflect[Int].base_name(), "SIMD")
@@ -328,7 +328,7 @@ fn test_get_base_type_name_basic() raises:
     )
 
 
-fn test_get_base_type_name_user_defined() raises:
+def test_get_base_type_name_user_defined() raises:
     """Test base_name with user-defined generic types."""
     # User-defined generics should have the same base name
     assert_equal(
@@ -340,5 +340,5 @@ fn test_get_base_type_name_user_defined() raises:
     assert_equal(reflect[Pair[Int, String]].base_name(), "Pair")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -58,16 +58,16 @@ struct PipelineBody(Movable):
 
     var _ops: List[OpDesc]
 
-    fn __init__(out self):
+    def __init__(out self):
         self._ops = List[OpDesc]()
 
-    fn __enter__(var self) -> Self:
+    def __enter__(var self) -> Self:
         """Enable `with PipelineBody() as b:` syntax for scoped building."""
         return self^
 
     # --- Role-typed append methods ---
 
-    fn load(
+    def load(
         mut self,
         tag: Int,
         *,
@@ -94,7 +94,7 @@ struct PipelineBody(Movable):
             )
         )
 
-    fn store(
+    def store(
         mut self,
         tag: Int,
         *,
@@ -116,7 +116,7 @@ struct PipelineBody(Movable):
             OpDesc.logical(tag, channel=ch, stage=stage, subtile=sub)
         )
 
-    fn frag(
+    def frag(
         mut self,
         tag: Int,
         *,
@@ -138,7 +138,7 @@ struct PipelineBody(Movable):
             OpDesc.logical(tag, channel=ch, stage=stage, subtile=sub)
         )
 
-    fn compute(mut self, tag: Int, *, stage: Int = 0, sub: Int = 0):
+    def compute(mut self, tag: Int, *, stage: Int = 0, sub: Int = 0):
         """Append a compute/MMA op.
 
         Args:
@@ -149,11 +149,11 @@ struct PipelineBody(Movable):
         """
         self._ops.append(OpDesc.logical(tag, stage=stage, subtile=sub))
 
-    fn barrier(mut self):
+    def barrier(mut self):
         """Append a barrier."""
         self._ops.append(OpDesc.barrier())
 
-    fn op(
+    def op(
         mut self,
         tag: Int,
         *,
@@ -182,7 +182,7 @@ struct PipelineBody(Movable):
 
     # --- Combinators ---
 
-    fn fan[
+    def fan[
         N: Int
     ](
         mut self,
@@ -213,7 +213,7 @@ struct PipelineBody(Movable):
                 )
             )
 
-    fn grid[M: Int, N: Int](mut self, tag: Int, *, ch: Int = -1):
+    def grid[M: Int, N: Int](mut self, tag: Int, *, ch: Int = -1):
         """Append M×N ops with stage=i, subtile=j (2D grid pattern).
 
         First dimension maps to stage (0..M-1), second to subtile (0..N-1).
@@ -236,7 +236,7 @@ struct PipelineBody(Movable):
 
     # --- Composition ---
 
-    fn extend(mut self, mut other: PipelineBody):
+    def extend(mut self, mut other: PipelineBody):
         """Absorb all ops from another builder (for hierarchical composition).
 
         Args:
@@ -247,6 +247,6 @@ struct PipelineBody(Movable):
 
     # --- Finalize ---
 
-    fn done(self) -> List[OpDesc]:
+    def done(self) -> List[OpDesc]:
         """Return the logical op list."""
         return self._ops.copy()

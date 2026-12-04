@@ -23,9 +23,9 @@ from std.benchmark import Bench, BenchConfig, Bencher, BenchId
 # ===-----------------------------------------------------------------------===#
 # Benchmarks
 # ===-----------------------------------------------------------------------===#
-fn bench_writer_int[n: Int](mut b: Bencher) raises:
+def bench_writer_int[n: Int](mut b: Bencher) raises:
     @inline(.always)
-    fn call_fn():
+    def call_fn():
         var s1 = String()
         s1.write(n)
         _ = s1^
@@ -33,9 +33,9 @@ fn bench_writer_int[n: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn bench_writer_simd[n: Int](mut b: Bencher) raises:
+def bench_writer_simd[n: Int](mut b: Bencher) raises:
     @inline(.always)
-    fn call_fn():
+    def call_fn():
         var s1 = String()
         s1.write(SIMD[.int32, simd_width_of[DType.int32]()](n))
         _ = s1^
@@ -46,7 +46,7 @@ fn bench_writer_simd[n: Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Main
 # ===-----------------------------------------------------------------------===#
-fn main() raises:
+def main() raises:
     var m = Bench(BenchConfig(num_repetitions=1))
     m.bench_function(bench_writer_int[42], BenchId("bench_writer_int_42"))
     m.bench_function(

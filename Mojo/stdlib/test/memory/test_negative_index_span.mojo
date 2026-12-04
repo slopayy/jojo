@@ -18,7 +18,7 @@
 
 
 # CHECK-LABEL: test_negative_index_span
-fn main():
+def main():
     print("== test_negative_index_span")
     var l = [1, 2, 3]
     var s = Span(l)

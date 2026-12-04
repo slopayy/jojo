@@ -17,7 +17,7 @@ from max.gpu.host import DeviceContext
 from std.testing import TestSuite, assert_equal
 
 
-fn vec_func(
+def vec_func(
     in0: Pointer[Float32, ImmutAnyOrigin],
     in1: Pointer[Float32, ImmutAnyOrigin],
     output: Pointer[Float32, MutAnyOrigin],
@@ -31,13 +31,13 @@ fn vec_func(
     output[unsafe_offset=tid] = in0[unsafe_offset=tid] + in1[unsafe_offset=tid]
 
 
-fn test_concurrent_copy() raises:
+def test_concurrent_copy() raises:
     var ctx1 = create_test_device_context()
     var ctx2 = create_test_device_context()
     _run_test_concurrent_copy(ctx1, ctx2)
 
 
-fn _run_test_concurrent_copy(ctx1: DeviceContext, ctx2: DeviceContext) raises:
+def _run_test_concurrent_copy(ctx1: DeviceContext, ctx2: DeviceContext) raises:
     comptime length = 1 * 1024 * 1024
     comptime T = DType.float32
 
@@ -165,13 +165,13 @@ fn _run_test_concurrent_copy(ctx1: DeviceContext, ctx2: DeviceContext) raises:
         )
 
 
-fn test_concurrent_func() raises:
+def test_concurrent_func() raises:
     var ctx1 = create_test_device_context()
     var ctx2 = create_test_device_context()
     _run_test_concurrent_func(ctx1, ctx2)
 
 
-fn _run_test_concurrent_func(ctx1: DeviceContext, ctx2: DeviceContext) raises:
+def _run_test_concurrent_func(ctx1: DeviceContext, ctx2: DeviceContext) raises:
     comptime length = 20 * 1024 * 1024
     comptime T = DType.float32
 
@@ -297,7 +297,7 @@ fn _run_test_concurrent_func(ctx1: DeviceContext, ctx2: DeviceContext) raises:
         )
 
 
-fn main() raises:
+def main() raises:
     # TODO(MOCO-2556): Use automatic discovery when it can handle global_idx.
     # TestSuite.discover_tests[__functions_in_module()]().run()
     var suite = TestSuite()

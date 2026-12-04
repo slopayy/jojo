@@ -92,7 +92,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var gumbel: Int  # 0 = top-k route; 1 = gumbel/served route (max_k=-1)
     var logit_sign: Int  # 0 = dist as-is; 1 = all <= 0; 2 = all >= 0
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "batch_size=",
             self.batch_size,
@@ -115,7 +115,7 @@ struct CaseSpec(Copyable, Movable, Writable):
         )
 
 
-fn _row_k(seed_val: Int, row: Int, k_lo: Int, k_hi: Int) -> Int:
+def _row_k(seed_val: Int, row: Int, k_lo: Int, k_hi: Int) -> Int:
     """Deterministic per-row top_k in [k_lo, k_hi].
 
     Pure function of (seed, row) so `single`-mode re-runs (and the orchestrator's
@@ -135,7 +135,7 @@ fn _row_k(seed_val: Int, row: Int, k_lo: Int, k_hi: Int) -> Int:
     return k_lo + Int(h % span)
 
 
-fn gen_specs(n: Int) -> List[CaseSpec]:
+def gen_specs(n: Int) -> List[CaseSpec]:
     """Generates specs across both routes.
 
     ~1/2 gumbel/served route (the SERVOPT-1458 path: top_k==-1, temperature
@@ -211,7 +211,7 @@ fn gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-fn _apply_logit_sign[
+def _apply_logit_sign[
     dtype: DType
 ](span: Span[mut=True, Scalar[dtype], _], logit_sign: Int):
     """Shapes the logit row to drive the gumbel argmax triggers.
@@ -242,7 +242,7 @@ fn _apply_logit_sign[
             span[i] = inf_v
 
 
-fn run_one_case(ctx: DeviceContext, spec: CaseSpec) raises:
+def run_one_case(ctx: DeviceContext, spec: CaseSpec) raises:
     var batch_size = spec.batch_size
     var vocab_size = spec.vocab_size
     var is_gumbel = spec.gumbel == 1
@@ -345,7 +345,7 @@ fn run_one_case(ctx: DeviceContext, spec: CaseSpec) raises:
     _ = out_tt
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

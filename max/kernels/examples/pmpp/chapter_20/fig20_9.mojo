@@ -45,7 +45,7 @@ comptime d_size = D_MODEL // WARP_SIZE  # 4
 # V_j: B_c * D_MODEL = 32 * 128 = 4096 floats
 
 
-fn flashattention_forward_kernel(
+def flashattention_forward_kernel(
     Q: UnsafePointer[Float32, MutAnyOrigin],
     K: UnsafePointer[Float32, MutAnyOrigin],
     V: UnsafePointer[Float32, MutAnyOrigin],
@@ -226,7 +226,7 @@ fn flashattention_forward_kernel(
         i += grid_dim.x
 
 
-fn cpu_attention(
+def cpu_attention(
     h_Q: UnsafePointer[mut=False, Float32, _],
     h_K: UnsafePointer[mut=False, Float32, _],
     h_V: UnsafePointer[mut=False, Float32, _],
@@ -271,7 +271,7 @@ fn cpu_attention(
         scores.free()
 
 
-fn main() raises:
+def main() raises:
     print("Running FlashAttention Test (Mojo with Warp Shuffles)")
     var device = DeviceContext()
     var N = 1024

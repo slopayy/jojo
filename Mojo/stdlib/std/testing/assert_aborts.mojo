@@ -42,11 +42,11 @@ comptime _POLL_INTERVAL = 0.01
 comptime _VISITS = _Global["assert_aborts_visits", _init_visits]
 
 
-fn _init_visits() -> Dict[String, Int]:
+def _init_visits() -> Dict[String, Int]:
     return Dict[String, Int]()
 
 
-fn _next_visit(location: SourceLocation) raises -> String:
+def _next_visit(location: SourceLocation) raises -> String:
     """Returns the key for this process's next visit to `location`."""
     var visits = _VISITS.get_or_create_ptr()
     var loc = String(location)
@@ -56,7 +56,7 @@ fn _next_visit(location: SourceLocation) raises -> String:
 
 
 @inline(.always)
-fn _assert_aborts(
+def _assert_aborts(
     f: Some[def() raises],
     *,
     contains: Optional[String] = None,
@@ -110,7 +110,7 @@ fn _assert_aborts(
 
 
 @inline(.never)
-fn _assert_aborts_impl(
+def _assert_aborts_impl(
     f: Some[def() raises],
     *,
     contains: Optional[String],
@@ -141,7 +141,7 @@ fn _assert_aborts_impl(
     return
 
 
-fn _run(f: Some[def() raises]) raises:
+def _run(f: Some[def() raises]) raises:
     """Redirects stdout/stderr to the parent-provided file, then calls `f`."""
     with open(getenv(_OUTPUT_ENV), "w") as out_file:
         var fd = Int32(out_file._get_raw_fd())
@@ -151,7 +151,7 @@ fn _run(f: Some[def() raises]) raises:
     f()
 
 
-fn _spawn_and_check(
+def _spawn_and_check(
     key: String, contains: Optional[String], timeout: Float64
 ) raises:
     """Re-execs this binary scoped to `key`, then checks how it died."""
@@ -179,7 +179,7 @@ fn _spawn_and_check(
     _ = setenv(_LOCATION_ENV, key)
     _ = setenv(_OUTPUT_ENV, out_path)
 
-    fn unsetenvs():
+    def unsetenvs():
         _ = unsetenv(_LOCATION_ENV)
         _ = unsetenv(_OUTPUT_ENV)
 

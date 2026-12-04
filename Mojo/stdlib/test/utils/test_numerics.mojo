@@ -40,7 +40,7 @@ from std.utils.numerics import (
 
 
 # TODO: improve coverage and organization of these tests
-fn test_FPUtils() raises:
+def test_FPUtils() raises:
     assert_equal(FPUtils[.float32].mantissa_width(), 23)
     assert_equal(FPUtils[.float32].exponent_bias(), 127)
 
@@ -67,7 +67,7 @@ fn test_FPUtils() raises:
     assert_equal(FPU64.get_mantissa(FPU64.pack(True, 6, 12)), 12)
 
 
-fn test_get_accum_type() raises:
+def test_get_accum_type() raises:
     assert_equal(get_accum_type[.float32](), DType.float32)
     assert_equal(get_accum_type[.float64](), DType.float64)
     assert_equal(get_accum_type[.bfloat16](), DType.float32)
@@ -81,7 +81,7 @@ fn test_get_accum_type() raises:
     assert_equal(get_accum_type[.uint64](), DType.uint64)
 
 
-fn test_isfinite() raises:
+def test_isfinite() raises:
     assert_true(isfinite(Float32(33)))
 
     assert_false(isfinite(inf[.bfloat16]()))
@@ -99,7 +99,7 @@ fn test_isfinite() raises:
     assert_false(isfinite(nan[.float64]()))
 
 
-fn test_isinf() raises:
+def test_isinf() raises:
     assert_false(isinf(Float32(33)))
 
     assert_true(isinf(inf[.bfloat16]()))
@@ -117,7 +117,7 @@ fn test_isinf() raises:
     assert_false(isinf(nan[.float64]()))
 
 
-fn test_isnan() raises:
+def test_isnan() raises:
     assert_false(isnan(Float32(33)))
 
     assert_false(isnan(inf[.bfloat16]()))
@@ -146,7 +146,7 @@ fn test_isnan() raises:
 # ===-------------------------------------------------------------------=== #
 
 
-fn test_isnan_float8_e4m3fn() raises:
+def test_isnan_float8_e4m3fn() raises:
     # E4M3FN: the only NaN encodings are 0x7F (+NaN) and 0xFF (-NaN); no Inf.
     assert_true(isnan(Float8_e4m3fn(from_bits=UInt8(0x7F))))
     assert_true(isnan(Float8_e4m3fn(from_bits=UInt8(0xFF))))
@@ -155,7 +155,7 @@ fn test_isnan_float8_e4m3fn() raises:
     assert_false(isnan(Float8_e4m3fn(from_bits=UInt8(0x80))))
 
 
-fn test_isnan_float8_e5m2() raises:
+def test_isnan_float8_e5m2() raises:
     # E5M2: NaN at exp=11111 + mantissa nonzero, i.e. 0x7D / 0x7E / 0x7F
     # and their negative counterparts; 0x7C / 0xFC are +/-Inf.
     assert_true(isnan(Float8_e5m2(from_bits=UInt8(0x7D))))
@@ -169,7 +169,7 @@ fn test_isnan_float8_e5m2() raises:
     assert_false(isnan(Float8_e5m2(from_bits=UInt8(0x3C))))
 
 
-fn test_isnan_float8_e8m0fnu() raises:
+def test_isnan_float8_e8m0fnu() raises:
     # E8M0FNU: only NaN encoding is 0xFF.
     assert_true(isnan(Float8_e8m0fnu(from_bits=UInt8(0xFF))))
     assert_false(isnan(Float8_e8m0fnu(from_bits=UInt8(0x00))))
@@ -177,7 +177,7 @@ fn test_isnan_float8_e8m0fnu() raises:
     assert_false(isnan(Float8_e8m0fnu(from_bits=UInt8(0xFE))))
 
 
-fn test_isnan_float8_e3m4() raises:
+def test_isnan_float8_e3m4() raises:
     # E3M4 follows IEEE-style semantics: NaN is exp=111 with mantissa nonzero,
     # Inf is exp=111 with mantissa zero. Multiple bit patterns are NaN.
     # 0x70 = 0_111_0000 = +Inf, 0xF0 = -Inf — must NOT be NaN.
@@ -197,7 +197,7 @@ fn test_isnan_float8_e3m4() raises:
     assert_false(isnan(Scalar[.float8_e3m4](from_bits=UInt8(0xEF))))
 
 
-fn test_isnan_float4_e2m1fn() raises:
+def test_isnan_float4_e2m1fn() raises:
     # E2M1FN has no NaN encoding; cover all 16 representable magnitudes
     # (+/-{0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0}) via Float32 casts.
     assert_false(isnan(Float4_e2m1fn(Float32(0.0))))
@@ -217,7 +217,7 @@ fn test_isnan_float4_e2m1fn() raises:
     assert_false(isnan(Float4_e2m1fn(Float32(-6.0))))
 
 
-fn test_isinf_float8_e5m2() raises:
+def test_isinf_float8_e5m2() raises:
     # E5M2 has both +Inf (0x7C) and -Inf (0xFC).
     assert_true(isinf(Float8_e5m2(from_bits=UInt8(0x7C))))
     assert_true(isinf(Float8_e5m2(from_bits=UInt8(0xFC))))
@@ -229,7 +229,7 @@ fn test_isinf_float8_e5m2() raises:
     assert_false(isinf(Float8_e5m2(from_bits=UInt8(0x3C))))
 
 
-fn test_isinf_float8_e3m4() raises:
+def test_isinf_float8_e3m4() raises:
     # E3M4 has +Inf at 0x70 and -Inf at 0xF0.
     assert_true(isinf(Scalar[.float8_e3m4](from_bits=UInt8(0x70))))
     assert_true(isinf(Scalar[.float8_e3m4](from_bits=UInt8(0xF0))))
@@ -242,7 +242,7 @@ fn test_isinf_float8_e3m4() raises:
     assert_false(isinf(Scalar[.float8_e3m4](from_bits=UInt8(0x6F))))
 
 
-fn test_isinf_float4_e2m1fn() raises:
+def test_isinf_float4_e2m1fn() raises:
     # E2M1FN has no Inf encoding; spot-check several representable values.
     assert_false(isinf(Float4_e2m1fn(Float32(0.0))))
     assert_false(isinf(Float4_e2m1fn(Float32(1.0))))
@@ -251,7 +251,7 @@ fn test_isinf_float4_e2m1fn() raises:
     assert_false(isinf(Float4_e2m1fn(Float32(-6.0))))
 
 
-fn test_isinf_float8_e4m3fn() raises:
+def test_isinf_float8_e4m3fn() raises:
     # E4M3FN has no Inf encoding (0x7F / 0xFF are NaN, not Inf).
     assert_false(isinf(Float8_e4m3fn(from_bits=UInt8(0x00))))
     assert_false(isinf(Float8_e4m3fn(from_bits=UInt8(0x7E))))
@@ -260,7 +260,7 @@ fn test_isinf_float8_e4m3fn() raises:
     assert_false(isinf(Float8_e4m3fn(from_bits=UInt8(0xFF))))
 
 
-fn test_isinf_float8_e8m0fnu() raises:
+def test_isinf_float8_e8m0fnu() raises:
     # E8M0FNU has no Inf encoding (0xFF is NaN, all others are finite).
     assert_false(isinf(Float8_e8m0fnu(from_bits=UInt8(0x00))))
     assert_false(isinf(Float8_e8m0fnu(from_bits=UInt8(0x7F))))
@@ -268,7 +268,7 @@ fn test_isinf_float8_e8m0fnu() raises:
     assert_false(isinf(Float8_e8m0fnu(from_bits=UInt8(0xFF))))
 
 
-fn test_isfinite_float8_e3m4() raises:
+def test_isfinite_float8_e3m4() raises:
     # Zero and other finite encodings.
     assert_true(isfinite(Scalar[.float8_e3m4](from_bits=UInt8(0x00))))
     assert_true(isfinite(Scalar[.float8_e3m4](from_bits=UInt8(0x80))))
@@ -283,7 +283,7 @@ fn test_isfinite_float8_e3m4() raises:
     assert_false(isfinite(Scalar[.float8_e3m4](from_bits=UInt8(0xFF))))
 
 
-fn test_isfinite_float4_e2m1fn() raises:
+def test_isfinite_float4_e2m1fn() raises:
     # E2M1FN: every representable value is finite.
     assert_true(isfinite(Float4_e2m1fn(Float32(0.0))))
     assert_true(isfinite(Float4_e2m1fn(Float32(1.0))))
@@ -292,21 +292,21 @@ fn test_isfinite_float4_e2m1fn() raises:
     assert_true(isfinite(Float4_e2m1fn(Float32(-6.0))))
 
 
-fn overflow_int[dtype: DType]() -> Bool:
+def overflow_int[dtype: DType]() -> Bool:
     comptime assert (
         dtype.is_integral()
     ), "comparison only valid on integral types"
     return max_finite[dtype]() + 1 < max_finite[dtype]()
 
 
-fn overflow_fp[dtype: DType]() -> Bool:
+def overflow_fp[dtype: DType]() -> Bool:
     comptime assert (
         dtype.is_floating_point()
     ), "comparison only valid on floating point types"
     return max_finite[dtype]() + 1 == max_finite[dtype]()
 
 
-fn test_max_finite() raises:
+def test_max_finite() raises:
     assert_almost_equal(max_finite[.float32](), 3.4028235e38)
     assert_almost_equal(max_finite[.float64](), 1.7976931348623157e308)
 
@@ -358,21 +358,21 @@ fn test_max_finite() raises:
         assert_equal(max_finite[.uint](), 4294967295)
 
 
-fn underflow_int[dtype: DType]() -> Bool:
+def underflow_int[dtype: DType]() -> Bool:
     comptime assert (
         dtype.is_integral()
     ), "comparison only valid on integral types"
     return min_finite[dtype]() - 1 > min_finite[dtype]()
 
 
-fn underflow_fp[dtype: DType]() -> Bool:
+def underflow_fp[dtype: DType]() -> Bool:
     comptime assert (
         dtype.is_floating_point()
     ), "comparison only valid on floating point types"
     return min_finite[dtype]() - 1 == min_finite[dtype]()
 
 
-fn test_min_finite() raises:
+def test_min_finite() raises:
     assert_almost_equal(min_finite[.float32](), -3.4028235e38)
     assert_almost_equal(min_finite[.float64](), -1.7976931348623157e308)
 
@@ -413,19 +413,19 @@ fn test_min_finite() raises:
         assert_equal(min_finite[.uint](), 0)
 
 
-fn test_max_or_inf() raises:
+def test_max_or_inf() raises:
     assert_almost_equal(max_or_inf[.float32](), inf[.float32]())
     assert_almost_equal(max_or_inf[.float64](), inf[.float64]())
     assert_true(max_or_inf[.bool]())
 
 
-fn test_min_or_neg_inf() raises:
+def test_min_or_neg_inf() raises:
     assert_almost_equal(min_or_neg_inf[.float32](), neg_inf[.float32]())
     assert_almost_equal(min_or_neg_inf[.float64](), neg_inf[.float64]())
     assert_false(min_or_neg_inf[.bool]())
 
 
-fn test_neg_inf() raises:
+def test_neg_inf() raises:
     assert_false(isfinite(neg_inf[.float32]()))
     assert_false(isfinite(neg_inf[.float64]()))
     assert_true(isinf(neg_inf[.float32]()))
@@ -436,7 +436,7 @@ fn test_neg_inf() raises:
     assert_equal(-inf[.float64](), neg_inf[.float64]())
 
 
-fn test_nextafter() raises:
+def test_nextafter() raises:
     assert_true(isnan(nextafter(nan[.float32](), nan[.float32]())))
     assert_true(isinf(nextafter(inf[.float32](), inf[.float32]())))
     assert_true(isinf(nextafter(-inf[.float32](), -inf[.float32]())))
@@ -469,14 +469,14 @@ fn test_nextafter() raises:
     )
 
 
-fn _nextafter_libm_ref[
+def _nextafter_libm_ref[
     dt: DType
 ](x: Scalar[dt], toward: Scalar[dt]) -> Scalar[dt]:
     comptime name = "nextafter" + ("f" if dt == .float32 else "")
     return _external_call_const[name, Scalar[dt]](x, toward)
 
 
-fn _assert_nextafter_matches_libm[
+def _assert_nextafter_matches_libm[
     dt: DType
 ](x: Scalar[dt], toward: Scalar[dt]) raises:
     var got = Scalar[dt](nextafter(SIMD[dt, 1](x), SIMD[dt, 1](toward))[0])
@@ -488,7 +488,7 @@ fn _assert_nextafter_matches_libm[
     )
 
 
-fn test_nextafter_matches_libm() raises:
+def test_nextafter_matches_libm() raises:
     # The pure-Mojo bit walk must agree with the system libm bit for bit on
     # every input class: normals, subnormals, both zero signs, signed
     # infinities, sign-boundary neighbours, and equal-input cases.
@@ -563,7 +563,7 @@ fn test_nextafter_matches_libm() raises:
             _assert_nextafter_matches_libm[.float32](x32, y32)
 
 
-fn test_nextafter_at_comptime() raises:
+def test_nextafter_at_comptime() raises:
     # `nextafter` used to dispatch to libc through an `external_call`, which the
     # comptime interpreter cannot execute; these evaluate the branches at
     # compile time to guard the pure-Mojo fallback.
@@ -587,5 +587,5 @@ fn test_nextafter_at_comptime() raises:
     assert_true(isnan(is_nan))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

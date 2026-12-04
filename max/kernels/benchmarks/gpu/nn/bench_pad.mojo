@@ -30,7 +30,7 @@ from nn.pad_gpu import pad_constant, get_padding_output_shape
 from std.utils.index import IndexList
 
 
-fn bench_pad_gpu[
+def bench_pad_gpu[
     rank: Int, //, dtype: DType, shape: IndexList[rank], pad_size: Int
 ](ctx: DeviceContext, mut b: Bench) raises:
     # Create paddings with uniform pre/post padding on all dimensions.
@@ -49,9 +49,9 @@ fn bench_pad_gpu[
     var constant = Scalar[dtype](0)
 
     @inline(.always)
-    fn bench_fn(mut b: Bencher) raises {mut out_device, imm}:
+    def bench_fn(mut b: Bencher) raises {mut out_device, imm}:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext) raises {mut out_device, imm}:
+        def kernel_launch(ctx: DeviceContext) raises {mut out_device, imm}:
             pad_constant(
                 out_device.unsafe_ptr(),
                 output_shape,
@@ -82,7 +82,7 @@ fn bench_pad_gpu[
     _ = out_device
 
 
-fn main() raises:
+def main() raises:
     comptime dtype = get_defined_dtype["dtype", .float32]()
     comptime shape = int_list_to_tuple[
         get_defined_shape["shape", "256x256"]()

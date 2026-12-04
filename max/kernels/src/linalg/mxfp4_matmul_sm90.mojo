@@ -24,7 +24,7 @@ from .mxfp4_dequant import dequant_mxfp4, _cast_bf16_to_fp8
 from .matmul.gpu import _matmul_gpu
 
 
-fn mxfp4_matmul_sm90(
+def mxfp4_matmul_sm90(
     c: TileTensor[mut=True, ...],
     a: TileTensor,
     b_packed: TileTensor,

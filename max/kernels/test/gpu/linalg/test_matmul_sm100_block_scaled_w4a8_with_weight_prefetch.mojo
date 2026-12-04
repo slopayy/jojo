@@ -30,7 +30,7 @@ from max.gpu.host import DeviceContext
 from w4a8_block_scaled_matmul_harness import run_w4a8_block_scaled_matmul
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime for mma_n in [64, 128, 192, 256]:
             run_w4a8_block_scaled_matmul[

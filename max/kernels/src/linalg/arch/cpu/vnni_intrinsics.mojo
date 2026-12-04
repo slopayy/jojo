@@ -27,7 +27,7 @@ from std.memory.unsafe import bitcast
 # ===-----------------------------------------------------------------------===#
 
 
-fn vpdpwssd[
+def vpdpwssd[
     width: SIMDLength, a_type: DType, b_type: DType, c_type: DType
 ](
     src: SIMD[c_type, width],
@@ -76,7 +76,7 @@ fn vpdpwssd[
 # ===-----------------------------------------------------------------------===#
 
 
-fn vpdpwssds[
+def vpdpwssds[
     width: SIMDLength, a_type: DType, b_type: DType, c_type: DType
 ](
     src: SIMD[c_type, width],
@@ -124,7 +124,7 @@ fn vpdpwssds[
 # ===-----------------------------------------------------------------------===#
 
 
-fn vpdpbusd[
+def vpdpbusd[
     width: SIMDLength, a_type: DType, b_type: DType, c_type: DType
 ](
     src: SIMD[c_type, width], a: SIMD[a_type, width], b: SIMD[b_type, width]
@@ -184,7 +184,7 @@ fn vpdpbusd[
 # ===-----------------------------------------------------------------------===#
 
 
-fn vpdpbusds[
+def vpdpbusds[
     width: SIMDLength, a_type: DType, b_type: DType, c_type: DType
 ](
     src: SIMD[c_type, width], a: SIMD[a_type, width], b: SIMD[b_type, width]
@@ -237,7 +237,7 @@ fn vpdpbusds[
             )
 
 
-fn _dot_i8_to_i32_16(
+def _dot_i8_to_i32_16(
     src: SIMD[.int32, 16], a: SIMD[.int8, 64], b: SIMD[.int8, 64]
 ) -> SIMD[.int32, 16]:
     var mask_hi = bitcast[.int8, 64](SIMD[.int16, 32](0x0100))
@@ -263,7 +263,7 @@ fn _dot_i8_to_i32_16(
     return src + t1 + t2
 
 
-fn _dot_i8_to_i32_8(
+def _dot_i8_to_i32_8(
     src: SIMD[.int32, 8], a: SIMD[.int8, 32], b: SIMD[.int8, 32]
 ) -> SIMD[.int32, 8]:
     var mask_hi = bitcast[.int8, 32](SIMD[.int16, 16](0x0100))
@@ -286,7 +286,7 @@ fn _dot_i8_to_i32_8(
     return src + t1 + t2
 
 
-fn _dot_i8_to_i32_4(
+def _dot_i8_to_i32_4(
     src: SIMD[.int32, 4], a: SIMD[.int8, 16], b: SIMD[.int8, 16]
 ) -> SIMD[.int32, 4]:
     var mask_hi = bitcast[.int8, 16](SIMD[.int16, 8](0x0100))
@@ -309,7 +309,7 @@ fn _dot_i8_to_i32_4(
     return src + t1 + t2
 
 
-fn pmaddubs[
+def pmaddubs[
     width: SIMDLength
 ](a: SIMD[.int32, width], b: SIMD[.int32, width]) -> SIMD[.int32, width]:
     """Multiplies adjacent unsigned-signed byte pairs and returns the int16 results packed as int32.
@@ -358,7 +358,7 @@ fn pmaddubs[
             )
 
 
-fn pmaddw[
+def pmaddw[
     width: SIMDLength
 ](a: SIMD[.int32, width], b: SIMD[.int32, width]) -> SIMD[.int32, width]:
     """Multiplies adjacent signed 16-bit integer pairs and adds the products, returning int32 results.
@@ -407,7 +407,7 @@ fn pmaddw[
             )
 
 
-fn _dot_i8_to_i32_saturated_16(
+def _dot_i8_to_i32_saturated_16(
     src: SIMD[.int32, 16], a: SIMD[.int8, 64], b: SIMD[.int8, 64]
 ) -> SIMD[.int32, 16]:
     var t1 = llvm_intrinsic["llvm.x86.avx512.pmaddubs.w.512", SIMD[.int16, 32]](
@@ -419,7 +419,7 @@ fn _dot_i8_to_i32_saturated_16(
     return t2 + src
 
 
-fn _dot_i8_to_i32_saturated_8(
+def _dot_i8_to_i32_saturated_8(
     src: SIMD[.int32, 8], a: SIMD[.int8, 32], b: SIMD[.int8, 32]
 ) -> SIMD[.int32, 8]:
     var t1 = llvm_intrinsic["llvm.x86.avx2.pmadd.ub.sw", SIMD[.int16, 16]](a, b)
@@ -429,7 +429,7 @@ fn _dot_i8_to_i32_saturated_8(
     return t2 + src
 
 
-fn _dot_i8_to_i32_saturated_4(
+def _dot_i8_to_i32_saturated_4(
     src: SIMD[.int32, 4],
     a: SIMD[.int8, 16],
     b: SIMD[.int8, 16],
@@ -443,7 +443,7 @@ fn _dot_i8_to_i32_saturated_4(
     return t2 + src
 
 
-fn dot_i8_to_i32_AVX2[
+def dot_i8_to_i32_AVX2[
     width: SIMDLength, a_type: DType, b_type: DType, c_type: DType
 ](
     src: SIMD[c_type, width], a: SIMD[a_type, width], b: SIMD[b_type, width]
@@ -499,7 +499,7 @@ fn dot_i8_to_i32_AVX2[
             )
 
 
-fn dot_i8_to_i32_saturated_AVX2[
+def dot_i8_to_i32_saturated_AVX2[
     width: SIMDLength, a_type: DType, b_type: DType, c_type: DType
 ](
     src: SIMD[c_type, width], a: SIMD[a_type, width], b: SIMD[b_type, width]
@@ -555,7 +555,7 @@ fn dot_i8_to_i32_saturated_AVX2[
             )
 
 
-fn dot_i8_to_i32_x86[
+def dot_i8_to_i32_x86[
     width: SIMDLength, a_type: DType, b_type: DType, c_type: DType
 ](
     src: SIMD[c_type, width], a: SIMD[a_type, width], b: SIMD[b_type, width]
@@ -590,7 +590,7 @@ fn dot_i8_to_i32_x86[
 
 
 # Saturation is much faster but limits input a to range [0, 127] instead of [0, 255]
-fn dot_i8_to_i32_saturated_x86[
+def dot_i8_to_i32_saturated_x86[
     width: SIMDLength, a_type: DType, b_type: DType, c_type: DType
 ](
     src: SIMD[c_type, width], a: SIMD[a_type, width], b: SIMD[b_type, width]
@@ -624,7 +624,7 @@ fn dot_i8_to_i32_saturated_x86[
         return dot_i8_to_i32_saturated_AVX2(src, a, b)
 
 
-fn dot_i16_to_i32_AVX2[
+def dot_i16_to_i32_AVX2[
     width: SIMDLength, a_type: DType, b_type: DType, c_type: DType
 ](
     src: SIMD[c_type, width],
@@ -672,7 +672,7 @@ fn dot_i16_to_i32_AVX2[
     return src + t
 
 
-fn dot_i16_to_i32_x86[
+def dot_i16_to_i32_x86[
     width: SIMDLength, a_type: DType, b_type: DType, c_type: DType
 ](
     src: SIMD[c_type, width],

@@ -23,7 +23,7 @@ Y: output feature maps [N, M, H_out, W_out]
 """
 
 
-fn conv_layer_batched(
+def conv_layer_batched(
     N: Int,
     M: Int,
     C: Int,
@@ -79,7 +79,7 @@ fn conv_layer_batched(
                                 Y[out_idx] += X[x_idx] * F[f_idx]
 
 
-fn main():
+def main():
     print("Figure 19.4: Forward propagation for batched convolution")
 
     # Test parameters

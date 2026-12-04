@@ -16,7 +16,7 @@ from std.collections import Deque
 from std.testing import assert_equal, TestSuite
 
 
-fn test_reversed_list() raises:
+def test_reversed_list() raises:
     var list = [1, 2, 3, 4, 5, 6]
     var check: Int = 6
 
@@ -25,7 +25,7 @@ fn test_reversed_list() raises:
         check -= 1
 
 
-fn test_reversed_deque() raises:
+def test_reversed_deque() raises:
     var deque = Deque[Int](1, 2, 3, 4, 5, 6)
     var check: Int = 6
 
@@ -34,7 +34,7 @@ fn test_reversed_deque() raises:
         check -= 1
 
 
-fn test_reversed_dict() raises:
+def test_reversed_dict() raises:
     var dict = Dict[String, Int]()
     dict["a"] = 1
     dict["b"] = 2
@@ -140,5 +140,5 @@ fn test_reversed_dict() raises:
     assert_equal(check, 0)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

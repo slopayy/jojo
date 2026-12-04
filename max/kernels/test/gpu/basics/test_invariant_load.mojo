@@ -17,14 +17,14 @@ from layout import ComptimeInt, RowMajorLayout, TileTensor
 from std.testing import assert_true
 
 
-fn layout_kernel(
+def layout_kernel(
     a: TileTensor[mut=False, .int8, RowMajorLayout[ComptimeInt[1]], _],
     mut b: type_of(a[0]),
 ):
     b = a[0]
 
 
-fn test_layout_kernel[emission_kind: StaticString]() raises -> String:
+def test_layout_kernel[emission_kind: StaticString]() raises -> String:
     return _compile_code[
         layout_kernel,
         emission_kind=emission_kind,
@@ -32,12 +32,12 @@ fn test_layout_kernel[emission_kind: StaticString]() raises -> String:
     ]().asm
 
 
-fn test_layout_kernel() raises:
+def test_layout_kernel() raises:
     var llvm = test_layout_kernel["llvm"]()
     assert_true("!invariant.load !1" in llvm)
     var asm = test_layout_kernel["asm"]()
     assert_true("ld.global.nc.b8" in asm)
 
 
-fn main() raises:
+def main() raises:
     test_layout_kernel()

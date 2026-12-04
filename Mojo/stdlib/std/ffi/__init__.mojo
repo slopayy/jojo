@@ -136,7 +136,7 @@ comptime MAX_PATH = _get_max_path()
 """Maximum path length for the current platform."""
 
 
-fn _get_max_path() -> Int:
+def _get_max_path() -> Int:
     comptime if CompilationTarget.is_linux():
         return 4096
     elif CompilationTarget.is_macos():
@@ -146,7 +146,7 @@ fn _get_max_path() -> Int:
         return 256
 
 
-fn _c_char_dtype() -> DType:
+def _c_char_dtype() -> DType:
     # Plain `char` is unsigned by default under AAPCS64 (Linux on ARM), and
     # signed by default everywhere else this codebase targets (x86-64
     # Linux, Apple's ARM64 ABI).
@@ -156,7 +156,7 @@ fn _c_char_dtype() -> DType:
         return DType.int8
 
 
-fn _c_long_dtype[unsigned: Bool = False]() -> DType:
+def _c_long_dtype[unsigned: Bool = False]() -> DType:
     # https://en.wikipedia.org/wiki/64-bit_computing#64-bit_data_models
 
     comptime if is_64bit() and (
@@ -171,7 +171,7 @@ fn _c_long_dtype[unsigned: Bool = False]() -> DType:
         comptime assert False, "size of C `long` is unknown on this target"
 
 
-fn _c_long_long_dtype[unsigned: Bool = False]() -> DType:
+def _c_long_long_dtype[unsigned: Bool = False]() -> DType:
     # https://en.wikipedia.org/wiki/64-bit_computing#64-bit_data_models
     # `long long` is 64 bits on all common platforms (LP64, LLP64, ILP32).
 
@@ -238,7 +238,7 @@ struct _DLCallable[
     compiler to keep the handle alive for the lifetime of this callable."""
 
     @inline(.always)
-    fn __call__[*T: AnyType](self, *args: *T) -> Self.return_type:
+    def __call__[*T: AnyType](self, *args: *T) -> Self.return_type:
         """Invokes the underlying C function with the given arguments.
 
         Parameters:
@@ -295,7 +295,7 @@ struct OwnedDLHandle(Boolable, Movable):
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn __init__(out self, flags: Int = DEFAULT_RTLD) raises:
+    def __init__(out self, flags: Int = DEFAULT_RTLD) raises:
         """Initialize an owned handle to all global symbols in the current
         process.
 
@@ -307,7 +307,7 @@ struct OwnedDLHandle(Boolable, Movable):
         """
         self._handle = _DLHandle(flags)
 
-    fn __init__[
+    def __init__[
         PathLike: stdPathLike, //
     ](out self, path: PathLike, flags: Int = DEFAULT_RTLD) raises:
         """Initialize an OwnedDLHandle by loading the dynamic library at the
@@ -327,10 +327,10 @@ struct OwnedDLHandle(Boolable, Movable):
 
     @doc_hidden
     @inline(.always)
-    fn __init__(out self, *, unsafe_uninitialized: Bool):
+    def __init__(out self, *, unsafe_uninitialized: Bool):
         self._handle = _DLHandle({})
 
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         """Unload the associated dynamic library.
 
         This automatically calls `dlclose()` on the underlying library handle.
@@ -341,7 +341,7 @@ struct OwnedDLHandle(Boolable, Movable):
     # Methods
     # ===-------------------------------------------------------------------===#
 
-    fn borrow(self) -> _DLHandle:
+    def borrow(self) -> _DLHandle:
         """Returns a non-owning reference to this handle.
 
         The returned `_DLHandle` does not own the library and should not be
@@ -352,7 +352,7 @@ struct OwnedDLHandle(Boolable, Movable):
         """
         return self._handle
 
-    fn __bool__(self) -> Bool:
+    def __bool__(self) -> Bool:
         """Checks if the handle is valid.
 
         Returns:
@@ -360,7 +360,7 @@ struct OwnedDLHandle(Boolable, Movable):
         """
         return self._handle.__bool__()
 
-    fn check_symbol(self, var name: String) -> Bool:
+    def check_symbol(self, var name: String) -> Bool:
         """Check that the symbol exists in the dynamic library.
 
         Args:
@@ -371,7 +371,7 @@ struct OwnedDLHandle(Boolable, Movable):
         """
         return self._handle.check_symbol(name)
 
-    fn get_function[
+    def get_function[
         return_type: RegisterPassable = NoneType,
     ](ref self, var name: String) raises -> _DLCallable[
         return_type, origin_of(self)
@@ -435,7 +435,7 @@ struct OwnedDLHandle(Boolable, Movable):
         )
 
     @inline(.always)
-    fn _get_function[
+    def _get_function[
         func_name: StaticString, result_type: TrivialRegisterPassable
     ](self) -> result_type:
         """Returns a handle to the function with the given name in the dynamic
@@ -451,7 +451,7 @@ struct OwnedDLHandle(Boolable, Movable):
         return self._handle._get_function[func_name, result_type]()
 
     @inline(.always)
-    fn _get_function[
+    def _get_function[
         result_type: TrivialRegisterPassable
     ](self, *, cstr_name: CStringSpan[_]) -> result_type:
         """Returns a handle to the function with the given name in the dynamic
@@ -468,7 +468,7 @@ struct OwnedDLHandle(Boolable, Movable):
         """
         return self._handle._get_function[result_type](cstr_name=cstr_name)
 
-    fn get_symbol[
+    def get_symbol[
         mut: Bool, origin: Origin[mut=mut], //, result_type: AnyType
     ](ref[origin] self, name: StringSlice) -> Optional[
         Pointer[result_type, origin]
@@ -506,7 +506,7 @@ struct OwnedDLHandle(Boolable, Movable):
             cstr_name=name_copy.as_c_string_span()
         )
 
-    fn get_symbol[
+    def get_symbol[
         mut: Bool, origin: Origin[mut=mut], //, result_type: AnyType
     ](ref[origin] self, *, cstr_name: CStringSpan[_]) -> Optional[
         Pointer[result_type, origin]
@@ -541,7 +541,7 @@ struct OwnedDLHandle(Boolable, Movable):
         )
 
     @inline(.always)
-    fn call[
+    def call[
         name: StaticString,
         return_type: RegisterPassable = NoneType,
         *T: AnyType,
@@ -562,7 +562,7 @@ struct OwnedDLHandle(Boolable, Movable):
         return self._handle.call[name, return_type](*args)
 
 
-fn __fn_type_is_cabi[T: AnyType]() -> Bool:
+def __fn_type_is_cabi[T: AnyType]() -> Bool:
     """Returns `True` if `T` is a function pointer type with the `abi("C")` effect.
 
     This is used to enforce that `DLHandle.get_function` is called with an
@@ -603,7 +603,7 @@ struct _DLHandle(Boolable, ImplicitlyCopyable, RegisterPassable):
     """The handle to the dynamic library."""
 
     @inline(.always)
-    fn __init__(out self, flags: Int = DEFAULT_RTLD) raises:
+    def __init__(out self, flags: Int = DEFAULT_RTLD) raises:
         """Initialize a dynamic library handle to all global symbols in the
         current process.
 
@@ -621,7 +621,7 @@ struct _DLHandle(Boolable, ImplicitlyCopyable, RegisterPassable):
             OptionalPointer[c_char, ImmUntrackedOrigin](), flags
         )
 
-    fn __init__[
+    def __init__[
         PathLike: stdPathLike, //
     ](out self, path: PathLike, flags: Int = DEFAULT_RTLD) raises:
         """Initialize a DLHandle object by loading the dynamic library at the
@@ -653,7 +653,7 @@ struct _DLHandle(Boolable, ImplicitlyCopyable, RegisterPassable):
         self = handle
 
     @staticmethod
-    fn _dlopen(
+    def _dlopen(
         file: OptionalPointer[mut=False, c_char, ImmUntrackedOrigin], flags: Int
     ) raises -> _DLHandle:
         var handle = dlopen(file, Int32(flags))
@@ -667,7 +667,7 @@ struct _DLHandle(Boolable, ImplicitlyCopyable, RegisterPassable):
             raise Error("dlopen failed: ", message)
         return _DLHandle(handle)
 
-    fn check_symbol(self, var name: String) -> Bool:
+    def check_symbol(self, var name: String) -> Bool:
         """Check that the symbol exists in the dynamic library.
 
         Args:
@@ -683,7 +683,7 @@ struct _DLHandle(Boolable, ImplicitlyCopyable, RegisterPassable):
 
         return Bool(opaque_function_ptr)
 
-    fn close(mut self):
+    def close(mut self):
         """Unload the associated dynamic library.
 
         Warning:
@@ -697,7 +697,7 @@ struct _DLHandle(Boolable, ImplicitlyCopyable, RegisterPassable):
             _ = dlclose(self.handle)
         self.handle = {}
 
-    fn __bool__(self) -> Bool:
+    def __bool__(self) -> Bool:
         """Checks if the handle is valid.
 
         Returns:
@@ -705,7 +705,7 @@ struct _DLHandle(Boolable, ImplicitlyCopyable, RegisterPassable):
         """
         return Bool(self.handle)
 
-    fn get_function[
+    def get_function[
         result_type: TrivialRegisterPassable
     ](self, var name: String) -> result_type:
         """Returns a handle to the function with the given name in the dynamic
@@ -736,7 +736,7 @@ struct _DLHandle(Boolable, ImplicitlyCopyable, RegisterPassable):
         )
 
     @inline(.always)
-    fn _get_function[
+    def _get_function[
         func_name: StaticString, result_type: TrivialRegisterPassable
     ](self) -> result_type:
         """Returns a handle to the function with the given name in the dynamic
@@ -756,7 +756,7 @@ struct _DLHandle(Boolable, ImplicitlyCopyable, RegisterPassable):
         )
 
     @inline(.always)
-    fn _get_function[
+    def _get_function[
         result_type: TrivialRegisterPassable
     ](self, *, cstr_name: CStringSpan[_]) -> result_type:
         """Returns a handle to the function with the given name in the dynamic
@@ -780,7 +780,7 @@ struct _DLHandle(Boolable, ImplicitlyCopyable, RegisterPassable):
             result_type
         ]()[]
 
-    fn get_symbol[
+    def get_symbol[
         result_type: AnyType,
     ](self, name: StringSlice) -> Optional[
         Pointer[result_type, MutUntrackedOrigin]
@@ -802,7 +802,7 @@ struct _DLHandle(Boolable, ImplicitlyCopyable, RegisterPassable):
             cstr_name=name_copy.as_c_string_span()
         )
 
-    fn get_symbol[
+    def get_symbol[
         result_type: AnyType
     ](self, *, cstr_name: CStringSpan[_]) -> Optional[
         Pointer[result_type, MutUntrackedOrigin]
@@ -856,7 +856,7 @@ struct _DLHandle(Boolable, ImplicitlyCopyable, RegisterPassable):
         return res.value()
 
     @inline(.always)
-    fn call[
+    def call[
         name: StaticString,
         return_type: RegisterPassable = NoneType,
         *T: AnyType,
@@ -875,7 +875,7 @@ struct _DLHandle(Boolable, ImplicitlyCopyable, RegisterPassable):
             The result.
         """
 
-        fn _check_symbol() {self} -> Bool:
+        def _check_symbol() {self} -> Bool:
             return self.check_symbol(String(name))
 
         debug_assert(_check_symbol, "symbol not found: ", name)
@@ -889,7 +889,7 @@ struct _DLHandle(Boolable, ImplicitlyCopyable, RegisterPassable):
 
 
 @inline(.always)
-fn _get_dylib_function[
+def _get_dylib_function[
     dylib_global: _Global[StorageType=OwnedDLHandle, ...],
     func_name: StaticString,
     result_type: TrivialRegisterPassable,
@@ -912,7 +912,7 @@ fn _get_dylib_function[
     return new_func
 
 
-fn _try_find_dylib[
+def _try_find_dylib[
     name: StaticString = ""
 ](paths: List[Path]) raises -> OwnedDLHandle:
     """Try to load a dynamically linked library given a list of possible paths.
@@ -947,7 +947,7 @@ fn _try_find_dylib[
     raise Error("Failed to load ", dylib_name, " from ", " or ".join(paths))
 
 
-fn _try_find_dylib[
+def _try_find_dylib[
     name: StaticString = ""
 ](*paths: Path) raises -> OwnedDLHandle:
     """Load a dynamically linked library given a variadic list of possible names.
@@ -958,7 +958,7 @@ fn _try_find_dylib[
     )
 
 
-fn _find_dylib[
+def _find_dylib[
     name: StaticString = "", abort_on_failure: Bool = True
 ](paths: List[Path]) -> OwnedDLHandle:
     """Load a dynamically linked library given a list of possible paths or names.
@@ -987,7 +987,7 @@ fn _find_dylib[
             return OwnedDLHandle(unsafe_uninitialized=True)
 
 
-fn _find_dylib[
+def _find_dylib[
     msg: def() thin -> String, abort_on_failure: Bool = True
 ](paths: List[Path]) -> OwnedDLHandle:
     """Load a dynamically linked library given a list of possible paths or names.
@@ -1017,7 +1017,7 @@ fn _find_dylib[
             return OwnedDLHandle(unsafe_uninitialized=True)
 
 
-fn _find_dylib[name: StaticString = ""](*paths: Path) -> OwnedDLHandle:
+def _find_dylib[name: StaticString = ""](*paths: Path) -> OwnedDLHandle:
     """Load a dynamically linked library given a variadic list of possible names.
     """
     # Convert the variadic pack to a list.
@@ -1043,11 +1043,11 @@ struct _Global[
 ](Defaultable):
     comptime ResultType = Pointer[Self.StorageType, MutUntrackedOrigin]
 
-    fn __init__(out self):
+    def __init__(out self):
         pass
 
     @staticmethod
-    fn _init_wrapper() -> OptionalPointer[NoneType, UntrackedOrigin[mut=True]]:
+    def _init_wrapper() -> OptionalPointer[NoneType, UntrackedOrigin[mut=True]]:
         # Heap allocate space to store this "global"
         # TODO:
         #   Any way to avoid the move, e.g. by calling this function
@@ -1059,7 +1059,7 @@ struct _Global[
         return opaque
 
     @staticmethod
-    fn _deinit_wrapper(
+    def _deinit_wrapper(
         opaque_ptr: OptionalPointer[NoneType, UntrackedOrigin[mut=True]]
     ):
         # Deinitialize and deallocate the storage.
@@ -1073,7 +1073,7 @@ struct _Global[
             )
 
     @staticmethod
-    fn get_or_create_ptr() raises -> Self.ResultType:
+    def get_or_create_ptr() raises -> Self.ResultType:
         var ptr = _get_global[
             Self.name, Self._init_wrapper, Self._deinit_wrapper
         ]()
@@ -1096,7 +1096,7 @@ struct _Global[
     # This accesses a well-known global with a fixed index rather than using a
     # name to unique the value.  The index table is above.
     @staticmethod
-    fn get_or_create_indexed_ptr(idx: Int) raises -> Self.ResultType:
+    def get_or_create_indexed_ptr(idx: Int) raises -> Self.ResultType:
         var ptr = external_call[
             "KGEN_CompilerRT_GetOrCreateGlobalIndexed",
             OptionalPointer[NoneType, UntrackedOrigin[mut=True]],
@@ -1114,7 +1114,7 @@ struct _Global[
 
 
 @inline(.always)
-fn _get_global[
+def _get_global[
     name: StaticString,
     init_fn: def() thin -> OptionalPointer[NoneType, UntrackedOrigin[mut=True]],
     destroy_fn: def(
@@ -1132,7 +1132,7 @@ fn _get_global[
 
 
 @inline(.always)
-fn _get_global_or_null(
+def _get_global_or_null(
     name: StringSlice,
 ) -> OptionalPointer[NoneType, UntrackedOrigin[mut=True]]:
     return external_call[
@@ -1147,7 +1147,7 @@ fn _get_global_or_null(
 
 
 @inline(.nodebug)
-fn external_call[
+def external_call[
     callee: StaticString,
     return_type: RegisterPassable,
     *types: AnyType,
@@ -1257,7 +1257,7 @@ fn external_call[
 
 
 @inline(.nodebug)
-fn _external_call_const[
+def _external_call_const[
     callee: StaticString,
     return_type: TrivialRegisterPassable,
     *types: AnyType,

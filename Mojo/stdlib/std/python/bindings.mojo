@@ -64,7 +64,7 @@ comptime MOJO_PYTHON_TYPE_OBJECTS = _Global[
 that Mojo type to this CPython interpreter instance."""
 
 
-fn _register_py_type_object(
+def _register_py_type_object(
     type_id: StaticString, var type_obj: PythonObject
 ) raises:
     """Register a Python type object for the identified Mojo type.
@@ -95,7 +95,7 @@ fn _register_py_type_object(
     type_dict[][type_id] = type_obj^
 
 
-fn lookup_py_type_object[T: AnyType]() raises -> PythonObject:
+def lookup_py_type_object[T: AnyType]() raises -> PythonObject:
     """Retrieve a reference to the unique Python type describing Python objects
     containing Mojo values of type `T`.
 
@@ -174,7 +174,7 @@ struct PyMojoObject[T: Deinitable](Movable where conforms_to(T, Movable)):
     """Whether the Mojo value has been initialized."""
 
 
-fn _tp_dealloc_wrapper[T: Deinitable](py_self: PyObjectPtr) abi("C"):
+def _tp_dealloc_wrapper[T: Deinitable](py_self: PyObjectPtr) abi("C"):
     """Python-compatible wrapper for deallocating a `PyMojoObject`.
 
     This function serves as the tp_dealloc slot for Python type objects that
@@ -200,7 +200,7 @@ fn _tp_dealloc_wrapper[T: Deinitable](py_self: PyObjectPtr) abi("C"):
     cpython.PyObject_Free(py_self.bitcast[NoneType]())
 
 
-fn _tp_repr_wrapper[
+def _tp_repr_wrapper[
     T: Deinitable
 ](py_self: PyObjectPtr) abi("C") -> PyObjectPtr:
     """Python-compatible wrapper for generating string representation of a
@@ -314,7 +314,7 @@ struct PythonModuleBuilder:
     # Life cycle methods
     # ===-------------------------------------------------------------------===#
 
-    fn __init__(out self, name: StaticString) raises:
+    def __init__(out self, name: StaticString) raises:
         """Construct a Python module builder with the given module name.
 
         Args:
@@ -325,7 +325,7 @@ struct PythonModuleBuilder:
         """
         self = Self(Python().create_module(name))
 
-    fn __init__(out self, module: PythonObject):
+    def __init__(out self, module: PythonObject):
         """Construct a Python module builder with the given module.
 
         Args:
@@ -339,7 +339,7 @@ struct PythonModuleBuilder:
     # Methods
     # ===-------------------------------------------------------------------===#
 
-    fn add_type[
+    def add_type[
         T: Deinitable
     ](mut self, type_name: StaticString) -> ref[
         self.type_builders[0]
@@ -358,7 +358,7 @@ struct PythonModuleBuilder:
         self.type_builders.append(PythonTypeBuilder.bind[T](type_name))
         return self.type_builders[len(self.type_builders) - 1]
 
-    fn def_py_c_function(
+    def def_py_c_function(
         mut self,
         func: PyCFunction,
         func_name: StaticString,
@@ -376,7 +376,7 @@ struct PythonModuleBuilder:
 
         self.functions.append(PyMethodDef.function(func, func_name, docstring))
 
-    fn def_py_c_function(
+    def def_py_c_function(
         mut self,
         func: PyCFunctionWithKeywords,
         func_name: StaticString,
@@ -394,7 +394,7 @@ struct PythonModuleBuilder:
 
         self.functions.append(PyMethodDef.function(func, func_name, docstring))
 
-    fn def_py_c_function(
+    def def_py_c_function(
         mut self,
         func: PyCFunctionFast,
         func_name: StaticString,
@@ -412,7 +412,7 @@ struct PythonModuleBuilder:
 
         self.functions.append(PyMethodDef.function(func, func_name, docstring))
 
-    fn def_py_function[
+    def def_py_function[
         func: PyFunctionRaising
     ](mut self, func_name: StaticString, docstring: StaticString = ""):
         """Declare a binding for a function with PyFunctionRaising signature in
@@ -429,7 +429,7 @@ struct PythonModuleBuilder:
 
         self._generic_def_py_function[func](func_name, docstring)
 
-    fn def_py_function[
+    def def_py_function[
         func: PyFunctionWithKeywordsRaising
     ](mut self, func_name: StaticString, docstring: StaticString = ""):
         """Declare a binding for a function with PyFunctionWithKeywordsRaising signature in
@@ -446,14 +446,14 @@ struct PythonModuleBuilder:
 
         self._generic_def_py_function[func](func_name, docstring)
 
-    fn _generic_def_py_function[
+    def _generic_def_py_function[
         func: GenericPyFunction
     ](mut self, func_name: StaticString, docstring: StaticString = ""):
         self.def_py_c_function(
             _py_c_function_wrapper[func], func_name, docstring
         )
 
-    fn def_function[
+    def def_function[
         PyArgs: TypeList[Trait=type_of(PythonObject), ...],
         RetType: Deinitable & Movable,
         //,
@@ -503,7 +503,7 @@ struct PythonModuleBuilder:
     # Hidden overload that supports functions with non-kwargs signatures. Avoids
     # repeating the full docstring for a minor implementation detail.
     @doc_hidden
-    fn def_function[
+    def def_function[
         PyArgs: TypeList[Trait=type_of(PythonObject), ...],
         RetType: Deinitable & Movable,
         //,
@@ -517,7 +517,7 @@ struct PythonModuleBuilder:
             docstring,
         )
 
-    fn finalize(mut self) raises -> PythonObject:
+    def finalize(mut self) raises -> PythonObject:
         """Finalize the module builder, creating the module object.
 
 
@@ -584,7 +584,7 @@ struct PythonTypeBuilder(Copyable):
     # Life cycle methods
     # ===-------------------------------------------------------------------===#
 
-    fn __init__(out self, type_name: StaticString, *, basicsize: Int):
+    def __init__(out self, type_name: StaticString, *, basicsize: Int):
         """Construct a new builder for a Python type binding.
 
         Args:
@@ -600,7 +600,7 @@ struct PythonTypeBuilder(Copyable):
         self.methods = []
 
     @staticmethod
-    fn bind[T: Deinitable](type_name: StaticString) -> PythonTypeBuilder:
+    def bind[T: Deinitable](type_name: StaticString) -> PythonTypeBuilder:
         """Construct a new builder for a Python type that binds a Mojo type.
 
         Parameters:
@@ -626,7 +626,7 @@ struct PythonTypeBuilder(Copyable):
 
         return b^
 
-    fn finalize(mut self, module: PythonObject) raises:
+    def finalize(mut self, module: PythonObject) raises:
         """Finalize the builder and add the created type to a Python module.
 
         This method completes the type building process by calling the
@@ -710,7 +710,7 @@ struct PythonTypeBuilder(Copyable):
     # Methods
     # ===-------------------------------------------------------------------===#
 
-    fn _insert_slot(mut self, slot: PyType_Slot):
+    def _insert_slot(mut self, slot: PyType_Slot):
         """Insert a slot into the type builder.
         If the slot is already present, it will be replaced.
 
@@ -719,7 +719,7 @@ struct PythonTypeBuilder(Copyable):
         """
         self._slots[Int(slot.slot)] = slot.pfunc
 
-    fn def_init_defaultable[
+    def def_init_defaultable[
         T: Defaultable & Movable & Deinitable,
     ](mut self) raises -> ref[self] Self:
         """Declare a binding for the `__init__` method of the type which
@@ -736,7 +736,7 @@ struct PythonTypeBuilder(Copyable):
         """
 
         @inline(.always)
-        fn default_init_func(
+        def default_init_func(
             out self: T, args: PythonObject, kwargs: PythonObject
         ) raises:
             if len(args) > 0 or kwargs._obj_ptr:
@@ -748,7 +748,7 @@ struct PythonTypeBuilder(Copyable):
         )
         return self
 
-    fn def_py_init[
+    def def_py_init[
         T: Movable & Deinitable,
         //,
         init_func: def(out T, args: PythonObject, kwargs: PythonObject) thin,
@@ -767,7 +767,7 @@ struct PythonTypeBuilder(Copyable):
         """
         return self.def_py_init[_raising_py_init_wrapper[T, init_func]]()
 
-    fn def_py_init[
+    def def_py_init[
         T: Movable & Deinitable,
         //,
         init_func: def(
@@ -791,7 +791,7 @@ struct PythonTypeBuilder(Copyable):
         )
         return self
 
-    fn def_py_c_method[
+    def def_py_c_method[
         static_method: Bool = False
     ](
         mut self,
@@ -822,7 +822,7 @@ struct PythonTypeBuilder(Copyable):
         )
         return self
 
-    fn def_py_c_method[
+    def def_py_c_method[
         static_method: Bool = False
     ](
         mut self,
@@ -854,7 +854,7 @@ struct PythonTypeBuilder(Copyable):
         )
         return self
 
-    fn def_py_c_method[
+    def def_py_c_method[
         static_method: Bool = False
     ](
         mut self,
@@ -884,7 +884,7 @@ struct PythonTypeBuilder(Copyable):
         )
         return self
 
-    fn def_py_method[
+    def def_py_method[
         method: PyFunctionRaising, static_method: Bool = False
     ](
         mut self: Self,
@@ -913,7 +913,7 @@ struct PythonTypeBuilder(Copyable):
             method_name, docstring
         )
 
-    fn def_py_method[
+    def def_py_method[
         method: PyFunctionWithKeywordsRaising, static_method: Bool = False
     ](
         mut self: Self,
@@ -943,7 +943,7 @@ struct PythonTypeBuilder(Copyable):
             method_name, docstring
         )
 
-    fn _generic_def_py_method[
+    def _generic_def_py_method[
         method: GenericPyFunction,
         static_method: Bool = False,
     ](
@@ -955,7 +955,7 @@ struct PythonTypeBuilder(Copyable):
             _py_c_function_wrapper[method], method_name, docstring
         )
 
-    fn def_method[
+    def def_method[
         SelfType: Deinitable,
         PyArgs: TypeList[Trait=type_of(PythonObject), ...],
         RetType: Deinitable & Movable,
@@ -1013,7 +1013,7 @@ struct PythonTypeBuilder(Copyable):
     # Hidden overload to support slightly different signatures. Avoids
     # repeating the full docstring for a minor implementation detail.
     @doc_hidden
-    fn def_method[
+    def def_method[
         PyArgs: TypeList[Trait=type_of(PythonObject), ...],
         RetType: Deinitable & Movable,
         //,
@@ -1035,7 +1035,7 @@ struct PythonTypeBuilder(Copyable):
     # Hidden overload to support slightly different signatures. Avoids
     # repeating the full docstring for a minor implementation detail.
     @doc_hidden
-    fn def_method[
+    def def_method[
         SelfType: Deinitable,
         PyArgs: TypeList[Trait=type_of(PythonObject), ...],
         RetType: Deinitable & Movable,
@@ -1059,7 +1059,7 @@ struct PythonTypeBuilder(Copyable):
     # Hidden overload to support slightly different signatures. Avoids
     # repeating the full docstring for a minor implementation detail.
     @doc_hidden
-    fn def_method[
+    def def_method[
         PyArgs: TypeList[Trait=type_of(PythonObject), ...],
         RetType: Deinitable & Movable,
         //,
@@ -1079,7 +1079,7 @@ struct PythonTypeBuilder(Copyable):
             docstring,
         )
 
-    fn def_staticmethod[
+    def def_staticmethod[
         PyArgs: TypeList[Trait=type_of(PythonObject), ...],
         RetType: Deinitable & Movable,
         //,
@@ -1131,7 +1131,7 @@ struct PythonTypeBuilder(Copyable):
     # Hidden overload that supports functions with non-kwargs signatures. Avoids
     # repeating the full docstring for a minor implementation detail.
     @doc_hidden
-    fn def_staticmethod[
+    def def_staticmethod[
         PyArgs: TypeList[Trait=type_of(PythonObject), ...],
         RetType: Deinitable & Movable,
         //,
@@ -1174,7 +1174,7 @@ struct ExceptionType(TrivialRegisterPassable):
     """The `ValueError` type."""
 
 
-fn _set_python_error(
+def _set_python_error(
     e: Error, exc_type: ExceptionType = ExceptionType.Exception
 ):
     """Set the active Python exception from a Mojo `Error`.
@@ -1197,7 +1197,7 @@ fn _set_python_error(
     )
 
 
-fn raise_python_exception(
+def raise_python_exception(
     e: Error, exc_type: ExceptionType = ExceptionType.Exception
 ) -> PyObjectPtr:
     """Translate a Mojo `Error` into a Python exception and return NULL.
@@ -1241,7 +1241,7 @@ fn raise_python_exception(
 # ===-----------------------------------------------------------------------===#
 
 
-fn _py_init_function_nonregistered(
+def _py_init_function_nonregistered(
     py_self_ptr: PyObjectPtr, args_ptr: PyObjectPtr, kwargs_ptr: PyObjectPtr
 ) abi("C") -> c_int:
     ref cpython = Python().cpython()
@@ -1256,7 +1256,7 @@ fn _py_init_function_nonregistered(
     return -1
 
 
-fn _py_new_function_wrapper[
+def _py_new_function_wrapper[
     T: AnyType
 ](subtype: PyTypeObjectPtr, args_ptr: PyObjectPtr, kwargs_ptr: PyObjectPtr) abi(
     "C"
@@ -1267,7 +1267,7 @@ fn _py_new_function_wrapper[
         return raise_python_exception(e, ExceptionType.TypeError)
 
 
-fn _py_init_function_wrapper[
+def _py_init_function_wrapper[
     T: Movable & Deinitable,
     init_func: def(out T, args: PythonObject, kwargs: PythonObject) thin raises,
 ](py_self: PyObjectPtr, args_ptr: PyObjectPtr, kwargs_ptr: PyObjectPtr) abi(
@@ -1292,7 +1292,7 @@ fn _py_init_function_wrapper[
 
 
 @inline(.always)
-fn _raising_py_init_wrapper[
+def _raising_py_init_wrapper[
     T: Movable & Deinitable,
     init_func: def(args: PythonObject, kwargs: PythonObject) thin -> T,
 ](out t: T, args: PythonObject, kwargs: PythonObject) raises:
@@ -1300,7 +1300,7 @@ fn _raising_py_init_wrapper[
 
 
 @inline(.always)
-fn _py_c_function_wrapper[
+def _py_c_function_wrapper[
     user_func: GenericPyFunction
 ](py_self_ptr: PyObjectPtr, args_ptr: PyObjectPtr, kwargs_ptr: PyObjectPtr) abi(
     "C"
@@ -1373,7 +1373,7 @@ fn _py_c_function_wrapper[
         return raise_python_exception(e)
 
 
-fn _convert_kwargs(
+def _convert_kwargs(
     py_kwargs: PythonObject,
 ) raises -> StringDict[PythonObject]:
     """Convert a Python dictionary to a StringDict.
@@ -1402,7 +1402,7 @@ fn _convert_kwargs(
 
 
 @inline(.always)
-fn _py_kwargs_function_wrapper[
+def _py_kwargs_function_wrapper[
     PyArgs: TypeList[Trait=type_of(PythonObject), ...],
     RetType: Deinitable & Movable,
     //,
@@ -1418,7 +1418,7 @@ fn _py_kwargs_function_wrapper[
     """
 
     @inline(.always)
-    fn wrapper_with_kwargs(
+    def wrapper_with_kwargs(
         mut py_self: PythonObject,
         mut py_args: PythonObject,
         mut py_kwargs: PythonObject,
@@ -1430,7 +1430,7 @@ fn _py_kwargs_function_wrapper[
 
 
 @inline(.always)
-fn _py_kwargs_method_wrapper[
+def _py_kwargs_method_wrapper[
     SelfType: Deinitable,
     PyArgs: TypeList[Trait=type_of(PythonObject), ...],
     RetType: Deinitable & Movable,
@@ -1441,7 +1441,7 @@ fn _py_kwargs_method_wrapper[
     ) raises thin -> RetType,
 ]() -> GenericPyFunction:
     @inline(.always)
-    fn wrapper_with_kwargs(
+    def wrapper_with_kwargs(
         mut py_self: PythonObject,
         mut py_args: PythonObject,
         mut py_kwargs: PythonObject,
@@ -1455,7 +1455,7 @@ fn _py_kwargs_method_wrapper[
 
 
 @inline(.always)
-fn _py_kwargs_method_wrapper[
+def _py_kwargs_method_wrapper[
     PyArgs: TypeList[Trait=type_of(PythonObject), ...],
     RetType: Deinitable & Movable,
     //,
@@ -1464,7 +1464,7 @@ fn _py_kwargs_method_wrapper[
     ) raises thin -> RetType,
 ]() -> GenericPyFunction:
     @inline(.always)
-    fn wrapper_with_kwargs(
+    def wrapper_with_kwargs(
         mut py_self: PythonObject,
         mut py_args: PythonObject,
         mut py_kwargs: PythonObject,
@@ -1482,7 +1482,7 @@ fn _py_kwargs_method_wrapper[
 
 
 @inline(.always)
-fn _py_function_fastcall_wrapper[
+def _py_function_fastcall_wrapper[
     PyArgs: TypeList[Trait=type_of(PythonObject), ...],
     RetType: Deinitable & Movable,
     //,
@@ -1530,7 +1530,7 @@ fn _py_function_fastcall_wrapper[
 
 
 @inline(.always)
-fn _py_method_typed_fastcall_wrapper[
+def _py_method_typed_fastcall_wrapper[
     SelfType: Deinitable,
     PyArgs: TypeList[Trait=type_of(PythonObject), ...],
     RetType: Deinitable & Movable,
@@ -1554,7 +1554,7 @@ fn _py_method_typed_fastcall_wrapper[
 
 
 @inline(.always)
-fn _py_method_fastcall_wrapper[
+def _py_method_fastcall_wrapper[
     PyArgs: TypeList[Trait=type_of(PythonObject), ...],
     RetType: Deinitable & Movable,
     //,
@@ -1595,7 +1595,7 @@ fn _py_method_fastcall_wrapper[
 
 
 @inline(.nodebug)
-fn _dispatch_python_object_function[
+def _dispatch_python_object_function[
     PyArgs: TypeList[Trait=type_of(PythonObject), ...],
     RetType: Deinitable & Movable,
     //,
@@ -1606,7 +1606,7 @@ fn _dispatch_python_object_function[
 ) raises -> PythonObject:
     check_arguments_arity(PyArgs.length, nargs)
 
-    fn get_arg_ptr[
+    def get_arg_ptr[
         idx: Int
     ]() {args} -> Pointer[PyArgs[idx], MutUnsafeAnyOrigin]:
         var p: Pointer[PyObjectPtr, _] = Pointer(to=args[unsafe_offset=idx])
@@ -1622,7 +1622,7 @@ fn _dispatch_python_object_function[
 
 
 @inline(.nodebug)
-fn _dispatch_python_object_method[
+def _dispatch_python_object_method[
     SelfArg: Deinitable,
     PyArgs: TypeList[Trait=type_of(PythonObject), ...],
     RetType: Deinitable & Movable,
@@ -1635,7 +1635,7 @@ fn _dispatch_python_object_method[
 ) raises -> PythonObject:
     check_arguments_arity(PyArgs.length, nargs)
 
-    fn make_elem_ptr[
+    def make_elem_ptr[
         idx: Int
     ]() {args} -> Pointer[PyArgs[idx], MutUnsafeAnyOrigin]:
         var p1: Pointer[PyObjectPtr, _] = Pointer(to=args[unsafe_offset=idx])
@@ -1651,7 +1651,7 @@ fn _dispatch_python_object_method[
 # TODO: Combine this overload if/when it's possible to make
 #       `_call_with_dynamic_pack_pointers` generic over presence of kwargs.
 @inline(.nodebug)
-fn _dispatch_python_object_kwargs_function[
+def _dispatch_python_object_kwargs_function[
     PyArgs: TypeList[Trait=type_of(PythonObject), ...],
     RetType: Deinitable & Movable,
     //,
@@ -1665,7 +1665,7 @@ fn _dispatch_python_object_kwargs_function[
     comptime for i in range(PyArgs.length):
         positional_args.unsafe_ptr().unsafe_offset(i).unsafe_write(py_args[i])
 
-    fn make_elem_ptr[
+    def make_elem_ptr[
         idx: Int
     ]() {positional_args} -> Pointer[PyArgs[idx], MutUnsafeAnyOrigin]:
         var element = (
@@ -1686,7 +1686,7 @@ fn _dispatch_python_object_kwargs_function[
 #       `_call_with_dynamic_pack_pointers` generic over presence of `SelfArg`
 #       and kwargs.
 @inline(.nodebug)
-fn _dispatch_python_object_kwargs_method[
+def _dispatch_python_object_kwargs_method[
     SelfArg: Deinitable,
     PyArgs: TypeList[Trait=type_of(PythonObject), ...],
     RetType: Deinitable & Movable,
@@ -1706,7 +1706,7 @@ fn _dispatch_python_object_kwargs_method[
     comptime for i in range(PyArgs.length):
         positional_args.unsafe_ptr().unsafe_offset(i).unsafe_write(py_args[i])
 
-    fn make_elem_ptr[
+    def make_elem_ptr[
         idx: Int
     ]() {positional_args} -> Pointer[PyArgs[idx], MutUnsafeAnyOrigin]:
         var element = (
@@ -1723,7 +1723,7 @@ fn _dispatch_python_object_kwargs_method[
     return _return_python_object(result^)
 
 
-fn _return_python_object[
+def _return_python_object[
     RetType: Movable & Deinitable
 ](var result: RetType,) -> PythonObject:
     comptime if RetType == PythonObject:
@@ -1739,7 +1739,7 @@ fn _return_python_object[
 # ===-----------------------------------------------------------------------===#
 
 
-fn check_arguments_arity(
+def check_arguments_arity(
     arity: Int,
     args: PythonObject,
 ) raises:
@@ -1777,7 +1777,7 @@ fn check_arguments_arity(
     return check_arguments_arity(arity, args, "<mojo function>")
 
 
-fn check_arguments_arity(
+def check_arguments_arity(
     arity: Int,
     args: PythonObject,
     func_name: StringSlice,
@@ -1805,7 +1805,7 @@ fn check_arguments_arity(
     return check_arguments_arity(arity, len(args), func_name)
 
 
-fn check_arguments_arity(
+def check_arguments_arity(
     arity: Int,
     arg_count: Int,
 ) raises:
@@ -1830,7 +1830,7 @@ fn check_arguments_arity(
     return check_arguments_arity(arity, arg_count, "<mojo function>")
 
 
-fn check_arguments_arity(
+def check_arguments_arity(
     arity: Int,
     arg_count: Int,
     func_name: StringSlice,
@@ -1877,7 +1877,7 @@ fn check_arguments_arity(
             )
 
 
-fn check_and_get_arg[
+def check_and_get_arg[
     T: Deinitable
 ](func_name: StaticString, py_args: PythonObject, index: Int) raises -> Pointer[
     T, MutUnsafeAnyOrigin
@@ -1902,7 +1902,7 @@ fn check_and_get_arg[
     return py_args[index].downcast_value_ptr[T](func=func_name)
 
 
-fn _try_convert_arg[
+def _try_convert_arg[
     T: ConvertibleFromPython
 ](
     func_name: StringSlice, py_args: PythonObject, argidx: Int, out result: T
@@ -1931,7 +1931,7 @@ fn _try_convert_arg[
 #   effectively allowing us to "return" a pointer to stack-allocated data
 #   from this function.
 @inline(.always)
-fn check_and_get_or_convert_arg[
+def check_and_get_or_convert_arg[
     T: ConvertibleFromPython
 ](func_name: StaticString, py_args: PythonObject, index: Int) raises -> Pointer[
     T, MutUnsafeAnyOrigin
@@ -1977,7 +1977,7 @@ fn check_and_get_or_convert_arg[
         return converted_arg_ptr
 
 
-fn _get_type_name(obj: PythonObject) raises -> String:
+def _get_type_name(obj: PythonObject) raises -> String:
     ref cpython = Python().cpython()
 
     var actual_type = cpython.Py_TYPE(obj._obj_ptr)
@@ -1988,7 +1988,7 @@ fn _get_type_name(obj: PythonObject) raises -> String:
     return String(actual_type_name)
 
 
-fn _pluralize(
+def _pluralize(
     count: Int,
     singular: StaticString,
     plural: StaticString,

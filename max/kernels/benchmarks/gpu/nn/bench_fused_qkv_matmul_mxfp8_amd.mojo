@@ -140,7 +140,7 @@ comptime IndexCollection = PagedKVCacheCollection[
 
 
 @inline(.always)
-fn _any(
+def _any(
     ptr: MutPointer[Scalar[OUT_DTYPE], ...],
 ) -> MutPointer[Scalar[OUT_DTYPE], MutAnyOrigin]:
     """Erase a pointer's origin so one helper serves every band."""
@@ -158,7 +158,7 @@ comptime iq_off = v_off + kv_dim
 comptime ik_off = iq_off + iq_dim
 
 
-fn bench_shape[
+def bench_shape[
     HAS_INDEXER: Bool
 ](
     ctx: DeviceContext,
@@ -327,7 +327,7 @@ fn bench_shape[
 
     # ============ FUSED: one GEMM, scatter from the epilogue ============
     @inline(.always)
-    fn fused_launch(
+    def fused_launch(
         ctx: DeviceContext, iteration: Int
     ) raises {
         mut cb_hs,
@@ -405,7 +405,7 @@ fn bench_shape[
             )
 
     @inline(.always)
-    fn fused_bench(mut b: Bencher) raises {imm}:
+    def fused_bench(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, fused_launch, ctx)
 
     m.bench_function(
@@ -426,7 +426,7 @@ fn bench_shape[
 
     # ============ UNFUSED: one dense GEMM per output band ============
     @inline(.always)
-    fn unfused_launch(
+    def unfused_launch(
         ctx: DeviceContext, iteration: Int
     ) raises {
         mut cb_hs,
@@ -448,7 +448,7 @@ fn bench_shape[
 
         # Q band: the only wide one (N=2048); the rest are N=128.
         @inline(.always)
-        fn band[
+        def band[
             band_n: Int
         ](
             col_off: Int,
@@ -485,7 +485,7 @@ fn bench_shape[
         # of its band GEMMs.
         @inline(.always)
         @__copy_capture(kv_out_ptr)
-        fn k_in[
+        def k_in[
             width: Int, alignment: Int
         ](idx: Coord) capturing -> SIMD[OUT_DTYPE, width]:
             return (
@@ -496,7 +496,7 @@ fn bench_shape[
 
         @inline(.always)
         @__copy_capture(kv_out_ptr, total_seq)
-        fn v_in[
+        def v_in[
             width: Int, alignment: Int
         ](idx: Coord) capturing -> SIMD[OUT_DTYPE, width]:
             return (
@@ -508,7 +508,7 @@ fn bench_shape[
 
         @inline(.always)
         @__copy_capture(kv_out_ptr, total_seq)
-        fn ik_in[
+        def ik_in[
             width: Int, alignment: Int
         ](idx: Coord) capturing -> SIMD[OUT_DTYPE, width]:
             return (
@@ -539,7 +539,7 @@ fn bench_shape[
             )
 
     @inline(.always)
-    fn unfused_bench(mut b: Bencher) raises {imm}:
+    def unfused_bench(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, unfused_launch, ctx)
 
     m.bench_function(
@@ -572,7 +572,7 @@ fn bench_shape[
     _ = index_blocks_dev^
 
 
-fn main() raises:
+def main() raises:
     # One variant at one shape per run; the yaml holds the sweep, which is what
     # keeps a default invocation short. All three knobs are runtime args, so a
     # sweep reuses one build: `bench_shape` is instantiated for both variants

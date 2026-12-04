@@ -39,11 +39,11 @@ from std.memory import (
 )
 
 
-fn _ri(v: Int) -> Int64:
+def _ri(v: Int) -> Int64:
     return Int64(v)
 
 
-fn apply[
+def apply[
     func: def[dtype: DType, width: SIMDLength](SIMD[dtype, width]) thin -> SIMD[
         dtype, width
     ],
@@ -52,7 +52,7 @@ fn apply[
     input: TileTensor[mut=False, dtype, ...],
     output: TileTensor[mut=True, dtype, ...],
 ):
-    fn _func[width: Int](idx: Int) {imm}:
+    def _func[width: Int](idx: Int) {imm}:
         output.store_linear[width=width](
             IndexList[1](idx),
             func(input.load_linear[width=width](IndexList[1](idx))),
@@ -61,7 +61,7 @@ fn apply[
     vectorize[simd_width_of[dtype]()](input.num_elements(), _func)
 
 
-fn bench_unary[
+def bench_unary[
     func: def[dtype: DType, width: SIMDLength](SIMD[dtype, width]) thin -> SIMD[
         dtype, width
     ],
@@ -71,7 +71,7 @@ fn bench_unary[
         bench_unary[func, dtype](m, i, op_name)
 
 
-fn bench_unary[
+def bench_unary[
     func: def[dtype: DType, width: SIMDLength](SIMD[dtype, width]) thin -> SIMD[
         dtype, width
     ],
@@ -92,8 +92,8 @@ fn bench_unary[
         var f = bitcast[dtype](UInt32(linspace[i % len(linspace)]))
         input_ptr.unsafe_offset(i).write(f)
 
-    fn bench(mut b: Bencher, size: Int) raises {imm}:
-        fn iter_fn() {imm}:
+    def bench(mut b: Bencher, size: Int) raises {imm}:
+        def iter_fn() {imm}:
             apply[func](
                 TileTensor(input_ptr, row_major(_ri(size))),
                 TileTensor(output_ptr, row_major(_ri(size))),
@@ -117,7 +117,7 @@ fn bench_unary[
     dealloc(output_ptr_alloc^)
 
 
-fn ldexp2kf_opt[
+def ldexp2kf_opt[
     dtype: DType, simd_width: SIMDLength
 ](x_in: SIMD[dtype, simd_width], q_in: SIMD[.int32, simd_width]) -> SIMD[
     dtype, simd_width
@@ -142,14 +142,14 @@ fn ldexp2kf_opt[
     return x * xu.cast[dtype]()
 
 
-fn pow2if[
+def pow2if[
     simd_width: SIMDLength
 ](q: SIMD[.int32, simd_width]) -> SIMD[.float32, simd_width]:
     var x = (((q + SIMD[.int32, simd_width](0x7F)).cast[.int32]())) << 23
     return bitcast[.float32, simd_width](x)
 
 
-fn ldexp2kf[
+def ldexp2kf[
     dtype: DType, simd_width: SIMDLength
 ](d: SIMD[dtype, simd_width], e: SIMD[.int32, simd_width]) -> SIMD[
     dtype, simd_width
@@ -175,7 +175,7 @@ fn ldexp2kf[
 # `bench_unary` takes an unconstrained function, so the stdlib `exp` reaches it
 # through a wrapper that states no obligation of its own.
 @inline(.always)
-fn exp_mojo[
+def exp_mojo[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     comptime assert dtype.is_floating_point(), "must be a floating point value"
@@ -183,7 +183,7 @@ fn exp_mojo[
 
 
 @inline(.always)
-fn exp_libm[
+def exp_libm[
     dtype: DType, simd_width: SIMDLength
 ](arg: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     var res = SIMD[dtype, simd_width]()
@@ -194,7 +194,7 @@ fn exp_libm[
 
 
 @inline(.always)
-fn ldexp_libm[
+def ldexp_libm[
     dtype: DType, simd_width: SIMDLength
 ](arg: SIMD[dtype, simd_width], e: SIMD[.int32, simd_width]) -> SIMD[
     dtype, simd_width
@@ -206,7 +206,7 @@ fn ldexp_libm[
     return res
 
 
-fn exp_sleef[
+def exp_sleef[
     dtype: DType, simd_width: SIMDLength
 ](d: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     comptime inv_lg2 = SIMD[dtype, simd_width](1.4426950408889634)
@@ -233,7 +233,7 @@ fn exp_sleef[
 
 
 @inline(.always)
-fn _exp_taylor0[
+def _exp_taylor0[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     comptime coefficients: List[Scalar[dtype]] = [
@@ -250,7 +250,7 @@ fn _exp_taylor0[
 
 
 @inline(.always)
-fn exp_mojo_opt[
+def exp_mojo_opt[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     comptime assert dtype.is_floating_point(), "must be a floating point value"
@@ -278,7 +278,7 @@ fn exp_mojo_opt[
 
 
 @inline(.always)
-fn exp_mojo_opt2[
+def exp_mojo_opt2[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     comptime assert dtype.is_floating_point(), "must be a floating point value"
@@ -303,7 +303,7 @@ fn exp_mojo_opt2[
 
 
 @inline(.always)
-fn _exp_taylor3[
+def _exp_taylor3[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     comptime coefficients: List[Scalar[dtype]] = [
@@ -318,7 +318,7 @@ fn _exp_taylor3[
 
 
 @inline(.always)
-fn exp_mojo_opt3[
+def exp_mojo_opt3[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     comptime assert dtype.is_floating_point(), "must be a floating point value"
@@ -342,7 +342,7 @@ fn exp_mojo_opt3[
 
 
 @inline(.always)
-fn _exp_taylor_mlas[
+def _exp_taylor_mlas[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     return polynomial_evaluate[
@@ -359,7 +359,7 @@ fn _exp_taylor_mlas[
 
 
 @inline(.always)
-fn exp_mlas[
+def exp_mlas[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     comptime assert dtype.is_floating_point(), "must be a floating point value"
@@ -380,7 +380,7 @@ fn exp_mlas[
 
 
 @inline(.always)
-fn llvm_ldexp[
+def llvm_ldexp[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width], exp: SIMD[.int32, simd_width]) -> SIMD[
     dtype, simd_width
@@ -389,7 +389,7 @@ fn llvm_ldexp[
 
 
 @inline(.always)
-fn mlas_llvm_ldexp[
+def mlas_llvm_ldexp[
     dtype: DType, simd_width: SIMDLength
 ](x: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     comptime assert dtype.is_floating_point(), "must be a floating point value"
@@ -409,7 +409,7 @@ fn mlas_llvm_ldexp[
     return max(llvm_ldexp(_exp_taylor_mlas(rr), k.cast[.int32]()), xc)
 
 
-fn accuracy_test() raises:
+def accuracy_test() raises:
     comptime delta_min = -16
     comptime delta_max = 15
     comptime delta_range = delta_max - delta_min + 1
@@ -438,7 +438,7 @@ fn accuracy_test() raises:
         print("deltas", i + delta_min, deltas[i])
 
 
-fn main() raises:
+def main() raises:
     var args = argv()
     for arg in args:
         if arg == "-c":

@@ -39,7 +39,7 @@ trait RowScales(DevicePassable, TrivialRegisterPassable):
     comptime Enabled: Bool
     """Whether the epilogue applies row scales. `False` compiles them out."""
 
-    fn load(self, row: Int) -> Float32:
+    def load(self, row: Int) -> Float32:
         """Returns the scale of one output row.
 
         Args:
@@ -58,12 +58,12 @@ struct NullRowScales(RowScales):
     comptime device_type: AnyType = Self
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         """Constructs the no-op row scales."""
         pass
 
     @inline(.always)
-    fn load(self, row: Int) -> Float32:
+    def load(self, row: Int) -> Float32:
         """Returns 1.
 
         Args:
@@ -74,13 +74,13 @@ struct NullRowScales(RowScales):
         """
         return 1.0
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         pass
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         """Returns the type name.
 
         Returns:
@@ -100,7 +100,7 @@ struct RealRowScales(RowScales):
     """Device pointer to the per-row scales, indexed like the output rows."""
 
     @inline(.always)
-    fn __init__(out self, ptr: Pointer[BFloat16, ImmutAnyOrigin]):
+    def __init__(out self, ptr: Pointer[BFloat16, ImmutAnyOrigin]):
         """Wraps a device pointer to the per-row scales.
 
         Args:
@@ -109,7 +109,7 @@ struct RealRowScales(RowScales):
         self.ptr = ptr
 
     @inline(.always)
-    fn load(self, row: Int) -> Float32:
+    def load(self, row: Int) -> Float32:
         """Reads the scale of one output row.
 
         Args:
@@ -120,13 +120,13 @@ struct RealRowScales(RowScales):
         """
         return self.ptr[unsafe_offset=row].cast[DType.float32]()
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         """Returns the type name.
 
         Returns:
@@ -155,7 +155,7 @@ struct TileRowScales[RowScalesT: RowScales, tile_rows: Int](
     var scale: Float32
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         row_scales: Self.RowScalesT,
         first_row: UInt32,
@@ -181,7 +181,7 @@ struct TileRowScales[RowScalesT: RowScales, tile_rows: Int](
                     self.values[i] = scale * row_scales.load(Int(row))
 
     @inline(.always)
-    fn pairs[
+    def pairs[
         repeats: Int, stage_row: Int
     ](self, lane: UInt32) -> SIMD[DType.float32, 2 * repeats]:
         """Returns the factors of one thread's 16x256b accumulator fragments
@@ -220,7 +220,7 @@ struct TileRowScales[RowScalesT: RowScales, tile_rows: Int](
             return result
 
     @inline(.always)
-    fn fragment[
+    def fragment[
         repeats: Int, stage_row: Int
     ](self, lane: UInt32) -> SIMD[DType.float32, 4 * repeats]:
         """Returns one factor per element of a thread's 16x256b accumulator

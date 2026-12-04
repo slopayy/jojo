@@ -24,7 +24,7 @@ from layout import TileTensor, row_major
 from std.testing import assert_equal, assert_true
 
 
-fn all_gather_test[
+def all_gather_test[
     dtype: DType, ngpus: Int
 ](list_of_ctx: List[DeviceContext], lengths: List[Int]) raises -> None:
     """Test allgather with new variadic output semantics.
@@ -114,7 +114,7 @@ fn all_gather_test[
         ).as_unsafe_any_origin()
     )
 
-    fn tt_out_bufs_at(i: Int) {mut out_bufs_list, imm} -> OutTileType:
+    def tt_out_bufs_at(i: Int) {mut out_bufs_list, imm} -> OutTileType:
         var device_idx, input_idx = divmod(i, ngpus)
         return TileTensor(
             out_bufs_list[device_idx][input_idx],
@@ -168,7 +168,7 @@ fn all_gather_test[
     _verify_results[dtype](out_bufs_list, list_of_ctx, lengths, ngpus)
 
 
-fn _verify_results[
+def _verify_results[
     dtype: DType
 ](
     out_bufs_list: List[List[DeviceBuffer[dtype]]],
@@ -215,7 +215,7 @@ fn _verify_results[
                     raise e^
 
 
-fn grouped_all_gather_test[
+def grouped_all_gather_test[
     dtype: DType, ngpus: Int, group_size: Int
 ](list_of_ctx: List[DeviceContext], lengths: List[Int]) raises -> None:
     """Test allgather with two independent contiguous groups."""
@@ -282,7 +282,7 @@ fn grouped_all_gather_test[
         ).as_unsafe_any_origin()
     )
 
-    fn tt_out_bufs_at(i: Int) {mut out_bufs_list, imm} -> OutTileType:
+    def tt_out_bufs_at(i: Int) {mut out_bufs_list, imm} -> OutTileType:
         var device_idx, local_idx = divmod(i, group_size)
         var group_start = ualign_down(device_idx, group_size)
         var input_idx = group_start + local_idx
@@ -339,7 +339,7 @@ fn grouped_all_gather_test[
     _ = host_buffers^
 
 
-fn relay_all_gather_test[
+def relay_all_gather_test[
     dtype: DType, ngpus: Int, group_size: Int
 ](list_of_ctx: List[DeviceContext], lengths: List[Int]) raises -> None:
     """Test the relay-assisted allgather reached through the entrypoint.
@@ -422,7 +422,7 @@ fn relay_all_gather_test[
         ).as_unsafe_any_origin()
     )
 
-    fn tt_out_bufs_at(i: Int) {mut out_bufs_list, imm} -> OutTileType:
+    def tt_out_bufs_at(i: Int) {mut out_bufs_list, imm} -> OutTileType:
         var device_idx, local_idx = divmod(i, group_size)
         var group_start = ualign_down(device_idx, group_size)
         return TileTensor(
@@ -475,7 +475,7 @@ fn relay_all_gather_test[
     _ = host_buffers^
 
 
-fn main() raises -> None:
+def main() raises -> None:
     assert_true(
         DeviceContext.number_of_devices() > 1, "must have multiple GPUs"
     )

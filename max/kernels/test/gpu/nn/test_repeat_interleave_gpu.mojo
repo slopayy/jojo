@@ -17,7 +17,7 @@ from nn.repeat_interleave import _repeat_interleave_gpu
 from std.testing import assert_equal, TestSuite
 
 
-fn test_repeat_interleave_gpu_rank1() raises:
+def test_repeat_interleave_gpu_rank1() raises:
     """Scalar repeats expand each element into consecutive output slots.
 
     [1, 2, 3] with repeats=2 gives [1, 1, 2, 2, 3, 3]: every input
@@ -60,7 +60,7 @@ fn test_repeat_interleave_gpu_rank1() raises:
             assert_equal(output_host[i], Float32(values[i]))
 
 
-fn test_repeat_interleave_gpu_rank2_axis1() raises:
+def test_repeat_interleave_gpu_rank2_axis1() raises:
     """Rank-2 input repeats along the last axis; other axes untouched.
 
     [[1, 2], [3, 4]] with repeats=3, axis=1 gives
@@ -114,7 +114,7 @@ fn test_repeat_interleave_gpu_rank2_axis1() raises:
             assert_equal(output_host[i], Float32(values[i]))
 
 
-fn test_repeat_interleave_gpu_tensor_repeats() raises:
+def test_repeat_interleave_gpu_tensor_repeats() raises:
     """Per-element repeats build the offset map on the device.
 
     [10, 20, 30] with repeats [2, 0, 3] gives [10, 10, 30, 30, 30]:
@@ -158,7 +158,7 @@ fn test_repeat_interleave_gpu_tensor_repeats() raises:
             assert_equal(output_host[i], Float32(values[i]))
 
 
-fn test_repeat_interleave_gpu_tensor_repeats_axis1() raises:
+def test_repeat_interleave_gpu_tensor_repeats_axis1() raises:
     """Per-element repeats along the last axis of a rank-2 input.
 
     [[1, 2], [3, 4]] with repeats [1, 2], axis=1 gives
@@ -201,14 +201,14 @@ fn test_repeat_interleave_gpu_tensor_repeats_axis1() raises:
 
 
 @inline(.always)
-fn _expected_total(numel: Int) -> Int:
+def _expected_total(numel: Int) -> Int:
     var total = 0
     for i in range(numel):
         total += i % 3
     return total
 
 
-fn test_repeat_interleave_gpu_large_axis_tensor_repeats() raises:
+def test_repeat_interleave_gpu_large_axis_tensor_repeats() raises:
     """Per-element repeats over an axis larger than one block.
 
     700 elements with repeats cycling 0,1,2: the map kernel's chunked
@@ -254,7 +254,7 @@ fn test_repeat_interleave_gpu_large_axis_tensor_repeats() raises:
         assert_equal(out_i, expected_total)
 
 
-fn main() raises:
+def main() raises:
     var suite = TestSuite()
     suite.test[test_repeat_interleave_gpu_rank1]()
     suite.test[test_repeat_interleave_gpu_rank2_axis1]()

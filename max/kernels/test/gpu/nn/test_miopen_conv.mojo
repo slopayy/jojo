@@ -20,7 +20,7 @@ from std.itertools import product
 from std.utils import IndexList
 
 
-fn conv2d_ref_cpu[
+def conv2d_ref_cpu[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -91,7 +91,7 @@ fn conv2d_ref_cpu[
                 output_ptr[out_idx] = Scalar[output_type](acc)
 
 
-fn conv3d_ref_cpu[
+def conv3d_ref_cpu[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -171,7 +171,7 @@ fn conv3d_ref_cpu[
 
 # input: NHWC/NDHWC
 # filter: RSCF/QRSCF
-fn test_conv_miopen[
+def test_conv_miopen[
     conv_rank: Int,
     //,
     input_dim: IndexList[conv_rank + 2],
@@ -323,7 +323,7 @@ fn test_conv_miopen[
     _ = output_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Test different data types
         comptime dtype_configs = (DType.float32, DType.float16, DType.bfloat16)

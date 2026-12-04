@@ -15,7 +15,7 @@ from std.testing import TestSuite
 from std.testing import assert_equal
 
 
-fn test_max() raises:
+def test_max() raises:
     var expected_result = SIMD[.bool, 4](True, True, False, True)
     var actual_result = max(
         SIMD[.bool, 4](
@@ -30,12 +30,12 @@ fn test_max() raises:
     assert_equal(actual_result, expected_result)
 
 
-fn test_max_scalar() raises:
+def test_max_scalar() raises:
     assert_equal(max(Bool(True), Bool(False)), Bool(True))
     assert_equal(max(Bool(False), Bool(True)), Bool(True))
     assert_equal(max(Bool(False), Bool(False)), Bool(False))
     assert_equal(max(Bool(True), Bool(True)), Bool(True))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

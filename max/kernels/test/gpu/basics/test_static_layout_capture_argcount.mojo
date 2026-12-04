@@ -40,13 +40,13 @@ comptime block_dim = 64
 # launched kernel (the minimal `abl_D` repro). The zero-sized layout struct is
 # the ONLY capture, so its over-count slot is trailing. Kernel writes 1.0 to
 # every element; we assert every element reads back as 1.0.
-fn run_v1_single_static_capture(ctx: DeviceContext) raises:
+def run_v1_single_static_capture(ctx: DeviceContext) raises:
     var out_host = ctx.enqueue_create_host_buffer[dtype](N)
     var out_dev = ctx.enqueue_create_buffer[dtype](N)
     out_dev.enqueue_fill(-1.0)
     var out_tt = TileTensor(out_dev, row_major[N]())
 
-    fn kernel() {var out_tt}:
+    def kernel() {var out_tt}:
         var tid = Int(global_idx.x)
         if tid < N:
             out_tt.store[width=1, alignment=align_of[dtype]()](
@@ -69,14 +69,14 @@ fn run_v1_single_static_capture(ctx: DeviceContext) raises:
 # scalar that the kernel reads. If the zero-sized layout slot displaces the
 # real scalar in the packed argument buffer, the kernel reads a wrong scalar and
 # the stored values are wrong. Kernel writes `scale` to every element.
-fn run_v2_static_capture_plus_scalar(ctx: DeviceContext) raises:
+def run_v2_static_capture_plus_scalar(ctx: DeviceContext) raises:
     var out_host = ctx.enqueue_create_host_buffer[dtype](N)
     var out_dev = ctx.enqueue_create_buffer[dtype](N)
     out_dev.enqueue_fill(-1.0)
     var out_tt = TileTensor(out_dev, row_major[N]())
     var scale = Scalar[dtype](7.0)
 
-    fn kernel() {var out_tt, var scale}:
+    def kernel() {var out_tt, var scale}:
         var tid = Int(global_idx.x)
         if tid < N:
             out_tt.store[width=1, alignment=align_of[dtype]()](
@@ -98,7 +98,7 @@ fn run_v2_static_capture_plus_scalar(ctx: DeviceContext) raises:
 # V3: TWO fully-static-layout TileTensors captured. Two zero-sized layout slots
 # are in play; if either tensor's storage pointer is displaced by a zero-sized
 # slot, writes land in the wrong buffer. Kernel writes 2.0 to A and 3.0 to B.
-fn run_v3_two_static_captures(ctx: DeviceContext) raises:
+def run_v3_two_static_captures(ctx: DeviceContext) raises:
     var a_host = ctx.enqueue_create_host_buffer[dtype](N)
     var b_host = ctx.enqueue_create_host_buffer[dtype](N)
     var a_dev = ctx.enqueue_create_buffer[dtype](N)
@@ -108,7 +108,7 @@ fn run_v3_two_static_captures(ctx: DeviceContext) raises:
     var a_tt = TileTensor(a_dev, row_major[N]())
     var b_tt = TileTensor(b_dev, row_major[N]())
 
-    fn kernel() {var a_tt, var b_tt}:
+    def kernel() {var a_tt, var b_tt}:
         var tid = Int(global_idx.x)
         if tid < N:
             a_tt.store[width=1, alignment=align_of[dtype]()](
@@ -135,14 +135,14 @@ fn run_v3_two_static_captures(ctx: DeviceContext) raises:
 # V4: a real captured scalar FIRST, then a fully-static-layout TileTensor. Tests
 # whether the zero-sized layout slot corrupts when it is NOT the first capture.
 # Kernel writes `scale` to every element of the tensor.
-fn run_v4_scalar_first_then_static(ctx: DeviceContext) raises:
+def run_v4_scalar_first_then_static(ctx: DeviceContext) raises:
     var out_host = ctx.enqueue_create_host_buffer[dtype](N)
     var out_dev = ctx.enqueue_create_buffer[dtype](N)
     out_dev.enqueue_fill(-1.0)
     var scale = Scalar[dtype](5.0)
     var out_tt = TileTensor(out_dev, row_major[N]())
 
-    fn kernel() {var scale, var out_tt}:
+    def kernel() {var scale, var out_tt}:
         var tid = Int(global_idx.x)
         if tid < N:
             out_tt.store[width=1, alignment=align_of[dtype]()](
@@ -161,7 +161,7 @@ fn run_v4_scalar_first_then_static(ctx: DeviceContext) raises:
         assert_equal(out_host[i], Scalar[dtype](5.0))
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         run_v1_single_static_capture(ctx)
         run_v2_static_capture_plus_scalar(ctx)

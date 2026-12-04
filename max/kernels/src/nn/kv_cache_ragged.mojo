@@ -101,7 +101,7 @@ from std.utils.index import IndexList
 
 
 @inline(.always)
-fn generic_fused_qkv_matmul_kv_cache_paged_ragged[
+def generic_fused_qkv_matmul_kv_cache_paged_ragged[
     dtype: DType,
     weight_dtype: DType,
     target: StaticString = "cpu",
@@ -148,7 +148,7 @@ fn generic_fused_qkv_matmul_kv_cache_paged_ragged[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -196,7 +196,7 @@ fn generic_fused_qkv_matmul_kv_cache_paged_ragged[
 
 
 @inline(.always)
-fn generic_fused_qkv_matmul_kv_cache_paged_ragged_bias[
+def generic_fused_qkv_matmul_kv_cache_paged_ragged_bias[
     dtype: DType,
     weight_dtype: DType,
     target: StaticString = "cpu",
@@ -244,7 +244,7 @@ fn generic_fused_qkv_matmul_kv_cache_paged_ragged_bias[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -293,7 +293,7 @@ fn generic_fused_qkv_matmul_kv_cache_paged_ragged_bias[
 
 
 @inline(.always)
-fn generic_fused_qkv_matmul_kv_cache_paged_ragged_scale[
+def generic_fused_qkv_matmul_kv_cache_paged_ragged_scale[
     dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -363,7 +363,7 @@ fn generic_fused_qkv_matmul_kv_cache_paged_ragged_scale[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -429,7 +429,7 @@ fn generic_fused_qkv_matmul_kv_cache_paged_ragged_scale[
 
 
 @inline(.always)
-fn generic_fused_qkv_matmul_kv_cache_paged_ragged_scale_float4[
+def generic_fused_qkv_matmul_kv_cache_paged_ragged_scale_float4[
     dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -504,7 +504,7 @@ fn generic_fused_qkv_matmul_kv_cache_paged_ragged_scale_float4[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -565,7 +565,7 @@ fn generic_fused_qkv_matmul_kv_cache_paged_ragged_scale_float4[
 
 
 @inline(.always)
-fn _fused_qkv_matmul_kv_cache_ragged[
+def _fused_qkv_matmul_kv_cache_ragged[
     dtype: DType,
     weight_dtype: DType,
     collection_t: KVCollectionT,
@@ -630,7 +630,7 @@ fn _fused_qkv_matmul_kv_cache_ragged[
 
 
 @inline(.always)
-fn _fused_qkv_matmul_kv_cache_ragged_bias[
+def _fused_qkv_matmul_kv_cache_ragged_bias[
     dtype: DType,
     weight_dtype: DType,
     collection_t: KVCollectionT,
@@ -693,7 +693,7 @@ fn _fused_qkv_matmul_kv_cache_ragged_bias[
 
 
 @inline(.always)
-fn _fused_qkv_matmul_kv_cache_ragged_scale[
+def _fused_qkv_matmul_kv_cache_ragged_scale[
     dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -779,7 +779,7 @@ fn _fused_qkv_matmul_kv_cache_ragged_scale[
 
 
 @inline(.always)
-fn _fused_qkv_matmul_kv_cache_ragged_scale_float4[
+def _fused_qkv_matmul_kv_cache_ragged_scale_float4[
     dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -865,7 +865,7 @@ fn _fused_qkv_matmul_kv_cache_ragged_scale_float4[
 
 
 @inline(.always)
-fn _fused_qkv_matmul_kv_cache_ragged_impl[
+def _fused_qkv_matmul_kv_cache_ragged_impl[
     dtype: DType,
     weight_dtype: DType,
     cache_t: KVCacheT,
@@ -924,7 +924,7 @@ fn _fused_qkv_matmul_kv_cache_ragged_impl[
     @__parameter
     @__copy_capture(q_dim, qk_offset, batch_size)
     @inline(.always)
-    fn write_to_cache[
+    def write_to_cache[
         _dtype: DType, width: SIMDLength, *, alignment: Int = 1
     ](idx: Coord, val: SIMD[_dtype, width]):
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -1005,7 +1005,7 @@ fn _fused_qkv_matmul_kv_cache_ragged_impl[
 
 
 @inline(.always)
-fn _fused_qkv_matmul_kv_cache_ragged_impl_bias[
+def _fused_qkv_matmul_kv_cache_ragged_impl_bias[
     dtype: DType,
     weight_dtype: DType,
     cache_t: KVCacheT,
@@ -1066,7 +1066,7 @@ fn _fused_qkv_matmul_kv_cache_ragged_impl_bias[
     @__parameter
     @__copy_capture(q_dim, qk_offset, batch_size)
     @inline(.always)
-    fn write_to_cache[
+    def write_to_cache[
         _dtype: DType, width: SIMDLength, *, alignment: Int = 1
     ](idx: Coord, val: SIMD[_dtype, width]):
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -1142,7 +1142,7 @@ fn _fused_qkv_matmul_kv_cache_ragged_impl_bias[
 
 
 @inline(.always)
-fn _fused_qkv_matmul_kv_cache_ragged_impl_scale[
+def _fused_qkv_matmul_kv_cache_ragged_impl_scale[
     dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -1232,7 +1232,7 @@ fn _fused_qkv_matmul_kv_cache_ragged_impl_scale[
         input_scale, weight_scale, q_dim, qk_offset, batch_size, bias
     )
     @inline(.always)
-    fn write_to_cache[
+    def write_to_cache[
         dtype: DType, width: SIMDLength, *, alignment: Int = 1
     ](idx: Coord, val: SIMD[dtype, width]):
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -1321,7 +1321,7 @@ fn _fused_qkv_matmul_kv_cache_ragged_impl_scale[
         # `write_to_cache`; once it takes a value closure, this one serves both
         # branches and the legacy closure goes away.
         @inline(.always)
-        fn write_to_cache_blockwise[
+        def write_to_cache_blockwise[
             dtype: DType, width: SIMDLength, *, alignment: Int
         ](idx: Coord, val: SIMD[dtype, width]) {
             var output,
@@ -1416,7 +1416,7 @@ fn _fused_qkv_matmul_kv_cache_ragged_impl_scale[
 
 
 @inline(.always)
-fn _fused_qkv_matmul_kv_cache_ragged_impl_scale_float4[
+def _fused_qkv_matmul_kv_cache_ragged_impl_scale_float4[
     dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -1485,7 +1485,7 @@ fn _fused_qkv_matmul_kv_cache_ragged_impl_scale_float4[
         return
 
     @inline(.always)
-    fn write_to_cache[
+    def write_to_cache[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {
         var output,
@@ -1614,7 +1614,7 @@ fn _fused_qkv_matmul_kv_cache_ragged_impl_scale_float4[
 # num_index_heads * idx_head_dim) is passed explicitly because for an MLA index
 # cache `index_kv_params.num_heads` (== 1) does NOT equal num_index_heads; only
 # `ik_dim == index_kv_params.head_size` is derivable from the cache params.
-fn generic_fused_qkv_index_matmul_kv_cache_paged_ragged_scale_float4[
+def generic_fused_qkv_index_matmul_kv_cache_paged_ragged_scale_float4[
     dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -1698,7 +1698,7 @@ fn generic_fused_qkv_index_matmul_kv_cache_paged_ragged_scale_float4[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -1763,7 +1763,7 @@ fn generic_fused_qkv_index_matmul_kv_cache_paged_ragged_scale_float4[
 
 
 @inline(.always)
-fn _fused_qkv_index_matmul_kv_cache_ragged_scale_float4[
+def _fused_qkv_index_matmul_kv_cache_ragged_scale_float4[
     dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -1839,7 +1839,7 @@ fn _fused_qkv_index_matmul_kv_cache_ragged_scale_float4[
 
 
 @inline(.always)
-fn _fused_qkv_index_matmul_kv_cache_ragged_impl_scale_float4[
+def _fused_qkv_index_matmul_kv_cache_ragged_impl_scale_float4[
     dtype: DType,
     weight_dtype: DType,
     output_dtype: DType,
@@ -1933,7 +1933,7 @@ fn _fused_qkv_index_matmul_kv_cache_ragged_impl_scale_float4[
         )
 
     @inline(.always)
-    fn write_to_caches[
+    def write_to_caches[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {
         var q_output,
@@ -2062,7 +2062,7 @@ fn _fused_qkv_index_matmul_kv_cache_ragged_impl_scale_float4[
 #   [q_dim+kv_dim, q_dim+2*kv_dim)   -> V       : main v_cache
 #   [q_dim+2*kv_dim, +iq_dim)        -> IndexQ  : output[:, q_dim + (col-base)]
 #   [+iq_dim, +ik_dim)               -> IndexK  : index k_cache (head=0, dim)
-fn generic_fused_qkv_index_matmul_kv_cache_paged_ragged[
+def generic_fused_qkv_index_matmul_kv_cache_paged_ragged[
     dtype: DType,
     weight_dtype: DType,
     target: StaticString = "cpu",
@@ -2103,7 +2103,7 @@ fn generic_fused_qkv_index_matmul_kv_cache_paged_ragged[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -2152,7 +2152,7 @@ fn generic_fused_qkv_index_matmul_kv_cache_paged_ragged[
 
 
 @inline(.always)
-fn _fused_qkv_index_matmul_kv_cache_ragged[
+def _fused_qkv_index_matmul_kv_cache_ragged[
     dtype: DType,
     weight_dtype: DType,
     collection_t: KVCollectionT,
@@ -2210,7 +2210,7 @@ fn _fused_qkv_index_matmul_kv_cache_ragged[
 
 
 @inline(.always)
-fn _fused_qkv_index_matmul_kv_cache_ragged_impl[
+def _fused_qkv_index_matmul_kv_cache_ragged_impl[
     dtype: DType,
     weight_dtype: DType,
     cache_t: KVCacheT,
@@ -2308,7 +2308,7 @@ fn _fused_qkv_index_matmul_kv_cache_ragged_impl[
         q_dim,
     )
     @inline(.always)
-    fn write_to_caches[
+    def write_to_caches[
         _dtype: DType, width: SIMDLength, *, alignment: Int = 1
     ](idx: Coord, val: SIMD[_dtype, width]):
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -2392,7 +2392,7 @@ fn _fused_qkv_index_matmul_kv_cache_ragged_impl[
 
 
 @inline(.always)
-fn _matmul_common[
+def _matmul_common[
     dtype: DType,
     //,
     *,
@@ -2439,7 +2439,7 @@ fn _matmul_common[
 
 
 @inline(.always)
-fn _qmatmul_common[
+def _qmatmul_common[
     dtype: DType,
     //,
     *,
@@ -2475,7 +2475,7 @@ fn _qmatmul_common[
 
 
 @inline(.always)
-fn _matmul_blockwise_scaled_fp8_common[
+def _matmul_blockwise_scaled_fp8_common[
     output_dtype: DType,
     a_type: DType,
     b_type: DType,
@@ -2531,7 +2531,7 @@ fn _matmul_blockwise_scaled_fp8_common[
 
 
 @inline(.always)
-fn _matmul_blockwise_scaled_fp4_common[
+def _matmul_blockwise_scaled_fp4_common[
     output_dtype: DType,
     a_type: DType,
     b_type: DType,
@@ -2664,7 +2664,7 @@ fn _matmul_blockwise_scaled_fp4_common[
 # ===-----------------------------------------------------------------------===#
 
 
-fn kv_matmul_ragged_paged[
+def kv_matmul_ragged_paged[
     dtype: DType,
     params: KVCacheStaticParams,
     page_size: Int,
@@ -2710,7 +2710,7 @@ fn kv_matmul_ragged_paged[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -2744,7 +2744,7 @@ fn kv_matmul_ragged_paged[
 
 
 @inline(.always)
-fn _matmul_kv_cache_ragged[
+def _matmul_kv_cache_ragged[
     dtype: DType, //, *, target: StaticString
 ](
     hidden_state: TileTensor[mut=False, dtype, address_space=.GENERIC, ...],
@@ -2797,7 +2797,7 @@ fn _matmul_kv_cache_ragged[
 # views provably-disjoint origins instead of sharing the collection's.
 @__unsafe_nested_origins_read_only
 @inline(.always)
-fn _matmul_kv_cache_ragged_impl[
+def _matmul_kv_cache_ragged_impl[
     dtype: DType,
     cache_t: KVCacheT,
     //,
@@ -2843,7 +2843,7 @@ fn _matmul_kv_cache_ragged_impl[
     @__parameter
     @__copy_capture(input_row_offsets, k_offset, batch_size)
     @inline(.always)
-    fn write_to_cache_common[
+    def write_to_cache_common[
         dtype: DType, cache_t: KVCacheT, width: SIMDLength
     ](k_cache: cache_t, v_cache: cache_t, idx: Coord, val: SIMD[dtype, width],):
         comptime kv_type = cache_t.dtype
@@ -2894,7 +2894,7 @@ fn _matmul_kv_cache_ragged_impl[
     @__parameter
     @__copy_capture(k_cache_reg, v_cache_reg)
     @inline(.always)
-    fn write_to_cache_continuous[
+    def write_to_cache_continuous[
         dtype: DType, width: SIMDLength, *, alignment: Int = 1
     ](idx: Coord, val: SIMD[dtype, width]):
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -2910,7 +2910,7 @@ fn _matmul_kv_cache_ragged_impl[
 # ===-----------------------------------------------------------------------===#
 
 
-fn k_matmul_ragged_paged[
+def k_matmul_ragged_paged[
     dtype: DType,
     params: KVCacheStaticParams,
     page_size: Int,
@@ -2957,7 +2957,7 @@ fn k_matmul_ragged_paged[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -2989,7 +2989,7 @@ fn k_matmul_ragged_paged[
 
 
 @inline(.always)
-fn _matmul_k_cache_ragged[
+def _matmul_k_cache_ragged[
     dtype: DType,
     //,
     *,
@@ -3035,7 +3035,7 @@ fn _matmul_k_cache_ragged[
 
 
 @inline(.always)
-fn _matmul_k_cache_ragged_impl[
+def _matmul_k_cache_ragged_impl[
     dtype: DType,
     cache_t: KVCacheT,
     //,
@@ -3074,7 +3074,7 @@ fn _matmul_k_cache_ragged_impl[
     @__parameter
     @__copy_capture(batch_size)
     @inline(.always)
-    fn write_to_cache[
+    def write_to_cache[
         dtype: DType, width: SIMDLength, *, alignment: Int = 1
     ](idx: Coord, val: SIMD[dtype, width],):
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -3111,7 +3111,7 @@ fn _matmul_k_cache_ragged_impl[
     )
 
 
-fn k_matmul_ragged_paged_scale[
+def k_matmul_ragged_paged_scale[
     dtype: DType,
     weight_dtype: DType,
     scale_dtype: DType,
@@ -3165,7 +3165,7 @@ fn k_matmul_ragged_paged_scale[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -3219,7 +3219,7 @@ fn k_matmul_ragged_paged_scale[
 
 
 @inline(.always)
-fn _matmul_k_cache_ragged_scale_impl[
+def _matmul_k_cache_ragged_scale_impl[
     dtype: DType,
     weight_dtype: DType,
     scale_dtype: DType,
@@ -3267,7 +3267,7 @@ fn _matmul_k_cache_ragged_scale_impl[
     comptime kv_params = cache_t.kv_params
 
     @inline(.always)
-    fn write_to_cache[
+    def write_to_cache[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var input_row_offsets, var k_cache}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -3321,7 +3321,7 @@ fn _matmul_k_cache_ragged_scale_impl[
 # ===-----------------------------------------------------------------------===#
 
 
-fn unfused_qkv_matmul_ragged_paged_gguf_quantized[
+def unfused_qkv_matmul_ragged_paged_gguf_quantized[
     dtype: DType,
     params: KVCacheStaticParams,
     page_size: Int,
@@ -3387,7 +3387,7 @@ fn unfused_qkv_matmul_ragged_paged_gguf_quantized[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -3444,7 +3444,7 @@ fn unfused_qkv_matmul_ragged_paged_gguf_quantized[
 
 
 @inline(.always)
-fn _unfused_qkv_matmul_ragged_paged_gguf_quantized_impl[
+def _unfused_qkv_matmul_ragged_paged_gguf_quantized_impl[
     quantization_encoding_q: StaticString,
     quantization_encoding_k: StaticString,
     quantization_encoding_v: StaticString,
@@ -3507,7 +3507,7 @@ fn _unfused_qkv_matmul_ragged_paged_gguf_quantized_impl[
 # views provably-disjoint origins instead of sharing the collection's.
 @__unsafe_nested_origins_read_only
 @inline(.always)
-fn _matmul_kv_cache_ragged_gguf_quantized_impl[
+def _matmul_kv_cache_ragged_gguf_quantized_impl[
     cache_t: KVCacheT,
     quantization_encoding_q: StaticString,
     quantization_encoding_k: StaticString,
@@ -3562,7 +3562,7 @@ fn _matmul_kv_cache_ragged_gguf_quantized_impl[
 
 
 @inline(.always)
-fn _qmatmul_k_or_v_cache_ragged_gguf_quantized_impl[
+def _qmatmul_k_or_v_cache_ragged_gguf_quantized_impl[
     cache_t: KVCacheT,
     quantization_encoding: StaticString,
 ](
@@ -3580,7 +3580,7 @@ fn _qmatmul_k_or_v_cache_ragged_gguf_quantized_impl[
     @__parameter
     @__copy_capture(input_row_offsets, batch_size)
     @inline(.always)
-    fn write_to_cache_common[
+    def write_to_cache_common[
         dtype: DType, cache_t: KVCacheT, width: SIMDLength
     ](k_or_v_cache: cache_t, idx: Coord, val: SIMD[dtype, width],):
         comptime k_or_v_type = cache_t.dtype
@@ -3618,7 +3618,7 @@ fn _qmatmul_k_or_v_cache_ragged_gguf_quantized_impl[
 
     @__parameter
     @__copy_capture(k_or_v_cache)
-    fn write_to_k_or_v_cache_continuous[
+    def write_to_k_or_v_cache_continuous[
         dtype: DType, width: SIMDLength, *, alignment: Int = 1
     ](idx: Coord, val: SIMD[dtype, width]):
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -3631,7 +3631,7 @@ fn _qmatmul_k_or_v_cache_ragged_gguf_quantized_impl[
 
 
 @inline(.always)
-fn _qmatmul_gguf_quantized_alloc_output[
+def _qmatmul_gguf_quantized_alloc_output[
     quantization_encoding: StaticString,
     elementwise_lambda_fn: Optional[elementwise_epilogue_type] = None,
 ](
@@ -3656,7 +3656,7 @@ fn _qmatmul_gguf_quantized_alloc_output[
 
 
 @inline(.always)
-fn _qmatmul_gguf_quantized_common[
+def _qmatmul_gguf_quantized_common[
     quantization_encoding: StaticString,
     elementwise_lambda_fn: Optional[elementwise_epilogue_type] = None,
 ](
@@ -3695,7 +3695,7 @@ fn _qmatmul_gguf_quantized_common[
 
 
 @inline(.always)
-fn generic_fused_qk_rope_bshd_paged_ragged[
+def generic_fused_qk_rope_bshd_paged_ragged[
     dtype: DType,
     freq_dtype: DType,
     //,
@@ -3763,7 +3763,7 @@ fn generic_fused_qk_rope_bshd_paged_ragged[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -3839,7 +3839,7 @@ fn generic_fused_qk_rope_bshd_paged_ragged[
 
 
 @inline(.always)
-fn generic_flash_attention_kv_cache_ragged[
+def generic_flash_attention_kv_cache_ragged[
     collection_t: KVCollectionT,
     dtype: DType,
     //,
@@ -3891,7 +3891,7 @@ fn generic_flash_attention_kv_cache_ragged[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         var desc_parts = List[String]()
         desc_parts.append(
             trace_arg("q", coord_to_index_list(q.layout.shape_coord()))
@@ -3937,7 +3937,7 @@ fn generic_flash_attention_kv_cache_ragged[
 
 
 @inline(.always)
-fn _launch_flash_attention_with_mask[
+def _launch_flash_attention_with_mask[
     dtype: DType,
     cache_t: KVCacheT,
     mask_t: MHAMask,
@@ -3996,7 +3996,7 @@ fn _launch_flash_attention_with_mask[
         )
 
 
-fn _flash_attention_dispatch[
+def _flash_attention_dispatch[
     dtype: DType,
     collection_t: KVCollectionT,
     //,
@@ -4021,10 +4021,10 @@ fn _flash_attention_dispatch[
     var k = kv_cache.get_key_cache(Int(layer_idx))
     var v = kv_cache.get_value_cache(Int(layer_idx))
 
-    fn _dispatch_flash_attention[
+    def _dispatch_flash_attention[
         mask_t: MHAMask
     ](mask: mask_t) raises {var k, var v, imm}:
-        fn call_flash_attention[sink: Bool]() raises {imm}:
+        def call_flash_attention[sink: Bool]() raises {imm}:
             return _launch_flash_attention_with_mask[
                 target=target,
                 output_dtype=output_dtype,
@@ -4051,7 +4051,7 @@ fn _flash_attention_dispatch[
 
 
 @inline(.always)
-fn generic_flash_attention_kv_cache_ragged_rel_logits[
+def generic_flash_attention_kv_cache_ragged_rel_logits[
     collection_t: KVCollectionT,
     dtype: DType,
     RowOffsetsLayout: TensorLayout,
@@ -4092,7 +4092,7 @@ fn generic_flash_attention_kv_cache_ragged_rel_logits[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         var desc_parts = List[String]()
         desc_parts.append(
             trace_arg("q", coord_to_index_list(q.layout.shape_coord()))
@@ -4125,7 +4125,7 @@ fn generic_flash_attention_kv_cache_ragged_rel_logits[
         bias.rank == 3
     ), "Expected rank 3 (tokens, heads, extent) for the bias tensor"
 
-    fn _dispatch_flash_attention[
+    def _dispatch_flash_attention[
         mask_t: MHAMask
     ](mask: mask_t) raises {var k, var v, imm}:
         return _launch_flash_attention_with_mask[
@@ -4157,7 +4157,7 @@ fn generic_flash_attention_kv_cache_ragged_rel_logits[
 
 
 @inline(.always)
-fn generic_flash_attention_kv_cache_ragged_sink[
+def generic_flash_attention_kv_cache_ragged_sink[
     collection_t: KVCollectionT,
     dtype: DType,
     //,
@@ -4212,7 +4212,7 @@ fn generic_flash_attention_kv_cache_ragged_sink[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         var desc_parts = List[String]()
         desc_parts.append(
             trace_arg("q", coord_to_index_list(q.layout.shape_coord()))
@@ -4268,7 +4268,7 @@ fn generic_flash_attention_kv_cache_ragged_sink[
 
 
 @inline(.always)
-fn generic_flare_mla_decode_kv_cache_ragged[
+def generic_flare_mla_decode_kv_cache_ragged[
     collection_t: KVCollectionT,
     q_dtype: DType,
     //,
@@ -4381,7 +4381,7 @@ fn generic_flare_mla_decode_kv_cache_ragged[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -4445,7 +4445,7 @@ fn generic_flare_mla_decode_kv_cache_ragged[
 
 
 @inline(.always)
-fn _flare_mla_decode_kv_cache_ragged[
+def _flare_mla_decode_kv_cache_ragged[
     q_dtype: DType,
     collection_t: KVCollectionT,
     //,
@@ -4551,7 +4551,7 @@ fn _flare_mla_decode_kv_cache_ragged[
     var num_partitions_val = num_partitions_in.or_else(0)
 
     @inline(.always)
-    fn _dispatch_mla[
+    def _dispatch_mla[
         mask_t: MHAMask
     ](mask: mask_t) raises {
         var k,
@@ -4614,7 +4614,7 @@ fn _flare_mla_decode_kv_cache_ragged[
 
 
 @inline(.always)
-fn generic_flare_mla_prefill_kv_cache_ragged[
+def generic_flare_mla_prefill_kv_cache_ragged[
     collection_t: KVCollectionT,
     input_dtype: DType,
     dtype: DType,
@@ -4676,7 +4676,7 @@ fn generic_flare_mla_prefill_kv_cache_ragged[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -4748,7 +4748,7 @@ fn generic_flare_mla_prefill_kv_cache_ragged[
 
 
 @inline(.always)
-fn _flare_mla_prefill_kv_cache_ragged[
+def _flare_mla_prefill_kv_cache_ragged[
     input_dtype: DType,
     dtype: DType,
     collection_t: KVCollectionT,
@@ -4794,7 +4794,7 @@ fn _flare_mla_prefill_kv_cache_ragged[
     var layer_idx_cast = Int(layer_idx)
     var k_rope = kv_collection.get_key_cache(layer_idx_cast)
 
-    fn _mla_dispatch[
+    def _mla_dispatch[
         mask_t: MHAMask
     ](mask: mask_t) raises {var k_rope, var k, var v, imm}:
         flare_mla_prefill[rank=3,](
@@ -4820,7 +4820,7 @@ fn _flare_mla_prefill_kv_cache_ragged[
 
 
 @inline(.always)
-fn generic_flare_mla_prefill_ragged_paged_plan[
+def generic_flare_mla_prefill_ragged_paged_plan[
     target: StaticString
 ](
     input_row_offsets: TileTensor[
@@ -4883,7 +4883,7 @@ fn generic_flare_mla_prefill_ragged_paged_plan[
 
 
 @inline(.always)
-fn kv_cache_row_offsets_ragged_paged[
+def kv_cache_row_offsets_ragged_paged[
     target: StaticString,
 ](
     cache_row_offsets: TileTensor[
@@ -4928,7 +4928,7 @@ fn kv_cache_row_offsets_ragged_paged[
     )
 
 
-fn kv_cache_row_offsets_ragged_paged_kernel[
+def kv_cache_row_offsets_ragged_paged_kernel[
     CacheRowOffsetsLayoutType: TensorLayout,
     InputRowOffsetsLayoutType: TensorLayout,
     CacheLengthsLayoutType: TensorLayout,
@@ -4986,7 +4986,7 @@ fn kv_cache_row_offsets_ragged_paged_kernel[
 
 
 @inline(.always)
-fn generic_flare_mla_decompress_k_cache_ragged_paged[
+def generic_flare_mla_decompress_k_cache_ragged_paged[
     target: StaticString, dtype: DType
 ](
     buffer_row_offsets_1d: TileTensor[
@@ -5067,7 +5067,7 @@ fn generic_flare_mla_decompress_k_cache_ragged_paged[
 # ===-----------------------------------------------------------------------===#
 
 
-fn _cross_attention_dispatch[
+def _cross_attention_dispatch[
     dtype: DType,
     collection_t: KVCollectionT,
     //,
@@ -5095,7 +5095,7 @@ fn _cross_attention_dispatch[
     var k = kv_cache.get_key_cache(Int(layer_idx))
     var v = kv_cache.get_value_cache(Int(layer_idx))
 
-    fn _dispatch_flash_attention[
+    def _dispatch_flash_attention[
         mask_t: MHAMask
     ](mask: mask_t) raises {
         var q,
@@ -5151,7 +5151,7 @@ fn _cross_attention_dispatch[
 
 
 @inline(.always)
-fn generic_cross_attention_kv_cache[
+def generic_cross_attention_kv_cache[
     collection_t: KVCollectionT,
     dtype: DType,
     //,
@@ -5215,7 +5215,7 @@ fn generic_cross_attention_kv_cache[
         raise Error("q_max_seq_len must contain exactly one element")
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -5285,7 +5285,7 @@ fn generic_cross_attention_kv_cache[
 # ===-----------------------------------------------------------------------===#
 
 
-fn generic_kv_cache_radd_dispatch[
+def generic_kv_cache_radd_dispatch[
     dtype: DType,
     collection_t: KVCollectionT,
     //,
@@ -5351,7 +5351,7 @@ fn generic_kv_cache_radd_dispatch[
     # fail codegen when stored into a unified closure ('pop.store' pointer
     # element-type verification). Keep using the deprecated parameter-closure
     # overload until cache captures in unified closures are supported.
-    fn do_radd[width: Int, alignment: Int = 1](idx: Coord) {var}:
+    def do_radd[width: Int, alignment: Int = 1](idx: Coord) {var}:
         comptime assert idx.rank == 2, "Rank must be 2"
 
         # we could be slicing the batch, so we need to add the offset to get the actual index in the flattened batch
@@ -5409,7 +5409,7 @@ fn generic_kv_cache_radd_dispatch[
         )
 
 
-fn kv_cache_store_ragged[
+def kv_cache_store_ragged[
     cache_t: KVCacheT,
     //,
     target: StaticString,
@@ -5455,7 +5455,7 @@ fn kv_cache_store_ragged[
     # fails codegen when stored into a unified closure ('pop.store' pointer
     # element-type verification). Keep using the deprecated parameter-closure
     # overload until cache captures in unified closures are supported.
-    fn write_to_cache[
+    def write_to_cache[
         width: Int,
         alignment: Int = 1,
     ](idx: Coord) {var}:
@@ -5498,7 +5498,7 @@ fn kv_cache_store_ragged[
     ](write_to_cache, input_shape, context)
 
 
-fn kv_cache_store_padded[
+def kv_cache_store_padded[
     cache_t: KVCacheT,
     //,
     target: StaticString,
@@ -5542,7 +5542,7 @@ fn kv_cache_store_padded[
     # element-type verification). Keep using the deprecated parameter-closure
     # overload until cache captures in unified closures are supported.
     @inline(.always)
-    fn write_to_cache[width: Int, alignment: Int = 1](idx: Coord) {var}:
+    def write_to_cache[width: Int, alignment: Int = 1](idx: Coord) {var}:
         var batch_idx = Int(idx[0].value())
         var token_idx = Int(idx[1].value())
         var valid_len = Int(valid_lengths[batch_idx])
@@ -5579,7 +5579,7 @@ fn kv_cache_store_padded[
 # ===-----------------------------------------------------------------------===#
 
 
-fn kv_cache_2m_iadd_dispatch[
+def kv_cache_2m_iadd_dispatch[
     dtype: DType,
     collection_t: KVCollectionT,
     //,
@@ -5659,7 +5659,7 @@ fn kv_cache_2m_iadd_dispatch[
     # overload until cache captures in unified closures are supported.
     @__parameter
     @__copy_capture(kv, k_cache, v_cache, input_row_offsets, m, M)
-    fn iadd[width: Int, alignment: Int = 1](idx: Coord):
+    def iadd[width: Int, alignment: Int = 1](idx: Coord):
         comptime assert idx.rank == 2, "Rank must be 2"
 
         var cache: collection_t.CacheType

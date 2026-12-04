@@ -36,11 +36,11 @@ from nn.attention.gpu.amd_structured.ps_metadata import (
 # ===----------------------------------------------------------------------=== #
 
 
-fn _wf(md: PsMetadata, w: Int, field: Int) -> Int32:
+def _wf(md: PsMetadata, w: Int, field: Int) -> Int32:
     return md.work_info[w * WORKINFO_DW + field]
 
 
-fn check_invariants(md: PsMetadata, batch: Int, seq: Int32) raises:
+def check_invariants(md: PsMetadata, batch: Int, seq: Int32) raises:
     var ntg = len(md.work_indptr) - 1
     print(
         "  num_works=",
@@ -118,7 +118,7 @@ fn check_invariants(md: PsMetadata, batch: Int, seq: Int32) raises:
     print("  -> PASS")
 
 
-fn print_first_works(md: PsMetadata, count: Int):
+def print_first_works(md: PsMetadata, count: Int):
     print(
         "  [batch, partial_loc, qo_start, qo_end, kv_start, kv_end, kv_offset,"
         " qhead_range]"
@@ -140,7 +140,7 @@ fn print_first_works(md: PsMetadata, count: Int):
         )
 
 
-fn main() raises:
+def main() raises:
     print("=== PS metadata builder (S1a) -- faithful v1_2_host port ===")
 
     print("\n[case] b1 S=256 (tiny, hand-checkable):")

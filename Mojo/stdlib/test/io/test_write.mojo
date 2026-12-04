@@ -24,11 +24,11 @@ struct Point(Writable):
     var y: Int
 
     @inline(.never)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write("Point(", self.x, ", ", self.y, ")")
 
 
-fn test_writer_of_string() raises:
+def test_writer_of_string() raises:
     #
     # Test write_to(String)
     #
@@ -44,7 +44,7 @@ fn test_writer_of_string() raises:
     assert_equal(s2, "Point(3, 8)")
 
 
-fn test_string_ctor_seq() raises:
+def test_string_ctor_seq() raises:
     var s1 = String("Hello, ", "World!")
     assert_equal(s1, "Hello, World!")
 
@@ -52,11 +52,11 @@ fn test_string_ctor_seq() raises:
     assert_equal(s2, "point = Point(2, 7)")
 
 
-fn test_stringable_based_on_format() raises:
+def test_stringable_based_on_format() raises:
     assert_equal(String(Point(10, 11)), "Point(10, 11)")
 
 
-fn test_write_int_padded() raises:
+def test_write_int_padded() raises:
     var s1 = String()
 
     Int(5).write_padded(s1, width=5)
@@ -94,7 +94,7 @@ fn test_write_int_padded() raises:
     assert_equal(s2, "12345-1-1")
 
 
-fn test_write_simd_padded() raises:
+def test_write_simd_padded() raises:
     # ----------------------------------
     # Test writing scalar Int32
     # ----------------------------------
@@ -156,7 +156,7 @@ fn test_write_simd_padded() raises:
     assert_equal(s3, "[   127,     1,    10,     0]")
 
 
-fn test_hex_digits_to_hex_chars() raises:
+def test_hex_digits_to_hex_chars() raises:
     var items: List[Byte] = [0, 0, 0, 0, 0, 0, 0, 0, 0]
     comptime S = StringSlice[origin_of(items)]
     var ptr = items.unsafe_ptr()
@@ -182,7 +182,7 @@ fn test_hex_digits_to_hex_chars() raises:
     assert_equal("ffffffff", S(unsafe_from_utf8=Span(unsafe_ptr=ptr, length=8)))
 
 
-fn test_write_hex() raises:
+def test_write_hex() raises:
     var s = String()
     _write_hex[amnt_hex_bytes=8](s, Int(ord("🔥")))
     assert_equal(r"\U0001f525", s)
@@ -194,11 +194,11 @@ fn test_write_hex() raises:
     assert_equal(r"\xd6", s)
 
 
-fn test_closure_non_capturing() raises:
-    fn write_closure(mut writer: Some[Writer]):
+def test_closure_non_capturing() raises:
+    def write_closure(mut writer: Some[Writer]):
         writer.write("Hello Mojo!")
 
-    fn write_non_capturing[
+    def write_non_capturing[
         func: def(mut writer: Some[Writer]) thin raises -> None
     ]() raises:
         var writer2 = String()
@@ -209,11 +209,11 @@ fn test_closure_non_capturing() raises:
     write_non_capturing[write_closure]()
 
 
-fn _test_closure_capturing(mut writer: Some[Writer & Writable]) raises:
-    fn write_closure() capturing:
+def _test_closure_capturing(mut writer: Some[Writer & Writable]) raises:
+    def write_closure() capturing:
         writer.write("Hello Mojo!")
 
-    fn write_capturing[func: def() capturing -> None]():
+    def write_capturing[func: def() capturing -> None]():
         func()
 
     write_capturing[write_closure]()
@@ -224,10 +224,10 @@ fn _test_closure_capturing(mut writer: Some[Writer & Writable]) raises:
     assert_equal(result, "Hello Mojo!")
 
 
-fn test_closure_capturing() raises:
+def test_closure_capturing() raises:
     var writer = String()
     _test_closure_capturing(writer)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

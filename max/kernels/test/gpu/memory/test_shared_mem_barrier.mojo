@@ -20,7 +20,7 @@ from std.memory import unsafe_stack_allocation
 # CHECK-LABEL: test_shared_mem_barrier
 # CHECK-NOT: ld.local
 # CHECK-NOT: st.local
-fn test_shared_mem_barrier():
+def test_shared_mem_barrier():
     var mbar = unsafe_stack_allocation[
         10,
         SharedMemBarrier,
@@ -32,7 +32,7 @@ fn test_shared_mem_barrier():
         mbar[i].init()
 
 
-fn main() raises:
+def main() raises:
     print("== test_shared_mem_barrier")
     comptime kernel = test_shared_mem_barrier
     print(_compile_code[kernel, target=get_gpu_target["sm_90a"]()]())

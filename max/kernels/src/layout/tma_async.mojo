@@ -97,7 +97,7 @@ from std.utils.static_tuple import StaticTuple
 comptime _SWIZZLE_ATOM_ROWS = 8
 
 
-fn _default_desc_shape[
+def _default_desc_shape[
     dtype: DType,
     tile_shape: Coord,
     swizzle_mode: TensorMapSwizzle,
@@ -114,17 +114,17 @@ fn _default_desc_shape[
     res = Coord[*res.element_types]()
 
 
-fn _idx_product[shape: Coord]() -> Int:
+def _idx_product[shape: Coord]() -> Int:
     """Compute the total number of elements from a `Coord` shape."""
     return Int(Coord[*shape.element_types]().product())
 
 
-fn _idx_str[shape: Coord]() -> String:
+def _idx_str[shape: Coord]() -> String:
     """Build a debug string from a `Coord` shape."""
     return Coord[*shape.element_types].get_type_name()
 
 
-fn _coord_to_index_list[rank: Int, shape: Coord]() -> IndexList[rank]:
+def _coord_to_index_list[rank: Int, shape: Coord]() -> IndexList[rank]:
     """Convert a flat `Coord` shape to the runtime `IndexList[rank]` TMA APIs
     take.
 
@@ -141,7 +141,7 @@ fn _coord_to_index_list[rank: Int, shape: Coord]() -> IndexList[rank]:
     return result
 
 
-fn _desc_offset[
+def _desc_offset[
     rank: Int, dims: IndexList[rank], is_k_major: Bool
 ](coords: IndexList[rank]) -> Int:
     """Compute linear offset for descriptor layout.
@@ -204,7 +204,7 @@ struct SharedMemBarrier(TrivialRegisterPassable):
     """
 
     @inline(.nodebug)
-    fn init[
+    def init[
         o: MutOrigin
     ](ref[o, AddressSpace.SHARED] self, num_threads: Int32 = 1):
         """Initialize the barrier state with the expected number of threads.
@@ -223,7 +223,7 @@ struct SharedMemBarrier(TrivialRegisterPassable):
         mbarrier_init(self.unsafe_ptr(), num_threads)
 
     @inline(.nodebug)
-    fn expect_bytes[
+    def expect_bytes[
         o: MutOrigin
     ](ref[o, AddressSpace.SHARED] self, bytes: Int32):
         """Configure the barrier to expect a specific number of bytes to be transferred.
@@ -241,7 +241,7 @@ struct SharedMemBarrier(TrivialRegisterPassable):
         mbarrier_arrive_expect_tx_shared(self.unsafe_ptr(), bytes)
 
     @inline(.always)
-    fn expect_bytes_relaxed[
+    def expect_bytes_relaxed[
         o: MutOrigin
     ](ref[o, AddressSpace.SHARED] self, bytes: Int32) -> UInt64:
         """Configure the barrier to expect a specific number of bytes to be transferred.
@@ -262,7 +262,7 @@ struct SharedMemBarrier(TrivialRegisterPassable):
         return mbarrier_arrive_expect_tx_relaxed(self.unsafe_ptr(), bytes)
 
     @inline(.always)
-    fn arrive_and_expect_bytes[
+    def arrive_and_expect_bytes[
         o: MutOrigin
     ](
         ref[o, AddressSpace.SHARED] self,
@@ -299,7 +299,7 @@ struct SharedMemBarrier(TrivialRegisterPassable):
         )
 
     @inline(.nodebug)
-    fn wait[
+    def wait[
         ticks: Optional[UInt32] = None
     ](ref[AddressSpace.SHARED] self, phase: UInt32 = 0):
         """Wait until the barrier is satisfied.
@@ -349,7 +349,7 @@ struct SharedMemBarrier(TrivialRegisterPassable):
             )
 
     @inline(.nodebug)
-    fn wait_acquire[
+    def wait_acquire[
         scope: Scope
     ](ref[AddressSpace.SHARED] self, phase: UInt32 = 0):
         """Acquire and wait until the barrier is satisfied.
@@ -393,7 +393,7 @@ struct SharedMemBarrier(TrivialRegisterPassable):
         )
 
     @inline(.nodebug)
-    fn wait_relaxed[
+    def wait_relaxed[
         scope: Scope
     ](ref[AddressSpace.SHARED] self, phase: UInt32 = 0):
         """Wait until the barrier is satisfied with relaxed ordering.
@@ -437,7 +437,7 @@ struct SharedMemBarrier(TrivialRegisterPassable):
         )
 
     @inline(.nodebug)
-    fn try_wait(ref[AddressSpace.SHARED] self, phase: UInt32 = 0) -> Bool:
+    def try_wait(ref[AddressSpace.SHARED] self, phase: UInt32 = 0) -> Bool:
         """Non-blocking check if barrier phase is complete.
 
         Performs a single non-blocking check to see if the barrier has completed
@@ -471,7 +471,7 @@ struct SharedMemBarrier(TrivialRegisterPassable):
         ](Int32(Int(self.unsafe_ptr())), phase)
 
     @inline(.always)
-    fn unsafe_ptr[
+    def unsafe_ptr[
         origin: Origin
     ](
         ref[origin, AddressSpace.SHARED] self,
@@ -494,7 +494,7 @@ struct SharedMemBarrier(TrivialRegisterPassable):
         return Pointer(to=self.mbar).unsafe_origin_cast[origin]()
 
     @inline(.always)
-    fn arrive_cluster(
+    def arrive_cluster(
         ref[AddressSpace.SHARED] self, cta_id: UInt32, count: UInt32 = 1
     ):
         """Signal arrival at the barrier from a specific CTA (Cooperative Thread Array) in a cluster.
@@ -517,7 +517,7 @@ struct SharedMemBarrier(TrivialRegisterPassable):
         )
 
     @inline(.nodebug)
-    fn arrive[o: MutOrigin](ref[o, AddressSpace.SHARED] self) -> Int:
+    def arrive[o: MutOrigin](ref[o, AddressSpace.SHARED] self) -> Int:
         """Signal arrival at the barrier and return the arrival count.
 
         This method increments the arrival count at the barrier and returns
@@ -533,7 +533,7 @@ struct SharedMemBarrier(TrivialRegisterPassable):
         return mbarrier_arrive(self.unsafe_ptr())
 
     @inline(.always)
-    fn complete_transaction(
+    def complete_transaction(
         ref[AddressSpace.SHARED] self,
         dst_cta_id: UInt32,
         bytes: Int32,
@@ -609,7 +609,7 @@ struct PipelineState[num_stages: Int](Defaultable, TrivialRegisterPassable):
     """
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         """Initialize a PipelineState with default values.
 
         Creates a new PipelineState with index 0, phase 0, and count 0.
@@ -619,7 +619,7 @@ struct PipelineState[num_stages: Int](Defaultable, TrivialRegisterPassable):
         self._count = 0
 
     @inline(.always)
-    fn __init__(out self, index: Int, phase: Int, count: Int):
+    def __init__(out self, index: Int, phase: Int, count: Int):
         """Initialize a PipelineState with specific values.
 
         Creates a new PipelineState with the specified index, phase, and count.
@@ -634,7 +634,7 @@ struct PipelineState[num_stages: Int](Defaultable, TrivialRegisterPassable):
         self._count = UInt32(count)
 
     @inline(.always)
-    fn index(self) -> UInt32:
+    def index(self) -> UInt32:
         """Get the current stage index.
 
         Returns:
@@ -643,7 +643,7 @@ struct PipelineState[num_stages: Int](Defaultable, TrivialRegisterPassable):
         return self._index
 
     @inline(.always)
-    fn phase(self) -> UInt32:
+    def phase(self) -> UInt32:
         """Get the current phase bit.
 
         Returns:
@@ -652,7 +652,7 @@ struct PipelineState[num_stages: Int](Defaultable, TrivialRegisterPassable):
         return self._phase
 
     @inline(.always)
-    fn step(mut self):
+    def step(mut self):
         """Advance the pipeline state to the next stage.
 
         Increments the index and count. When the index reaches num_stages,
@@ -674,7 +674,7 @@ struct PipelineState[num_stages: Int](Defaultable, TrivialRegisterPassable):
             self._phase ^= 1
 
     @inline(.always)
-    fn next(mut self) -> Self:
+    def next(mut self) -> Self:
         """Advance the pipeline state to the next stage and return the new state.
 
         This function is used to move to the next buffer in a multi-buffer
@@ -687,7 +687,7 @@ struct PipelineState[num_stages: Int](Defaultable, TrivialRegisterPassable):
         return self
 
     @inline(.always)
-    fn __enter__(var self) -> Self:
+    def __enter__(var self) -> Self:
         """Enter the context manager.
 
         Returns:
@@ -696,7 +696,7 @@ struct PipelineState[num_stages: Int](Defaultable, TrivialRegisterPassable):
         return self
 
 
-fn _tma_tile_construction_checks[tile_shape: Coord, desc_shape: Coord]():
+def _tma_tile_construction_checks[tile_shape: Coord, desc_shape: Coord]():
     """Checks if the `TMATensorTile` parameters are valid.
 
     `TMATensorTile` requires flat `Coord` shapes: nested coordinates have no
@@ -767,14 +767,14 @@ struct TMATensorTile[
     comptime device_type: AnyType = Self
     """The device-side type representation."""
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         """Encodes each field into its device representation."""
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         """
         Gets this type's name, for use in error messages when handing arguments
         to kernels.
@@ -796,7 +796,7 @@ struct TMATensorTile[
 
     @inline(.always)
     @implicit
-    fn __init__(out self, descriptor: TMADescriptor):
+    def __init__(out self, descriptor: TMADescriptor):
         """
         Initializes a new TMATensorTile with the provided TMA descriptor.
 
@@ -806,7 +806,7 @@ struct TMATensorTile[
         self.descriptor = descriptor
 
     @inline(.always)
-    fn prefetch_descriptor(self):
+    def prefetch_descriptor(self):
         """
         Prefetches the TMA descriptor into cache to reduce latency.
 
@@ -817,7 +817,7 @@ struct TMATensorTile[
         prefetch_tma_descriptor(desc_ptr)
 
     @inline(.always)
-    fn async_copy[
+    def async_copy[
         cta_group: Int = 1,
         eviction_policy: CacheEviction = CacheEviction.EVICT_NORMAL,
     ](
@@ -908,7 +908,7 @@ struct TMATensorTile[
                 )
 
     @inline(.always)
-    fn async_copy[
+    def async_copy[
         cta_group: Int = 1,
         eviction_policy: CacheEviction = CacheEviction.EVICT_NORMAL,
     ](
@@ -960,7 +960,7 @@ struct TMATensorTile[
                 )
 
     @inline(.always)
-    fn async_copy_elect[
+    def async_copy_elect[
         cta_group: Int = 1,
         eviction_policy: CacheEviction = CacheEviction.EVICT_NORMAL,
     ](
@@ -1018,7 +1018,7 @@ struct TMATensorTile[
                 )
 
     @inline(.nodebug)
-    fn async_copy_3d[
+    def async_copy_3d[
         cta_group: Int = 1,
         eviction_policy: CacheEviction = CacheEviction.EVICT_NORMAL,
     ](
@@ -1112,7 +1112,7 @@ struct TMATensorTile[
                     )
 
     @inline(.always)
-    fn async_copy_3d[
+    def async_copy_3d[
         cta_group: Int = 1,
         eviction_policy: CacheEviction = CacheEviction.EVICT_NORMAL,
     ](
@@ -1184,7 +1184,7 @@ struct TMATensorTile[
                     )
 
     @inline(.always)
-    fn async_copy_3d_elect[
+    def async_copy_3d_elect[
         cta_group: Int = 1,
         eviction_policy: CacheEviction = CacheEviction.EVICT_NORMAL,
     ](
@@ -1256,7 +1256,7 @@ struct TMATensorTile[
                     )
 
     @inline(.always)
-    fn async_copy_4d[
+    def async_copy_4d[
         cta_group: Int = 1,
         eviction_policy: CacheEviction = CacheEviction.EVICT_NORMAL,
     ](
@@ -1347,7 +1347,7 @@ struct TMATensorTile[
                         )
 
     @inline(.always)
-    fn async_copy_4d[
+    def async_copy_4d[
         cta_group: Int = 1,
         eviction_policy: CacheEviction = CacheEviction.EVICT_NORMAL,
     ](
@@ -1424,7 +1424,7 @@ struct TMATensorTile[
                         )
 
     @inline(.always)
-    fn async_copy_4d_elect[
+    def async_copy_4d_elect[
         cta_group: Int = 1,
         eviction_policy: CacheEviction = CacheEviction.EVICT_NORMAL,
     ](
@@ -1502,7 +1502,7 @@ struct TMATensorTile[
                         )
 
     @inline(.always)
-    fn async_copy_5d[
+    def async_copy_5d[
         cta_group: Int = 1,
         eviction_policy: CacheEviction = CacheEviction.EVICT_NORMAL,
     ](
@@ -1586,7 +1586,7 @@ struct TMATensorTile[
                             )
 
     @inline(.always)
-    fn async_copy_5d_elect[
+    def async_copy_5d_elect[
         cta_group: Int = 1,
         eviction_policy: CacheEviction = CacheEviction.EVICT_NORMAL,
     ](
@@ -1671,7 +1671,7 @@ struct TMATensorTile[
                             )
 
     @inline(.nodebug)
-    fn async_copy[
+    def async_copy[
         coord_rank: Int,
         //,
         cta_group: Int = 1,
@@ -1736,7 +1736,7 @@ struct TMATensorTile[
                 )
 
     @inline(.nodebug)
-    fn async_copy[
+    def async_copy[
         coord_rank: Int,
         //,
         cta_group: Int = 1,
@@ -1804,7 +1804,7 @@ struct TMATensorTile[
                 )
 
     @inline(.nodebug)
-    fn async_copy_elect[
+    def async_copy_elect[
         coord_rank: Int,
         //,
         cta_group: Int = 1,
@@ -1878,7 +1878,7 @@ struct TMATensorTile[
                 )
 
     @inline(.nodebug)
-    fn async_copy_gather4[
+    def async_copy_gather4[
         cta_group: Int = 1,
         eviction_policy: CacheEviction = CacheEviction.EVICT_NORMAL,
     ](
@@ -1945,7 +1945,7 @@ struct TMATensorTile[
         )
 
     @inline(.always)
-    fn gather4_tile_bytes[tile_width: Int](self) -> Int32:
+    def gather4_tile_bytes[tile_width: Int](self) -> Int32:
         """Returns total expected bytes for a full gather4 tile load.
 
         Computes ``tile_height * tile_width * sizeof(dtype)`` which is
@@ -1964,7 +1964,7 @@ struct TMATensorTile[
         return Int32(BN * tile_width * size_of[Self.dtype]())
 
     @inline(.always)
-    fn async_copy_gather4_tile[
+    def async_copy_gather4_tile[
         tile_width: Int,
         cta_group: Int = 1,
         eviction_policy: CacheEviction = CacheEviction.EVICT_NORMAL,
@@ -2034,7 +2034,7 @@ struct TMATensorTile[
                 )
 
     @inline(.always)
-    fn async_store[
+    def async_store[
         coord_rank: Int, //, cta_group: Int = 1
     ](
         self,
@@ -2094,7 +2094,7 @@ struct TMATensorTile[
                 )
 
     @inline(.always)
-    fn async_store[
+    def async_store[
         coord_rank: Int, //, cta_group: Int = 1
     ](
         self,
@@ -2147,7 +2147,7 @@ struct TMATensorTile[
                 )
 
     @inline(.always)
-    fn async_multicast_load[
+    def async_multicast_load[
         cta_group: Int = 1
     ](
         self,
@@ -2217,7 +2217,7 @@ struct TMATensorTile[
                 )
 
     @inline(.always)
-    fn async_multicast_load[
+    def async_multicast_load[
         cta_group: Int = 1,
     ](
         self,
@@ -2272,7 +2272,7 @@ struct TMATensorTile[
                 )
 
     @inline(.always)
-    fn async_multicast_load_3d[
+    def async_multicast_load_3d[
         cta_group: Int = 1,
     ](
         self,
@@ -2342,7 +2342,7 @@ struct TMATensorTile[
                     )
 
     @inline(.always)
-    fn async_multicast_load_4d[
+    def async_multicast_load_4d[
         cta_group: Int = 1,
     ](
         self,
@@ -2418,7 +2418,7 @@ struct TMATensorTile[
                         )
 
     @inline(.always)
-    fn async_multicast_load_partitioned[
+    def async_multicast_load_partitioned[
         tma_rows: Int,
         tma_load_size: Int,
     ](
@@ -2464,7 +2464,7 @@ struct TMATensorTile[
         )
 
     @inline(.always)
-    fn _async_store_2d(
+    def _async_store_2d(
         self,
         src: ImmPointer[Scalar[Self.dtype], _, address_space=.SHARED],
         coords: Tuple[Int, Int],
@@ -2499,7 +2499,7 @@ struct TMATensorTile[
                 )
 
     @inline(.always)
-    fn async_store(
+    def async_store(
         self,
         src: LayoutTensor[Self.dtype, _, address_space=.SHARED, ...],
         coords: Tuple[Int, Int],
@@ -2527,7 +2527,7 @@ struct TMATensorTile[
         self._async_store_2d(src.ptr, coords)
 
     @inline(.always)
-    fn async_store(
+    def async_store(
         self,
         src: TileTensor[Self.dtype, address_space=.SHARED, ...],
         coords: Tuple[Int, Int],
@@ -2544,7 +2544,7 @@ struct TMATensorTile[
         self._async_store_2d(src.ptr, coords)
 
     @inline(.always)
-    fn _async_store_3d(
+    def _async_store_3d(
         self,
         src: ImmPointer[Scalar[Self.dtype], _, address_space=.SHARED],
         coords: Tuple[Int, Int, Int],
@@ -2592,7 +2592,7 @@ struct TMATensorTile[
                     )
 
     @inline(.always)
-    fn async_store_3d(
+    def async_store_3d(
         self,
         src: LayoutTensor[Self.dtype, _, address_space=.SHARED, ...],
         coords: Tuple[Int, Int, Int],
@@ -2622,7 +2622,7 @@ struct TMATensorTile[
         self._async_store_3d(src.ptr, coords)
 
     @inline(.always)
-    fn async_store_3d(
+    def async_store_3d(
         self,
         src: TileTensor[Self.dtype, address_space=.SHARED, ...],
         coords: Tuple[Int, Int, Int],
@@ -2639,7 +2639,7 @@ struct TMATensorTile[
         self._async_store_3d(src.ptr, coords)
 
     @inline(.always)
-    fn _async_store_4d(
+    def _async_store_4d(
         self,
         src: ImmPointer[Scalar[Self.dtype], _, address_space=.SHARED],
         coords: Tuple[Int, Int, Int, Int],
@@ -2693,7 +2693,7 @@ struct TMATensorTile[
                         )
 
     @inline(.always)
-    fn async_store_4d(
+    def async_store_4d(
         self,
         src: LayoutTensor[Self.dtype, _, address_space=.SHARED, ...],
         coords: Tuple[Int, Int, Int, Int],
@@ -2723,7 +2723,7 @@ struct TMATensorTile[
         self._async_store_4d(src.ptr, coords)
 
     @inline(.always)
-    fn async_store_4d(
+    def async_store_4d(
         self,
         src: TileTensor[Self.dtype, address_space=.SHARED, ...],
         coords: Tuple[Int, Int, Int, Int],
@@ -2740,7 +2740,7 @@ struct TMATensorTile[
         self._async_store_4d(src.ptr, coords)
 
     @inline(.always)
-    fn _async_store_5d(
+    def _async_store_5d(
         self,
         src: ImmPointer[Scalar[Self.dtype], _, address_space=.SHARED],
         coords: Tuple[Int, Int, Int, Int, Int],
@@ -2801,7 +2801,7 @@ struct TMATensorTile[
                             )
 
     @inline(.always)
-    fn async_store_5d(
+    def async_store_5d(
         self,
         src: LayoutTensor[Self.dtype, _, address_space=.SHARED, ...],
         coords: Tuple[Int, Int, Int, Int, Int],
@@ -2831,7 +2831,7 @@ struct TMATensorTile[
         self._async_store_5d(src.ptr, coords)
 
     @inline(.always)
-    fn async_store_5d(
+    def async_store_5d(
         self,
         src: TileTensor[Self.dtype, address_space=.SHARED, ...],
         coords: Tuple[Int, Int, Int, Int, Int],
@@ -2845,7 +2845,7 @@ struct TMATensorTile[
         self._async_store_5d(src.ptr, coords)
 
     @inline(.always)
-    fn commit_group(self):
+    def commit_group(self):
         """
         Commits all prior initiated but uncommitted TMA instructions into a group.
 
@@ -2855,7 +2855,7 @@ struct TMATensorTile[
         cp_async_bulk_commit_group()
 
     @inline(.always)
-    fn wait_group[n: Int = 0](self):
+    def wait_group[n: Int = 0](self):
         """
         Wait for the completion of asynchronous copy until a specified number of groups are waiting.
 
@@ -2868,7 +2868,7 @@ struct TMATensorTile[
         cp_async_bulk_wait_group[Int32(n)]()
 
     @inline(.always)
-    fn smem_tensormap_init(
+    def smem_tensormap_init(
         self,
         smem_tma_descriptor_ptr: MutPointer[
             TMADescriptor, _, address_space=.SHARED
@@ -2914,7 +2914,7 @@ struct TMATensorTile[
             dst_desc.store[alignment=dst_align](src_idx * simd_width, src_vec)
 
     @inline(.always)
-    fn replace_tensormap_global_address_in_gmem[
+    def replace_tensormap_global_address_in_gmem[
         _dtype: DType,
     ](self, src_ptr: ImmPointer[Scalar[_dtype], _]):
         """
@@ -2952,7 +2952,7 @@ struct TMATensorTile[
         ](desc_ptr, src_ptr.bitcast[NoneType]())
 
     @inline(.always)
-    fn tensormap_fence_acquire(self):
+    def tensormap_fence_acquire(self):
         """
         Establishes a memory fence for TMA operations with acquire semantics.
 
@@ -2978,7 +2978,7 @@ struct TMATensorTile[
         )
 
     @inline(.always)
-    fn tensormap_fence_release(self):
+    def tensormap_fence_release(self):
         """
         Establishes a memory fence for TMA operations with release semantics.
 
@@ -3001,7 +3001,7 @@ struct TMATensorTile[
         ]()
 
     @inline(.always)
-    fn replace_tensormap_global_address_in_shared_mem[
+    def replace_tensormap_global_address_in_shared_mem[
         _dtype: DType,
     ](
         self,
@@ -3054,7 +3054,7 @@ struct TMATensorTile[
         )
 
     @inline(.always)
-    fn tensormap_cp_fence_release(
+    def tensormap_cp_fence_release(
         self,
         smem_tma_descriptor_ptr: ImmPointer[
             TMADescriptor, _, address_space=.SHARED
@@ -3098,7 +3098,7 @@ struct TMATensorTile[
         ](gmem_tma_descriptor_ptr, smem_tma_descriptor_ptr.bitcast[NoneType]())
 
     @inline(.always)
-    fn replace_tensormap_global_dim_strides_in_shared_mem[
+    def replace_tensormap_global_dim_strides_in_shared_mem[
         _dtype: DType,
         only_update_dim_0: Bool,
         /,
@@ -3178,7 +3178,7 @@ struct TMATensorTile[
                 )
 
     @inline(.always)
-    fn replace_tensormap_global_dim_strides_in_shared_mem[
+    def replace_tensormap_global_dim_strides_in_shared_mem[
         _dtype: DType,
         tensor_rank: Int,
         dim_idx: Int,
@@ -3244,7 +3244,7 @@ struct TMATensorTile[
 
 
 @inline(.always)
-fn create_tma_tile[
+def create_tma_tile[
     *tile_sizes: Int,
     swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,
 ](ctx: DeviceContext, tensor: LayoutTensor) raises -> TMATensorTile[
@@ -3316,7 +3316,7 @@ fn create_tma_tile[
 
 
 @inline(.always)
-fn create_tma_tile[
+def create_tma_tile[
     *tile_sizes: Int,
     swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,
 ](ctx: DeviceContext, tensor: TileTensor) raises -> TMATensorTile[
@@ -3392,7 +3392,7 @@ fn create_tma_tile[
     )
 
 
-fn _gather4_box_width[
+def _gather4_box_width[
     dtype: DType,
     tile_width: Int,
     swizzle_mode: TensorMapSwizzle,
@@ -3423,7 +3423,7 @@ fn _gather4_box_width[
         return swizzle_mode.bytes() // size_of[dtype]()
 
 
-fn _gather4_num_col_groups[
+def _gather4_num_col_groups[
     dtype: DType,
     tile_width: Int,
     swizzle_mode: TensorMapSwizzle,
@@ -3448,7 +3448,7 @@ fn _gather4_num_col_groups[
 
 
 @inline(.always)
-fn create_tma_tile_gather4[
+def create_tma_tile_gather4[
     dtype: DType,
     *,
     tile_height: Int = 4,
@@ -3527,7 +3527,7 @@ fn create_tma_tile_gather4[
 
 
 @inline(.always)
-fn create_tma_tile_gather4[
+def create_tma_tile_gather4[
     dtype: DType,
     *,
     tile_height: Int = 4,
@@ -3600,7 +3600,7 @@ fn create_tma_tile_gather4[
 
 
 @inline(.always)
-fn create_tensor_tile[
+def create_tensor_tile[
     dtype: DType,
     //,
     tile_shape: Coord,
@@ -3782,7 +3782,7 @@ fn create_tensor_tile[
             )
 
 
-fn _padded_shape[
+def _padded_shape[
     dtype: DType,
     tile_shape: Coord,
     swizzle_mode: TensorMapSwizzle,
@@ -3808,7 +3808,7 @@ fn _padded_shape[
     res = Coord[*res.element_types]()
 
 
-fn _ragged_shape[
+def _ragged_shape[
     dtype: DType,
     tile_shape: Coord,
     swizzle_mode: TensorMapSwizzle,
@@ -3853,7 +3853,7 @@ Parameters:
 
 
 @inline(.always)
-fn _split_tma_gmem_tensor[
+def _split_tma_gmem_tensor[
     dtype: DType,
     //,
     shape: Coord,
@@ -3876,7 +3876,7 @@ fn _split_tma_gmem_tensor[
 
 
 @inline(.always)
-fn _split_tma_gmem_tensor[
+def _split_tma_gmem_tensor[
     dtype: DType,
     //,
     shape: Coord,
@@ -3906,7 +3906,7 @@ fn _split_tma_gmem_tensor[
     ret = {ptr, row_major(runtime_shape)}
 
 
-fn _create_split_tma_folded[
+def _create_split_tma_folded[
     dtype: DType,
     //,
     smem_shape: Coord,
@@ -4027,7 +4027,7 @@ fn _create_split_tma_folded[
         res = SplitLastDimTMATensorTile[dtype, smem_shape, swizzle_mode](desc)
 
 
-fn create_split_tma[
+def create_split_tma[
     dtype: DType,
     //,
     smem_shape: Coord,
@@ -4103,7 +4103,7 @@ fn create_split_tma[
         ](ctx, tensor)
 
 
-fn create_split_tma[
+def create_split_tma[
     dtype: DType,
     //,
     smem_shape: Coord,
@@ -4196,7 +4196,7 @@ fn create_split_tma[
 
 
 @inline(.always)
-fn create_tma_tile_template[
+def create_tma_tile_template[
     dtype: DType,
     tile_shape: Coord,
     /,
@@ -4286,14 +4286,14 @@ struct TMATensorTileArray[
     comptime device_type: AnyType = Self
     """The device-side type representation."""
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         """Device type mapping is the identity function."""
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         """
         Gets this type's name, for use in error messages when handing arguments
         to kernels.
@@ -4314,7 +4314,7 @@ struct TMATensorTileArray[
         )
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         mut tensormaps_device: DeviceBuffer[.uint8],
     ):
@@ -4330,7 +4330,7 @@ struct TMATensorTileArray[
         ]()
 
     @inline(.always)
-    fn __getitem__(
+    def __getitem__(
         self, index: Int
     ) -> MutPointer[
         TMATensorTile[Self.dtype, Self.cta_tile_shape, Self.desc_shape],
@@ -4425,14 +4425,14 @@ struct RaggedTMA3DTile[
     ]()
     """The unswizzled-smem layout copied to/from by this tma op."""
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         """Encodes each field into its device representation."""
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         """
         Returns a string representation of the RaggedTMA3DTile type.
 
@@ -4457,7 +4457,7 @@ struct RaggedTMA3DTile[
         )
 
     @inline(.always)
-    fn __init__(out self, descriptor: TMADescriptor):
+    def __init__(out self, descriptor: TMADescriptor):
         """
         Initializes a new RaggedTMA3DTile with the provided TMA descriptor.
 
@@ -4468,7 +4468,7 @@ struct RaggedTMA3DTile[
 
     @staticmethod
     @inline(.always)
-    fn create[
+    def create[
         *,
         depth: Int = Self.BN,
     ](
@@ -4593,7 +4593,7 @@ struct RaggedTMA3DTile[
                 )
 
     @inline(.always)
-    fn async_copy_from_col[
+    def async_copy_from_col[
         col: Int,
         eviction_policy: CacheEviction = CacheEviction.EVICT_FIRST,
     ](
@@ -4668,7 +4668,7 @@ struct RaggedTMA3DTile[
             )
 
     @inline(.always)
-    fn async_copy_batched[
+    def async_copy_batched[
         col_start: Int,
         eviction_policy: CacheEviction = CacheEviction.EVICT_FIRST,
     ](
@@ -4739,7 +4739,7 @@ struct RaggedTMA3DTile[
             )
 
     @inline(.always)
-    fn prefetch_descriptor(self):
+    def prefetch_descriptor(self):
         """
         Prefetches the TMA descriptor into cache.
         """
@@ -4810,14 +4810,14 @@ struct TMATensorTileIm2col[
     comptime device_type: AnyType = Self
     """The device-side type representation."""
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         """Encodes each field into its device representation."""
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         """Gets this type's name for error messages.
 
         Returns:
@@ -4834,7 +4834,7 @@ struct TMATensorTileIm2col[
         )
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         descriptor: TMADescriptor,
         out_height: UInt32,
@@ -4867,13 +4867,13 @@ struct TMATensorTileIm2col[
         self.lower_corner_w = lower_corner_w
 
     @inline(.always)
-    fn prefetch_descriptor(self):
+    def prefetch_descriptor(self):
         """Prefetches the TMA descriptor into cache."""
         var desc_ptr = Pointer(to=self.descriptor).bitcast[NoneType]()
         prefetch_tma_descriptor(desc_ptr)
 
     @inline(.always)
-    fn async_copy[
+    def async_copy[
         cta_group: Int = 1,  # Use SM90-style TMA for cluster 1x1x1
         eviction_policy: CacheEviction = CacheEviction.EVICT_NORMAL,
     ](
@@ -4978,7 +4978,7 @@ struct TMATensorTileIm2col[
                     n += 1
 
     @inline(.always)
-    fn async_multicast_load[
+    def async_multicast_load[
         cta_group: Int = 1,  # Use SM90-style TMA for cluster 1x1x1
         eviction_policy: CacheEviction = CacheEviction.EVICT_NORMAL,
     ](
@@ -5139,7 +5139,7 @@ comptime _im2col_pixels_per_column[
 Capped by the 256-element TMA box limit."""
 
 
-fn _im2col_desc_shape[
+def _im2col_desc_shape[
     dtype: DType,
     tile_shape: Coord,
     swizzle_mode: TensorMapSwizzle,
@@ -5156,7 +5156,7 @@ fn _im2col_desc_shape[
 
 
 @inline(.always)
-fn _build_im2col_descriptor[
+def _build_im2col_descriptor[
     dtype: DType,
     swizzle_mode: TensorMapSwizzle,
     *,
@@ -5237,7 +5237,7 @@ fn _build_im2col_descriptor[
 
 
 @inline(.always)
-fn create_tensor_tile_im2col[
+def create_tensor_tile_im2col[
     dtype: DType,
     tile_shape: Coord,  # [M_tile, K_tile] = [pixels, channels]
     swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_NONE,

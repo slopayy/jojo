@@ -70,7 +70,7 @@ from linalg.matmul.gpu.sm100_structured.grouped_block_scaled.grouped_block_scale
 # =============================================================================
 
 
-fn _get_run_name[
+def _get_run_name[
     in_type: DType,
     out_type: DType,
 ](num_groups: Int, m_per_group: Int, n: Int, k: Int, cta_group: Int) -> String:
@@ -99,7 +99,7 @@ fn _get_run_name[
 # =============================================================================
 
 
-fn bench_grouped_block_scaled_gemm[
+def bench_grouped_block_scaled_gemm[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -339,7 +339,7 @@ fn bench_grouped_block_scaled_gemm[
     var total_flops = 2 * M * Int(n.value()) * Int(k.value()) * num_groups
 
     @inline(.always)
-    fn bench_func(
+    def bench_func(
         mut bencher: Bencher,
     ) {
         var a_ptrs_tensor,
@@ -357,7 +357,7 @@ fn bench_grouped_block_scaled_gemm[
         imm,
     }:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             grouped_block_scaled_matmul[
                 transpose_b=transpose_b,
                 max_groups=max_groups,
@@ -408,7 +408,7 @@ fn bench_grouped_block_scaled_gemm[
 # =============================================================================
 
 
-fn main() raises:
+def main() raises:
     # Compile-time parameters (from kbench YAML or defaults)
     comptime N = get_defined_int["N", 0]()
     comptime K = get_defined_int["K", 0]()

@@ -185,7 +185,7 @@ from nn.softmax import (
 # ===-----------------------------------------------------------------------===#
 
 
-fn flash_attention[
+def flash_attention[
     dtype: DType,
     q_layout: TensorLayout,
     //,
@@ -236,7 +236,7 @@ fn flash_attention[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -298,7 +298,7 @@ comptime _MHA_DECODE_FOLD_MAX_S = 9
 
 
 @inline(.always)
-fn _mha_decode_fold_ok[
+def _mha_decode_fold_ok[
     dtype: DType,
     depth: Int,
     num_heads: Int,
@@ -400,7 +400,7 @@ fn _mha_decode_fold_ok[
     )
 
 
-fn get_mha_decoding_num_partitions[
+def get_mha_decoding_num_partitions[
     num_heads: Int, group: Int
 ](batch_size: Int, num_keys: Int, ctx: DeviceContext) raises -> Int:
     """Return the recommended number of split-K partitions for MHA decoding.
@@ -431,7 +431,7 @@ fn get_mha_decoding_num_partitions[
     )
 
 
-fn get_mha_decoding_max_num_partitions[
+def get_mha_decoding_max_num_partitions[
     num_heads: Int, group: Int
 ](batch_size: Int, num_keys: Int, ctx: DeviceContext) raises -> Int:
     """Return the maximum number of split-K partitions for CUDA-graph-stable launches.
@@ -479,7 +479,7 @@ struct MHADecodeDispatchMetadata(TrivialRegisterPassable):
 
     @staticmethod
     @inline(.always)
-    fn from_runtime_values[
+    def from_runtime_values[
         num_heads: Int,
         group: Int,
     ](
@@ -500,7 +500,7 @@ struct MHADecodeDispatchMetadata(TrivialRegisterPassable):
         )
 
 
-fn flash_attention_hw_supported[qkv_type: DType]() -> Bool:
+def flash_attention_hw_supported[qkv_type: DType]() -> Bool:
     """Return `True` if the current GPU supports flash attention for `qkv_type`.
 
     NVIDIA GPUs support all dtypes. AMD GPUs require `bfloat16` or a
@@ -521,7 +521,7 @@ fn flash_attention_hw_supported[qkv_type: DType]() -> Bool:
     )
 
 
-fn depth_supported_by_gpu[
+def depth_supported_by_gpu[
     depth: Int,
     mask_t: MHAMask,
     config: MHAConfig,
@@ -571,7 +571,7 @@ fn depth_supported_by_gpu[
 
 # Entry point for flash_attention with batch_size > 1.
 @inline(.always)
-fn _flash_attention_kv_cache[
+def _flash_attention_kv_cache[
     cache_t: KVCacheT,
     mask_t: MHAMask,
     dtype: DType,
@@ -641,7 +641,7 @@ fn _flash_attention_kv_cache[
 
     # TODO docstring
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return String(";").join(
             Span(
                 [
@@ -745,7 +745,7 @@ fn _flash_attention_kv_cache[
         )
 
 
-fn flash_attention[
+def flash_attention[
     cache_t: KVCacheT,
     mask_t: MHAMask,
     dtype: DType,
@@ -855,7 +855,7 @@ fn flash_attention[
 
 
 @inline(.always)
-fn q_num_matrix_view_rows[
+def q_num_matrix_view_rows[
     dtype: DType, //
 ](q: TileTensor[mut=False, dtype, ...]) -> Int:
     """Return the number of matrix rows when viewing Q as a 2-D tensor for TMA.
@@ -880,16 +880,16 @@ fn q_num_matrix_view_rows[
     return num_rows
 
 
-fn _apple_naive_fa_decode_enabled() -> Bool:
+def _apple_naive_fa_decode_enabled() -> Bool:
     return getenv("MODULAR_ENABLE_APPLE_NAIVE_FA_DECODE", "1") != "0"
 
 
-fn _apple_fa_prefill_enabled() -> Bool:
+def _apple_fa_prefill_enabled() -> Bool:
     return getenv("MODULAR_ENABLE_APPLE_FA_PREFILL", "1") != "0"
 
 
 @inline(.always)
-fn flash_attention_dispatch[
+def flash_attention_dispatch[
     k_t: MHAOperand,
     v_t: MHAOperand,
     mask_t: MHAMask,
@@ -1673,7 +1673,7 @@ fn flash_attention_dispatch[
                     # the split-K launch go through this one ladder, so their
                     # instantiation sets cannot drift. Returns whether a launch
                     # happened.
-                    fn launch_mha_decoding[
+                    def launch_mha_decoding[
                         out_dtype: DType
                     ](
                         out_buf: DeviceBuffer[out_dtype],
@@ -2190,7 +2190,7 @@ fn flash_attention_dispatch[
             )
 
 
-fn _flash_attention_dense[
+def _flash_attention_dense[
     mask_t: MHAMask,
     dtype: DType,
     q_layout: TensorLayout,
@@ -2334,7 +2334,7 @@ fn _flash_attention_dense[
     )
 
 
-fn flash_attention[
+def flash_attention[
     mask_t: MHAMask,
     dtype: DType,
     k_type: DType,
@@ -2435,7 +2435,7 @@ fn flash_attention[
     )
 
 
-fn flash_attention_ragged[
+def flash_attention_ragged[
     mask_t: MHAMask,
     type: DType,
     q_layout: TensorLayout,
@@ -2564,7 +2564,7 @@ fn flash_attention_ragged[
     )
 
 
-fn get_waves_per_eu(depth: Int) -> Int:
+def get_waves_per_eu(depth: Int) -> Int:
     """Return the recommended `rocdl.waves_per_eu` hint for an AMD MHA kernel.
 
     AMD GCN/CDNA schedulers use this hint to decide how many wavefronts to
@@ -2610,7 +2610,7 @@ fn get_waves_per_eu(depth: Int) -> Int:
 @__name(
     t"mha_depth{config.depth}_{q_type}_{output_type}_{ragged}_{is_shared_kv}_nqh{config.num_heads}_nkvh{config.num_heads // group}",
 )
-fn mha[
+def mha[
     q_type: DType,
     k_t: MHAOperand,
     v_t: MHAOperand,
@@ -2651,7 +2651,7 @@ fn mha[
     var start_pos: UInt32 = 0
 
     @inline(.always)
-    fn q_block_idx() -> Int:
+    def q_block_idx() -> Int:
         return block_idx.x if is_nvidia_gpu() else block_idx.y
 
     var q_batch_offset: Int
@@ -2818,7 +2818,7 @@ fn mha[
 @__name(
     t"mha_single_batch_depth{config.depth}_{q_type}_{output_type}_nqh{config.num_heads}_nkvh{config.num_heads // group}",
 )
-fn mha_single_batch[
+def mha_single_batch[
     q_type: DType,
     k_t: MHAOperand,
     v_t: MHAOperand,
@@ -3081,7 +3081,7 @@ fn mha_single_batch[
     #   ```
     # Only the last iteration is doing boundary check.
     @inline(.always)
-    fn loop_over_kvcache[
+    def loop_over_kvcache[
         tile_size: Int, not_last_iter: Bool
     ](kv_tile_start_row: Int, end: Int) {
         var seq_len,
@@ -3206,7 +3206,7 @@ fn mha_single_batch[
         # Vectorize by 2.
         var p_reg_vec2 = p_reg_tile.vectorize[1, p_frag_simdwidth]()
 
-        fn _apply_mask[masked: Bool]() {imm}:
+        def _apply_mask[masked: Bool]() {imm}:
             var scale_log2e: Scalar[accum_type] = (
                 scale.cast[
                     accum_type
@@ -3567,7 +3567,7 @@ fn mha_single_batch[
 @__name(
     t"mha_single_batch_pipelined_depth{config.depth}_{q_type}_{output_type}_nqh{config.num_heads}_nkvh{config.num_heads // group}",
 )
-fn mha_single_batch_pipelined[
+def mha_single_batch_pipelined[
     q_type: DType,
     k_t: MHAOperand,
     v_t: MHAOperand,
@@ -3805,7 +3805,7 @@ fn mha_single_batch_pipelined[
     #   ```
     # Only the last iteration is doing boundary check.
     @inline(.always)
-    fn loop_over_kvcache[
+    def loop_over_kvcache[
         tile_size: Int, not_last_iter: Bool
     ](kv_tile_start_row: Int, end: Int) {
         mut mask_warp_col,
@@ -3944,7 +3944,7 @@ fn mha_single_batch_pipelined[
         # Vectorize by 2.
         var p_reg_vec2 = p_reg_tile.vectorize[1, p_frag_simdwidth]()
 
-        fn _apply_mask[masked: Bool]() {imm}:
+        def _apply_mask[masked: Bool]() {imm}:
             var scale_log2e: Scalar[accum_type] = (
                 scale.cast[
                     accum_type
@@ -4253,7 +4253,7 @@ fn mha_single_batch_pipelined[
 @__name(
     t"mha_decoding_depth{depth}_{q_type}_{output_type}_{BM}x{BN}x{BK}_{ragged}_nqh{num_heads}_nkvh{num_heads // group}",
 )
-fn mha_decoding[
+def mha_decoding[
     q_type: DType,
     k_t: MHAOperand,
     v_t: MHAOperand,
@@ -4590,7 +4590,7 @@ fn mha_decoding[
 
 
 @inline(.always)
-fn scale_and_mask_helper[
+def scale_and_mask_helper[
     p_type: DType,
     p_layout: TensorLayout,
     mask_t: MHAMask,
@@ -4685,7 +4685,7 @@ fn scale_and_mask_helper[
                 )
 
 
-fn mha_decoding_single_batch[
+def mha_decoding_single_batch[
     q_type: DType,
     k_t: MHAOperand,
     v_t: MHAOperand,
@@ -4947,7 +4947,7 @@ fn mha_decoding_single_batch[
     )
 
     @inline(.always)
-    fn loop_over_kvcache[
+    def loop_over_kvcache[
         tile_size: Int, not_last_iter: Bool
     ](kv_tile_start_row: Int, end: Int) {mut k_smem_iter, mut v_smem_iter, imm}:
         var k_ptr = k.block_paged_ptr[BN](
@@ -5348,7 +5348,7 @@ fn mha_decoding_single_batch[
     )
 
 
-fn mha_decoding_single_batch_pipelined[
+def mha_decoding_single_batch_pipelined[
     q_type: DType,
     k_t: MHAOperand,
     v_t: MHAOperand,
@@ -5597,7 +5597,7 @@ fn mha_decoding_single_batch_pipelined[
     )
 
     @inline(.always)
-    fn loop_over_kvcache[
+    def loop_over_kvcache[
         tile_size: Int, not_last_iter: Bool
     ](kv_tile_start_row: Int, seq_len: Int) {
         mut k_smem_iter, mut v_smem_iter, imm
@@ -5822,7 +5822,7 @@ fn mha_decoding_single_batch_pipelined[
 
 
 @__name(t"mha_splitk_reduce_{intermediate_type}_{output_type}")
-fn mha_splitk_reduce[
+def mha_splitk_reduce[
     intermediate_type: DType,
     output_type: DType,
     depth: Int,
@@ -5958,7 +5958,7 @@ fn mha_splitk_reduce[
 
     # Keep captured Kahan state inlined across scalar-tail calls on Metal.
     @inline(.always)
-    fn accum_fn[
+    def accum_fn[
         simd_width: Int
     ](partition_idx: Int) {
         exp_sums,
@@ -6017,7 +6017,7 @@ comptime _NAIVE_BMM_BLOCK_TUPLE = StaticTuple[Int32, 1](
 )
 
 
-fn mha_gpu_naive[
+def mha_gpu_naive[
     output_type: DType,
     k_t: MHAOperand,
     v_t: MHAOperand,
@@ -6141,7 +6141,7 @@ fn mha_gpu_naive[
 
     @__parameter
     @__copy_capture(p_buffer)
-    fn input_fn_device[
+    def input_fn_device[
         _simd_width: Int
     ](coords: Coord) -> SIMD[p_type, _simd_width]:
         comptime assert p_buffer.flat_rank >= coords.flat_rank
@@ -6186,7 +6186,7 @@ fn mha_gpu_naive[
 @inline(.always)
 @__llvm_metadata(MAX_THREADS_PER_BLOCK_METADATA=_NAIVE_BMM_BLOCK_TUPLE)
 @__name(t"mha_bmm0_{q_type}_{p_type}_{ragged}")
-fn _bmm0_bs[
+def _bmm0_bs[
     q_type: DType,
     k_t: MHAOperand,
     mask_t: MHAMask,
@@ -6279,7 +6279,7 @@ fn _bmm0_bs[
         )
         var accum_vec = SIMD[p_type, accum_width](0)
 
-        fn accum_fn[
+        def accum_fn[
             width: Int
         ](offset: Int) {q, y, _num_heads, _depth, k_ptr, mut}:
             var q_val = q.load[
@@ -6320,7 +6320,7 @@ fn _bmm0_bs[
 @inline(.always)
 @__llvm_metadata(MAX_THREADS_PER_BLOCK_METADATA=_NAIVE_BMM_BLOCK_TUPLE)
 @__name(t"mha_bmm1_{output_type}_{p_type}_{ragged}")
-fn _bmm1_bs[
+def _bmm1_bs[
     output_type: DType,
     p_type: DType,
     v_t: MHAOperand,
@@ -6413,7 +6413,7 @@ fn _bmm1_bs[
 # ===-----------------------------------------------------------------------===#
 
 
-fn mha_gpu_naive[
+def mha_gpu_naive[
     q_type: DType,
     k_type: DType,
     v_type: DType,
@@ -6497,7 +6497,7 @@ fn mha_gpu_naive[
     )
 
 
-fn mha_gpu_naive[
+def mha_gpu_naive[
     q_type: DType,
     k_type: DType,
     v_type: DType,
@@ -6582,7 +6582,7 @@ fn mha_gpu_naive[
     )
 
 
-fn mha_gpu_naive[
+def mha_gpu_naive[
     q_type: DType,
     output_type: DType,
     k_t: MHAOperand,
@@ -6682,7 +6682,7 @@ fn mha_gpu_naive[
     )
 
 
-fn mha_gpu_naive[
+def mha_gpu_naive[
     q_type: DType,
     output_type: DType,
     cache_t: KVCacheT,

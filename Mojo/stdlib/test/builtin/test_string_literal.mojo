@@ -22,13 +22,13 @@ from std.testing import (
 )
 
 
-fn test_add() raises:
+def test_add() raises:
     assert_equal("five", StringLiteral.__add__("five", ""))
     assert_equal("six", StringLiteral.__add__("", "six"))
     assert_equal("fivesix", StringLiteral.__add__("five", "six"))
 
 
-fn test_mul() raises:
+def test_mul() raises:
     comptime `3`: Int = 3
     comptime `u3`: UInt = 3
     comptime static_concat_0 = "mojo" * 3
@@ -43,7 +43,7 @@ fn test_mul() raises:
     assert_equal(static_concat_0, dynamic_concat)
 
 
-fn test_equality() raises:
+def test_equality() raises:
     assert_false(StringLiteral.__eq__("five", "six"))
     assert_true(StringLiteral.__eq__("six", "six"))
 
@@ -60,17 +60,17 @@ fn test_equality() raises:
     assert_true(StringLiteral.__eq__("hello", hello_ref))
 
 
-fn test_len() raises:
+def test_len() raises:
     assert_equal(0, "".byte_length())
     assert_equal(4, "four".byte_length())
 
 
-fn test_bool() raises:
+def test_bool() raises:
     assert_true(StringLiteral.__bool__("not_empty"))
     assert_false(StringLiteral.__bool__(""))
 
 
-fn test_find() raises:
+def test_find() raises:
     assert_equal(0, "Hello world".find(""))
     assert_equal(0, "Hello world".find("Hello"))
     assert_equal(2, "Hello world".find("llo"))
@@ -89,7 +89,7 @@ fn test_find() raises:
     assert_equal(-1, "abc".find("abcd"))
 
 
-fn test_rfind() raises:
+def test_rfind() raises:
     # Basic usage.
     assert_equal("hello world".rfind("world"), 6)
     assert_equal("hello world".rfind("bye"), -1)
@@ -111,7 +111,7 @@ fn test_rfind() raises:
     assert_equal(-1, "abc".rfind("abcd"))
 
 
-fn test_startswith() raises:
+def test_startswith() raises:
     var str = "Hello world"
 
     assert_true(str.startswith("Hello"))
@@ -122,7 +122,7 @@ fn test_startswith() raises:
     assert_false(str.startswith("llo", 2, 3))
 
 
-fn test_endswith() raises:
+def test_endswith() raises:
     var str = "Hello world"
 
     assert_true(str.endswith(""))
@@ -135,7 +135,7 @@ fn test_endswith() raises:
     assert_false(str.endswith("llo", 2, 3))
 
 
-fn test_comparison_operators() raises:
+def test_comparison_operators() raises:
     # Test less than and greater than
     assert_true(StringLiteral.__lt__("abc", "def"))
     assert_false(StringLiteral.__lt__("def", "abc"))
@@ -193,21 +193,21 @@ fn test_comparison_operators() raises:
     assert_true(StringLiteral.__ge__("", empty_slice))
 
 
-fn test_indexing() raises:
+def test_indexing() raises:
     var s = "hello"
     assert_equal(s[byte=0], "h")
     assert_equal(s[byte=Int(1)], "e")
     assert_equal(s[byte=2], "l")
 
 
-fn test_intable() raises:
+def test_intable() raises:
     assert_equal(StringLiteral.__int__("123"), 123)
 
     with assert_raises():
         _ = StringLiteral.__int__("hi")
 
 
-fn test_is_ascii_digit() raises:
+def test_is_ascii_digit() raises:
     assert_true("123".is_ascii_digit())
     assert_false("abc".is_ascii_digit())
     assert_false("123abc".is_ascii_digit())
@@ -215,7 +215,7 @@ fn test_is_ascii_digit() raises:
     # assert_false("".isdigit())
 
 
-fn test_islower() raises:
+def test_islower() raises:
     assert_true("hello".islower())
     assert_false("Hello".islower())
     assert_false("HELLO".islower())
@@ -223,7 +223,7 @@ fn test_islower() raises:
     assert_false("".islower())
 
 
-fn test_isupper() raises:
+def test_isupper() raises:
     assert_true("HELLO".isupper())
     assert_false("Hello".isupper())
     assert_false("hello".isupper())
@@ -231,7 +231,7 @@ fn test_isupper() raises:
     assert_false("".isupper())
 
 
-fn test_iter() raises:
+def test_iter() raises:
     # Test iterating over a string
     var i = 0
     for c in "one".codepoint_slices():
@@ -254,7 +254,7 @@ fn test_iter() raises:
         i += 1
 
 
-fn test_layout() raises:
+def test_layout() raises:
     # Test empty StringLiteral contents
     var empty = "".ptr()
     # An empty string literal is stored as just the NUL terminator.
@@ -272,7 +272,7 @@ fn test_layout() raises:
     assert_equal(ptr[unsafe_offset=5], 0)  # Verify NUL terminated
 
 
-fn test_lower_upper() raises:
+def test_lower_upper() raises:
     assert_equal("hello".lower(), "hello")
     assert_equal("HELLO".lower(), "hello")
     assert_equal("Hello".lower(), "hello")
@@ -281,7 +281,7 @@ fn test_lower_upper() raises:
     assert_equal("Hello".upper(), "HELLO")
 
 
-fn test_strip() raises:
+def test_strip() raises:
     assert_equal("".strip(), "")
     assert_equal("  ".strip(), "")
     assert_equal("  hello".strip(), "hello")
@@ -300,7 +300,7 @@ fn test_strip() raises:
     )
 
 
-fn test_strip_mutable_chars() raises:
+def test_strip_mutable_chars() raises:
     # `chars` is read-only, so a mutable argument must not be borrowed mutably.
     var chars = String("_wrap_")
     assert_equal("_wrap_hello world_wrap_".lstrip(chars), "hello world_wrap_")
@@ -308,7 +308,7 @@ fn test_strip_mutable_chars() raises:
     assert_equal("_wrap_hello world_wrap_".strip(chars), "hello world")
 
 
-fn test_count() raises:
+def test_count() raises:
     var str = "Hello world"
 
     assert_equal(12, str.count(""))
@@ -322,25 +322,25 @@ fn test_count() raises:
     assert_equal(String("aaaaaa").count("aa"), 3)
 
 
-fn test_ascii_rjust() raises:
+def test_ascii_rjust() raises:
     assert_equal("hello".ascii_rjust(4), "hello")
     assert_equal("hello".ascii_rjust(8), "   hello")
     assert_equal("hello".ascii_rjust(8, "*"), "***hello")
 
 
-fn test_ascii_ljust() raises:
+def test_ascii_ljust() raises:
     assert_equal("hello".ascii_ljust(4), "hello")
     assert_equal("hello".ascii_ljust(8), "hello   ")
     assert_equal("hello".ascii_ljust(8, "*"), "hello***")
 
 
-fn test_center() raises:
+def test_center() raises:
     assert_equal("hello".ascii_center(4), "hello")
     assert_equal("hello".ascii_center(8), " hello  ")
     assert_equal("hello".ascii_center(8, "*"), "*hello**")
 
 
-fn test_float_conversion() raises:
+def test_float_conversion() raises:
     assert_equal(("4.5").__float__(), 4.5)
     assert_equal(Float64("4.5"), 4.5)
     with assert_raises():
@@ -348,11 +348,11 @@ fn test_float_conversion() raises:
 
 
 # If this compiles, then the format method does not raise.
-fn _test_format_does_not_raise():
+def _test_format_does_not_raise():
     var _hello = "Hello, {}! I am {} years old.".format("world", 42)
 
 
-fn test_string_literal_codepoint_slices_reversed() raises:
+def test_string_literal_codepoint_slices_reversed() raises:
     # Test ASCII
     var iter = "abc".codepoint_slices_reversed()
     assert_equal(iter.__next__(), "c")
@@ -378,7 +378,7 @@ fn test_string_literal_codepoint_slices_reversed() raises:
     assert_equal(concat, "")
 
 
-fn test_unicode_escape_byte_layout() raises:
+def test_unicode_escape_byte_layout() raises:
     # Verify that \u/\U escapes produce the correct UTF-8 byte layout when
     # embedded between ASCII characters. Checks: byte length, bytes
     # immediately before and after the escape, and all bytes of the escape.
@@ -428,21 +428,21 @@ fn test_unicode_escape_byte_layout() raises:
 
 
 struct TakesStringLiteral[a: StringLiteral](TrivialRegisterPassable):
-    fn __init__(out self):
+    def __init__(out self):
         pass
 
 
-fn concat[
+def concat[
     xa: StringLiteral
 ](x: TakesStringLiteral[xa]) -> TakesStringLiteral[xa + xa]:
     return {}
 
 
-fn test_concat_with_string_literal() raises:
+def test_concat_with_string_literal() raises:
     var a = TakesStringLiteral["hello"]()
     # This requires folding of the string append to know that "hello"+"hello" = "hellohello"
     _: TakesStringLiteral["hellohello"] = concat(a)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

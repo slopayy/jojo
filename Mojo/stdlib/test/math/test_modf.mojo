@@ -17,7 +17,7 @@ from std.testing import TestSuite
 from std.testing import assert_almost_equal, assert_equal
 
 
-fn test_modf() raises:
+def test_modf() raises:
     var i32 = modf(Int32(123))
     assert_equal(i32, (Int32(123), Int32(0)))
 
@@ -46,5 +46,5 @@ fn test_modf() raises:
     assert_almost_equal(f64[1], -0.5)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

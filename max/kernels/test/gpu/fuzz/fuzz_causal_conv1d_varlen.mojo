@@ -56,7 +56,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var init_mode: Int  # 0 no tensor, 1 all sequences, 2 random subset
     var slot_seed: Int
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "batch=",
             self.batch,
@@ -77,7 +77,7 @@ struct CaseSpec(Copyable, Movable, Writable):
         )
 
 
-fn _conv_cpu[
+def _conv_cpu[
     dtype: DType,
     //,
     silu_activation: Bool,
@@ -99,12 +99,12 @@ fn _conv_cpu[
     An empty `cache_indices` maps sequence `b` to slot `b`, as in the op.
     """
 
-    fn x_fn[
+    def x_fn[
         width: Int, alignment: Int
     ](i: Int, j: Int) {var x} -> SIMD[dtype, width]:
         return x.load[width=width]((i, j))
 
-    fn slot_fn[
+    def slot_fn[
         width: Int, alignment: Int
     ](b: Int) {var cache_indices} -> SIMD[.uint32, width]:
         if Int(cache_indices.dim[0]()) == 0:
@@ -124,7 +124,7 @@ fn _conv_cpu[
     )
 
 
-fn gen_specs(n: Int) -> List[CaseSpec]:
+def gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         var decode = random_ui64(0, 1) == 0
@@ -143,7 +143,7 @@ fn gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-fn run_one_case(
+def run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False
 ) raises:
     var batch = spec.batch
@@ -241,12 +241,12 @@ fn run_one_case(
     var pool_g = TileTensor(pool_d, row_major(pool_slots, dim, state_len))
     var y_g = TileTensor(y_d, row_major(total, dim))
 
-    fn x_fn[
+    def x_fn[
         width: Int, alignment: Int
     ](i: Int, j: Int) {var x_g} -> SIMD[dtype, width]:
         return x_g.load[width=width]((i, j))
 
-    fn slot_fn[
+    def slot_fn[
         width: Int, alignment: Int
     ](b: Int) {var slot_g} -> SIMD[.uint32, width]:
         return slot_g.load[width=width]((b,))
@@ -340,7 +340,7 @@ fn run_one_case(
     _ = y_d
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

@@ -39,7 +39,7 @@ from max.gpu.primitives.warp import _ReduceFn
 
 
 @inline(.nodebug)
-fn block_rank_in_cluster() -> UInt32:
+def block_rank_in_cluster() -> UInt32:
     """Returns the unique identifier (rank) for the current thread block within its cluster.
 
     Returns:
@@ -63,7 +63,7 @@ fn block_rank_in_cluster() -> UInt32:
 
 
 @inline(.nodebug)
-fn elect_one_sync() -> Bool:
+def elect_one_sync() -> Bool:
     """Elects a single thread within a warp to perform an operation.
 
     Returns:
@@ -82,7 +82,7 @@ fn elect_one_sync() -> Bool:
 
 
 @inline(.nodebug)
-fn elect_one_sync_with_mask(mask: UInt32 = 0xFFFFFFFF) -> Bool:
+def elect_one_sync_with_mask(mask: UInt32 = 0xFFFFFFFF) -> Bool:
     """Elects a single thread within a warp to perform an operation.
 
     Args:
@@ -113,7 +113,7 @@ fn elect_one_sync_with_mask(mask: UInt32 = 0xFFFFFFFF) -> Bool:
 
 
 @inline(.nodebug)
-fn cluster_arrive_relaxed():
+def cluster_arrive_relaxed():
     """Signals arrival at a cluster synchronization point with relaxed memory ordering.
 
     This is a relaxed version of cluster_arrive() that does not enforce memory ordering
@@ -130,7 +130,7 @@ fn cluster_arrive_relaxed():
 
 
 @inline(.nodebug)
-fn cluster_arrive():
+def cluster_arrive():
     """Signals arrival at a cluster synchronization point with memory ordering guarantees.
 
     This function ensures all prior memory operations from this thread block are visible to
@@ -146,7 +146,7 @@ fn cluster_arrive():
 
 
 @inline(.nodebug)
-fn cluster_wait():
+def cluster_wait():
     """Waits for all thread blocks in the cluster to arrive at the synchronization point.
 
     This function blocks until all thread blocks in the cluster have called cluster_arrive()
@@ -162,7 +162,7 @@ fn cluster_wait():
 
 
 @inline(.nodebug)
-fn cluster_sync():
+def cluster_sync():
     """Performs a full cluster synchronization with memory ordering guarantees.
 
     This is a convenience function that combines cluster_arrive() and cluster_wait()
@@ -174,7 +174,7 @@ fn cluster_sync():
 
 
 @inline(.nodebug)
-fn cluster_sync_relaxed():
+def cluster_sync_relaxed():
     """Performs a full cluster synchronization with relaxed memory ordering.
 
     This is a convenience function that combines cluster_arrive_relaxed() and cluster_wait()
@@ -186,7 +186,7 @@ fn cluster_sync_relaxed():
 
 
 @inline(.nodebug)
-fn cluster_sync_acquire():
+def cluster_sync_acquire():
     """Acquires the cluster sync proxy.
 
     Only supported on NVIDIA SM90+ GPUs.
@@ -203,7 +203,7 @@ fn cluster_sync_acquire():
 
 
 @inline(.nodebug)
-fn cluster_sync_release():
+def cluster_sync_release():
     """Release the cluster sync proxy.
 
     Only supported on NVIDIA SM90+ GPUs."""
@@ -219,7 +219,7 @@ fn cluster_sync_release():
 
 
 @inline(.nodebug)
-fn clusterlaunchcontrol_query_cancel_is_canceled(
+def clusterlaunchcontrol_query_cancel_is_canceled(
     result: Pointer[mut=True, UInt128, _, address_space=.SHARED]
 ) -> UInt32:
     """Decodes the cancellation request.
@@ -254,7 +254,7 @@ fn clusterlaunchcontrol_query_cancel_is_canceled(
 
 
 @inline(.nodebug)
-fn clusterlaunchcontrol_query_cancel_get_first_ctaid[
+def clusterlaunchcontrol_query_cancel_get_first_ctaid[
     id: String
 ](result: Pointer[mut=True, UInt128, _, address_space=.SHARED]) -> UInt32:
     """Decodes the cancellation request.
@@ -299,7 +299,7 @@ fn clusterlaunchcontrol_query_cancel_get_first_ctaid[
 
 
 @inline(.nodebug)
-fn clusterlaunchcontrol_query_cancel_get_first_ctaid_v4(
+def clusterlaunchcontrol_query_cancel_get_first_ctaid_v4(
     result: Pointer[mut=True, UInt128, _, address_space=.SHARED],
 ) -> Tuple[UInt32, UInt32, UInt32]:
     """Decodes the cancellation request.
@@ -337,7 +337,7 @@ fn clusterlaunchcontrol_query_cancel_get_first_ctaid_v4(
 
 
 @inline(.nodebug)
-fn clusterlaunchcontrol_try_cancel[
+def clusterlaunchcontrol_try_cancel[
     multicast: Bool = False
 ](
     result: Pointer[mut=True, UInt128, _, address_space=.SHARED],
@@ -374,7 +374,7 @@ fn clusterlaunchcontrol_try_cancel[
 
 
 @inline(.nodebug)
-fn cluster_mask_base[
+def cluster_mask_base[
     cluster_shape: IndexList[3],
     axis: Int,
 ]() -> UInt16:
@@ -431,7 +431,7 @@ fn cluster_mask_base[
 
 
 @inline(.always)
-fn cluster_remote_smem_addr(local_addr: UInt32, peer_rank: UInt32) -> UInt32:
+def cluster_remote_smem_addr(local_addr: UInt32, peer_rank: UInt32) -> UInt32:
     """Map a local `.shared` byte address to peer `peer_rank`'s window in the cluster.
 
     Wraps `mapa.shared::cluster.u32`. `local_addr` is the 32-bit shared-state-space
@@ -458,7 +458,7 @@ fn cluster_remote_smem_addr(local_addr: UInt32, peer_rank: UInt32) -> UInt32:
 
 
 @inline(.always)
-fn load_cluster_smem[
+def load_cluster_smem[
     dtype: DType, width: Int
 ](
     local_ptr: Pointer[mut=True, Scalar[dtype], _, address_space=.SHARED],
@@ -555,7 +555,7 @@ fn load_cluster_smem[
 
 
 @inline(.always)
-fn store_cluster_smem[
+def store_cluster_smem[
     dtype: DType, width: Int
 ](
     local_ptr: Pointer[mut=True, Scalar[dtype], _, address_space=.SHARED],
@@ -640,7 +640,7 @@ fn store_cluster_smem[
 
 
 @inline(.always)
-fn cluster_allreduce[
+def cluster_allreduce[
     dtype: DType,
     width: SIMDLength,
     //,
@@ -729,7 +729,7 @@ fn cluster_allreduce[
 
 
 @inline(.always)
-fn cluster_allgather[
+def cluster_allgather[
     dtype: DType,
     width: SIMDLength,
     //,

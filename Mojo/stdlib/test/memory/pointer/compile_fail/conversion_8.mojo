@@ -14,11 +14,11 @@
 # RUN: not %mojo %s 2>&1 | FileCheck %s
 
 
-fn test_cannot_cast_between_different_types[T: AnyType](p: Pointer[T, _]):
+def test_cannot_cast_between_different_types[T: AnyType](p: Pointer[T, _]):
     pass
 
 
-fn main() raises:
+def main() raises:
     var x = 42
 
     var p = Pointer(to=x)

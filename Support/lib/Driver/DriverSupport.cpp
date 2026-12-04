@@ -57,10 +57,10 @@ M::openMojoInputFile(StringRef path) {
                       "And now `.mojo` is all that's required.\n",
                       path));
   }
-  if (!path.ends_with(".mojo"))
+  if (!path.ends_with(".mojo") && !path.ends_with(".jojo"))
     return Error(llvm::formatv(
         "cannot open '{0}', since it does not appear to be a Mojo file "
-        "(it does not end in '.mojo')",
+        "(it does not end in '.mojo' or '.jojo')",
         path));
 
   std::error_code ec;
@@ -92,7 +92,7 @@ M::resolveMojoInputFileOrPackage(StringRef path) {
   }
 
   std::string ext = fullPath.extension().string();
-  if (!llvm::is_contained({".mojo", ".mojoc"}, ext) &&
+  if (!llvm::is_contained({".mojo", ".jojo", ".mojoc"}, ext) &&
       !Filesystem::isMojoSourcePackagePath(fullPath)) {
     return Error(llvm::formatv(
         "cannot open '{0}', since it does not appear to be a Mojo file "

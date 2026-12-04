@@ -34,7 +34,7 @@ from max.gpu.primitives import block
 from std.testing import assert_almost_equal, TestSuite
 
 
-fn block_scan_kernel[
+def block_scan_kernel[
     block_size: Int
 ](
     inp: MutPointer[Float32, MutAnyOrigin],
@@ -70,7 +70,7 @@ fn block_scan_kernel[
     out_sum[tx] = total
 
 
-fn run_case[
+def run_case[
     block_size: Int
 ](
     name: String,
@@ -190,7 +190,7 @@ fn run_case[
     print("  PASS\n")
 
 
-fn test_block_scan() raises:
+def test_block_scan() raises:
     comptime BLOCK = 1024
     with DeviceContext() as ctx:
         # Case A: all 1024 threads carry 1.0 -> single big scan, all warps live.
@@ -206,7 +206,7 @@ fn test_block_scan() raises:
         run_case[BLOCK]("masked-32-ones", 32, 1.0, ctx)
 
 
-fn main() raises:
+def main() raises:
     var suite = TestSuite()
     suite.test[test_block_scan]()
     suite^.run()

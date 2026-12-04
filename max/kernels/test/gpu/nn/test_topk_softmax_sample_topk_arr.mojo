@@ -61,7 +61,7 @@ comptime SCALAR_K = 32
 comptime MIN_OUTSIDE = (TRIALS * 2) // 5
 
 
-fn check_row(
+def check_row(
     ctx: DeviceContext,
     label: StaticString,
     top_k_val: Int,
@@ -158,7 +158,7 @@ fn check_row(
     _ = k_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Baseline: the per-row value agrees with the scalar, so every draw
         # belongs to the scalar's top-k and none may fall outside it.

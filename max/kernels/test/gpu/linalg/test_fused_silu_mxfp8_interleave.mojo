@@ -45,7 +45,7 @@ from linalg.swiglu_activation import get_swiglu_activation
 from shmem.ep_comm import fused_silu_mxfp8_interleaved_kernel
 
 
-fn _test_silu_mxfp8[
+def _test_silu_mxfp8[
     num_active_experts: Int,
     H: Int,
     clamp_activation: Bool = False,
@@ -338,7 +338,7 @@ fn _test_silu_mxfp8[
     print("    OK  (byte-exact: O and S match)")
 
 
-fn main() raises:
+def main() raises:
     var ctx = DeviceContext()
 
     # Single expert, exactly one SF-MN block (128 rows). H=128 is the

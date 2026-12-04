@@ -38,7 +38,7 @@ comptime TEST_N = get_defined_int["N", 512]()
 comptime TEST_K = get_defined_int["K", 512]()
 
 
-fn test_4wave_epilogue[
+def test_4wave_epilogue[
     in_dtype: DType,
     M: Int,
     N: Int,
@@ -92,7 +92,7 @@ fn test_4wave_epilogue[
     # Capturing lambda: writes the SIMD into `out_tt` at the supplied
     # global coords. 4wave hits this with `width=c_frag_size=4`.
     @inline(.always)
-    fn epilogue_fn[
+    def epilogue_fn[
         _dtype: DType,
         width: SIMDLength,
         *,
@@ -172,7 +172,7 @@ fn test_4wave_epilogue[
         assert_equal(leaks, 0)
 
 
-fn run_dtype_sweep[dtype: DType](ctx: DeviceContext) raises:
+def run_dtype_sweep[dtype: DType](ctx: DeviceContext) raises:
     """Run swizzle on/off cases for one dtype."""
     print("  Shape: M=", TEST_M, " N=", TEST_N, " K=", TEST_K, sep="")
     print("  no swizzle...")
@@ -185,7 +185,7 @@ fn run_dtype_sweep[dtype: DType](ctx: DeviceContext) raises:
     print("  PASSED: with swizzle")
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         print("Running AMD 4-wave epilogue Kernel Tests")
 

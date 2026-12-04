@@ -49,14 +49,14 @@ struct Config(ImplicitlyCopyable, Writable):
     comptime PEER_TO_PEER = Self(Self.P2P, False)
     comptime UNDEFINED = Self(-1, False)
 
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return (
             self.direction == other.direction
             and self.pinned_memory == other.pinned_memory
         )
 
     @staticmethod
-    fn get(handle: String) -> Self:
+    def get(handle: String) -> Self:
         if handle == "host_to_device":
             return Self.HOST_TO_DEVICE
         elif handle == "host_pinned_to_device":
@@ -78,7 +78,7 @@ struct Config(ImplicitlyCopyable, Writable):
             )
             return Self.UNDEFINED
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         if self.direction == Self.DToD:
             writer.write("device_to_device")
             return
@@ -96,7 +96,7 @@ struct Config(ImplicitlyCopyable, Writable):
 
 
 @inline(.never)
-fn bench_memcpy(
+def bench_memcpy(
     mut b: Bench,
     length_in_bytes: Int,
     *,
@@ -126,9 +126,9 @@ fn bench_memcpy(
     )
 
     @inline(.always)
-    fn bench_func(mut b: Bencher) {imm}:
+    def bench_func(mut b: Bencher) {imm}:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext) raises {imm}:
+        def kernel_launch(ctx: DeviceContext) raises {imm}:
             if config.direction == Config.DToH:
                 context.enqueue_copy(mem_host, mem_device)
             elif config.direction == Config.HToD:
@@ -165,7 +165,7 @@ fn bench_memcpy(
 
 
 @inline(.never)
-fn bench_p2p(
+def bench_p2p(
     mut b: Bench,
     length_in_bytes: Int,
     *,
@@ -190,9 +190,9 @@ fn bench_p2p(
     ctx1.synchronize()
 
     @inline(.always)
-    fn bench_func(mut b: Bencher) {imm}:
+    def bench_func(mut b: Bencher) {imm}:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext) raises {imm}:
+        def kernel_launch(ctx: DeviceContext) raises {imm}:
             ctx2.enqueue_copy(dst_buf, src_buf)
 
         bencher_iter_custom(b, kernel_launch, ctx1)
@@ -217,7 +217,7 @@ fn bench_p2p(
     ctx2.synchronize()
 
     # Parallel verification
-    fn verify_chunk(start: Int, end: Int) {imm}:
+    def verify_chunk(start: Int, end: Int) {imm}:
         for i in range(start, end):
             try:
                 assert_almost_equal(host_ptr[i], Float32(i))
@@ -238,7 +238,7 @@ fn bench_p2p(
     _ = host_ptr^
 
 
-fn main() raises:
+def main() raises:
     var m = Bench()
 
     var log2_length = arg_parse("log2_length", 20)

@@ -65,7 +65,7 @@ from linalg.bmm import (
 from std.utils.index import Index
 
 
-fn test_batched_matmul_dynamic_scaled_fp8_amd_tiled[
+def test_batched_matmul_dynamic_scaled_fp8_amd_tiled[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -336,7 +336,7 @@ fn test_batched_matmul_dynamic_scaled_fp8_amd_tiled[
     print("  PASSED")
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # K=512, N=256 with a float32 accumulator output: the AMD tile gate
         # holds, so the dispatched batched call must take the tiled kernel.

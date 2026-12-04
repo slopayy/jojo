@@ -32,7 +32,7 @@ comptime PAD = 4
 comptime NUM_PATTERNS = 5
 
 
-fn _invalid_indices(pattern: Int, count: Int, index_rank: Int) -> List[Int]:
+def _invalid_indices(pattern: Int, count: Int, index_rank: Int) -> List[Int]:
     """Returns `count` indices that are duplicated or out of `index_rank`."""
     var indices = List[Int]()
     for k in range(count):
@@ -54,7 +54,7 @@ fn _invalid_indices(pattern: Int, count: Int, index_rank: Int) -> List[Int]:
     return indices^
 
 
-fn run_case[
+def run_case[
     squeeze: Bool, indices_type: DType
 ](ctx: DeviceContext, rank: Int, indices: List[Int]) raises:
     var num_indices = len(indices)
@@ -141,7 +141,7 @@ fn run_case[
         )
 
 
-fn run_all[squeeze: Bool, indices_type: DType](ctx: DeviceContext) raises:
+def run_all[squeeze: Bool, indices_type: DType](ctx: DeviceContext) raises:
     for rank in range(1, 9):
         for count in range(1, 5):
             if squeeze and count > rank:
@@ -153,17 +153,17 @@ fn run_all[squeeze: Bool, indices_type: DType](ctx: DeviceContext) raises:
                 )
 
 
-fn test_squeeze_shape_invalid_indices_stay_in_bounds() raises:
+def test_squeeze_shape_invalid_indices_stay_in_bounds() raises:
     var ctx = DeviceContext()
     run_all[True, DType.int64](ctx)
     run_all[True, DType.int32](ctx)
 
 
-fn test_unsqueeze_shape_invalid_indices_stay_in_bounds() raises:
+def test_unsqueeze_shape_invalid_indices_stay_in_bounds() raises:
     var ctx = DeviceContext()
     run_all[False, DType.int64](ctx)
     run_all[False, DType.int32](ctx)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

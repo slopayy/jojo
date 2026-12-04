@@ -87,11 +87,11 @@ struct GEMMKind(
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -99,7 +99,7 @@ struct GEMMKind(
         comptime assert False, "GEMMKind has no payload"
 
     @inline(.nodebug)
-    fn __int__(self) -> Int:
+    def __int__(self) -> Int:
         """Convert GEMM kind to an integer value.
 
         Returns:
@@ -108,7 +108,7 @@ struct GEMMKind(
         return Int(self._value)
 
     @inline(.always)
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         """Check if two GEMM kinds are equal.
 
         Args:
@@ -120,7 +120,7 @@ struct GEMMKind(
         return self._value == other._value
 
     @inline(.always)
-    fn __ne__(self, other: Self) -> Bool:
+    def __ne__(self, other: Self) -> Bool:
         """Check if two GEMM kinds are not equal.
 
         Args:
@@ -132,7 +132,7 @@ struct GEMMKind(
         return self._value != other._value
 
     @inline(.always)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Write the GEMM kind to a writer.
 
         Args:
@@ -151,7 +151,7 @@ struct GEMMKind(
                 writer.write("kind::unknown")
 
     @inline(.always)
-    fn __str__(self) -> String:
+    def __str__(self) -> String:
         """Convert GEMM kind to a string."""
         match self:
             case .GEMM:
@@ -203,7 +203,7 @@ struct OutputPipelineConfig(Copyable, Equatable, TrivialRegisterPassable):
 # ============================================================================
 
 
-fn _compute_block_tile_shape[
+def _compute_block_tile_shape[
     a_type: DType
 ](mma_shape: IndexList[3], cta_group: Int) -> IndexList[3]:
     """Compute block tile shape from MMA shape and CTA group."""
@@ -214,7 +214,7 @@ fn _compute_block_tile_shape[
     )
 
 
-fn _compute_output_tile_shape(
+def _compute_output_tile_shape(
     c_type: DType, mma_shape: IndexList[3], cta_group: Int, AB_swapped: Bool
 ) -> IndexList[2]:
     """Compute output tile shape based on MMA config."""
@@ -261,7 +261,7 @@ fn _compute_output_tile_shape(
         )
 
 
-fn _compute_swizzle_modes(
+def _compute_swizzle_modes(
     c_type: DType,
     output_tile_shape: IndexList[2],
     AB_swapped: Bool,
@@ -296,7 +296,7 @@ fn _compute_swizzle_modes(
     return (a_swizzle, b_swizzle, c_swizzle)
 
 
-fn _compute_epi_load_swizzle[
+def _compute_epi_load_swizzle[
     c_type: DType,
 ](contiguous_elems: Int) -> TensorMapSwizzle:
     """Compute epilogue tensor TMA swizzle mode from the contiguous dimension size.
@@ -313,7 +313,7 @@ fn _compute_epi_load_swizzle[
     return TensorMapSwizzle.SWIZZLE_NONE
 
 
-fn _maximize_pipeline_stages[
+def _maximize_pipeline_stages[
     a_type: DType, b_type: DType, c_type: DType
 ](
     block_tile_shape: IndexList[3],
@@ -405,7 +405,7 @@ fn _maximize_pipeline_stages[
     ) // AB_smem_per_stage
 
 
-fn _write_common_config[
+def _write_common_config[
     W: Writer,
     a_type: DType,
     c_type: DType,
@@ -472,7 +472,7 @@ fn _write_common_config[
     writer.write("_")
 
 
-fn _get_dtype_name(dtype: DType) -> String:
+def _get_dtype_name(dtype: DType) -> String:
     match dtype:
         case .bfloat16:
             return "bf16"
@@ -484,7 +484,7 @@ fn _get_dtype_name(dtype: DType) -> String:
             return String(dtype)
 
 
-fn _get_common_config_string[
+def _get_common_config_string[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -565,7 +565,7 @@ fn _get_common_config_string[
     )
 
 
-fn _maximize_tma_epi_pipeline_stages[
+def _maximize_tma_epi_pipeline_stages[
     a_type: DType, b_type: DType, c_type: DType
 ](
     block_tile_shape: IndexList[3],
@@ -642,7 +642,7 @@ struct MatmulConfig[
     var num_tma_epilogue_pipeline_stages: Int
     var epilogue_is_1d: Bool
 
-    fn __init__(
+    def __init__(
         out self,
         *,
         cta_group: Int = 2,
@@ -791,7 +791,7 @@ struct MatmulConfig[
         if case .Some(c_swizzle) = c_swizzle:
             self.c_swizzle = c_swizzle
 
-    fn swap_AB_type(
+    def swap_AB_type(
         self,
     ) -> MatmulConfig[Self.b_type, Self.a_type, Self.c_type, Self.transpose_b]:
         return MatmulConfig[
@@ -816,7 +816,7 @@ struct MatmulConfig[
             epilogue_is_1d=self.epilogue_is_1d,
         )
 
-    fn write_to[W: Writer](self, mut writer: W):
+    def write_to[W: Writer](self, mut writer: W):
         writer.write("SM100_" + String(self.gemm_kind) + "_")
         _write_common_config[W, Self.a_type, Self.c_type, Self.transpose_b](
             writer,
@@ -842,10 +842,10 @@ struct MatmulConfig[
             self.epilogue_is_1d,
         )
 
-    fn write_repr_to(self, mut writer: Some[Writer]):
+    def write_repr_to(self, mut writer: Some[Writer]):
         self.write_to(writer)
 
-    fn get_kernel_name(self) -> String:
+    def get_kernel_name(self) -> String:
         return (
             "SM100_"
             + String(self.gemm_kind)
@@ -875,7 +875,7 @@ struct MatmulConfig[
         )
 
 
-fn choose_config[
+def choose_config[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -960,7 +960,7 @@ fn choose_config[
     else:
 
         @inline(.always)
-        fn select_mma_mn(
+        def select_mma_mn(
             M: Int, N: Int, _swapAB: Bool = False
         ) {mut min_num_waves, mut mma_mn, mut swapAB, imm}:
             for bm in [64, 128]:
@@ -1068,7 +1068,7 @@ fn choose_config[
     return config
 
 
-fn build_sm100_matmul_configs[
+def build_sm100_matmul_configs[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -1128,7 +1128,7 @@ fn build_sm100_matmul_configs[
     return set^
 
 
-fn build_sm100_batched_matmul_configs[
+def build_sm100_batched_matmul_configs[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -1234,7 +1234,7 @@ struct BlockScaledMatmulConfig[
     # caller has; 2 gives a second, independent store-block pipeline.
     var num_epilogue_warpgroups: Int
 
-    fn __init__(
+    def __init__(
         out self,
         *,
         scaling_kind: UMMAKind,
@@ -1374,7 +1374,7 @@ struct BlockScaledMatmulConfig[
             self.num_pipeline_stages, self.k_group_size
         )
 
-    fn swap_AB_type(
+    def swap_AB_type(
         self,
     ) -> BlockScaledMatmulConfig[
         Self.b_type,
@@ -1410,7 +1410,7 @@ struct BlockScaledMatmulConfig[
             prefetch_tiles_n=self.prefetch_tiles_n,
         )
 
-    fn write_to[W: Writer](self, mut writer: W):
+    def write_to[W: Writer](self, mut writer: W):
         writer.write("SM100_block_scaled_" + String(self.gemm_kind) + "_")
         writer.write(self.scaling_kind, "_")
         writer.write("A_vec", self.vec_sf_size, "_")
@@ -1442,10 +1442,10 @@ struct BlockScaledMatmulConfig[
             self.register_based_epilogue,
         )
 
-    fn write_repr_to(self, mut writer: Some[Writer]):
+    def write_repr_to(self, mut writer: Some[Writer]):
         self.write_to(writer)
 
-    fn get_kernel_name(self) -> String:
+    def get_kernel_name(self) -> String:
         var name = String("SM100_block_scaled_" + String(self.gemm_kind) + "_")
         name += String(self.scaling_kind) + "_"
         name += _get_common_config_string[
@@ -1479,7 +1479,7 @@ struct BlockScaledMatmulConfig[
         return name
 
 
-fn choose_block_scaled_config[
+def choose_block_scaled_config[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -1559,7 +1559,7 @@ fn choose_block_scaled_config[
     else:
 
         @inline(.always)
-        fn select_mma_mn(
+        def select_mma_mn(
             M: Int, N: Int, _swapAB: Bool = False
         ) {mut min_num_waves, mut mma_mn, mut swapAB, imm}:
             var N_alignby64 = align_up(N, 64)
@@ -1655,7 +1655,7 @@ fn choose_block_scaled_config[
     )
 
 
-fn build_block_scaled_configs[
+def build_block_scaled_configs[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -1694,7 +1694,7 @@ fn build_block_scaled_configs[
     # Enumerate only MMA tiles the kernel accepts (its tile `constrained[]`):
     # one unsupported tile in this comptime-instantiated set fails the whole
     # compile; a shape with no matching config falls through to vendor.
-    fn _kernel_supported(cfg: config_t) {} -> Bool:
+    def _kernel_supported(cfg: config_t) {} -> Bool:
         var mma_m_ok = cfg.mma_shape[0] == (256 if cfg.cta_group == 2 else 128)
         return mma_m_ok and cfg.mma_shape[1] in (64, 128, 192, 256)
 
@@ -1715,7 +1715,7 @@ fn build_block_scaled_configs[
     return set^
 
 
-fn default_matmul_config_bf16_fp8[
+def default_matmul_config_bf16_fp8[
     a_type: DType,
     b_type: DType,
     c_type: DType,

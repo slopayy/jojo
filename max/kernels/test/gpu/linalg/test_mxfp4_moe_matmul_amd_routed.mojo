@@ -57,7 +57,7 @@ from linalg.matmul.gpu.amd import (
 
 
 @inline(.always)
-fn _fp4_nibble_to_fp32(nibble: UInt8) -> Float32:
+def _fp4_nibble_to_fp32(nibble: UInt8) -> Float32:
     """Decodes a 4-bit FP4 E2M1 nibble (lower 4 bits) to FP32."""
     var n = Int(nibble) & 0xF
     var sign = (n >> 3) & 1
@@ -73,7 +73,7 @@ fn _fp4_nibble_to_fp32(nibble: UInt8) -> Float32:
 
 
 @inline(.always)
-fn _fp4_byte_to_fp32_pair(byte: UInt8) -> Tuple[Float32, Float32]:
+def _fp4_byte_to_fp32_pair(byte: UInt8) -> Tuple[Float32, Float32]:
     """Returns the (low, high) FP32 values stored in a packed FP4 byte."""
     var low = _fp4_nibble_to_fp32(byte & UInt8(0xF))
     var high = _fp4_nibble_to_fp32((byte >> 4) & UInt8(0xF))
@@ -81,7 +81,7 @@ fn _fp4_byte_to_fp32_pair(byte: UInt8) -> Tuple[Float32, Float32]:
 
 
 @inline(.always)
-fn _e8m0_to_fp32(byte: UInt8) -> Float32:
+def _e8m0_to_fp32(byte: UInt8) -> Float32:
     """Decodes an E8M0 (exponent-only) byte to FP32. Byte 127 = 1.0."""
     var e = Int(byte)
     if e == 0:
@@ -98,7 +98,7 @@ fn _e8m0_to_fp32(byte: UInt8) -> Float32:
 comptime _MXFP4_GROUP: Int = 32  # elements per scale group
 
 
-fn cpu_routed_reference(
+def cpu_routed_reference(
     a: TileTensor[.uint8, ...],
     b: TileTensor[.uint8, ...],
     sfa: TileTensor[.uint8, ...],
@@ -169,7 +169,7 @@ fn cpu_routed_reference(
 # ===----------------------------------------------------------------------=== #
 
 
-fn build_pair_to_expert(
+def build_pair_to_expert(
     n_e: List[Int],
     expert_ids_input: List[Int],
     num_tokens: Int,
@@ -196,7 +196,7 @@ fn build_pair_to_expert(
     return p2e^
 
 
-fn build_routing_metadata(
+def build_routing_metadata(
     n_e: List[Int],
     expert_ids_input: List[Int],
     topk: Int,
@@ -236,7 +236,7 @@ fn build_routing_metadata(
 # ===----------------------------------------------------------------------=== #
 
 
-fn run_routed_test_case[
+def run_routed_test_case[
     topk: Int,
     num_experts: Int,
     N: Int,
@@ -520,7 +520,7 @@ fn run_routed_test_case[
 # ===----------------------------------------------------------------------=== #
 
 
-fn uniform_active(num_active: Int, n_per: Int) -> Tuple[List[Int], List[Int]]:
+def uniform_active(num_active: Int, n_per: Int) -> Tuple[List[Int], List[Int]]:
     """Each of the first `num_active` experts gets `n_per` (t, s) pairs."""
     var n_e = List[Int]()
     var ei = List[Int]()
@@ -530,7 +530,7 @@ fn uniform_active(num_active: Int, n_per: Int) -> Tuple[List[Int], List[Int]]:
     return (n_e^, ei^)
 
 
-fn imbalanced_active(counts: List[Int]) -> Tuple[List[Int], List[Int]]:
+def imbalanced_active(counts: List[Int]) -> Tuple[List[Int], List[Int]]:
     """Active experts at id 0..len(counts)-1 with the given per-expert counts.
     """
     var ei = List[Int]()
@@ -544,7 +544,7 @@ fn imbalanced_active(counts: List[Int]) -> Tuple[List[Int], List[Int]]:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_l1_single_active_expert(ctx: DeviceContext) raises:
+def test_l1_single_active_expert(ctx: DeviceContext) raises:
     var pair = uniform_active(num_active=1, n_per=64)
     run_routed_test_case[topk=1, num_experts=1, N=64, K=512](
         ctx,
@@ -554,7 +554,7 @@ fn test_l1_single_active_expert(ctx: DeviceContext) raises:
     )
 
 
-fn test_l1_underfilled_BM(ctx: DeviceContext) raises:
+def test_l1_underfilled_BM(ctx: DeviceContext) raises:
     var pair = uniform_active(num_active=8, n_per=1)
     run_routed_test_case[topk=1, num_experts=8, N=64, K=512](
         ctx,
@@ -564,7 +564,7 @@ fn test_l1_underfilled_BM(ctx: DeviceContext) raises:
     )
 
 
-fn test_l1_just_over_BM(ctx: DeviceContext) raises:
+def test_l1_just_over_BM(ctx: DeviceContext) raises:
     var pair = uniform_active(num_active=2, n_per=65)
     run_routed_test_case[topk=1, num_experts=2, N=64, K=512](
         ctx,
@@ -574,7 +574,7 @@ fn test_l1_just_over_BM(ctx: DeviceContext) raises:
     )
 
 
-fn test_l1_large_multi_block(ctx: DeviceContext) raises:
+def test_l1_large_multi_block(ctx: DeviceContext) raises:
     var pair = uniform_active(num_active=1, n_per=256)
     run_routed_test_case[topk=1, num_experts=1, N=64, K=512](
         ctx,
@@ -584,7 +584,7 @@ fn test_l1_large_multi_block(ctx: DeviceContext) raises:
     )
 
 
-fn test_l1_topk_8_fanout(ctx: DeviceContext) raises:
+def test_l1_topk_8_fanout(ctx: DeviceContext) raises:
     var pair = uniform_active(num_active=4, n_per=8)
     run_routed_test_case[topk=8, num_experts=4, N=64, K=512](
         ctx,
@@ -594,7 +594,7 @@ fn test_l1_topk_8_fanout(ctx: DeviceContext) raises:
     )
 
 
-fn test_l1_imbalanced(ctx: DeviceContext) raises:
+def test_l1_imbalanced(ctx: DeviceContext) raises:
     var counts = List[Int]()
     counts.append(100)
     counts.append(50)
@@ -609,7 +609,7 @@ fn test_l1_imbalanced(ctx: DeviceContext) raises:
     )
 
 
-fn test_l1_all_inactive(ctx: DeviceContext) raises:
+def test_l1_all_inactive(ctx: DeviceContext) raises:
     # Three sort blocks, all expert_ids=-1. Kernel should produce zero output.
     var n_e = List[Int]()
     var ei = List[Int]()
@@ -627,7 +627,7 @@ fn test_l1_all_inactive(ctx: DeviceContext) raises:
     )
 
 
-fn test_l1_mostly_inactive(ctx: DeviceContext) raises:
+def test_l1_mostly_inactive(ctx: DeviceContext) raises:
     # 8 sort blocks, only the middle one is active.
     var n_e = List[Int]()
     var ei = List[Int]()
@@ -642,7 +642,7 @@ fn test_l1_mostly_inactive(ctx: DeviceContext) raises:
     )
 
 
-fn test_l1_topk_2_fanout(ctx: DeviceContext) raises:
+def test_l1_topk_2_fanout(ctx: DeviceContext) raises:
     # topk=2 fan-out: each token visits 2 experts. With n_per=8 per active
     # slot and 4 active slots, total pairs = 32; num_tokens = 32/2 = 16.
     # Catches topk-specific bit-packing or c_row=t*topk+s arithmetic bugs
@@ -656,7 +656,7 @@ fn test_l1_topk_2_fanout(ctx: DeviceContext) raises:
     )
 
 
-fn test_l1_topk_4_fanout(ctx: DeviceContext) raises:
+def test_l1_topk_4_fanout(ctx: DeviceContext) raises:
     # topk=4 fan-out: each token visits 4 experts. 4 active × n_per=8 = 32
     # pairs, num_tokens = 32/4 = 8.
     var pair = uniform_active(num_active=4, n_per=8)
@@ -668,7 +668,7 @@ fn test_l1_topk_4_fanout(ctx: DeviceContext) raises:
     )
 
 
-fn test_l1_token_slot_minimal(ctx: DeviceContext) raises:
+def test_l1_token_slot_minimal(ctx: DeviceContext) raises:
     # TOKEN_SLOT (stage 2 / down): A is `[num_tokens*topk, K_BYTES]` with
     # per-slot rows. With topk=2 and 64 (t, s) pairs, num_tokens=32 and
     # A has 64 rows. Each slot must read a distinct A row.
@@ -687,7 +687,7 @@ fn test_l1_token_slot_minimal(ctx: DeviceContext) raises:
     )
 
 
-fn test_l1_token_slot_partial(ctx: DeviceContext) raises:
+def test_l1_token_slot_partial(ctx: DeviceContext) raises:
     # TOKEN_SLOT with sentinel rows: 2 experts × 65 (t, s) pairs spills
     # each expert to 2 sort blocks with 63 padded sentinels. The kernel
     # must skip the sentinels per-row in TOKEN_SLOT mode too.
@@ -706,7 +706,7 @@ fn test_l1_token_slot_partial(ctx: DeviceContext) raises:
     )
 
 
-fn test_l1_token_slot_topk4(ctx: DeviceContext) raises:
+def test_l1_token_slot_topk4(ctx: DeviceContext) raises:
     # TOKEN_SLOT with topk=4. 4 active × 8 = 32 pairs, num_tokens=8,
     # A has 32 rows. Catches t*topk+s arithmetic for higher topk.
     var pair = uniform_active(num_active=4, n_per=8)
@@ -724,7 +724,7 @@ fn test_l1_token_slot_topk4(ctx: DeviceContext) raises:
     )
 
 
-fn test_l1_non_identity_expert_ids(ctx: DeviceContext) raises:
+def test_l1_non_identity_expert_ids(ctx: DeviceContext) raises:
     # 4 active slots mapping to physical experts [10, 5, 20, 0].
     # Catches a kernel bug where it reads B from b_pre[slot] instead
     # of b_pre[expert_ids[slot]] (would only be invisible with identity
@@ -752,7 +752,7 @@ fn test_l1_non_identity_expert_ids(ctx: DeviceContext) raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_l2_kimi_decode_1user(ctx: DeviceContext) raises:
+def test_l2_kimi_decode_1user(ctx: DeviceContext) raises:
     var pair = uniform_active(num_active=8, n_per=1)
     run_routed_test_case[topk=8, num_experts=8, N=512, K=2048](
         ctx,
@@ -762,7 +762,7 @@ fn test_l2_kimi_decode_1user(ctx: DeviceContext) raises:
     )
 
 
-fn test_l2_kimi_decode_16user(ctx: DeviceContext) raises:
+def test_l2_kimi_decode_16user(ctx: DeviceContext) raises:
     var n_e = List[Int]()
     var ei = List[Int]()
     for e in range(49):
@@ -776,7 +776,7 @@ fn test_l2_kimi_decode_16user(ctx: DeviceContext) raises:
     )
 
 
-fn test_l2_kimi_decode_64user(ctx: DeviceContext) raises:
+def test_l2_kimi_decode_64user(ctx: DeviceContext) raises:
     var n_e = List[Int]()
     var ei = List[Int]()
     for e in range(49):
@@ -790,7 +790,7 @@ fn test_l2_kimi_decode_64user(ctx: DeviceContext) raises:
     )
 
 
-fn test_l2_kimi_prefill_scaled(ctx: DeviceContext) raises:
+def test_l2_kimi_prefill_scaled(ctx: DeviceContext) raises:
     var pair = uniform_active(num_active=49, n_per=40)
     run_routed_test_case[topk=8, num_experts=49, N=512, K=2048](
         ctx,
@@ -800,7 +800,7 @@ fn test_l2_kimi_prefill_scaled(ctx: DeviceContext) raises:
     )
 
 
-fn test_l2_gate_up_aspect(ctx: DeviceContext) raises:
+def test_l2_gate_up_aspect(ctx: DeviceContext) raises:
     var pair = uniform_active(num_active=8, n_per=8)
     run_routed_test_case[topk=8, num_experts=8, N=1024, K=512](
         ctx,
@@ -810,7 +810,7 @@ fn test_l2_gate_up_aspect(ctx: DeviceContext) raises:
     )
 
 
-fn test_l2_down_aspect(ctx: DeviceContext) raises:
+def test_l2_down_aspect(ctx: DeviceContext) raises:
     var pair = uniform_active(num_active=8, n_per=8)
     run_routed_test_case[topk=8, num_experts=8, N=512, K=1024](
         ctx,
@@ -825,7 +825,7 @@ fn test_l2_down_aspect(ctx: DeviceContext) raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_l3_kimi_gate_up_real(ctx: DeviceContext) raises:
+def test_l3_kimi_gate_up_real(ctx: DeviceContext) raises:
     var pair = uniform_active(num_active=8, n_per=1)
     run_routed_test_case[topk=8, num_experts=8, N=14336, K=4096](
         ctx,
@@ -835,7 +835,7 @@ fn test_l3_kimi_gate_up_real(ctx: DeviceContext) raises:
     )
 
 
-fn test_l3_kimi_down_real(ctx: DeviceContext) raises:
+def test_l3_kimi_down_real(ctx: DeviceContext) raises:
     var pair = uniform_active(num_active=8, n_per=1)
     run_routed_test_case[topk=8, num_experts=8, N=4096, K=7168](
         ctx,
@@ -850,7 +850,7 @@ fn test_l3_kimi_down_real(ctx: DeviceContext) raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn main() raises:
+def main() raises:
     var ctx = DeviceContext()
     comptime assert (
         ctx.default_device_info == MI355X

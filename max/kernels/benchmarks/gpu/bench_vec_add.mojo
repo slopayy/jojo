@@ -28,7 +28,7 @@ from internal_utils import update_bench_config_args
 from std.testing import assert_equal
 
 
-fn vec_func(
+def vec_func(
     in0: ImmPointer[Float32, ImmutAnyOrigin],
     in1: ImmPointer[Float32, ImmutAnyOrigin],
     output: MutPointer[Float32, MutAnyOrigin],
@@ -41,7 +41,7 @@ fn vec_func(
 
 
 @inline(.never)
-fn bench_vec_add(
+def bench_vec_add(
     mut b: Bench, *, block_dim: Int, length: Int, context: DeviceContext
 ) raises:
     comptime dtype = DType.float32
@@ -60,7 +60,7 @@ fn bench_vec_add(
     context.enqueue_copy(in1_device, in1_host)
 
     @inline(.always)
-    fn kernel_launch(ctx: DeviceContext) raises {mut out_device, imm}:
+    def kernel_launch(ctx: DeviceContext) raises {mut out_device, imm}:
         context.enqueue_function[vec_func](
             in0_device,
             in1_device,
@@ -71,7 +71,7 @@ fn bench_vec_add(
         )
 
     @inline(.always)
-    fn bench_func(mut b: Bencher) raises {imm}:
+    def bench_func(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, kernel_launch, context)
 
     b.bench_function(
@@ -91,7 +91,7 @@ fn bench_vec_add(
     _ = out_host^
 
 
-fn main() raises:
+def main() raises:
     comptime block_dim = get_defined_int["block_dim", 32]()
     var m = Bench()
     update_bench_config_args(m)

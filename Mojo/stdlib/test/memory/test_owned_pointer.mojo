@@ -28,12 +28,12 @@ from std.testing import (
 )
 
 
-fn test_basic_ref() raises:
+def test_basic_ref() raises:
     var b = OwnedPointer(1)
     assert_equal(1, b[])
 
 
-fn test_from_unsafe_pointer_constructor() raises:
+def test_from_unsafe_pointer_constructor() raises:
     var deleted = False
     var unsafe_ptr = alloc[ObservableDel[]]({count = 1}).unsafe_leak()
     unsafe_ptr.unsafe_write(
@@ -46,7 +46,7 @@ fn test_from_unsafe_pointer_constructor() raises:
     assert_true(deleted)
 
 
-fn test_owned_pointer_copy_constructor() raises:
+def test_owned_pointer_copy_constructor() raises:
     var b = OwnedPointer(1)
     var b2 = OwnedPointer(other=b)
 
@@ -56,7 +56,7 @@ fn test_owned_pointer_copy_constructor() raises:
     assert_false(b.ptr() == b2.ptr())
 
 
-fn test_copying_constructor() raises:
+def test_copying_constructor() raises:
     var v = ImplicitCopyOnly(1)
     var b = OwnedPointer(v)
 
@@ -64,7 +64,7 @@ fn test_copying_constructor() raises:
     assert_equal(b[].copy_count, 1)  # this should only ever require one copy
 
 
-fn test_explicitly_copying_constructor() raises:
+def test_explicitly_copying_constructor() raises:
     var v = ExplicitCopyOnly(1)
     var b = OwnedPointer(copy_value=v)
 
@@ -72,14 +72,14 @@ fn test_explicitly_copying_constructor() raises:
     assert_equal(b[].copy_count, 1)  # this should only ever require one copy
 
 
-fn test_moving_constructor() raises:
+def test_moving_constructor() raises:
     var v = MoveOnly[Int](1)
     var b = OwnedPointer(v^)
 
     assert_equal(b[].data, 1)
 
 
-fn test_basic_ref_mutate() raises:
+def test_basic_ref_mutate() raises:
     var b = OwnedPointer(1)
     assert_equal(1, b[])
 
@@ -88,7 +88,7 @@ fn test_basic_ref_mutate() raises:
     assert_equal(2, b[])
 
 
-fn test_multiple_refs() raises:
+def test_multiple_refs() raises:
     var b = OwnedPointer(1)
 
     var borrow1 = b[]
@@ -97,7 +97,7 @@ fn test_multiple_refs() raises:
     assert_equal(2, borrow1 + borrow2)
 
 
-fn test_basic_del() raises:
+def test_basic_del() raises:
     var deleted = False
     var b = OwnedPointer(ObservableDel(Pointer(to=deleted)))
 
@@ -108,13 +108,13 @@ fn test_basic_del() raises:
     assert_true(deleted)
 
 
-fn test_into_inner() raises:
+def test_into_inner() raises:
     var b = OwnedPointer(1)
     var v = b^.into_inner()
     assert_equal(1, v)
 
 
-fn test_moveinit() raises:
+def test_moveinit() raises:
     var deleted = False
     var b = OwnedPointer(ObservableDel(Pointer(to=deleted)))
     var p1 = Int(b.ptr())
@@ -130,7 +130,7 @@ fn test_moveinit() raises:
     _ = b2^
 
 
-fn test_unsafe_take_allocation() raises:
+def test_unsafe_take_allocation() raises:
     var deleted = False
 
     var owned_ptr = OwnedPointer(ObservableDel(Pointer(to=deleted)))
@@ -143,7 +143,7 @@ fn test_unsafe_take_allocation() raises:
     _ = OwnedPointer(unsafe_from_raw_pointer=ptr)
 
 
-fn test_owned_pointer_linear_type() raises:
+def test_owned_pointer_linear_type() raises:
     # An `OwnedPointer` holding a linear (non-`Deinitable`) element
     # has no implicit destructor, so it is consumed explicitly with
     # `into_inner()`.
@@ -167,12 +167,12 @@ fn test_owned_pointer_linear_type() raises:
     assert_equal(data3, 7)
 
 
-fn test_write_to() raises:
+def test_write_to() raises:
     check_write_to(OwnedPointer(42), expected="42", is_repr=False)
     check_write_to(OwnedPointer("hello"), expected="hello", is_repr=False)
 
 
-fn test_write_repr_to() raises:
+def test_write_repr_to() raises:
     check_write_to(
         OwnedPointer(42),
         expected="OwnedPointer[SIMD[DType.int, 1]](Int(42))",
@@ -185,5 +185,5 @@ fn test_write_repr_to() raises:
     )
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

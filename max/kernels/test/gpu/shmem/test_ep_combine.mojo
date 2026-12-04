@@ -38,14 +38,14 @@ from std.testing import assert_equal
 from std.utils.index import IndexList
 
 
-fn is_benchmark() -> Bool:
+def is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark":
             return True
     return False
 
 
-fn is_pressure_test() -> Bool:
+def is_pressure_test() -> Bool:
     for arg in argv():
         if arg == "--pressure-test":
             return True
@@ -53,7 +53,7 @@ fn is_pressure_test() -> Bool:
 
 
 @inline(.always)
-fn welford_update(
+def welford_update(
     mut mean: Float64, mut m2: Float64, count: Int, new_value: Float64
 ):
     var delta: Float64
@@ -64,7 +64,7 @@ fn welford_update(
     m2 += delta * delta2
 
 
-fn legalize_topk_ids[
+def legalize_topk_ids[
     n_experts: Int, top_k: Int
 ](topk_ids: Pointer[mut=True, Int32, _], n_tokens: Int):
     for tok_id in range(n_tokens):
@@ -72,7 +72,7 @@ fn legalize_topk_ids[
 
         # The top-k ids for a token should be unique. If not, we will assign a
         # random id to the duplicate id.
-        fn is_duplicate() {imm} -> Int:
+        def is_duplicate() {imm} -> Int:
             for i in range(top_k):
                 for j in range(i + 1, top_k):
                     if topk_ids_for_token[i] == topk_ids_for_token[j]:
@@ -85,7 +85,7 @@ fn legalize_topk_ids[
             duplicate_idx = is_duplicate()
 
 
-fn test_combine[
+def test_combine[
     hidden_size: Int,
     top_k: Int,
     n_experts: Int,
@@ -241,7 +241,7 @@ fn test_combine[
     @inline(.always)
     @__parameter
     @__copy_capture(output_2_tensor)
-    fn store_output_2[
+    def store_output_2[
         dtype: DType, rank: Int, width: SIMDLength, *, alignment: Int = 1
     ](coords: IndexList[rank], val: SIMD[dtype, width]):
         output_2_tensor.store[
@@ -270,7 +270,7 @@ fn test_combine[
     var e2e_stat_m2: Float64 = 0
 
     @inline(.always)
-    fn run_full_dispatch(ctx: DeviceContext) raises {var atomic_counter, imm}:
+    def run_full_dispatch(ctx: DeviceContext) raises {var atomic_counter, imm}:
         # the recv_buf ptrs and recv_count ptrs need to be passed in a InlinedArray
         var recv_buf_ptrs: Array[Pointer[UInt8, MutAnyOrigin], 1] = [recv_buf]
         var recv_count_ptrs: Array[Pointer[UInt64, MutAnyOrigin], 1] = [
@@ -305,7 +305,7 @@ fn test_combine[
         shmem_barrier_all_on_stream(ctx.stream())
 
     @inline(.always)
-    fn run_combine_async(ctx: DeviceContext) raises {var atomic_counter, imm}:
+    def run_combine_async(ctx: DeviceContext) raises {var atomic_counter, imm}:
         # the recv_buf ptrs and recv_count ptrs need to be passed in a InlinedArray
         var combine_recv_buf_ptrs: Array[Pointer[UInt8, MutAnyOrigin], 1] = [
             send_buf
@@ -328,7 +328,7 @@ fn test_combine[
         )
 
     @inline(.always)
-    fn run_combine_async_wait(
+    def run_combine_async_wait(
         ctx: DeviceContext,
     ) raises {var atomic_counter, imm}:
         ctx.enqueue_function(
@@ -343,7 +343,7 @@ fn test_combine[
         )
 
     @inline(.always)
-    fn run_e2e(ctx: DeviceContext) raises {imm}:
+    def run_e2e(ctx: DeviceContext) raises {imm}:
         run_combine_async(ctx)
         run_combine_async_wait(ctx)
 
@@ -439,7 +439,7 @@ fn test_combine[
     shmem_free(recv_count)
 
 
-fn main() raises:
+def main() raises:
     comptime test_gpu_counts = (8,)
 
     comptime for gpu_idx in range(len(test_gpu_counts)):

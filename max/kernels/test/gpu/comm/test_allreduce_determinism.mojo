@@ -69,12 +69,12 @@ comptime LEN_MID = 256 * 1024
 comptime LEN_LARGE = 2 * 1024 * 1024
 
 
-fn _elem_bits_u64[dtype: DType](x: Scalar[dtype]) -> UInt64:
+def _elem_bits_u64[dtype: DType](x: Scalar[dtype]) -> UInt64:
     """Reinterprets one float element's bits as a `UInt64` (zero-extended)."""
     return x.to_bits().cast[.uint64]()
 
 
-fn hash_output[
+def hash_output[
     dtype: DType
 ](p: MutPointer[Scalar[dtype], MutUntrackedOrigin], length: Int) -> UInt64:
     """Order-sensitive FNV-1a over a host buffer's element bit patterns.
@@ -88,7 +88,7 @@ fn hash_output[
     return acc
 
 
-fn hash_positive_control() raises -> None:
+def hash_positive_control() raises -> None:
     """Host-only positive control: the hash must detect a single-bit flip.
 
     Proves the hash mechanism has teeth without needing multiple GPUs, so it
@@ -115,7 +115,7 @@ fn hash_positive_control() raises -> None:
     print("hash positive control PASS (single-bit flip detected)")
 
 
-fn allreduce_determinism_test[
+def allreduce_determinism_test[
     dtype: DType, ngpus: Int
 ](list_of_ctx: List[DeviceContext], length: Int) raises -> None:
     """Runs `allreduce` `NUM_RERUNS` times on fixed inputs; asserts bit-stable.
@@ -273,7 +273,7 @@ fn allreduce_determinism_test[
         host_out[i].free()
 
 
-fn run_determinism_sweep() raises -> None:
+def run_determinism_sweep() raises -> None:
     """Sweeps (dtype, ngpus, length) covering both algorithm regimes."""
     comptime dtypes = (DType.bfloat16, DType.float32)
     comptime gpu_counts = (2, 4, 8)
@@ -295,7 +295,7 @@ fn run_determinism_sweep() raises -> None:
                 )
 
 
-fn main() raises:
+def main() raises:
     # Positive control runs on any GPU count (host-only): proves the hash
     # detects a flip, so a PASS below is not a placebo.
     hash_positive_control()

@@ -35,7 +35,7 @@ from wgmma_test_utils import _lhs_descriptor, _rhs_descriptor
 from std.testing import assert_almost_equal
 
 
-fn wgmma_kernel_rs[
+def wgmma_kernel_rs[
     ASmemLayout: TensorLayout,
     BSmemLayout: TensorLayout,
     a_type: DType,
@@ -141,7 +141,7 @@ fn wgmma_kernel_rs[
         ]()
 
 
-fn wgmma_kernel_ss[
+def wgmma_kernel_ss[
     ASmemLayout: TensorLayout,
     BSmemLayout: TensorLayout,
     a_type: DType,
@@ -228,7 +228,7 @@ fn wgmma_kernel_ss[
         ]()
 
 
-fn wgmma_bf16_bf16_f32[
+def wgmma_bf16_bf16_f32[
     M: Int, N: Int, K: Int, transpose_b: Bool = False, a_reg: Bool = False
 ](ctx: DeviceContext) raises:
     print(
@@ -318,7 +318,7 @@ fn wgmma_bf16_bf16_f32[
     _ = c_ref^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         wgmma_bf16_bf16_f32[64, 8, 16, True](ctx)
         wgmma_bf16_bf16_f32[64, 16, 16, True](ctx)

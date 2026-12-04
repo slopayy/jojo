@@ -50,7 +50,7 @@ from linalg.utils import (
 
 
 @inline(.always)
-fn _accumulate_chunk[
+def _accumulate_chunk[
     in_type: DType,
     a_layout: TensorLayout,
     w_layout: TensorLayout,
@@ -83,7 +83,7 @@ fn _accumulate_chunk[
 @__name(
     t"apple_gemv_{c_type}_{in_type}_m{tile_m}_r{rows_per_warp}_k{tile_k}_u{unroll}"
 )
-fn apple_gemv_kernel[
+def apple_gemv_kernel[
     c_type: DType,
     in_type: DType,
     c_layout: TensorLayout,
@@ -185,7 +185,7 @@ fn apple_gemv_kernel[
 
 
 @inline(.always)
-fn enqueue_apple_gemv_config[
+def enqueue_apple_gemv_config[
     c_type: DType,
     in_type: DType,
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
@@ -290,7 +290,7 @@ accumulators at half the unroll."""
 
 
 @inline(.always)
-fn apple_gemv_small_batch_supported(m: Int, k: Int) -> Bool:
+def apple_gemv_small_batch_supported(m: Int, k: Int) -> Bool:
     """Returns whether `_matmul_gpu` routes an `[m, k]` activation here.
 
     Measured on M5 Max with `bench_matmul.mojo` (`bench_gemv_apple.yaml`)
@@ -307,7 +307,7 @@ fn apple_gemv_small_batch_supported(m: Int, k: Int) -> Bool:
 
 
 @inline(.always)
-fn enqueue_apple_gemv[
+def enqueue_apple_gemv[
     c_type: DType,
     in_type: DType,
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),

@@ -521,35 +521,28 @@ def test_value_returned_immediately_needs_no_move() raises:
 # --- Raising and non-raising functions ---
 
 
-def dynamic_add(a, b):
-    return a + b
-
-
-fn raises_error() raises:
+# start-raises-error
+def raises_error() raises:
     raise Error("There was an error.")
+    # end-raises-error
 
 
-fn handle_error():
+# The page shows these alongside a third function that deliberately fails to
+# compile, so the block is marked `no-test` and only these two are here.
+def handle_error():
     try:
         raises_error()
     except e:
         print("Handled an error:", e)
 
 
-fn propagate_error() raises:
-    raises_error()
-
-
-def propagate_from_def():
+def propagate_error() raises:
     raises_error()
 
 
 def test_raises_error_propagates_its_message() raises:
-    assert_equal(Int(py=dynamic_add(2, 3)), 5)
     with assert_raises(contains="There was an error."):
         raises_error()
-    with assert_raises(contains="There was an error."):
-        propagate_from_def()
 
 
 def test_handle_error_swallows_the_error() raises:

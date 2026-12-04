@@ -21,7 +21,7 @@ from std.sys import default_accelerator
 from std.testing import assert_equal
 
 
-fn native_stream_ptr(
+def native_stream_ptr(
     stream: DeviceStream,
 ) raises -> OptionalPointer[NoneType, UntrackedOrigin[mut=True]]:
     comptime if default_accelerator().is_nvidia_gpu():
@@ -30,7 +30,7 @@ fn native_stream_ptr(
         return unsafe_cast[Type=NoneType](HIP(stream))
 
 
-fn scale_kernel(
+def scale_kernel(
     input: ImmPointer[Float32, ImmutAnyOrigin],
     output: MutPointer[Float32, MutAnyOrigin],
     n_dev: Int32,
@@ -44,7 +44,7 @@ fn scale_kernel(
     output[tid] = input[tid] * scale
 
 
-fn main() raises:
+def main() raises:
     print("Test create_external_stream.")
     comptime length = 256
     comptime scale = Float32(3.0)

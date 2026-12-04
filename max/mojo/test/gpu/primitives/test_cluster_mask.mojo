@@ -25,7 +25,7 @@ from std.testing import assert_equal, TestSuite
 from std.utils import Index
 
 
-fn test_axis0_masks() raises:
+def test_axis0_masks() raises:
     assert_equal(cluster_mask_base[Index(1, 1, 1), 0](), 0b1)
     assert_equal(cluster_mask_base[Index(2, 1, 1), 0](), 0b11)
     assert_equal(cluster_mask_base[Index(4, 2, 1), 0](), 0b1111)
@@ -33,14 +33,14 @@ fn test_axis0_masks() raises:
     assert_equal(cluster_mask_base[Index(4, 4, 1), 0](), 0b1111)
 
 
-fn test_axis1_masks() raises:
+def test_axis1_masks() raises:
     assert_equal(cluster_mask_base[Index(1, 1, 1), 1](), 0b1)
     assert_equal(cluster_mask_base[Index(4, 1, 1), 1](), 0b1)
     assert_equal(cluster_mask_base[Index(2, 2, 1), 1](), 0b101)
     assert_equal(cluster_mask_base[Index(4, 2, 1), 1](), 0b1_0001)
 
 
-fn test_axis1_masks_tall_clusters() raises:
+def test_axis1_masks_tall_clusters() raises:
     # cluster_shape[1] > 2 previously compounded the whole mask each
     # iteration, setting bits past the cluster size (0x1555 for (2, 4, 1))
     # which traps on device when used as a multicast mask.
@@ -51,5 +51,5 @@ fn test_axis1_masks_tall_clusters() raises:
     assert_equal(cluster_mask_base[Index(2, 8, 1), 1](), 0b0101_0101_0101_0101)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

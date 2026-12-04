@@ -145,7 +145,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var seed: Int
     var dist: Int  # value distribution (VD_*); ref-oracle only
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "batch_size=",
             self.batch_size,
@@ -171,7 +171,7 @@ struct CaseSpec(Copyable, Movable, Writable):
 # ===----------------------------------------------------------------------=== #
 
 
-fn derive_cache_lengths(spec: CaseSpec) -> List[Int]:
+def derive_cache_lengths(spec: CaseSpec) -> List[Int]:
     """Per-batch existing-cache lengths (== K-cache start positions)."""
     var out = List[Int]()
     var bs = spec.batch_size
@@ -192,7 +192,7 @@ fn derive_cache_lengths(spec: CaseSpec) -> List[Int]:
     return out^
 
 
-fn derive_seq_lens(spec: CaseSpec) -> List[Int]:
+def derive_seq_lens(spec: CaseSpec) -> List[Int]:
     """Per-batch new-token counts. ragged_q varies them in [1, seq_len]."""
     var out = List[Int]()
     var sl = max(1, spec.seq_len)
@@ -204,7 +204,7 @@ fn derive_seq_lens(spec: CaseSpec) -> List[Int]:
     return out^
 
 
-fn gen_specs(n: Int) -> List[CaseSpec]:
+def gen_specs(n: Int) -> List[CaseSpec]:
     """Generate `n` boundary-aware ragged QK-RMSNorm cases.
 
     The dominant axes are `max_cache_len` (the K-cache start position,
@@ -259,7 +259,7 @@ fn gen_specs(n: Int) -> List[CaseSpec]:
 # ===----------------------------------------------------------------------=== #
 
 
-fn fill_stable[
+def fill_stable[
     dtype: DType
 ](span: Span[mut=True, Scalar[dtype], _], dist: Int):
     """Fill with a finite, small-magnitude distribution (|x| ~ 0.5).
@@ -286,7 +286,7 @@ fn fill_stable[
 # ===----------------------------------------------------------------------=== #
 
 
-fn run_one_case(
+def run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False
 ) raises:
     seed(spec.seed)
@@ -537,7 +537,7 @@ fn run_one_case(
 # ===----------------------------------------------------------------------=== #
 
 
-fn _rms_ref(
+def _rms_ref(
     x: Span[Scalar[dtype], _],
     base: Int,
     gamma: HostBuffer[gamma_dtype],
@@ -560,7 +560,7 @@ fn _rms_ref(
         out_span[out_base + c] = (v * nf * g).cast[dtype]()
 
 
-fn _verify_ref(
+def _verify_ref(
     ctx: DeviceContext,
     cache_lengths: List[Int],
     seq_lens: List[Int],
@@ -656,7 +656,7 @@ fn _verify_ref(
 # ===----------------------------------------------------------------------=== #
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

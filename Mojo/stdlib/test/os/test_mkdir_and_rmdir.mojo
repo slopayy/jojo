@@ -18,7 +18,7 @@ from std.pathlib import Path
 from std.testing import TestSuite, assert_false, assert_raises, assert_true
 
 
-fn create_and_delete(path: String) raises:
+def create_and_delete(path: String) raises:
     # verify that the test dir does not exist before starting the test
     assert_false(
         exists(path),
@@ -34,7 +34,7 @@ fn create_and_delete(path: String) raises:
         std.os.rmdir(path)
 
 
-fn _test_mkdir_and_rmdir_str(path: String) raises:
+def _test_mkdir_and_rmdir_str(path: String) raises:
     try:
         std.os.rmdir(path)
     except:
@@ -54,7 +54,7 @@ fn _test_mkdir_and_rmdir_str(path: String) raises:
         std.os.rmdir(path)
 
 
-fn _test_mkdir_and_rmdir_path(path: Path) raises:
+def _test_mkdir_and_rmdir_path(path: Path) raises:
     try:
         std.os.rmdir(path)
     except:
@@ -73,7 +73,7 @@ fn _test_mkdir_and_rmdir_path(path: Path) raises:
         std.os.rmdir(path)
 
 
-fn _test_makedirs_and_removedirs(path: Path) raises:
+def _test_makedirs_and_removedirs(path: Path) raises:
     try:
         std.os.removedirs(path)
     except:
@@ -91,7 +91,7 @@ fn _test_makedirs_and_removedirs(path: Path) raises:
     std.os.removedirs(path)
 
 
-fn test_mkdir_mode() raises:
+def test_mkdir_mode() raises:
     var my_dir_path = Path("my_dir")
 
     assert_false(
@@ -113,7 +113,7 @@ fn test_mkdir_mode() raises:
         std.os.rmdir(my_dir_path)
 
 
-fn test_rmdir_not_empty() raises:
+def test_rmdir_not_empty() raises:
     var my_dir_path = Path("my_dir")
     var file_name = my_dir_path / "file.txt"
 
@@ -134,17 +134,17 @@ fn test_rmdir_not_empty() raises:
     assert_false(exists(my_dir_path), "Failed to remove dir")
 
 
-fn test_all_mkdir_and_rmdir() raises:
+def test_all_mkdir_and_rmdir() raises:
     _test_mkdir_and_rmdir_str("my_dir")
     _test_mkdir_and_rmdir_path(Path("my_dir"))
     if std.os.getenv("HOME") or std.os.getenv("USERPROFILE"):
         _test_mkdir_and_rmdir_path(Path("~/my_dir").expanduser())
 
 
-fn test_all_makedirs_and_removedirs() raises:
+def test_all_makedirs_and_removedirs() raises:
     _test_makedirs_and_removedirs(std.os.path.join("dir1", "dir2", "dir3"))
     _test_makedirs_and_removedirs(Path("dir1") / "dir2" / "dir3")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

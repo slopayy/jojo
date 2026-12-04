@@ -20,7 +20,7 @@ from max.gpu.host import DeviceBuffer, DeviceContext
 from std.testing import assert_almost_equal, assert_true
 
 
-fn p2p_copy_kernel(
+def p2p_copy_kernel(
     dst: MutPointer[Float32, MutAnyOrigin],
     src: ImmPointer[Float32, ImmutAnyOrigin],
     num_elements_dev: Int32,
@@ -32,7 +32,7 @@ fn p2p_copy_kernel(
         dst[tid] = src[tid]
 
 
-fn launch_p2p_copy_kernel(
+def launch_p2p_copy_kernel(
     ctx1: DeviceContext,
     dst_buf: DeviceBuffer[.float32],
     src_buf: DeviceBuffer[.float32],
@@ -54,7 +54,7 @@ fn launch_p2p_copy_kernel(
     ctx1.synchronize()
 
 
-fn main() raises:
+def main() raises:
     comptime log2_length = get_defined_int["log2_length", 20]()
     comptime assert log2_length > 0
     var length = 1 << log2_length

@@ -48,7 +48,7 @@ from linalg.matmul.gpu.apple.fp4_matmul import (
 )
 
 
-fn _fill_packed(
+def _fill_packed(
     packed: MutPointer[UInt8, _],
     scales: MutPointer[Float8_e4m3fn, _],
     npacked: Int,
@@ -71,7 +71,7 @@ fn _fill_packed(
         scales[i] = (Float32(v) * Float32(0.5)).cast[.float8_e4m3fn]()
 
 
-fn _bench_fp4_shape(
+def _bench_fp4_shape(
     m: Int, n: Int, k: Int, ctx: DeviceContext, warmup: Int = 20, hot: Int = 20
 ) raises:
     """Time fused W4A16 vs materialize+bf16 on one shape; report both + ratio.
@@ -129,7 +129,7 @@ fn _bench_fp4_shape(
 
     # --- fused: the cooperative-SMEM kernel directly (BM/BK by M, like the
     # dispatch: BM=128/BK=64 for M>=256, BM=64/BK=32 below). ---
-    fn _run_fused() raises {imm}:
+    def _run_fused() raises {imm}:
         if m >= 256:
             _launch_apple_fp4_matmul[
                 DType.float32, BM=128, BK=64, coalesce_scales=True
@@ -211,7 +211,7 @@ fn _bench_fp4_shape(
     _ = out_dev^
 
 
-fn main() raises:
+def main() raises:
     comptime if "metal" not in _accelerator_arch():
         print("SKIP: Apple GPU required")
         return

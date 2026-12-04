@@ -54,9 +54,7 @@ won't run at compile time:
 - File I/O.
 - Foreign function calls (for example, to external libraries).
 - Functions that can
-  [raise errors](/docs/manual/functions/#raising-and-non-raising-functions)
-  (declare compile-time helper functions with `fn`, which is non-raising by
-  default, rather than `def`, which implicitly `raises`).
+  [raise errors](/docs/manual/functions/#raising-and-non-raising-functions).
 
 In addition, the compiler can't run functions on the GPU. Compile-time
 functions in GPU code are actually run on the CPU.

@@ -21,7 +21,7 @@ from std.utils.numerics import FPUtils, max_finite
 comptime length = 1 << 12
 
 
-fn _scalb_ref[
+def _scalb_ref[
     dtype: DType
 ](x: Scalar[dtype], y: Scalar[dtype]) -> Scalar[dtype]:
     """Returns fdlibm/glibc `scalb` built on libm `ldexp`.
@@ -51,7 +51,7 @@ fn _scalb_ref[
     return r.cast[dtype]()
 
 
-fn _libm[dtype: DType](x: Scalar[dtype], y: Scalar[dtype]) -> Scalar[dtype]:
+def _libm[dtype: DType](x: Scalar[dtype], y: Scalar[dtype]) -> Scalar[dtype]:
     comptime if not CompilationTarget.is_linux():
         return _scalb_ref(x, y)
     comptime if dtype == .float64:
@@ -66,10 +66,10 @@ fn _libm[dtype: DType](x: Scalar[dtype], y: Scalar[dtype]) -> Scalar[dtype]:
 struct _Rng:
     var state: UInt64
 
-    fn __init__(out self, seed: UInt64):
+    def __init__(out self, seed: UInt64):
         self.state = seed
 
-    fn next(mut self) -> UInt64:
+    def next(mut self) -> UInt64:
         # splitmix64
         self.state += 0x9E3779B97F4A7C15
         var z = self.state
@@ -77,16 +77,16 @@ struct _Rng:
         z = (z ^ (z >> 27)) * 0x94D049BB133111EB
         return z ^ (z >> 31)
 
-    fn bits[dtype: DType](mut self) -> Scalar[dtype]:
+    def bits[dtype: DType](mut self) -> Scalar[dtype]:
         comptime nbits = 8 * size_of[dtype]()
         var v = self.next() >> UInt64(64 - nbits)
         return Scalar[dtype](from_bits=v.cast[FPUtils[dtype].integral_type]())
 
-    fn uniform(mut self) -> Float64:
+    def uniform(mut self) -> Float64:
         return Float64(self.next() >> 11) / Float64(1 << 53)
 
 
-fn _specials[dtype: DType]() -> List[Scalar[dtype]]:
+def _specials[dtype: DType]() -> List[Scalar[dtype]]:
     comptime IT = Scalar[FPUtils[dtype].integral_type]
     var big = max_finite[dtype]()
     var tiny = Scalar[dtype](from_bits=IT(1))
@@ -118,7 +118,7 @@ fn _specials[dtype: DType]() -> List[Scalar[dtype]]:
     ]
 
 
-fn _inputs[
+def _inputs[
     dtype: DType
 ](mode: Int, seed: UInt64) -> Tuple[List[Scalar[dtype]], List[Scalar[dtype]]]:
     """Special-value pairs, then `mode`-specific inputs.
@@ -158,7 +158,7 @@ fn _inputs[
     return (xs^, ys^)
 
 
-fn _run[dtype: DType]() raises where dtype.is_floating_point():
+def _run[dtype: DType]() raises where dtype.is_floating_point():
     comptime width = 4
     for mode in range(2):
         var inputs = _inputs[dtype](mode, UInt64(1234 + mode))
@@ -189,23 +189,23 @@ fn _run[dtype: DType]() raises where dtype.is_floating_point():
                     )
 
 
-fn test_float32() raises:
+def test_float32() raises:
     _run[.float32]()
 
 
-fn test_float64() raises:
+def test_float64() raises:
     _run[.float64]()
 
 
-fn test_float16() raises:
+def test_float16() raises:
     _run[.float16]()
 
 
-fn test_bfloat16() raises:
+def test_bfloat16() raises:
     _run[.bfloat16]()
 
 
-fn test_narrow_exponent_promotion() raises:
+def test_narrow_exponent_promotion() raises:
     # Exponents outside int16 must be handled after promotion to float32.
     comptime for dtype in [DType.float16, DType.bfloat16]:
         comptime assert dtype.is_floating_point()
@@ -225,7 +225,7 @@ fn test_narrow_exponent_promotion() raises:
             )
 
 
-fn test_scale_down_bits() raises:
+def test_scale_down_bits() raises:
     # Correct rounding, including ties and subnormal results, against `ldexp`
     # in float64 (exact for float32 operands) rounded once to float32.
     comptime shift = 24
@@ -248,7 +248,7 @@ fn test_scale_down_bits() raises:
         assert_equal(got.to_bits(), want.to_bits())
 
 
-fn test_narrow_f32_to_bf16_bits() raises:
+def test_narrow_f32_to_bf16_bits() raises:
     var state = UInt32(777)
     for i in range(600):
         state = state * 1664525 + 1013904223
@@ -265,5 +265,5 @@ fn test_narrow_f32_to_bf16_bits() raises:
             assert_equal(got.to_bits(), x.cast[.bfloat16]().to_bits())
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

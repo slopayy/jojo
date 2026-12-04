@@ -18,7 +18,7 @@ comptime tN = 4
 
 
 @inline(.always)
-fn mm_optimized(
+def mm_optimized(
     k: Int,
     a: UnsafePointer[Float32, _, address_space=.SHARED],
     lda: Int,
@@ -64,7 +64,7 @@ fn mm_optimized(
     return result
 
 
-fn main():
+def main():
     print("Figure 15.9 - Optimized mm function with register blocking")
     print(
         "This version improves register reuse and reduces shared memory"

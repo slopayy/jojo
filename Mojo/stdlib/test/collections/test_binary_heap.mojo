@@ -21,14 +21,14 @@ from std.testing.prop.strategy import List
 from std.collections import BinaryHeap
 
 
-fn _is_heap(self: BinaryHeap[_], start: Int, end: Int) -> Bool:
+def _is_heap(self: BinaryHeap[_], start: Int, end: Int) -> Bool:
     for idx in range(start * 2 + 1, end):
         if self._data[idx] > self._data[(idx - 1) // 2]:
             return False
     return True
 
 
-fn test_binary_heap() raises:
+def test_binary_heap() raises:
     var bheap = BinaryHeap[Int]()
     bheap.push(6)
     bheap.push(7)
@@ -37,8 +37,8 @@ fn test_binary_heap() raises:
     assert_equal(bheap.pop(), 6)
 
 
-fn test_binary_heap_heap_property() raises:
-    fn properties(forward: List[Int]) raises:
+def test_binary_heap_heap_property() raises:
+    def properties(forward: List[Int]) raises:
         var heap = BinaryHeap[Int]()
         for i in forward:
             heap.push(i)
@@ -52,7 +52,7 @@ fn test_binary_heap_heap_property() raises:
     PropTest().test[properties](List[Int].strategy(Int.strategy()))
 
 
-fn test_binary_heap_peek() raises:
+def test_binary_heap_peek() raises:
     var heap = BinaryHeap[Int]()
     heap.push(3)
     heap.push(1)
@@ -76,7 +76,7 @@ fn test_binary_heap_peek() raises:
     assert_equal(len(single), 1)
 
 
-fn test_binary_heap_clear() raises:
+def test_binary_heap_clear() raises:
     var heap = BinaryHeap[Int]()
     heap.push(3)
     heap.push(1)
@@ -102,7 +102,7 @@ fn test_binary_heap_clear() raises:
     assert_equal(len(heap), 0)
 
 
-fn test_binary_heap_sorted() raises:
+def test_binary_heap_sorted() raises:
     var heap = BinaryHeap[Int]()
     heap.push(1)
     assert_true(_is_heap(heap, 0, len(heap)))
@@ -123,7 +123,7 @@ fn test_binary_heap_sorted() raises:
     assert_equal(len(heap), 0)
 
 
-fn test_binary_heap_reverse_sorted() raises:
+def test_binary_heap_reverse_sorted() raises:
     var heap = BinaryHeap[Int]()
     heap.push(5)
     assert_true(_is_heap(heap, 0, len(heap)))
@@ -144,7 +144,7 @@ fn test_binary_heap_reverse_sorted() raises:
     assert_equal(len(heap), 0)
 
 
-fn test_binary_heap_copy() raises:
+def test_binary_heap_copy() raises:
     var heap = BinaryHeap[Int]()
     heap.push(1)
     heap.push(2)
@@ -168,5 +168,5 @@ fn test_binary_heap_copy() raises:
     assert_equal(len(heap2), 0)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

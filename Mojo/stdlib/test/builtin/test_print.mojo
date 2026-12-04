@@ -20,11 +20,11 @@ from std.utils import IndexList
 
 
 @inline(.always)
-fn _assert_error[T: Writable](msg: T, loc: SourceLocation) -> Error:
+def _assert_error[T: Writable](msg: T, loc: SourceLocation) -> Error:
     return Error(loc.prefix(String("AssertionError: ", msg)))
 
 
-fn _assert_equal_error(
+def _assert_equal_error(
     lhs: String, rhs: String, msg: String, loc: SourceLocation
 ) -> Error:
     var err = (
@@ -44,18 +44,18 @@ struct PrintChecker(Movable):
     var call_location: SourceLocation
 
     @inline(.always)
-    fn __init__(out self) raises:
+    def __init__(out self) raises:
         self.tmp = NamedTemporaryFile("rw")
         self.call_location = call_location()
         self.cursor = 0
 
-    fn __enter__(var self) -> Self:
+    def __enter__(var self) -> Self:
         return self^
 
-    fn stream(self) -> RawFileDescriptor:
+    def stream(self) -> RawFileDescriptor:
         return RawFileDescriptor(self.tmp._file_handle)
 
-    fn check_line(mut self, expected: String, msg: String = "") raises:
+    def check_line(mut self, expected: String, msg: String = "") raises:
         print(end="", file=self.stream(), flush=True)
         _ = self.tmp.seek(self.cursor)
         var contents = self.tmp.read()
@@ -68,7 +68,7 @@ struct PrintChecker(Movable):
             )
         self.cursor += result.byte_length() + 1
 
-    fn check_line_starts_with(
+    def check_line_starts_with(
         mut self, prefix: String, msg: String = ""
     ) raises:
         print(end="", file=self.stream(), flush=True)
@@ -90,7 +90,7 @@ struct PrintChecker(Movable):
         self.cursor += result.byte_length() + 1
 
 
-fn test_print() raises:
+def test_print() raises:
     with PrintChecker() as checker:
         print("Hello", file=checker.stream())
         checker.check_line("Hello")
@@ -129,7 +129,7 @@ fn test_print() raises:
         checker.check_line("Hello world")
 
 
-fn test_print_end() raises:
+def test_print_end() raises:
     # Test string literals
     with PrintChecker() as checker:
         print("Hello", end=" World\n", file=checker.stream())
@@ -142,7 +142,7 @@ fn test_print_end() raises:
         checker.check_line("StartEnd")
 
 
-fn test_print_sep() raises:
+def test_print_sep() raises:
     # Test string literals
     with PrintChecker() as checker:
         print("a", "b", "c", sep="/", file=checker.stream())
@@ -158,5 +158,5 @@ fn test_print_sep() raises:
         checker.check_line("1:2")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

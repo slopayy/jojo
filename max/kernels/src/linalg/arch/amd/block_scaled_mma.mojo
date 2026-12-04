@@ -38,10 +38,10 @@ struct CDNA4F8F6F4MatrixFormat(Equatable, TrivialRegisterPassable):
     comptime FLOAT6_E3M2 = Self(3)  # MXFP6 E3M2
     comptime FLOAT4_E2M1 = Self(4)  # MXFP4 E2M1
 
-    fn __init__(out self, value: Int):
+    def __init__(out self, value: Int):
         self._value = Int32(value)
 
-    fn __init__(out self, mx_format: MXFormat):
+    def __init__(out self, mx_format: MXFormat):
         """Maps a vendor-neutral MX element format onto this CDNA4 selector.
 
         Written out rather than passing the value through, so the neutral type's
@@ -64,10 +64,10 @@ struct CDNA4F8F6F4MatrixFormat(Equatable, TrivialRegisterPassable):
             case _:
                 abort("invalid MX format")
 
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
-    fn bits_per_element(self) -> Int:
+    def bits_per_element(self) -> Int:
         """Returns how many bits one operand element occupies.
 
         Note this is the *payload* width, not the fragment width: 32 FP6
@@ -89,7 +89,7 @@ struct CDNA4F8F6F4MatrixFormat(Equatable, TrivialRegisterPassable):
             return 4
         abort("invalid matrix format")
 
-    fn simd_width(self) -> SIMDLength:
+    def simd_width(self) -> SIMDLength:
         """Returns the operand fragment width, in bytes, this format expects.
 
         FP6 holds only 24 payload bytes, but 24 is not a power of two, so
@@ -113,7 +113,7 @@ struct CDNA4F8F6F4MatrixFormat(Equatable, TrivialRegisterPassable):
 
 
 @inline(.always)
-fn cdna4_block_scaled_mfma[
+def cdna4_block_scaled_mfma[
     a_scale_byte_index: Int32,
     b_scale_byte_index: Int32,
     a_matrix_format: CDNA4F8F6F4MatrixFormat,

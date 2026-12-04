@@ -68,7 +68,7 @@ from linalg.fp4_utils import decode_e2m1_to_f16, NVFP4_SF_VECTOR_SIZE
 
 
 @__name(t"fp4_gemv_{c_type}")
-fn fp4_gemv_kernel[
+def fp4_gemv_kernel[
     c_type: DType,
     c_layout: TensorLayout,
     a_layout: TensorLayout,
@@ -165,7 +165,7 @@ fn fp4_gemv_kernel[
 
 
 @inline(.always)
-fn enqueue_apple_fp4_gemv[
+def enqueue_apple_fp4_gemv[
     c_type: DType = .float32,
 ](
     c: TileTensor[mut=True, c_type, ...],

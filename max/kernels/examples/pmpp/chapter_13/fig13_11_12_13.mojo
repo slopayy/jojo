@@ -20,12 +20,12 @@ from std.memory import unsafe_stack_allocation
 from std.math import min, max
 
 
-fn ceildiv(a: Int, b: Int) -> Int:
+def ceildiv(a: Int, b: Int) -> Int:
     """Ceiling division."""
     return (a + b - 1) // b
 
 
-fn co_rank(
+def co_rank(
     k: Int,
     A: UnsafePointer[Int32, _],
     m: Int,
@@ -65,7 +65,7 @@ fn co_rank(
             return i
 
 
-fn co_rank_shared(
+def co_rank_shared(
     k: Int,
     A: UnsafePointer[Int32, _, address_space=.SHARED],
     m: Int,
@@ -105,7 +105,7 @@ fn co_rank_shared(
             return i
 
 
-fn merge_sequential(
+def merge_sequential(
     A: UnsafePointer[Int32, _],
     m: Int,
     B: UnsafePointer[Int32, _],
@@ -146,7 +146,7 @@ fn merge_sequential(
         j += 1
 
 
-fn merge_sequential_shared(
+def merge_sequential_shared(
     A: UnsafePointer[Int32, _, address_space=.SHARED],
     m: Int,
     B: UnsafePointer[Int32, _, address_space=.SHARED],
@@ -187,7 +187,7 @@ fn merge_sequential_shared(
         j += 1
 
 
-fn merge_tiled_kernel(
+def merge_tiled_kernel(
     A: UnsafePointer[Int32, ImmutAnyOrigin],
     m_dev: Int32,
     B: UnsafePointer[Int32, ImmutAnyOrigin],
@@ -323,7 +323,7 @@ fn merge_tiled_kernel(
         barrier()
 
 
-fn cpu_merge(
+def cpu_merge(
     A: UnsafePointer[Int32, _],
     m: Int,
     B: UnsafePointer[Int32, _],
@@ -364,7 +364,7 @@ fn cpu_merge(
         j += 1
 
 
-fn main() raises:
+def main() raises:
     var m = 10000
     var n = 10000
     var total = m + n

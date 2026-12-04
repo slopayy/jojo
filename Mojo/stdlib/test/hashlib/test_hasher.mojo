@@ -23,17 +23,17 @@ from std.testing import TestSuite
 struct DummyHasher(Defaultable, Hasher):
     var _dummy_value: UInt64
 
-    fn __init__(out self):
+    def __init__(out self):
         self._dummy_value = 0
 
-    fn update(mut self, data: ImmSpan[Byte, _]):
+    def update(mut self, data: ImmSpan[Byte, _]):
         for i in range(len(data)):
             self._dummy_value += data[i].cast[.uint64]()
 
-    fn _update_with_simd(mut self, value: SIMD[_, _]):
+    def _update_with_simd(mut self, value: SIMD[_, _]):
         self._dummy_value += value.cast[.uint64]().reduce_add()
 
-    fn finish(self) -> UInt64:
+    def finish(self) -> UInt64:
         return self._dummy_value
 
 
@@ -42,14 +42,14 @@ struct SomeHashableStruct(Hashable, ImplicitlyCopyable):
     var _value: Int64
 
 
-fn test_hasher() raises:
+def test_hasher() raises:
     var hasher = DummyHasher()
     var hashable = SomeHashableStruct(42)
     hashable.__hash__(hasher)
     assert_equal(hasher.finish(), 42)
 
 
-fn test_hash_with_hasher() raises:
+def test_hash_with_hasher() raises:
     var hashable = SomeHashableStruct(10)
     assert_equal(hash[DummyHasher](hashable), 10)
 
@@ -59,12 +59,12 @@ struct ComplexHashableStruct(Hashable):
     var _value1: SomeHashableStruct
     var _value2: SomeHashableStruct
 
-    fn __hash__[H: Hasher](self, mut hasher: H):
+    def __hash__[H: Hasher](self, mut hasher: H):
         self._value1.__hash__(hasher)
         self._value2.__hash__(hasher)
 
 
-fn test_complex_hasher() raises:
+def test_complex_hasher() raises:
     var hasher = DummyHasher()
     var hashable = ComplexHashableStruct(
         SomeHashableStruct(42), SomeHashableStruct(10)
@@ -73,7 +73,7 @@ fn test_complex_hasher() raises:
     assert_equal(hasher.finish(), 52)
 
 
-fn test_complex_hash_with_hasher() raises:
+def test_complex_hash_with_hasher() raises:
     var hashable = ComplexHashableStruct(
         SomeHashableStruct(42), SomeHashableStruct(10)
     )
@@ -86,7 +86,7 @@ struct ComplexHashableStructWithList(Hashable):
     var _value2: SomeHashableStruct
     var _value3: List[UInt8]
 
-    fn __hash__[H: Hasher](self, mut hasher: H):
+    def __hash__[H: Hasher](self, mut hasher: H):
         self._value1.__hash__(hasher)
         self._value2.__hash__(hasher)
         # This is okay because self is passed as read-only so the pointer will
@@ -103,7 +103,7 @@ struct ComplexHashableStructWithListAndWideSIMD(Hashable):
     var _value3: List[UInt8]
     var _value4: SIMD[.uint32, 4]
 
-    fn __hash__[H: Hasher](self, mut hasher: H):
+    def __hash__[H: Hasher](self, mut hasher: H):
         self._value1.__hash__(hasher)
         self._value2.__hash__(hasher)
         # This is okay because self is passed as read-only so the pointer will
@@ -114,7 +114,7 @@ struct ComplexHashableStructWithListAndWideSIMD(Hashable):
         self._value4.__hash__(hasher)
 
 
-fn test_update_with_bytes() raises:
+def test_update_with_bytes() raises:
     var hasher = DummyHasher()
     var hashable = ComplexHashableStructWithList(
         SomeHashableStruct(42), SomeHashableStruct(10), [UInt8(1), 2, 3]
@@ -128,7 +128,7 @@ comptime _hash_with_hasher = hash[
 ]
 
 
-fn test_with_ahasher() raises:
+def test_with_ahasher() raises:
     var hashable1 = ComplexHashableStructWithList(
         SomeHashableStruct(42), SomeHashableStruct(10), [UInt8(1), 2, 3]
     )
@@ -144,7 +144,7 @@ fn test_with_ahasher() raises:
     assert_equal(hash_value, 1754891767834419861)
 
 
-fn test_hash_hashable_with_hasher_types() raises:
+def test_hash_hashable_with_hasher_types() raises:
     assert_equal(_hash_with_hasher(DType.uint64), 6529703120343940753)
     assert_equal(_hash_with_hasher(StaticString("")), 11583516797109448887)
     assert_equal(_hash_with_hasher(String()), 11583516797109448887)
@@ -158,5 +158,5 @@ fn test_hash_hashable_with_hasher_types() raises:
     assert_equal(_hash_with_hasher(Path("/tmp")), 16491058316913697698)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

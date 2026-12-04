@@ -44,7 +44,7 @@ from std.math import cos, fma, log, pi, sin, sqrt, mulwide
 from std.memory import bitcast
 
 
-fn _mulhilow(a: UInt32, b: UInt32) -> SIMD[.uint32, 2]:
+def _mulhilow(a: UInt32, b: UInt32) -> SIMD[.uint32, 2]:
     var res = mulwide(a, b)
     return bitcast[.uint32, 2](res)
 
@@ -64,7 +64,7 @@ struct Random[rounds: Int = 10](Copyable):
     var _key: SIMD[.uint32, 2]
     var _counter: SIMD[.uint32, 4]
 
-    fn __init__(
+    def __init__(
         out self,
         *,
         seed: UInt64 = 0x3D30F19CD101,
@@ -84,7 +84,7 @@ struct Random[rounds: Int = 10](Copyable):
         )
 
     @inline(.always)
-    fn step(mut self) -> SIMD[.uint32, 4]:
+    def step(mut self) -> SIMD[.uint32, 4]:
         """Generate 4 random 32-bit unsigned integers.
 
         Returns:
@@ -103,7 +103,7 @@ struct Random[rounds: Int = 10](Copyable):
         return res
 
     @inline(.always)
-    fn step_uniform(mut self) -> SIMD[.float32, 4]:
+    def step_uniform(mut self) -> SIMD[.float32, 4]:
         """Generate 4 random floating point numbers uniformly distributed in [0,1).
 
         Returns:
@@ -114,7 +114,7 @@ struct Random[rounds: Int = 10](Copyable):
         return (self.step() & 0x7FFFFFFF).cast[.float32]() * SCALE
 
     @inline(.always)
-    fn step_uniform_unbiased(mut self) -> SIMD[.float32, 4]:
+    def step_uniform_unbiased(mut self) -> SIMD[.float32, 4]:
         """Generate 4 uniform float32 values in (0, 1), unbiased.
 
         Uses all 32 raw bits of each Philox output via the conversion
@@ -136,7 +136,7 @@ struct Random[rounds: Int = 10](Copyable):
         )
 
     @inline(.always)
-    fn _incrn(mut self, n: Int64):
+    def _incrn(mut self, n: Int64):
         """Increment the internal counter by n.
 
         Args:
@@ -165,7 +165,7 @@ struct Random[rounds: Int = 10](Copyable):
 
     @inline(.always)
     @staticmethod
-    fn _single_round(
+    def _single_round(
         counter: SIMD[.uint32, 4], key: SIMD[.uint32, 2]
     ) -> SIMD[.uint32, 4]:
         """Perform a single round of the Philox mixing function.
@@ -204,7 +204,7 @@ struct NormalRandom[rounds: Int = 10](Copyable):
 
     var _rng: Random[Self.rounds]
 
-    fn __init__(
+    def __init__(
         out self,
         *,
         seed: UInt64 = 0x3D30F19CD101,
@@ -222,7 +222,7 @@ struct NormalRandom[rounds: Int = 10](Copyable):
             seed=seed, subsequence=subsequence, offset=offset
         )
 
-    fn step_normal(
+    def step_normal(
         mut self, mean: Float32 = 0.0, stddev: Float32 = 1.0
     ) -> SIMD[.float32, 8]:
         """Generate 8 normally distributed random numbers using Box-Muller transform.
@@ -251,7 +251,7 @@ struct NormalRandom[rounds: Int = 10](Copyable):
         return z0.join(z1)
 
     @inline(.always)
-    fn step_normal_4(
+    def step_normal_4(
         mut self, mean: Float32 = 0.0, stddev: Float32 = 1.0
     ) -> SIMD[.float32, 4]:
         """Generate 4 normal floats from a single Philox step.

@@ -61,7 +61,7 @@ from nn.normalization import rms_norm_gpu
 from std.math import rsqrt
 
 
-fn _launch_norm[
+def _launch_norm[
     in_dtype: DType,
     num_cols: Int,
     epsilon: Float32,
@@ -85,13 +85,13 @@ fn _launch_norm[
     @inline(.always)
     @__copy_capture(in_buf)
     @__parameter
-    fn input_fn[width: Int](coords: Coord) -> SIMD[in_dtype, width]:
+    def input_fn[width: Int](coords: Coord) -> SIMD[in_dtype, width]:
         return in_buf.raw_load[width=width](in_buf.layout(coords))
 
     @inline(.always)
     @__copy_capture(out_buf)
     @__parameter
-    fn output_fn[
+    def output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[in_dtype, width]) -> None:
         out_buf.raw_store[width=width, alignment=alignment](
@@ -108,7 +108,7 @@ fn _launch_norm[
     ](Coord(local_rows, num_cols), gamma, ctx)
 
 
-fn _verify_results[
+def _verify_results[
     in_dtype: DType,
     ngpus: Int,
     num_cols: Int,
@@ -492,7 +492,7 @@ fn _verify_results[
     _ = accum^
 
 
-fn bench_reducescatter_rmsnorm[
+def bench_reducescatter_rmsnorm[
     in_dtype: DType,
     ngpus: Int,
     num_cols: Int,
@@ -691,11 +691,11 @@ fn bench_reducescatter_rmsnorm[
 
     # ===== Variant 1: reduce-scatter only -> t_RS =====
     @inline(.always)
-    fn bench_rs_iter(
+    def bench_rs_iter(
         mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {mut in_bufs, imm}:
         @inline(.always)
-        fn call_fn(
+        def call_fn(
             ctx_inner: DeviceContext, cache_iter: Int
         ) raises {mut in_bufs, imm}:
             comptime for _j in range(ngpus):
@@ -721,13 +721,13 @@ fn bench_reducescatter_rmsnorm[
 
     # ===== Variant 2: standalone RMSNorm on a cold shard -> t_norm(shard) =====
     @inline(.always)
-    fn bench_norm_cold_iter(
+    def bench_norm_cold_iter(
         mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {imm}:
         var local_rows = config.rank_units(ctx_idx)
 
         @inline(.always)
-        fn call_fn(ctx_inner: DeviceContext, cache_iter: Int) raises {imm}:
+        def call_fn(ctx_inner: DeviceContext, cache_iter: Int) raises {imm}:
             if local_rows > 0:
                 _launch_norm[in_dtype, num_cols, epsilon, weight_offset_f32](
                     cold_ptrs[ctx_idx],
@@ -749,13 +749,13 @@ fn bench_reducescatter_rmsnorm[
 
     # ===== Variant 3: RS then RMSNorm on the live RS output -> t_chained =====
     @inline(.always)
-    fn bench_chained_iter(
+    def bench_chained_iter(
         mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {mut in_bufs, imm}:
         var local_rows = config.rank_units(ctx_idx)
 
         @inline(.always)
-        fn call_fn(
+        def call_fn(
             ctx_inner: DeviceContext, cache_iter: Int
         ) raises {mut in_bufs, imm}:
             comptime for _j in range(ngpus):
@@ -791,11 +791,11 @@ fn bench_reducescatter_rmsnorm[
 
     # ===== Variant 4: fused reduce-scatter + RMSNorm kernel -> t_fused =====
     @inline(.always)
-    fn bench_fused_iter(
+    def bench_fused_iter(
         mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {mut in_bufs, imm}:
         @inline(.always)
-        fn call_fn(
+        def call_fn(
             ctx_inner: DeviceContext, cache_iter: Int
         ) raises {mut in_bufs, imm}:
             comptime for _j in range(ngpus):
@@ -831,13 +831,13 @@ fn bench_reducescatter_rmsnorm[
     # dispatch auto-routes on per-rank shard size (fused below
     # `RS_NORM_FUSE_THRESHOLD`, two-launch above).
     @inline(.always)
-    fn bench_dispatch_iter(
+    def bench_dispatch_iter(
         mut bench: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {imm}:
         var local_rows = config.rank_units(ctx_idx)
 
         @inline(.always)
-        fn call_fn(ctx_inner: DeviceContext, cache_iter: Int) raises {imm}:
+        def call_fn(ctx_inner: DeviceContext, cache_iter: Int) raises {imm}:
             # Local views: `{var}` cannot copy `Array[TileTensor, …]`, and
             # `{imm}` nested under `{mut in_bufs}` aliases.
             var in_bufs = Array[InTensorType, ngpus](uninitialized=True)
@@ -850,7 +850,7 @@ fn bench_reducescatter_rmsnorm[
                 )
 
             @inline(.always)
-            fn two_launch() raises {imm}:
+            def two_launch() raises {imm}:
                 reducescatter[dtype=in_dtype, ngpus=ngpus, axis=0](
                     in_bufs, out_shards, rank_sigs, ctx_inner, my_rank=ctx_idx
                 )
@@ -913,7 +913,7 @@ fn bench_reducescatter_rmsnorm[
     _ = gamma_host^
 
 
-fn main() raises:
+def main() raises:
     comptime in_dtype = get_defined_dtype["in_dtype", .bfloat16]()
     comptime quantize = get_defined_bool["quantize", False]()
     comptime num_gpus = get_defined_int["num_gpus", 4]()

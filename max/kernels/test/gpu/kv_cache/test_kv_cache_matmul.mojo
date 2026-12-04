@@ -40,7 +40,7 @@ comptime kv_params_llama3 = KVCacheStaticParams(num_heads=8, head_size=128)
 comptime llama_num_q_heads = 32
 
 
-fn execute_fused_qkv_matmul[
+def execute_fused_qkv_matmul[
     num_q_heads: Int, dtype: DType, kv_params: KVCacheStaticParams
 ](
     batch_size: Int,
@@ -228,7 +228,7 @@ fn execute_fused_qkv_matmul[
                 )
 
 
-fn execute_fused_matmul_suite(ctx: DeviceContext) raises:
+def execute_fused_matmul_suite(ctx: DeviceContext) raises:
     comptime dtypes = (DType.float32, DType.bfloat16)
 
     comptime for dtype_idx in range(2):
@@ -259,7 +259,7 @@ fn execute_fused_matmul_suite(ctx: DeviceContext) raises:
             ](bs, 1, 1024, tg_cache_sizes, 4, 0, ctx)
 
 
-fn main() raises:
+def main() raises:
     seed(42)
     with DeviceContext() as ctx:
         execute_fused_matmul_suite(ctx)

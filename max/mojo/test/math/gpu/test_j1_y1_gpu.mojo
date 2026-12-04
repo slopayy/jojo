@@ -27,7 +27,7 @@ comptime UnaryFn = def[fn_dtype: DType, fn_width: SIMDLength](
 ) thin -> SIMD[fn_dtype, fn_width] where fn_dtype.is_floating_point()
 
 
-fn _input[dtype: DType](i: Int) -> Scalar[dtype]:
+def _input[dtype: DType](i: Int) -> Scalar[dtype]:
     """Builds a dense linear sweep, a log-spaced sweep of both signs up to
     the dtype's range, and special values."""
     comptime num_linear = 4000
@@ -73,7 +73,7 @@ fn _input[dtype: DType](i: Int) -> Scalar[dtype]:
     return Scalar[dtype](specials[j])
 
 
-fn _ulp[dtype: DType](v: Float64) -> Float64:
+def _ulp[dtype: DType](v: Float64) -> Float64:
     """Returns the spacing of `dtype` values in the binade of `v`, in float64;
     below the normal range it is the smallest subnormal."""
     comptime mant = FPUtils[dtype].mantissa_width()
@@ -82,7 +82,7 @@ fn _ulp[dtype: DType](v: Float64) -> Float64:
     return ldexp(Float64(1), Int32(max(e, emin) - mant))
 
 
-fn _err_ulp[
+def _err_ulp[
     dtype: DType
 ](got: Scalar[dtype], want: Scalar[dtype], x: Scalar[dtype]) -> Float64:
     """Returns |got - want| in `dtype` ulps of max(|want|, envelope).
@@ -103,7 +103,7 @@ fn _err_ulp[
     return abs(g - w) / _ulp[dtype](scale)
 
 
-fn _check[
+def _check[
     dtype: DType, math_fn: UnaryFn, libm_name: StaticString
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     comptime pack_size = simd_width_of[dtype, target=ctx.target]()
@@ -127,7 +127,7 @@ fn _check[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=length)
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -180,7 +180,7 @@ fn _check[
     )
 
 
-fn _check_all[
+def _check_all[
     math_fn: UnaryFn, libm_name: StaticString
 ](ctx: DeviceContext) raises:
     _check[.float32, math_fn, libm_name](ctx)
@@ -190,17 +190,17 @@ fn _check_all[
         _check[.float64, math_fn, libm_name](ctx)
 
 
-fn test_j1() raises:
+def test_j1() raises:
     with DeviceContext() as ctx:
         _check_all[j1, "j1"](ctx)
 
 
-fn test_y1() raises:
+def test_y1() raises:
     with DeviceContext() as ctx:
         _check_all[y1, "y1"](ctx)
 
 
-fn _check_infinities[dtype: DType]() raises where dtype.is_floating_point():
+def _check_infinities[dtype: DType]() raises where dtype.is_floating_point():
     # The limits at both infinities are +0 (the comparison against libm
     # above cannot see the sign of a zero); y1 is undefined below 0.
     var pos_zero = Scalar[dtype](0).to_bits()
@@ -210,10 +210,10 @@ fn _check_infinities[dtype: DType]() raises where dtype.is_floating_point():
     assert_true(isnan(y1(-inf[dtype]())))
 
 
-fn test_j1_y1_infinities() raises:
+def test_j1_y1_infinities() raises:
     _check_infinities[.float32]()
     _check_infinities[.float64]()
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

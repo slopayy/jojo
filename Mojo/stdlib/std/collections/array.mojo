@@ -61,7 +61,7 @@ from std.traits import (
 # ===-----------------------------------------------------------------------===#
 
 
-fn _array_construction_checks[length: Int]():
+def _array_construction_checks[length: Int]():
     """Checks if the properties in `Array` are valid.
 
     Validity right now is just ensuring the number of elements is > 0.
@@ -101,10 +101,10 @@ struct _ArrayIter[
     var src: Pointer[Array[Self.T, Self.length], Self.origin]
 
     @inline(.always)
-    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self.copy()
 
-    fn __next__(
+    def __next__(
         mut self,
     ) raises StopIteration -> ref[Self.origin] Self.Element:
         comptime if Self.forward:
@@ -119,7 +119,7 @@ struct _ArrayIter[
             return self.src[][self.index]
 
     @inline(.always)
-    fn bounds(self) -> Tuple[Int, Optional[Int]]:
+    def bounds(self) -> Tuple[Int, Optional[Int]]:
         var iter_len: Int
 
         comptime if Self.forward:
@@ -146,7 +146,7 @@ struct _ArrayIterOwned[T: Movable & Deinitable, length: Int](
     var _array: Array[Self.T, Self.length]
     var _index: Int
 
-    fn __init__(out self, var array: Array[Self.T, Self.length]):
+    def __init__(out self, var array: Array[Self.T, Self.length]):
         """Consume an array and create an iterator over its elements.
 
         Args:
@@ -155,7 +155,7 @@ struct _ArrayIterOwned[T: Movable & Deinitable, length: Int](
         self._array = array^
         self._index = 0
 
-    fn __init__(out self, *, deinit move: Self):
+    def __init__(out self, *, deinit move: Self):
         """Move constructor that handles partially consumed array storage.
 
         After partial iteration some array slots are uninitialized, so
@@ -175,7 +175,7 @@ struct _ArrayIterOwned[T: Movable & Deinitable, length: Int](
         )
 
     @inline(.always)
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         # Move fields out of self so we can manage their lifetimes.
         var idx = self._index
         var array = self._array^
@@ -191,10 +191,10 @@ struct _ArrayIterOwned[T: Movable & Deinitable, length: Int](
         forget_deinit(array^)
 
     @inline(.always)
-    fn __iter__(var self) -> Self.IteratorOwnedType:
+    def __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
-    fn __next__(mut self) raises StopIteration -> Self.Element:
+    def __next__(mut self) raises StopIteration -> Self.Element:
         if self._index >= Self.length:
             raise StopIteration()
         self._index += 1
@@ -205,7 +205,7 @@ struct _ArrayIterOwned[T: Movable & Deinitable, length: Int](
         )
 
     @inline(.always)
-    fn bounds(self) -> Tuple[Int, Optional[Int]]:
+    def bounds(self) -> Tuple[Int, Optional[Int]]:
         var remaining = Self.length - self._index
         return (remaining, {remaining})
 
@@ -323,7 +323,7 @@ struct Array[T: AnyType, length: Int](
     ) = _ArrayIterOwned[Self.T, Self.length]
     """The owned iterator type for this array."""
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ) where conforms_to(Self.T, DevicePassable) and conforms_to(
         Self.T, Copyable
@@ -340,7 +340,7 @@ struct Array[T: AnyType, length: Int](
         encoder.encode_array(self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         """Gets the name of the host type (the one implementing this trait).
 
         Returns:
@@ -359,7 +359,7 @@ struct Array[T: AnyType, length: Int](
     # ===------------------------------------------------------------------===#
 
     @inline(.always)
-    fn __init__(out self, *, uninitialized: Bool):
+    def __init__(out self, *, uninitialized: Bool):
         """Create an Array with uninitialized memory.
 
         Args:
@@ -381,7 +381,7 @@ struct Array[T: AnyType, length: Int](
         _array_construction_checks[Self.length]()
         __mlir_op.`lit.ownership.mark_initialized`(__get_mvalue_as_litref(self))
 
-    fn __init__(
+    def __init__(
         out self,
         *,
         var unsafe_assume_initialized: Array[MaybeUninit[Self.T], Self.length],
@@ -412,7 +412,7 @@ struct Array[T: AnyType, length: Int](
         std.memory.forget_deinit(unsafe_assume_initialized^)
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
     ) where conforms_to(Self.T, Defaultable):
         """Constructs an array with each element set to its default value.
@@ -432,7 +432,7 @@ struct Array[T: AnyType, length: Int](
             )
 
     @inline(.always)
-    fn __init__(out self, *, fill: Self.T) where conforms_to(Self.T, Copyable):
+    def __init__(out self, *, fill: Self.T) where conforms_to(Self.T, Copyable):
         """Constructs an array where each element is initialized to the supplied
         value.
 
@@ -448,7 +448,7 @@ struct Array[T: AnyType, length: Int](
         self = Self(fill_with=lambda (_i: Int) -> Self.T: fill.copy())
 
     @inline(.always)
-    fn __init__(out self, *, fill_with_unrolled: Some[def[Int]() -> Self.T]):
+    def __init__(out self, *, fill_with_unrolled: Some[def[Int]() -> Self.T]):
         """Constructs an array by calling `fill_with_unrolled[i]()` for each
         index `i`.
 
@@ -479,7 +479,7 @@ struct Array[T: AnyType, length: Int](
             )
 
     @inline(.always)
-    fn __init__(out self, *, fill_with: Some[def(Int) -> Self.T]):
+    def __init__(out self, *, fill_with: Some[def(Int) -> Self.T]):
         """Constructs an array by calling `fill_with(i)` for each index `i`.
 
         Args:
@@ -539,7 +539,7 @@ struct Array[T: AnyType, length: Int](
                 )
                 ptr = ptr.unsafe_offset(1)
 
-    fn __init__[
+    def __init__[
         *, __literal_size__: Int
     ](
         out self: Array[Self.T, __literal_size__],
@@ -583,7 +583,7 @@ struct Array[T: AnyType, length: Int](
         elems^._annihilate()
 
     @staticmethod
-    fn _byte_size_favors_field_copy() -> Bool:
+    def _byte_size_favors_field_copy() -> Bool:
         """Returns whether `Self`'s total byte size favors a direct field
         copy over `unsafe_uninit_{copy,move}_n`.
 
@@ -598,7 +598,7 @@ struct Array[T: AnyType, length: Int](
         return size_of[Self.T]() * Self.length <= TRIVIAL_FAST_PATH_MAX_BYTES
 
     @stable(since="1.0")
-    fn __init__(out self, *, copy: Self) where conforms_to(Self.T, Copyable):
+    def __init__(out self, *, copy: Self) where conforms_to(Self.T, Copyable):
         """Copy constructs the array from another array.
 
         Args:
@@ -622,7 +622,7 @@ struct Array[T: AnyType, length: Int](
             )
 
     @stable(since="1.0")
-    fn __init__(
+    def __init__(
         out self, *, deinit move: Self
     ) where conforms_to(Self.T, Movable):
         """Move constructs the array from another array.
@@ -646,13 +646,13 @@ struct Array[T: AnyType, length: Int](
             )
 
     @stable(since="1.0")
-    fn __deinit__(
+    def __deinit__(
         deinit self,
     ) where conforms_to(Self.T, Deinitable):
         """Destroys the array's elements."""
         Span(self).unsafe_deinit_elements()
 
-    fn deinit_with(deinit self, deinit_func: Some[def(var Self.T)], /):
+    def deinit_with(deinit self, deinit_func: Some[def(var Self.T)], /):
         """Consumes this array and deinitializes its elements using the provided
         closure.
 
@@ -679,7 +679,7 @@ struct Array[T: AnyType, length: Int](
 
     @stable(since="1.0")
     @inline(.always)
-    fn __getitem__(ref self, idx: Int, /) -> ref[self] Self.T:
+    def __getitem__(ref self, idx: Int, /) -> ref[self] Self.T:
         """Gets a reference to the element at the given index.
 
         Args:
@@ -696,7 +696,7 @@ struct Array[T: AnyType, length: Int](
         return self._unchecked_get(idx)
 
     @inline(.always)
-    fn __getitem__(ref self, idx: Some[Indexer]) -> ref[self] Self.T:
+    def __getitem__(ref self, idx: Some[Indexer]) -> ref[self] Self.T:
         """Gets a reference to the element at the given index.
 
         Args:
@@ -722,7 +722,7 @@ struct Array[T: AnyType, length: Int](
         return self._unchecked_get(idx)
 
     @inline(.always)
-    fn __getitem__(
+    def __getitem__(
         ref self, slc: ContiguousSlice, /
     ) -> Span[Self.T, origin_of(self)]:
         """Gets a span over the elements at the specified slice positions.
@@ -752,7 +752,7 @@ struct Array[T: AnyType, length: Int](
 
     @stable(since="1.0")
     @inline(.always)
-    fn __getitem_param__[idx: Int, /](ref self) -> ref[self] Self.T:
+    def __getitem_param__[idx: Int, /](ref self) -> ref[self] Self.T:
         """Gets a reference to the element at the given index with compile-time
         bounds checking.
 
@@ -782,7 +782,7 @@ struct Array[T: AnyType, length: Int](
         return self._unchecked_get(materialize[idx]())
 
     @inline(.always)
-    fn __getitem_param__[
+    def __getitem_param__[
         idx: Some[Indexer & Deinitable]
     ](ref self) -> ref[self] Self.T:
         """Gets a reference to the element at the given index with compile-time
@@ -816,7 +816,7 @@ struct Array[T: AnyType, length: Int](
         return self._unchecked_get(materialize[idx]())
 
     @inline(.always)
-    fn _unchecked_get(ref self, idx: Some[Indexer]) -> ref[self] Self.T:
+    def _unchecked_get(ref self, idx: Some[Indexer]) -> ref[self] Self.T:
         var ptr = __mlir_op.`pop.array.gep`(
             Pointer(to=self._array)._get_kgen_pointer(),
             index(idx).__mlir_index__(),
@@ -824,7 +824,7 @@ struct Array[T: AnyType, length: Int](
         return Pointer[_, origin_of(self)](_mlir_value=ptr)[]
 
     @inline(.always)
-    fn concat(
+    def concat(
         deinit self,
         deinit rhs: Array[Self.T, _],
         out result: Array[Self.T, Self.length + rhs.length],
@@ -865,7 +865,7 @@ struct Array[T: AnyType, length: Int](
     # ===------------------------------------------------------------------=== #
 
     @inline(.always)
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         """Returns the length of the array.
 
         Returns:
@@ -885,7 +885,7 @@ struct Array[T: AnyType, length: Int](
         return Self.length
 
     @stable(since="1.0")
-    fn __eq__(self, other: Self) -> Bool where conforms_to(Self.T, Equatable):
+    def __eq__(self, other: Self) -> Bool where conforms_to(Self.T, Equatable):
         """Compares two arrays for equality.
 
         Args:
@@ -903,7 +903,7 @@ struct Array[T: AnyType, length: Int](
         return True
 
     @stable(since="1.0")
-    fn __ne__(self, other: Self) -> Bool where conforms_to(Self.T, Equatable):
+    def __ne__(self, other: Self) -> Bool where conforms_to(Self.T, Equatable):
         """Compares two arrays for inequality.
 
         Args:
@@ -918,7 +918,7 @@ struct Array[T: AnyType, length: Int](
         return False
 
     @inline(.always)
-    fn _compare(
+    def _compare(
         self, other: Self
     ) -> Int where conforms_to(Self.T, Comparable):
         """Lexicographically three-way compares this array to another.
@@ -942,7 +942,7 @@ struct Array[T: AnyType, length: Int](
         return 0
 
     @inline(.always)
-    fn __lt__(self, other: Self) -> Bool where conforms_to(Self.T, Comparable):
+    def __lt__(self, other: Self) -> Bool where conforms_to(Self.T, Comparable):
         """Compares two arrays lexicographically for less-than ordering.
 
         Args:
@@ -955,7 +955,7 @@ struct Array[T: AnyType, length: Int](
         return self._compare(other) < 0
 
     @inline(.always)
-    fn __le__(self, other: Self) -> Bool where conforms_to(Self.T, Comparable):
+    def __le__(self, other: Self) -> Bool where conforms_to(Self.T, Comparable):
         """Compares two arrays lexicographically for less-than-or-equal
         ordering.
 
@@ -968,7 +968,7 @@ struct Array[T: AnyType, length: Int](
         return self._compare(other) <= 0
 
     @inline(.always)
-    fn __gt__(self, other: Self) -> Bool where conforms_to(Self.T, Comparable):
+    def __gt__(self, other: Self) -> Bool where conforms_to(Self.T, Comparable):
         """Compares two arrays lexicographically for greater-than ordering.
 
         Args:
@@ -981,7 +981,7 @@ struct Array[T: AnyType, length: Int](
         return self._compare(other) > 0
 
     @inline(.always)
-    fn __ge__(self, other: Self) -> Bool where conforms_to(Self.T, Comparable):
+    def __ge__(self, other: Self) -> Bool where conforms_to(Self.T, Comparable):
         """Compares two arrays lexicographically for greater-than-or-equal
         ordering.
 
@@ -993,7 +993,7 @@ struct Array[T: AnyType, length: Int](
         """
         return self._compare(other) >= 0
 
-    fn __hash__[
+    def __hash__[
         H: Hasher
     ](self, mut hasher: H) where conforms_to(Self.T, Hashable):
         """Hashes the elements of the array using the given hasher.
@@ -1012,7 +1012,7 @@ struct Array[T: AnyType, length: Int](
     # ===------------------------------------------------------------------===#
 
     @inline(.always)
-    fn unsafe_get(ref self, idx: Some[Indexer]) -> ref[self] Self.T:
+    def unsafe_get(ref self, idx: Some[Indexer]) -> ref[self] Self.T:
         """Gets a reference to an element without bounds checking.
 
         Args:
@@ -1043,7 +1043,7 @@ struct Array[T: AnyType, length: Int](
 
     @inline(.always)
     @stable(since="1.0")
-    fn unsafe_ptr[
+    def unsafe_ptr[
         origin: Origin, address_space: AddressSpace, //
     ](ref[origin, address_space] self) -> Pointer[
         Self.T, origin, address_space=address_space
@@ -1086,7 +1086,7 @@ struct Array[T: AnyType, length: Int](
 
     @inline(.always)
     @stable(since="1.0")
-    fn __contains__(
+    def __contains__(
         self, value: Self.T
     ) -> Bool where conforms_to(Self.T, Equatable):
         """Tests if a value is present in the array using the `in` operator.
@@ -1121,14 +1121,14 @@ struct Array[T: AnyType, length: Int](
     # String representation
     # ===-------------------------------------------------------------------===#
 
-    fn _write_self_to[
+    def _write_self_to[
         f: def(Self.T, mut Some[Writer]) thin
     ](self, mut writer: Some[Writer]) where conforms_to(Self.T, Writable):
         var index = 0
 
         var self_ptr = Pointer(to=self)
 
-        fn iterate(
+        def iterate(
             mut w: Some[Writer],
         ) raises StopIteration {mut index, self_ptr}:
             if index >= Self.length:
@@ -1139,7 +1139,7 @@ struct Array[T: AnyType, length: Int](
         fmt.write_sequence_to(writer, iterate)
         _ = index
 
-    fn write_to(
+    def write_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.T, Writable):
         """Writes the Array representation to a Writer.
@@ -1149,7 +1149,7 @@ struct Array[T: AnyType, length: Int](
         """
         self._write_self_to[f=fmt.write_to[Self.T]](writer)
 
-    fn write_repr_to(
+    def write_repr_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.T, Writable):
         """Writes the repr representation of this Array to a Writer.
@@ -1160,7 +1160,7 @@ struct Array[T: AnyType, length: Int](
 
         var self_ptr = Pointer(to=self)
 
-        fn write_fields(mut w: Some[Writer]) {self_ptr}:
+        def write_fields(mut w: Some[Writer]) {self_ptr}:
             self_ptr[]._write_self_to[f=fmt.write_repr_to[Self.T]](w)
 
         fmt.FormatStruct(writer, "Array").params(
@@ -1169,7 +1169,7 @@ struct Array[T: AnyType, length: Int](
         ).fields(write_fields)
 
     # TODO(MOCO-4308): Remove redundant 'Movable' constraint
-    fn __iter__(
+    def __iter__(
         var self,
     ) -> Self.IteratorOwnedType where conforms_to(Self.T, Movable & Deinitable):
         """Consume the array and return an iterator over its elements.
@@ -1179,7 +1179,7 @@ struct Array[T: AnyType, length: Int](
         """
         return Self.IteratorOwnedType(self^)
 
-    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         """Iterate over elements of the array, returning immutable references.
 
         Returns:
@@ -1192,7 +1192,7 @@ struct Array[T: AnyType, length: Int](
         return {0, Pointer(to=self)}
 
     # TODO(MSTDL-2390): Remove `Copyable` constraint once we have better iter traits.
-    fn __reversed__(
+    def __reversed__(
         ref self,
     ) -> _ArrayIter[
         Self.T,
@@ -1213,7 +1213,7 @@ struct Array[T: AnyType, length: Int](
         )
 
     @inline(.always)
-    fn repeat[
+    def repeat[
         n: Int
     ](
         deinit self,

@@ -50,7 +50,7 @@ from std.testing import assert_almost_equal, assert_equal
 from std.utils import Index, IndexList
 
 
-fn run_fused_qk_rms_norm_rope[
+def run_fused_qk_rms_norm_rope[
     dtype: DType,
     head_size: Int,
     rope_dim: Int,
@@ -312,7 +312,7 @@ fn run_fused_qk_rms_norm_rope[
     )
 
     @inline(.always)
-    fn q_input_fn[
+    def q_input_fn[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var q_in_tt} -> SIMD[dtype, width]:
         return q_in_tt.load[width=width](Coord(Index(token, head, col)))
@@ -411,7 +411,7 @@ fn run_fused_qk_rms_norm_rope[
     _ = freqs_device^
 
 
-fn run_fused_dual_qk_rms_norm_rope[
+def run_fused_dual_qk_rms_norm_rope[
     dtype: DType,
     head_size: Int,
     rope_dim: Int,
@@ -758,13 +758,13 @@ fn run_fused_dual_qk_rms_norm_rope[
 
     @inline(.always)
     @inline(.always)
-    fn main_q_input_fn[
+    def main_q_input_fn[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var q_main_in_tt} -> SIMD[dtype, width]:
         return q_main_in_tt.load[width=width](Coord(Index(token, head, col)))
 
     @inline(.always)
-    fn index_q_input_fn[
+    def index_q_input_fn[
         width: Int, alignment: Int
     ](token: Int, head: Int, col: Int) {var q_index_in_tt} -> SIMD[
         dtype, width
@@ -1061,7 +1061,7 @@ fn run_fused_dual_qk_rms_norm_rope[
     _ = index_kv_fused_device^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         run_fused_qk_rms_norm_rope[
             DType.bfloat16,

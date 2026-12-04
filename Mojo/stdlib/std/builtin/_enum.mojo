@@ -61,7 +61,7 @@ from std.traits import (
 
 
 @doc_hidden
-fn __enum_discriminant_dtype(num_cases: Int) -> DType:
+def __enum_discriminant_dtype(num_cases: Int) -> DType:
     """Returns the `!kgen.variant` discriminant type for `num_cases` cases."""
     if num_cases <= 256:
         return DType.uint8
@@ -71,7 +71,7 @@ fn __enum_discriminant_dtype(num_cases: Int) -> DType:
 
 
 @doc_hidden
-fn __enum_payload_consists_of[Case: AnyType, *Ts: Movable]() -> Bool:
+def __enum_payload_consists_of[Case: AnyType, *Ts: Movable]() -> Bool:
     """Returns whether elements of types `Ts` build a payload of type `Case`:
     the elements of a `Tuple`, the value itself for one payload type, nothing
     for `NoneType`."""
@@ -136,11 +136,11 @@ struct __EnumStorage[case_types: _MLIR.KGENParamListType[AnyType]](
     ]
 
     @inline(.always)
-    fn __init__(out self, *, unsafe_uninitialized: Tuple[]):
+    def __init__(out self, *, unsafe_uninitialized: Tuple[]):
         __mlir_op.`lit.ownership.mark_initialized`(__get_mvalue_as_litref(self))
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self, *, copy: Self
     ) where Self._Cases.all_conforms_to[Copyable]():
         self = Self(unsafe_uninitialized=())
@@ -155,7 +155,7 @@ struct __EnumStorage[case_types: _MLIR.KGENParamListType[AnyType]](
                 self.payload_ptr[i]().unsafe_write(copy=copy.payload_ptr[i]()[])
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self, *, deinit move: Self
     ) where Self._Cases.all_conforms_to[Movable]():
         self = Self(unsafe_uninitialized=())
@@ -169,7 +169,7 @@ struct __EnumStorage[case_types: _MLIR.KGENParamListType[AnyType]](
                 )
 
     @inline(.always)
-    fn __deinit__(deinit self) where Self._Cases.all_conforms_to[Deinitable]():
+    def __deinit__(deinit self) where Self._Cases.all_conforms_to[Deinitable]():
         var discriminant = self._discriminant()
         comptime for i in range(Self._Cases.length):
             comptime assert conforms_to(Self._Cases()[i], Deinitable)
@@ -177,7 +177,7 @@ struct __EnumStorage[case_types: _MLIR.KGENParamListType[AnyType]](
                 self.payload_ptr[i]().unsafe_deinit_pointee()
 
     @inline(.nodebug)
-    fn _discriminant(ref self) -> ref[self] Self._Discriminant:
+    def _discriminant(ref self) -> ref[self] Self._Discriminant:
         var discr_ptr = __mlir_op.`pop.variant.discr_gep`[
             _type=__mlir_type[
                 `!kgen.pointer<scalar<`,
@@ -190,7 +190,7 @@ struct __EnumStorage[case_types: _MLIR.KGENParamListType[AnyType]](
         ).unsafe_bitcast[Self._Discriminant]()[]
 
     @inline(.nodebug)
-    fn get_discriminant(self) -> Int:
+    def get_discriminant(self) -> Int:
         """Returns the index of the active case.
 
         Returns:
@@ -199,7 +199,7 @@ struct __EnumStorage[case_types: _MLIR.KGENParamListType[AnyType]](
         return Int(self._discriminant())
 
     @inline(.nodebug)
-    fn payload_ptr[
+    def payload_ptr[
         id: Int
     ](ref self) -> Pointer[Self._Cases()[id], origin_of(self)]:
         """Returns a pointer to the payload of case `id`.
@@ -226,7 +226,7 @@ trait __Enum(EnumLike):
     field; the two `EnumLike` methods read it and `__enum_init` writes it."""
 
     @inline(.always)
-    fn __get_enum_storage(
+    def __get_enum_storage(
         ref self,
     ) -> ref[self] __EnumStorage[Self._enum_case_types]:
         """Returns the storage field, the enum's only field."""
@@ -242,7 +242,7 @@ trait __Enum(EnumLike):
 
     @staticmethod
     @inline(.always)
-    fn __enum_init[
+    def __enum_init[
         id: Int, Case: AnyType, *Ts: Movable
     ](var *payload: *Ts, out result: Self):
         """Constructs the value of case `id`, whose payload type is `Case`,
@@ -297,13 +297,13 @@ trait __Enum(EnumLike):
             # own storage.
             var elements = slot.unsafe_bitcast[Tuple[*Ts]]()
 
-            fn init_element[i: Int](var element: Ts[i]) {elements}:
+            def init_element[i: Int](var element: Ts[i]) {elements}:
                 Pointer(to=elements[][i]).unsafe_write(element^)
 
             payload^.consume_elements(init_element)
         elif Ts.length == 1:
 
-            fn init_value[i: Int](var value: Ts[i]) {slot}:
+            def init_value[i: Int](var value: Ts[i]) {slot}:
                 slot.unsafe_bitcast[Ts[i]]().unsafe_write(value^)
 
             payload^.consume_elements(init_value)
@@ -311,11 +311,11 @@ trait __Enum(EnumLike):
             slot.unsafe_bitcast[NoneType]().unsafe_write(None)
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         return self.__get_enum_storage().get_discriminant()
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id

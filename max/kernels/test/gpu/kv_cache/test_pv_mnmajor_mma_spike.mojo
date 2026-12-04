@@ -159,7 +159,7 @@ form.)
 """
 
 
-fn cpu_pv_naive[
+def cpu_pv_naive[
     o_type: DType, ab_type: DType, M: Int, N: Int, K: Int
 ](
     O: TileTensor[
@@ -184,7 +184,7 @@ fn cpu_pv_naive[
 
 @__llvm_arg_metadata(p_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(v_tma_op, `nvvm.grid_constant`)
-fn pv_mma_kernel[
+def pv_mma_kernel[
     ab_type: DType,
     c_type: DType,
     p_tile_shape: Coord,
@@ -406,7 +406,7 @@ fn pv_mma_kernel[
                     )
 
 
-fn run_pv_spike[
+def run_pv_spike[
     use_native_mn: Bool,
     swizzle_mode: TensorMapSwizzle = TensorMapSwizzle.SWIZZLE_128B,
     M: Int = 64,
@@ -598,7 +598,7 @@ fn run_pv_spike[
     _ = o_ref^
 
 
-fn _print_layouts[mn: Int, k: Int]():
+def _print_layouts[mn: Int, k: Int]():
     """Host-side diagnostic: dump current vs native mn-major layouts, their
     derived SBO/LBO, and per-MMA_K offsets so the descriptor pairing can be
     debugged without guessing. Everything is evaluated at comptime and only
@@ -627,7 +627,7 @@ fn _print_layouts[mn: Int, k: Int]():
     print("mn=0,k=8   cur=", cur_k8, " nat=", nat_k8)
 
 
-fn main() raises:
+def main() raises:
     comptime if not default_accelerator().is_nvidia_gpu():
         return
     with DeviceContext() as ctx:

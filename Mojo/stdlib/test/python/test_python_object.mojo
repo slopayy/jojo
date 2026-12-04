@@ -24,7 +24,7 @@ from std.testing import (
 )
 
 
-fn _test_dunder_methods(mut python: Python) raises:
+def _test_dunder_methods(mut python: Python) raises:
     var a = PythonObject(34)
     var b = PythonObject(10)
     var d = PythonObject(2)
@@ -139,7 +139,7 @@ fn _test_dunder_methods(mut python: Python) raises:
     assert_equal_pyobj(c, -35)
 
 
-fn _test_inplace_dunder_methods(mut python: Python) raises:
+def _test_inplace_dunder_methods(mut python: Python) raises:
     # test dunder methods that don't fall back to their non-inplace counterparts
     var list_obj: PythonObject = [1, 2]
 
@@ -168,13 +168,13 @@ fn _test_inplace_dunder_methods(mut python: Python) raises:
     assert_equal_pyobj(immutable, 42)
 
 
-fn test_num_conversion() raises:
+def test_num_conversion() raises:
     comptime n = UInt64(0xFEDC_BA09_8765_4321)
     comptime n_str = String(n)
     assert_equal(n_str, String(py=PythonObject(n)))
 
 
-fn test_boolean_operations() raises:
+def test_boolean_operations() raises:
     # Test boolean conversion and context
     var x: PythonObject = 1
     assert_true(x == 1)
@@ -196,7 +196,7 @@ fn test_boolean_operations() raises:
     assert_false(Python.none().__bool__())
 
 
-fn _test_string_conversions(mut python: Python) raises -> None:
+def _test_string_conversions(mut python: Python) raises -> None:
     # static string
     var static_str: StaticString = "mojo"
     var py_str = PythonObject(static_str)
@@ -219,7 +219,7 @@ fn _test_string_conversions(mut python: Python) raises -> None:
     assert_equal(String(py=type_obj), "<class 'float'>")
 
 
-fn test_len() raises:
+def test_len() raises:
     var empty_list: PythonObject = []
     assert_equal(len(empty_list), 0)
 
@@ -234,7 +234,7 @@ fn test_len() raises:
         _ = len(x)
 
 
-fn test_is() raises:
+def test_is() raises:
     var x = PythonObject(500)
     var y = PythonObject(500)
     assert_false(x is y)
@@ -254,7 +254,7 @@ fn test_is() raises:
     assert_true(l1 is not l2)
 
 
-fn test_nested_object() raises:
+def test_nested_object() raises:
     var a: PythonObject = [1, 2, 3]
     var b: PythonObject = [4, 5, 6]
     var nested_list: PythonObject = [a, b]
@@ -264,7 +264,7 @@ fn test_nested_object() raises:
     assert_equal(String(py=nested_tuple), "([1, 2, 3], [4, 5, 6])")
 
 
-fn test_iter() raises:
+def test_iter() raises:
     var list_obj: PythonObject = ["apple", "orange", "banana"]
     var i = 0
     for fruit in list_obj:
@@ -306,14 +306,14 @@ fn test_iter() raises:
         _ = it.__next__()  # raises StopIteration
 
 
-fn test_setitem() raises:
+def test_setitem() raises:
     var ll: PythonObject = [1, 2, 3, "food"]
     assert_equal(String(py=ll), "[1, 2, 3, 'food']")
     ll[1] = "nomnomnom"
     assert_equal(String(py=ll), "[1, 'nomnomnom', 3, 'food']")
 
 
-fn test_dict() raises:
+def test_dict() raises:
     # Test Python.dict from keyword arguments.
     var dd = Python.dict(food=123, fries="yes")
     assert_equal(String(py=dd), "{'food': 123, 'fries': 'yes'}")
@@ -362,7 +362,7 @@ fn test_dict() raises:
     _ = d
 
 
-fn test_set() raises:
+def test_set() raises:
     # Test Python set literals.
     var dd: PythonObject = {123, "yes"}
     var dd2 = Python.evaluate("{123, 'yes'}")
@@ -374,13 +374,13 @@ fn test_set() raises:
     assert_false(42 in dd)
 
 
-fn test_none() raises:
+def test_none() raises:
     var n = Python.none()
     assert_equal(String(py=n), "None")
     assert_true(n is PythonObject(None))
 
 
-fn test_none_implicit_conversion() raises:
+def test_none_implicit_conversion() raises:
     # Test implicit conversion from None literal to PythonObject.
 
     # Direct assignment.
@@ -413,7 +413,7 @@ fn test_none_implicit_conversion() raises:
     assert_equal(String(list), "[None]")
 
 
-fn test_getitem_raises() raises:
+def test_getitem_raises() raises:
     var custom_indexable = Python.import_module("custom_indexable")
 
     var a = PythonObject(2)
@@ -471,7 +471,7 @@ fn test_getitem_raises() raises:
         _ = with_2d[3]
 
 
-fn test_setitem_raises() raises:
+def test_setitem_raises() raises:
     var custom_indexable = Python.import_module("custom_indexable")
     var t = Python.evaluate("(1,2,3)")
     with assert_raises(
@@ -500,7 +500,7 @@ fn test_setitem_raises() raises:
         d[Python.list(1, 2, 3)] = 5
 
 
-fn test_py_slice() raises:
+def test_py_slice() raises:
     var custom_indexable = Python.import_module("custom_indexable")
     var a: PythonObject = [1, 2, 3, 4, 5]
     assert_equal("[2, 3]", String(py=a[1:3]))
@@ -579,7 +579,7 @@ fn test_py_slice() raises:
         _ = with_2d[0:1][4]
 
 
-fn test_contains_dunder() raises:
+def test_contains_dunder() raises:
     # `in` now routes through CPython's `PySequence_Contains`, which raises the
     # standard membership-test message (wording varies across Python versions,
     # e.g. "... is not iterable" vs "... is not a container or iterable").
@@ -639,12 +639,12 @@ struct Person(Defaultable, Movable, Writable):
     var name: String
     var age: Int
 
-    fn __init__(out self):
+    def __init__(out self):
         self.name = ""
         self.age = 0
 
 
-fn test_python_mojo_object_operations() raises:
+def test_python_mojo_object_operations() raises:
     # Type registration
     var b = PythonModuleBuilder("fake_module")
     _ = b.add_type[Person]("Person")
@@ -659,7 +659,7 @@ fn test_python_mojo_object_operations() raises:
     assert_equal(person_ptr[].name, "John Smith")
 
 
-fn test_conversion_to_simd() raises:
+def test_conversion_to_simd() raises:
     var py_float = PythonObject(0.123456789121212)
     var py_int = PythonObject(256)
 
@@ -683,7 +683,7 @@ fn test_conversion_to_simd() raises:
     assert_equal(UInt8(py=py_int), UInt8(0))
 
 
-fn test_hash() raises:
+def test_hash() raises:
     # Test __hash__ method
     var obj1 = PythonObject(42)
     var obj2 = PythonObject(42)
@@ -701,7 +701,7 @@ fn test_hash() raises:
         _ = list_obj.__hash__()
 
 
-fn test_call_with_kwargs() raises:
+def test_call_with_kwargs() raises:
     # Test calling Python functions with keyword arguments
     var print_func = Python.import_module("builtins").print
 
@@ -714,7 +714,7 @@ fn test_call_with_kwargs() raises:
     assert_equal(String(py=output).strip(), "test")
 
 
-fn test_attribute_access() raises:
+def test_attribute_access() raises:
     # Test __getattr__ and __setattr__
     var test_dict: PythonObject = {"attr": "value"}
 
@@ -733,7 +733,7 @@ fn test_attribute_access() raises:
         _ = test_dict.__getattr__("nonexistent")
 
 
-fn test_copy() raises:
+def test_copy() raises:
     # Test that copy constructor works correctly
     var original = PythonObject(42)
     var copied = original
@@ -750,7 +750,7 @@ fn test_copy() raises:
     assert_true(list_original is list_copied)
 
 
-fn _test_python_eval_and_evaluate(mut python: Python) raises:
+def _test_python_eval_and_evaluate(mut python: Python) raises:
     # Test Python.eval() method
     var success = python.eval("x = 42")
     assert_true(success)
@@ -760,7 +760,7 @@ fn _test_python_eval_and_evaluate(mut python: Python) raises:
     assert_equal_pyobj(result, 5)
 
 
-fn test_python_module_operations() raises:
+def test_python_module_operations() raises:
     # Test Python.import_module()
     var math_module = Python.import_module("math")
     var pi_value = math_module.pi
@@ -772,7 +772,7 @@ fn test_python_module_operations() raises:
     Python.add_to_path(".")
 
 
-fn test_python_type_functions() raises:
+def test_python_type_functions() raises:
     # Test Python.type()
     var int_obj = PythonObject(42)
     var int_type = Python.type(int_obj)
@@ -793,7 +793,7 @@ fn test_python_type_functions() raises:
     assert_equal_pyobj(float_result, 42.0)
 
 
-fn test_advanced_slicing() raises:
+def test_advanced_slicing() raises:
     # Test more complex slicing scenarios
     var data: PythonObject = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
@@ -810,7 +810,7 @@ fn test_advanced_slicing() raises:
     # but this might not be supported in current implementation
 
 
-fn test_error_handling() raises:
+def test_error_handling() raises:
     # Test various error conditions
     var zero = PythonObject(0)
     var one = PythonObject(1)
@@ -825,17 +825,17 @@ fn test_error_handling() raises:
         _ = none_obj + one
 
 
-fn test_with_python_dunder_methods() raises:
+def test_with_python_dunder_methods() raises:
     var python = Python()
     _test_dunder_methods(python)
 
 
-fn test_with_python_inplace_dunder_methods() raises:
+def test_with_python_inplace_dunder_methods() raises:
     var python = Python()
     _test_inplace_dunder_methods(python)
 
 
-fn test_reflected_operand_fallback() raises:
+def test_reflected_operand_fallback() raises:
     # A left operand that returns `NotImplemented` must fall back to the right
     # operand's reflected dunder. Each dunder returns its own name, so these
     # also pin which operator maps to which protocol function.
@@ -873,7 +873,7 @@ fn test_reflected_operand_fallback() raises:
     assert_equal_pyobj(1 ^ r, "rxor")
 
 
-fn test_inplace_operator_fallback() raises:
+def test_inplace_operator_fallback() raises:
     # An augmented assignment on a type with no in-place dunder falls back to
     # the plain operator. A fresh operand per case, since each assignment
     # rebinds the name to the result.
@@ -928,7 +928,7 @@ fn test_inplace_operator_fallback() raises:
     assert_equal_pyobj(xor, "xor")
 
 
-fn test_unsupported_operands() raises:
+def test_unsupported_operands() raises:
     # An operation that no operand supports raises, rather than yielding the
     # `NotImplemented` object as a value.
     with assert_raises(contains="unsupported operand type(s) for +"):
@@ -943,17 +943,17 @@ fn test_unsupported_operands() raises:
     assert_true(PythonObject(1) != PythonObject("two"))
 
 
-fn test_with_python_string_conversions() raises:
+def test_with_python_string_conversions() raises:
     var python = Python()
     _test_string_conversions(python)
 
 
-fn test_with_python_eval_and_evaluate() raises:
+def test_with_python_eval_and_evaluate() raises:
     var python = Python()
     _test_python_eval_and_evaluate(python)
 
 
-fn test_python_object_string() raises:
+def test_python_object_string() raises:
     var s = String(py=PythonObject("hello"))
     assert_equal(s, "hello")
 
@@ -964,7 +964,7 @@ fn test_python_object_string() raises:
         _ = String(py=a)
 
 
-fn test_python_object_write_repr_to() raises:
+def test_python_object_write_repr_to() raises:
     var obj = PythonObject(42)
     var s = String()
     obj.write_repr_to(s)
@@ -976,5 +976,5 @@ fn test_python_object_write_repr_to() raises:
     assert_equal(s, "PythonObject('hello')")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

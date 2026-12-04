@@ -92,7 +92,7 @@ from std.utils.static_tuple import StaticTuple
 @__llvm_metadata(`nvvm.cluster_dim`=cluster_shape)
 @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
-fn bulk_mma_pair_cta_kernel[
+def bulk_mma_pair_cta_kernel[
     ab_type: DType,
     c_type: DType,
     a_tile_shape: Coord,
@@ -393,7 +393,7 @@ fn bulk_mma_pair_cta_kernel[
 @__llvm_metadata(`nvvm.cluster_dim`=cluster_shape)
 @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
-fn bulk_mma_pair_cta_ts_kernel[
+def bulk_mma_pair_cta_ts_kernel[
     ab_type: DType,
     c_type: DType,
     a_tile_shape: Coord,
@@ -625,7 +625,7 @@ fn bulk_mma_pair_cta_ts_kernel[
         # Compute the M-part of the offset once (invariant across K).
         var m_offset = (a_row % 8) * sw_K + (a_row // 8) * (8 * sw_K)
 
-        fn a_data_at[j: Int]() {imm} -> Float32:
+        def a_data_at[j: Int]() {imm} -> Float32:
             var base = m_offset + (j % sw_K) + (j // sw_K) * outer_k_stride
             return a_smem[sw(base)].cast[.float32]()
 
@@ -728,7 +728,7 @@ fn bulk_mma_pair_cta_ts_kernel[
                 )
 
 
-fn test_bulk_mma_pair_cta[
+def test_bulk_mma_pair_cta[
     *,
     ab_type: DType,
     c_type: DType,
@@ -933,7 +933,7 @@ fn test_bulk_mma_pair_cta[
             )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime for swizzle in [
             TensorMapSwizzle.SWIZZLE_32B,

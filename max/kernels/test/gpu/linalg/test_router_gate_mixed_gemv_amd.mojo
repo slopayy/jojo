@@ -47,7 +47,7 @@ comptime SENTINEL = Float32(-12345.0)
 comptime GUARD_ELEMS = 8
 
 
-fn _run_case[static_N: Int, K: Int](ctx: DeviceContext, m: Int) raises:
+def _run_case[static_N: Int, K: Int](ctx: DeviceContext, m: Int) raises:
     """Runs the launcher at `[m, K] x [static_N, K]^T` and checks the output.
 
     Parameters:
@@ -145,7 +145,7 @@ fn _run_case[static_N: Int, K: Int](ctx: DeviceContext, m: Int) raises:
     print("PASS")
 
 
-fn test_router_gate_use_mixed_gemv() raises:
+def test_router_gate_use_mixed_gemv() raises:
     """Pins the M window the fused path claims (`0 < m <= 64`)."""
     assert_false(router_gate_use_mixed_gemv(0))
     assert_true(router_gate_use_mixed_gemv(1))
@@ -155,7 +155,7 @@ fn test_router_gate_use_mixed_gemv() raises:
     assert_false(router_gate_use_mixed_gemv(65))
 
 
-fn main() raises:
+def main() raises:
     comptime if not default_accelerator().is_amd_gpu():
         print("SKIP: AMD GPU not available")
         return

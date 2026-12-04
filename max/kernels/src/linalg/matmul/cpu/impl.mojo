@@ -71,7 +71,7 @@ trait InnerMatmulKernel(Deinitable, ImplicitlyCopyable):
     packed B tile in cache-friendly layout.
     """
 
-    fn __inner_matmul__[
+    def __inner_matmul__[
         kernel_rows: Int,
         kernel_cols: Int,
         simd_size: Int,
@@ -107,7 +107,7 @@ trait InnerMatmulKernel(Deinitable, ImplicitlyCopyable):
         ...
 
 
-fn elementwise_epilogue_c_tile[
+def elementwise_epilogue_c_tile[
     simd_width: Int,
     c_type: DType,
     func: def[dtype: DType, width: SIMDLength, *, alignment: Int = 1](
@@ -135,7 +135,7 @@ fn elementwise_epilogue_c_tile[
     """
 
     @inline(.always)
-    fn activation_on_col_chunk[col_chunk_size: Int](idx_n: Int) {imm}:
+    def activation_on_col_chunk[col_chunk_size: Int](idx_n: Int) {imm}:
         var n_coord = idx_n + offset.N
         for idx_m in range(tile_len.M):
             var m_coord = idx_m + offset.M
@@ -147,7 +147,7 @@ fn elementwise_epilogue_c_tile[
 
 
 # Interface method
-fn tiled_matmul_run[
+def tiled_matmul_run[
     config: KernelConfig,
     transpose_b: Bool,
     b_packed: Bool,
@@ -322,7 +322,7 @@ struct TiledMatmul[
     var elementwise_epilogue_fn: Self.ElementwiseEpilogueFnType
     """Fused elementwise epilogue applied to each output tile."""
 
-    fn _outer_m_loop[
+    def _outer_m_loop[
         tile_kernel_cols: Int
     ](
         self,
@@ -364,7 +364,7 @@ struct TiledMatmul[
         )
 
         @inline(.always)
-        fn row_iteration[
+        def row_iteration[
             tile_kernel_rows: Int
         ](row_offset: Int) {var sub_tile_n_k, var b_packed_tile, imm}:
             var skip_boundary_check = knm_bounds[1] > sub_tile_n
@@ -403,7 +403,7 @@ struct TiledMatmul[
             )
 
     # Iterate on the N dimension of the gemm space.
-    fn _outer_n_loop(
+    def _outer_n_loop(
         self, global_offset: GemmShape, sub_tile_k: Int, last_k_tile: Bool
     ):
         """Iterate on the N dimension of the whole problem space.
@@ -422,7 +422,7 @@ struct TiledMatmul[
         var tile_n: Int = self.tile_n_k[0]
 
         @inline(.always)
-        fn m_loop[
+        def m_loop[
             secondary_tile_size: Int
         ](col_idx: Int, tile_size_n: Int) {imm}:
             self._outer_m_loop[secondary_tile_size](
@@ -465,14 +465,14 @@ struct TiledMatmul[
             )
 
     # Iterate over the K dimension of the gemm space.
-    fn _outer_k_loop(
+    def _outer_k_loop(
         self,
     ):
         """Iterate on the K dimension of the whole problem space."""
 
         # Each tiled iteration on the k dimension.
         @inline(.always)
-        fn k_iteration(k_offset: Int, k_tile_size: Int) {imm}:
+        def k_iteration(k_offset: Int, k_tile_size: Int) {imm}:
             var last_k_tile = (
                 k_offset + k_tile_size + self.global_tile_offset.K
                 == self.global_tile_shape.K
@@ -492,7 +492,7 @@ struct TiledMatmul[
 
 
 @inline(.always)
-fn _matmul_cpu_impl[
+def _matmul_cpu_impl[
     config: KernelConfig,
     transpose_b: Bool,
     b_packed: Bool,
@@ -558,7 +558,7 @@ fn _matmul_cpu_impl[
             Allocation[Scalar[a.dtype], alignment=alignment]
         ] = None
 
-        fn _dealloc_packed(
+        def _dealloc_packed(
             var packed: Allocation[Scalar[a.dtype], alignment=alignment],
         ):
             dealloc(packed^)
@@ -573,7 +573,7 @@ fn _matmul_cpu_impl[
             )
 
         @inline(.always)
-        fn pack_task_func(
+        def pack_task_func(
             task_id: Int,
         ) {mut a_packed_alloc, var m, var k, var num_tasks, imm}:
             var sub_matmul_config = get_partitioned_matmul[
@@ -595,7 +595,7 @@ fn _matmul_cpu_impl[
             )
 
         @inline(.always)
-        fn task_func(
+        def task_func(
             task_id: Int,
         ) {var m, var k, var num_tasks, var n, var mh, var kh, imm}:
             var sub_matmul_config = get_partitioned_matmul[
@@ -665,7 +665,7 @@ fn _matmul_cpu_impl[
 
 
 @inline(.always)
-fn matmul[
+def matmul[
     *,
     transpose_b: Bool = False,
     b_packed: Bool = False,
@@ -737,7 +737,7 @@ fn matmul[
 
         @__parameter
         @inline(.always)
-        fn cast_epilogue[
+        def cast_epilogue[
             dtype: DType, width: SIMDLength, *, alignment: Int = 1
         ](coord: Coord, val: SIMD[dtype, width]):
             comptime assert (
@@ -761,7 +761,7 @@ fn matmul[
     comptime kernel_id = select_inner_kernel[a.dtype, b.dtype, c.dtype]()
 
     @inline(.always)
-    fn dispatch_on_kernel_type[
+    def dispatch_on_kernel_type[
         kernel_type: Bool
     ]() raises {c, a, b, num_threads, ctx}:
         comptime config = get_kernel_config[
@@ -841,7 +841,7 @@ fn matmul[
     dispatch_get_kernel_type(dispatch_on_kernel_type, kernel_type_m, n, k)
 
 
-fn _submatmul_sequential_sync[
+def _submatmul_sequential_sync[
     config: KernelConfig,
     transpose_b: Bool,
     b_packed: Bool,
@@ -858,7 +858,7 @@ fn _submatmul_sequential_sync[
 ):
     comptime simd_size = config.simd_size
 
-    fn elementwise_closure(
+    def elementwise_closure(
         offset: GemmShape,
         shape: GemmShape,
         c_read: TileTensor[mut=False, address_space=.GENERIC, ...],
@@ -894,7 +894,7 @@ fn _submatmul_sequential_sync[
     )
 
 
-fn _submatmul_sequential_sync[
+def _submatmul_sequential_sync[
     config: KernelConfig,
     transpose_b: Bool,
     b_packed: Bool,

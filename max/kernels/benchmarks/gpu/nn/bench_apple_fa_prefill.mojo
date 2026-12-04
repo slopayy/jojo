@@ -51,7 +51,7 @@ from nn.attention.gpu.mha import mha_gpu_naive
 from nn.attention.gpu.nvidia.common import ImmutTileTensor1D
 
 
-fn _mask_label[mask_t: MHAMask]() -> String:
+def _mask_label[mask_t: MHAMask]() -> String:
     comptime if mask_t == CausalMask:
         return "causal"
     else:
@@ -61,7 +61,7 @@ fn _mask_label[mask_t: MHAMask]() -> String:
 # ===-------------------------------------------------------------------=== #
 # One shape, warmup + hot timing (per-iter synchronize -> isolated latency).
 # ===-------------------------------------------------------------------=== #
-fn _bench_prefill[
+def _bench_prefill[
     qkv_type: DType,
     depth: Int,
     num_heads: Int,
@@ -114,7 +114,7 @@ fn _bench_prefill[
     var sink_opt = SinkOpt(None)
 
     @inline(.always)
-    fn _launch() raises {
+    def _launch() raises {
         var q_t,
         var o_t,
         var k_op,
@@ -231,7 +231,7 @@ fn _bench_prefill[
     return avg_sec
 
 
-fn main() raises:
+def main() raises:
     comptime if "metal" not in _accelerator_arch():
         print("SKIP: Apple GPU required")
         return

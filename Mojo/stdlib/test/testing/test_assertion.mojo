@@ -26,7 +26,7 @@ from std.testing import (
 from std.utils.numerics import inf, nan
 
 
-fn test_assert_messages() raises:
+def test_assert_messages() raises:
     var assertion = "test_assertion.mojo:"
     var assertion_error = ": AssertionError:"
     try:
@@ -59,28 +59,28 @@ struct DummyStruct(Equatable, Writable):
     # Uses default reflection-based __eq__ from Equatable trait
 
 
-fn test_assert_equal_is_generic() raises:
+def test_assert_equal_is_generic() raises:
     assert_equal(DummyStruct(1), DummyStruct(1))
 
     with assert_raises():
         assert_equal(DummyStruct(1), DummyStruct(2))
 
 
-fn test_assert_not_equal_is_generic() raises:
+def test_assert_not_equal_is_generic() raises:
     assert_not_equal(DummyStruct(1), DummyStruct(2))
 
     with assert_raises():
         assert_not_equal(DummyStruct(1), DummyStruct(1))
 
 
-fn test_assert_equal_with_simd() raises:
+def test_assert_equal_with_simd() raises:
     assert_equal(SIMD[.uint8, 2](1, 1), SIMD[.uint8, 2](1, 1))
 
     with assert_raises():
         assert_equal(SIMD[.uint8, 2](1, 1), SIMD[.uint8, 2](1, 2))
 
 
-fn test_assert_equal_with_list() raises:
+def test_assert_equal_with_list() raises:
     assert_equal(
         List(["This", "is", "Mojo"]),
         List[String](["This", "is", "Mojo"]),
@@ -93,19 +93,19 @@ fn test_assert_equal_with_list() raises:
         )
 
 
-fn test_assert_not_equal_with_list() raises:
+def test_assert_not_equal_with_list() raises:
     assert_not_equal([3, 2, 1], [3, 1, 0])
 
     with assert_raises():
         assert_not_equal([3, 2, 1], [3, 2, 1])
 
 
-fn test_assert_almost_equal() raises:
+def test_assert_almost_equal() raises:
     comptime float_type = DType.float32
     comptime _inf = inf[float_type]()
     comptime _nan = nan[float_type]()
 
-    fn _should_succeed[
+    def _should_succeed[
         dtype: DType, size: SIMDLength
     ](
         lhs: SIMD[dtype, size],
@@ -139,7 +139,7 @@ fn test_assert_almost_equal() raises:
         rtol=0.10,
     )
 
-    fn _should_fail[
+    def _should_fail[
         dtype: DType, size: SIMDLength
     ](
         lhs: SIMD[dtype, size],
@@ -192,19 +192,19 @@ fn test_assert_almost_equal() raises:
     )
 
 
-fn test_assert_is() raises:
+def test_assert_is() raises:
     var a = PythonObject("mojo")
     var b = a
     assert_true(a is b)
 
 
-fn test_assert_is_not() raises:
+def test_assert_is_not() raises:
     var a = PythonObject("mojo")
     var b = PythonObject("mojo")
     assert_true(a is not b)
 
 
-fn test_assert_custom_location() raises:
+def test_assert_custom_location() raises:
     var location = SourceLocation(2, 0, "my_file_location.mojo")
     try:
         assert_true(
@@ -217,12 +217,12 @@ fn test_assert_custom_location() raises:
         assert_true("always_false" in String(e))
 
 
-fn test_assert_equal_stringslice() raises:
+def test_assert_equal_stringslice() raises:
     var str1 = StaticString("This is Mojo")
     var str2 = "This is Mojo"
     var str3 = StaticString("This is mojo")
 
-    fn _build(value: StaticString, start: Int, end: Int) -> StaticString:
+    def _build(value: StaticString, start: Int, end: Int) -> StaticString:
         return StaticString(
             unsafe_from_utf8=Span[Byte, ImmStaticOrigin](
                 unsafe_ptr=value.as_bytes().unsafe_ptr().unsafe_offset(start),
@@ -230,7 +230,7 @@ fn test_assert_equal_stringslice() raises:
             )
         )
 
-    fn _build(
+    def _build(
         imm value: String, start: Int, end: Int
     ) -> StringSlice[origin_of(value)._get_owned_interior["bytes"]]:
         return StringSlice(
@@ -259,19 +259,19 @@ struct SomeWritable(Equatable, Writable):
     var value: Int
 
 
-fn test_assert_equal_with_writable() raises:
+def test_assert_equal_with_writable() raises:
     assert_equal(SomeWritable(1), SomeWritable(1))
     with assert_raises():
         assert_equal(SomeWritable(1), SomeWritable(2))
 
 
-fn test_assert_not_equal_with_writable() raises:
+def test_assert_not_equal_with_writable() raises:
     assert_not_equal(SomeWritable(1), SomeWritable(2))
     with assert_raises():
         assert_not_equal(SomeWritable(1), SomeWritable(1))
 
 
-fn test_assert_equal_with_unicode() raises:
+def test_assert_equal_with_unicode() raises:
     # Verify assert_equal works correctly with multi-byte Unicode codepoints.
 
     # Emoji (4 bytes each in UTF-8)
@@ -293,5 +293,5 @@ fn test_assert_equal_with_unicode() raises:
         assert_equal("abc中文def", "abc英文def")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

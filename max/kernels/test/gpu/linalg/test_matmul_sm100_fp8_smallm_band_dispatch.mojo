@@ -63,7 +63,7 @@ comptime STATIC_SCALE = 0.5
 comptime BAND_MS = [25, 27, 29, 31, 8, 16, 64, 128]
 
 
-fn _assert_hit(status: Int, tag: String, N: Int, K: Int, m: Int) raises:
+def _assert_hit(status: Int, tag: String, N: Int, K: Int, m: Int) raises:
     assert_equal(
         status,
         DISPATCH_HIT,
@@ -82,7 +82,7 @@ fn _assert_hit(status: Int, tag: String, N: Int, K: Int, m: Int) raises:
     )
 
 
-fn check_fp8_band[N: Int, K: Int](ctx: DeviceContext, m: Int) raises:
+def check_fp8_band[N: Int, K: Int](ctx: DeviceContext, m: Int) raises:
     comptime a_type = DType.float8_e4m3fn
     comptime c_type = DType.bfloat16
     comptime transpose_b = True
@@ -119,7 +119,7 @@ fn check_fp8_band[N: Int, K: Int](ctx: DeviceContext, m: Int) raises:
     # closure reaches it by value.
     var scale = Float32(STATIC_SCALE)
 
-    fn scaled_compute_fn[
+    def scaled_compute_fn[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var scale} -> SIMD[dtype, width]:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -161,7 +161,7 @@ fn check_fp8_band[N: Int, K: Int](ctx: DeviceContext, m: Int) raises:
     _ = c_ref_device^
 
 
-fn check_bf16_band[N: Int, K: Int](ctx: DeviceContext, m: Int) raises:
+def check_bf16_band[N: Int, K: Int](ctx: DeviceContext, m: Int) raises:
     comptime dt = DType.bfloat16
     comptime transpose_b = True
 
@@ -225,17 +225,17 @@ fn check_bf16_band[N: Int, K: Int](ctx: DeviceContext, m: Int) raises:
     _ = c_ref_device^
 
 
-fn fp8_all[N: Int, K: Int](ctx: DeviceContext) raises:
+def fp8_all[N: Int, K: Int](ctx: DeviceContext) raises:
     comptime for m in BAND_MS:
         check_fp8_band[N, K](ctx, m)
 
 
-fn bf16_all[N: Int, K: Int](ctx: DeviceContext) raises:
+def bf16_all[N: Int, K: Int](ctx: DeviceContext) raises:
     comptime for m in BAND_MS:
         check_bf16_band[N, K](ctx, m)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # FP8 static-scaled weight-proj (N, K) shapes.
         fp8_all[17504, 3136](ctx)

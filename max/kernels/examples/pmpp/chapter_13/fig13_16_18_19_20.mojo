@@ -20,12 +20,12 @@ from std.memory import unsafe_stack_allocation
 from std.math import min, max
 
 
-fn ceildiv(a: Int, b: Int) -> Int:
+def ceildiv(a: Int, b: Int) -> Int:
     """Ceiling division."""
     return (a + b - 1) // b
 
 
-fn co_rank(
+def co_rank(
     k: Int,
     A: UnsafePointer[Int32, _],
     m: Int,
@@ -65,7 +65,7 @@ fn co_rank(
             return i
 
 
-fn co_rank_circular(
+def co_rank_circular(
     k: Int,
     A: UnsafePointer[Int32, _, address_space=.SHARED],
     m: Int,
@@ -119,7 +119,7 @@ fn co_rank_circular(
     return i
 
 
-fn merge_sequential_circular(
+def merge_sequential_circular(
     A: UnsafePointer[Int32, _, address_space=.SHARED],
     m: Int,
     B: UnsafePointer[Int32, _, address_space=.SHARED],
@@ -171,7 +171,7 @@ fn merge_sequential_circular(
             i += 1
 
 
-fn merge_circular_buffer_kernel(
+def merge_circular_buffer_kernel(
     A: UnsafePointer[Int32, ImmutAnyOrigin],
     m_dev: Int32,
     B: UnsafePointer[Int32, ImmutAnyOrigin],
@@ -333,7 +333,7 @@ fn merge_circular_buffer_kernel(
         barrier()
 
 
-fn cpu_merge(
+def cpu_merge(
     A: UnsafePointer[Int32, _],
     m: Int,
     B: UnsafePointer[Int32, _],
@@ -374,7 +374,7 @@ fn cpu_merge(
         j += 1
 
 
-fn main() raises:
+def main() raises:
     var m = 32768
     var n = 32768
     var total = m + n

@@ -111,7 +111,7 @@ comptime logger = Logger()
 
 
 @__name(t"matmul_kernel_{c_type}_{a_type}_{b_type}_{tile_size}")
-fn matmul_kernel[
+def matmul_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -201,7 +201,7 @@ fn matmul_kernel[
     var K_remainder = k - K_roundbytile if k - K_roundbytile > 0 else 1
 
     @inline(.always)
-    fn update_tile[
+    def update_tile[
         full_tile: Bool
     ](offset: Int, end: Int, tile_size: Int) {
         var row,
@@ -271,7 +271,7 @@ fn matmul_kernel[
 @__name(
     t"matmul_kernel_naive_{c_type}_{a_type}_{b_type}_{transpose_b}_{BLOCK_DIM}",
 )
-fn matmul_kernel_naive[
+def matmul_kernel_naive[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -304,7 +304,7 @@ fn matmul_kernel_naive[
 @__name(
     t"matmul_kernel_naive_epilogue_fn_{c_type}_{a_type}_{b_type}_{transpose_b}_{BLOCK_DIM}",
 )
-fn matmul_kernel_naive_epilogue_fn[
+def matmul_kernel_naive_epilogue_fn[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -339,7 +339,7 @@ fn matmul_kernel_naive_epilogue_fn[
 @__name(
     t"matmul_kernel_naive_compute_fn_{c_type}_{a_type}_{b_type}_{transpose_b}_{BLOCK_DIM}",
 )
-fn matmul_kernel_naive_compute_fn[
+def matmul_kernel_naive_compute_fn[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -372,7 +372,7 @@ fn matmul_kernel_naive_compute_fn[
 
 
 @inline(.always)
-fn _matmul_kernel_naive_impl[
+def _matmul_kernel_naive_impl[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -439,7 +439,7 @@ fn _matmul_kernel_naive_impl[
 
 
 @inline(.always)
-fn enqueue_matmul_kernel_naive[
+def enqueue_matmul_kernel_naive[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,
@@ -560,7 +560,7 @@ fn enqueue_matmul_kernel_naive[
         )
 
 
-fn _amdgpu_get_mma_shape[dtype: DType, transpose_b: Bool]() -> IndexList[3]:
+def _amdgpu_get_mma_shape[dtype: DType, transpose_b: Bool]() -> IndexList[3]:
     comptime if transpose_b and _accelerator_arch() == "amdgpu:gfx950":
         comptime if dtype.is_half_float():
             return Index(16, 16, 32)
@@ -568,7 +568,7 @@ fn _amdgpu_get_mma_shape[dtype: DType, transpose_b: Bool]() -> IndexList[3]:
     return get_mma_shape[dtype, DType.float32]()
 
 
-fn _amdgpu_matmul_config_from_block_shape[
+def _amdgpu_matmul_config_from_block_shape[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -650,7 +650,7 @@ fn _amdgpu_matmul_config_from_block_shape[
     )
 
 
-fn _amdgpu_matmul_build_block_shape_list[N: Int]() -> List[IndexList[2]]:
+def _amdgpu_matmul_build_block_shape_list[N: Int]() -> List[IndexList[2]]:
     comptime sm_count = GPUInfo.default_accelerator().sm_count
 
     comptime block_sizes_alias = [16, 32, 64, 96, 128, 160, 192, 224, 256]
@@ -662,7 +662,7 @@ fn _amdgpu_matmul_build_block_shape_list[N: Int]() -> List[IndexList[2]]:
     )
 
     @inline(.always)
-    fn process_m(m: Int) {mut emit_block_shape, imm}:
+    def process_m(m: Int) {mut emit_block_shape, imm}:
         var best_score = Int.MAX
         var best_idx = 0
         var idx = 0
@@ -713,7 +713,7 @@ comptime _matmul_gpu_needs_legacy_epilogue = (
 
 
 @inline(.always)
-fn _matmul_gpu[
+def _matmul_gpu[
     *,
     use_tensor_core: Bool = False,
     transpose_b: Bool = False,
@@ -741,7 +741,7 @@ fn _matmul_gpu[
     # value; the lambda itself still reaches the Apple ones.
     comptime if case .Some(compute_lambda) = elementwise_compute_lambda_fn:
 
-        fn compute_fn[
+        def compute_fn[
             dtype: DType, width: SIMDLength, *, alignment: Int
         ](idx: Coord, val: SIMD[dtype, width]) -> SIMD[dtype, width]:
             return compute_lambda[dtype, width, alignment=alignment](idx, val)
@@ -758,7 +758,7 @@ fn _matmul_gpu[
         ](c, a, b, no_epilogue_fn, compute_fn, ctx)
     elif case .Some(store_lambda) = elementwise_lambda_fn:
 
-        fn epilogue_fn[
+        def epilogue_fn[
             dtype: DType, width: SIMDLength, *, alignment: Int
         ](idx: Coord, val: SIMD[dtype, width]):
             store_lambda[dtype, width, alignment=alignment](idx, val)
@@ -786,7 +786,7 @@ fn _matmul_gpu[
         ](c, a, b, no_epilogue_fn, no_compute_fn, ctx)
 
 
-fn _matmul_gpu[
+def _matmul_gpu[
     ComputeFnType: ElementwiseComputeFn,
     //,
     *,
@@ -845,7 +845,7 @@ fn _matmul_gpu[
         ](c, a, b, no_epilogue_fn, compute_fn, ctx)
 
 
-fn _matmul_gpu_impl[
+def _matmul_gpu_impl[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,
@@ -948,7 +948,7 @@ fn _matmul_gpu_impl[
     @__parameter
     @inline(.always)
     @__copy_capture(c_epilogue)
-    fn compute_lambda_wrapper[
+    def compute_lambda_wrapper[
         _dtype: DType, _width: SIMDLength, *, alignment: Int = 1
     ](coords: Coord, val: SIMD[_dtype, _width]):
         comptime assert (
@@ -970,7 +970,7 @@ fn _matmul_gpu_impl[
 
     # Helper for gemv_gpu dispatch — passes TileTensor directly.
     @inline(.always)
-    fn _gemv_dispatch() raises {imm}:
+    def _gemv_dispatch() raises {imm}:
         comptime if has_epilogue_fn:
             gemv_gpu[transpose_b=transpose_b, pdl_level=PDLLevel.ON](
                 c, a, b, epilogue_fn, ctx
@@ -1113,7 +1113,7 @@ fn _matmul_gpu_impl[
                 return
 
     @inline(.always)
-    fn _vendor_dispatch() raises {imm}:
+    def _vendor_dispatch() raises {imm}:
         comptime if has_epilogue_fn:
             matmul_vendor[transpose_b=transpose_b](c, a, b, epilogue_fn, ctx)
         elif has_compute_fn:
@@ -1169,7 +1169,7 @@ fn _matmul_gpu_impl[
         if multi_gemm_cond:
 
             @inline(.always)
-            fn _multistage_gemm_runtime[
+            def _multistage_gemm_runtime[
                 config: MatmulConfig[a_type, b_type, c_type, transpose_b]
             ](
                 runtime_config: MatmulConfig[
@@ -1190,7 +1190,7 @@ fn _matmul_gpu_impl[
                     ](c, a, b, runtime_config, ctx)
 
             @inline(.always)
-            fn _multistage_gemm[
+            def _multistage_gemm[
                 config: MatmulConfig[a_type, b_type, c_type, transpose_b]
             ]() raises {imm}:
                 comptime if has_epilogue_fn:
@@ -1224,7 +1224,7 @@ fn _matmul_gpu_impl[
             comptime if ctx.target.is_amd_gpu():
 
                 @inline(.always)
-                fn kernel_helper[
+                def kernel_helper[
                     block_m: Int,
                     block_n: Int,
                     *,
@@ -1377,7 +1377,7 @@ fn _matmul_gpu_impl[
                 ):
 
                     @inline(.always)
-                    fn _launch_4wave_split_k[
+                    def _launch_4wave_split_k[
                         num_splits: Int,
                         *,
                         block_m: Int = 0,
@@ -1415,7 +1415,7 @@ fn _matmul_gpu_impl[
                         _ = workspace^
 
                     @inline(.always)
-                    fn _launch_4wave[
+                    def _launch_4wave[
                         *,
                         block_m: Int = 0,
                         block_n: Int = 0,
@@ -1682,7 +1682,7 @@ fn _matmul_gpu_impl[
                     if m >= 128 and m <= 256:
 
                         @inline(.always)
-                        fn _small_m_gemm[
+                        def _small_m_gemm[
                             _bm: Int, _bn: Int, _bk: Int
                         ]() raises {imm}:
                             comptime config = MatmulConfig[
@@ -1887,7 +1887,7 @@ fn _matmul_gpu_impl[
     ):
 
         @inline(.always)
-        fn _enqueue_rdna_kernel[
+        def _enqueue_rdna_kernel[
             BLOCK_K: Int,
             BLOCK_M: Int,
             BLOCK_N: Int,
@@ -2062,7 +2062,7 @@ fn _matmul_gpu_impl[
 
 
 @inline(.always)
-fn split_k_reduce(
+def split_k_reduce(
     c: TileTensor[mut=True, ...],
     work_space: TileTensor[mut=False, ...],
     ctx: DeviceContext,
@@ -2084,7 +2084,7 @@ fn split_k_reduce(
 
 
 @inline(.always)
-fn split_k_reduce[
+def split_k_reduce[
     EpilogueFnType: ElementwiseEpilogueFn, //
 ](
     c: TileTensor[mut=True, ...],
@@ -2112,7 +2112,7 @@ fn split_k_reduce[
 
 
 @inline(.always)
-fn split_k_reduce[
+def split_k_reduce[
     ComputeFnType: ElementwiseComputeFn, //
 ](
     c: TileTensor[mut=True, ...],
@@ -2140,7 +2140,7 @@ fn split_k_reduce[
 
 
 @inline(.always)
-fn _split_k_reduce_impl[
+def _split_k_reduce_impl[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,
@@ -2161,7 +2161,7 @@ fn _split_k_reduce_impl[
     var N = Int(c.dim[1]())
 
     @inline(.always)
-    fn _reduce[simd_width: Int, alignment: Int = 1](c_coord: Coord) {var}:
+    def _reduce[simd_width: Int, alignment: Int = 1](c_coord: Coord) {var}:
         var idx = Coord(Idx[0], c_coord[0], c_coord[1])
         var vec = work_space.load[width=simd_width](idx)
         for k in range(1, num_partitions):
@@ -2189,7 +2189,7 @@ fn _split_k_reduce_impl[
 
 
 @inline(.always)
-fn _multistage_gemm_amd[
+def _multistage_gemm_amd[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -2219,7 +2219,7 @@ fn _multistage_gemm_amd[
     var N = Int(c.dim[1]())
 
     @inline(.always)
-    fn _launch_pingpong[kernel_config: KernelConfig]() raises {imm}:
+    def _launch_pingpong[kernel_config: KernelConfig]() raises {imm}:
         var grid = (
             ceildiv(N, kernel_config.block_shape[1]),
             ceildiv(M, kernel_config.block_shape[0]),
@@ -2285,7 +2285,7 @@ fn _multistage_gemm_amd[
             )
 
     @inline(.always)
-    fn _launch_amd_matmul[
+    def _launch_amd_matmul[
         matmul_config: MatmulConfig[a_type, b_type, c_type, True]
     ]() raises {imm}:
         comptime kernel_type = AMDMatmul[
@@ -2391,7 +2391,7 @@ fn _multistage_gemm_amd[
         _launch_amd_matmul[bf16_config]()
 
 
-fn multistage_gemm[
+def multistage_gemm[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -2467,7 +2467,7 @@ fn multistage_gemm[
         )
 
 
-fn multistage_gemm[
+def multistage_gemm[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -2545,7 +2545,7 @@ fn multistage_gemm[
         )
 
 
-fn multistage_gemm[
+def multistage_gemm[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -2622,7 +2622,7 @@ fn multistage_gemm[
         )
 
 
-fn multistage_gemm[
+def multistage_gemm[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -2672,7 +2672,7 @@ fn multistage_gemm[
     ](c, a, b, runtime_config, no_epilogue_fn, no_compute_fn, ctx)
 
 
-fn multistage_gemm[
+def multistage_gemm[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -2721,7 +2721,7 @@ fn multistage_gemm[
     ](c, a, b, runtime_config, epilogue_fn, no_compute_fn, ctx)
 
 
-fn multistage_gemm[
+def multistage_gemm[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -2771,7 +2771,7 @@ fn multistage_gemm[
 
 
 @inline(.always)
-fn _multistage_gemm_runtime_impl[
+def _multistage_gemm_runtime_impl[
     c_type: DType,
     a_type: DType,
     b_type: DType,

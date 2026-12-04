@@ -40,7 +40,7 @@ comptime N: Int = 64
 comptime K: Int = 256
 
 
-fn _matmul_inner_loop[
+def _matmul_inner_loop[
     kernel_rows: Int,
     kernel_cols: Int,
     simd_size: Int,
@@ -108,7 +108,7 @@ fn _matmul_inner_loop[
         comptime assert False, "no _run_inner_loop implementation"
 
 
-fn matmul_inner_loop[
+def matmul_inner_loop[
     config: KernelConfig,
 ](
     c: TileTensor[mut=True, ...],
@@ -136,7 +136,7 @@ fn matmul_inner_loop[
     )
 
 
-fn test_micro_kernel[
+def test_micro_kernel[
     a_type: DType, b_type: DType, c_type: DType, saturated_vnni: Bool = False
 ](m: Int, n: Int, k: Int) raises:
     print("== test_micro_kernel")
@@ -182,11 +182,11 @@ fn test_micro_kernel[
 
 
 @export
-fn kernel_export_dynamic(m: Int, n: Int, k: Int) abi("Mojo") raises:
+def kernel_export_dynamic(m: Int, n: Int, k: Int) abi("Mojo") raises:
     test_micro_kernel[.float32, DType.float32, DType.float32](m, n, k)
 
 
-fn main() raises:
+def main() raises:
     test_micro_kernel[.float32, DType.float32, DType.float32](M, N, K)
     test_micro_kernel[.uint8, DType.int8, DType.int32](M, N, K)
     test_micro_kernel[

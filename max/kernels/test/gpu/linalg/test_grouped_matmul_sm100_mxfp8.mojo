@@ -41,14 +41,14 @@ from layout import Idx, TileTensor, row_major
 from max.gpu.compute.arch.mma_nvidia_sm100 import UMMAKind
 
 
-fn simple_init() -> Bool:
+def simple_init() -> Bool:
     for arg in argv():
         if arg == "--simple-init":
             return True
     return False
 
 
-fn _test_kernel_impl[
+def _test_kernel_impl[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -471,7 +471,7 @@ fn _test_kernel_impl[
     _ = expert_scales_device^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime dtype = DType.float8_e4m3fn
         comptime out_dtype = DType.bfloat16

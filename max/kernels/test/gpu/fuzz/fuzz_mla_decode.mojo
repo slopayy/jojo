@@ -128,7 +128,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var seed: Int
     var dist: Int  # value distribution (VD_*); ref-oracle only
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "batch_size=",
             self.batch_size,
@@ -154,7 +154,7 @@ struct CaseSpec(Copyable, Movable, Writable):
 # ===----------------------------------------------------------------------=== #
 
 
-fn derive_cache_lengths(spec: CaseSpec) -> List[Int]:
+def derive_cache_lengths(spec: CaseSpec) -> List[Int]:
     """Per-batch KV cache lengths from (batch_size, min, max, pattern)."""
     var out = List[Int]()
     var bs = spec.batch_size
@@ -175,7 +175,7 @@ fn derive_cache_lengths(spec: CaseSpec) -> List[Int]:
     return out^
 
 
-fn derive_seq_lens(spec: CaseSpec) -> List[Int]:
+def derive_seq_lens(spec: CaseSpec) -> List[Int]:
     """Per-batch Q token counts. ragged_q varies them in [1, seq_len]."""
     var out = List[Int]()
     var sl = max(1, spec.seq_len)
@@ -187,7 +187,7 @@ fn derive_seq_lens(spec: CaseSpec) -> List[Int]:
     return out^
 
 
-fn gen_specs(n: Int, safe: Bool) -> List[CaseSpec]:
+def gen_specs(n: Int, safe: Bool) -> List[CaseSpec]:
     """Generate `n` boundary-aware ragged decode cases.
 
     The dominant axis is `max_cache_len`, boundary-biased around PAGE_SIZE (128)
@@ -243,7 +243,7 @@ fn gen_specs(n: Int, safe: Bool) -> List[CaseSpec]:
 # ===----------------------------------------------------------------------=== #
 
 
-fn fill_stable[
+def fill_stable[
     dtype: DType
 ](span: Span[mut=True, Scalar[dtype], _], dist: Int):
     """Fill with a finite, softmax-stable distribution (|x| ~ 0.5).
@@ -268,7 +268,7 @@ fn fill_stable[
 # ===----------------------------------------------------------------------=== #
 
 
-fn run_one_case(
+def run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False
 ) raises:
     var cache_lengths = derive_cache_lengths(spec)
@@ -491,7 +491,7 @@ fn run_one_case(
     _ = out_device
 
 
-fn _verify_ref(
+def _verify_ref(
     ctx: DeviceContext,
     spec: CaseSpec,
     cache_lengths: List[Int],
@@ -634,7 +634,7 @@ fn _verify_ref(
         raise Error("MLA decode vs naive mismatch")
 
 
-fn run_schedule_case(
+def run_schedule_case(
     ctx: DeviceContext,
     spec: CaseSpec,
     repeats: Int,
@@ -833,7 +833,7 @@ fn run_schedule_case(
 # ===----------------------------------------------------------------------=== #
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

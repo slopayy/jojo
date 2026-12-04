@@ -52,7 +52,7 @@ comptime _BLOCK_DIM = 4
 comptime _SENTINEL = Float32(-7)
 
 
-fn async_kernel(
+def async_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -75,7 +75,7 @@ fn async_kernel(
     copy_sram_to_dram[thread_layout](dst, smem)
 
 
-fn async_swizzled_kernel(
+def async_swizzled_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -104,7 +104,7 @@ fn async_swizzled_kernel(
     copy_sram_to_dram[thread_layout, swizzle=swizzle](dst, smem)
 
 
-fn async_vectorized_kernel(
+def async_vectorized_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -128,7 +128,7 @@ fn async_vectorized_kernel(
     copy_sram_to_dram[row_major(Idx[2], Idx[2])](dst, smem)
 
 
-fn _async_masked_kernel[
+def _async_masked_kernel[
     fill: Fill
 ](
     src_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -173,21 +173,21 @@ fn _async_masked_kernel[
     copy_sram_to_dram[thread_layout](dst, smem)
 
 
-fn async_masked_no_fill_kernel(
+def async_masked_no_fill_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
     _async_masked_kernel[Fill.NONE](src_ptr, dst_ptr)
 
 
-fn async_masked_zero_fill_kernel(
+def async_masked_zero_fill_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
     _async_masked_kernel[Fill.ZERO](src_ptr, dst_ptr)
 
 
-fn async_masked_nan_fill_kernel(
+def async_masked_nan_fill_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -222,7 +222,7 @@ fn async_masked_nan_fill_kernel(
     copy_sram_to_dram[row_major(Idx[2], Idx[2])](dst, smem)
 
 
-fn _run[
+def _run[
     kernel_fn: def(
         MutPointer[Float32, MutAnyOrigin],
         MutPointer[Float32, MutAnyOrigin],
@@ -259,7 +259,7 @@ fn _run[
             assert_equal(dst_host[i], expected)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         _run[async_kernel]("test_async", ctx)
         _run[async_swizzled_kernel]("test_async_swizzled", ctx)

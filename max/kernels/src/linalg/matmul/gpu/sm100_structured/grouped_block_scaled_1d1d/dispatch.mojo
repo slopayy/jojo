@@ -93,7 +93,7 @@ comptime NVFP4_TUNED_STAGES = [
 ]
 
 
-fn _tuned_stages[N: Int, K: Int, regime: Int]() -> Optional[Int]:
+def _tuned_stages[N: Int, K: Int, regime: Int]() -> Optional[Int]:
     """Look up the tuned pipeline depth for one (N, K, regime).
 
     Parameters:
@@ -113,7 +113,7 @@ fn _tuned_stages[N: Int, K: Int, regime: Int]() -> Optional[Int]:
     return Optional[Int](None)
 
 
-fn _launch_grouped_block_scaled[
+def _launch_grouped_block_scaled[
     transpose_b: Bool,
     AB_swapped: Bool,
     mma_bn: Int,
@@ -242,7 +242,7 @@ fn _launch_grouped_block_scaled[
     )
 
 
-fn grouped_matmul_nvfp4_dispatch[
+def grouped_matmul_nvfp4_dispatch[
     transpose_b: Bool = True,
     target: StaticString = "cpu",
     override: Bool = False,
@@ -385,7 +385,7 @@ fn grouped_matmul_nvfp4_dispatch[
         # (mma_bn, cta_group, stages) vary. Factoring the call here keeps
         # the regime selection below a one-liner per regime.
         @inline(.always)
-        fn _regime[
+        def _regime[
             mma_bn: Int,
             cta_group: Int,
             stages: Optional[Int],
@@ -431,7 +431,7 @@ fn grouped_matmul_nvfp4_dispatch[
         # the two-way split it needs doesn't fit the three-regime rows
         # `_regime` iterates.
         @inline(.always)
-        fn _launch512[mma_bn: Int, cta_group: Int]() raises {imm}:
+        def _launch512[mma_bn: Int, cta_group: Int]() raises {imm}:
             _launch_grouped_block_scaled[
                 transpose_b,
                 True,
@@ -493,7 +493,7 @@ fn grouped_matmul_nvfp4_dispatch[
                     return
 
 
-fn grouped_matmul_mxfp8_dispatch[
+def grouped_matmul_mxfp8_dispatch[
     transpose_b: Bool = True,
     target: StaticString = "cpu",
     pdl_level: PDLLevel = PDLLevel.ON,
@@ -608,7 +608,7 @@ fn grouped_matmul_mxfp8_dispatch[
     # config) table as the NVFP4 path. Stages travel per-row as an Int with
     # -1 = auto (the classifier's pick), mirroring the NVFP4 table sentinel.
     @inline(.always)
-    fn _go[mma_bn: Int, cta_group: Int, stages: Optional[Int]]() raises {imm}:
+    def _go[mma_bn: Int, cta_group: Int, stages: Optional[Int]]() raises {imm}:
         _launch_grouped_block_scaled[
             transpose_b,
             AB_swapped=True,
@@ -656,7 +656,7 @@ fn grouped_matmul_mxfp8_dispatch[
             return
 
 
-fn grouped_matmul_block_scaled_sm100_dispatch[
+def grouped_matmul_block_scaled_sm100_dispatch[
     transpose_b: Bool = True,
     target: StaticString = "cpu",
     pdl_level: PDLLevel = PDLLevel.ON,

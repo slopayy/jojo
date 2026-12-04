@@ -18,7 +18,7 @@ from max.gpu.host import DeviceContext
 from std.testing import assert_equal
 
 
-fn kernel[
+def kernel[
     dtype: DType
 ](
     input: ImmPointer[Scalar[dtype], ImmutAnyOrigin],
@@ -39,7 +39,7 @@ fn kernel[
     output[global_tid] = result
 
 
-fn test_barrier[dtype: DType](ctx: DeviceContext) raises:
+def test_barrier[dtype: DType](ctx: DeviceContext) raises:
     comptime block_size = WARP_SIZE
     comptime buffer_size = block_size
     comptime constant_add: Scalar[dtype] = 42
@@ -81,6 +81,6 @@ fn test_barrier[dtype: DType](ctx: DeviceContext) raises:
     _ = shared_buffer
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_barrier[.float32](ctx)

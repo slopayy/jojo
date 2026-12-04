@@ -57,7 +57,7 @@ comptime f64_min = Float64(from_bits=UInt64(1))  # 2^-1074
 comptime f64_max_sub = Float64(from_bits=UInt64(0x000FFFFFFFFFFFFF))
 
 
-fn _check[
+def _check[
     dtype: DType, //
 ](got: Scalar[dtype], want: Scalar[dtype], name: String) raises:
     var msg = String(t"{name} = {got}, expected {want}")
@@ -71,7 +71,7 @@ fn _check[
     assert_true(d <= 1, String(t"{msg} ({d} ulp)"))
 
 
-fn test_gamma_subnormal() raises:
+def test_gamma_subnormal() raises:
     # Gamma(x) = 1/x - euler_gamma + O(x) rounds to 1/x here.
     assert_equal(
         gamma(Float32(from_bits=UInt32(1) << 22)), 1.7014118346046923e38
@@ -102,7 +102,7 @@ fn test_gamma_subnormal() raises:
     assert_equal(v[3], inf[.float32]())
 
 
-fn _check_rejects_mutants[dtype: DType]() raises:
+def _check_rejects_mutants[dtype: DType]() raises:
     comptime S = Scalar[dtype]
     var infinity = inf[dtype]()
     var max_finite = S(from_bits=infinity._to_bits_signed() - 1)
@@ -117,15 +117,15 @@ fn _check_rejects_mutants[dtype: DType]() raises:
             _check(mutant, max_finite, "oracle mutant")
 
 
-fn test_gamma_subnormal_oracle_f32() raises:
+def test_gamma_subnormal_oracle_f32() raises:
     _check_rejects_mutants[.float32]()
 
 
-fn test_gamma_subnormal_oracle_f64() raises:
+def test_gamma_subnormal_oracle_f64() raises:
     _check_rejects_mutants[.float64]()
 
 
-fn test_hypot_subnormal() raises:
+def test_hypot_subnormal() raises:
     # Both subnormal, normal result.
     _check(
         hypot(f32_max_sub, f32_max_sub),
@@ -147,7 +147,7 @@ fn test_hypot_subnormal() raises:
     )
 
 
-fn test_hypot_subnormal_outputs() raises:
+def test_hypot_subnormal_outputs() raises:
     var half_min = Float32(from_bits=Int32(0x00400000))
     assert_equal(Int(hypot(half_min, half_min)._to_bits_signed()), 0x005A827A)
     var bf16_half_min = BFloat16(from_bits=Int16(0x0040))
@@ -178,13 +178,13 @@ fn test_hypot_subnormal_outputs() raises:
     assert_equal(got[3], inf[.float32]())
 
 
-fn _scale_down_reference(y: Float32, shift: Int) -> Float32:
+def _scale_down_reference(y: Float32, shift: Int) -> Float32:
     """Rounds `y * 2^-shift` once, through an exact float64 product."""
     var scale = Float64(from_bits=UInt64(1023 - shift) << 52)
     return (Float64(y) * scale).cast[.float32]()
 
 
-fn _check_scale_down[shift: Int](y: Float32) raises:
+def _check_scale_down[shift: Int](y: Float32) raises:
     var got = _scale_down_bits[shift](SIMD[.float32, 1](y))[0]
     var want = _scale_down_reference(y, shift)
     assert_equal(
@@ -194,7 +194,7 @@ fn _check_scale_down[shift: Int](y: Float32) raises:
     )
 
 
-fn test_scale_down_bits() raises:
+def test_scale_down_bits() raises:
     var state = UInt32(12345)
     # Normal inputs of several exponents with random mantissas, and mantissas
     # that sit exactly on a rounding tie for each subnormal shift amount.
@@ -217,7 +217,7 @@ fn test_scale_down_bits() raises:
     _check_scale_down[126](Float32(from_bits=UInt32(0x00800000)))
 
 
-fn test_narrow_f32_to_bf16_bits() raises:
+def test_narrow_f32_to_bf16_bits() raises:
     var state = UInt32(777)
     for i in range(512):
         state = state * 1664525 + 1013904223
@@ -248,11 +248,11 @@ fn test_narrow_f32_to_bf16_bits() raises:
     )
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()
 
 
-fn _check_cbrt[
+def _check_cbrt[
     dtype: DType
 ](got: Scalar[dtype], want: Scalar[dtype], name: String) raises:
     comptime assert dtype in (DType.float32, DType.float64)
@@ -274,7 +274,7 @@ fn _check_cbrt[
     assert_true(d <= 1, String(t"{name} = {got}, expected {want} ({d} ulp)"))
 
 
-fn _check_log_helpers[
+def _check_log_helpers[
     dtype: DType
 ](x: Scalar[dtype]) raises where dtype.is_floating_point():
     """`_frexp_bits` feeds `_log_reduce`; it must agree with `frexp` on
@@ -294,20 +294,20 @@ fn _check_log_helpers[
 
 
 @inline(.never)
-fn _runtime_y0[
+def _runtime_y0[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     return y0(x)
 
 
 @inline(.never)
-fn _runtime_y1[
+def _runtime_y1[
     dtype: DType, width: SIMDLength, //
 ](x: SIMD[dtype, width]) -> type_of(x) where dtype.is_floating_point():
     return y1(x)
 
 
-fn test_cbrt_subnormal() raises:
+def test_cbrt_subnormal() raises:
     _check_cbrt(cbrt(f32_min), 1.119034708375443e-15, "cbrt(2^-149)")
     # 2^-147 is a perfect cube.
     assert_equal(cbrt(f32_min * 4), Float32(1.7763568394002505e-15))
@@ -321,7 +321,7 @@ fn test_cbrt_subnormal() raises:
     assert_equal(v[3], cbrt(f32_min * 4))
 
 
-fn test_check() raises:
+def test_check() raises:
     # These bit patterns overflow a signed ULP distance to Int.MIN.
     comptime want = Float64(from_bits=UInt64(0xAAA428A2F98D728A))
     comptime bad = Float64(from_bits=UInt64(0x555BD75D06728D76))
@@ -351,7 +351,7 @@ fn test_check() raises:
             _check_cbrt(Scalar[dtype](1.0), nan[dtype](), "NaN reference")
 
 
-fn test_log_helpers_subnormal() raises:
+def test_log_helpers_subnormal() raises:
     _check_log_helpers(f32_min)
     _check_log_helpers(f32_max_sub)
     _check_log_helpers(Float32(from_bits=UInt32(1) << 22))
@@ -370,7 +370,7 @@ fn test_log_helpers_subnormal() raises:
     assert_equal(v[1], w[1])
 
 
-fn test_remainder_normal_results_near_min_normal() raises:
+def test_remainder_normal_results_near_min_normal() raises:
     # Normal results whose reduction runs close to the subnormal boundary,
     # where `p * 0.5` is inexact and the fma residues are smallest.
     assert_equal(
@@ -427,7 +427,7 @@ from std.math.math import _narrow_f32_to_bf16_bits, _scale_down_bits
 from test_utils.math import ulp_distance
 
 
-fn test_remainder_subnormal() raises:
+def test_remainder_subnormal() raises:
     # Every multiple of the smallest subnormal reduces to a signed zero.
     assert_true(remainder(Float32(1.0), f32_min).to_bits() == 0)
     assert_true(remainder(-f32_max_sub, f32_min).to_bits() == 0x80000000)
@@ -448,7 +448,7 @@ fn test_remainder_subnormal() raises:
     assert_equal(v, SIMD[.float32, 4](0.0, 1.0, f32_min * 3, -0.0))
 
 
-fn test_remainder_subnormal_results() raises:
+def test_remainder_subnormal_results() raises:
     # Subnormal results from subnormal and from normal inputs; the last pair
     # is two normal inputs one ulp apart. 2^149 mod (2^23 - 1) = 2^11.
     assert_true(remainder(f32_min, f32_min * 3).to_bits() == 1)
@@ -461,7 +461,7 @@ fn test_remainder_subnormal_results() raises:
     )
 
 
-fn test_scalb_infinite_exponent() raises:
+def test_scalb_infinite_exponent() raises:
     assert_equal(scalb(f32_min, inf[.float32]()), inf[.float32]())
     assert_equal(scalb(-f32_min, inf[.float32]()), -inf[.float32]())
     assert_equal(scalb(f32_max_sub, inf[.float32]()), inf[.float32]())
@@ -490,7 +490,7 @@ fn test_scalb_infinite_exponent() raises:
     assert_equal(v[3], 0.0)
 
 
-fn test_scalb_subnormal() raises:
+def test_scalb_subnormal() raises:
     assert_equal(scalb(f32_min, Float32(149)), 1.0)
     assert_equal(
         scalb(f32_min * 4, Float32(100)), Float32(7.105427357601002e-15)
@@ -503,7 +503,7 @@ fn test_scalb_subnormal() raises:
     assert_equal(scalb(f64_min, Float64(-1)), 0.0)
 
 
-fn test_scalb_subnormal_exponent() raises:
+def test_scalb_subnormal_exponent() raises:
     # A subnormal exponent is never integral, so the result is NaN even on a
     # target that flushes the exponent to zero before comparing it.
     assert_true(isnan(scalb(Float32(1), f32_min)))
@@ -521,7 +521,7 @@ fn test_scalb_subnormal_exponent() raises:
     assert_equal(v[3], 4.0)
 
 
-fn _check_subnormal_order(y: SIMD[.float32, 4], x: SIMD[.float32, 4]) raises:
+def _check_subnormal_order(y: SIMD[.float32, 4], x: SIMD[.float32, 4]) raises:
     var got = atan2(y, x)
     var expected = SIMD[.float32, 4](
         1.249045729637146,
@@ -533,12 +533,12 @@ fn _check_subnormal_order(y: SIMD[.float32, 4], x: SIMD[.float32, 4]) raises:
         _check(got[i], expected[i], "unequal subnormals")
 
 
-fn _check_tiny_atan(bits: SIMD[.uint32, 4]) raises:
+def _check_tiny_atan(bits: SIMD[.uint32, 4]) raises:
     var x = SIMD[.float32, 4](from_bits=bits)
     assert_equal(bitcast[.uint32, 4](atan(x)), bits)
 
 
-fn _check_tiny_bits(
+def _check_tiny_bits(
     y_bits: SIMD[.uint32, 4],
     x_bits: SIMD[.uint32, 4],
     expected: SIMD[.uint32, 4],
@@ -548,12 +548,12 @@ fn _check_tiny_bits(
     assert_equal(bitcast[.uint32, 4](atan2(y, x)), expected)
 
 
-fn _tiny_atan_cases() raises:
+def _tiny_atan_cases() raises:
     _check_tiny_atan(SIMD[.uint32, 4](1, 0x80000001, 0x007FFFFF, 0x807FFFFF))
     _check_tiny_atan(SIMD[.uint32, 4](0, 0x80000000, 0x00800000, 0x80800000))
 
 
-fn _tiny_cases() raises:
+def _tiny_cases() raises:
     _check_tiny_bits(
         SIMD[.uint32, 4](0x00800000, 0x80800000, 0x007FFFFF, 0x807FFFFF),
         SIMD[.uint32, 4](0x40000000, 0x40000000, 0x3F800000, 0x3F800000),
@@ -582,7 +582,7 @@ fn _tiny_cases() raises:
     )
 
 
-fn test_atan2_subnormal() raises:
+def test_atan2_subnormal() raises:
     comptime f32_min = Float32(from_bits=UInt32(1))  # 2^-149
     comptime f32_max_sub = Float32(from_bits=UInt32(0x007FFFFF))
     comptime f64_min = Float64(from_bits=UInt64(1))  # 2^-1074
@@ -622,7 +622,7 @@ fn test_atan2_subnormal() raises:
     assert_equal(v[3], 3.1415927410125732)
 
 
-fn test_subnormal_order_flush_denormals() raises:
+def test_subnormal_order_flush_denormals() raises:
     var ys = SIMD[.float32, 4](from_bits=SIMD[.uint32, 4](3, 1, 0x80000003, 3))
     var xs = SIMD[.float32, 4](from_bits=SIMD[.uint32, 4](1, 3, 1, 0x80000001))
     _check_subnormal_order(ys, xs)
@@ -630,22 +630,22 @@ fn test_subnormal_order_flush_denormals() raises:
         _check_subnormal_order(ys, xs)
 
 
-fn test_tiny_atan_bits() raises:
+def test_tiny_atan_bits() raises:
     _tiny_atan_cases()
     with FlushDenormals():
         _tiny_atan_cases()
 
 
-fn test_tiny_bits() raises:
+def test_tiny_bits() raises:
     _tiny_cases()
 
 
-fn test_tiny_bits_flush_denormals() raises:
+def test_tiny_bits_flush_denormals() raises:
     with FlushDenormals():
         _tiny_cases()
 
 
-fn test_scale_up_subnormal() raises:
+def test_scale_up_subnormal() raises:
     var patterns: List[UInt32] = [
         1,
         2,
@@ -674,7 +674,7 @@ fn test_scale_up_subnormal() raises:
     assert_equal(_scale_up_subnormal[10](h), Float16(ldexp(Float64(h), 10)))
 
 
-fn test_y0_flush_denormals() raises:
+def test_y0_flush_denormals() raises:
     # Calling out of line prevents the subnormal fixtures from being folded
     # before entering the flushing context. References are rounded MPFR values.
     var x32 = SIMD[.float32, 4](
@@ -725,7 +725,7 @@ fn test_y0_flush_denormals() raises:
         )
 
 
-fn test_y1_flush_denormals() raises:
+def test_y1_flush_denormals() raises:
     var x32 = SIMD[.float32, 4](
         Float32(from_bits=UInt32(1) << 22),
         f32_max_sub,
@@ -751,7 +751,7 @@ fn test_y1_flush_denormals() raises:
         assert_equal(got64[3], -inf[.float64]())
 
 
-fn test_y1_y0_subnormal() raises:
+def test_y1_y0_subnormal() raises:
     # y1(x) = -2/(pi x) below 2^-25; at 2^-128 1/x overflows but y1 does not.
     _check(
         y1(Float32(from_bits=UInt32(1) << 22)),

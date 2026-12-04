@@ -19,7 +19,7 @@ from std.testing import assert_equal
 
 
 # CHECK-LABEL: test_where_size
-fn test_where_size() raises:
+def test_where_size() raises:
     print("== test_where_size")
     comptime rank = 3
     comptime values_shape = row_major[3, 2, 1]()
@@ -42,7 +42,7 @@ fn test_where_size() raises:
 
 
 # CHECK-LABEL: test_where_size_bool
-fn test_where_size_bool() raises:
+def test_where_size_bool() raises:
     print("== test_where_size_bool")
     comptime rank = 3
     comptime values_shape = row_major[3, 2, 1]()
@@ -63,7 +63,7 @@ fn test_where_size_bool() raises:
 
 
 # CHECK-LABEL: test_where
-fn test_where() raises:
+def test_where() raises:
     print("== test_where")
     comptime rank = 3
     comptime values_shape = row_major[3, 2, 1]()
@@ -109,7 +109,7 @@ fn test_where() raises:
 
 
 # CHECK-LABEL: test_where_1d
-fn test_where_1d() raises:
+def test_where_1d() raises:
     print("== test_where_1d")
     comptime num_elements = 12
     comptime num_indices = 6
@@ -139,7 +139,7 @@ fn test_where_1d() raises:
 
 
 # CHECK-LABEL: test_where_bool
-fn test_where_bool() raises:
+def test_where_bool() raises:
     print("== test_where_bool")
     comptime rank = 3
     comptime values_shape = row_major[3, 2, 1]()
@@ -180,7 +180,7 @@ fn test_where_bool() raises:
         assert_equal(computed_outputs[i, j], golden_outputs[i, j])
 
 
-fn test_float_semantics_and_data_dependent_size() raises:
+def test_float_semantics_and_data_dependent_size() raises:
     comptime values_shape = row_major[2, 3]()
     var values_stack = Array[Float32, values_shape.product()](fill={})
     var values = TileTensor(values_stack, values_shape)
@@ -211,7 +211,7 @@ fn test_float_semantics_and_data_dependent_size() raises:
         assert_equal(computed_stack[i], expected[i])
 
 
-fn main() raises:
+def main() raises:
     test_where_size()
     test_where_size_bool()
     test_where()

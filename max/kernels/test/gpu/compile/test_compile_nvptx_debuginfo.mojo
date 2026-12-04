@@ -15,8 +15,8 @@ from max.gpu.host import get_gpu_target
 from max.gpu.host.compile import _compile_code
 
 
-fn outer[y: Int]():
-    fn param[x: Int](y: SIMD[.float32, y], /):
+def outer[y: Int]():
+    def param[x: Int](y: SIMD[.float32, y], /):
         pass
 
     print(
@@ -27,6 +27,6 @@ fn outer[y: Int]():
     )
 
 
-fn main():
+def main():
     # CHECK: .debug_
     outer[2]()

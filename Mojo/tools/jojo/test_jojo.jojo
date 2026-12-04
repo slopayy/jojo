@@ -1,0 +1,61 @@
+from std.testing import assert_equal, assert_raises, assert_true
+from helper_mojo import mojo_strict_square
+from helper_jojo import jojo_dynamic_mul, jojo_strict_inc
+
+
+fn strict_add(a: Int, b: Int) -> Int:
+    return a + b
+
+
+fn apply_thin(f: fn(Int) thin -> Int, x: Int) -> Int:
+    return f(x)
+
+
+fn double_it(x: Int) -> Int:
+    return x * 2
+
+
+def dynamic_add(a, b):
+    return a + b
+
+
+def maybe_value(flag):
+    if flag:
+        return 42
+
+
+def count_varargs(*args, **kwargs):
+    return len(args) + len(kwargs)
+
+
+def implicit_raises_boom():
+    raise Error("jojo implicit raises")
+
+
+@fieldwise_init
+struct Tag(Copyable, Writable):
+    var label: String
+
+    fn write_to(self, mut writer: Some[Writer]):
+        writer.write("[", self.label, "]")
+
+    def decorate(self, prefix):
+        return prefix + self.label
+
+
+def main():
+    assert_equal(strict_add(3, 4), 7)
+    assert_equal(apply_thin(double_it, 9), 18)
+    assert_equal(mojo_strict_square(6), 36)
+    assert_equal(jojo_strict_inc(9), 10)
+    assert_equal(Int(py=jojo_dynamic_mul(6, 7)), 42)
+    assert_equal(Int(py=dynamic_add(10, 15)), 25)
+    assert_equal(String(dynamic_add("jo", "jo")), "jojo")
+    assert_equal(Int(py=maybe_value(True)), 42)
+    assert_true(maybe_value(False) is None)
+    assert_equal(Int(py=count_varargs(1, "two", 3.0, a=4, b="five")), 5)
+    assert_equal(String(Tag("ok")), "[ok]")
+    assert_equal(String(Tag("hi").decorate(">>")), ">>hi")
+    with assert_raises(contains="jojo implicit raises"):
+        implicit_raises_boom()
+    print("jojo ok")

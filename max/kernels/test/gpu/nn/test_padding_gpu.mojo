@@ -36,7 +36,7 @@ from std.utils.index import IndexList
 
 
 @inline(.never)
-fn test_pad_constant_gpu[
+def test_pad_constant_gpu[
     dtype: DType, rank: Int
 ](
     input_shape: IndexList[rank],
@@ -145,7 +145,7 @@ fn test_pad_constant_gpu[
 
 
 @inline(.never)
-fn test_pad_reflect_gpu[
+def test_pad_reflect_gpu[
     dtype: DType, rank: Int
 ](
     input_shape: IndexList[rank],
@@ -250,7 +250,7 @@ fn test_pad_reflect_gpu[
 
 
 @inline(.never)
-fn test_pad_repeat_gpu[
+def test_pad_repeat_gpu[
     dtype: DType, rank: Int
 ](
     input_shape: IndexList[rank],
@@ -354,7 +354,7 @@ fn test_pad_repeat_gpu[
     _ = out_device
 
 
-fn main() raises:
+def main() raises:
     comptime dtype = DType.float32
     with DeviceContext() as ctx:
         # 1D test

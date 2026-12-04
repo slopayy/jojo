@@ -44,7 +44,7 @@ struct _ComptimeConditional[
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         """Forwards device type conversion to the inner value when engaged."""
@@ -52,18 +52,18 @@ struct _ComptimeConditional[
             self[]._to_device_type(encoder, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         """Returns the type name of `T`, regardless of whether engaged."""
         return String(t"ComptimeConditional[{Self.T.get_type_name()}]")
 
     @inline(.always)
-    fn __init__(out self) where not Self.engaged:
+    def __init__(out self) where not Self.engaged:
         """Constructs an empty (disengaged) instance."""
         __mlir_op.`lit.ownership.mark_initialized`(__get_mvalue_as_litref(self))
 
     @implicit
     @inline(.always)
-    fn __init__(out self, var value: Self.T) where Self.engaged:
+    def __init__(out self, var value: Self.T) where Self.engaged:
         """Constructs an engaged instance wrapping `value`.
 
         Args:
@@ -72,7 +72,7 @@ struct _ComptimeConditional[
         self._value = rebind_var[type_of(self._value)](value^)
 
     @inline(.always)
-    fn __getitem__(ref self) -> ref[self._value] Self.T where Self.engaged:
+    def __getitem__(ref self) -> ref[self._value] Self.T where Self.engaged:
         """Returns a reference to the stored value.
 
         Only available when `engaged` is `True`.

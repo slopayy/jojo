@@ -25,7 +25,7 @@ from max.gpu.host import DeviceContext
 from std.testing import assert_equal
 
 
-fn adapter_local_pointer_kernel(
+def adapter_local_pointer_kernel(
     output: TileTensor[.float32, type_of(row_major[32]()), MutAnyOrigin],
 ):
     var local = LayoutTensor[
@@ -53,7 +53,7 @@ fn adapter_local_pointer_kernel(
             output[row * 4 + col] = converted[row, col]
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         var output = HostDeviceTileTensor[.float32](row_major[32](), ctx)
         for i in range(32):

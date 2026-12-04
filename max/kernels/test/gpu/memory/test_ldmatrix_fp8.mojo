@@ -28,7 +28,7 @@ from std.testing import assert_almost_equal
 from std.utils.numerics import get_accum_type
 
 
-fn test_ldmatrix_fp8[
+def test_ldmatrix_fp8[
     input_type: DType,
 ](
     c_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -81,7 +81,7 @@ fn test_ldmatrix_fp8[
     )
 
 
-fn check_ldmatrix_fp8[
+def check_ldmatrix_fp8[
     input_type: DType,
 ](ctx: DeviceContext) raises:
     print("== test ldmatrix transposed fp8")
@@ -194,7 +194,7 @@ fn check_ldmatrix_fp8[
     _ = c_host_ref
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         check_ldmatrix_fp8[.float8_e4m3fn](ctx)
         check_ldmatrix_fp8[.float8_e5m2](ctx)

@@ -30,12 +30,12 @@ comptime iota_4 = F32x4(0.0, 1.0, 2.0, 3.0)
 comptime iota_8 = F32x8(0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0)
 
 
-fn test_intrinsic_comp_eval() raises:
+def test_intrinsic_comp_eval() raises:
     comptime res = gcd(5, 4)
     assert_equal(res, gcd(5, 4))
 
 
-fn test_compressed_store() raises:
+def test_compressed_store() raises:
     var vector = List(length=5, fill=Float32(0))
 
     compressed_store(iota_4, vector.unsafe_ptr(), iota_4.ge(2))
@@ -53,7 +53,7 @@ fn test_compressed_store() raises:
     )
 
 
-fn test_masked_load() raises:
+def test_masked_load() raises:
     var vector = List(length=5, fill=Float32(0))
     for i in range(5):
         vector[i] = 1
@@ -87,7 +87,7 @@ fn test_masked_load() raises:
     )
 
 
-fn test_masked_store() raises:
+def test_masked_store() raises:
     var vector = List(length=5, fill=Float32(0))
 
     masked_store[4](iota_4, vector.unsafe_ptr(), iota_4.lt(5))
@@ -102,7 +102,7 @@ fn test_masked_store() raises:
     )
 
 
-fn test_strided_load() raises:
+def test_strided_load() raises:
     comptime size = 16
     var vector = List(length=size, fill=Float32(0))
 
@@ -113,7 +113,7 @@ fn test_strided_load() raises:
     assert_equal(s, SIMD[.float32, 4](0, 4, 8, 12))
 
 
-fn test_strided_store() raises:
+def test_strided_store() raises:
     comptime size = 8
     var vector = List(length=size, fill=Float32(0))
 
@@ -128,14 +128,14 @@ fn test_strided_store() raises:
     assert_equal(vector[7], 0.0)
 
 
-fn test_likely_unlikely() raises:
+def test_likely_unlikely() raises:
     assert_equal(likely(True), True)
     assert_equal(unlikely(True), True)
 
 
-fn test_assume() raises:
+def test_assume() raises:
     assume(True)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

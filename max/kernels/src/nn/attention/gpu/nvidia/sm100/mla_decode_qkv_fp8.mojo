@@ -212,7 +212,7 @@ struct MLA_SM100_Decode_QKV_FP8[
     # --------------------------------------------------------------------------
     @staticmethod
     @inline(.always)
-    fn sliding_window_tile_skip(
+    def sliding_window_tile_skip(
         offset_position: OffsetPosition[
             Self.config,
             Self.KVLUTType,
@@ -258,7 +258,7 @@ struct MLA_SM100_Decode_QKV_FP8[
     @__name(
         t"sm100_mla_decode_qkv_fp8_{Self.q_type}_{Self.kv_type}_{Self.output_type}_nqh{Self.config.num_q_heads}_nkvh{Self.config.num_kv_heads}",
     )
-    fn kernel(
+    def kernel(
         # Q TMA is FP8 with SWIZZLE_64B (same as KV)
         q_tma: QOTMATile[
             dtype=Self.kv_type,
@@ -629,7 +629,7 @@ struct MLA_SM100_Decode_QKV_FP8[
     # --------------------------------------------------------------------------
     @staticmethod
     @inline(.always)
-    fn load(
+    def load(
         q_tma: QOTMATile[
             dtype=Self.kv_type,
             BM=Self.config.BM,
@@ -789,7 +789,7 @@ struct MLA_SM100_Decode_QKV_FP8[
     # --------------------------------------------------------------------------
     @staticmethod
     @inline(.always)
-    fn mmaQK(
+    def mmaQK(
         tmem_addr: UInt32,
         q_smem: SharedMemPointer[Scalar[Self.fp8_type]],
         kv_smem: SharedMemPointer[Scalar[Self.fp8_type]],
@@ -879,7 +879,7 @@ struct MLA_SM100_Decode_QKV_FP8[
     # --------------------------------------------------------------------------
     @staticmethod
     @inline(.always)
-    fn mmaPV(
+    def mmaPV(
         tmem_addr: UInt32,
         kv_smem: SharedMemPointer[Scalar[Self.fp8_type]],
         p_smem: SharedMemPointer[Scalar[Self.fp8_type]],

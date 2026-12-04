@@ -18,7 +18,7 @@ from layout import ImmTileTensor, TensorLayout, TileTensor, row_major
 from nn.attention.mha_mask import MASK_VALUE, MaterializedMask
 
 
-fn check_mask[rank: Int, columns: Int, explicit_start: Bool]() raises:
+def check_mask[rank: Int, columns: Int, explicit_start: Bool]() raises:
     comptime heads = 2 if rank == 4 else 1
     comptime rows = 3
     var data = List(length=2 * heads * rows * columns, fill=Float32(0))
@@ -35,7 +35,7 @@ fn check_mask[rank: Int, columns: Int, explicit_start: Bool]() raises:
         check_values[explicit_start](tensor.as_imm(), data)
 
 
-fn check_values[
+def check_values[
     LayoutType: TensorLayout, origin: ImmOrigin, //, explicit_start: Bool
 ](
     tensor: ImmTileTensor[.float32, LayoutType, origin], data: List[Float32]
@@ -78,7 +78,7 @@ fn check_values[
                         assert_equal(actual[lane], expected + 0.25)
 
 
-fn main() raises:
+def main() raises:
     check_mask[3, 5, False]()
     check_mask[3, 6, True]()
     check_mask[4, 5, True]()

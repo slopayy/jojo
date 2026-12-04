@@ -17,7 +17,7 @@ from std.testing import assert_equal
 from std.utils.index import IndexList
 
 
-fn check_shape[
+def check_shape[
     rank: Int, filter_rank: Int
 ](
     input_shape: IndexList[rank],
@@ -62,7 +62,7 @@ fn check_shape[
             assert_equal(result[i], expected[i])
 
 
-fn main() raises:
+def main() raises:
     # Distinct padding ends, strides, and dilations exercise each spatial axis.
     check_shape(
         IndexList[3](2, 11, 4),

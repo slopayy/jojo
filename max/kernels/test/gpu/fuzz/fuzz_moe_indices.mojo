@@ -41,11 +41,11 @@ comptime budget = get_defined_int["budget", 16]()
 struct CaseSpec(Copyable, Movable, Writable):
     var num_tokens: Int
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write("num_tokens=", self.num_tokens)
 
 
-fn gen_specs(n: Int) -> List[CaseSpec]:
+def gen_specs(n: Int) -> List[CaseSpec]:
     """Generates num_tokens biased toward the num_tokens << num_experts regime
     where most experts are inactive (the uninitialized-tail trigger), plus a
     general range."""
@@ -61,7 +61,7 @@ fn gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-fn run_one_case(ctx: DeviceContext, spec: CaseSpec) raises:
+def run_one_case(ctx: DeviceContext, spec: CaseSpec) raises:
     var n = spec.num_tokens
 
     # Host copy-back targets for the two precondition-sensitive buffers.
@@ -118,7 +118,7 @@ fn run_one_case(ctx: DeviceContext, spec: CaseSpec) raises:
     _ = topk_dev
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

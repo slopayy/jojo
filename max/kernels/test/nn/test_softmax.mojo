@@ -22,12 +22,12 @@ from std.utils import IndexList
 
 
 # CHECK-LABEL: test_logsoftmax
-fn test_logsoftmax() raises:
+def test_logsoftmax() raises:
     print("== test_logsoftmax")
     comptime type = DType.float32
     comptime simd_width = simd_width_of[type]()
 
-    fn logsoftmax_test_nd[rank: Int, shape: IndexList[rank]]() raises:
+    def logsoftmax_test_nd[rank: Int, shape: IndexList[rank]]() raises:
         comptime if rank == 1:
             var in_stack = Array[Scalar[type], shape[0]](fill={})
             var in_tt = TileTensor(in_stack, row_major[shape[0]]())
@@ -82,7 +82,7 @@ fn test_logsoftmax() raises:
 
 
 # CHECK-LABEL: test_softmax_2pass
-fn test_softmax_2pass():
+def test_softmax_2pass():
     print("== test_softmax_2pass")
     comptime type = DType.float32
     comptime simd_width = simd_width_of[type]()
@@ -107,6 +107,6 @@ fn test_softmax_2pass():
     # CHECK-NEXT: 0.63640{{[0-9]+}}
 
 
-fn main() raises:
+def main() raises:
     test_logsoftmax()
     test_softmax_2pass()

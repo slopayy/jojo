@@ -56,7 +56,7 @@ struct RingCase(Copyable, Movable):
     var seq_lengths: List[Int]
     var accepted: List[Int]
 
-    fn __init__(
+    def __init__(
         out self,
         num_layers: Int,
         num_value_heads: Int,
@@ -72,7 +72,7 @@ struct RingCase(Copyable, Movable):
         self.accepted = accepted^
 
 
-fn _upload_table(
+def _upload_table(
     ctx: DeviceContext, values: List[Int]
 ) raises -> DeviceBuffer[DType.uint32]:
     """Copies `values` into a new device buffer of uint32."""
@@ -85,7 +85,7 @@ fn _upload_table(
     return device^
 
 
-fn run_ring_case[
+def run_ring_case[
     KEY_HEAD_DIM: Int,
     VALUE_HEAD_DIM: Int,
     RING_LEN: Int,
@@ -572,7 +572,7 @@ fn run_ring_case[
             )
 
 
-fn run_readout_neutrality[
+def run_readout_neutrality[
     KEY_HEAD_DIM: Int,
     VALUE_HEAD_DIM: Int,
     RING_LEN: Int,
@@ -774,7 +774,7 @@ fn run_readout_neutrality[
         )
 
 
-fn _deep_ring_arm[
+def _deep_ring_arm[
     ring_row_elems: Int
 ](
     ctx: DeviceContext,
@@ -881,7 +881,7 @@ fn _deep_ring_arm[
     ctx.synchronize()
 
 
-fn run_deep_ring_row(ctx: DeviceContext) raises:
+def run_deep_ring_row(ctx: DeviceContext) raises:
     """Checks a ring row past 2**32 elements is written and folded in place.
 
     The ring is `uint8` with one-element heads, so a row at 2**32 elements
@@ -986,7 +986,7 @@ fn run_deep_ring_row(ctx: DeviceContext) raises:
     )
 
 
-fn test_ring_verify_readout_is_neutral() raises:
+def test_ring_verify_readout_is_neutral() raises:
     # Row 0 is longer than the ring.
     with DeviceContext() as ctx:
         run_readout_neutrality[32, 32, 4](
@@ -994,56 +994,56 @@ fn test_ring_verify_readout_is_neutral() raises:
         )
 
 
-fn test_full_accept_is_bit_exact() raises:
+def test_full_accept_is_bit_exact() raises:
     with DeviceContext() as ctx:
         run_ring_case[32, 32, 4](RingCase(2, 4, 2, [4, 4], [4, 4]), ctx)
 
 
-fn test_zero_accept_keeps_the_pool() raises:
+def test_zero_accept_keeps_the_pool() raises:
     with DeviceContext() as ctx:
         run_ring_case[32, 32, 4](RingCase(2, 4, 2, [4, 4], [0, 0]), ctx)
 
 
-fn test_mixed_accept_across_the_batch() raises:
+def test_mixed_accept_across_the_batch() raises:
     with DeviceContext() as ctx:
         run_ring_case[32, 32, 4](
             RingCase(2, 6, 2, [4, 4, 4, 4], [0, 1, 2, 4]), ctx
         )
 
 
-fn test_ring_longer_than_the_window() raises:
+def test_ring_longer_than_the_window() raises:
     with DeviceContext() as ctx:
         run_ring_case[32, 32, 8](RingCase(2, 4, 2, [4, 4], [3, 1]), ctx)
 
 
-fn test_the_shortest_ring() raises:
+def test_the_shortest_ring() raises:
     with DeviceContext() as ctx:
         run_ring_case[32, 32, 2](RingCase(3, 4, 2, [2, 2], [1, 2]), ctx)
 
 
-fn test_ragged_windows() raises:
+def test_ragged_windows() raises:
     with DeviceContext() as ctx:
         run_ring_case[32, 32, 4](RingCase(2, 6, 3, [1, 4, 2], [1, 3, 0]), ctx)
 
 
-fn test_production_head_dims() raises:
+def test_production_head_dims() raises:
     with DeviceContext() as ctx:
         run_ring_case[128, 128, 4](RingCase(2, 12, 4, [4, 4], [2, 4]), ctx)
 
 
-fn test_production_head_dims_shortest_ring() raises:
+def test_production_head_dims_shortest_ring() raises:
     with DeviceContext() as ctx:
         run_ring_case[128, 128, 2](RingCase(2, 12, 4, [2, 2], [1, 2]), ctx)
 
 
-fn test_production_head_dims_longest_ring() raises:
+def test_production_head_dims_longest_ring() raises:
     with DeviceContext() as ctx:
         run_ring_case[128, 128, 8](
             RingCase(2, 12, 4, [8, 8, 5], [8, 3, 5]), ctx
         )
 
 
-fn test_row_longer_than_the_ring_commits_itself() raises:
+def test_row_longer_than_the_ring_commits_itself() raises:
     """A row longer than `RING_LEN` records nothing and lands its whole window.
 
     The fold is given the row's full length, which exceeds the ring.
@@ -1056,7 +1056,7 @@ fn test_row_longer_than_the_ring_commits_itself() raises:
         )
 
 
-fn test_long_and_short_rows_share_a_launch() raises:
+def test_long_and_short_rows_share_a_launch() raises:
     """A row longer than the ring and a recorded row share one launch.
 
     Row 0 records nothing and lands its window, and row 1 folds 3 of its 4
@@ -1070,7 +1070,7 @@ fn test_long_and_short_rows_share_a_launch() raises:
         )
 
 
-fn test_long_row_route_discriminates() raises:
+def test_long_row_route_discriminates() raises:
     """With `RING_LEN` 8, row 0's six records overwrite its poison."""
     with DeviceContext() as ctx:
         run_ring_case[32, 32, 8](
@@ -1081,12 +1081,12 @@ fn test_long_row_route_discriminates() raises:
         )
 
 
-fn test_ring_row_past_a_32_bit_offset() raises:
+def test_ring_row_past_a_32_bit_offset() raises:
     with DeviceContext() as ctx:
         run_deep_ring_row(ctx)
 
 
-fn test_accept_count_discriminates() raises:
+def test_accept_count_discriminates() raises:
     with DeviceContext() as ctx:
         run_ring_case[32, 32, 4](
             RingCase(2, 4, 2, [4, 4], [3, 3]),
@@ -1096,5 +1096,5 @@ fn test_accept_count_discriminates() raises:
         )
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

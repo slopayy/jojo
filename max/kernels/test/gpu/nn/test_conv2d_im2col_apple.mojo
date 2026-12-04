@@ -48,11 +48,11 @@ from std.utils.index import Index, IndexList
 # kernel is JIT-compiled with full dynamic index math (no static-shape constant
 # folding) -- the exact instantiation FLUX.2's [dyn,dyn,dyn,*] conv hits.
 @inline(.never)
-fn _dyn(x: Int) -> Int:
+def _dyn(x: Int) -> Int:
     return x
 
 
-fn test_conv2d_fused_apple_dynamic_round(
+def test_conv2d_fused_apple_dynamic_round(
     ctx: DeviceContext, name: StaticString
 ) raises:
     """Dynamic-shape fused conv with a `round`-bearing fused epilogue.
@@ -127,7 +127,7 @@ fn test_conv2d_fused_apple_dynamic_round(
     @__parameter
     @inline(.always)
     @__copy_capture(out_ptr, W_out_i, HW_out_i, C_out_i)
-    fn round_epilogue[
+    def round_epilogue[
         _dtype: DType, _width: SIMDLength, _alignment: Int = 1
     ](coords: Coord, val: SIMD[_dtype, _width]):
         # FLUX conv_out-style tail: scale, shift, clamp to [0,255], round.
@@ -222,7 +222,7 @@ fn test_conv2d_fused_apple_dynamic_round(
     _ = output_dev^
 
 
-fn test_conv2d_im2col_direct[
+def test_conv2d_im2col_direct[
     input_layout: Layout,
     filter_layout: Layout,
     dtype: DType,
@@ -327,7 +327,7 @@ fn test_conv2d_im2col_direct[
         @__parameter
         @inline(.always)
         @__copy_capture(output_tt_store)
-        fn scale_epilogue[
+        def scale_epilogue[
             _dtype: DType, _width: SIMDLength, _alignment: Int = 1
         ](coords: Coord, val: SIMD[_dtype, _width]):
             var scaled = (val.cast[.float32]() * 2.0).cast[dtype]()
@@ -386,7 +386,7 @@ fn test_conv2d_im2col_direct[
     _ = output_dev^
 
 
-fn test_conv2d_fused_apple[
+def test_conv2d_fused_apple[
     input_layout: Layout,
     filter_layout: Layout,
     dtype: DType,
@@ -489,7 +489,7 @@ fn test_conv2d_fused_apple[
         @__parameter
         @inline(.always)
         @__copy_capture(output_tt_store)
-        fn scale_epilogue[
+        def scale_epilogue[
             _dtype: DType, _width: SIMDLength, _alignment: Int = 1
         ](coords: Coord, val: SIMD[_dtype, _width]):
             var scaled = (val.cast[.float32]() * 2.0).cast[dtype]()
@@ -548,7 +548,7 @@ fn test_conv2d_fused_apple[
     _ = output_dev^
 
 
-fn test_conv2d_gpu_dispatch[
+def test_conv2d_gpu_dispatch[
     input_layout: Layout,
     filter_layout: Layout,
     dtype: DType,
@@ -646,7 +646,7 @@ fn test_conv2d_gpu_dispatch[
     @__parameter
     @inline(.always)
     @__copy_capture(output_tt_store)
-    fn scale_epilogue[
+    def scale_epilogue[
         _dtype: DType, _width: SIMDLength, _alignment: Int = 1
     ](coords: Coord, val: SIMD[_dtype, _width]):
         var scaled = (val.cast[.float32]() * 2.0).cast[dtype]()
@@ -688,7 +688,7 @@ fn test_conv2d_gpu_dispatch[
     _ = output_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # ---- 3x3 stride-1 same-pad: the FLUX VAE common case ----
         # Small, no epilogue.

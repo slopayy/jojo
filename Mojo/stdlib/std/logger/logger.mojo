@@ -96,7 +96,7 @@ struct Level(
     """A serious error indicating that the program itself may be unable to continue running."""
 
     @inline(.always)
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         """Returns True if this level equals the other level.
 
         Args:
@@ -107,7 +107,7 @@ struct Level(
         """
         return self._value == other._value
 
-    fn __lt__(self, other: Self) -> Bool:
+    def __lt__(self, other: Self) -> Bool:
         """Returns True if this level is less than the other level.
 
         Args:
@@ -118,7 +118,7 @@ struct Level(
         """
         return self._value < other._value
 
-    fn color(self) -> Color:
+    def color(self) -> Color:
         """Returns the ANSI color of the level.
 
         Returns:
@@ -140,7 +140,7 @@ struct Level(
         return Color("")
 
     @staticmethod
-    fn _from_str(name: StringSlice) -> Self:
+    def _from_str(name: StringSlice) -> Self:
         """Converts a string level name to a Level value.
 
         Args:
@@ -166,7 +166,7 @@ struct Level(
             return Self.CRITICAL
         return Self.NOTSET
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes the string representation of this level to a writer.
 
         Args:
@@ -205,7 +205,7 @@ struct Logger[level: Level = DEFAULT_LEVEL](ImplicitlyCopyable):
     var _prefix: String
     var _source_location: Bool
 
-    fn __init__(
+    def __init__(
         out self,
         fd: RawFileDescriptor = std.sys.stdout,
         *,
@@ -227,7 +227,7 @@ struct Logger[level: Level = DEFAULT_LEVEL](ImplicitlyCopyable):
 
     @inline(.always)
     @staticmethod
-    fn _is_disabled[target_level: Level]() -> Bool:
+    def _is_disabled[target_level: Level]() -> Bool:
         """Returns True if logging at the target level is disabled.
 
         Parameters:
@@ -242,7 +242,7 @@ struct Logger[level: Level = DEFAULT_LEVEL](ImplicitlyCopyable):
         return Self.level > target_level
 
     @inline(.always)
-    fn trace[
+    def trace[
         *Ts: Writable
     ](
         self,
@@ -274,7 +274,7 @@ struct Logger[level: Level = DEFAULT_LEVEL](ImplicitlyCopyable):
             )
 
     @inline(.always)
-    fn debug[
+    def debug[
         *Ts: Writable
     ](
         self,
@@ -306,7 +306,7 @@ struct Logger[level: Level = DEFAULT_LEVEL](ImplicitlyCopyable):
             )
 
     @inline(.always)
-    fn info[
+    def info[
         *Ts: Writable
     ](
         self,
@@ -338,7 +338,7 @@ struct Logger[level: Level = DEFAULT_LEVEL](ImplicitlyCopyable):
             )
 
     @inline(.always)
-    fn warning[
+    def warning[
         *Ts: Writable
     ](
         self,
@@ -370,7 +370,7 @@ struct Logger[level: Level = DEFAULT_LEVEL](ImplicitlyCopyable):
             )
 
     @inline(.always)
-    fn error[
+    def error[
         *Ts: Writable
     ](
         self,
@@ -402,7 +402,7 @@ struct Logger[level: Level = DEFAULT_LEVEL](ImplicitlyCopyable):
             )
 
     @inline(.always)
-    fn critical[
+    def critical[
         *Ts: Writable
     ](
         self,
@@ -436,7 +436,7 @@ struct Logger[level: Level = DEFAULT_LEVEL](ImplicitlyCopyable):
 
         abort()
 
-    fn _write_out[
+    def _write_out[
         _level: Level,
         *Ts: Writable,
     ](

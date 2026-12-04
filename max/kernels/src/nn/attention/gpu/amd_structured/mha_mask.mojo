@@ -45,7 +45,7 @@ from .mha_mma_op import ACC_ROW_OFFSETS_32x32
 
 
 @inline(.always)
-fn _apply_causal_mask_fast[
+def _apply_causal_mask_fast[
     T_dst: DType,
     layout: TensorLayout,
     //,
@@ -99,7 +99,7 @@ fn _apply_causal_mask_fast[
 
 
 @inline(.always)
-fn _apply_kbound_mask_fast[
+def _apply_kbound_mask_fast[
     T_dst: DType,
     layout: TensorLayout,
     //,
@@ -156,7 +156,7 @@ fn _apply_kbound_mask_fast[
 
 
 @inline(.always)
-fn _fill_dst_neg_inf[
+def _fill_dst_neg_inf[
     T_dst: DType,
     layout: TensorLayout,
     //,
@@ -178,7 +178,7 @@ fn _fill_dst_neg_inf[
 
 
 @inline(.always)
-fn _apply_mask_generic[
+def _apply_mask_generic[
     mask_t: MHAMask,
     T_dst: DType,
     layout: TensorLayout,
@@ -271,7 +271,7 @@ struct MaskApplier[
     var mask_functor: Self.mask_t
 
     @inline(.always)
-    fn __init__(out self, mask_functor: Self.mask_t):
+    def __init__(out self, mask_functor: Self.mask_t):
         """Bundle the mask functor. Comptime block sizes come from the
         struct's parameters.
 
@@ -282,7 +282,7 @@ struct MaskApplier[
         self.mask_functor = mask_functor
 
     @inline(.always)
-    fn apply[
+    def apply[
         T_dst: DType,
         layout: TensorLayout,
         //,

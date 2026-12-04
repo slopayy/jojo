@@ -49,14 +49,14 @@ from std.simd import _convert_f32_to_float8_ue8m0
 from max.gpu.compute.arch.mma_nvidia_sm100 import UMMAKind
 
 
-fn simple_init() -> Bool:
+def simple_init() -> Bool:
     for arg in argv():
         if arg == "--simple-init":
             return True
     return False
 
 
-fn _test_blackwell_block_scaled_matmul_tma_umma_warp_specialized_impl[
+def _test_blackwell_block_scaled_matmul_tma_umma_warp_specialized_impl[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -242,14 +242,14 @@ fn _test_blackwell_block_scaled_matmul_tma_umma_warp_specialized_impl[
         num_clc_pipeline_stages=num_clc_pipeline_stages,
     )
 
-    fn store_doubled[
+    def store_doubled[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var c_tensor}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
         var scaled = rebind[SIMD[c_type, width]](val) * Scalar[c_type](2)
         c_tensor.store[alignment=alignment * size_of[c_type]()](idx, scaled)
 
-    fn double[
+    def double[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) -> SIMD[_dtype, width]:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -356,7 +356,7 @@ fn _test_blackwell_block_scaled_matmul_tma_umma_warp_specialized_impl[
     _ = b_scales_device^
 
 
-fn run_matmul_sm100_block_scaled_fp4_suite[
+def run_matmul_sm100_block_scaled_fp4_suite[
     suite_scales_dtype: DType,
     suite_sf_vector_size: Int,
     suite_scaling_kind: UMMAKind,
@@ -373,7 +373,7 @@ fn run_matmul_sm100_block_scaled_fp4_suite[
         # Wrapper which forwards suite-level scales_dtype, SF_VECTOR_SIZE,
         # and scaling_kind, so call sites don't have to pass them explicitly.
         @inline(.always)
-        fn test_blackwell_block_scaled_matmul_tma_umma_warp_specialized[
+        def test_blackwell_block_scaled_matmul_tma_umma_warp_specialized[
             MType: CoordLike,
             NType: CoordLike,
             KType: CoordLike,
@@ -725,7 +725,7 @@ fn run_matmul_sm100_block_scaled_fp4_suite[
             )
 
 
-fn main() raises:
+def main() raises:
     run_matmul_sm100_block_scaled_fp4_suite[
         suite_scales_dtype=NVFP4_SF_DTYPE,
         suite_sf_vector_size=NVFP4_SF_VECTOR_SIZE,

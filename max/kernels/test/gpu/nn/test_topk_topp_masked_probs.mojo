@@ -35,18 +35,18 @@ from std.testing import assert_almost_equal, assert_equal
 from nn.sampling import topk_topp_masked_probs
 
 
-fn scrambled_logit(row: Int, col: Int, d: Int) -> Float64:
+def scrambled_logit(row: Int, col: Int, d: Int) -> Float64:
     """A deterministic, non-monotonic fill spanning a few logit decades."""
     var h = (col * 2654435761 + row * 97) % 1_000_003
     return Float64(h) / 1_000_003.0 * 12.0 - 6.0
 
 
-fn ascending_logit(row: Int, col: Int, d: Int) -> Float64:
+def ascending_logit(row: Int, col: Int, d: Int) -> Float64:
     """Strictly increasing in `col`, so the descending order is known."""
     return Float64(col) / Float64(d) * 10.0 + Float64(row) * 0.25
 
 
-fn reference_masked_probs(
+def reference_masked_probs(
     logits: List[Float64], k: Int, top_p: Float64, temperature: Float64
 ) -> List[Float64]:
     """Evaluates the joint constraint predicate for every token, O(d^2)."""
@@ -92,7 +92,7 @@ fn reference_masked_probs(
     return probs^
 
 
-fn reference_masked_probs_topk_only(
+def reference_masked_probs_topk_only(
     logits: List[Float64], k: Int, temperature: Float64
 ) -> List[Float64]:
     """Top-k-only reference via k passes of max extraction, O(d*k)."""
@@ -139,7 +139,7 @@ fn reference_masked_probs_topk_only(
     return probs^
 
 
-fn run_probs[
+def run_probs[
     dtype: DType = .float32
 ](
     ctx: DeviceContext,
@@ -233,7 +233,7 @@ fn run_probs[
     _ = top_k_dev^
 
 
-fn test_empty_batch(ctx: DeviceContext, d: Int) raises:
+def test_empty_batch(ctx: DeviceContext, d: Int) raises:
     """Zero rows must be a no-op, not a zero-sized grid launch.
 
     Speculative decoding calls this with no rows on every step that has no
@@ -256,7 +256,7 @@ fn test_empty_batch(ctx: DeviceContext, d: Int) raises:
     _ = probs^
 
 
-fn test_narrow_cluster_brackets(
+def test_narrow_cluster_brackets(
     ctx: DeviceContext, rows: Int, d: Int, k: Int
 ) raises:
     var logits_host = ctx.enqueue_create_host_buffer[.float32](rows * d)
@@ -309,7 +309,7 @@ fn test_narrow_cluster_brackets(
     _ = top_k_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         for k in [32, 45, 51, 61, 63]:
             test_narrow_cluster_brackets(ctx, rows=2, d=4096, k=k)

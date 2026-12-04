@@ -63,7 +63,7 @@ from std.memory import unsafe_stack_allocation
 
 @__llvm_arg_metadata(template_tma_a, `nvvm.grid_constant`)
 @__llvm_arg_metadata(template_tma_b, `nvvm.grid_constant`)
-fn test_grouped_tensormap_update_kernel[
+def test_grouped_tensormap_update_kernel[
     dtype: DType,
     num_groups: Int,
     num_blocks: Int,
@@ -217,7 +217,7 @@ fn test_grouped_tensormap_update_kernel[
         barrier()
 
 
-fn test_grouped_tensormap_update[
+def test_grouped_tensormap_update[
     num_groups: Int,
     tile_shape: Coord,
 ](ctx: DeviceContext) raises:
@@ -446,7 +446,7 @@ fn test_grouped_tensormap_update[
     # Cleanup
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         print("=" * 60)
         print("Test: Grouped TensorMap Update Pattern")

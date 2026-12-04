@@ -64,7 +64,7 @@ trait Sized:
 
     """
 
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         """Get the length of the type.
 
         Returns:
@@ -118,7 +118,7 @@ trait SizedRaising:
     ```
     """
 
-    fn __len__(self) raises -> Int:
+    def __len__(self) raises -> Int:
         """Get the length of the type.
 
         Returns:
@@ -144,12 +144,12 @@ trait SizedRaising:
     " `len(s.bytes())` for the number of UTF-8 bytes, `len(s.codepoints())` for"
     " Unicode code points, or `len(s.graphemes())` for grapheme clusters."
 )
-fn len(value: StringSlice) -> Int:
+def len(value: StringSlice) -> Int:
     ...
 
 
 @inline(.always)
-fn len[T: Sized](value: T) -> Int:
+def len[T: Sized](value: T) -> Int:
     """Get the length of a value.
 
     Parameters:
@@ -165,7 +165,7 @@ fn len[T: Sized](value: T) -> Int:
 
 
 @inline(.always)
-fn len[T: SizedRaising](value: T) raises -> Int:
+def len[T: SizedRaising](value: T) raises -> Int:
     """Get the length of a value.
 
     Parameters:

@@ -22,9 +22,9 @@ from extensibility import DynamicTensor
 from std.utils.index import Index
 
 
-fn bench_scatter(mut m: Bench, spec: ScatterSpec) raises:
+def bench_scatter(mut m: Bench, spec: ScatterSpec) raises:
     @inline(.always)
-    fn bench_scatter_wrapper(
+    def bench_scatter_wrapper(
         mut b: Bencher, concrete_spec: ScatterSpec
     ) raises {}:
         bench_scatter(b, concrete_spec)
@@ -34,7 +34,7 @@ fn bench_scatter(mut m: Bench, spec: ScatterSpec) raises:
     )
 
 
-fn bench_scatter(mut bencher: Bencher, spec: ScatterSpec) raises:
+def bench_scatter(mut bencher: Bencher, spec: ScatterSpec) raises:
     var index_rand_min = 0
     var index_rand_max = spec.m1 - 1
 
@@ -77,9 +77,9 @@ fn bench_scatter(mut bencher: Bencher, spec: ScatterSpec) raises:
     )
 
     @inline(.always)
-    fn bench_fn() raises {mut output_tensor, imm}:
+    def bench_fn() raises {mut output_tensor, imm}:
         @inline(.always)
-        fn reduce_fn[
+        def reduce_fn[
             _dtype: DType, width: SIMDLength
         ](
             input_val: SIMD[_dtype, width], update_val: SIMD[_dtype, width]
@@ -116,7 +116,7 @@ struct ScatterSpec(ImplicitlyCopyable, Writable):
     var n1: Int
     var n2: Int
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes a string representation of the scatter spec.
 
         Args:
@@ -137,7 +137,7 @@ struct ScatterSpec(ImplicitlyCopyable, Writable):
         )
 
 
-fn main() raises:
+def main() raises:
     var m = Bench(BenchConfig(num_repetitions=2))
     bench_scatter(m, ScatterSpec(axis=1, m1=400, m2=400, n1=200, n2=200))
     bench_scatter(m, ScatterSpec(axis=1, m1=1000, m2=1000, n1=200, n2=200))

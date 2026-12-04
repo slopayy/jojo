@@ -21,7 +21,7 @@ from std.utils.index import Index, IndexList
 comptime dtype = DType.float32
 
 
-fn test_conv_transposed_cudnn[
+def test_conv_transposed_cudnn[
     input_len: Int,
     kernel_len: Int,
     in_channels: Int = 1,
@@ -210,7 +210,7 @@ fn test_conv_transposed_cudnn[
     _ = d_output^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Check if we're running on an NVIDIA GPU
         if ctx.default_device_info.api != "cuda":

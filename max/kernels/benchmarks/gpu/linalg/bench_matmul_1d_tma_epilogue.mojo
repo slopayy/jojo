@@ -62,7 +62,7 @@ from linalg.matmul.gpu.sm100_structured.default.dispatch_fused_bias_residual imp
 # ---------------------------------------------------------------------------
 
 
-fn _verify_buffers_gpu[
+def _verify_buffers_gpu[
     c_type: DType, BLOCK_SIZE: Int
 ](
     output: ImmPointer[Scalar[c_type], ImmutAnyOrigin],
@@ -107,7 +107,7 @@ fn _verify_buffers_gpu[
         result[base + 4] = ref_nz
 
 
-fn _check_verification_result[
+def _check_verification_result[
     c_type: DType,
     BLOCK_SIZE: Int,
     NUM_BLOCKS: Int,
@@ -191,7 +191,7 @@ fn _check_verification_result[
 # ---------------------------------------------------------------------------
 
 
-fn bench_matmul_1d_tma_epilogue[
+def bench_matmul_1d_tma_epilogue[
     dtype: DType,
     N: Int,
     K: Int,
@@ -230,7 +230,7 @@ fn bench_matmul_1d_tma_epilogue[
 
     @__copy_capture(cb_a, cb_b, cb_c, cb_bias)
     @inline(.always)
-    fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+    def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
         var tensor_a = TileTensor(
             cb_a.offset_ptr(iteration), row_major(shape_a)
         )
@@ -251,7 +251,7 @@ fn bench_matmul_1d_tma_epilogue[
         elif variant == "compute_lambda_bias":
 
             @inline(.always)
-            fn epilogue_lambda[
+            def epilogue_lambda[
                 _dtype: DType,
                 width: SIMDLength,
                 *,
@@ -293,7 +293,7 @@ fn bench_matmul_1d_tma_epilogue[
             )
 
     @inline(.always)
-    fn bench_func(mut b: Bencher) raises {imm}:
+    def bench_func(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, kernel_launch, ctx)
 
     var flops = ThroughputMeasure(
@@ -362,7 +362,7 @@ fn bench_matmul_1d_tma_epilogue[
         elif variant == "compute_lambda_bias":
 
             @inline(.always)
-            fn ver_epilogue_lambda[
+            def ver_epilogue_lambda[
                 _dtype: DType,
                 width: SIMDLength,
                 *,
@@ -449,7 +449,7 @@ fn bench_matmul_1d_tma_epilogue[
 # ---------------------------------------------------------------------------
 
 
-fn create_1d_tma_epilogue_benches[
+def create_1d_tma_epilogue_benches[
     dtype: DType,
     N: Int,
     K: Int,
@@ -492,7 +492,7 @@ fn create_1d_tma_epilogue_benches[
 # ---------------------------------------------------------------------------
 
 
-fn main() raises:
+def main() raises:
     comptime dtype = get_defined_dtype["dtype", .bfloat16]()
 
     var M = Int(arg_parse("M", 2048))

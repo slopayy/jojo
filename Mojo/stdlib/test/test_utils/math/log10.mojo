@@ -35,14 +35,14 @@ comptime f64_max_subnormal_bits: UInt64 = 0x000F_FFFF_FFFF_FFFF
 comptime _sweep_seed: UInt64 = 0x2545F4914F6CDD1D
 
 
-fn _xorshift64(mut state: UInt64) -> UInt64:
+def _xorshift64(mut state: UInt64) -> UInt64:
     state ^= state << 13
     state ^= state >> 7
     state ^= state << 17
     return state
 
 
-fn log10_f64_inputs() -> List[Float64]:
+def log10_f64_inputs() -> List[Float64]:
     """Returns float64 inputs that exercise `log10`'s edge cases and range.
 
     Returns:
@@ -109,7 +109,7 @@ fn log10_f64_inputs() -> List[Float64]:
     return v^
 
 
-fn log10_f32_inputs() -> List[Float32]:
+def log10_f32_inputs() -> List[Float32]:
     """Returns float32 inputs that exercise `log10`'s edge cases and range.
 
     Returns:

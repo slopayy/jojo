@@ -46,7 +46,7 @@ comptime socklen_t = c_uint
 """C `socklen_t`: the size of a socket address or option value, in bytes."""
 
 
-fn constant[name: StaticString, *, linux: c_int, macos: c_int]() -> c_int:
+def constant[name: StaticString, *, linux: c_int, macos: c_int]() -> c_int:
     return platform_map[T=c_int, String(name), linux=linux, macos=macos]()
 
 
@@ -303,7 +303,7 @@ comptime sockaddr_storage = platform_type_map[
 # ===----------------------------------------------------------------------=== #
 
 
-fn socket(domain: c_int, type: c_int, protocol: c_int) -> c_int:
+def socket(domain: c_int, type: c_int, protocol: c_int) -> c_int:
     """C `socket(2)`: creates an endpoint for communication.
 
     Args:
@@ -317,7 +317,7 @@ fn socket(domain: c_int, type: c_int, protocol: c_int) -> c_int:
     return external_call["socket", c_int](domain, type, protocol)
 
 
-fn bind(
+def bind(
     sockfd: c_int, addr: ImmPointer[sockaddr, _], addrlen: socklen_t
 ) -> c_int:
     """C `bind(2)`: assigns a local address to a socket.
@@ -333,7 +333,7 @@ fn bind(
     return external_call["bind", c_int](sockfd, addr, addrlen)
 
 
-fn listen(sockfd: c_int, backlog: c_int) -> c_int:
+def listen(sockfd: c_int, backlog: c_int) -> c_int:
     """C `listen(2)`: marks a socket as accepting connections.
 
     Args:
@@ -346,7 +346,7 @@ fn listen(sockfd: c_int, backlog: c_int) -> c_int:
     return external_call["listen", c_int](sockfd, backlog)
 
 
-fn accept(
+def accept(
     sockfd: c_int,
     addr: OptionalMutPointer[sockaddr, _],
     addrlen: OptionalMutPointer[socklen_t, _],
@@ -368,7 +368,7 @@ fn accept(
     return external_call["accept", c_int](sockfd, addr, addrlen)
 
 
-fn connect(
+def connect(
     sockfd: c_int, addr: ImmPointer[sockaddr, _], addrlen: socklen_t
 ) -> c_int:
     """C `connect(2)`: initiates a connection on a socket.
@@ -384,7 +384,7 @@ fn connect(
     return external_call["connect", c_int](sockfd, addr, addrlen)
 
 
-fn send(
+def send(
     sockfd: c_int, buf: ImmPointer[UInt8, _], len: c_size_t, flags: c_int
 ) -> c_ssize_t:
     """C `send(2)`: sends bytes on a connected socket.
@@ -402,7 +402,7 @@ fn send(
     return external_call["send", c_ssize_t](sockfd, buf, len, flags)
 
 
-fn recv(
+def recv(
     sockfd: c_int, buf: MutPointer[UInt8, _], len: c_size_t, flags: c_int
 ) -> c_ssize_t:
     """C `recv(2)`: receives bytes from a connected socket.
@@ -420,7 +420,7 @@ fn recv(
     return external_call["recv", c_ssize_t](sockfd, buf, len, flags)
 
 
-fn shutdown(sockfd: c_int, how: c_int) -> c_int:
+def shutdown(sockfd: c_int, how: c_int) -> c_int:
     """C `shutdown(2)`: shuts down part of a full-duplex connection.
 
     Args:
@@ -433,7 +433,7 @@ fn shutdown(sockfd: c_int, how: c_int) -> c_int:
     return external_call["shutdown", c_int](sockfd, how)
 
 
-fn getsockname(
+def getsockname(
     sockfd: c_int,
     addr: MutPointer[sockaddr, _],
     addrlen: MutPointer[socklen_t, _],
@@ -453,7 +453,7 @@ fn getsockname(
     return external_call["getsockname", c_int](sockfd, addr, addrlen)
 
 
-fn getpeername(
+def getpeername(
     sockfd: c_int,
     addr: MutPointer[sockaddr, _],
     addrlen: MutPointer[socklen_t, _],
@@ -473,7 +473,7 @@ fn getpeername(
     return external_call["getpeername", c_int](sockfd, addr, addrlen)
 
 
-fn setsockopt(
+def setsockopt(
     sockfd: c_int,
     level: c_int,
     optname: c_int,
@@ -497,7 +497,7 @@ fn setsockopt(
     )
 
 
-fn getsockopt(
+def getsockopt(
     sockfd: c_int,
     level: c_int,
     optname: c_int,
@@ -522,7 +522,7 @@ fn getsockopt(
     )
 
 
-fn sendto(
+def sendto(
     sockfd: c_int,
     buf: ImmPointer[UInt8, _],
     len: c_size_t,
@@ -536,7 +536,7 @@ fn sendto(
     )
 
 
-fn recvfrom(
+def recvfrom(
     sockfd: c_int,
     buf: MutPointer[UInt8, _],
     len: c_size_t,
@@ -550,7 +550,7 @@ fn recvfrom(
     )
 
 
-fn socketpair(
+def socketpair(
     domain: c_int,
     type: c_int,
     protocol: c_int,

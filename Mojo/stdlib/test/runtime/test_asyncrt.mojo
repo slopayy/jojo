@@ -17,13 +17,13 @@ from std.testing import assert_equal, TestSuite
 
 
 # CHECK-LABEL: test_runtime_task
-fn test_runtime_task() raises:
+def test_runtime_task() raises:
     print("== test_runtime_task")
 
-    __async fn test_asyncrt_add[lhs: Int](rhs: Int) -> Int:
+    __async def test_asyncrt_add[lhs: Int](rhs: Int) -> Int:
         return lhs + rhs
 
-    __async fn test_asyncrt_add_two_of_them(a: Int, b: Int) -> Int:
+    __async def test_asyncrt_add_two_of_them(a: Int, b: Int) -> Int:
         return __await create_task(
             test_asyncrt_add[1](a)
         ) + __await create_task(test_asyncrt_add[2](b))
@@ -34,13 +34,13 @@ fn test_runtime_task() raises:
 
 
 # CHECK-LABEL: test_runtime_taskgroup
-fn test_runtime_taskgroup() raises:
+def test_runtime_taskgroup() raises:
     print("== test_runtime_taskgroup")
 
-    __async fn return_value[value: Int]() -> Int:
+    __async def return_value[value: Int]() -> Int:
         return value
 
-    __async fn run_as_group() -> Int:
+    __async def run_as_group() -> Int:
         var t0 = create_task(return_value[1]())
         var t1 = create_task(return_value[2]())
         return __await t0 + __await t1
@@ -52,11 +52,11 @@ fn test_runtime_taskgroup() raises:
 
 
 # CHECK-LABEL: test_runtime_unified_async_memory_result_raises
-fn test_runtime_unified_async_memory_result_raises() raises:
+def test_runtime_unified_async_memory_result_raises() raises:
     print("== test_runtime_unified_async_memory_result_raises")
     var prefix = String("hello")
 
-    __async fn build_message() raises {mut prefix} -> String:
+    __async def build_message() raises {mut prefix} -> String:
         return prefix + String(" world")
 
     var task = create_raising_task(build_message())
@@ -66,5 +66,5 @@ fn test_runtime_unified_async_memory_result_raises() raises:
     assert_equal(result, "hello world")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

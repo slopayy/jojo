@@ -89,7 +89,7 @@ comptime SI_INTMAX = 6  # INT32_MAX
 comptime NUM_SI_DISTS = 7
 
 
-fn si_dist_name(d: Int) -> String:
+def si_dist_name(d: Int) -> String:
     if d == SI_BOUNDARY:
         return "boundary"
     if d == SI_ROW_OOB:
@@ -105,7 +105,7 @@ fn si_dist_name(d: Int) -> String:
     return "valid"
 
 
-fn corrupt_src_info_kernel(
+def corrupt_src_info_kernel(
     src_info: MutPointer[Int32, MutAnyOrigin],
     n_rows_dev: Int32,
     bad_src_idx: Int32,
@@ -128,11 +128,11 @@ fn corrupt_src_info_kernel(
 struct CaseSpec(Copyable, Movable, Writable):
     var dist: Int
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write("dist=", self.dist)
 
 
-fn gen_specs(n: Int) -> List[CaseSpec]:
+def gen_specs(n: Int) -> List[CaseSpec]:
     """Generates src_info distributions, biased toward the OOB classes."""
     var specs = List[CaseSpec]()
     for _ in range(n):
@@ -142,7 +142,7 @@ fn gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-fn bad_indices(dist: Int) raises -> Tuple[Int32, Int32]:
+def bad_indices(dist: Int) raises -> Tuple[Int32, Int32]:
     """Maps a dist id to the (src_idx, src_topk_idx) to stamp into src_info."""
     if dist == SI_BOUNDARY:
         return (Int32(n_tokens_per_rank - 1), Int32(top_k - 1))
@@ -160,7 +160,7 @@ fn bad_indices(dist: Int) raises -> Tuple[Int32, Int32]:
     return (Int32(0), Int32(0))
 
 
-fn run_one_case(ctx: DeviceContext, spec: CaseSpec) raises:
+def run_one_case(ctx: DeviceContext, spec: CaseSpec) raises:
     comptime input_type = DType.bfloat16
     comptime output_layout = row_major(
         (Idx[max_recv_num_tokens], Idx[hidden_size])
@@ -226,7 +226,7 @@ fn run_one_case(ctx: DeviceContext, spec: CaseSpec) raises:
     for tok in range(n_tokens_per_rank):
         var base = host_topk + tok * top_k
 
-        fn dup() {imm} -> Int:
+        def dup() {imm} -> Int:
             for i in range(top_k):
                 for j in range(i + 1, top_k):
                     if base[i] == base[j]:
@@ -395,7 +395,7 @@ fn run_one_case(ctx: DeviceContext, spec: CaseSpec) raises:
     _ = src_info_dev
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

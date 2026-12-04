@@ -83,7 +83,7 @@ comptime _ZeroSizedLayout = type_of(row_major(Idx[0], Idx[0]))
     )
 )
 @__name(t"reducescatter_rmsnorm_{in_dtype}_{ngpus}_{has_residual}")
-fn _reducescatter_rmsnorm_kernel[
+def _reducescatter_rmsnorm_kernel[
     mut: Bool,
     origin: Origin[mut=mut],
     GammaLayoutType: TensorLayout,
@@ -267,7 +267,7 @@ fn _reducescatter_rmsnorm_kernel[
 # --- Launcher ---
 
 
-fn _reducescatter_rmsnorm_launch[
+def _reducescatter_rmsnorm_launch[
     simd_width: Int,
     in_dtype: DType,
     ngpus: Int,
@@ -357,7 +357,7 @@ fn _reducescatter_rmsnorm_launch[
 
 
 @inline(.always)
-fn _check_residual_extent[
+def _check_residual_extent[
     in_dtype: DType,
     //,
     has_residual: Bool,
@@ -390,7 +390,7 @@ fn _check_residual_extent[
             )
 
 
-fn reducescatter_rmsnorm[
+def reducescatter_rmsnorm[
     in_dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,
@@ -637,7 +637,7 @@ fn reducescatter_rmsnorm[
 # --- Dispatch (A/B selector) ---
 
 
-fn _dispatch_rs_norm[
+def _dispatch_rs_norm[
     in_dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,

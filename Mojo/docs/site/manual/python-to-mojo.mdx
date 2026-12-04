@@ -271,51 +271,31 @@ def sketch[T: Drawable](shape: T):
 You keep polymorphism, but the compiler can check the interface before the
 program runs.
 
-## `def` is dynamic by default; `fn` is strict
+## Error propagation is explicit
 
-Mojo provides both `def` and `fn` for function declarations:
-
-- `def` behaves like Python by default: omitted argument types default to
-  `PythonObject`, a value-returning `def` without `->` returns `PythonObject`,
-  and omitting `raises` behaves as though `raises` was written. You can also
-  annotate arguments and return types on `def` as you tighten code.
-- `fn` enforces static systems guarantees: every argument (except `self`) must
-  declare a type, omitting `->` returns `None`, and errors cannot propagate
-  unless `raises` is explicitly declared.
+Mojo keeps the familiar `try`, `except`, and `raise` syntax. One important
+difference appears in the signature: a function that can propagate an error
+declares `raises`.
 
 ```mojo
-def py_style(a, b):
-    return a + b
-
-fn strict_add(a: Int, b: Int) -> Int:
-    return a + b
-```
-
-## Error propagation on `fn` is explicit
-
-Mojo keeps the familiar `try`, `except`, and `raise` syntax. While `def`
-implicitly behaves as `raises` when no `raises` clause is written, a `fn`
-that can propagate an error must declare `raises` in its signature:
-
-```mojo
-fn validate(value: Int) raises:
+def validate(value: Int) raises:
     if value < 0:
         raise Error("value must be nonnegative")
 ```
 
-A non-raising `fn` must handle errors from a raising function rather
+A non-raising function must handle errors from a raising function rather
 than implicitly propagating them:
 
 ```mojo
-fn check(value: Int):
+def check(value: Int):
     try:
         validate(value)
     except e:
         print(e)
 ```
 
-Mojo also supports typed errors (`raises MyError`) on both `fn` and `def` when
-callers need to know the specific error type a function can raise.
+Mojo also supports typed errors when callers need to know the specific error
+type a function can raise.
 
 ## Memory uses ownership
 

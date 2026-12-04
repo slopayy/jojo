@@ -81,7 +81,7 @@ from linalg.matmul.gpu.amd.amd_4wave_matmul import (
 
 
 @inline(.always)
-fn _xcd_wgm_swizzle(
+def _xcd_wgm_swizzle(
     wgid_raw: Int, num_pid_m: Int, num_pid_n: Int
 ) -> Tuple[Int, Int]:
     """HipKittens chiplet + L2 swizzle for MI355X (CDNA4).
@@ -134,7 +134,7 @@ fn _xcd_wgm_swizzle(
 
 
 @inline(.always)
-fn amd_4wave_conv[
+def amd_4wave_conv[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -357,7 +357,7 @@ fn amd_4wave_conv[
     )
 
     @inline(.always)
-    fn run_kernel[config: MatmulKernelConfig]() raises {imm}:
+    def run_kernel[config: MatmulKernelConfig]() raises {imm}:
         # Dispatch via `AMD4WaveMatmul.run_conv2d` — the unified entry
         # point that hosts the 4-wave conv2d body alongside the matmul.
         # `has_residual` carries through to the kernel's epilogue;

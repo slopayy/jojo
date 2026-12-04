@@ -314,7 +314,7 @@ def test_walrus_precedence_parenthesized() raises:
 # --- Compile-time expressions ---
 
 
-fn heavy_calculation() -> Int:
+def heavy_calculation() -> Int:
     var sum = 0
     for i in range(1_000_000):
         sum += i

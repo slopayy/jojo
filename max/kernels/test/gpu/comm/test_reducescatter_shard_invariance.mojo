@@ -69,7 +69,7 @@ comptime _CANCEL_MAG = 16777216.0
 
 
 @inline(.always)
-fn _input_value[dtype: DType](gpu_rank: Int, col: Int) -> Scalar[dtype]:
+def _input_value[dtype: DType](gpu_rank: Int, col: Int) -> Scalar[dtype]:
     """One rank's contribution at a column, identical in every row.
 
     The wobble varies per column so the pattern is not degenerate; it stays
@@ -88,7 +88,7 @@ fn _input_value[dtype: DType](gpu_rank: Int, col: Int) -> Scalar[dtype]:
     return v.cast[dtype]()
 
 
-fn shard_invariance_test[
+def shard_invariance_test[
     dtype: DType,
     ngpus: Int,
     rows: Int,
@@ -246,7 +246,7 @@ fn shard_invariance_test[
     _ = host_in^
 
 
-fn main() raises:
+def main() raises:
     assert_true(
         DeviceContext.number_of_devices() > 1, "must have multiple GPUs"
     )

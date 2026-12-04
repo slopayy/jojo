@@ -111,11 +111,11 @@ struct Set[
     # Life cycle methods
     # ===-------------------------------------------------------------------===#
 
-    fn __init__(out self):
+    def __init__(out self):
         """Construct an empty set."""
         self._data = Dict[Self.T, NoneType, Self.H]()
 
-    fn __init__(
+    def __init__(
         out self, *ts: Self.T, __set_literal__: NoneType = None
     ) where conforms_to(Self.T, Copyable) and conforms_to(Self.T, Deinitable):
         """Construct a set from initial elements.
@@ -131,7 +131,7 @@ struct Set[
             self.add(t.copy())
 
     # TODO: Should take the list owned so we can transfer the elements out.
-    fn __init__(
+    def __init__(
         out self, elements: List[Self.T]
     ) where conforms_to(Self.T, Copyable) and conforms_to(Self.T, Deinitable):
         """Construct a set from a List of elements.
@@ -143,7 +143,7 @@ struct Set[
         for e in elements:
             self.add(e.copy())
 
-    fn deinit_with(deinit self, deinit_func: Some[def(var Self.T)], /):
+    def deinit_with(deinit self, deinit_func: Some[def(var Self.T)], /):
         """Consume the set, deinitializing each element with a closure.
 
         Use this to tear down a `Set` whose element type is not
@@ -155,7 +155,7 @@ struct Set[
 
         # The backing `Dict` maps each element to a `NoneType` value, so wrap
         # the element-only closure to also drop the value slot.
-        fn forward(var key: Self.T, var value: NoneType) {imm deinit_func}:
+        def forward(var key: Self.T, var value: NoneType) {imm deinit_func}:
             deinit_func(key^)
 
         self._data^.deinit_with(forward)
@@ -164,7 +164,7 @@ struct Set[
     # Operator dunders
     # ===-------------------------------------------------------------------===#
 
-    fn __contains__(self, t: Self.T) -> Bool:
+    def __contains__(self, t: Self.T) -> Bool:
         """Whether or not the set contains an element.
 
         Args:
@@ -175,7 +175,7 @@ struct Set[
         """
         return t in self._data
 
-    fn __eq__(
+    def __eq__(
         self, other: Self
     ) -> Bool where conforms_to(Self.T, Copyable) and conforms_to(
         Self.T, Equatable
@@ -197,7 +197,7 @@ struct Set[
                 return False
         return True
 
-    fn __and__(
+    def __and__(
         self, other: Self
     ) -> Self where conforms_to(Self.T, Copyable) and conforms_to(
         Self.T, Deinitable
@@ -213,7 +213,7 @@ struct Set[
         """
         return self.intersection(other)
 
-    fn __iand__(
+    def __iand__(
         mut self, other: Self
     ) where conforms_to(Self.T, Copyable) and conforms_to(Self.T, Deinitable):
         """In-place set intersection.
@@ -226,7 +226,7 @@ struct Set[
         """
         self.intersection_update(other)
 
-    fn __or__(
+    def __or__(
         self, other: Self
     ) -> Self where conforms_to(Self.T, Copyable) and conforms_to(
         Self.T, Deinitable
@@ -242,7 +242,7 @@ struct Set[
         """
         return self.union(other)
 
-    fn __ior__(
+    def __ior__(
         mut self, other: Self
     ) where conforms_to(Self.T, Copyable) and conforms_to(Self.T, Deinitable):
         """In-place set union.
@@ -255,7 +255,7 @@ struct Set[
         """
         self.update(other)
 
-    fn __sub__(
+    def __sub__(
         self, other: Self
     ) -> Self where conforms_to(Self.T, Copyable) and conforms_to(
         Self.T, Deinitable
@@ -271,7 +271,7 @@ struct Set[
         """
         return self.difference(other)
 
-    fn __isub__(
+    def __isub__(
         mut self, other: Self
     ) where conforms_to(Self.T, Copyable) and conforms_to(Self.T, Deinitable):
         """In-place set subtraction.
@@ -283,7 +283,7 @@ struct Set[
         """
         self.difference_update(other)
 
-    fn __le__(
+    def __le__(
         self, other: Self
     ) -> Bool where conforms_to(Self.T, Copyable) and conforms_to(
         Self.T, Equatable
@@ -298,7 +298,7 @@ struct Set[
         """
         return self.issubset(other)
 
-    fn __ge__(
+    def __ge__(
         self, other: Self
     ) -> Bool where conforms_to(Self.T, Copyable) and conforms_to(
         Self.T, Equatable
@@ -313,7 +313,7 @@ struct Set[
         """
         return self.issuperset(other)
 
-    fn __gt__(
+    def __gt__(
         self, other: Self
     ) -> Bool where conforms_to(Self.T, Copyable) and conforms_to(
         Self.T, Equatable
@@ -328,7 +328,7 @@ struct Set[
         """
         return len(self) > len(other) and other.issubset(self)
 
-    fn __lt__(
+    def __lt__(
         self, other: Self
     ) -> Bool where conforms_to(Self.T, Copyable) and conforms_to(
         Self.T, Equatable
@@ -343,7 +343,7 @@ struct Set[
         """
         return len(self) < len(other) and self.issubset(other)
 
-    fn __xor__(
+    def __xor__(
         self, other: Self
     ) -> Self where conforms_to(Self.T, Copyable) and conforms_to(
         Self.T, Deinitable
@@ -358,7 +358,7 @@ struct Set[
         """
         return self.symmetric_difference(other)
 
-    fn __ixor__(
+    def __ixor__(
         mut self, other: Self
     ) where conforms_to(Self.T, Copyable) and conforms_to(Self.T, Deinitable):
         """Overloads the ^= operator. Works like as `symmetric_difference_update` method.
@@ -374,7 +374,7 @@ struct Set[
     # Trait implementations
     # ===-------------------------------------------------------------------===#
 
-    fn __bool__(self) -> Bool:
+    def __bool__(self) -> Bool:
         """Whether the set is non-empty or not.
 
         Returns:
@@ -382,7 +382,7 @@ struct Set[
         """
         return len(self).__bool__()
 
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         """The size of the set.
 
         Returns:
@@ -390,7 +390,7 @@ struct Set[
         """
         return len(self._data)
 
-    fn __hash__(
+    def __hash__(
         self, mut hasher: Some[Hasher]
     ) where conforms_to(Self.T, Copyable) and conforms_to(Self.T, Hashable):
         """Updates hasher with the underlying values.
@@ -407,14 +407,14 @@ struct Set[
             hash_value ^= hash(e)
         hash_value.__hash__(hasher)
 
-    fn _write_self_to[
+    def _write_self_to[
         *, is_repr: Bool
     ](self, mut writer: Some[Writer]) where conforms_to(
         Self.T, Copyable
     ) and conforms_to(Self.T, Writable):
         var iterator = self.__iter__()
 
-        fn iterate(mut w: Some[Writer]) raises StopIteration {mut iterator}:
+        def iterate(mut w: Some[Writer]) raises StopIteration {mut iterator}:
             ref element = iterator.__next__()
 
             comptime if is_repr:
@@ -426,7 +426,7 @@ struct Set[
         _ = iterator^
 
     @inline(.never)
-    fn write_to(
+    def write_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.T, Copyable) and conforms_to(Self.T, Writable):
         """Write this set to a `Writer`.
@@ -437,7 +437,7 @@ struct Set[
         self._write_self_to[is_repr=False](writer)
 
     @inline(.never)
-    fn write_repr_to(
+    def write_repr_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.T, Copyable) and conforms_to(Self.T, Writable):
         """Write this set to a `Writer`.
@@ -448,7 +448,7 @@ struct Set[
 
         var self_ptr = Pointer(to=self)
 
-        fn write_fields(mut w: Some[Writer]) {self_ptr}:
+        def write_fields(mut w: Some[Writer]) {self_ptr}:
             self_ptr[]._write_self_to[is_repr=True](w)
 
         FormatStruct(writer, "Set").params(
@@ -460,7 +460,7 @@ struct Set[
     # Methods
     # ===-------------------------------------------------------------------===#
 
-    fn __iter__(
+    def __iter__(
         deinit self,
     ) -> Self.IteratorOwnedType where conforms_to(Self.T, Deinitable):
         """Consume the set and iterate over its elements.
@@ -485,7 +485,7 @@ struct Set[
             )
         }
 
-    fn __iter__(
+    def __iter__(
         ref self,
     ) -> Self.IteratorType[origin_of(self)]:
         """Iterate over elements of the set, returning immutable references.
@@ -513,7 +513,7 @@ struct Set[
             )
         )
 
-    fn add(mut self, var t: Self.T) where conforms_to(Self.T, Deinitable):
+    def add(mut self, var t: Self.T) where conforms_to(Self.T, Deinitable):
         """Add an element to the set.
 
         Constraints:
@@ -525,7 +525,7 @@ struct Set[
         """
         self._data[t^] = None
 
-    fn insert(mut self, var t: Self.T) -> Optional[Self.T]:
+    def insert(mut self, var t: Self.T) -> Optional[Self.T]:
         """Insert an element, returning any displaced equal element.
 
         Unlike `add`, a displaced equal element is moved out and returned
@@ -540,12 +540,12 @@ struct Set[
             otherwise an empty `Optional`.
         """
 
-        fn reap(var entry: DictEntry[Self.T, NoneType, Self.H]) -> Self.T:
+        def reap(var entry: DictEntry[Self.T, NoneType, Self.H]) -> Self.T:
             return entry^.reap_key()
 
         return self._data.insert(t^, None).map(reap)
 
-    fn remove(
+    def remove(
         mut self, t: Self.T
     ) raises where conforms_to(Self.T, Deinitable):
         """Remove an element from the set.
@@ -573,7 +573,7 @@ struct Set[
             ]
         ](Pointer(to=self._data))[].pop(t)
 
-    fn pop(mut self) raises -> Self.T:
+    def pop(mut self) raises -> Self.T:
         """Remove any one item from the set, and return it.
 
         As an implementation detail this will remove the last item
@@ -590,7 +590,7 @@ struct Set[
         except:
             raise "Pop on empty set"
 
-    fn union(
+    def union(
         self, other: Self
     ) -> Self where conforms_to(Self.T, Copyable) and conforms_to(
         Self.T, Deinitable
@@ -610,7 +610,7 @@ struct Set[
 
         return result^
 
-    fn intersection(
+    def intersection(
         self, other: Self
     ) -> Self where conforms_to(Self.T, Copyable) and conforms_to(
         Self.T, Deinitable
@@ -631,7 +631,7 @@ struct Set[
 
         return result^
 
-    fn difference(
+    def difference(
         self, other: Self
     ) -> Self where conforms_to(Self.T, Copyable) and conforms_to(
         Self.T, Deinitable
@@ -651,7 +651,7 @@ struct Set[
                 result.add(e.copy())
         return result^
 
-    fn update(
+    def update(
         mut self, other: Self
     ) where conforms_to(Self.T, Copyable) and conforms_to(Self.T, Deinitable):
         """In-place set update.
@@ -665,7 +665,7 @@ struct Set[
         for e in other:
             self.add(e.copy())
 
-    fn intersection_update(
+    def intersection_update(
         mut self, other: Self
     ) where conforms_to(Self.T, Copyable) and conforms_to(Self.T, Deinitable):
         """In-place set intersection update.
@@ -693,7 +693,7 @@ struct Set[
             for e in to_remove:
                 self.discard(e)
 
-    fn difference_update(
+    def difference_update(
         mut self, other: Self
     ) where conforms_to(Self.T, Copyable) and conforms_to(Self.T, Deinitable):
         """In-place set subtraction.
@@ -710,7 +710,7 @@ struct Set[
             except:
                 pass
 
-    fn issubset(self, other: Self) -> Bool where conforms_to(Self.T, Copyable):
+    def issubset(self, other: Self) -> Bool where conforms_to(Self.T, Copyable):
         """Check if this set is a subset of another set.
 
         Args:
@@ -728,7 +728,7 @@ struct Set[
 
         return True
 
-    fn isdisjoint(
+    def isdisjoint(
         self, other: Self
     ) -> Bool where conforms_to(Self.T, Copyable):
         """Check if this set is disjoint with another set.
@@ -745,7 +745,7 @@ struct Set[
 
         return True
 
-    fn issuperset(
+    def issuperset(
         self, other: Self
     ) -> Bool where conforms_to(Self.T, Copyable):
         """Check if this set is a superset of another set.
@@ -765,7 +765,7 @@ struct Set[
 
         return True
 
-    fn symmetric_difference(
+    def symmetric_difference(
         self, other: Self
     ) -> Self where conforms_to(Self.T, Copyable) and conforms_to(
         Self.T, Deinitable
@@ -790,7 +790,7 @@ struct Set[
 
         return result^
 
-    fn symmetric_difference_update(
+    def symmetric_difference_update(
         mut self, other: Self
     ) where conforms_to(Self.T, Copyable) and conforms_to(Self.T, Deinitable):
         """Updates the set with the symmetric difference of itself and another set.
@@ -800,7 +800,7 @@ struct Set[
         """
         self = self.symmetric_difference(other)
 
-    fn discard(mut self, value: Self.T) where conforms_to(Self.T, Deinitable):
+    def discard(mut self, value: Self.T) where conforms_to(Self.T, Deinitable):
         """Remove a value from the set if it exists. Pass otherwise.
 
         Constraints:
@@ -815,7 +815,7 @@ struct Set[
         except:
             pass
 
-    fn clear(mut self) where conforms_to(Self.T, Deinitable):
+    def clear(mut self) where conforms_to(Self.T, Deinitable):
         """Removes all elements from the set.
 
         This method modifies the set in-place, removing all of its elements.
@@ -827,7 +827,7 @@ struct Set[
         """
         self._data.clear()
 
-    fn clear_with(mut self, destroy_func: Some[def(var Self.T)], /):
+    def clear_with(mut self, destroy_func: Some[def(var Self.T)], /):
         """Remove all elements, disposing each with a closure.
 
         The closure counterpart of `clear`: instead of destroying each element
@@ -841,7 +841,7 @@ struct Set[
 
         # The backing `Dict` maps each element to a `NoneType` value, so wrap
         # the element-only closure to also drop the value slot.
-        fn forward(var key: Self.T, var value: NoneType) {imm destroy_func}:
+        def forward(var key: Self.T, var value: NoneType) {imm destroy_func}:
             destroy_func(key^)
 
         self._data.clear_with(forward)

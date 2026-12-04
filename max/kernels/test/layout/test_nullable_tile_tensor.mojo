@@ -28,11 +28,11 @@ from std.testing import (
 )
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()
 
 
-fn test_cast_from_mutable_tile_tensor() raises:
+def test_cast_from_mutable_tile_tensor() raises:
     """Cast from a mutable TileTensor gives a non-null ptr."""
     var data = Array[Float32, 6](fill={})
     var tile = TileTensor(data, row_major[2, 3]())
@@ -40,7 +40,7 @@ fn test_cast_from_mutable_tile_tensor() raises:
     assert_true(Bool(nullable.ptr))
 
 
-fn test_ptr_none_without_storage() raises:
+def test_ptr_none_without_storage() raises:
     """Ptr is None for a tile that carries a layout but no backing memory."""
     var data = Array[Float32, 6](fill={})
     var tile = TileTensor(data, row_major[2, 3]())
@@ -49,7 +49,7 @@ fn test_ptr_none_without_storage() raises:
     assert_false(Bool(type_of(nullable)(None, nullable.layout).ptr))
 
 
-fn test_value_preserves_element_size() raises:
+def test_value_preserves_element_size() raises:
     """Value() keeps the engine, so a vectorized tile stays vectorized."""
     var data = Array[Float32, 16](fill={})
     var tile = TileTensor(data, row_major[4, 4]()).vectorize[1, 4]()
@@ -59,7 +59,7 @@ fn test_value_preserves_element_size() raises:
     assert_equal(restored.dim[1](), 1)
 
 
-fn test_dim_comptime() raises:
+def test_dim_comptime() raises:
     """Dim[i]() returns the correct shape for each dimension."""
     var data = Array[Int32, 12](fill={})
     var nullable = NullableTileTensor(TileTensor(data, row_major[3, 4]()))
@@ -67,7 +67,7 @@ fn test_dim_comptime() raises:
     assert_equal(nullable.dim[1](), 4)
 
 
-fn test_num_elements_nested_layout() raises:
+def test_num_elements_nested_layout() raises:
     """Num_elements() counts every leaf of a nested layout."""
     var data = Array[Int32, 1024](fill={})
     var nullable = NullableTileTensor(
@@ -82,7 +82,7 @@ fn test_num_elements_nested_layout() raises:
     assert_equal(nullable.num_elements(), 1024)
 
 
-fn test_dim_runtime() raises:
+def test_dim_runtime() raises:
     """Dim(i) with a runtime index returns the same values as dim[i]()."""
     var data = Array[Int32, 20](fill={})
     var nullable = NullableTileTensor(TileTensor(data, row_major[4, 5]()))
@@ -90,7 +90,7 @@ fn test_dim_runtime() raises:
     assert_equal(nullable.dim(1), nullable.dim[1]())
 
 
-fn test_dim_3d() raises:
+def test_dim_3d() raises:
     """Dim queries work on a 3D tensor."""
     var data = Array[Float32, 24](fill={})
     var nullable = NullableTileTensor(TileTensor(data, row_major[2, 3, 4]()))
@@ -99,7 +99,7 @@ fn test_dim_3d() raises:
     assert_equal(nullable.dim[2](), 4)
 
 
-fn test_value_returns_working_tile_tensor() raises:
+def test_value_returns_working_tile_tensor() raises:
     """Value() unwraps the pointer and allows element access."""
     var data = Array[Int32, 6](
         fill_with=lambda (i: Int) -> Int32: Int32(i * 10)
@@ -114,7 +114,7 @@ fn test_value_returns_working_tile_tensor() raises:
     assert_equal(unwrapped[Coord(Idx[1], Idx[2])], 50)
 
 
-fn test_value_shares_memory_with_original() raises:
+def test_value_shares_memory_with_original() raises:
     """Value() returns a view — writes go to the same backing array."""
     var data = Array[Int32, 4](fill=0)
     var tile = TileTensor(data, row_major[2, 2]())
@@ -124,7 +124,7 @@ fn test_value_shares_memory_with_original() raises:
     assert_equal(tile[Coord(Idx[0], Idx[1])], 99)
 
 
-fn test_layout_field_accessible() raises:
+def test_layout_field_accessible() raises:
     """Layout field is accessible and holds the correct shape/stride info."""
     var data = Array[Float32, 6](fill={})
     var tile = TileTensor(data, row_major[2, 3]())
@@ -137,7 +137,7 @@ fn test_layout_field_accessible() raises:
     assert_equal(nullable.layout.stride[1]().value(), 1)
 
 
-fn test_to_layout_tensor() raises:
+def test_to_layout_tensor() raises:
     """To_layout_tensor() gives a LayoutTensor with matching shape."""
     var data = Array[Float32, 6](
         fill_with=lambda (i: Int) -> Float32: Float32(i)

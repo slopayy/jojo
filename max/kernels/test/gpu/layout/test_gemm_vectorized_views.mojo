@@ -20,19 +20,19 @@ from matmul_kernels import gemm_kernel_6, matmul_kernel_tc
 from max.gpu import WARP_SIZE
 
 
-fn a_value(row: Int, k: Int) -> Float32:
+def a_value(row: Int, k: Int) -> Float32:
     return Float32((row + 2 * k) % 7 - 3)
 
 
-fn b_value(k: Int, col: Int) -> Float32:
+def b_value(k: Int, col: Int) -> Float32:
     return Float32((3 * k + col) % 5 - 2)
 
 
-fn c_value(row: Int, col: Int) -> Float32:
+def c_value(row: Int, col: Int) -> Float32:
     return Float32((row + col) % 9 - 4)
 
 
-fn test_views[
+def test_views[
     M: Int, N: Int, K: Int, use_tensor_cores: Bool = False
 ](ctx: DeviceContext) raises:
     print("matmul views:", M, N, K, use_tensor_cores)
@@ -121,7 +121,7 @@ fn test_views[
             assert_equal(c_host[row, col], expected)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_views[256, 128, 16](ctx)
         test_views[128, 256, 24](ctx)

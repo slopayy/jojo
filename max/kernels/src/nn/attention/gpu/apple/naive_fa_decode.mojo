@@ -73,7 +73,7 @@ comptime NAIVE_FA_DECODE_APPLE_MAX_HEAD_DIM = 256
 
 
 @inline(.always)
-fn naive_fa_decode_apple_supports_depth(depth: Int) -> Bool:
+def naive_fa_decode_apple_supports_depth(depth: Int) -> Bool:
     """Whether this kernel has a `Depth` specialization for `depth`.
 
     Splitting the head dim across lanes needs `depth % WARP_SIZE == 0`, but a
@@ -97,7 +97,7 @@ fn naive_fa_decode_apple_supports_depth(depth: Int) -> Bool:
 
 
 @inline(.always)
-fn _apple_simd_sum(val: Float32) -> Float32:
+def _apple_simd_sum(val: Float32) -> Float32:
     """Sum `val` across the simdgroup (broadcast to all lanes).
 
     One hardware instruction vs. a 5-shuffle butterfly tree.
@@ -106,7 +106,7 @@ fn _apple_simd_sum(val: Float32) -> Float32:
 
 
 @inline(.always)
-fn _ml_idx(
+def _ml_idx(
     b: Int, head: Int, split: Int, num_heads: Int, num_partitions: Int
 ) -> Int:
     """Partition-last index for the m/l partials."""
@@ -114,7 +114,7 @@ fn _ml_idx(
 
 
 @inline(.always)
-fn _o_idx(
+def _o_idx(
     b: Int,
     head: Int,
     d: Int,
@@ -131,7 +131,7 @@ fn _o_idx(
 # Producer: warp-centric split-K online-softmax.
 # Grid (num_partitions, batch, head); block = WARP_SIZE (one simdgroup).
 # ===-------------------------------------------------------------------=== #
-fn naive_fa_decode_apple_core[
+def naive_fa_decode_apple_core[
     q_type: DType,
     # `output_type` is unused; the parameter list mirrors `mha_gpu_naive` for
     # dispatch uniformity.
@@ -449,7 +449,7 @@ fn naive_fa_decode_apple_core[
 # Stitch: LSE-combine the per-partition partials. Grid (_num_heads, batch),
 # block `_depth`.
 # ===-------------------------------------------------------------------=== #
-fn naive_fa_decode_apple_stitch[
+def naive_fa_decode_apple_stitch[
     output_type: DType,
     p_type: DType,
     k_t: MHAOperand,
@@ -577,7 +577,7 @@ fn naive_fa_decode_apple_stitch[
 # signature; enqueues the producer/stitch pair. Dispatches the runtime `_depth`
 # to a compile-time `Depth` specialization over multiples of WARP_SIZE.
 # ===-------------------------------------------------------------------=== #
-fn naive_fa_decode_apple[
+def naive_fa_decode_apple[
     output_type: DType,
     k_t: MHAOperand,
     v_t: MHAOperand,

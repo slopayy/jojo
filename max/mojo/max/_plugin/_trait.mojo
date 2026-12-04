@@ -28,7 +28,7 @@ trait MaxPluginHooks:
     """Defines compile-time hooks for target-specific MAX behavior."""
 
     @staticmethod
-    fn elementwise_fn[
+    def elementwise_fn[
         rank: Int,
         simd_width: Int,
         *,

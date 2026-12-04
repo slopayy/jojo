@@ -19,7 +19,7 @@ from std.testing import assert_equal, TestSuite
 from std.utils import IndexList
 
 
-fn gen_perm() -> IndexList[64]:
+def gen_perm() -> IndexList[64]:
     var result = IndexList[64]()
 
     for i in range(64):
@@ -27,7 +27,7 @@ fn gen_perm() -> IndexList[64]:
     return result
 
 
-fn test_issue_1505() raises:
+def test_issue_1505() raises:
     comptime p = gen_perm()
 
     # generate random data to prevent that everything gets simplified
@@ -106,5 +106,5 @@ fn test_issue_1505() raises:
         assert_equal(data1[p[i]], data2[i])
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

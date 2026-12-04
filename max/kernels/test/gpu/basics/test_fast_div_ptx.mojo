@@ -20,7 +20,7 @@ from std.testing import assert_true
 from std.utils.fast_div import FastDiv
 
 
-fn contains_fastdiv_div_sequence(asm: String, width: Int = 32) raises -> Bool:
+def contains_fastdiv_div_sequence(asm: String, width: Int = 32) raises -> Bool:
     var re = Python.import_module("re")
     var w = String(width)
     var fastdiv_pattern = String(
@@ -38,7 +38,7 @@ fn contains_fastdiv_div_sequence(asm: String, width: Int = 32) raises -> Bool:
     return result is not PythonObject(None)
 
 
-fn contains_power_of_2_sequence(asm: String, width: Int = 32) raises -> Bool:
+def contains_power_of_2_sequence(asm: String, width: Int = 32) raises -> Bool:
     var re = Python.import_module("re")
     var w = String(width)
     var shift_pattern = String(
@@ -50,7 +50,7 @@ fn contains_power_of_2_sequence(asm: String, width: Int = 32) raises -> Bool:
     return shift_result is not PythonObject(None)
 
 
-fn fast_div_kernel[
+def fast_div_kernel[
     dtype: DType,
     divisor: Int,
 ](input: TileTensor[dtype, RowMajorLayout[ComptimeInt[1]], MutAnyOrigin],):
@@ -60,7 +60,7 @@ fn fast_div_kernel[
     input[0] = result.cast[dtype]()
 
 
-fn main() raises:
+def main() raises:
     # Test uint32 FastDiv.
     comptime kernel_u32_pow2 = fast_div_kernel[.uint32, 4]
     comptime kernel_u32_div = fast_div_kernel[.uint32, 3]

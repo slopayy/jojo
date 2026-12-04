@@ -16,7 +16,7 @@ from test_utils import check_write_to
 from std.testing import assert_equal, assert_true, TestSuite
 
 
-fn test_none_end_folds() raises:
+def test_none_end_folds() raises:
     var all_def_slice = slice(0, None, 1)
     assert_equal(all_def_slice.start, Optional(0))
     assert_true(all_def_slice.end is None)
@@ -41,17 +41,17 @@ struct BoringSlice(ImplicitlyCopyable):
 
 
 struct Sliceable:
-    fn __init__(out self):
+    def __init__(out self):
         pass
 
-    fn __getitem__(self, a: FunnySlice) -> FunnySlice:
+    def __getitem__(self, a: FunnySlice) -> FunnySlice:
         return a
 
-    fn __getitem__(self, a: BoringSlice) -> BoringSlice:
+    def __getitem__(self, a: BoringSlice) -> BoringSlice:
         return a
 
 
-fn test_sliceable() raises:
+def test_sliceable() raises:
     var sliceable = Sliceable()
 
     var new_slice = sliceable[1:"hello":4.0]
@@ -66,14 +66,14 @@ fn test_sliceable() raises:
 
 
 struct SliceStringable:
-    fn __init__(out self):
+    def __init__(out self):
         pass
 
-    fn __getitem__(self, a: Slice) -> String:
+    def __getitem__(self, a: Slice) -> String:
         return String(a)
 
 
-fn test_slice_stringable() raises:
+def test_slice_stringable() raises:
     var s = SliceStringable()
     assert_equal(s[2::-1], "Slice(2, None, -1)")
     assert_equal(s[1:-1:2], "Slice(1, -1, 2)")
@@ -84,7 +84,7 @@ fn test_slice_stringable() raises:
     assert_equal(repr(slice(10)), "Slice(start=None, end=10, step=None)")
 
 
-fn test_strided_slice_write_to() raises:
+def test_strided_slice_write_to() raises:
     check_write_to(
         StridedSlice(1, 10, 2), expected="Slice(1, 10, 2)", is_repr=False
     )
@@ -115,7 +115,7 @@ fn test_strided_slice_write_to() raises:
     )
 
 
-fn test_contiguous_slice_write_to() raises:
+def test_contiguous_slice_write_to() raises:
     check_write_to(
         ContiguousSlice(1, 5, None), expected="Slice(1, 5, None)", is_repr=False
     )
@@ -142,7 +142,7 @@ fn test_contiguous_slice_write_to() raises:
     )
 
 
-fn test_slice_eq() raises:
+def test_slice_eq() raises:
     assert_equal(slice(1, 2, 3), slice(1, 2, 3))
     assert_equal(slice(None, 1, None), slice(1))
     assert_true(slice(2, 3) != slice(4, 5))
@@ -150,7 +150,7 @@ fn test_slice_eq() raises:
     assert_equal(slice(1, 2), slice(1, 2, None))
 
 
-fn test_slice_indices() raises:
+def test_slice_indices() raises:
     var start: Int
     var end: Int
     var step: Int
@@ -196,5 +196,5 @@ fn test_slice_indices() raises:
     # assert_equal(len(range(start, end, step)), 0)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

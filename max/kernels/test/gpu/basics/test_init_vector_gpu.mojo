@@ -24,7 +24,7 @@ from layout import TileTensor, row_major
 
 
 @inline(.never)
-fn test_vec_init[
+def test_vec_init[
     dtype: DType, block_dim: Int = 256
 ](length: Int, init_type: InitializationType, context: DeviceContext) raises:
     var timer = Timer()
@@ -61,7 +61,7 @@ fn test_vec_init[
     timer.print()
 
 
-fn main() raises:
+def main() raises:
     comptime block_dim = 256
     comptime dtype = DType.float32
     var length = 32 * 1024

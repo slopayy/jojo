@@ -20,7 +20,7 @@ from max.gpu.sync import barrier
 # ========================== KERNEL CODE ==========================
 
 
-fn incorrect_barrier(n: Int):
+def incorrect_barrier(n: Int):
     """Demonstrates incorrect barrier usage with conditional synchronization.
 
     WARNING: This is an EXAMPLE OF INCORRECT CODE! Do not use this pattern.

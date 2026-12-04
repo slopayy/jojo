@@ -41,7 +41,7 @@ comptime _k_fits_swizzle[
 ] = (BK * size_of[dtype]()) % swizzle_mode.bytes() == 0
 
 
-fn _check_k_and_mn_major[
+def _check_k_and_mn_major[
     dtype: DType, BM: Int, BK: Int, swizzle_mode: TensorMapSwizzle
 ]() raises:
     """Compares both major orders for one tile configuration.
@@ -74,7 +74,7 @@ fn _check_k_and_mn_major[
         )
 
 
-fn _check_all_swizzles[dtype: DType, BM: Int, BK: Int]() raises:
+def _check_all_swizzles[dtype: DType, BM: Int, BK: Int]() raises:
     """Runs `_check_k_and_mn_major` over every swizzle mode.
 
     Parameters:
@@ -88,7 +88,7 @@ fn _check_all_swizzles[dtype: DType, BM: Int, BK: Int]() raises:
     _check_k_and_mn_major[dtype, BM, BK, TensorMapSwizzle.SWIZZLE_128B]()
 
 
-fn _check_all_shapes[dtype: DType]() raises:
+def _check_all_shapes[dtype: DType]() raises:
     """Runs `_check_all_swizzles` over a range of tile shapes.
 
     `BM == 8` and `BK == 8` collapse an outer mode to extent 1, the case where
@@ -107,7 +107,7 @@ fn _check_all_shapes[dtype: DType]() raises:
     _check_all_swizzles[dtype, 256, 128]()
 
 
-fn _check_sf[BM: Int, BK: Int, SF_SCALE_SIZE: Int]() raises:
+def _check_sf[BM: Int, BK: Int, SF_SCALE_SIZE: Int]() raises:
     """Compares the scale-factor layout for one tile configuration.
 
     Parameters:
@@ -121,14 +121,14 @@ fn _check_sf[BM: Int, BK: Int, SF_SCALE_SIZE: Int]() raises:
     )
 
 
-fn test_k_major_and_mn_major_match_legacy() raises:
+def test_k_major_and_mn_major_match_legacy() raises:
     _check_all_shapes[.bfloat16]()
     _check_all_shapes[.float16]()
     _check_all_shapes[.float32]()
     _check_all_shapes[.float8_e4m3fn]()
 
 
-fn test_sf_layout_matches_legacy() raises:
+def test_sf_layout_matches_legacy() raises:
     _check_sf[128, 64, 16]()
     _check_sf[128, 128, 16]()
     _check_sf[128, 128, 32]()
@@ -143,5 +143,5 @@ fn test_sf_layout_matches_legacy() raises:
     _check_sf[640, 128, 32]()
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

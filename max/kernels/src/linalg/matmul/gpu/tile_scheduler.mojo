@@ -57,11 +57,11 @@ struct RasterOrder(
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -69,15 +69,15 @@ struct RasterOrder(
         comptime assert False, "RasterOrder has no payload"
 
     @inline(.always)
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
     @inline(.always)
-    fn __ne__(self, other: Self) -> Bool:
+    def __ne__(self, other: Self) -> Bool:
         return self._value != other._value
 
     @inline(.never)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         if self._value == 0:
             writer.write("rasterN")
         else:
@@ -105,7 +105,7 @@ struct WorkInfo(TrivialRegisterPassable, Writable):
     comptime INVALID_WORK_INFO = Self(0, 0, 0, 0, False)
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
     ):
         self.m = 0
@@ -115,19 +115,19 @@ struct WorkInfo(TrivialRegisterPassable, Writable):
         self.is_valid_tile = False
 
     @inline(.always)
-    fn is_valid(self) -> Bool:
+    def is_valid(self) -> Bool:
         return self.is_valid_tile
 
     @inline(.always)
-    fn is_final_split(self, k_tiles_per_output_tile: UInt32) -> Bool:
+    def is_final_split(self, k_tiles_per_output_tile: UInt32) -> Bool:
         return (self.k_start + self.num_k_tiles) == k_tiles_per_output_tile
 
     @inline(.always)
-    fn get_k_start(self) -> UInt32:
+    def get_k_start(self) -> UInt32:
         return self.k_start
 
     @inline(.never)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "(",
             self.m,
@@ -173,11 +173,11 @@ struct MatmulSchedule(EnumLike, TrivialRegisterPassable):
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -185,11 +185,11 @@ struct MatmulSchedule(EnumLike, TrivialRegisterPassable):
         comptime assert False, "MatmulSchedule has no payload"
 
     @inline(.always)
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
     @inline(.always)
-    fn __ne__(self, other: Self) -> Bool:
+    def __ne__(self, other: Self) -> Bool:
         return self._value != other._value
 
 
@@ -247,7 +247,7 @@ struct TileScheduler[
     )
 
     @inline(.always)
-    fn __init__(out self, prob_shape: IndexList[3]):
+    def __init__(out self, prob_shape: IndexList[3]):
         comptime if Self.schedule == MatmulSchedule.TILE2D:
             comptime assert _check_cluster(
                 Self.cluster, Self.raster_dim
@@ -283,7 +283,7 @@ struct TileScheduler[
             )
 
     @inline(.always)
-    fn get_current_work_info(mut self) -> WorkInfo:
+    def get_current_work_info(mut self) -> WorkInfo:
         comptime if Self.schedule == MatmulSchedule.DS_SCHEDULER:
             var m_block_idx: UInt32 = 0
             var n_block_idx: UInt32 = 0
@@ -310,11 +310,11 @@ struct TileScheduler[
             )
 
     @inline(.always)
-    fn advance(mut self):
+    def advance(mut self):
         self.idx += Self.num_grids
 
     @inline(.always)
-    fn fetch_next_work(mut self) -> WorkInfo:
+    def fetch_next_work(mut self) -> WorkInfo:
         comptime if Self.schedule == MatmulSchedule.DS_SCHEDULER:
             return self.fetch_next_work_ds()
         else:
@@ -322,7 +322,7 @@ struct TileScheduler[
             return self.get_current_work_info()
 
     @inline(.always)
-    fn _index_to_mn(self) -> Tuple[Int, Int]:
+    def _index_to_mn(self) -> Tuple[Int, Int]:
         """Map the thread block's index to coordinates of work tile."""
 
         comptime if Self.schedule == MatmulSchedule.TILE2D:
@@ -331,7 +331,7 @@ struct TileScheduler[
         return self._index_to_mn_tile1d()
 
     @inline(.always)
-    fn _index_to_mn_tile1d(self) -> Tuple[Int, Int]:
+    def _index_to_mn_tile1d(self) -> Tuple[Int, Int]:
         # Grid dim as if there is no persist kernel
         var logical_grid_dim = Index[dtype=DType.uint32](
             ceildiv(self.prob_shape[1], Self.tile_shape[1]),
@@ -349,7 +349,7 @@ struct TileScheduler[
         return (m, n)
 
     @inline(.always)
-    fn _index_to_mn_tile2d(self) -> Tuple[Int, Int]:
+    def _index_to_mn_tile2d(self) -> Tuple[Int, Int]:
         # We consider a sweep on busy SMs a wave, not all SMs
         comptime log_num_grids = FastDiv[.uint32](Int(Self.num_grids))
         comptime log_grid_shape = FastDiv[.uint32](Self.grid_shape[0])
@@ -380,13 +380,13 @@ struct TileScheduler[
         )
 
     @inline(.always)
-    fn num_output_tiles(self) -> Int:
+    def num_output_tiles(self) -> Int:
         return ceildiv(self.prob_shape[0], Self.wave_shape[0]) * ceildiv(
             self.prob_shape[1], Self.wave_shape[1]
         )
 
     @inline(.always)
-    fn fetch_next_work_ds(mut self) -> WorkInfo:
+    def fetch_next_work_ds(mut self) -> WorkInfo:
         var m_block_idx: UInt32 = 0
         var n_block_idx: UInt32 = 0
         var is_valid = self._get_next_block(m_block_idx, n_block_idx)
@@ -404,7 +404,7 @@ struct TileScheduler[
 
     # Calculates swizzled M and N block indices for better cache utilization
     @inline(.always)
-    fn _get_swizzled_block_idx(
+    def _get_swizzled_block_idx(
         self, num_m_blocks: UInt32, block_idx: Int
     ) -> Tuple[UInt32, UInt32]:
         """
@@ -434,7 +434,7 @@ struct TileScheduler[
 
     # Gets the next (m_block_idx, n_block_idx) pair for the current thread block to process
     @inline(.always)
-    fn _get_next_block(
+    def _get_next_block(
         mut self, mut m_block_idx: UInt32, mut n_block_idx: UInt32
     ) -> Bool:
         """
@@ -457,7 +457,7 @@ struct TileScheduler[
         return True
 
 
-fn _check_cluster(cluster_dims: IndexList[3], raster_dim: UInt32) -> Bool:
+def _check_cluster(cluster_dims: IndexList[3], raster_dim: UInt32) -> Bool:
     """Check if block cluster is along the raster dimension."""
 
     comptime for i in range(3):

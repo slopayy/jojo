@@ -18,13 +18,13 @@ from max.gpu.host.compile import _compile_code
 from std.testing import assert_true
 
 
-fn do_prefetch[
+def do_prefetch[
     dtype: DType, *, offset: Int = 0
 ](addr: ImmPointer[Scalar[dtype], ImmutAnyOrigin]):
     prefetch(addr + offset)
 
 
-fn test_prefetch_nvidia() raises:
+def test_prefetch_nvidia() raises:
     assert_true(
         "prefetch.global.L2 "
         in _compile_code[
@@ -53,5 +53,5 @@ fn test_prefetch_nvidia() raises:
     )
 
 
-fn main() raises:
+def main() raises:
     test_prefetch_nvidia()

@@ -63,7 +63,7 @@ comptime RDNA_K_GROUP_SIZE = 1
 
 
 @inline(.always)
-fn _mask_apply_rdna[
+def _mask_apply_rdna[
     masked: Bool,
     accum_type: DType,
     token_gen: Bool,
@@ -382,35 +382,35 @@ struct AttentionRDNA[
 
     @staticmethod
     @inline(.always)
-    fn _padded_depth() -> Int:
+    def _padded_depth() -> Int:
         return pad[Self.v_t.dtype, Self.depth, Self.depth]()
 
     @staticmethod
     @inline(.always)
-    fn q_head_idx() -> Int:
+    def q_head_idx() -> Int:
         return Self.attention_config.q_head_idx()
 
     @staticmethod
     @inline(.always)
-    fn q_tile_idx() -> Int:
+    def q_tile_idx() -> Int:
         return Self.attention_config.q_tile_idx()
 
     @staticmethod
     @inline(.always)
-    fn kv_head_idx() -> Int:
+    def kv_head_idx() -> Int:
         return Self.attention_config.kv_head_idx()
 
     @inline(.always)
-    fn zero_p_buffer(self):
+    def zero_p_buffer(self):
         self.p_reg_buffer.zero()
 
     @inline(.always)
-    fn get_batch_idx(self) -> Int:
+    def get_batch_idx(self) -> Int:
         return self.batch_idx
 
     @staticmethod
     @inline(.always)
-    fn get_tensor_core_mma_qk(
+    def get_tensor_core_mma_qk(
         out result: TiledTensorCore[
             get_accum_type[Self.q_type](),
             Self.q_type,
@@ -423,7 +423,7 @@ struct AttentionRDNA[
 
     @staticmethod
     @inline(.always)
-    fn get_tensor_core_mma_pv(
+    def get_tensor_core_mma_pv(
         out result: TiledTensorCore[
             get_accum_type[Self.q_type](),
             Self.q_type,
@@ -436,7 +436,7 @@ struct AttentionRDNA[
 
     @staticmethod
     @inline(.always)
-    fn make_kv_tile[
+    def make_kv_tile[
         operand_t: MHAOperand,
         //,
     ](
@@ -468,7 +468,7 @@ struct AttentionRDNA[
     # where the concrete K/V buffer types are known.
 
     @inline(.always)
-    fn mask_status(
+    def mask_status(
         self,
         kv_tile_start_row: UInt32,
     ) -> TileMaskStatus:
@@ -492,16 +492,16 @@ struct AttentionRDNA[
             )
 
     @inline(.always)
-    fn mask_advance(mut self):
+    def mask_advance(mut self):
         comptime if not Self.token_gen:
             self.mask_warp_col += UInt32(Self.BN)
 
     @inline(.always)
-    fn mask_skip_tile(self, status: TileMaskStatus) -> Bool:
+    def mask_skip_tile(self, status: TileMaskStatus) -> Bool:
         return status == TileMaskStatus.FULL_MASK
 
     @inline(.always)
-    fn mask_skip_and_advance(
+    def mask_skip_and_advance(
         mut self,
         kv_tile_start_row: UInt32,
     ) -> Bool:
@@ -513,14 +513,14 @@ struct AttentionRDNA[
         return False
 
     @inline(.always)
-    fn mask_apply(
+    def mask_apply(
         mut self,
         kv_tile_start_row: UInt32,
         kv_tile_num_rows: UInt32,
         not_last_iter: Bool,
     ):
         @inline(.always)
-        fn _mask_apply_impl[masked: Bool]() {imm}:
+        def _mask_apply_impl[masked: Bool]() {imm}:
             _mask_apply_rdna[
                 masked=masked,
                 accum_type=Self.accum_type,
@@ -558,7 +558,7 @@ struct AttentionRDNA[
         self.mask_advance()
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         output_ptr: UnsafePointer[Scalar[Self.output_type], MutAnyOrigin],
         q: UnsafePointer[Scalar[Self.q_type], ImmutAnyOrigin],
@@ -687,7 +687,7 @@ struct AttentionRDNA[
             _ = self.softmax.rowsum_tensor.fill(0)
 
     @inline(.always)
-    fn online_softmax(mut self):
+    def online_softmax(mut self):
         """One online softmax iteration: max → exp → sum → correction
         → update output."""
         var warp_row: Int = get_warp_coords[Self.BN, Self.WN]()[0]
@@ -714,7 +714,7 @@ struct AttentionRDNA[
         )
 
     @inline(.always)
-    fn apply_softmax_denominator(self):
+    def apply_softmax_denominator(self):
         """Divide the output accumulator by the softmax row sum, in-place."""
         comptime for m_mma in range(Self.num_m_mmas):
             var rowsum_inv = recip(self.softmax.rowsum_tensor[m_mma, 0][0])
@@ -725,7 +725,7 @@ struct AttentionRDNA[
                     ] *= rowsum_inv
 
     @inline(.always)
-    fn store_output(self):
+    def store_output(self):
         """Store output from registers to global memory."""
         var warp_row: Int = get_warp_coords[Self.BN, Self.WN]()[0]
         var warp_col: Int = get_warp_coords[Self.BN, Self.WN]()[1]
@@ -771,7 +771,7 @@ struct AttentionRDNA[
                         ]()
 
     @inline(.always)
-    fn copy_fragment_to_smem[chunk_idx: Int](self):
+    def copy_fragment_to_smem[chunk_idx: Int](self):
         """Copy one chunk of P to shared memory.
 
         Parameters:
@@ -781,7 +781,7 @@ struct AttentionRDNA[
         self.p_reg_buffer.copy_to_shared[chunk_idx]()
 
     @inline(.always)
-    fn store_partition_info(
+    def store_partition_info(
         self,
         num_partitions: Int,
         exp_sum_ptr: UnsafePointer[

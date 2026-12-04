@@ -34,7 +34,7 @@ from std.utils.index import Index, IndexList
 comptime PAD_SLOT_ID: Int32 = -1
 
 
-fn _conv_cpu[
+def _conv_cpu[
     dtype: DType,
     //,
     silu_activation: Bool,
@@ -56,12 +56,12 @@ fn _conv_cpu[
     An empty `cache_indices` maps sequence `b` to slot `b`, as in the op.
     """
 
-    fn x_fn[
+    def x_fn[
         width: Int, alignment: Int
     ](i: Int, j: Int) {var x} -> SIMD[dtype, width]:
         return x.load[width=width]((i, j))
 
-    fn slot_fn[
+    def slot_fn[
         width: Int, alignment: Int
     ](b: Int) {var cache_indices} -> SIMD[.uint32, width]:
         if Int(cache_indices.dim[0]()) == 0:
@@ -82,7 +82,7 @@ fn _conv_cpu[
 
 
 @inline(.always)
-fn silu_ref[dtype: DType](x: Scalar[dtype]) -> Scalar[dtype]:
+def silu_ref[dtype: DType](x: Scalar[dtype]) -> Scalar[dtype]:
     """Reference SiLU implementation: x * sigmoid(x) = x / (1 + exp(-x))."""
     var x_f32 = x.cast[.float32]()
     var neg_x = -x_f32
@@ -92,7 +92,7 @@ fn silu_ref[dtype: DType](x: Scalar[dtype]) -> Scalar[dtype]:
     return (x_f32 * sigmoid_x).cast[dtype]()
 
 
-fn run_varlen_causal_conv1d_fwd[
+def run_varlen_causal_conv1d_fwd[
     dtype: DType,
     activation: StaticString,
 ](
@@ -267,7 +267,7 @@ fn run_varlen_causal_conv1d_fwd[
         )
 
 
-fn run_varlen_causal_conv1d_update[
+def run_varlen_causal_conv1d_update[
     dtype: DType,
     activation: StaticString,
 ](
@@ -513,7 +513,7 @@ fn run_varlen_causal_conv1d_update[
         )
 
 
-fn run_varlen_causal_conv1d_states[
+def run_varlen_causal_conv1d_states[
     dtype: DType,
 ](
     batch: Int,
@@ -624,7 +624,7 @@ fn run_varlen_causal_conv1d_states[
         )
 
 
-fn run_conv_state_writeback[
+def run_conv_state_writeback[
     dtype: DType,
 ](batch: Int, dim: Int, width: Int, seqlen: Int) raises:
     """Assert the state a call leaves behind, not the output it returns.
@@ -736,7 +736,7 @@ fn run_conv_state_writeback[
 # =============================================================================
 
 
-fn test_conv_states_pool_offset_avoids_32bit_wrap() raises:
+def test_conv_states_pool_offset_avoids_32bit_wrap() raises:
     """`conv_states` pool addressing must not wrap at 2**32 elements.
 
     Reproduces the MXSERV-520 overflow: once Inkling's conv state moved onto
@@ -793,21 +793,21 @@ fn test_conv_states_pool_offset_avoids_32bit_wrap() raises:
 # =============================================================================
 
 
-fn test_varlen_causal_conv1d_fwd_equal_lengths() raises:
+def test_varlen_causal_conv1d_fwd_equal_lengths() raises:
     """Test varlen causal conv1d forward with equal-length sequences."""
     run_varlen_causal_conv1d_fwd[.float32, "none"](
         batch=2, dim=4, seq_lengths=Index(8, 8), width=3
     )
 
 
-fn test_varlen_causal_conv1d_fwd_variable_lengths() raises:
+def test_varlen_causal_conv1d_fwd_variable_lengths() raises:
     """Test varlen causal conv1d forward with variable-length sequences."""
     run_varlen_causal_conv1d_fwd[.float32, "none"](
         batch=3, dim=4, seq_lengths=Index(10, 6, 1), width=3
     )
 
 
-fn test_conv_state_writeback_chunk_shorter_than_width() raises:
+def test_conv_state_writeback_chunk_shorter_than_width() raises:
     """A chunk shorter than `width - 1` must keep the state it did not replace.
 
     `seqlen=1` is the decode step, and `seqlen=2` with width 4 is the partial
@@ -818,20 +818,20 @@ fn test_conv_state_writeback_chunk_shorter_than_width() raises:
     run_conv_state_writeback[.float32](batch=3, dim=8, width=3, seqlen=1)
 
 
-fn test_conv_state_writeback_chunk_at_least_width() raises:
+def test_conv_state_writeback_chunk_at_least_width() raises:
     """The same contract where the chunk does supply the whole state."""
     run_conv_state_writeback[.float32](batch=2, dim=4, width=4, seqlen=3)
     run_conv_state_writeback[.float32](batch=2, dim=4, width=4, seqlen=9)
 
 
-fn test_varlen_causal_conv1d_fwd_with_silu() raises:
+def test_varlen_causal_conv1d_fwd_with_silu() raises:
     """Test varlen causal conv1d forward with SiLU activation."""
     run_varlen_causal_conv1d_fwd[.float32, "silu"](
         batch=2, dim=4, seq_lengths=Index(8, 8), width=3
     )
 
 
-fn test_varlen_causal_conv1d_fwd_various_widths() raises:
+def test_varlen_causal_conv1d_fwd_various_widths() raises:
     """Test varlen causal conv1d forward with various kernel widths."""
     run_varlen_causal_conv1d_fwd[.float32, "none"](
         batch=2, dim=4, seq_lengths=Index(8, 8), width=2
@@ -846,21 +846,21 @@ fn test_varlen_causal_conv1d_fwd_various_widths() raises:
 # =============================================================================
 
 
-fn test_varlen_causal_conv1d_update_basic() raises:
+def test_varlen_causal_conv1d_update_basic() raises:
     """Test basic varlen causal conv1d update."""
     run_varlen_causal_conv1d_update[.float32, "none"](
         batch=2, dim=4, seqlen=1, width=3, state_len=4
     )
 
 
-fn test_varlen_causal_conv1d_update_with_silu() raises:
+def test_varlen_causal_conv1d_update_with_silu() raises:
     """Test varlen causal conv1d update with SiLU activation."""
     run_varlen_causal_conv1d_update[.float32, "silu"](
         batch=2, dim=4, seqlen=1, width=3, state_len=4
     )
 
 
-fn test_varlen_causal_conv1d_update_seqlen_gt_1() raises:
+def test_varlen_causal_conv1d_update_seqlen_gt_1() raises:
     """Test varlen causal conv1d update with seqlen > 1."""
     run_varlen_causal_conv1d_update[.float32, "none"](
         batch=2, dim=4, seqlen=4, width=3, state_len=4
@@ -872,19 +872,19 @@ fn test_varlen_causal_conv1d_update_seqlen_gt_1() raises:
 # =============================================================================
 
 
-fn test_varlen_causal_conv1d_states_basic() raises:
+def test_varlen_causal_conv1d_states_basic() raises:
     """Test basic varlen causal conv1d states extraction."""
     run_varlen_causal_conv1d_states[.float32](
         batch=2, dim=4, seq_lengths=Index(8, 8), state_len=3
     )
 
 
-fn test_varlen_causal_conv1d_states_variable_lengths() raises:
+def test_varlen_causal_conv1d_states_variable_lengths() raises:
     """Test varlen causal conv1d states with variable-length sequences."""
     run_varlen_causal_conv1d_states[.float32](
         batch=3, dim=4, seq_lengths=Index(10, 6, 1), state_len=3
     )
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

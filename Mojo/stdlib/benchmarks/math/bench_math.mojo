@@ -22,7 +22,7 @@ from std.benchmark import Bench, BenchConfig, Bencher, BenchId, keep
 comptime input_type = Float32
 
 
-fn make_inputs(
+def make_inputs(
     begin: input_type, end: input_type, num: input_type
 ) -> List[input_type]:
     if num == 1:
@@ -36,7 +36,7 @@ fn make_inputs(
     return result^
 
 
-fn make_int_inputs(begin: Int, end: Int, num: Int) -> List[Int]:
+def make_int_inputs(begin: Int, end: Int, num: Int) -> List[Int]:
     if num == 1:
         return [begin]
 
@@ -53,7 +53,7 @@ fn make_int_inputs(begin: Int, end: Int, num: Int) -> List[Int]:
 # ===-----------------------------------------------------------------------===#
 
 
-fn bench_math[
+def bench_math[
     math_f1p: def[dtype: DType, size: SIMDLength](
         SIMD[dtype, size]
     ) thin -> SIMD[dtype, size] where dtype.is_floating_point()
@@ -61,7 +61,7 @@ fn bench_math[
     var inputs = make_inputs(0, 10_000, 1_000_000)
 
     @inline(.always)
-    fn call_fn() raises {imm inputs}:
+    def call_fn() raises {imm inputs}:
         for input in inputs:
             var result = math_f1p(input)
             keep(result)
@@ -72,7 +72,7 @@ fn bench_math[
 # ===-----------------------------------------------------------------------===#
 # Benchmark fma
 # ===-----------------------------------------------------------------------===#
-fn bench_math3[
+def bench_math3[
     math_f3p: def[dtype: DType, size: SIMDLength](
         SIMD[dtype, size], SIMD[dtype, size], SIMD[dtype, size]
     ) thin -> SIMD[dtype, size]
@@ -80,7 +80,7 @@ fn bench_math3[
     var inputs = make_inputs(0, 10_000, 1_000_000)
 
     @inline(.always)
-    fn call_fn() raises {imm inputs}:
+    def call_fn() raises {imm inputs}:
         for input in inputs:
             var result = math_f3p(input, input, input)
             keep(result)
@@ -91,11 +91,11 @@ fn bench_math3[
 # ===-----------------------------------------------------------------------===#
 # Benchmark lcm/gcd
 # ===-----------------------------------------------------------------------===#
-fn bench_math2[math_f2p: def(Int, Int, /) thin -> Int](mut b: Bencher) raises:
+def bench_math2[math_f2p: def(Int, Int, /) thin -> Int](mut b: Bencher) raises:
     var int_inputs = make_int_inputs(0, 10_000_000, 1_000_000)
 
     @inline(.always)
-    fn call_fn() raises {imm int_inputs}:
+    def call_fn() raises {imm int_inputs}:
         for i, input_val in enumerate(List(int_inputs[: len(int_inputs) // 2])):
             var result = keep(
                 math_f2p(input_val, int_inputs[len(int_inputs) - (i + 1)])
@@ -108,7 +108,7 @@ fn bench_math2[math_f2p: def(Int, Int, /) thin -> Int](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Main
 # ===-----------------------------------------------------------------------===#
-fn main() raises:
+def main() raises:
     seed()
     var m = Bench(BenchConfig(num_repetitions=1))
     m.bench_function(bench_math[sin], BenchId("bench_math_sin"))

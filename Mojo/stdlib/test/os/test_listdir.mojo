@@ -17,10 +17,10 @@ from std.pathlib import Path
 from std.testing import TestSuite, assert_true
 
 
-fn test_listdir() raises:
+def test_listdir() raises:
     var ls = listdir(Path())
     assert_true(len(ls) > 0)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -16,7 +16,7 @@ from max.gpu.host import DeviceContext
 from std.testing import TestSuite, assert_equal
 
 
-fn _run_memset[
+def _run_memset[
     dtype: DType
 ](ctx: DeviceContext, length: Int, val: Scalar[dtype]) raises:
     print("-")
@@ -49,7 +49,7 @@ fn _run_memset[
         )
 
 
-fn _run_memset_cascade[
+def _run_memset_cascade[
     dtype: DType
 ](ctx: DeviceContext, length: Int, val: Scalar[dtype]) raises:
     print("-")
@@ -67,7 +67,7 @@ fn _run_memset_cascade[
             )
 
 
-fn test_memset() raises:
+def test_memset() raises:
     var ctx = create_test_device_context()
 
     print("-------")
@@ -92,5 +92,5 @@ fn test_memset() raises:
     print("Done.")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

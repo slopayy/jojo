@@ -775,8 +775,8 @@ def get_sources(
         else:
             err(f"invalid path: {s}")
 
-    def filter_mojo_sources(source: Path):  # noqa: ANN202
-        return source.suffix == ".mojo" or source.name == "-"
+    def filter_mojo_sources(source: Path):
+        return source.suffix in (".mojo", ".jojo") or source.name == "-"
 
     if is_mojo:
         sources = set(filter(filter_mojo_sources, sources))
@@ -895,7 +895,7 @@ def format_file_in_place(
         mode = replace(mode, is_pyi=True)
     elif src.suffix == ".ipynb":
         mode = replace(mode, is_ipynb=True)
-    elif src.suffix == ".mojo":
+    elif src.suffix in (".mojo", ".jojo"):
         mode = replace(mode, target_versions={TargetVersion.MOJO})
         mode = replace(mode, is_mojo=True)
 

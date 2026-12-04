@@ -26,21 +26,21 @@ from std.benchmark import (
 from std.testing import TestSuite
 
 
-fn bench1(mut b: Bencher):
-    fn to_bench():
+def bench1(mut b: Bencher):
+    def to_bench():
         print("hello")
 
     b.iter(to_bench)
 
 
-fn bench2(mut b: Bencher, mystr: String) raises:
-    fn to_bench() {imm}:
+def bench2(mut b: Bencher, mystr: String) raises:
+    def to_bench() {imm}:
         print(mystr)
 
     b.iter(to_bench)
 
 
-fn test_mojobench() raises:
+def test_mojobench() raises:
     var m = Bench(BenchConfig(max_iters=10_000))
     m.bench_function(
         bench1,
@@ -97,7 +97,7 @@ fn test_mojobench() raises:
     # CHECK-TEST-COUNT-1: hello
 
 
-fn main() raises:
+def main() raises:
     # NOTE: we pass an empty list since the benchmark infra also tries to parse
     # the arguments for its own purposes.
     TestSuite.discover_tests[__functions_in_module()](

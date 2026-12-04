@@ -18,7 +18,7 @@ from std.builtin.device_passable import DevicePassable
 from std.testing import assert_equal
 
 
-fn apply_closure[
+def apply_closure[
     closure_type: (def(Int32, MutPointer[Int32, MutAnyOrigin]) -> None)
     & DevicePassable
     & ImplicitlyCopyable
@@ -26,21 +26,21 @@ fn apply_closure[
     closure(value, dst)
 
 
-fn assert_closure_encodable[ClosureType: DevicePassable]():
+def assert_closure_encodable[ClosureType: DevicePassable]():
     comptime assert not ClosureType._is_convertible_to_device_type[
         ClosureType
     ]()
     comptime assert ClosureType._is_implicitly_encodable_to[ClosureType]()
 
 
-fn test_enqueue_compiled_kernel_accepts_closure_argument(
+def test_enqueue_compiled_kernel_accepts_closure_argument(
     ctx: DeviceContext,
 ) raises:
     var buf = ctx.enqueue_create_buffer[.int32](1)
     buf.enqueue_fill(Int32(0))
     var captured = Int32(42)
 
-    fn closure(
+    def closure(
         value: Int32, dst: MutPointer[Int32, MutAnyOrigin]
     ) {var captured}:
         dst[] = captured + value
@@ -64,6 +64,6 @@ fn test_enqueue_compiled_kernel_accepts_closure_argument(
     assert_equal(host[0], Int32(43))
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_enqueue_compiled_kernel_accepts_closure_argument(ctx)

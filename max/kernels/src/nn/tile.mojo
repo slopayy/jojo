@@ -29,7 +29,7 @@ from std.utils import IndexList, StaticTuple
 
 
 @inline(.always)
-fn _tile_cpu[
+def _tile_cpu[
     dtype: DType, type_repeats: DType
 ](
     input: TileTensor[dtype, address_space=.GENERIC, ...],
@@ -201,7 +201,7 @@ fn _tile_cpu[
 
 
 @inline(.always)
-fn _tile_gpu[
+def _tile_gpu[
     dtype: DType,
     type_repeats: DType,
     target: StaticString,
@@ -275,7 +275,7 @@ fn _tile_gpu[
         # Every output row IS one input row: wrap every axis by the input
         # extent and vectorize along the innermost.
         @inline(.always)
-        fn copy_row[
+        def copy_row[
             simd_width: Int, alignment: Int = 1
         ](output_index: Coord) {var}:
             # The framework may probe or fall back to other widths (the
@@ -316,7 +316,7 @@ fn _tile_gpu[
         # only the vectorizable `repeat_inner == 1` case takes the fast
         # path above.
         @inline(.always)
-        fn copy_element[
+        def copy_element[
             simd_width: Int, alignment: Int = 1
         ](output_index: Coord) {var}:
             comptime assert simd_width == 1
@@ -339,7 +339,7 @@ fn _tile_gpu[
 
 
 @inline(.always)
-fn tile[
+def tile[
     dtype: DType, type_repeats: DType
 ](
     input: TileTensor[dtype, address_space=.GENERIC, ...],
@@ -351,7 +351,7 @@ fn tile[
 
 
 @inline(.always)
-fn tile[
+def tile[
     dtype: DType,
     type_repeats: DType,
     target: StaticString,
@@ -369,7 +369,7 @@ fn tile[
 
 
 @inline(.always)
-fn tile_shape[
+def tile_shape[
     input_type: DType,
     repeats_type: DType,
 ](

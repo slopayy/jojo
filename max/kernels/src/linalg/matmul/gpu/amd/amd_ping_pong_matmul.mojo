@@ -70,7 +70,7 @@ struct KernelConfig(ImplicitlyCopyable, Movable, Writable):
     var warp_shape: IndexList[3]
     var mma_shape: IndexList[3]
 
-    fn __init__(
+    def __init__(
         out self,
         *,
         block_shape: IndexList[3],
@@ -82,7 +82,7 @@ struct KernelConfig(ImplicitlyCopyable, Movable, Writable):
         self.mma_shape = mma_shape
 
     @staticmethod
-    fn _write_index_list(
+    def _write_index_list(
         mut writer: Some[Writer], list: IndexList, sep: StaticString
     ):
         comptime for i in range(list.size):
@@ -91,11 +91,11 @@ struct KernelConfig(ImplicitlyCopyable, Movable, Writable):
             writer.write(list[i])
 
     @inline(.always)
-    fn num_threads(self) -> Int:
+    def num_threads(self) -> Int:
         var num_warps = self.block_shape // self.warp_shape
         return num_warps.flattened_length() * WARP_SIZE
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write("config_")
         Self._write_index_list(writer, self.block_shape, "x")
         writer.write("_")
@@ -103,7 +103,7 @@ struct KernelConfig(ImplicitlyCopyable, Movable, Writable):
         writer.write("_")
         Self._write_index_list(writer, self.mma_shape, "x")
 
-    fn write_repr_to(self, mut writer: Some[Writer]):
+    def write_repr_to(self, mut writer: Some[Writer]):
         self.write_to(writer)
 
 
@@ -169,7 +169,7 @@ struct AMDPingPongMatmul[
     comptime _thread_rows = WARP_SIZE // Self._thread_cols
 
     @staticmethod
-    fn make_mma_swizzle() -> Swizzle:
+    def make_mma_swizzle() -> Swizzle:
         """Consumer swizzle for MMA LDS reads (element-space).
 
         AMD MI355X have 64 LDS banks x 4 bytes each. Without swizzling,
@@ -262,7 +262,7 @@ struct AMDPingPongMatmul[
     comptime VMCNT_PER_LOAD_B = Self.half_BN // Self.rows_per_iter_8warp
 
     @staticmethod
-    fn validate_config():
+    def validate_config():
         comptime assert (
             Self.BM % Self.WM == 0
         ), "Block M must be divisible by Warp M"
@@ -295,7 +295,7 @@ struct AMDPingPongMatmul[
         t"amd_ping_pong_matmul_{Self.a_type}_{Self.b_type}_{Self.c_type}_BM{Self.BM}_BN{Self.BN}_BK{Self.BK}_WM{Self.WM}_WN{Self.WN}"
     )
     @staticmethod
-    fn run[
+    def run[
         a_layout: TensorLayout,
         b_layout: TensorLayout,
         c_layout: TensorLayout,
@@ -335,7 +335,7 @@ struct AMDPingPongMatmul[
         t"amd_ping_pong_matmul_epilogue_fn_{Self.a_type}_{Self.b_type}_{Self.c_type}_BM{Self.BM}_BN{Self.BN}_BK{Self.BK}_WM{Self.WM}_WN{Self.WN}"
     )
     @staticmethod
-    fn run_with_epilogue_fn[
+    def run_with_epilogue_fn[
         a_layout: TensorLayout,
         b_layout: TensorLayout,
         c_layout: TensorLayout,
@@ -382,7 +382,7 @@ struct AMDPingPongMatmul[
         t"amd_ping_pong_matmul_compute_fn_{Self.a_type}_{Self.b_type}_{Self.c_type}_BM{Self.BM}_BN{Self.BN}_BK{Self.BK}_WM{Self.WM}_WN{Self.WN}"
     )
     @staticmethod
-    fn run_with_compute_fn[
+    def run_with_compute_fn[
         a_layout: TensorLayout,
         b_layout: TensorLayout,
         c_layout: TensorLayout,
@@ -422,7 +422,7 @@ struct AMDPingPongMatmul[
 
     @staticmethod
     @inline(.always)
-    fn _run_impl[
+    def _run_impl[
         a_layout: TensorLayout,
         b_layout: TensorLayout,
         c_layout: TensorLayout,
@@ -588,11 +588,11 @@ struct AMDPingPongMatmul[
 
         # === Sync helpers ===
         @inline(.always)
-        fn s_barrier():
+        def s_barrier():
             llvm_intrinsic["llvm.amdgcn.s.barrier", NoneType]()
 
         @inline(.always)
-        fn s_setprio[priority: Int16]():
+        def s_setprio[priority: Int16]():
             llvm_intrinsic["llvm.amdgcn.s.setprio", NoneType](priority)
 
         # === Load helpers (DRAM→LDS via load_to_lds) ===
@@ -607,7 +607,7 @@ struct AMDPingPongMatmul[
         )
 
         @inline(.always)
-        fn load_a[stage: Int, which: Int](k: Int) {imm}:
+        def load_a[stage: Int, which: Int](k: Int) {imm}:
             a_loader.load_tile(
                 a_load_tiles[stage][which],
                 m_offset=which * half_BM,
@@ -615,7 +615,7 @@ struct AMDPingPongMatmul[
             )
 
         @inline(.always)
-        fn load_b[stage: Int, which: Int](k: Int) {imm}:
+        def load_b[stage: Int, which: Int](k: Int) {imm}:
             b_loader.load_tile(
                 b_load_tiles[stage][which],
                 m_offset=which * half_BN,
@@ -658,7 +658,7 @@ struct AMDPingPongMatmul[
         ](sched_config, target)
 
         @inline(.always)
-        fn _bind[entry: ScheduleEntry](k_base: Int) {imm}:
+        def _bind[entry: ScheduleEntry](k_base: Int) {imm}:
             comptime k_off = entry.op.k_offset.signed_bk_multiple()
             var k = k_base + k_off * BK
             comptime op = PingPongOps(entry.op.tag)
@@ -811,7 +811,7 @@ struct AMDPingPongMatmul[
 
 
 @inline(.always)
-fn amd_ping_pong_matmul[
+def amd_ping_pong_matmul[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -849,7 +849,7 @@ fn amd_ping_pong_matmul[
     var M = Int(c.dim[0]())
 
     @inline(.always)
-    fn run_kernel[config: KernelConfig]() raises {imm}:
+    def run_kernel[config: KernelConfig]() raises {imm}:
         comptime kernel = AMDPingPongMatmul[
             a_type,
             b_type,

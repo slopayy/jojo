@@ -32,7 +32,7 @@ comptime EXPECTED_SUM = BLOCK_SIZE * (BLOCK_SIZE - 1) // 2
 
 
 @inline(.never)
-fn _callee_fill_and_reduce(
+def _callee_fill_and_reduce(
     data: MutPointer[Float32, MutAnyOrigin], local_idx: Int, blk_idx: Int
 ):
     """Each thread writes its index into shared memory; thread 0 reduces to sum.
@@ -52,11 +52,11 @@ fn _callee_fill_and_reduce(
         data[blk_idx] = s
 
 
-fn test_external_memory_in_callee(ctx: DeviceContext) raises:
+def test_external_memory_in_callee(ctx: DeviceContext) raises:
     """Verify that external_memory used only in a callee works correctly."""
     print("== test_external_memory_in_callee")
 
-    fn callee_kernel(data: MutPointer[Float32, MutAnyOrigin]):
+    def callee_kernel(data: MutPointer[Float32, MutAnyOrigin]):
         # Kernel itself does NOT call external_memory; the callee does.
         _callee_fill_and_reduce(data, thread_idx.x, block_idx.x)
 
@@ -93,7 +93,7 @@ fn test_external_memory_in_callee(ctx: DeviceContext) raises:
 
 
 @inline(.never)
-fn _deep_baz(
+def _deep_baz(
     data: MutPointer[Float32, MutAnyOrigin], local_idx: Int, blk_idx: Int
 ):
     """Innermost callee — owns the external_memory reference."""
@@ -113,18 +113,18 @@ fn _deep_baz(
 
 
 @inline(.never)
-fn _deep_bar(
+def _deep_bar(
     data: MutPointer[Float32, MutAnyOrigin], local_idx: Int, blk_idx: Int
 ):
     """Pass-through callee — does NOT reference external_memory."""
     _deep_baz(data, local_idx, blk_idx)
 
 
-fn test_external_memory_deep_callgraph(ctx: DeviceContext) raises:
+def test_external_memory_deep_callgraph(ctx: DeviceContext) raises:
     """Verify that external_memory 2 levels below the kernel works correctly."""
     print("== test_external_memory_deep_callgraph")
 
-    fn deep_kernel(data: MutPointer[Float32, MutAnyOrigin]):
+    def deep_kernel(data: MutPointer[Float32, MutAnyOrigin]):
         # Kernel calls _deep_bar which calls _deep_baz (the only ext_memory user).
         _deep_bar(data, thread_idx.x, block_idx.x)
 
@@ -154,7 +154,7 @@ fn test_external_memory_deep_callgraph(ctx: DeviceContext) raises:
     host_buf.free()
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_external_memory_in_callee(ctx)
         test_external_memory_deep_callgraph(ctx)

@@ -16,7 +16,7 @@
 from std.ffi import _DLHandle
 
 
-fn main() raises:
+def main() raises:
     var handle = _DLHandle()
     # A plain Mojo function type passes struct arguments and return values
     # under the wrong convention, so it must be rejected rather than silently

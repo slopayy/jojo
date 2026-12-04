@@ -89,29 +89,29 @@ struct SchedulerSmem:
     var expert_scales_storage: Self.ExpertScalesArray.Storage
 
     @inline(.always)
-    fn slots(ref[AddressSpace.SHARED] self) -> SMemPtr[SchedulerSlot]:
+    def slots(ref[AddressSpace.SHARED] self) -> SMemPtr[SchedulerSlot]:
         return Self.SlotArray(self.slot_storage).ptr
 
     @inline(.always)
-    fn group_offsets_ptr(ref[AddressSpace.SHARED] self) -> SMemPtr[UInt32]:
+    def group_offsets_ptr(ref[AddressSpace.SHARED] self) -> SMemPtr[UInt32]:
         return Self.GroupOffsetsArray(self.group_offsets_storage).ptr
 
     @inline(.always)
-    fn expert_ids_ptr(ref[AddressSpace.SHARED] self) -> SMemPtr[Int32]:
+    def expert_ids_ptr(ref[AddressSpace.SHARED] self) -> SMemPtr[Int32]:
         return Self.ExpertIdsArray(self.expert_ids_storage).ptr
 
     @inline(.always)
-    fn expert_scales_ptr(ref[AddressSpace.SHARED] self) -> SMemPtr[Float32]:
+    def expert_scales_ptr(ref[AddressSpace.SHARED] self) -> SMemPtr[Float32]:
         return Self.ExpertScalesArray(self.expert_scales_storage).ptr
 
     # ── 2-slot ProducerConsumer accessors ──
     # Reuse mbar[0]/mbar[1] as full, mbar[2]/mbar[3] as empty.
     @inline(.always)
-    fn full_mbar(ref[AddressSpace.SHARED] self) -> MbarPtr:
+    def full_mbar(ref[AddressSpace.SHARED] self) -> MbarPtr:
         return self.barriers.ptr()
 
     @inline(.always)
-    fn empty_mbar(ref[AddressSpace.SHARED] self) -> MbarPtr:
+    def empty_mbar(ref[AddressSpace.SHARED] self) -> MbarPtr:
         return self.barriers.ptr() + 2
 
 
@@ -186,95 +186,95 @@ struct Grouped1D1DSmem[
 
     # ========== SFB Barrier Accessors ==========
     @inline(.always)
-    fn sfb_load_mbars_ptr(ref[AddressSpace.SHARED] self) -> MbarPtr:
+    def sfb_load_mbars_ptr(ref[AddressSpace.SHARED] self) -> MbarPtr:
         """Get pointer to SFB-load mbarrier array (SFB Load→MMA)."""
         return self.sfb_load_barriers.ptr()
 
     @inline(.always)
-    fn sfb_tma_mbars_ptr(ref[AddressSpace.SHARED] self) -> MbarPtr:
+    def sfb_tma_mbars_ptr(ref[AddressSpace.SHARED] self) -> MbarPtr:
         """Get pointer to SFB TMA pipeline mbarrier array (SfbTMALoad↔MMA)."""
         return self.sfb_tma_barriers.ptr()
 
     # ========== Scheduler Accessors ==========
     @inline(.always)
-    fn sched_slots(
+    def sched_slots(
         ref[AddressSpace.SHARED] self,
     ) -> SMemPtr[SchedulerSlot]:
         return self.scheduler.slots()
 
     @inline(.always)
-    fn sched_full_mbar(ref[AddressSpace.SHARED] self) -> MbarPtr:
+    def sched_full_mbar(ref[AddressSpace.SHARED] self) -> MbarPtr:
         return self.scheduler.full_mbar()
 
     @inline(.always)
-    fn sched_empty_mbar(ref[AddressSpace.SHARED] self) -> MbarPtr:
+    def sched_empty_mbar(ref[AddressSpace.SHARED] self) -> MbarPtr:
         return self.scheduler.empty_mbar()
 
     @inline(.always)
-    fn sched_group_offsets(
+    def sched_group_offsets(
         ref[AddressSpace.SHARED] self,
     ) -> SMemPtr[UInt32]:
         return self.scheduler.group_offsets_ptr()
 
     @inline(.always)
-    fn sched_expert_ids(
+    def sched_expert_ids(
         ref[AddressSpace.SHARED] self,
     ) -> SMemPtr[Int32]:
         return self.scheduler.expert_ids_ptr()
 
     @inline(.always)
-    fn sched_expert_scales(
+    def sched_expert_scales(
         ref[AddressSpace.SHARED] self,
     ) -> SMemPtr[Float32]:
         return self.scheduler.expert_scales_ptr()
 
     # ========== Tile Accessors (forwarding) ==========
     @inline(.always)
-    fn a_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.ATileArray:
+    def a_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.ATileArray:
         """Get A tile array accessor."""
         return self.core.a_tiles()
 
     @inline(.always)
-    fn b_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.BTileArray:
+    def b_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.BTileArray:
         """Get B tile array accessor."""
         return self.core.b_tiles()
 
     @inline(.always)
-    fn c_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.CTileArray:
+    def c_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.CTileArray:
         """Get C tile array accessor."""
         return self.core.c_tiles()
 
     @inline(.always)
-    fn sfa_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.SFATileArray:
+    def sfa_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.SFATileArray:
         """Get SFA tile array accessor."""
         return self.core.sfa_tiles()
 
     @inline(.always)
-    fn sfb_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.SFBTileArray:
+    def sfb_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.SFBTileArray:
         """Get SFB tile array accessor."""
         return self.core.sfb_tiles()
 
     # ========== Size Utilities (forwarding) ==========
     @staticmethod
     @inline(.always)
-    fn ab_pipeline_size() -> Int:
+    def ab_pipeline_size() -> Int:
         """Total size of A+B tiles for all pipeline stages (in elements)."""
         return Self.Core.ab_pipeline_size()
 
     @staticmethod
     @inline(.always)
-    fn sf_pipeline_size() -> Int:
+    def sf_pipeline_size() -> Int:
         """Total size of SFA+SFB tiles for all pipeline stages (in elements)."""
         return Self.Core.sf_pipeline_size()
 
     @staticmethod
     @inline(.always)
-    fn c_output_size() -> Int:
+    def c_output_size() -> Int:
         """Size of C tiles for all output stages (in elements)."""
         return Self.Core.c_output_size()
 
     @staticmethod
     @inline(.always)
-    fn total_tile_size() -> Int:
+    def total_tile_size() -> Int:
         """Total tile storage size (A+B+SFA+SFB+C) in elements."""
         return Self.Core.total_tile_size()

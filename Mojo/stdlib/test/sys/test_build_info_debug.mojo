@@ -17,10 +17,10 @@ from std.testing import assert_false, assert_true
 from std.testing import TestSuite
 
 
-fn test_is_debug() raises:
+def test_is_debug() raises:
     assert_true(is_debug_build())
     assert_false(is_release_build())
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

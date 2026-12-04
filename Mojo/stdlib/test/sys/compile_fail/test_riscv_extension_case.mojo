@@ -20,6 +20,6 @@
 from std.sys.info import CompilationTarget
 
 
-fn main():
+def main():
     # CHECK: constraint failed: RISC-V extension names are lowercase, got: M
     var _has_m = CompilationTarget.has_riscv_extension["M"]()

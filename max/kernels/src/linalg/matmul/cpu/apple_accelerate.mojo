@@ -75,7 +75,7 @@ comptime LIB_ACC_PATH = (
 # ===-----------------------------------------------------------------------===#
 
 
-fn _on_error_msg() -> Error:
+def _on_error_msg() -> Error:
     return Error(
         (
             "Cannot find the Apple Accelerate libraries. Please make sure that "
@@ -93,7 +93,7 @@ comptime APPLE_ACCELERATE = _Global[
 """Process-global lazily loaded handle to the Accelerate dynamic library."""
 
 
-fn _init_dylib() -> OwnedDLHandle:
+def _init_dylib() -> OwnedDLHandle:
     # Note: we can't use _find_dylib here because this is not a real path
     # (it's a framework path).
     try:
@@ -103,7 +103,7 @@ fn _init_dylib() -> OwnedDLHandle:
 
 
 @inline(.always)
-fn _get_dylib_function[
+def _get_dylib_function[
     func_name: StaticString, result_type: TrivialRegisterPassable
 ]() raises -> result_type:
     comptime assert (
@@ -117,7 +117,7 @@ fn _get_dylib_function[
 
 
 @inline(.always)
-fn get_cblas_f32_function() raises -> cblas_gemm_type:
+def get_cblas_f32_function() raises -> cblas_gemm_type:
     """Loads and returns the `cblas_sgemm` function pointer from the Apple Accelerate library.
 
     Returns:
@@ -146,7 +146,7 @@ fn get_cblas_f32_function() raises -> cblas_gemm_type:
 
 
 @inline(.always)
-fn use_apple_accelerate_lib[
+def use_apple_accelerate_lib[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -181,7 +181,7 @@ struct _CBLASTranspose(TrivialRegisterPassable):
 
 # _cblas_f32 used by apple_batched_matmul (via the corresponding apple_matmul)
 @inline(.always)
-fn _cblas_f32[
+def _cblas_f32[
     *,
     transpose_b: Bool = False,
 ](
@@ -219,7 +219,7 @@ fn _cblas_f32[
 # _cblas_f32 used by apple_matmul (except via the apple_matmul in
 # apple_batched_matmul)
 @inline(.always)
-fn _cblas_f32[
+def _cblas_f32[
     *,
     transpose_b: Bool = False,
 ](
@@ -263,7 +263,7 @@ fn _cblas_f32[
 # apple_matmul (which internally calls cblas_sgemm, which in turns calls a
 # cblas_sgemv has been found to have suboptimal performance compared to this.
 @inline(.always)
-fn apple_gemv[
+def apple_gemv[
     *,
     b_packed: Bool,
     transpose_b: Bool = False,
@@ -338,7 +338,7 @@ fn apple_gemv[
     comptime simd_width = simd_width_of[c.dtype]()
 
     @inline(.always)
-    fn process_rows(
+    def process_rows(
         start_row: Int, end_row: Int
     ) {var c, var a, var b, var K, imm}:
         for var n in range(start_row, end_row):
@@ -346,7 +346,7 @@ fn apple_gemv[
             var acc_scalar = Scalar[c.dtype]()
 
             @inline(.always)
-            fn compute_fn[width: Int](k: Int) {a, b, c, transposed_b, mut}:
+            def compute_fn[width: Int](k: Int) {a, b, c, transposed_b, mut}:
                 var a_val = a.load[width=width](Coord(Idx[0], k)).cast[
                     c.dtype
                 ]()
@@ -395,7 +395,7 @@ fn apple_gemv[
 
 # apple_matmul used by apple_batched_matmul
 @inline(.always)
-fn apple_matmul[
+def apple_matmul[
     *,
     transpose_b: Bool = False,
     elementwise_lambda_fn: Optional[matmul_elementwise_epilogue_type] = None,
@@ -459,7 +459,7 @@ fn apple_matmul[
         comptime simd_size = simd_width_of[c.dtype]()
 
         @inline(.always)
-        fn epilogue_on_col_chunk[
+        def epilogue_on_col_chunk[
             simd_width: Int, alignment: Int = 1
         ](idx: Coord) {var}:
             var c_val = c.load[width=simd_width](idx)
@@ -474,7 +474,7 @@ fn apple_matmul[
 
 # apple_matmul used by all matmuls except apple_batched_matmul
 @inline(.always)
-fn apple_matmul[
+def apple_matmul[
     *,
     transpose_b: Bool = False,
     elementwise_lambda_fn: Optional[matmul_elementwise_epilogue_type] = None,
@@ -514,7 +514,7 @@ fn apple_matmul[
 
 
 @inline(.always)
-fn apple_batched_matmul[
+def apple_batched_matmul[
     rank: Int,
     *,
     transpose_b: Bool = False,
@@ -580,7 +580,7 @@ fn apple_batched_matmul[
 
         @__parameter
         @__copy_capture(batch_coords)
-        fn elementwise_lambda_2d[
+        def elementwise_lambda_2d[
             c_type: DType, width: SIMDLength, *, alignment: Int = 1
         ](out_coords: Coord, out_val: SIMD[c_type, width]):
             comptime assert (

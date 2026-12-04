@@ -97,7 +97,7 @@ from .conv_utils import (
 
 
 @inline(.always)
-fn conv_transpose_naive[
+def conv_transpose_naive[
     dtype: DType,
 ](
     output: TileTensor[mut=True, dtype, ...],
@@ -196,7 +196,7 @@ fn conv_transpose_naive[
 
 
 @inline(.always)
-fn conv_transpose_shape[
+def conv_transpose_shape[
     dtype: DType,
     strides_type: DType,
     dilations_type: DType,
@@ -273,7 +273,7 @@ fn conv_transpose_shape[
     output_shape[input.rank - 1] = output_channels
 
     @inline(.always)
-    fn compute_output_spatial_dim(
+    def compute_output_spatial_dim(
         input_spatial_dim: Int,
         kernel_spatial_dim: Int,
         stride: Int,
@@ -320,7 +320,7 @@ fn conv_transpose_shape[
 # ===----------------------------------------------------------------------=== #
 
 
-fn get_num_partitions[
+def get_num_partitions[
     micro_kernel_height: Int, micro_kernel_f_size: Int
 ](num_threads: Int, conv_shape: ConvShape) -> IndexList[4]:
     """Partition the workload in (batch&group, C, F, H) dimensions.
@@ -352,7 +352,7 @@ fn get_num_partitions[
     return num_partitions
 
 
-fn get_partition(
+def get_partition(
     task_id: Int,
     num_partitions: IndexList[4],
     conv_shape: ConvShape,
@@ -498,7 +498,7 @@ struct ConvTransposedPacked[
     # is safe: each row is read only after it has been fully written.
     @staticmethod
     @__unsafe_nested_origins_read_only
-    fn run(
+    def run(
         output: TileTensor[
             mut=True,
             Self.output_type,
@@ -562,7 +562,7 @@ struct ConvTransposedPacked[
         ](num_threads, conv_shape)
         var num_tasks = num_partitions.flattened_length()
 
-        fn task_func(task_id: Int) {var num_partitions, var cf_tile_size, imm}:
+        def task_func(task_id: Int) {var num_partitions, var cf_tile_size, imm}:
             var partition = get_partition(
                 task_id,
                 num_partitions,
@@ -602,7 +602,7 @@ struct ConvTransposedPacked[
         sync_parallelize(task_func, num_tasks, ctx)
 
     @inline(.always)
-    fn _zero_output(self, n: Int, g: Int):
+    def _zero_output(self, n: Int, g: Int):
         """Zero the output buffer."""
         comptime simd_size = simd_width_of[Self.output_type]()
 
@@ -617,14 +617,14 @@ struct ConvTransposedPacked[
         for _ in range(num_rows):
 
             @inline(.always)
-            fn zero[width: Int](offset: Int) {output_ptr, mut}:
+            def zero[width: Int](offset: Int) {output_ptr, mut}:
                 output_ptr.store(offset, SIMD[Self.output_type, width](0))
 
             vectorize[simd_size](self.partition.f_size, zero)
 
             output_ptr += self.conv_shape.f
 
-    fn _batch_group_loop(self):
+    def _batch_group_loop(self):
         """Loop over the batch and group dimensions. Only support groups = 1 for now.
         """
 
@@ -645,7 +645,7 @@ struct ConvTransposedPacked[
             # has been updated lastly especially with stride and dilation.
             self.apply_epilogue(n, g)
 
-    fn _c_tile_loop(self, n: Int, g: Int, c_tile_size: Int):
+    def _c_tile_loop(self, n: Int, g: Int, c_tile_size: Int):
         """Loop over C tiles."""
 
         var c_offset = g * self.conv_shape.c_per_group()
@@ -668,7 +668,7 @@ struct ConvTransposedPacked[
             c_round_by_tile_residual,
         )
 
-    fn _f_tile_loop[
+    def _f_tile_loop[
         last_c_tile: Bool
     ](self, n: Int, g: Int, c_tile_offset: Int, c_tile_size: Int):
         """Loop over F tiles."""
@@ -678,7 +678,7 @@ struct ConvTransposedPacked[
         comptime micro_kernel_f_size = micro_kernel_width * simd_size
 
         @inline(.always)
-        fn f_tile_iteration[
+        def f_tile_iteration[
             size: Int
         ](f_tile_offset: Int, f_tile_size: Int) {imm}:
             self.input_space_loop[
@@ -729,7 +729,7 @@ struct ConvTransposedPacked[
             )
 
     @inline(.always)
-    fn input_space_loop[
+    def input_space_loop[
         micro_kernel_height: Int,
         micro_kernel_width: Int,
         has_residual: Bool,
@@ -836,7 +836,7 @@ struct ConvTransposedPacked[
             )
 
     @inline(.always)
-    fn input_space_loop_2d[
+    def input_space_loop_2d[
         output_dt: DType,
         input_dt: DType,
         filter_dt: DType,
@@ -883,7 +883,7 @@ struct ConvTransposedPacked[
             # TODO(MOCO-4664): `var h` copy-captures the loop variable to work
             # around wrong debug-info scopes on implicit nested-scope captures.
             @inline(.always)
-            fn work_fn[
+            def work_fn[
                 height: Int, effected_by_padding: Bool
             ](w: Int) {var h, mut input_base, mut output_base, imm}:
                 update_w_tile_2d[
@@ -925,7 +925,7 @@ struct ConvTransposedPacked[
             _ = output_base
 
     @inline(.always)
-    fn input_space_loop_3d[
+    def input_space_loop_3d[
         micro_kernel_height: Int,
         micro_kernel_width: Int,
         has_residual: Bool,
@@ -979,7 +979,7 @@ struct ConvTransposedPacked[
                 # variables to work around wrong debug-info scopes on
                 # implicit nested-scope captures.
                 @inline(.always)
-                fn work_fn[
+                def work_fn[
                     height: Int, effected_by_padding: Bool
                 ](w: Int) {var d, var h, mut input_base, mut output_base, imm}:
                     update_w_tile_3d[
@@ -1023,7 +1023,7 @@ struct ConvTransposedPacked[
                 _ = output_base
 
     @inline(.always)
-    fn apply_epilogue(self, n: Int, g: Int):
+    def apply_epilogue(self, n: Int, g: Int):
         comptime simd_size = simd_width_of[Self.output_type]()
 
         var f_offset = (
@@ -1062,7 +1062,7 @@ struct ConvTransposedPacked[
 
 
 @inline(.always)
-fn update_w_tile_2d[
+def update_w_tile_2d[
     micro_kernel_height: Int,
     micro_kernel_width: Int,
     simd_size: Int,
@@ -1178,7 +1178,7 @@ fn update_w_tile_2d[
 
 
 @inline(.always)
-fn update_w_tile_3d[
+def update_w_tile_3d[
     micro_kernel_height: Int,
     micro_kernel_width: Int,
     simd_size: Int,
@@ -1302,7 +1302,7 @@ fn update_w_tile_3d[
 
 
 @inline(.always)
-fn accumulate_wo_tile[
+def accumulate_wo_tile[
     micro_kernel_height: Int,
     micro_kernel_width: Int,
     simd_size: Int,
@@ -1377,7 +1377,7 @@ fn accumulate_wo_tile[
 
 
 @inline(.always)
-fn _get_group_filter_base(
+def _get_group_filter_base(
     packed_filter: TileTensor, group_idx: Int, f_per_group: Int
 ) -> UnsafePointer[
     Scalar[packed_filter.dtype],
@@ -1389,7 +1389,7 @@ fn _get_group_filter_base(
 
 
 @inline(.always)
-fn pack_filter_shape(
+def pack_filter_shape(
     filter: TileTensor[mut=False, ...], num_groups: Int
 ) -> IndexList[filter.rank + 1]:
     """
@@ -1429,7 +1429,7 @@ fn pack_filter_shape(
 
 
 @inline(.always)
-fn pack_filter(
+def pack_filter(
     filter: TileTensor[mut=False, ...],
     packed_filter: TileTensor[mut=True, ...],
     num_groups: Int,
@@ -1478,7 +1478,7 @@ fn pack_filter(
         # TODO(MOCO-4664): `var g` copy-captures the loop variable to work
         # around wrong debug-info scopes on implicit nested-scope captures.
         @inline(.always)
-        fn pack[
+        def pack[
             f_tile_size: Int
         ](f_tile_start: Int) {
             var g, var group_start, var C, var F_per_group, var F, imm
@@ -1554,7 +1554,7 @@ fn pack_filter(
 # `elementwise_lambda` may read and write `output`, which is safe: it is
 # applied to each output row only after that row has been fully written.
 @__unsafe_nested_origins_read_only
-fn conv_transposed_cpu[
+def conv_transposed_cpu[
     EpilogueFnType: ConvSimdEpilogueFn,
     //,
     filter_packed: Bool,
@@ -1599,7 +1599,7 @@ fn conv_transposed_cpu[
     """
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         # fmt: off
         return String(
             trace_arg("input", coord_to_index_list(input.layout.shape_coord())),
@@ -1668,13 +1668,13 @@ fn conv_transposed_cpu[
 
         # The closure updates a row segment of the output.
         @inline(.always)
-        fn elementwise_epilogue(coords: Coord, f_size: Int) {imm}:
+        def elementwise_epilogue(coords: Coord, f_size: Int) {imm}:
             comptime simd_size = simd_width_of[output.dtype]()
             comptime input_rank = input.rank
             comptime assert coords.rank == input_rank
 
             @inline(.always)
-            fn body[width: Int](idx: Int) {coords, output, imm}:
+            def body[width: Int](idx: Int) {coords, output, imm}:
                 # Coordinates of the current index.
                 var curr_coords = coords
                 curr_coords.replace_dynamic[input_rank - 1](
@@ -1715,7 +1715,7 @@ fn conv_transposed_cpu[
 # ===----------------------------------------------------------------------=== #
 
 
-fn conv_transposed_gpu[
+def conv_transposed_gpu[
     EpilogueFnType: ConvSimdEpilogueFn,
     //,
     input_type: DType,
@@ -1774,7 +1774,7 @@ fn conv_transposed_gpu[
         )
 
         @inline(.always)
-        fn epilogue_wrapper[
+        def epilogue_wrapper[
             _width: Int, alignment: Int = 1
         ](coords: Coord) {var}:
             comptime align = align_of[SIMD[output_type, _width]]()
@@ -1800,7 +1800,7 @@ fn conv_transposed_gpu[
         )
 
 
-fn _conv_transposed_cudnn[
+def _conv_transposed_cudnn[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -1918,7 +1918,7 @@ fn _conv_transposed_cudnn[
     _ = workspace_buffer^
 
 
-fn conv_transposed_cudnn[
+def conv_transposed_cudnn[
     input_type: DType,
     filter_type: DType,
     output_type: DType,

@@ -55,7 +55,7 @@ from nn.attention.mha_mask import (
 comptime _LUT_TAIL_PAD = 16
 
 
-fn padded_lut_cols(cols: Int) -> Int:
+def padded_lut_cols(cols: Int) -> Int:
     return align_up(cols, 8) + _LUT_TAIL_PAD
 
 
@@ -64,7 +64,7 @@ fn padded_lut_cols(cols: Int) -> Int:
 # ===-----------------------------------------------------------------------===#
 
 
-fn execute_sink_test[
+def execute_sink_test[
     num_q_heads: Int,
     kv_params: KVCacheStaticParams,
     mask_t: MHAMask,
@@ -452,7 +452,7 @@ fn execute_sink_test[
 # ===-----------------------------------------------------------------------===#
 
 
-fn main() raises:
+def main() raises:
     comptime bf16_atol = Float32(1e-2)
     comptime fp8_atol = Float32(4e-2)
     comptime fp8 = DType.float8_e4m3fn
@@ -462,7 +462,7 @@ fn main() raises:
     var result_atols = List[Float32]()
 
     @inline(.always)
-    fn check(
+    def check(
         name: String, diff: Float32, atol: Float32
     ) {mut n_fail, mut result_names, mut result_diffs, mut result_atols}:
         result_names.append(name)

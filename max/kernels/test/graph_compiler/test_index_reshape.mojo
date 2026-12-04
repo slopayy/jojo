@@ -27,7 +27,7 @@ from std.utils import IndexList
 from std.testing import TestSuite, assert_equal
 
 
-fn test_static_collapse_via_defaults() raises:
+def test_static_collapse_via_defaults() raises:
     # A fully static collapse [2, 3] -> [6]: called with no runtime shapes, so
     # the defaults kick in and every stride folds to a constant.
     comptime from_shape = IntTuple(2, 3)
@@ -42,7 +42,7 @@ fn test_static_collapse_via_defaults() raises:
             assert_equal(got[0], i * 3 + j)
 
 
-fn test_explicit_runtime_matches_static() raises:
+def test_explicit_runtime_matches_static() raises:
     # Passing the real runtime shapes for a fully static reshape must reproduce
     # the default (static) result for every point.
     comptime from_shape = IntTuple(2, 3)
@@ -65,7 +65,7 @@ fn test_explicit_runtime_matches_static() raises:
             assert_equal(with_runtime[0], with_defaults[0])
 
 
-fn test_inner_dynamic_relinearizes() raises:
+def test_inner_dynamic_relinearizes() raises:
     # [2, N] -> [N, 2] relinearizes across the dynamic inner dim `N=3`: the ravel
     # of `from` needs `N` for dim 0's stride, so the runtime shape is read.
     comptime from_static = IntTuple(2, -1)
@@ -84,7 +84,7 @@ fn test_inner_dynamic_relinearizes() raises:
             assert_equal(got[1], linear % 2)
 
 
-fn test_inner_dynamic_with_dynamic_batch() raises:
+def test_inner_dynamic_with_dynamic_batch() raises:
     # Outermost (batch) dim dynamic AND an inner collapse: [M, 2, 2] -> [M, 4],
     # M=2 at runtime. The batch dim rides through untouched (its extent is never
     # read); the inner pair collapses.
@@ -104,7 +104,7 @@ fn test_inner_dynamic_with_dynamic_batch() raises:
                 assert_equal(got[1], i * 2 + j)
 
 
-fn test_unit_insert_single_dynamic() raises:
+def test_unit_insert_single_dynamic() raises:
     # Add unit dims around a run whose real dims include ONE dynamic (batch) dim:
     # [M, 2, 2] -> [M, 1, 2, 2, 1], M=2. This is the fast path -- a pure
     # positional shuffle, no extents read -- and it must hold even though M is
@@ -128,7 +128,7 @@ fn test_unit_insert_single_dynamic() raises:
                 assert_equal(got[4], 0)
 
 
-fn test_multi_dynamic_reorder_is_not_a_noop() raises:
+def test_multi_dynamic_reorder_is_not_a_noop() raises:
     # [A, B] -> [B, A], both dynamic (A=2, B=3). Dropping 1s leaves identical
     # (all `-1`) sequences, but this is a genuine relinearizing reshape, not a
     # unit shuffle. The >1-dynamic guard must keep it off the positional-remap
@@ -149,7 +149,7 @@ fn test_multi_dynamic_reorder_is_not_a_noop() raises:
             assert_equal(got[1], linear % 2)
 
 
-fn test_multi_dynamic_unit_insert_is_correct() raises:
+def test_multi_dynamic_unit_insert_is_correct() raises:
     # [A, B] -> [1, A, B], both real dims dynamic (A=2, B=3). Two dynamic non-1
     # dims, so this takes the general (relinearizing) path rather than the fast
     # shuffle -- it must still be a correct unit insert.
@@ -169,5 +169,5 @@ fn test_multi_dynamic_unit_insert_is_correct() raises:
             assert_equal(got[2], j)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -19,12 +19,12 @@ comptime buffer_size = 1024
 comptime block_dim = 32
 
 
-fn test_fill_thread_idx(ctx: DeviceContext) raises:
+def test_fill_thread_idx(ctx: DeviceContext) raises:
     var output_host = ctx.enqueue_create_host_buffer[.int](buffer_size)
     var output_buffer = ctx.enqueue_create_buffer[.int](buffer_size)
     output_buffer.enqueue_fill(9)
 
-    fn kernel(output: MutPointer[Int, MutAnyOrigin]):
+    def kernel(output: MutPointer[Int, MutAnyOrigin]):
         output[global_idx.x] = thread_idx.x
 
     ctx.enqueue_function[kernel](
@@ -41,12 +41,12 @@ fn test_fill_thread_idx(ctx: DeviceContext) raises:
             assert_equal(output_host[i + j], Int(j))
 
 
-fn test_fill_block_idx(ctx: DeviceContext) raises:
+def test_fill_block_idx(ctx: DeviceContext) raises:
     var output_host = ctx.enqueue_create_host_buffer[.int](buffer_size)
     var output_buffer = ctx.enqueue_create_buffer[.int](buffer_size)
     output_buffer.enqueue_fill(9)
 
-    fn kernel(output: MutPointer[Int, MutAnyOrigin]):
+    def kernel(output: MutPointer[Int, MutAnyOrigin]):
         output[global_idx.x] = block_idx.x
 
     ctx.enqueue_function[kernel](
@@ -63,7 +63,7 @@ fn test_fill_block_idx(ctx: DeviceContext) raises:
             assert_equal(output_host[i + j], Int(i // block_dim))
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_fill_thread_idx(ctx)
         test_fill_block_idx(ctx)

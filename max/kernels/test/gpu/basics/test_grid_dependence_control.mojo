@@ -24,7 +24,7 @@ from max.gpu.host.compile import _compile_code
 from std.testing import assert_true
 
 
-fn control_dep_grids_kernel():
+def control_dep_grids_kernel():
     wait_on_dependent_grids()
     launch_dependent_grids()
 
@@ -34,7 +34,7 @@ fn control_dep_grids_kernel():
 # CHECK: griddepcontrol.launch_dependents
 # CHECK: griddepcontrol.wait
 # CHECK: griddepcontrol.launch_dependents
-fn test_grid_control_primitives() raises:
+def test_grid_control_primitives() raises:
     print("== test_grid_control_primitives")
     assert_true(SUPPORT_PDL_LAUNCH)
     print(
@@ -53,7 +53,7 @@ fn test_grid_control_primitives() raises:
     )
 
 
-fn control_dep_grids_kernel_context():
+def control_dep_grids_kernel_context():
     with PDL():
         pass
 
@@ -61,7 +61,7 @@ fn control_dep_grids_kernel_context():
 # CHECK-LABEL: test_grid_control_primitives_context
 # CHECK: griddepcontrol.wait
 # CHECK: griddepcontrol.launch_dependents
-fn test_grid_control_primitives_context() raises:
+def test_grid_control_primitives_context() raises:
     print("== test_grid_control_primitives_context")
     print(
         _compile_code[
@@ -72,6 +72,6 @@ fn test_grid_control_primitives_context() raises:
     )
 
 
-fn main() raises:
+def main() raises:
     test_grid_control_primitives()
     test_grid_control_primitives_context()

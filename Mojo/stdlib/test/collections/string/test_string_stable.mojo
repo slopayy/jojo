@@ -25,5 +25,5 @@ from std.testing import TestSuite
 from std.testing import assert_equal
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

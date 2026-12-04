@@ -83,7 +83,7 @@ comptime _FP4_AMAX_FLOOR = Float32(6.0) * Float32(1.1754943508222875e-38)
 
 
 @inline(.always)
-fn _fake_quantize[
+def _fake_quantize[
     vec: Int, //, group: Int, fp4: Bool
 ](x: SIMD[DType.float32, vec]) -> type_of(x):
     """Snaps ``x`` to the FP4 or FP8 grid and back, a scale per group.
@@ -110,7 +110,7 @@ fn _fake_quantize[
 
 
 @inline(.always)
-fn _hadamard[
+def _hadamard[
     vec: Int, //, width: Int
 ](x: SIMD[DType.float32, vec]) -> type_of(x):
     """``x`` times the orthonormal Sylvester Hadamard matrix of order ``width``.
@@ -138,7 +138,7 @@ fn _hadamard[
     return y * scale
 
 
-fn compress_windows_ragged_paged[
+def compress_windows_ragged_paged[
     dtype: DType,
     cache_t: KVCacheT,
     //,
@@ -237,7 +237,7 @@ fn compress_windows_ragged_paged[
     @__llvm_metadata(
         MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(threads))
     )
-    fn kernel() {
+    def kernel() {
         var output,
         var kv,
         var score,

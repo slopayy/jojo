@@ -109,7 +109,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var spike_mode: Int  # 0: background noise only (must always be finite)
     var mu_target_x10: Int  # target mu*10 (signed); read only if spike_mode=1
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "batch_size=",
             self.batch_size,
@@ -122,7 +122,7 @@ struct CaseSpec(Copyable, Movable, Writable):
         )
 
 
-fn _gen_mu_target_x10() -> Int:
+def _gen_mu_target_x10() -> Int:
     """Boundary-aware target for `mu = q.k / sqrt(192)`, encoded as `mu*10`.
 
     Biased around the thresholds from the header docstring: the strict
@@ -152,7 +152,7 @@ fn _gen_mu_target_x10() -> Int:
     return Int(random_ui64(0, 2400)) - 1200
 
 
-fn gen_specs(n: Int) -> List[CaseSpec]:
+def gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         var batch_size = boundary_int(1, 8, 4)
@@ -170,7 +170,7 @@ fn gen_specs(n: Int) -> List[CaseSpec]:
 # ===----------------------------------------------------------------------=== #
 
 
-fn _apply_spike[
+def _apply_spike[
     dtype: DType
 ](
     span: Span[mut=True, Scalar[dtype], _],
@@ -191,7 +191,7 @@ fn _apply_spike[
             span[(r * num_heads + h) * head_dim] = value.cast[dtype]()
 
 
-fn _nonfinite_rows(
+def _nonfinite_rows(
     vals: Span[Scalar[output_type], _], q_rows: Int, num_heads: Int, depth: Int
 ) -> List[Int]:
     """Returns the global row indices (0..q_rows) with any non-finite output."""
@@ -209,7 +209,7 @@ fn _nonfinite_rows(
     return bad^
 
 
-fn _print_nonfinite_rows(bad: List[Int], seq_len: Int):
+def _print_nonfinite_rows(bad: List[Int], seq_len: Int):
     """Prints which rows went non-finite, decomposed as (batch, local, local%128).
 
     `local % 128 < 64` is the exposure predicate for a full query block (see
@@ -240,7 +240,7 @@ fn _print_nonfinite_rows(bad: List[Int], seq_len: Int):
 # ===----------------------------------------------------------------------=== #
 
 
-fn run_one_case(
+def run_one_case(
     ctx: DeviceContext,
     spec: CaseSpec,
     contract: Bool = False,
@@ -381,7 +381,7 @@ fn run_one_case(
 # ===----------------------------------------------------------------------=== #
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

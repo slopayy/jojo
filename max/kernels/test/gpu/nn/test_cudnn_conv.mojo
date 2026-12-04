@@ -22,7 +22,7 @@ from std.utils.index import IndexList
 
 # input: NHWC
 # filer: RSCF
-fn test_conv_cudnn[
+def test_conv_cudnn[
     input_dim: IndexList[4],
     filter_dim: IndexList[4],
     output_dim: IndexList[4],
@@ -222,7 +222,7 @@ fn test_conv_cudnn[
     _ = output_ref_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Test configurations for data types.
         comptime dtype_configs = (DType.float32, DType.float16, DType.bfloat16)

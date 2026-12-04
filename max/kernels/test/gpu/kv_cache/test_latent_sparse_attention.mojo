@@ -55,14 +55,14 @@ comptime Collection[dtype: DType, page_size: Int] = PagedKVCacheCollection[
 ]
 
 
-fn _fill_random(tensor: TileTensor[mut=True, ...]):
+def _fill_random(tensor: TileTensor[mut=True, ...]):
     for i in range(tensor.num_elements()):
         tensor.unsafe_ptr().unsafe_store(
             i, Scalar[tensor.dtype](randn_float64())
         )
 
 
-fn run_case[
+def run_case[
     dtype: DType, num_heads: Int, split_k: Bool
 ](
     ctx: DeviceContext,
@@ -302,7 +302,7 @@ fn run_case[
     _ = comp_lut^
 
 
-fn run_cases[
+def run_cases[
     dtype: DType, num_heads: Int, split_k: Bool = True
 ](ctx: DeviceContext, rtol: Float64, atol: Float64) raises:
     # Ragged prefill from empty caches: one row past the window, one under.
@@ -323,7 +323,7 @@ fn run_cases[
     )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         run_cases[DType.float32, 64](ctx, 1e-4, 1e-5)
         # P and the split-K partial outputs are rounded to bfloat16 and the

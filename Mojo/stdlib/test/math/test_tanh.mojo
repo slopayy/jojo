@@ -18,7 +18,7 @@ from test_utils.math import compare, libm_call
 from std.testing import assert_almost_equal, TestSuite
 
 
-fn tanh_libm[
+def tanh_libm[
     dtype: DType, simd_width: SIMDLength
 ](arg: SIMD[dtype, simd_width]) -> SIMD[
     dtype, simd_width
@@ -26,7 +26,7 @@ fn tanh_libm[
     return libm_call["tanhf", "tanh"](arg)
 
 
-fn test_tanh_tfvals_fp32() raises:
+def test_tanh_tfvals_fp32() raises:
     comptime dtype = DType.float32
 
     # The following input values for x are taken from
@@ -73,7 +73,7 @@ fn test_tanh_tfvals_fp32() raises:
             assert_almost_equal(err[i], abs_rel_err[i])
 
 
-fn test_tanh_tfvals_fp64() raises:
+def test_tanh_tfvals_fp64() raises:
     comptime dtype = DType.float64
 
     # The following input values for x are taken from
@@ -130,7 +130,7 @@ fn test_tanh_tfvals_fp64() raises:
             assert_almost_equal(err[i], abs_rel_err[i])
 
 
-fn _test_tanh_libm[N: Int = 8192]() raises:
+def _test_tanh_libm[N: Int = 8192]() raises:
     seed(0)
     comptime test_dtype = DType.float32
     var x32 = List(length=N, fill=Scalar[test_dtype](0))
@@ -168,7 +168,7 @@ fn _test_tanh_libm[N: Int = 8192]() raises:
             assert_almost_equal(err[i], abs_rel_err[i])
 
 
-fn test_direct() raises:
+def test_direct() raises:
     comptime F32x4 = SIMD[.float32, 4]
     var f32x4 = 0.5 * F32x4(0.0, 1.0, 2.0, 3.0)
     assert_almost_equal(
@@ -188,11 +188,11 @@ fn test_direct() raises:
     )
 
 
-fn test_tanh_libm() raises:
+def test_tanh_libm() raises:
     _test_tanh_libm[]()
 
 
-fn test_tanh_libm_f64() raises:
+def test_tanh_libm_f64() raises:
     comptime N = 8192
     seed(0)
     comptime test_dtype = DType.float64
@@ -223,5 +223,5 @@ fn test_tanh_libm_f64() raises:
             assert_almost_equal(err[i], abs_rel_err[i])
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

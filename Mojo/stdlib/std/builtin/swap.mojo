@@ -17,7 +17,7 @@ These are Mojo built-ins, so you don't need to import them.
 
 
 @inline(.always)
-fn swap[T: Movable](mut lhs: T, mut rhs: T):
+def swap[T: Movable](mut lhs: T, mut rhs: T):
     """Swaps the two given arguments.
 
     Parameters:

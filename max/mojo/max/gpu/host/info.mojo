@@ -122,7 +122,7 @@ from std._plugin.metal.metal_targets import (
 
 
 @inline(.always)
-fn _device_type_encoder_target() -> _TargetType:
+def _device_type_encoder_target() -> _TargetType:
     """Returns the target a `DeviceTypeEncoder` encodes for.
 
     Encoded field offsets have to match the layout the device reads them with.

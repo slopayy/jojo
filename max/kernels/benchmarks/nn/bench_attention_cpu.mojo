@@ -31,7 +31,7 @@ struct AttentionSpec(ImplicitlyCopyable, Writable):
     var depth_dim: Int
 
     # fmt: off
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes a string representation of the attention spec.
 
         Args:
@@ -46,7 +46,7 @@ struct AttentionSpec(ImplicitlyCopyable, Writable):
     # fmt: on
 
 
-fn bench_attention[dtype: DType](mut m: Bench, spec: AttentionSpec) raises:
+def bench_attention[dtype: DType](mut m: Bench, spec: AttentionSpec) raises:
     var q_shape = Index(spec.batch_size, spec.seq_len, spec.depth_dim)
     var kv_shape = Index(spec.batch_size, spec.kv_seq_len, spec.depth_dim)
     var mask_shape = Index(spec.batch_size, spec.seq_len, spec.kv_seq_len)
@@ -102,21 +102,21 @@ fn bench_attention[dtype: DType](mut m: Bench, spec: AttentionSpec) raises:
     ).reshape(Coord(q_shape))
 
     @inline(.always)
-    fn input_k_fn[
+    def input_k_fn[
         simd_width: Int, _rank: Int
     ](idx: IndexList[_rank]) {imm} -> SIMD[dtype, simd_width]:
         comptime assert _rank == 3
         return k.load[width=simd_width, alignment=align_of[dtype]()](Coord(idx))
 
     @inline(.always)
-    fn input_v_fn[
+    def input_v_fn[
         simd_width: Int, _rank: Int
     ](idx: IndexList[_rank]) {imm} -> SIMD[dtype, simd_width]:
         comptime assert _rank == 3
         return v.load[width=simd_width, alignment=align_of[dtype]()](Coord(idx))
 
     @inline(.always)
-    fn mask_fn[
+    def mask_fn[
         simd_width: Int, _rank: Int
     ](idx: IndexList[_rank]) {imm} -> SIMD[dtype, simd_width]:
         comptime assert _rank == 3
@@ -127,9 +127,9 @@ fn bench_attention[dtype: DType](mut m: Bench, spec: AttentionSpec) raises:
     comptime scale = 0.25
 
     @inline(.always)
-    fn flash_bench_fn(mut b: Bencher) {imm}:
+    def flash_bench_fn(mut b: Bencher) {imm}:
         @inline(.always)
-        fn iter_fn[depth_static_dim: Int]() {imm}:
+        def iter_fn[depth_static_dim: Int]() {imm}:
             flash_attention(
                 input_k_fn,
                 input_v_fn,
@@ -151,7 +151,7 @@ fn bench_attention[dtype: DType](mut m: Bench, spec: AttentionSpec) raises:
                 # names an overload set, so instantiate it behind a
                 # non-parametric one.
                 @inline(.always)
-                fn iter_static() {imm}:
+                def iter_static() {imm}:
                     iter_fn[dim]()
 
                 b.iter(iter_static)
@@ -159,7 +159,7 @@ fn bench_attention[dtype: DType](mut m: Bench, spec: AttentionSpec) raises:
 
         # Benchmark any remaining depth through the same runtime-shape entry point.
         @inline(.always)
-        fn iter_dynamic() {imm}:
+        def iter_dynamic() {imm}:
             iter_fn[UNKNOWN_VALUE]()
 
         b.iter(iter_dynamic)
@@ -173,7 +173,7 @@ fn bench_attention[dtype: DType](mut m: Bench, spec: AttentionSpec) raises:
     dealloc(output_alloc^)
 
 
-fn main() raises:
+def main() raises:
     var specs = [
         # bert-base-uncased-seqlen-16-onnx.yaml
         AttentionSpec(

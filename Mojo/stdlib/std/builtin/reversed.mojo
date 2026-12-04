@@ -49,7 +49,7 @@ trait ReversibleRange:
     comptime ReversedType: Iterator
     """The iterator type returned by `__reversed__()`."""
 
-    fn __reversed__(self) -> Self.ReversedType:
+    def __reversed__(self) -> Self.ReversedType:
         """Get a reversed iterator for the type.
 
         **Note**: iterators are currently non-raising.
@@ -65,7 +65,7 @@ trait ReversibleRange:
 # ===----------------------------------------------------------------------=== #
 
 
-fn reversed[T: ReversibleRange](value: T) -> T.ReversedType:
+def reversed[T: ReversibleRange](value: T) -> T.ReversedType:
     """Get a reversed iterator of the input range.
 
     **Note**: iterators are currently non-raising.
@@ -82,7 +82,7 @@ fn reversed[T: ReversibleRange](value: T) -> T.ReversedType:
     return value.__reversed__()
 
 
-fn reversed[T: Copyable](ref value: List[T]) -> type_of(value.__reversed__()):
+def reversed[T: Copyable](ref value: List[T]) -> type_of(value.__reversed__()):
     """Get a reversed iterator of the input list.
 
     **Note**: iterators are currently non-raising.
@@ -99,7 +99,7 @@ fn reversed[T: Copyable](ref value: List[T]) -> type_of(value.__reversed__()):
     return value.__reversed__()
 
 
-fn reversed[
+def reversed[
     T: Copyable, size: Int
 ](ref value: Array[T, size]) -> _ArrayIter[T, size, origin_of(value), False]:
     """Get a reversed iterator of the input array.
@@ -119,7 +119,7 @@ fn reversed[
     return value.__reversed__()
 
 
-fn reversed[
+def reversed[
     T: Copyable & Deinitable
 ](ref value: Deque[T]) -> _DequeIter[T, origin_of(value), False]:
     """Get a reversed iterator of the deque.
@@ -138,7 +138,7 @@ fn reversed[
     return value.__reversed__()
 
 
-fn reversed[
+def reversed[
     K: KeyElement & Copyable,
     V: Copyable,
     H: Hasher & Defaultable & Deinitable,
@@ -161,7 +161,7 @@ fn reversed[
     return value.__reversed__()
 
 
-fn reversed[
+def reversed[
     dict_mutability: Bool,
     //,
     K: KeyElement & Copyable,
@@ -191,7 +191,7 @@ fn reversed[
     return value.__reversed__()
 
 
-fn reversed[
+def reversed[
     dict_mutability: Bool,
     //,
     K: KeyElement & Copyable,
@@ -225,7 +225,7 @@ fn reversed[
 
 
 @inline(.always)
-fn reversed[
+def reversed[
     T: Copyable
 ](value: Span[T, _]) -> _SpanIter[T, value.origin, forward=False]:
     """Get a reversed iterator of the input Span.

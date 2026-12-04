@@ -32,7 +32,7 @@ from std.utils.numerics import FPUtils
 comptime log2_10 = 3.321928094887362
 
 
-fn _ulp_diff[
+def _ulp_diff[
     dtype: DType
 ](a: Scalar[dtype], b: Scalar[dtype]) -> Int where dtype.is_floating_point():
     """Returns the ULP distance between `a` and `b`, or -1 when exactly one is
@@ -49,7 +49,7 @@ fn _ulp_diff[
     return abs(ia - ib)
 
 
-fn _max_ulp[dtype: DType](name: StaticString) -> Int:
+def _max_ulp[dtype: DType](name: StaticString) -> Int:
     # Compare approximations with libm, which has its own rounding error.
     # f16/bf16 compute in f32 and allow one ULP of double rounding.
     comptime if dtype in (DType.float32, DType.float64):
@@ -57,7 +57,7 @@ fn _max_ulp[dtype: DType](name: StaticString) -> Int:
     return 1
 
 
-fn _libm_atan2[
+def _libm_atan2[
     dtype: DType
 ](y: Scalar[dtype], x: Scalar[dtype]) -> Scalar[
     dtype
@@ -69,7 +69,7 @@ fn _libm_atan2[
     ).cast[dtype]()
 
 
-fn _check[
+def _check[
     dtype: DType
 ](
     name: StaticString,
@@ -88,7 +88,7 @@ fn _check[
     worst = max(worst, d)
 
 
-fn _specials() -> List[Float64]:
+def _specials() -> List[Float64]:
     var v: List[Float64] = [
         0.0,
         1.0,
@@ -136,7 +136,7 @@ fn _specials() -> List[Float64]:
     return out^
 
 
-fn _atan_inputs() -> List[Float64]:
+def _atan_inputs() -> List[Float64]:
     comptime num_sweep = 8192
     var out = _specials()
     # Linear sweep across the reduction splits.
@@ -151,7 +151,7 @@ fn _atan_inputs() -> List[Float64]:
     return out^
 
 
-fn _atan2_inputs() -> Tuple[List[Float64], List[Float64]]:
+def _atan2_inputs() -> Tuple[List[Float64], List[Float64]]:
     comptime num_angles = 2048
     comptime num_aspect_ratios = 512
     var ys = List[Float64]()
@@ -195,7 +195,7 @@ fn _atan2_inputs() -> Tuple[List[Float64], List[Float64]]:
     return (ys^, xs^)
 
 
-fn _check_atan[dtype: DType]() raises where dtype.is_floating_point():
+def _check_atan[dtype: DType]() raises where dtype.is_floating_point():
     var worst = 0
     for v in _atan_inputs():
         var x = v.cast[dtype]()
@@ -208,7 +208,7 @@ fn _check_atan[dtype: DType]() raises where dtype.is_floating_point():
     print(t"atan {dtype} max ulp vs libm: {worst}")
 
 
-fn _check_atan2[dtype: DType]() raises where dtype.is_floating_point():
+def _check_atan2[dtype: DType]() raises where dtype.is_floating_point():
     var worst = 0
     var inputs = _atan2_inputs()
     ref ys = inputs[0]
@@ -220,14 +220,14 @@ fn _check_atan2[dtype: DType]() raises where dtype.is_floating_point():
     print(t"atan2 {dtype} max ulp vs libm: {worst}")
 
 
-fn test_atan() raises:
+def test_atan() raises:
     _check_atan[.float32]()
     _check_atan[.float64]()
     _check_atan[.float16]()
     _check_atan[.bfloat16]()
 
 
-fn test_atan2() raises:
+def test_atan2() raises:
     _check_atan2[.float32]()
     _check_atan2[.float64]()
     _check_atan2[.float16]()
@@ -235,14 +235,14 @@ fn test_atan2() raises:
 
 
 @inline(.never)
-fn _check_atan2_overflow(y: Float64, x: Float64, expected: Float64) raises:
+def _check_atan2_overflow(y: Float64, x: Float64, expected: Float64) raises:
     # High-precision atan2 rounded to float64; this is a witness, not a
     # universal correctly-rounded contract for the approximation.
     var distance = _ulp_diff(atan2(y, x), expected)
     assert_true(0 <= distance <= 1)
 
 
-fn test_atan2_correction_overflow() raises:
+def test_atan2_correction_overflow() raises:
     _check_atan2_overflow(
         Float64(from_bits=UInt64(0x7FEBFA9CF132315E)),
         Float64(from_bits=UInt64(0x7FE2CD1DB8C38B16)),
@@ -255,7 +255,7 @@ fn test_atan2_correction_overflow() raises:
     )
 
 
-fn test_atan2_simd() raises:
+def test_atan2_simd() raises:
     var ys = SIMD[.float32, 8](
         Float32(from_bits=UInt32(3)),
         Float32(from_bits=UInt32(1)),
@@ -282,7 +282,7 @@ fn test_atan2_simd() raises:
         _check("atan2 simd", got[i], _libm_atan2(ys[i], xs[i]), 0.0, 0.0, worst)
 
 
-fn test_narrow_f32_to_bf16_bits() raises:
+def test_narrow_f32_to_bf16_bits() raises:
     var state = UInt64(0x9E3779B97F4A7C15)
     for i in range(1024):
         state = state * 6364136223846793005 + 1442695040888963407
@@ -304,5 +304,5 @@ fn test_narrow_f32_to_bf16_bits() raises:
             )
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

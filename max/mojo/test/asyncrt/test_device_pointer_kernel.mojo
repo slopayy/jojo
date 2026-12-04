@@ -30,7 +30,7 @@ from max.gpu import global_idx
 from std.testing import TestSuite, assert_equal
 
 
-fn vec_add(
+def vec_add(
     in0: Pointer[Float32, ImmutAnyOrigin],
     in1: Pointer[Float32, ImmutAnyOrigin],
     output: Pointer[Float32, MutAnyOrigin],
@@ -48,7 +48,7 @@ comptime _LENGTH = 1024
 comptime _BLOCK_DIM = 32
 
 
-fn test_kernel_with_device_pointers() raises:
+def test_kernel_with_device_pointers() raises:
     """Bind every pointer arg from a `DevicePointer`."""
     var ctx = create_test_device_context()
 
@@ -87,7 +87,7 @@ fn test_kernel_with_device_pointers() raises:
             )
 
 
-fn test_kernel_mixed_buffer_and_device_pointer() raises:
+def test_kernel_mixed_buffer_and_device_pointer() raises:
     """Mix `DeviceBuffer` and `DevicePointer` args in a single launch."""
     var ctx = create_test_device_context()
 
@@ -124,7 +124,7 @@ fn test_kernel_mixed_buffer_and_device_pointer() raises:
             )
 
 
-fn main() raises:
+def main() raises:
     # TODO(MOCO-2556): Use automatic discovery when it can handle global_idx.
     # TestSuite.discover_tests[__functions_in_module()]().run()
     var suite = TestSuite()

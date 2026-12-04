@@ -21,7 +21,7 @@ from layout._print_svg import print_svg
 from layout.swizzle import Swizzle
 
 
-fn assert_fragment_addresses[
+def assert_fragment_addresses[
     element_layout: TileLayout = TileLayout(coord[1, 1], coord[0, 0]),
 ](
     tensor: TileTensor[mut=False, ...],
@@ -46,7 +46,7 @@ fn assert_fragment_addresses[
     assert_equal(index, len(expected))
 
 
-fn assert_svg_fingerprint(
+def assert_svg_fingerprint(
     path: String, expected_size: Int, expected: UInt64
 ) raises:
     var svg = Path(path).read_text()
@@ -57,7 +57,7 @@ fn assert_svg_fingerprint(
     assert_equal(fingerprint, expected)
 
 
-fn test_svg_nvidia_shape() raises:
+def test_svg_nvidia_shape() raises:
     # nvidia tensor core a matrix fragment
     comptime layout = row_major[16, 16]()
     var stack = Array[Float32, layout.static_product](fill={})
@@ -88,7 +88,7 @@ fn test_svg_nvidia_shape() raises:
             tensor_list[lane], tensor.as_imm(), expected
         )
 
-    fn color_map(t: Int, v: Int) -> String:
+    def color_map(t: Int, v: Int) -> String:
         var colors = [
             StaticString("red"),
             StaticString("blue"),
@@ -112,7 +112,7 @@ fn test_svg_nvidia_shape() raises:
     )
 
 
-fn test_svg_nvidia_tile() raises:
+def test_svg_nvidia_tile() raises:
     # nvidia tensor core a matrix fragment
     comptime layout = row_major[16, 16]()
     var stack = Array[Float32, layout.static_product](fill={})
@@ -136,7 +136,7 @@ fn test_svg_nvidia_tile() raises:
     )
 
 
-fn test_svg_nvidia_tile_memory_bank() raises:
+def test_svg_nvidia_tile_memory_bank() raises:
     # nvidia tensor core a matrix fragment
     comptime layout = row_major[16, 16]()
     var stack = Array[Float32, layout.static_product](fill={})
@@ -163,7 +163,7 @@ fn test_svg_nvidia_tile_memory_bank() raises:
     )
 
 
-fn test_svg_amd_shape_a() raises:
+def test_svg_amd_shape_a() raises:
     # amd tensor core a matrix fragment
     comptime layout = row_major[16, 16]()
     var stack = Array[Float32, layout.static_product](fill={})
@@ -179,7 +179,7 @@ fn test_svg_amd_shape_a() raises:
     )
 
 
-fn test_svg_amd_shape_b() raises:
+def test_svg_amd_shape_b() raises:
     # amd tensor core a matrix fragment
     comptime layout = row_major[16, 16]()
     var stack = Array[Float32, layout.static_product](fill={})
@@ -195,7 +195,7 @@ fn test_svg_amd_shape_b() raises:
     )
 
 
-fn test_svg_amd_shape_d() raises:
+def test_svg_amd_shape_d() raises:
     # amd tensor core a matrix fragment
     comptime layout = row_major[16, 16]()
     var stack = Array[Float32, layout.static_product](fill={})
@@ -219,7 +219,7 @@ fn test_svg_amd_shape_d() raises:
     )
 
 
-fn test_svg_wgmma_shape() raises:
+def test_svg_wgmma_shape() raises:
     # wgmma tensor core a matrix fragment
     comptime layout = TileLayout(
         Coord(coord[8, 8], coord[8, 2]),
@@ -242,7 +242,7 @@ fn test_svg_wgmma_shape() raises:
     assert_fragment_addresses(tensor_dist.as_imm(), tensor.as_imm(), expected)
     assert_fragment_addresses(tensor_dist2.as_imm(), tensor.as_imm(), expected2)
 
-    fn color_map(t: Int, v: Int) -> String:
+    def color_map(t: Int, v: Int) -> String:
         var colors = [
             StaticString("red"),
             StaticString("blue"),
@@ -266,7 +266,7 @@ fn test_svg_wgmma_shape() raises:
     )
 
 
-fn test_svg_swizzle() raises:
+def test_svg_swizzle() raises:
     comptime layout = row_major[8, 8]()
     var stack = Array[Float32, layout.static_product](fill={})
     comptime swizzle = Swizzle(3, 0, 3)
@@ -274,7 +274,7 @@ fn test_svg_swizzle() raises:
 
     # the figure generated here is identical to
     # https://docs.nvidia.com/cuda/parallel-thread-execution/_images/async-warpgroup-smem-layout-128B-k.png
-    fn color_map(t: Int, v: Int) -> String:
+    def color_map(t: Int, v: Int) -> String:
         var colors = [
             StaticString("blue"),
             StaticString("green"),
@@ -300,7 +300,7 @@ fn test_svg_swizzle() raises:
     )
 
 
-fn main() raises:
+def main() raises:
     test_svg_nvidia_shape()
     test_svg_nvidia_tile()
     test_svg_nvidia_tile_memory_bank()

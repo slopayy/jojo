@@ -27,7 +27,7 @@ from std.testing import assert_false
 comptime tile_size = 32
 
 
-fn matmul_sram(
+def matmul_sram(
     a_ptr: MutPointer[Float32, MutAnyOrigin],
     b_ptr: MutPointer[Float32, MutAnyOrigin],
     c_ptr: MutPointer[Float32, MutAnyOrigin],
@@ -83,7 +83,7 @@ fn matmul_sram(
     var K_remainder = K - K_roundbytile if K - K_roundbytile > 0 else 1
 
     @inline(.always)
-    fn update_tile[
+    def update_tile[
         full_tile: Bool
     ](offset: Int, end: Int, tile_size: Int) {
         var localCol,
@@ -146,7 +146,7 @@ fn matmul_sram(
         c.store(Coord(row, col), result)
 
 
-fn run_matmul(ctx: DeviceContext) raises:
+def run_matmul(ctx: DeviceContext) raises:
     print("== run_matmul_sram")
 
     # Should be able to handle non-divisible values.
@@ -208,6 +208,6 @@ fn run_matmul(ctx: DeviceContext) raises:
         print("succeed")
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         run_matmul(ctx)

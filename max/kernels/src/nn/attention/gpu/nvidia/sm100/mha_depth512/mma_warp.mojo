@@ -57,7 +57,7 @@ from std.utils.index import Index
 
 
 @inline(.always)
-fn depth512_mma[
+def depth512_mma[
     MaskType: MHAMask,
     qkv_dtype: DType,
     config: Depth512SM100Config[qkv_dtype],
@@ -239,7 +239,7 @@ fn depth512_mma[
     # ---- Helper: P@V with depth-dependent commit strategy ---------------------
 
     @inline(.always)
-    fn pv_mma(
+    def pv_mma(
         *, is_first: Bool
     ) {mut kv_pipeline, mut pipeline_o_lo, mut pipeline_o_hi, imm}:
         """Execute P@V multiplication(s) and commit O barriers.

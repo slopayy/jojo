@@ -43,7 +43,7 @@ comptime NR = kernel_shape.simd_cols * simd_size
 comptime prefetch_distance = get_matmul_prefetch_b_distance_k()
 
 
-fn print_mat(a_ptr: ImmPointer[Scalar[dtype], _], m: Int, n: Int):
+def print_mat(a_ptr: ImmPointer[Scalar[dtype], _], m: Int, n: Int):
     var a = TileTensor(a_ptr, row_major(m, n))
     for i in range(m):
         for j in range(n):
@@ -51,7 +51,7 @@ fn print_mat(a_ptr: ImmPointer[Scalar[dtype], _], m: Int, n: Int):
         print("")
 
 
-fn gemm_naive(
+def gemm_naive(
     a: TileTensor[dtype, Engine=DefaultEngine[element_width=1], ...],
     b: TileTensor[dtype, Engine=DefaultEngine[element_width=1], ...],
     c: TileTensor[mut=True, dtype, Engine=DefaultEngine[element_width=1], ...],
@@ -69,7 +69,7 @@ fn gemm_naive(
                 c[i, j] += a[i, p] * b[p, j]
 
 
-fn kernel(
+def kernel(
     a_ptr: ImmPointer[Scalar[dtype], _],
     b_ptr: ImmPointer[Scalar[dtype], _],
     c_ptr: MutPointer[Scalar[dtype], _],
@@ -119,7 +119,7 @@ fn kernel(
             c.store(Coord(n * idx0 + simd_size * idx1), cv)
 
 
-fn pack_B(
+def pack_B(
     b_ptr: ImmPointer[Scalar[dtype], _],
     b2_ptr: MutPointer[Scalar[dtype], _],
     k: Int,
@@ -135,7 +135,7 @@ fn pack_B(
                 bc[NR * (pr + kc * ir) + v] = b[pr * n + NR * ir + v]
 
 
-fn prepack_B(
+def prepack_B(
     b_ptr: ImmPointer[Scalar[dtype], _],
     b2_ptr: MutPointer[Scalar[dtype], _],
     k: Int,
@@ -148,7 +148,7 @@ fn prepack_B(
             pack_B(b_ptr + pc * n + jc, b2_ptr + n * pc + jc * kc, k, n, kc, nc)
 
 
-fn gemm(
+def gemm(
     a_ptr: ImmPointer[Scalar[dtype], _],
     b_ptr: ImmPointer[Scalar[dtype], _],
     c_ptr: MutPointer[Scalar[dtype], _],
@@ -174,7 +174,7 @@ fn gemm(
                         )
 
 
-fn main() raises:
+def main() raises:
     var m = align_up(1024, MR)
     var n = align_up(1024, NR)
     var k: Int = 1024
@@ -252,7 +252,7 @@ fn main() raises:
     print(m * n, end="")
     print(" errors")
 
-    fn bench_gemm() {var}:
+    def bench_gemm() {var}:
         gemm(a.ptr, b2.ptr, c2.ptr, m, n, k, mc, nc, kc)
 
     var num_warmup: Int = 1

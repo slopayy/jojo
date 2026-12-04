@@ -91,7 +91,7 @@ struct _DirHandle:
 
     var _handle: OpaquePointer[MutUntrackedOrigin]
 
-    fn __init__(out self, var path: String) raises:
+    def __init__(out self, var path: String) raises:
         """Construct the _DirHandle using the path provided.
 
         Args:
@@ -116,11 +116,11 @@ struct _DirHandle:
 
         self._handle = handle.value()
 
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         """Closes the handle opened via popen."""
         _ = external_call["closedir", Int32](self._handle)
 
-    fn list(self) -> List[String]:
+    def list(self) -> List[String]:
         """Reads all the data from the handle.
 
         Returns:
@@ -132,7 +132,7 @@ struct _DirHandle:
         else:
             return self._list_macos()
 
-    fn _list_linux(self) -> List[String]:
+    def _list_linux(self) -> List[String]:
         """Reads all the data from the handle.
 
         Returns:
@@ -162,7 +162,7 @@ struct _DirHandle:
 
         return res^
 
-    fn _list_macos(self) -> List[String]:
+    def _list_macos(self) -> List[String]:
         """Reads all the data from the handle.
 
         Returns:
@@ -196,7 +196,7 @@ struct _DirHandle:
 # ===----------------------------------------------------------------------=== #
 # getuid
 # ===----------------------------------------------------------------------=== #
-fn getuid() -> Int:
+def getuid() -> Int:
     """Retrieve the user ID of the calling process.
 
     Returns:
@@ -213,7 +213,7 @@ fn getuid() -> Int:
 # ===----------------------------------------------------------------------=== #
 
 
-fn listdir[PathLike: stdPathLike](path: PathLike) raises -> List[String]:
+def listdir[PathLike: stdPathLike](path: PathLike) raises -> List[String]:
     """Gets the list of entries contained in the path provided.
 
     Parameters:
@@ -238,7 +238,7 @@ fn listdir[PathLike: stdPathLike](path: PathLike) raises -> List[String]:
 
 
 @inline(.always)
-fn _abort_base() -> Never:
+def _abort_base() -> Never:
     __mlir_op.`llvm.intr.trap`()
 
     # We need to satisfy the noreturn checker.
@@ -247,7 +247,7 @@ fn _abort_base() -> Never:
 
 
 @inline(.always)
-fn abort() -> Never:
+def abort() -> Never:
     """Terminates execution, using a target dependent trap instruction if
     available.
     """
@@ -262,7 +262,7 @@ fn abort() -> Never:
 
 
 @inline(.never)
-fn _abort_report[
+def _abort_report[
     *, prefix: StaticString
 ](loc: SourceLocation, message: Some[Writable]):
     """Prints an abort message.
@@ -319,7 +319,7 @@ fn _abort_report[
 
 
 @inline(.always)
-fn _abort_impl[
+def _abort_impl[
     *, prefix: StaticString
 ](
     message: Some[Writable],
@@ -336,7 +336,7 @@ fn _abort_impl[
 
 
 @inline(.always)
-fn abort[
+def abort[
     *, prefix: StaticString = "ABORT:"
 ](message: String, *, location: Optional[SourceLocation] = {}) -> Never:
     """Calls a target dependent trap instruction if available.
@@ -352,7 +352,7 @@ fn abort[
 
 
 @inline(.always)
-fn abort[
+def abort[
     *, prefix: StaticString = "ABORT:"
 ](message: TString, *, location: Optional[SourceLocation] = {}) -> Never:
     """Calls a target dependent trap instruction if available.
@@ -370,7 +370,7 @@ fn abort[
 # ===----------------------------------------------------------------------=== #
 # remove/unlink
 # ===----------------------------------------------------------------------=== #
-fn remove[PathLike: stdPathLike](path: PathLike) raises:
+def remove[PathLike: stdPathLike](path: PathLike) raises:
     """Removes the specified file.
 
     If the path is a directory or it can not be deleted, an error is raised.
@@ -394,7 +394,7 @@ fn remove[PathLike: stdPathLike](path: PathLike) raises:
         raise Error("Can not remove file: ", fspath, " Err: ", String(err))
 
 
-fn unlink[PathLike: stdPathLike](path: PathLike) raises:
+def unlink[PathLike: stdPathLike](path: PathLike) raises:
     """Removes the specified file.
 
     If the path is a directory or it can not be deleted, an error is raised.
@@ -418,7 +418,7 @@ fn unlink[PathLike: stdPathLike](path: PathLike) raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn symlink[
+def symlink[
     TargetType: stdPathLike, LinkType: stdPathLike
 ](target: TargetType, linkpath: LinkType) raises:
     """Creates a symlink.
@@ -462,7 +462,7 @@ fn symlink[
 # ===----------------------------------------------------------------------=== #
 
 
-fn link[
+def link[
     OldType: stdPathLike, NewType: stdPathLike
 ](oldpath: OldType, newpath: NewType) raises:
     """Creates a new hard-link to an existing file.
@@ -503,7 +503,7 @@ fn link[
 # ===----------------------------------------------------------------------=== #
 
 
-fn mkdir[PathLike: stdPathLike](path: PathLike, mode: Int = 0o777) raises:
+def mkdir[PathLike: stdPathLike](path: PathLike, mode: Int = 0o777) raises:
     """Creates a directory at the specified path.
 
     If the directory can not be created an error is raised.
@@ -527,7 +527,7 @@ fn mkdir[PathLike: stdPathLike](path: PathLike, mode: Int = 0o777) raises:
         raise Error("Can not create directory: ", fspath, " Err: ", String(err))
 
 
-fn makedirs[
+def makedirs[
     PathLike: stdPathLike
 ](path: PathLike, mode: Int = 0o777, exist_ok: Bool = False) raises -> None:
     """Creates a specified leaf directory along with any necessary intermediate
@@ -568,7 +568,7 @@ fn makedirs[
             raise Error("path not created: ", path.__fspath__(), "\n", e)
 
 
-fn rmdir[PathLike: stdPathLike](path: PathLike) raises:
+def rmdir[PathLike: stdPathLike](path: PathLike) raises:
     """Removes the specified directory.
 
     If the path is not a directory or it can not be deleted, an error is raised.
@@ -590,7 +590,7 @@ fn rmdir[PathLike: stdPathLike](path: PathLike) raises:
         raise Error("Can not remove directory: ", fspath, " Err: ", String(err))
 
 
-fn removedirs[PathLike: stdPathLike](path: PathLike) raises -> None:
+def removedirs[PathLike: stdPathLike](path: PathLike) raises -> None:
     """Removes a leaf directory and all empty intermediate ones.
 
     Directories corresponding to rightmost path segments will be pruned away
@@ -623,7 +623,7 @@ fn removedirs[PathLike: stdPathLike](path: PathLike) raises -> None:
 # ===----------------------------------------------------------------------=== #
 
 
-fn isatty(fd: Int) -> Bool:
+def isatty(fd: Int) -> Bool:
     """Checks whether a file descriptor refers to a terminal.
 
     Returns `True` if the file descriptor `fd` is open and connected to a
@@ -656,7 +656,7 @@ fn isatty(fd: Int) -> Bool:
 # ===----------------------------------------------------------------------=== #
 
 
-fn chdir[PathLike: stdPathLike](path: PathLike) raises:
+def chdir[PathLike: stdPathLike](path: PathLike) raises:
     """Changes the current working directory.
 
     Parameters:

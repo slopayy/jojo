@@ -23,7 +23,7 @@ from std.math import align_up, align_down
 
 
 @inline(.always)
-fn ufloordiv(a: Int, b: Int) -> Int:
+def ufloordiv(a: Int, b: Int) -> Int:
     """Perform unsigned floor division (`//`) on Int arguments.
 
     This function treats both arguments as unsigned values and performs
@@ -42,7 +42,7 @@ fn ufloordiv(a: Int, b: Int) -> Int:
 
 
 @inline(.nodebug)
-fn udiv_unchecked(a: Int, b: Int) -> Int:
+def udiv_unchecked(a: Int, b: Int) -> Int:
     """Unsigned division without zero-guard.
 
     Unlike `ufloordiv`, this uses `UInt.__truediv__` (`pop.div`) which emits
@@ -63,7 +63,7 @@ fn udiv_unchecked(a: Int, b: Int) -> Int:
 
 
 @inline(.always)
-fn umod[
+def umod[
     dtype: DType, width: SIMDLength, //
 ](a: SIMD[dtype, width], b: SIMD[dtype, width]) -> SIMD[dtype, width]:
     """Perform unsigned modulo (`%`) on `SIMD` arguments.
@@ -94,7 +94,7 @@ fn umod[
 
 
 @inline(.always)
-fn udivmod(a: Int, b: Int) -> Tuple[Int, Int]:
+def udivmod(a: Int, b: Int) -> Tuple[Int, Int]:
     """Perform unsigned divmod on Int arguments.
 
     Computes the quotient and remainder in a single unsigned division,
@@ -116,7 +116,7 @@ fn udivmod(a: Int, b: Int) -> Tuple[Int, Int]:
 
 
 @inline(.nodebug)
-fn udivmod_unchecked(a: Int, b: Int) -> Tuple[Int, Int]:
+def udivmod_unchecked(a: Int, b: Int) -> Tuple[Int, Int]:
     """Unsigned divmod without zero-guard.
 
     Unlike `udivmod`, this uses `UInt.__truediv__` (`pop.div`) which emits
@@ -141,7 +141,7 @@ fn udivmod_unchecked(a: Int, b: Int) -> Tuple[Int, Int]:
 
 
 @inline(.always)
-fn ualign_up(value: Int, alignment: Int) -> Int:
+def ualign_up(value: Int, alignment: Int) -> Int:
     """Returns the closest multiple of alignment that is greater than or equal
     to value.
 
@@ -157,7 +157,7 @@ fn ualign_up(value: Int, alignment: Int) -> Int:
 
 
 @inline(.always)
-fn ualign_down(value: Int, alignment: Int) -> Int:
+def ualign_down(value: Int, alignment: Int) -> Int:
     """Returns the closest multiple of alignment that is less than or equal to
     value.
 
@@ -173,7 +173,7 @@ fn ualign_down(value: Int, alignment: Int) -> Int:
 
 
 @inline(.always)
-fn uceildiv(numerator: Int, denominator: Int) -> Int:
+def uceildiv(numerator: Int, denominator: Int) -> Int:
     """Return the rounded-up result of dividing numerator by denominator.
 
     Args:

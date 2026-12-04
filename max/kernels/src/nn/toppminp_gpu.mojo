@@ -38,7 +38,7 @@ comptime SEED = 42
 
 
 @__name(t"topk_wrapper_{input_type}_{index_type}_{is_top_p}")
-fn topk_wrapper[
+def topk_wrapper[
     input_type: DType,
     index_type: DType,
     *,
@@ -150,7 +150,7 @@ fn topk_wrapper[
 
 
 @inline(.always)
-fn normalize(value: BFloat16) -> UInt16:
+def normalize(value: BFloat16) -> UInt16:
     """
     Normalizes a bfloat16 value to an unsigned 16-bit integer for radix sort
     by flipping the sign bit for positive values and fully inverting negative
@@ -158,7 +158,7 @@ fn normalize(value: BFloat16) -> UInt16:
     """
 
     @inline(.always)
-    fn reinterpret(value: BFloat16) -> UInt16:
+    def reinterpret(value: BFloat16) -> UInt16:
         # For unsigned integral types: No conversion needed, return as-is
         return bitcast[.uint16, 1](value)
 
@@ -175,7 +175,7 @@ fn normalize(value: BFloat16) -> UInt16:
 
 
 @inline(.always)
-fn normalize_u32(value: UInt32) -> UInt32:
+def normalize_u32(value: UInt32) -> UInt32:
     """
     Returns a uint32 value unchanged since unsigned integers already sort
     correctly in radix sort.
@@ -184,14 +184,14 @@ fn normalize_u32(value: UInt32) -> UInt32:
 
 
 @inline(.always)
-fn normalize(value: Int32) -> UInt32:
+def normalize(value: Int32) -> UInt32:
     """
     Normalizes a signed 32-bit integer to unsigned by flipping the most
     significant bit so negative values sort before positive ones.
     """
 
     @inline(.always)
-    fn reinterpret(value: Int32) -> UInt32:
+    def reinterpret(value: Int32) -> UInt32:
         # For signed integral types: Convert to unsigned int to ensure proper
         # comparison
         return value.cast[.uint32]()
@@ -205,7 +205,7 @@ fn normalize(value: Int32) -> UInt32:
 
 
 @inline(.always)
-fn normalize(value: UInt16) -> UInt16:
+def normalize(value: UInt16) -> UInt16:
     """
     Returns a uint16 value unchanged since unsigned integers already sort
     correctly in radix sort.
@@ -214,14 +214,14 @@ fn normalize(value: UInt16) -> UInt16:
 
 
 @inline(.always)
-fn normalize(value: Float32) -> UInt32:
+def normalize(value: Float32) -> UInt32:
     """
     Normalizes a float32 value to an unsigned 32-bit integer for radix sort
     by reinterpreting its bit pattern and flipping bits for negative values.
     """
 
     @inline(.always)
-    fn reinterpret(value: Float32) -> UInt32:
+    def reinterpret(value: Float32) -> UInt32:
         # For floating-point types: Reinterpret the bit pattern as an unsigned int
         # This allows for comparison of floating-point values based on their binary
         # representation
@@ -235,7 +235,7 @@ fn normalize(value: Float32) -> UInt32:
 
 
 @inline(.always)
-fn normalize(
+def normalize(
     value: Scalar,
     out result: Scalar[_uint_type_of_width[bit_width_of[value.dtype]()]()],
 ):
@@ -265,7 +265,7 @@ fn normalize(
 
 @inline(.always)
 @__name(t"radix_sort_pairs_{dtype}_{out_idx_type}_{ascending}")
-fn radix_sort_pairs_kernel[
+def radix_sort_pairs_kernel[
     dtype: DType,
     out_idx_type: DType,
     current_bit: Int,
@@ -495,12 +495,12 @@ struct DoubleBuffer[dtype: DType](ImplicitlyCopyable):
     var _selection: Int32
     var _size: Int
 
-    fn __init__(out self):
+    def __init__(out self):
         self._d_buffers = {fill = None}
         self._selection = 0
         self._size = 0
 
-    fn __init__(
+    def __init__(
         out self,
         current: UnsafePointer[Scalar[Self.dtype], MutUntrackedOrigin],
         alternate: UnsafePointer[Scalar[Self.dtype], MutUntrackedOrigin],
@@ -510,13 +510,13 @@ struct DoubleBuffer[dtype: DType](ImplicitlyCopyable):
         self._selection = 0
         self._size = size
 
-    fn __init__(out self, *, copy: Self):
+    def __init__(out self, *, copy: Self):
         self._d_buffers = copy._d_buffers.copy()
         self._selection = copy._selection
         self._size = copy._size
 
     @inline(.always)
-    fn current(self, ctx: DeviceContext) -> DeviceBuffer[Self.dtype]:
+    def current(self, ctx: DeviceContext) -> DeviceBuffer[Self.dtype]:
         if case .Some(ptr) = self._d_buffers[self._selection]:
             return DeviceBuffer[Self.dtype](
                 ctx,
@@ -528,7 +528,7 @@ struct DoubleBuffer[dtype: DType](ImplicitlyCopyable):
             return DeviceBuffer[Self.dtype].empty(ctx)
 
     @inline(.always)
-    fn alternate(self, ctx: DeviceContext) -> DeviceBuffer[Self.dtype]:
+    def alternate(self, ctx: DeviceContext) -> DeviceBuffer[Self.dtype]:
         if case .Some(ptr) = self._d_buffers[self._selection ^ 1]:
             return DeviceBuffer[Self.dtype](
                 ctx,
@@ -540,12 +540,12 @@ struct DoubleBuffer[dtype: DType](ImplicitlyCopyable):
             return DeviceBuffer[Self.dtype].empty(ctx)
 
     @inline(.always)
-    fn swap(mut self):
+    def swap(mut self):
         self._selection ^= 1
 
 
 @inline(.always)
-fn run_radix_sort_pairs_gpu[
+def run_radix_sort_pairs_gpu[
     dtype: DType,
     out_idx_type: DType,
     ascending: Bool = False,
@@ -609,7 +609,7 @@ fn run_radix_sort_pairs_gpu[
 
 @inline(.always)
 @__name(t"topp_minp_sampling_{dtype}_{out_idx_type}_{is_top_p}")
-fn topp_minp_sampling_kernel[
+def topp_minp_sampling_kernel[
     dtype: DType,
     out_idx_type: DType,
     is_top_p: Bool,
@@ -698,7 +698,7 @@ fn topp_minp_sampling_kernel[
 
 
 @inline(.always)
-fn _is_supported_dtype[dtype: DType]() -> Bool:
+def _is_supported_dtype[dtype: DType]() -> Bool:
     """
     Check if the type is supported by the radix sort kernel.
     If not supported, need to add a normalize function for that
@@ -712,7 +712,7 @@ fn _is_supported_dtype[dtype: DType]() -> Bool:
 
 
 @inline(.always)
-fn _topp_minp_sampling_gpu[
+def _topp_minp_sampling_gpu[
     dtype: DType,
     out_idx_type: DType,
     //,
@@ -790,7 +790,7 @@ fn _topp_minp_sampling_gpu[
 
     @__parameter
     @__copy_capture(input_logits)
-    fn apply_temperature[
+    def apply_temperature[
         _simd_width: Int
     ](coords: Coord) -> SIMD[dtype, _simd_width]:
         var val = input_logits.load[width=_simd_width](coords)
@@ -897,7 +897,7 @@ fn _topp_minp_sampling_gpu[
 
 
 @inline(.always)
-fn top_p_sampling_gpu[
+def top_p_sampling_gpu[
     dtype: DType,
     out_idx_type: DType,
     //,
@@ -928,7 +928,7 @@ fn top_p_sampling_gpu[
 
 
 @inline(.always)
-fn min_p_sampling_gpu[
+def min_p_sampling_gpu[
     dtype: DType,
     out_idx_type: DType,
     //,

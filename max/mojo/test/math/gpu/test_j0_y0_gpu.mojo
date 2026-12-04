@@ -27,7 +27,7 @@ comptime UnaryFn = def[fn_dtype: DType, fn_width: SIMDLength](
 ) thin -> SIMD[fn_dtype, fn_width] where fn_dtype.is_floating_point()
 
 
-fn _inputs() -> List[Float64]:
+def _inputs() -> List[Float64]:
     var xs = List[Float64]()
     # Dense sweep over the oscillating region, both signs.
     for i in range(-4000, 4001):
@@ -78,7 +78,7 @@ fn _inputs() -> List[Float64]:
     return xs^
 
 
-fn _ulp[dtype: DType](v: Float64) -> Float64:
+def _ulp[dtype: DType](v: Float64) -> Float64:
     """Returns the spacing of `dtype` values in the binade of `v`, in float64;
     below the normal range it is the smallest subnormal."""
     comptime mant = FPUtils[dtype].mantissa_width()
@@ -87,7 +87,7 @@ fn _ulp[dtype: DType](v: Float64) -> Float64:
     return ldexp(Float64(1), Int32(max(e, emin) - mant))
 
 
-fn _envelope(x: Float64) -> Float64:
+def _envelope(x: Float64) -> Float64:
     """Returns the magnitude scale of j0/y0 around x."""
     comptime two_over_pi = 0.6366197723675814
     comptime envelope_cutoff = 2.0
@@ -97,7 +97,7 @@ fn _envelope(x: Float64) -> Float64:
     return sqrt(two_over_pi / ax)
 
 
-fn _error[
+def _error[
     dtype: DType
 ](
     x: Float64, got: Float64, want_f64: Float64
@@ -120,7 +120,7 @@ fn _error[
     return min(ulp_err, env_err)
 
 
-fn _run[
+def _run[
     dtype: DType, math_fn: UnaryFn, name: StaticString
 ](ctx: DeviceContext, xs: List[Float64]) raises where dtype.is_floating_point():
     comptime full_max_ulp = 4.0
@@ -142,7 +142,7 @@ fn _run[
     var out_buffer = Span(unsafe_ptr=out_device.unsafe_ptr(), length=length)
 
     @inline(.always)
-    fn func[
+    def func[
         simd_width: Int, alignment: Int = 1
     ](idx0: Coord) {var out_buffer, var in_buffer}:
         var idx = Int(idx0[0].value())
@@ -189,14 +189,14 @@ fn _run[
     )
 
 
-fn _run_j0_y0[
+def _run_j0_y0[
     dtype: DType
 ](ctx: DeviceContext, xs: List[Float64]) raises where dtype.is_floating_point():
     _run[dtype, j0, "j0"](ctx, xs)
     _run[dtype, y0, "y0"](ctx, xs)
 
 
-fn test_j0_y0_gpu() raises:
+def test_j0_y0_gpu() raises:
     var xs = _inputs()
     with DeviceContext() as ctx:
         _run_j0_y0[.float32](ctx, xs)
@@ -206,5 +206,5 @@ fn test_j0_y0_gpu() raises:
             _run_j0_y0[.float64](ctx, xs)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

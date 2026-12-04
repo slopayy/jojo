@@ -20,13 +20,13 @@ from std.testing import TestSuite, assert_equal, assert_not_equal, assert_true
 from std.python import Python
 
 
-fn test_stat() raises:
+def test_stat() raises:
     var st = stat(source_location().file_name())
     assert_not_equal(String(st), "")
     assert_true(S_ISREG(st.st_mode))
 
 
-fn test_stat_mtime_ns_against_python() raises:
+def test_stat_mtime_ns_against_python() raises:
     var filename = source_location().file_name()
 
     var st = stat(filename)
@@ -40,7 +40,7 @@ fn test_stat_mtime_ns_against_python() raises:
     assert_equal(st.st_mtimespec.as_nanoseconds(), Int(py=py_st.st_mtime_ns))
 
 
-fn test_stat_regular_file_mode_is_positive() raises:
+def test_stat_regular_file_mode_is_positive() raises:
     # macOS `mode_t` is unsigned, so decoding it as signed sign-extended every
     # regular file's mode into a negative `Int` (`S_IFREG` puts the raw 16-bit
     # value above 32767), which broke the natural `S_IFMT` mask test below.
@@ -56,5 +56,5 @@ fn test_stat_regular_file_mode_is_positive() raises:
     remove(file_path)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

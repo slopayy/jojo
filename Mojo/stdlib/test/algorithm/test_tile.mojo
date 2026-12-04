@@ -24,7 +24,7 @@ from std.utils.index import Index, IndexList
 
 # Helper workgroup function to test dynamic workgroup tiling.
 @inline(.always)
-fn print_number_dynamic(data_idx: Int, tile_size: Int):
+def print_number_dynamic(data_idx: Int, tile_size: Int):
     # Print out the range of workload that this launched instance is
     #  processing, in (begin, end).
     print(Index(data_idx, data_idx + tile_size))
@@ -32,20 +32,20 @@ fn print_number_dynamic(data_idx: Int, tile_size: Int):
 
 # Helper workgroup function to test static workgroup tiling.
 @inline(.always)
-fn print_number_static[tile_size: Int](data_idx: Int):
+def print_number_static[tile_size: Int](data_idx: Int):
     print_number_dynamic(data_idx, tile_size)
 
 
 # Helper workgroup function to test static workgroup tiling.
 @inline(.always)
-fn print_tile2d_static[
+def print_tile2d_static[
     tile_size_x: Int, tile_size_y: Int
 ](offset_x: Int, offset_y: Int):
     print(Index(tile_size_x, tile_size_y, offset_x, offset_y))
 
 
 # CHECK-LABEL: test_static_tile
-fn test_static_tile() raises:
+def test_static_tile() raises:
     print("test_static_tile")
     # CHECK: (0, 4)
     # CHECK: (4, 6)
@@ -59,7 +59,7 @@ fn test_static_tile() raises:
 
 
 # CHECK-LABEL: test_static_tile2d
-fn test_static_tile2d() raises:
+def test_static_tile2d() raises:
     print("test_static_tile2d")
     # CHECK: (2, 2, 0, 0)
     # CHECK: (2, 2, 2, 0)
@@ -104,7 +104,7 @@ fn test_static_tile2d() raises:
 
 
 # CHECK-LABEL: test_dynamic_tile
-fn test_dynamic_tile() raises:
+def test_dynamic_tile() raises:
     print("test_dynamic_tile")
     # CHECK: (1, 4)
     # CHECK: (4, 5)
@@ -121,16 +121,16 @@ fn test_dynamic_tile() raises:
 
 
 # CHECK-LABEL: test_unswitched_tile
-fn test_unswitched_tile() raises:
+def test_unswitched_tile() raises:
     print("test_unswitched_tile")
 
     # A tiled function that takes a start and a dynamic boundary.
     @inline(.always)
-    fn switched_tile[tile_size: Int](start: Int, bound: Int):
+    def switched_tile[tile_size: Int](start: Int, bound: Int):
         # Inside each unit there's either a per-element check or a unswitched
         #  tile level check.
         @inline(.always)
-        fn switched_tile_unit[static_switch: Bool]() {imm}:
+        def switched_tile_unit[static_switch: Bool]() {imm}:
             for i in range(start, start + tile_size):
                 if static_switch or i < bound:
                     print(i)
@@ -149,12 +149,12 @@ fn test_unswitched_tile() raises:
 
 
 # CHECK-LABEL: test_unswitched_2d_tile
-fn test_unswitched_2d_tile() raises:
+def test_unswitched_2d_tile() raises:
     print("test_unswitched_2d_tile")
 
     # A tiled function that takes a start and a dynamic boundary.
     @inline(.always)
-    fn switched_tile[
+    def switched_tile[
         tile_size_x: Int, tile_size_y: Int
     ](start: IndexList[2], bound: IndexList[2]):
         var tile_size = Index(tile_size_x, tile_size_y)
@@ -162,7 +162,7 @@ fn test_unswitched_2d_tile() raises:
         # Inside each unit there's either a per-element check or a unswitched
         #  tile level check.
         @inline(.always)
-        fn switched_tile_unit[
+        def switched_tile_unit[
             static_switch0: Bool, static_switch1: Bool
         ]() {var tile_size, imm}:
             for i in range(start[0], start[0] + tile_size[0]):
@@ -191,12 +191,12 @@ fn test_unswitched_2d_tile() raises:
 
 
 # CHECK-LABEL: test_tile_and_unswitch
-fn test_tile_and_unswitch() raises:
+def test_tile_and_unswitch() raises:
     print("test_tile_and_unswitch")
 
     # Helper workgroup function to test static workgroup tiling.
     @inline(.always)
-    fn print_number_static_unswitched[
+    def print_number_static_unswitched[
         tile_size: Int, static_switch: Bool
     ](data_idx: Int, upperbound: Int):
         print(Index(data_idx, tile_size, upperbound))
@@ -222,11 +222,11 @@ fn test_tile_and_unswitch() raises:
     tile_and_unswitch[[4, 1]](4, 8, print_number_static_unswitched)
 
 
-fn test_tile_middle_unswitch_boundaries() raises:
+def test_tile_middle_unswitch_boundaries() raises:
     print("test_tile_middle_unswitch_boundaries")
 
     @inline(.always)
-    fn print_wrapper[tile_size: Int, switch: Bool](offset: Int):
+    def print_wrapper[tile_size: Int, switch: Bool](offset: Int):
         print(offset, tile_size, switch)
 
     # CHECK: 0 1 True
@@ -254,11 +254,11 @@ fn test_tile_middle_unswitch_boundaries() raises:
     ](0, 2, 10, 14, print_wrapper)
 
 
-fn test_tile_middle_unswitch_boundaries_static() raises:
+def test_tile_middle_unswitch_boundaries_static() raises:
     print("test_tile_middle_unswitch_boundaries_static")
 
     @inline(.always)
-    fn print_wrapper[tile_size: Int, lflag: Bool, rflag: Bool](offset: Int):
+    def print_wrapper[tile_size: Int, lflag: Bool, rflag: Bool](offset: Int):
         print(offset, tile_size, lflag, rflag)
 
     # CHECK: 0 2 True True
@@ -275,5 +275,5 @@ fn test_tile_middle_unswitch_boundaries_static() raises:
     tile_middle_unswitch_boundaries[3, 11](print_wrapper)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

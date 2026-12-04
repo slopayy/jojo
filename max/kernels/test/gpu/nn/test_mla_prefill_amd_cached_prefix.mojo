@@ -47,7 +47,7 @@ from _paged_prefill_test_utils import run_test_paged_prefill
 comptime PAGE_SIZE = get_defined_int["page_size", 128]()
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime if ctx.target.is_amd_gpu():
             print("=== CONTROL fresh S=9, no cache prefix ===")

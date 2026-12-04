@@ -129,12 +129,12 @@ struct _PrecompiledEntriesRuntime[format_origin: ImmOrigin, //, *Ts: Writable](
 
 
 @inline(.always)
-fn _comptime_list_to_span[
+def _comptime_list_to_span[
     T: Deinitable & Copyable, //, list: List[T]
 ]() -> Span[T, ImmStaticOrigin]:
     """Convert a comptime list to a runtime span of static constant origin."""
 
-    fn list_to_array[list: List[T]]() -> Array[T, len(list)]:
+    def list_to_array[list: List[T]]() -> Array[T, len(list)]:
         var array = Array[T, len(list)](uninitialized=True)
 
         comptime for i in range(len(list)):
@@ -149,7 +149,7 @@ struct _FormatUtils:
     # TODO: Allow a way to provide a `comptime _PrecompiledEntries` to avoid
     # allocations in the `_PrecompiledEntries` struct.
     @staticmethod
-    fn format_precompiled[
+    def format_precompiled[
         *Ts: Writable,
     ](
         mut writer: Some[Writer],
@@ -163,7 +163,7 @@ struct _FormatUtils:
         var fmt_len = compiled.format.byte_length()
 
         @inline(.always)
-        fn _build_slice(
+        def _build_slice(
             p: ImmPointer[UInt8, _], start: Int, end: Int
         ) -> StringSlice[p.origin]:
             return StringSlice(
@@ -183,7 +183,7 @@ struct _FormatUtils:
         writer.write(_build_slice(ptr, offset, fmt_len))
 
     @staticmethod
-    fn format[*Ts: Writable](format: StringSlice, *args: *Ts) raises -> String:
+    def format[*Ts: Writable](format: StringSlice, *args: *Ts) raises -> String:
         """Format the arguments using the given format string.
 
         Parameters:
@@ -199,7 +199,7 @@ struct _FormatUtils:
         return buffer^
 
     @staticmethod
-    fn format_to_runtime[
+    def format_to_runtime[
         *Ts: Writable,
     ](mut writer: Some[Writer], format: StringSlice, *args: *Ts,) raises:
         """Format arguments into a writer using a runtime format string.
@@ -235,7 +235,7 @@ struct _FormatUtils:
         )
 
     @staticmethod
-    fn format_to_comptime[
+    def format_to_comptime[
         format: StaticString,
         *Ts: Writable,
     ](mut writer: Some[Writer], *args: *Ts):
@@ -280,7 +280,7 @@ struct _FormatUtils:
             )
 
     @staticmethod
-    fn compile_entries_runtime_no_raises[
+    def compile_entries_runtime_no_raises[
         *Ts: Writable
     ](
         format: StringSlice,
@@ -300,7 +300,7 @@ struct _FormatUtils:
             return e^
 
     @staticmethod
-    fn compile_entries_runtime[
+    def compile_entries_runtime[
         *Ts: Writable
     ](
         format: StringSlice,
@@ -452,7 +452,7 @@ struct _FormatCurlyEntry[origin: ImmOrigin](ImplicitlyCopyable):
     """Store the substitution field. See `Self._FieldVariantType` docstrings for
     more details."""
 
-    fn __init__(
+    def __init__(
         out self,
         first_curly: Int,
         last_curly: Int,
@@ -475,7 +475,7 @@ struct _FormatCurlyEntry[origin: ImmOrigin](ImplicitlyCopyable):
         self.conversion_flag = conversion_flag
 
     @inline(.always)
-    fn is_escaped_brace(ref self) -> Bool:
+    def is_escaped_brace(ref self) -> Bool:
         """Whether the field is escaped_brace.
 
         Returns:
@@ -484,7 +484,7 @@ struct _FormatCurlyEntry[origin: ImmOrigin](ImplicitlyCopyable):
         return self.field.isa[Bool]()
 
     @inline(.always)
-    fn is_kwargs_field(ref self) -> Bool:
+    def is_kwargs_field(ref self) -> Bool:
         """Whether the field is kwargs_field.
 
         Returns:
@@ -493,7 +493,7 @@ struct _FormatCurlyEntry[origin: ImmOrigin](ImplicitlyCopyable):
         return self.field.isa[String]()
 
     @inline(.always)
-    fn is_automatic_indexing(ref self) -> Bool:
+    def is_automatic_indexing(ref self) -> Bool:
         """Whether the field is automatic_indexing.
 
         Returns:
@@ -502,7 +502,7 @@ struct _FormatCurlyEntry[origin: ImmOrigin](ImplicitlyCopyable):
         return self.field.isa[NoneType]()
 
     @inline(.always)
-    fn is_manual_indexing(ref self) -> Bool:
+    def is_manual_indexing(ref self) -> Bool:
         """Whether the field is manual_indexing.
 
         Returns:
@@ -510,7 +510,7 @@ struct _FormatCurlyEntry[origin: ImmOrigin](ImplicitlyCopyable):
         """
         return self.field.isa[Int]()
 
-    fn _handle_field_and_break(
+    def _handle_field_and_break(
         mut self,
         fmt_src: StringSlice[Self.origin],
         len_pos_args: Int,
@@ -524,7 +524,7 @@ struct _FormatCurlyEntry[origin: ImmOrigin](ImplicitlyCopyable):
         mut total_estimated_entry_byte_width: Int,
     ) raises -> Bool:
         @inline(.nodebug)
-        fn _build_slice(
+        def _build_slice(
             p: ImmPointer[UInt8, _], start: Int, end: Int
         ) -> StringSlice[p.origin]:
             return StringSlice(
@@ -581,7 +581,7 @@ struct _FormatCurlyEntry[origin: ImmOrigin](ImplicitlyCopyable):
                 manual_indexing_count += 1
             except e:
 
-                fn check_string() {e} -> Bool:
+                def check_string() {e} -> Bool:
                     return "not convertible to integer" in String(e)
 
                 debug_assert(check_string, "Not the expected error from atol")
@@ -594,7 +594,7 @@ struct _FormatCurlyEntry[origin: ImmOrigin](ImplicitlyCopyable):
                 return True
         return False
 
-    fn _format_entry[
+    def _format_entry[
         *Ts: Writable,
     ](self, mut writer: Some[Writer], *args: *Ts, mut auto_idx: Int):
         # TODO(#3403 and/or #3252): this function should be able to use
@@ -606,7 +606,7 @@ struct _FormatCurlyEntry[origin: ImmOrigin](ImplicitlyCopyable):
         comptime s_value = UInt8(ord("s"))
         # alias a_value = UInt8(ord("a")) # TODO
 
-        fn _format(idx: Int) {imm self, imm args, mut writer}:
+        def _format(idx: Int) {imm self, imm args, mut writer}:
             comptime for i in range(Ts.length):
                 if i == idx:
                     var flag = self.conversion_flag

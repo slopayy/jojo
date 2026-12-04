@@ -199,11 +199,11 @@ struct AllReduceAlgorithm(EnumLike, TrivialRegisterPassable, Writable):
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -211,14 +211,14 @@ struct AllReduceAlgorithm(EnumLike, TrivialRegisterPassable, Writable):
         comptime assert False, "AllReduceAlgorithm has no payload"
 
     @inline(.always)
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self._value == other._value
 
     @inline(.always)
-    fn __ne__(self, other: Self) -> Bool:
+    def __ne__(self, other: Self) -> Bool:
         return self._value != other._value
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes the human-readable algorithm name.
 
         Args:
@@ -249,22 +249,22 @@ struct AllReduceTuningConfig(CommTuningConfig, TrivialRegisterPassable):
     var num_blocks: Int
     var algorithm: AllReduceAlgorithm
 
-    fn get_num_blocks(self) -> Int:
+    def get_num_blocks(self) -> Int:
         return self.num_blocks
 
-    fn get_num_bytes(self) -> Int:
+    def get_num_bytes(self) -> Int:
         return self.num_bytes
 
-    fn get_sm_version(self) -> StaticString:
+    def get_sm_version(self) -> StaticString:
         return self.sm_version
 
-    fn get_ngpus(self) -> Int:
+    def get_ngpus(self) -> Int:
         return self.ngpus
 
-    fn get_algorithm(self) -> AllReduceAlgorithm:
+    def get_algorithm(self) -> AllReduceAlgorithm:
         return self.algorithm
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes the tuning config as a string.
 
         Args:
@@ -502,7 +502,7 @@ comptime allreduce_tuning_table = Table(
 
 
 @__name(t"naive_reduce_{dtype}")
-fn _naive_reduce_kernel[
+def _naive_reduce_kernel[
     dtype: DType
 ](
     dst_buf: MutPointer[Scalar[dtype], MutAnyOrigin],
@@ -532,7 +532,7 @@ fn _naive_reduce_kernel[
 
 
 @__name(t"naive_reduce_with_lambda_{dtype}")
-fn _naive_reduce_kernel_with_lambda[
+def _naive_reduce_kernel_with_lambda[
     dtype: DType,
     out_layout: TensorLayout,
     *,
@@ -576,7 +576,7 @@ fn _naive_reduce_kernel_with_lambda[
 
 
 @inline(.always)
-fn _allreduce_naive_single[
+def _allreduce_naive_single[
     in_engine: TensorEngine,
     //,
     dtype: DType,
@@ -624,7 +624,7 @@ fn _allreduce_naive_single[
 
 
 @inline(.always)
-fn _allreduce_naive_single_ptr[
+def _allreduce_naive_single_ptr[
     dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,
@@ -772,7 +772,7 @@ fn _allreduce_naive_single_ptr[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
 @__name(t"allreduce_2stage_{dtype}_{use_multimem}")
-fn _allreduce_2stage_kernel[
+def _allreduce_2stage_kernel[
     dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,
@@ -867,7 +867,7 @@ fn _allreduce_2stage_kernel[
         @inline(.always)
         @__parameter
         @__copy_capture(tmp_buff)
-        fn rs_output_lambda[
+        def rs_output_lambda[
             _dtype: DType,
             _width: SIMDLength,
             *,
@@ -949,7 +949,7 @@ fn _allreduce_2stage_kernel[
 
 
 @inline(.always)
-fn _allreduce_1stage_reduce_store_one[
+def _allreduce_1stage_reduce_store_one[
     in_engine: TensorEngine,
     //,
     dtype: DType,
@@ -996,7 +996,7 @@ fn _allreduce_1stage_reduce_store_one[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
 @__name(t"allreduce_1stage_{dtype}_{use_multimem}")
-fn _allreduce_1stage_kernel[
+def _allreduce_1stage_kernel[
     dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,
@@ -1131,7 +1131,7 @@ fn _allreduce_1stage_kernel[
 
 
 @inline(.always)
-fn _lamport_supported() -> Bool:
+def _lamport_supported() -> Bool:
     """Whether the current GPU target is cleared for the Lamport protocol.
 
     The barrier-free Lamport allreduce relies on a naturally-aligned 128-bit
@@ -1144,7 +1144,7 @@ fn _lamport_supported() -> Bool:
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
 @__name(t"allreduce_lamport_{dtype}_{use_fence}")
-fn _allreduce_lamport_kernel[
+def _allreduce_lamport_kernel[
     dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,
@@ -1378,7 +1378,7 @@ fn _allreduce_lamport_kernel[
 
 
 @inline(.always)
-fn _allreduce_lamport_p2p[
+def _allreduce_lamport_p2p[
     in_engine: TensorEngine,
     //,
     dtype: DType,
@@ -1477,7 +1477,7 @@ fn _allreduce_lamport_p2p[
 
 
 @inline(.always)
-fn _allreduce_p2p[
+def _allreduce_p2p[
     in_engine: TensorEngine,
     //,
     dtype: DType,
@@ -1721,7 +1721,7 @@ fn _allreduce_p2p[
         )
 
 
-fn allreduce[
+def allreduce[
     in_engine: TensorEngine,
     //,
     dtype: DType,
@@ -1827,7 +1827,7 @@ fn allreduce[
     @inline(.always)
     @__parameter
     @__copy_capture(output_tensor)
-    fn default_output_lambda[
+    def default_output_lambda[
         _dtype: DType,
         _width: SIMDLength,
         *,
@@ -1853,7 +1853,7 @@ fn allreduce[
     )
 
 
-fn allreduce[
+def allreduce[
     in_engine: TensorEngine,
     //,
     dtype: DType,

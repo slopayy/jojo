@@ -23,7 +23,7 @@ from std.testing import TestSuite
 from test_utils import check_write_to
 
 
-fn test_bitset_init() raises:
+def test_bitset_init() raises:
     # Test default initialization
     var bs = BitSet[128]()
     assert_equal(len(bs), 0, msg="Empty BitSet should have length 0")
@@ -34,7 +34,7 @@ fn test_bitset_init() raises:
     assert_equal(len(bs2), 0, msg="Empty BitSet should have length 0")
 
 
-fn test_bitset_set_test_clear() raises:
+def test_bitset_set_test_clear() raises:
     var bs = BitSet[128]()
 
     # Test setting bits
@@ -68,7 +68,7 @@ fn test_bitset_set_test_clear() raises:
     assert_false(bs.test(100), msg="Bit 100 should be cleared after clear_all")
 
 
-fn test_bitset_toggle() raises:
+def test_bitset_toggle() raises:
     var bs = BitSet[64]()
 
     # Toggle bit from 0 to 1
@@ -89,7 +89,7 @@ fn test_bitset_toggle() raises:
     assert_equal(len(bs), 3, msg="BitSet length should be 31")
 
 
-fn test_bitset_toggle_all() raises:
+def test_bitset_toggle_all() raises:
     var bs1 = BitSet[64]()
     var bs2 = BitSet[64]()
 
@@ -116,7 +116,7 @@ fn test_bitset_toggle_all() raises:
     assert_equal(len(bs1), 56, msg="BitSet total popcount should be 56")
 
 
-fn test_bitset_toggle_all_non_word_length() raises:
+def test_bitset_toggle_all_non_word_length() raises:
     var bs1 = BitSet[57]()
     var bs2 = BitSet[57]()
 
@@ -144,7 +144,7 @@ fn test_bitset_toggle_all_non_word_length() raises:
     assert_equal(len(bs1), 50, msg="BitSet total popcount should be 50")
 
 
-fn test_bitset_set_all() raises:
+def test_bitset_set_all() raises:
     var bs = BitSet[64]()
 
     # set random enough pattern in BitSet
@@ -163,7 +163,7 @@ fn test_bitset_set_all() raises:
     assert_equal(len(bs), 64, msg="BitSet total popcount should be 64")
 
 
-fn test_bitset_set_all_non_word_length() raises:
+def test_bitset_set_all_non_word_length() raises:
     var bs = BitSet[27]()
 
     bs.set_all()
@@ -178,7 +178,7 @@ fn test_bitset_set_all_non_word_length() raises:
     assert_equal(len(bs), 27, msg="BitSet total popcount should be 27")
 
 
-fn test_bitset_count() raises:
+def test_bitset_count() raises:
     var bs = BitSet[256]()
 
     # Empty set should have count 0
@@ -203,7 +203,7 @@ fn test_bitset_count() raises:
     assert_equal(len(bs), 0, msg="BitSet should have count 0 after clear_all")
 
 
-fn test_bitset_bounds() raises:
+def test_bitset_bounds() raises:
     var bs = BitSet[32]()
 
     # Test valid operations
@@ -213,7 +213,7 @@ fn test_bitset_bounds() raises:
     assert_true(bs.test(31), msg="Bit 31 should be set")
 
 
-fn test_bitset_str_repr() raises:
+def test_bitset_str_repr() raises:
     var bs = BitSet[16]()
     bs.set(1)
     bs.set(5)
@@ -242,7 +242,7 @@ fn test_bitset_str_repr() raises:
     )
 
 
-fn test_write_to() raises:
+def test_write_to() raises:
     var bitset = BitSet[16]()
 
     check_write_to(bitset, expected="{}", is_repr=False)
@@ -255,7 +255,7 @@ fn test_write_to() raises:
     check_write_to(bitset, expected="BitSet[16]({1, 5})", is_repr=True)
 
 
-fn test_bitset_edge_cases() raises:
+def test_bitset_edge_cases() raises:
     # Test with minimum size
     var bs_min = BitSet[1]()
     bs_min.set(0)
@@ -283,7 +283,7 @@ fn test_bitset_edge_cases() raises:
     )
 
 
-fn test_bitset_consecutive_operations() raises:
+def test_bitset_consecutive_operations() raises:
     var bs = BitSet[64]()
 
     # Set and immediately clear
@@ -312,7 +312,7 @@ fn test_bitset_consecutive_operations() raises:
     assert_false(bs, msg="BitSet should be empty after clear_all")
 
 
-fn test_bitset_word_boundaries() raises:
+def test_bitset_word_boundaries() raises:
     var bs = BitSet[128]()
 
     # Test bits at word boundaries (assuming 64-bit words)
@@ -344,7 +344,7 @@ fn test_bitset_word_boundaries() raises:
     )
 
 
-fn test_bitset_large_indices() raises:
+def test_bitset_large_indices() raises:
     var bs = BitSet[256]()
 
     # Test with larger indices
@@ -367,7 +367,7 @@ fn test_bitset_large_indices() raises:
     )
 
 
-fn test_bitset_union() raises:
+def test_bitset_union() raises:
     # Basic case
     var bs1 = BitSet[128]()
     bs1.set(1)
@@ -436,7 +436,7 @@ fn test_bitset_union() raises:
     assert_true(bs11.test(70), msg="Union: Across words bit 70")
 
 
-fn test_bitset_intersection() raises:
+def test_bitset_intersection() raises:
     # Basic case
     var bs1 = BitSet[128]()
     bs1.set(1)
@@ -498,7 +498,7 @@ fn test_bitset_intersection() raises:
     assert_false(bs11.test(75), msg="Intersection: Across words bit 75")
 
 
-fn test_bitset_difference() raises:
+def test_bitset_difference() raises:
     # Basic case (bs1 - bs2)
     var bs1 = BitSet[128]()
     bs1.set(1)
@@ -603,7 +603,7 @@ fn test_bitset_difference() raises:
     )
 
 
-fn test_bitset_simd_init() raises:
+def test_bitset_simd_init() raises:
     var bs1 = BitSet(SIMD[.bool, 128](fill=True))
     assert_equal(len(bs1), 128, msg="BitSet count should be 128")
 
@@ -614,7 +614,7 @@ fn test_bitset_simd_init() raises:
     assert_equal(len(bs3), 2, msg="BitSet count should be 2")
 
 
-fn test_bitset_resized_from_same_size() raises:
+def test_bitset_resized_from_same_size() raises:
     var src = BitSet[128]()
     src.set(1)
     src.set(64)
@@ -631,7 +631,7 @@ fn test_bitset_resized_from_same_size() raises:
     assert_true(src.test(1), msg="Mutating the copy must not affect the source")
 
 
-fn test_bitset_resized_from_smaller_widens() raises:
+def test_bitset_resized_from_smaller_widens() raises:
     # Widening within a single word.
     var src = BitSet[64]()
     src.set(0)
@@ -657,7 +657,7 @@ fn test_bitset_resized_from_smaller_widens() raises:
     assert_false(wide.test(199), msg="Widen across words: high word 3 clear")
 
 
-fn test_bitset_resized_from_larger_narrows() raises:
+def test_bitset_resized_from_larger_narrows() raises:
     # Word-aligned narrowing drops whole trailing words.
     var src = BitSet[128]()
     src.set(5)
@@ -681,7 +681,7 @@ fn test_bitset_resized_from_larger_narrows() raises:
     assert_true(small.test(10), msg="Narrow unaligned: bit 10 survives")
 
 
-fn test_bitset_len() raises:
+def test_bitset_len() raises:
     # 1. Empty BitSet
     var bs = BitSet[128]()
     assert_equal(len(bs), 0, msg="Len: Empty BitSet should be 0")
@@ -710,7 +710,7 @@ fn test_bitset_len() raises:
     assert_equal(len(bs), expected, msg="Len: Pattern insertion")
 
 
-fn test_bitset_small_size() raises:
+def test_bitset_small_size() raises:
     # Test BitSet with size less than 64 (word size)
     var bs = BitSet[32]()
     assert_equal(len(bs), 0, msg="Small BitSet: Empty should have length 0")
@@ -838,7 +838,7 @@ fn test_bitset_small_size() raises:
     )
 
 
-fn test_bitset_test_all_before_after_single_word() raises:
+def test_bitset_test_all_before_after_single_word() raises:
     # Bits 0..9 set, rest clear (within a single word).
     var bs = BitSet[64]()
     for i in range(10):
@@ -864,7 +864,7 @@ fn test_bitset_test_all_before_after_single_word() raises:
     assert_false(bs.test_range[True, lo=9](), msg="(9,64) not all set")
 
 
-fn test_bitset_test_all_across_words() raises:
+def test_bitset_test_all_across_words() raises:
     # Set every bit in [0, 200); leave [200, 256) clear across word boundaries.
     var bs = BitSet[256]()
     for i in range(200):
@@ -885,7 +885,7 @@ fn test_bitset_test_all_across_words() raises:
     assert_true(bs.test_range[True, hi=100](), msg="[0,100) still all set")
 
 
-fn test_bitset_test_all_full_and_empty() raises:
+def test_bitset_test_all_full_and_empty() raises:
     var full = BitSet[130]()
     full.set_all()
     assert_true(
@@ -900,7 +900,7 @@ fn test_bitset_test_all_full_and_empty() raises:
     assert_true(empty.test_range[False, lo=0](), msg="empty: all after clear")
 
 
-fn test_bitset_test_all_large_set() raises:
+def test_bitset_test_all_large_set() raises:
     # 2048 bits (32 words) so the interior-word SIMD loop runs several full
     # batches plus a scalar drain regardless of `simd_width_of[Int64]()`
     # (2 on NEON, 8 on AVX-512). The `[0, 650)` span has ~9 interior words.
@@ -923,7 +923,7 @@ fn test_bitset_test_all_large_set() raises:
     assert_true(bs.test_range[True, lo=301](), msg="large: (300,N) still set")
 
 
-fn test_bitset_test_all_large_unset() raises:
+def test_bitset_test_all_large_unset() raises:
     comptime N = 2048
     var bs = BitSet[N]()  # All clear.
 
@@ -943,7 +943,7 @@ fn test_bitset_test_all_large_unset() raises:
     )
 
 
-fn test_bitset_test_all_min_size() raises:
+def test_bitset_test_all_min_size() raises:
     # In a size-1 set the only valid index is 0, so every range around it is
     # empty and therefore vacuously true for all predicates.
     var one = BitSet[1]()
@@ -954,7 +954,7 @@ fn test_bitset_test_all_min_size() raises:
     assert_true(one.test_range[False, lo=1](), msg="size-1: empty after unset")
 
 
-fn test_bitset_resized_from_large_simd() raises:
+def test_bitset_resized_from_large_simd() raises:
     # 31 words (odd) so the copy loop runs full SIMD batches plus a scalar
     # drain on any width; the widen target adds an odd number of zero words so
     # the zero loop also hits a drain.
@@ -994,7 +994,7 @@ fn test_bitset_resized_from_large_simd() raises:
     )
 
 
-fn test_bitset_resized_from_edge_contents() raises:
+def test_bitset_resized_from_edge_contents() raises:
     # Empty source widened stays empty.
     var empty = BitSet[64]()
     var widened_empty = BitSet[256](resized_from=empty, truncate_set_bits=())
@@ -1024,5 +1024,5 @@ fn test_bitset_resized_from_edge_contents() raises:
     )
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -19,6 +19,6 @@
 
 
 # CHECK: argument type 'Bool' does not conform to trait 'Indexer'
-fn main():
+def main():
     var items = List[Int]()
     _ = items[True]

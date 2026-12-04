@@ -108,7 +108,7 @@ from nn.normalization import _rms_norm_warp_tiling_subkernel
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(block_size))
 )
 @__name(t"fused_rope_rmsnorm_{dtype}")
-fn fused_rope_rmsnorm_kernel[
+def fused_rope_rmsnorm_kernel[
     dtype: DType,
     freq_dtype: DType,
     gamma_dtype: DType,
@@ -290,7 +290,7 @@ fn fused_rope_rmsnorm_kernel[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(block_size))
 )
 @__name(t"fused_rope_rmsnorm_quantization_{dtype}_{out_rope_dtype}")
-fn fused_rope_rmsnorm_quantization_kernel[
+def fused_rope_rmsnorm_quantization_kernel[
     dtype: DType,
     freq_dtype: DType,
     gamma_dtype: DType,
@@ -482,7 +482,7 @@ fn fused_rope_rmsnorm_quantization_kernel[
 
 
 @inline(.always)
-fn mla_fused_rope_rmsnorm_quantization[
+def mla_fused_rope_rmsnorm_quantization[
     dtype: DType,
     freq_dtype: DType,
     gamma_dtype: DType,
@@ -610,7 +610,7 @@ fn mla_fused_rope_rmsnorm_quantization[
 # ===-----------------------------------------------------------------------===#
 
 
-fn mla_prefill_branch_fp8[
+def mla_prefill_branch_fp8[
     dtype: DType,
     fp8_dtype: DType,
     fp8_scale_dtype: DType,
@@ -827,7 +827,7 @@ fn mla_prefill_branch_fp8[
     )
 
     @inline(.always)
-    fn input_fn[
+    def input_fn[
         width: Int, alignment: Int
     ](row: Int, col: Int) {var k_latent} -> SIMD[k_latent.dtype, width]:
         return k_latent.load[width=width]((row, col))
@@ -1008,7 +1008,7 @@ fn mla_prefill_branch_fp8[
 
 
 @inline(.always)
-fn quantize_and_bmm_fp8_helper[
+def quantize_and_bmm_fp8_helper[
     dtype: DType,
     c_dtype: DType,
     fp8_dtype: DType,
@@ -1082,7 +1082,7 @@ fn quantize_and_bmm_fp8_helper[
     )
 
     @inline(.always)
-    fn input_fn[
+    def input_fn[
         width: Int, alignment: Int
     ](batch: Int, row: Int, col: Int) {var a} -> SIMD[dtype, width]:
         # First transpose the q_nope tensor from [row, batch, col] to [batch, row, col].
@@ -1130,7 +1130,7 @@ comptime _AMD_SPARSE_MLA_MAX_GATHER_TOKENS = 256
 
 
 @__name(t"amd_sparse_mla_gather_kv_rows_{k_cache_dim}_{rows_per_block}")
-fn _amd_sparse_mla_gather_kv_rows[
+def _amd_sparse_mla_gather_kv_rows[
     CacheT: KVCacheT,
     k_cache_dim: Int,
     rows_per_block: Int,
@@ -1183,7 +1183,7 @@ comptime _AMD_SPARSE_MLA_ROW_VALID_LENGTHS_THREADS = 256
 
 
 @__name("amd_sparse_mla_row_valid_lengths")
-fn _amd_sparse_mla_row_valid_lengths[
+def _amd_sparse_mla_row_valid_lengths[
     BLOCK_SIZE: Int = _AMD_SPARSE_MLA_ROW_VALID_LENGTHS_THREADS,
 ](
     d_indices: UnsafePointer[Int32, MutAnyOrigin],
@@ -1245,7 +1245,7 @@ fn _amd_sparse_mla_row_valid_lengths[
 
 
 @__name("amd_sparse_mla_compact_indices")
-fn _amd_sparse_mla_compact_indices[
+def _amd_sparse_mla_compact_indices[
     BLOCK_SIZE: Int = _AMD_SPARSE_MLA_ROW_VALID_LENGTHS_THREADS,
 ](
     d_indices: UnsafePointer[Int32, MutAnyOrigin],
@@ -1296,7 +1296,7 @@ fn _amd_sparse_mla_compact_indices[
         valid_lengths[row] = UInt32(written)
 
 
-fn mla_decode_branch_fp8[
+def mla_decode_branch_fp8[
     dtype: DType,
     fp8_dtype: DType,
     fp8_scale_dtype: DType,
@@ -1831,7 +1831,7 @@ fn mla_decode_branch_fp8[
 
 
 @inline(.always)
-fn mla_prefill_branch_sparse_fp8[
+def mla_prefill_branch_sparse_fp8[
     dtype: DType,
     fp8_dtype: DType,
     fp8_scale_dtype: DType,
@@ -2214,7 +2214,7 @@ fn mla_prefill_branch_sparse_fp8[
 
 
 @inline(.always)
-fn _sparse_prefill_rows[
+def _sparse_prefill_rows[
     physical_indices: Bool
 ](
     d_indices: OptionalReg[UnsafePointer[Int32, MutAnyOrigin]],
@@ -2231,7 +2231,7 @@ fn _sparse_prefill_rows[
     return d_indices.value()
 
 
-fn mla_graph_takes_decode_branch[
+def mla_graph_takes_decode_branch[
     cache_dtype: DType, num_heads: Int, sparse_mla: Bool = False
 ](max_seq_len: Int) -> Bool:
     """Returns whether `mla_prefill_decode_graph_*` takes its decode branch.
@@ -2254,7 +2254,7 @@ fn mla_graph_takes_decode_branch[
     )
 
 
-fn mla_prefill_decode_graph_fp8[
+def mla_prefill_decode_graph_fp8[
     dtype: DType,
     fp8_dtype: DType,
     fp8_scale_dtype: DType,
@@ -2587,7 +2587,7 @@ fn mla_prefill_decode_graph_fp8[
 
 
 @inline(.always)
-fn convert_bf16_to_fp8_e4m3fn(
+def convert_bf16_to_fp8_e4m3fn(
     input_buffer: TileTensor[mut=False, .bfloat16, ...],
     output_buffer: TileTensor[mut=True, .float8_e4m3fn, ...],
     context: DeviceContext,
@@ -2605,7 +2605,7 @@ fn convert_bf16_to_fp8_e4m3fn(
     ), "Input and output must have the same rank"
 
     @inline(.always)
-    fn convert_kernel[
+    def convert_kernel[
         width: Int, rank: Int, alignment: Int = 1
     ](idx: IndexList[rank]) {var}:
         comptime assert rank == 2 or rank == 3, "rank should be 2 or 3"
@@ -2621,7 +2621,7 @@ fn convert_bf16_to_fp8_e4m3fn(
         DType.bfloat16, target=context.target
     ]()
 
-    fn convert_kernel_unified[
+    def convert_kernel_unified[
         width: Int, alignment: Int = 1
     ](idx: Coord) {var convert_kernel}:
         convert_kernel[width, idx.rank, alignment](coord_to_index_list(idx))
@@ -2658,7 +2658,7 @@ fn convert_bf16_to_fp8_e4m3fn(
 # ===-----------------------------------------------------------------------===#
 
 
-fn mla_prefill_branch_bf16[
+def mla_prefill_branch_bf16[
     collection_t: KVCollectionT,
     //,
     mask_str: StaticString,
@@ -2961,7 +2961,7 @@ fn mla_prefill_branch_bf16[
 # ===-----------------------------------------------------------------------===#
 
 
-fn mla_decode_branch_bf16[
+def mla_decode_branch_bf16[
     collection_t: KVCollectionT,
     //,
     mask_str: StaticString,
@@ -3370,7 +3370,7 @@ fn mla_decode_branch_bf16[
 
 
 @inline(.always)
-fn mla_prefill_branch_sparse_bf16[
+def mla_prefill_branch_sparse_bf16[
     collection_t: KVCollectionT,
     //,
     kv_input_fn: def[width: Int](IndexList[2]) capturing -> SIMD[
@@ -3629,7 +3629,7 @@ fn mla_prefill_branch_sparse_bf16[
 
 
 @inline(.always)
-fn mla_prefill_decode_graph_bf16[
+def mla_prefill_decode_graph_bf16[
     collection_t: KVCollectionT,
     //,
     mask_str: StaticString,

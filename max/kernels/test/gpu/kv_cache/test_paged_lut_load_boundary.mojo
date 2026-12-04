@@ -45,7 +45,7 @@ from kv_cache_test_utils import padded_lut_cols
 comptime _SENTINEL = UInt32(999_999)
 
 
-fn _populate_kernel[
+def _populate_kernel[
     cache_t: KVCacheT,
     BN: Int,
     base_alignment: Int,
@@ -67,7 +67,7 @@ fn _populate_kernel[
         output_ptr[i] = rows.rows[i]
 
 
-fn run_one[
+def run_one[
     dtype: DType,
     kv_params: KVCacheStaticParams,
     page_size: Int,
@@ -213,7 +213,7 @@ fn run_one[
             )
 
 
-fn main() raises:
+def main() raises:
     # Each bazel target picks one `page_size` via `-D page_size=N`; the
     # BN / base_alignment / base_kv_row sweep below covers all
     # production-relevant combinations.

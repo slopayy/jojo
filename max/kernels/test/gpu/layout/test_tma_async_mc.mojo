@@ -34,7 +34,7 @@ from std.testing import assert_equal
 
 # Test loading a single 2d tile.
 @__llvm_arg_metadata(tma_tile, `nvvm.grid_constant`)
-fn test_tma_mcast_load_kernel[
+def test_tma_mcast_load_kernel[
     dtype: DType,
     layout: MixedLayout,
     tile_shape: Coord,
@@ -104,7 +104,7 @@ fn test_tma_mcast_load_kernel[
     copy_sram_to_dram[thread_layout](dst_tile, tile)
 
 
-fn test_tma_multicast_load_row_major[
+def test_tma_multicast_load_row_major[
     src_layout: MixedLayout,
     tile_layout: MixedLayout,
     dst_layout: MixedLayout,
@@ -171,7 +171,7 @@ fn test_tma_multicast_load_row_major[
 
 # Test loading a single 2d tile.
 @__llvm_arg_metadata(tma_tile, `nvvm.grid_constant`)
-fn test_tma_sliced_multicast_load_kernel[
+def test_tma_sliced_multicast_load_kernel[
     dtype: DType,
     layout: MixedLayout,
     tile_layout: MixedLayout,
@@ -243,7 +243,7 @@ fn test_tma_sliced_multicast_load_kernel[
     copy_sram_to_dram[thread_layout](dst_tile, tile)
 
 
-fn test_tma_sliced_multicast_load_row_major[
+def test_tma_sliced_multicast_load_row_major[
     src_layout: MixedLayout,
     tile_layout: MixedLayout,
     dst_layout: MixedLayout,
@@ -304,7 +304,7 @@ fn test_tma_sliced_multicast_load_row_major[
     _ = dst^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         print("test_tma_multicast_load_row_major")
         test_tma_multicast_load_row_major[

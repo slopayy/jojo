@@ -20,68 +20,68 @@ struct Point(Writable):
     var x: Int
     var y: Int
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(t"({self.x}, {self.y})")
 
 
-fn test_basic_tstring() raises:
+def test_basic_tstring() raises:
     assert_equal(String(t"Hello, World!"), "Hello, World!")
 
 
-fn test_single_interpolation() raises:
+def test_single_interpolation() raises:
     var name = "Alice"
     assert_equal(String(t"Hello, {name}!"), "Hello, Alice!")
 
 
-fn test_multiple_interpolations() raises:
+def test_multiple_interpolations() raises:
     var x = 10
     var y = 20
     assert_equal(String(t"{x} + {y} = {x + y}"), "10 + 20 = 30")
 
 
-fn test_expression_interpolation() raises:
+def test_expression_interpolation() raises:
     assert_equal(String(t"Result: {2 * 3 + 1}"), "Result: 7")
 
 
-fn test_empty_tstring() raises:
+def test_empty_tstring() raises:
     var s = t""
     assert_equal(String(s), "")
 
 
-fn test_tstring_only_expression() raises:
+def test_tstring_only_expression() raises:
     assert_equal(String(t"{42}"), "42")
 
 
-fn test_escaped_braces() raises:
+def test_escaped_braces() raises:
     assert_equal(String(t"Use {{braces}} like this"), "Use {braces} like this")
 
 
-fn test_mixed_escaped_and_interpolation() raises:
+def test_mixed_escaped_and_interpolation() raises:
     var value = 123
     assert_equal(
         String(t"The value {{value}} = {value}"), "The value {value} = 123"
     )
 
 
-fn test_deeply_nested_escape_braces() raises:
+def test_deeply_nested_escape_braces() raises:
     var x = 42
     assert_equal(String(t"{{{{{x}}}}}"), "{{42}}")
 
 
-fn test_adjacent_interpolations() raises:
+def test_adjacent_interpolations() raises:
     var a = "A"
     var b = "B"
     var c = "C"
     assert_equal(String(t"{a}{b}{c}"), "ABC")
 
 
-fn test_boolean_interpolation() raises:
+def test_boolean_interpolation() raises:
     assert_equal(
         String(t"True: {True}, False: {False}"), "True: True, False: False"
     )
 
 
-fn test_integer_interpolation() raises:
+def test_integer_interpolation() raises:
     var i8 = Int8(127)
     var i16 = Int16(32767)
     var i32 = Int32(2147483647)
@@ -92,61 +92,61 @@ fn test_integer_interpolation() raises:
     assert_equal(String(t"Int64: {i64}"), "Int64: 9223372036854775807")
 
 
-fn test_string_interpolation() raises:
+def test_string_interpolation() raises:
     var msg = "world"
     # TODO(KGEN): Same bug as test_single_interpolation
     assert_equal(String(t"Hello, {msg}"), "Hello, world")
 
 
-fn test_writable_type() raises:
+def test_writable_type() raises:
     var p = Point(10, 20)
     assert_equal(String(t"Point: {p}"), "Point: (10, 20)")
 
 
-fn test_nested_expressions() raises:
+def test_nested_expressions() raises:
     var x = 10
     var y = 5
     assert_equal(String(t"Calc: {(x + y) * 2}"), "Calc: 30")
 
 
-fn test_multiple_same_variable() raises:
+def test_multiple_same_variable() raises:
     var num = 5
     assert_equal(String(t"{num} * {num} = {num * num}"), "5 * 5 = 25")
 
 
-fn test_complex_expression() raises:
+def test_complex_expression() raises:
     var a = 2
     var b = 3
     var c = 4
     assert_equal(String(t"Result: {a * b * c + b * 2 + a * 5}"), "Result: 40")
 
 
-fn test_tstring_in_variable() raises:
+def test_tstring_in_variable() raises:
     var x = 100
     var message = t"The value is {x}"
     assert_equal(String(message), "The value is 100")
 
 
-fn test_method_calls() raises:
+def test_method_calls() raises:
     var s = String("hello")
     assert_equal(String(t"Uppercase: {s.upper()}"), "Uppercase: HELLO")
     assert_equal(String(t"Length: {s.byte_length()}"), "Length: 5")
 
 
-fn test_list_subscripting() raises:
+def test_list_subscripting() raises:
     var numbers = [10, 20, 30, 40, 50]
     assert_equal(String(t"First: {numbers[0]}"), "First: 10")
     assert_equal(String(t"Third: {numbers[2]}"), "Third: 30")
     assert_equal(String(t"Last: {numbers[4]}"), "Last: 50")
 
 
-fn test_attribute_access() raises:
+def test_attribute_access() raises:
     var p = Point(15, 25)
     assert_equal(String(t"X coordinate: {p.x}"), "X coordinate: 15")
     assert_equal(String(t"Y coordinate: {p.y}"), "Y coordinate: 25")
 
 
-fn test_chained_method_calls() raises:
+def test_chained_method_calls() raises:
     var text = String("  hello world  ")
     assert_equal(
         String(t"Stripped and upper: {text.strip().upper()}"),
@@ -154,7 +154,7 @@ fn test_chained_method_calls() raises:
     )
 
 
-fn test_subscript_with_expression() raises:
+def test_subscript_with_expression() raises:
     var data = [100, 200, 300, 400]
     var index = 2
     assert_equal(
@@ -167,13 +167,13 @@ fn test_subscript_with_expression() raises:
     )
 
 
-fn test_method_on_literal() raises:
+def test_method_on_literal() raises:
     assert_equal(
         String(t"Upper case: {String('mojo').upper()}"), "Upper case: MOJO"
     )
 
 
-fn test_complex_nested_expression() raises:
+def test_complex_nested_expression() raises:
     var values = [5, 10, 15, 20]
     var multiplier = 3
     assert_equal(
@@ -182,21 +182,21 @@ fn test_complex_nested_expression() raises:
     )
 
 
-fn test_conditional_expression() raises:
+def test_conditional_expression() raises:
     var x = 10
     var y = 20
     var max_val = x if x > y else y
     assert_equal(String(t"Maximum: {max_val}"), "Maximum: 20")
 
 
-fn test_comparison_in_interpolation() raises:
+def test_comparison_in_interpolation() raises:
     var a = 5
     var b = 10
     assert_equal(String(t"{a} < {b}: {a < b}"), "5 < 10: True")
     assert_equal(String(t"{a} > {b}: {a > b}"), "5 > 10: False")
 
 
-fn test_arithmetic_with_subscript() raises:
+def test_arithmetic_with_subscript() raises:
     var nums = [2, 4, 6, 8]
     assert_equal(
         String(t"Sum of first two: {nums[0] + nums[1]}"), "Sum of first two: 6"
@@ -207,60 +207,60 @@ fn test_arithmetic_with_subscript() raises:
     )
 
 
-fn test_string_method_with_args() raises:
+def test_string_method_with_args() raises:
     var text = String("hello-world-test")
     assert_equal(
         String(t"Split count: {len(text.split('-'))}"), "Split count: 3"
     )
 
 
-fn test_type_conversion_in_interpolation() raises:
+def test_type_conversion_in_interpolation() raises:
     var num = 42
     var float_num = Float64(num)
     assert_equal(String(t"As float: {float_num}"), "As float: 42.0")
 
 
-fn test_same_quote_nested_string_double() raises:
+def test_same_quote_nested_string_double() raises:
     assert_equal(String(t"hello {"world"}"), "hello world")
 
 
-fn test_same_quote_nested_string_single() raises:
+def test_same_quote_nested_string_single() raises:
     assert_equal(String(t'hello {'world'}'), "hello world")
 
 
-fn test_same_quote_multiple_nested() raises:
+def test_same_quote_multiple_nested() raises:
     assert_equal(String(t"a {"b"} c {"d"}"), "a b c d")
 
 
-fn test_same_quote_triple_quoted() raises:
+def test_same_quote_triple_quoted() raises:
     assert_equal(String(t"""hello {"world"}"""), "hello world")
 
 
-fn test_mixed_quotes_double_outer() raises:
+def test_mixed_quotes_double_outer() raises:
     assert_equal(String(t"outer {'inner'}"), "outer inner")
 
 
-fn test_mixed_quotes_single_outer() raises:
+def test_mixed_quotes_single_outer() raises:
     assert_equal(String(t'outer {"inner"}'), "outer inner")
 
 
-fn test_nested_string_with_expression() raises:
+def test_nested_string_with_expression() raises:
     var count = 5
     assert_equal(String(t"Found {"item"} {count} times"), "Found item 5 times")
 
 
-fn test_escaped_quote_in_nested_string() raises:
+def test_escaped_quote_in_nested_string() raises:
     assert_equal(String(t'test {"say \"hello\""}'), 'test say "hello"')
 
 
-fn test_mutating_tsring_interpolated_value_before_written() raises:
+def test_mutating_tsring_interpolated_value_before_written() raises:
     var x = "C++"
     var s = t"{x} is the best language"
     x = "Mojo"
     assert_equal(String(s), "Mojo is the best language")
 
 
-fn test_materialized_value_in_tstring() raises:
+def test_materialized_value_in_tstring() raises:
     comptime world = "World"
     assert_equal(String(t"Hello {world}"), "Hello World")
 
@@ -270,22 +270,22 @@ fn test_materialized_value_in_tstring() raises:
 # =============================================================================
 
 
-fn test_nested_tstring_different_quotes() raises:
+def test_nested_tstring_different_quotes() raises:
     var x = 10
     assert_equal(String(t"Outer: {t'Inner: {x}'}"), "Outer: Inner: 10")
 
 
-fn test_nested_tstring_same_quote_double() raises:
+def test_nested_tstring_same_quote_double() raises:
     var value = 42
     assert_equal(String(t"Result: {t"{value}"}"), "Result: 42")
 
 
-fn test_nested_tstring_same_quote_single() raises:
+def test_nested_tstring_same_quote_single() raises:
     var num = 99
     assert_equal(String(t'Value: {t'{num}'}'), "Value: 99")
 
 
-fn test_nested_tstring_multiple() raises:
+def test_nested_tstring_multiple() raises:
     var a = 1
     var b = 2
     assert_equal(
@@ -293,7 +293,7 @@ fn test_nested_tstring_multiple() raises:
     )
 
 
-fn test_nested_tstring_triple_level() raises:
+def test_nested_tstring_triple_level() raises:
     var val = 7
     assert_equal(
         String(t"L1: {t'L2: {t"L3: {val}"}'}"),
@@ -301,7 +301,7 @@ fn test_nested_tstring_triple_level() raises:
     )
 
 
-fn test_nested_tstring_triple_level_same_quotes() raises:
+def test_nested_tstring_triple_level_same_quotes() raises:
     var n = 3
     assert_equal(
         String(t"A {t"B {t"C {n}"}"}"),
@@ -309,18 +309,18 @@ fn test_nested_tstring_triple_level_same_quotes() raises:
     )
 
 
-fn test_nested_tstring_with_expression() raises:
+def test_nested_tstring_with_expression() raises:
     var x = 5
     assert_equal(String(t"Double: {t'{x * 2}'}"), "Double: 10")
 
 
-fn test_nested_tstring_adjacent() raises:
+def test_nested_tstring_adjacent() raises:
     var a = 1
     var b = 2
     assert_equal(String(t"{t'{a}'}{t'{b}'}"), "12")
 
 
-fn test_nested_tstring_with_escaped_braces() raises:
+def test_nested_tstring_with_escaped_braces() raises:
     var x = 10
     assert_equal(
         String(t"Outer {{brace}} {t'Inner {x}'}"),
@@ -328,7 +328,7 @@ fn test_nested_tstring_with_escaped_braces() raises:
     )
 
 
-fn test_nested_tstring_both_escaped_braces() raises:
+def test_nested_tstring_both_escaped_braces() raises:
     var y = 20
     assert_equal(
         String(t"Out {{1}} {t'In {{2}} {y}'}"),
@@ -336,39 +336,39 @@ fn test_nested_tstring_both_escaped_braces() raises:
     )
 
 
-fn test_nested_tstring_empty_outer() raises:
+def test_nested_tstring_empty_outer() raises:
     var x = 123
     assert_equal(String(t"{t'{x}'}"), "123")
 
 
-fn test_tstring_with_escape_character() raises:
+def test_tstring_with_escape_character() raises:
     var x = 123
     assert_equal(String(t"abc\t{x}"), "abc\t123")
 
 
-fn test_tstring_with_newline_escape() raises:
+def test_tstring_with_newline_escape() raises:
     var val = 42
     assert_equal(String(t"line1\n{val}"), "line1\n42")
 
 
-fn test_tstring_with_multiple_escapes() raises:
+def test_tstring_with_multiple_escapes() raises:
     var num = 99
     assert_equal(
         String(t"tab\there\nnewline\r{num}\t"), "tab\there\nnewline\r99\t"
     )
 
 
-fn test_tstring_with_punctuation_at_end() raises:
+def test_tstring_with_punctuation_at_end() raises:
     var x = 10
     assert_equal(String(t"value: {x}!"), "value: 10!")
 
 
-fn test_tstring_with_backslash_escape() raises:
+def test_tstring_with_backslash_escape() raises:
     var x = 10
     assert_equal(String(t"path\\to\\{x}"), "path\\to\\10")
 
 
-fn test_tstring_concatenation() raises:
+def test_tstring_concatenation() raises:
     var x = 10
     var y = 20
     # fmt: off
@@ -376,7 +376,7 @@ fn test_tstring_concatenation() raises:
     # fmt: on
 
 
-fn test_tstring_multiline_concatenation() raises:
+def test_tstring_multiline_concatenation() raises:
     var x = 10
     var y = 20
     # fmt: off
@@ -398,36 +398,36 @@ fn test_tstring_multiline_concatenation() raises:
 # =============================================================================
 
 
-fn test_raw_tstring_basic() raises:
+def test_raw_tstring_basic() raises:
     assert_equal(String(rt"Hello, World!"), "Hello, World!")
 
 
-fn test_raw_tstring_backslash_n_literal() raises:
+def test_raw_tstring_backslash_n_literal() raises:
     var name = "Alice"
     assert_equal(String(rt"Hello\n{name}"), r"Hello\nAlice")
 
 
-fn test_raw_tstring_backslash_t_literal() raises:
+def test_raw_tstring_backslash_t_literal() raises:
     var x = 42
     assert_equal(String(rt"value\t{x}"), r"value\t42")
 
 
-fn test_raw_tstring_interpolation() raises:
+def test_raw_tstring_interpolation() raises:
     var x = 10
     var y = 20
     assert_equal(String(rt"{x} + {y} = {x + y}"), "10 + 20 = 30")
 
 
-fn test_raw_tstring_backslash_path() raises:
+def test_raw_tstring_backslash_path() raises:
     var name = "docs"
     assert_equal(String(rt"C:\Users\{name}"), r"C:\Users\docs")
 
 
-fn test_raw_tstring_escaped_braces() raises:
+def test_raw_tstring_escaped_braces() raises:
     assert_equal(String(rt"Use {{braces}} like this"), "Use {braces} like this")
 
 
-fn test_raw_tstring_mixed_escaped_and_interpolation() raises:
+def test_raw_tstring_mixed_escaped_and_interpolation() raises:
     var value = 123
     assert_equal(
         String(rt"The value {{value}} = {value}"),
@@ -435,22 +435,22 @@ fn test_raw_tstring_mixed_escaped_and_interpolation() raises:
     )
 
 
-fn test_raw_tstring_hex_escape_literal() raises:
+def test_raw_tstring_hex_escape_literal() raises:
     var x = 1
     assert_equal(String(rt"A\x42{x}"), r"A\x421")
 
 
-fn test_raw_tstring_double_backslash() raises:
+def test_raw_tstring_double_backslash() raises:
     var x = 1
     assert_equal(String(rt"AB\\{x}"), r"AB\\1")
 
 
-fn test_raw_tstring_tr_prefix() raises:
+def test_raw_tstring_tr_prefix() raises:
     var name = "world"
     assert_equal(String(rt"Hello\n{name}"), r"Hello\nworld")
 
 
-fn test_raw_tstring_prefix_variants() raises:
+def test_raw_tstring_prefix_variants() raises:
     var x = 1
     # fmt: off
     assert_equal(String(rt"v{x}"), "v1")
@@ -464,21 +464,21 @@ fn test_raw_tstring_prefix_variants() raises:
     # fmt: on
 
 
-fn test_raw_tstring_empty() raises:
+def test_raw_tstring_empty() raises:
     assert_equal(String(rt""), "")
 
 
-fn test_raw_tstring_only_expression() raises:
+def test_raw_tstring_only_expression() raises:
     assert_equal(String(rt"{42}"), "42")
 
 
-fn test_raw_tstring_adjacent_interpolations() raises:
+def test_raw_tstring_adjacent_interpolations() raises:
     var a = "A"
     var b = "B"
     assert_equal(String(rt"{a}{b}"), "AB")
 
 
-fn test_raw_tstring_triple_quoted() raises:
+def test_raw_tstring_triple_quoted() raises:
     var x = 42
     assert_equal(
         String(rt"""raw\n{x}"""),
@@ -486,19 +486,19 @@ fn test_raw_tstring_triple_quoted() raises:
     )
 
 
-fn test_raw_tstring_vs_regular_tstring() raises:
+def test_raw_tstring_vs_regular_tstring() raises:
     # Verify raw and regular t-strings differ on escape handling
     var x = 1
     assert_equal(String(t"tab\there{x}"), "tab\there1")
     assert_equal(String(rt"tab\there{x}"), r"tab\there1")
 
 
-fn test_raw_tstring_nested_in_tstring() raises:
+def test_raw_tstring_nested_in_tstring() raises:
     var x = 42
     assert_equal(String(t"outer {rt'raw\n{x}'}"), r"outer raw\n42")
 
 
-fn test_raw_tstring_multiline_concatenation() raises:
+def test_raw_tstring_multiline_concatenation() raises:
     var x = 10
     var y = 20
     # fmt: off
@@ -511,7 +511,7 @@ fn test_raw_tstring_multiline_concatenation() raises:
     assert_equal(String(tstring), r"raw\n10 also raw\t20 end")
 
 
-fn test_raw_tstring_mixed_concat_raw_then_cooked() raises:
+def test_raw_tstring_mixed_concat_raw_then_cooked() raises:
     var x = 42
     # fmt: off
     var tstring = (
@@ -522,7 +522,7 @@ fn test_raw_tstring_mixed_concat_raw_then_cooked() raises:
     assert_equal(String(tstring), r"raw\n" + "42 cooked\n42")
 
 
-fn test_raw_tstring_mixed_concat_cooked_then_raw() raises:
+def test_raw_tstring_mixed_concat_cooked_then_raw() raises:
     var x = 42
     # fmt: off
     var tstring = (
@@ -533,7 +533,7 @@ fn test_raw_tstring_mixed_concat_cooked_then_raw() raises:
     assert_equal(String(tstring), "cooked\n42" + r" raw\n42")
 
 
-fn test_raw_tstring_mixed_concat_three_way() raises:
+def test_raw_tstring_mixed_concat_three_way() raises:
     var x = 1
     # fmt: off
     var tstring = (
@@ -545,7 +545,7 @@ fn test_raw_tstring_mixed_concat_three_way() raises:
     assert_equal(String(tstring), "cooked\t1" + r" raw\t" + "1 cooked\t1")
 
 
-fn test_raw_tstring_in_tstring() raises:
+def test_raw_tstring_in_tstring() raises:
     var x = 42
     var tstring = t"hello \t{x}, {rt"world \t{x}"}"
     assert_equal(String(tstring), "hello \t42, " + r"world \t42")
@@ -556,7 +556,7 @@ fn test_raw_tstring_in_tstring() raises:
 # =============================================================================
 
 
-fn _encode(*strings: String) -> List[Byte]:
+def _encode(*strings: String) -> List[Byte]:
     var result = List[Byte]()
     for i in range(len(strings)):
         for byte in strings[i].as_bytes():
@@ -565,35 +565,35 @@ fn _encode(*strings: String) -> List[Byte]:
     return result^
 
 
-fn _encode_format_string_to_list(format: StaticString) -> List[Byte]:
+def _encode_format_string_to_list(format: StaticString) -> List[Byte]:
     var result = List[Byte]()
 
-    fn append(byte: Byte) {mut}:
+    def append(byte: Byte) {mut}:
         result.append(byte)
 
     _encode_format_string(format, append)
     return result^
 
 
-fn test_encode_plain_text() raises:
+def test_encode_plain_text() raises:
     var got = _encode_format_string_to_list("Hello!")
     var want = _encode("Hello!")
     assert_equal(got, want)
 
 
-fn test_encode_empty_string() raises:
+def test_encode_empty_string() raises:
     # "" -> "\0"
     assert_equal(_encode_format_string_to_list(""), _encode(""))
 
 
-fn test_encode_single_replacement() raises:
+def test_encode_single_replacement() raises:
     # "Hello, {}!" -> "Hello, \0!\0"
     assert_equal(
         _encode_format_string_to_list("Hello, {}!"), _encode("Hello, ", "!")
     )
 
 
-fn test_encode_multiple_replacements() raises:
+def test_encode_multiple_replacements() raises:
     # "{} + {} = {}" -> "\0 + \0 = \0\0"
     assert_equal(
         _encode_format_string_to_list("{} + {} = {}"),
@@ -601,14 +601,14 @@ fn test_encode_multiple_replacements() raises:
     )
 
 
-fn test_encode_escaped_braces() raises:
+def test_encode_escaped_braces() raises:
     # "{{braces}}" -> "{braces}\0"
     assert_equal(
         _encode_format_string_to_list("{{braces}}"), _encode("{braces}")
     )
 
 
-fn test_encode_blog_post_example() raises:
+def test_encode_blog_post_example() raises:
     # "Hello, {}, {{I'm}} {}!" -> "Hello, \0, {I'm} \0!\0"
     assert_equal(
         _encode_format_string_to_list("Hello, {}, {{I'm}} {}!"),
@@ -616,48 +616,48 @@ fn test_encode_blog_post_example() raises:
     )
 
 
-fn test_encode_only_replacement_field() raises:
+def test_encode_only_replacement_field() raises:
     # "{}" -> "\0\0"
     assert_equal(_encode_format_string_to_list("{}"), _encode("", ""))
 
 
-fn test_encode_adjacent_replacements() raises:
+def test_encode_adjacent_replacements() raises:
     # "{}{}{}" -> "\0\0\0\0"
     assert_equal(
         _encode_format_string_to_list("{}{}{}"), _encode("", "", "", "")
     )
 
 
-fn test_encode_only_escaped_braces() raises:
+def test_encode_only_escaped_braces() raises:
     # "{{}}" -> "{}\0"
     assert_equal(_encode_format_string_to_list("{{}}"), _encode("{}"))
 
 
-fn test_encode_adjacent_escaped_braces() raises:
+def test_encode_adjacent_escaped_braces() raises:
     # "{{}}{{}}" -> "{}{}\0"
     assert_equal(_encode_format_string_to_list("{{}}{{}}"), _encode("{}{}"))
 
 
-fn test_encode_deeply_nested_escaped_braces() raises:
+def test_encode_deeply_nested_escaped_braces() raises:
     # "{{{{{}}}}}" -> "{{" + NUL (from {}) + "}}\0"
     assert_equal(
         _encode_format_string_to_list("{{{{{}}}}}"), _encode("{{", "}}")
     )
 
 
-fn test_encode_escaped_braces_adjacent_to_replacement() raises:
+def test_encode_escaped_braces_adjacent_to_replacement() raises:
     # "{{}}{}{{}}": escaped pair + replacement + escaped pair -> "{}\0{}\0"
     assert_equal(
         _encode_format_string_to_list("{{}}{}{{}}"), _encode("{}", "{}")
     )
 
 
-fn test_encode_replacement_at_start() raises:
+def test_encode_replacement_at_start() raises:
     # "{}tail" -> "\0tail\0"
     assert_equal(_encode_format_string_to_list("{}tail"), _encode("", "tail"))
 
 
-fn test_encode_replacement_at_end() raises:
+def test_encode_replacement_at_end() raises:
     # "head{}" -> "head\0\0"
     assert_equal(_encode_format_string_to_list("head{}"), _encode("head", ""))
 
@@ -677,7 +677,7 @@ fn test_encode_replacement_at_end() raises:
 #             _ = _encode_format_string(invalid)
 
 
-fn test_captures_by_reference() raises:
+def test_captures_by_reference() raises:
     # Register-passable types are the regression: the ABI may pass them by
     # value, so a t-string that captures inside `__make_tstring` sees a copy.
     var small = 42
@@ -688,7 +688,7 @@ fn test_captures_by_reference() raises:
     assert_equal(String(template), "99 after")
 
 
-fn test_interpolated_temporaries_outlive_the_expression() raises:
+def test_interpolated_temporaries_outlive_the_expression() raises:
     var base = 40
     var template = t"{base + 2} {String('temp') + String('orary')}"
     # Give any dead stack slot a chance to be reused before reading `template`.
@@ -697,5 +697,5 @@ fn test_interpolated_temporaries_outlive_the_expression() raises:
     assert_equal(scribble, "0123456789012345678901234567890123456789")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -44,15 +44,15 @@ struct MLAMaskType(TrivialRegisterPassable):
     comptime NO_MASK = Self(0)
     comptime CAUSAL = Self(1)
 
-    fn __eq__(self, rhs: Self) -> Bool:
+    def __eq__(self, rhs: Self) -> Bool:
         return self.value == rhs.value
 
-    fn __ne__(self, rhs: Self) -> Bool:
+    def __ne__(self, rhs: Self) -> Bool:
         return self.value != rhs.value
 
 
 @inline(.always)
-fn host_cast_k_fp8_to_bf16[
+def host_cast_k_fp8_to_bf16[
     kv_fp8_t: DType,
     k_bf16_t: DType,
 ](
@@ -76,14 +76,14 @@ fn host_cast_k_fp8_to_bf16[
                     ].cast[k_bf16_t]()
 
 
-fn is_benchmark() -> Bool:
+def is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark" or arg == "-benchmark":
             return True
     return False
 
 
-fn test[
+def test[
     mla_mask_type: MLAMaskType,
     q_type: DType,
     kv_type: DType,
@@ -187,7 +187,7 @@ fn test[
     var scalar_args_buf_tt = mla_args.gpu_tile_tensor()
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext,
     ) raises {var q_tt, var k_tt, var out_tt, var scalar_args_buf_tt, imm}:
         comptime if mla_mask_type == MLAMaskType.CAUSAL:
@@ -334,7 +334,7 @@ fn test[
     _ = output_device_ptr
 
 
-fn test_decoding[
+def test_decoding[
     batch_size: Int,
     mla_mask_type: MLAMaskType,
     split_k: Bool = False,
@@ -383,7 +383,7 @@ fn test_decoding[
     ](seq_len, num_keys, ctx, use_index_input=use_index_input)
 
 
-fn test_decoding_partial_head_group[
+def test_decoding_partial_head_group[
     batch_size: Int,
     mla_mask_type: MLAMaskType,
     split_k: Bool = False,
@@ -413,7 +413,7 @@ fn test_decoding_partial_head_group[
         ](seq_len, num_keys, ctx, use_index_input=use_index_input)
 
 
-fn test_decoding_k3_head_counts[
+def test_decoding_k3_head_counts[
     batch_size: Int,
     mla_mask_type: MLAMaskType,
     split_k: Bool = False,
@@ -450,7 +450,7 @@ fn test_decoding_k3_head_counts[
         ](seq_len, num_keys, ctx)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime if ctx.target.is_nvidia_gpu() and _is_sm10x_gpu(
             ctx.default_device_info

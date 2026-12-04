@@ -20,7 +20,7 @@ from nn.resize import (
 from std.testing import assert_almost_equal, assert_equal, TestSuite
 
 
-fn test_resize_linear_gpu_upsample() raises:
+def test_resize_linear_gpu_upsample() raises:
     """Upsamples 2x2 to 4x4 with half_pixel on the GPU.
 
     Mirrors the CPU test_upsample_sizes_linear fixture: torch reference
@@ -79,7 +79,7 @@ fn test_resize_linear_gpu_upsample() raises:
             )
 
 
-fn test_resize_linear_gpu_upsample_float16() raises:
+def test_resize_linear_gpu_upsample_float16() raises:
     """Upsamples the 2x2->4x4 fixture at float16.
 
     The kernel accumulates in float32 and narrows on store, so these
@@ -135,7 +135,7 @@ fn test_resize_linear_gpu_upsample_float16() raises:
             assert_equal(output_host[i], Float16(expected[i]))
 
 
-fn test_resize_linear_gpu_downsample_antialias() raises:
+def test_resize_linear_gpu_downsample_antialias() raises:
     """Downsamples 4x4 to 2x2 with half_pixel and antialias on the GPU.
 
     Mirrors the CPU test_downsample_sizes_linear_antialias fixture:
@@ -174,7 +174,7 @@ fn test_resize_linear_gpu_downsample_antialias() raises:
             )
 
 
-fn test_resize_linear_gpu_two_axis_pass() raises:
+def test_resize_linear_gpu_two_axis_pass() raises:
     """Resizes two axes at different scales: 2x2 to 4x6.
 
     The height and width passes run through one scratch buffer in turn;
@@ -239,7 +239,7 @@ fn test_resize_linear_gpu_two_axis_pass() raises:
             )
 
 
-fn test_resize_linear_gpu_same_shape_copies() raises:
+def test_resize_linear_gpu_same_shape_copies() raises:
     """An unchanged shape takes the elementwise copy path, which must write."""
 
     comptime layout = row_major[1, 2, 3, 4]()
@@ -270,7 +270,7 @@ fn test_resize_linear_gpu_same_shape_copies() raises:
             assert_equal(output_host[i], Float32(i))
 
 
-fn main() raises:
+def main() raises:
     var suite = TestSuite()
     suite.test[test_resize_linear_gpu_upsample]()
     suite.test[test_resize_linear_gpu_upsample_float16]()

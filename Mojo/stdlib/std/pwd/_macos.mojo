@@ -34,7 +34,7 @@ struct _C_Passwd(TrivialRegisterPassable):
     var pw_expire: time_t  # Always 0
 
 
-fn _build_pw_struct(passwd_ptr: ImmPointer[_C_Passwd, _]) -> Passwd:
+def _build_pw_struct(passwd_ptr: ImmPointer[_C_Passwd, _]) -> Passwd:
     var c_pwuid = passwd_ptr[]
     var passwd = Passwd(
         pw_name=String(unsafe_from_utf8_ptr=c_pwuid.pw_name),
@@ -48,7 +48,7 @@ fn _build_pw_struct(passwd_ptr: ImmPointer[_C_Passwd, _]) -> Passwd:
     return passwd^
 
 
-fn _getpw_macos(uid: UInt32) raises -> Passwd:
+def _getpw_macos(uid: UInt32) raises -> Passwd:
     var passwd_ptr = external_call[
         "getpwuid", OptionalPointer[_C_Passwd, UntrackedOrigin[mut=True]]
     ](uid)
@@ -58,7 +58,7 @@ fn _getpw_macos(uid: UInt32) raises -> Passwd:
         raise Error("user ID not found in the password database: ", uid)
 
 
-fn _getpw_macos(var name: String) raises -> Passwd:
+def _getpw_macos(var name: String) raises -> Passwd:
     var passwd_ptr = external_call[
         "getpwnam", OptionalPointer[_C_Passwd, UntrackedOrigin[mut=True]]
     ](name.as_c_string_span())

@@ -24,7 +24,7 @@ from std.testing import assert_equal
 from shmem import *
 
 
-fn simple_shift_kernel(destination: Pointer[Int32, MutAnyOrigin]):
+def simple_shift_kernel(destination: Pointer[Int32, MutAnyOrigin]):
     var mype = shmem_my_pe()
     var npes = shmem_n_pes()
     var peer = (mype + 1) % npes
@@ -34,7 +34,7 @@ fn simple_shift_kernel(destination: Pointer[Int32, MutAnyOrigin]):
 
 
 # Must have this signature to use `shmem_launch`
-fn simple_shift(ctx: SHMEMContext) raises:
+def simple_shift(ctx: SHMEMContext) raises:
     # Set up buffers to test devices are communicating with the correct IDs
     var target_device = ctx.enqueue_create_buffer[.int32](1)
     var target_host = alloc[Int32](1)
@@ -55,5 +55,5 @@ fn simple_shift(ctx: SHMEMContext) raises:
     assert_equal(target_host[0], expected_peer)
 
 
-fn main() raises:
+def main() raises:
     shmem_launch[simple_shift]()

@@ -25,7 +25,7 @@ from nn.attention.mha_mask import MASK_VALUE, NullMask
 from nn.attention.mha_utils import FlashAttentionAlgorithm, MHAConfig
 
 
-fn test_dense_materialized_mask[dtype: DType, mask_rank: Int]() raises:
+def test_dense_materialized_mask[dtype: DType, mask_rank: Int]() raises:
     comptime batch_size = 2
     comptime seq_len = 5
     comptime num_heads = 2
@@ -160,7 +160,7 @@ fn test_dense_materialized_mask[dtype: DType, mask_rank: Int]() raises:
                     )
 
 
-fn test_ragged_rejects_strided_offsets() raises:
+def test_ragged_rejects_strided_offsets() raises:
     var ctx = DeviceContext()
     comptime config = MHAConfig[.float16](
         1,
@@ -208,7 +208,7 @@ fn test_ragged_rejects_strided_offsets() raises:
         assert_equal(output_host[0, 0, d], Float16(-17))
 
 
-fn main() raises:
+def main() raises:
     test_dense_materialized_mask[.float16, 3]()
     test_dense_materialized_mask[.float16, 4]()
     test_dense_materialized_mask[.bfloat16, 3]()

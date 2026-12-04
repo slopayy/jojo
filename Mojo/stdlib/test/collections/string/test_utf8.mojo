@@ -103,21 +103,21 @@ comptime BAD_SEQUENCES: List[List[Byte]] = [
 # ===----------------------------------------------------------------------=== #
 
 
-fn validate_utf8[span: Span[Byte, _]]() raises -> Bool:
+def validate_utf8[span: Span[Byte, _]]() raises -> Bool:
     comptime comp_time = _is_valid_utf8_comptime(span)
     var runtime = _is_valid_utf8_runtime(span)
     assert_equal(comp_time, runtime)
     return comp_time
 
 
-fn validate_utf8(span: Span[Byte, _]) raises -> Bool:
+def validate_utf8(span: Span[Byte, _]) raises -> Bool:
     var comp_time = _is_valid_utf8_comptime(span)
     var runtime = _is_valid_utf8_runtime(span)
     assert_equal(comp_time, runtime)
     return comp_time
 
 
-fn test_utf8_validation() raises:
+def test_utf8_validation() raises:
     comptime text = """Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam
     varius tellus quis tincidunt dictum. Donec eros orci, ultricies ac metus non
     , rutrum faucibus neque. Nunc ultricies turpis ut lacus consequat dapibus.
@@ -198,17 +198,17 @@ fn test_utf8_validation() raises:
         assert_false(validate_utf8[negative[i]]())
 
 
-fn test_good_utf8_sequences() raises:
+def test_good_utf8_sequences() raises:
     comptime for i in range(len(GOOD_SEQUENCES)):
         assert_true(validate_utf8[GOOD_SEQUENCES[i]]())
 
 
-fn test_bad_utf8_sequences() raises:
+def test_bad_utf8_sequences() raises:
     comptime for i in range(len(BAD_SEQUENCES)):
         assert_false(validate_utf8[BAD_SEQUENCES[i]]())
 
 
-fn test_stringslice_from_utf8() raises:
+def test_stringslice_from_utf8() raises:
     for sequence in materialize[GOOD_SEQUENCES]():
         _ = StringSlice(from_utf8=Span(sequence))
 
@@ -217,7 +217,7 @@ fn test_stringslice_from_utf8() raises:
             _ = StringSlice(from_utf8=Span(sequence))
 
 
-fn test_combination_good_utf8_sequences() raises:
+def test_combination_good_utf8_sequences() raises:
     # any combination of good sequences should be good
     var good_sequence = materialize[GOOD_SEQUENCES]()
     for i in range(0, len(good_sequence)):
@@ -226,7 +226,7 @@ fn test_combination_good_utf8_sequences() raises:
             assert_true(validate_utf8(Span(sequence)))
 
 
-fn test_combination_bad_utf8_sequences() raises:
+def test_combination_bad_utf8_sequences() raises:
     # any combination of bad sequences should be bad
     var bad_sequence = materialize[BAD_SEQUENCES]()
     for i in range(0, len(bad_sequence)):
@@ -235,7 +235,7 @@ fn test_combination_bad_utf8_sequences() raises:
             assert_false(validate_utf8(Span(sequence)))
 
 
-fn test_combination_good_bad_utf8_sequences() raises:
+def test_combination_good_bad_utf8_sequences() raises:
     # any combination of good and bad sequences should be bad
     var good_sequence = materialize[GOOD_SEQUENCES]()
     var bad_sequence = materialize[BAD_SEQUENCES]()
@@ -245,7 +245,7 @@ fn test_combination_good_bad_utf8_sequences() raises:
             assert_false(validate_utf8(Span(sequence)))
 
 
-fn test_combination_10_good_utf8_sequences() raises:
+def test_combination_10_good_utf8_sequences() raises:
     # any 10 combination of good sequences should be good
     var good_sequence = materialize[GOOD_SEQUENCES]()
     for i in range(0, len(good_sequence)):
@@ -254,7 +254,7 @@ fn test_combination_10_good_utf8_sequences() raises:
             assert_true(validate_utf8(Span(sequence)))
 
 
-fn test_combination_10_good_10_bad_utf8_sequences() raises:
+def test_combination_10_good_10_bad_utf8_sequences() raises:
     # any 10 combination of good and bad sequences should be bad
     var good_sequence = materialize[GOOD_SEQUENCES]()
     var bad_sequence = materialize[BAD_SEQUENCES]()
@@ -264,7 +264,7 @@ fn test_combination_10_good_10_bad_utf8_sequences() raises:
             assert_false(validate_utf8(Span(sequence)))
 
 
-fn test_count_utf8_continuation_bytes() raises:
+def test_count_utf8_continuation_bytes() raises:
     comptime c = UInt8(0b1000_0000)
     comptime b1 = UInt8(0b0100_0000)
     comptime b2 = UInt8(0b1100_0000)
@@ -280,7 +280,7 @@ fn test_count_utf8_continuation_bytes() raises:
     for i in range(b2, UInt8.MAX):
         assert_false(_is_utf8_continuation_byte(i))
 
-    fn _test(amnt: Int, items: List[UInt8]) raises:
+    def _test(amnt: Int, items: List[UInt8]) raises:
         var p = items.unsafe_ptr()
         var span = Span(unsafe_ptr=p, length=len(items))
         assert_equal(amnt, _count_utf8_continuation_bytes(span))
@@ -300,7 +300,7 @@ fn test_count_utf8_continuation_bytes() raises:
     _test(3, [b2, c, b3, c, c])
 
 
-fn test_utf8_byte_type() raises:
+def test_utf8_byte_type() raises:
     for i in range(UInt8(0b1000_0000)):
         assert_equal(_utf8_byte_type(i), 0)
     for i in range(UInt8(0b1000_0000), UInt8(0b1100_0000)):
@@ -313,5 +313,5 @@ fn test_utf8_byte_type() raises:
         assert_equal(_utf8_byte_type(i), 4)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

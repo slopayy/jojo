@@ -108,7 +108,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var num_active_experts: Int
     var tok_seed: Int
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "num_active_experts=",
             self.num_active_experts,
@@ -123,7 +123,7 @@ struct CaseSpec(Copyable, Movable, Writable):
         )
 
 
-fn gen_specs(n: Int) -> List[CaseSpec]:
+def gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         var nae = boundary_int(1, num_experts, num_experts)
@@ -132,7 +132,7 @@ fn gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-fn _expand_distribution(
+def _expand_distribution(
     num_active_experts: Int, tok_seed: Int
 ) -> Tuple[List[Int], List[Int]]:
     """Deterministically expand (num_active_experts, tok_seed) into the ragged
@@ -150,7 +150,7 @@ fn _expand_distribution(
     return (counts^, ids^)
 
 
-fn run_one_case(
+def run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False, rerun: Int = 0
 ) raises:
     comptime transpose_b = True
@@ -519,7 +519,7 @@ fn run_one_case(
 comptime B_FILL_SEED = 777  # B weights + B scales; SAME across compositions.
 
 
-fn _compose_batch(
+def _compose_batch(
     probe_expert: Int, m_probe: Int, num_fillers: Int, filler_seed: Int
 ) -> Tuple[List[Int], List[Int]]:
     """Build a composition: slot 0 is the probe `(probe_expert, m_probe rows)`;
@@ -539,7 +539,7 @@ fn _compose_batch(
     return (counts^, ids^)
 
 
-fn _run_batch_composition(
+def _run_batch_composition(
     ctx: DeviceContext,
     counts: List[Int],
     ids: List[Int],
@@ -825,7 +825,7 @@ fn _run_batch_composition(
     return probe_host^
 
 
-fn run_batch_invariance_case(ctx: DeviceContext, spec: CaseSpec) raises:
+def run_batch_invariance_case(ctx: DeviceContext, spec: CaseSpec) raises:
     """Batch-invariance gate for the grouped block-scaled matmul.
 
     Runs the SAME probe expert under two different co-batch compositions and
@@ -881,7 +881,7 @@ fn run_batch_invariance_case(ctx: DeviceContext, spec: CaseSpec) raises:
     _ = probe_b^
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

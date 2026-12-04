@@ -31,7 +31,7 @@ from std.utils import IndexList
 from std.utils.index import Index
 
 
-fn bench_conv(mut m: Bench, spec: ConvSpec) raises:
+def bench_conv(mut m: Bench, spec: ConvSpec) raises:
     comptime input_type = spec.static_info.input_type
     comptime filter_type = spec.static_info.filter_type
     comptime output_type = spec.static_info.output_type
@@ -142,14 +142,14 @@ fn bench_conv(mut m: Bench, spec: ConvSpec) raises:
     )
 
     @inline(.always)
-    fn bench_conv_wrapper(
+    def bench_conv_wrapper(
         mut b: Bencher, concrete_spec: ConvSpec[spec.static_info]
     ) raises {imm}:
         # Count the iteration to decide which input copy to use.
         var counter = 0
 
         @inline(.always)
-        fn bench_fn() {mut counter, imm}:
+        def bench_fn() {mut counter, imm}:
             var input = TileTensor(
                 input_ptr.unsafe_offset(
                     (counter % num_copies) * input_alloc_size
@@ -225,7 +225,7 @@ struct ConvSpec[static_info: ConvSpecStatic](ImplicitlyCopyable, Writable):
     var num_groups: Int
 
     # fmt: off
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "n=", self.n,
             ";input=", self.input_dims,
@@ -237,7 +237,7 @@ struct ConvSpec[static_info: ConvSpecStatic](ImplicitlyCopyable, Writable):
         )
     # fmt: on
 
-    fn flops(self) -> Int:
+    def flops(self) -> Int:
         var output_dims = IndexList[Self.static_info.rank](1)
 
         comptime for i in range(Self.static_info.rank):
@@ -259,7 +259,7 @@ struct ConvSpec[static_info: ConvSpecStatic](ImplicitlyCopyable, Writable):
         )
 
 
-fn main() raises:
+def main() raises:
     var m = Bench(BenchConfig())
 
     comptime fp32_1d = ConvSpecStatic(
@@ -270,16 +270,16 @@ fn main() raises:
     )
 
     @inline(.always)
-    fn rebind1d(idx: IndexList[1]) -> IndexList[fp32_1d.rank]:
+    def rebind1d(idx: IndexList[1]) -> IndexList[fp32_1d.rank]:
         return rebind[IndexList[fp32_1d.rank]](idx)
 
     @inline(.always)
-    fn rebind1d_pad(idx: IndexList[2]) -> IndexList[2 * fp32_1d.rank]:
+    def rebind1d_pad(idx: IndexList[2]) -> IndexList[2 * fp32_1d.rank]:
         return rebind[IndexList[2 * fp32_1d.rank]](idx)
 
     # fmt: off
     @inline(.always)
-    fn spec1d(N: Int, W: Int, C: Int, S: Int, F: Int, st: Int, di: Int, \
+    def spec1d(N: Int, W: Int, C: Int, S: Int, F: Int, st: Int, di: Int, \
         pa: IndexList[2], ng: Int
     ) -> ConvSpec[fp32_1d]:
         return (
@@ -305,15 +305,15 @@ fn main() raises:
     )
 
     @inline(.always)
-    fn rebind2d(idx: IndexList[2]) -> IndexList[fp32_2d.rank]:
+    def rebind2d(idx: IndexList[2]) -> IndexList[fp32_2d.rank]:
         return rebind[IndexList[fp32_2d.rank]](idx)
 
     @inline(.always)
-    fn rebind2d_pad(idx: IndexList[4]) -> IndexList[2 * fp32_2d.rank]:
+    def rebind2d_pad(idx: IndexList[4]) -> IndexList[2 * fp32_2d.rank]:
         return rebind[IndexList[2 * fp32_2d.rank]](idx)
 
     @inline(.always)
-    fn spec2d(
+    def spec2d(
         N: Int,
         H: Int,
         W: Int,
@@ -346,11 +346,11 @@ fn main() raises:
     )
 
     @inline(.always)
-    fn rebind3d(idx: IndexList[3]) -> IndexList[fp32_3d.rank]:
+    def rebind3d(idx: IndexList[3]) -> IndexList[fp32_3d.rank]:
         return rebind[IndexList[fp32_3d.rank]](idx)
 
     @inline(.always)
-    fn rebind3d_pad(idx: IndexList[6]) -> IndexList[3 * fp32_3d.rank]:
+    def rebind3d_pad(idx: IndexList[6]) -> IndexList[3 * fp32_3d.rank]:
         return rebind[IndexList[3 * fp32_3d.rank]](idx)
 
     # 1D benchmarks for wavlm

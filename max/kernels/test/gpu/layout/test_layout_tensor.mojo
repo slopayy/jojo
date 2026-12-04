@@ -29,7 +29,7 @@ from std.testing import assert_equal
 from std.utils.index import IndexList
 
 
-fn test_runtime_and_compile_time_dim_and_stride[
+def test_runtime_and_compile_time_dim_and_stride[
     MType: CoordLike, KType: CoordLike, //
 ](m: MType, k: KType) raises:
     var shape = Coord(k, m)
@@ -51,7 +51,7 @@ fn test_runtime_and_compile_time_dim_and_stride[
     assert_equal(tensor.layout.stride[1]().value(), 1)
 
 
-fn test_nested_layout_shape() raises:
+def test_nested_layout_shape() raises:
     """Checks static and runtime extents for nested layouts."""
     # Test case 1: blocked_product creates nested layout
     comptime tiler_layout = row_major[2, 4]()
@@ -91,7 +91,7 @@ fn test_nested_layout_shape() raises:
     assert_equal(simple_shape1, 32, "Non-nested shape[1] should still work")
 
 
-fn _copy_transpose[
+def _copy_transpose[
     dtype: DType, //
 ](
     src: TileTensor[
@@ -113,7 +113,7 @@ fn _copy_transpose[
         dst[j, i] = src[i, j]
 
 
-fn test_transpose_arithmetic() raises:
+def test_transpose_arithmetic() raises:
     """Test all arithmetic operations with transposed tensors.
 
     This test verifies that arithmetic operations (+, -, *, /) work correctly
@@ -203,7 +203,7 @@ fn test_transpose_arithmetic() raises:
     assert_equal(div_result[1, 1], 1.0)
 
 
-fn test_different_layouts_arithmetic() raises:
+def test_different_layouts_arithmetic() raises:
     """Test arithmetic between row-major and column-major tensors.
 
     This verifies that tensors with different memory layouts can still
@@ -235,7 +235,7 @@ fn test_different_layouts_arithmetic() raises:
     assert_equal(result[1, 1], 0.0)
 
 
-fn test_coalesce() raises:
+def test_coalesce() raises:
     var stack = Array[Int8, 16](fill=0)
     var tensor = TileTensor(stack, row_major[4, 4]()).coalesce()
     assert_equal(tensor.num_elements(), 16)
@@ -243,14 +243,14 @@ fn test_coalesce() raises:
     assert_equal(tensor.layout.stride[0]().value(), 1)
 
 
-fn test_get_shape() raises:
+def test_get_shape() raises:
     var stack = Array[Int8, 16](fill=0)
     var tensor = TileTensor(stack, row_major[4, 4]())
     assert_equal(4, tensor.layout.shape[0]().value())
     assert_equal(4, tensor.layout.shape[1]().value())
 
 
-fn test_reshape() raises:
+def test_reshape() raises:
     var stack = Array[Int8, 16](fill=0)
     var tensor = TileTensor(stack, row_major[16]()).reshape(Coord(4, 4))
     assert_equal(tensor.num_elements(), 16)
@@ -258,7 +258,7 @@ fn test_reshape() raises:
     assert_equal(tensor.layout.shape[1]().value(), 4)
 
 
-fn test_aligned_load() raises:
+def test_aligned_load() raises:
     """Tests aligned SIMD loads with coordinate and index-list arguments."""
     var tensor = stack_allocation[.float32, alignment=16](row_major[4, 16]())
 
@@ -273,7 +273,7 @@ fn test_aligned_load() raises:
         assert_equal(value, expected)
 
 
-fn test_unaligned_load() raises:
+def test_unaligned_load() raises:
     """Tests SIMD loads at scalar-aligned offsets across multiple rows."""
     var tensor = stack_allocation[.float32, alignment=16](row_major[2, 16]())
     for row in range(2):
@@ -293,7 +293,7 @@ fn test_unaligned_load() raises:
             assert_equal(linear_value, expected)
 
 
-fn main() raises:
+def main() raises:
     test_runtime_and_compile_time_dim_and_stride(Idx[120], Idx[512])
     test_nested_layout_shape()
     test_transpose_arithmetic()

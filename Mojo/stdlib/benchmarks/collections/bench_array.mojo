@@ -20,20 +20,20 @@ comptime SIZES = [5, 8, 33, 64, 173, 256, 2111, 4096, 65536]
 struct NonTrivial(Copyable, Defaultable):
     var value: Int
 
-    fn __init__(out self):
+    def __init__(out self):
         self.value = 1
 
-    fn __init__(out self, *, copy: Self):
+    def __init__(out self, *, copy: Self):
         self.value = copy.value + 1
 
-    fn __init__(out self, *, deinit move: Self):
+    def __init__(out self, *, deinit move: Self):
         self.value = move.value + 1
 
 
-fn bench_move[
+def bench_move[
     T: Copyable & Defaultable & Deinitable, size: Int
 ](mut b: Bencher) raises:
-    fn benchmark(var array: Array[T, size]):
+    def benchmark(var array: Array[T, size]):
         var moved = array^
         keep(moved)
 
@@ -42,10 +42,10 @@ fn bench_move[
     )
 
 
-fn bench_copy[
+def bench_copy[
     T: Copyable & Defaultable & Deinitable, size: Int
 ](mut b: Bencher) raises:
-    fn benchmark(var array: Array[T, size]):
+    def benchmark(var array: Array[T, size]):
         var copied = array.copy()
         keep(copied)
 
@@ -54,71 +54,71 @@ fn bench_copy[
     )
 
 
-fn bench_fill[
+def bench_fill[
     T: Copyable & Defaultable & Deinitable, size: Int
 ](mut b: Bencher) raises:
     @inline(.always)
-    fn call_fn():
+    def call_fn():
         var array = Array[T, size](fill=T())
         keep(array)
 
     b.iter(call_fn)
 
 
-fn bench_default_init[
+def bench_default_init[
     T: Copyable & Defaultable & Deinitable, size: Int
 ](mut b: Bencher) raises:
     @inline(.always)
-    fn call_fn():
+    def call_fn():
         var array = Array[T, size]()
         keep(array)
 
     b.iter(call_fn)
 
 
-fn bench_eq[size: Int](mut b: Bencher) raises:
+def bench_eq[size: Int](mut b: Bencher) raises:
     """Compares equal arrays, which never short-circuit."""
     var lhs = Array[Int, size](fill=0)
     var rhs = Array[Int, size](fill=0)
 
     @inline(.always)
-    fn call_fn() {imm lhs, imm rhs}:
+    def call_fn() {imm lhs, imm rhs}:
         var res = black_box(lhs) == black_box(rhs)
         keep(res)
 
     b.iter(call_fn)
 
 
-fn bench_lt[size: Int](mut b: Bencher) raises:
+def bench_lt[size: Int](mut b: Bencher) raises:
     """Orders equal arrays, which never short-circuit."""
     var lhs = Array[Int, size](fill=0)
     var rhs = Array[Int, size](fill=0)
 
     @inline(.always)
-    fn call_fn() {imm lhs, imm rhs}:
+    def call_fn() {imm lhs, imm rhs}:
         var res = black_box(lhs) < black_box(rhs)
         keep(res)
 
     b.iter(call_fn)
 
 
-fn bench_contains_miss[size: Int](mut b: Bencher) raises:
+def bench_contains_miss[size: Int](mut b: Bencher) raises:
     """Searches for an absent value, which never short-circuits."""
     var array = Array[Int, size](fill=0)
 
     @inline(.always)
-    fn call_fn() {imm array}:
+    def call_fn() {imm array}:
         var res = black_box(1) in black_box(array)
         keep(res)
 
     b.iter(call_fn)
 
 
-fn bench_iter[size: Int](mut b: Bencher) raises:
+def bench_iter[size: Int](mut b: Bencher) raises:
     var array = Array[Int, size](fill=1)
 
     @inline(.always)
-    fn call_fn() {imm array}:
+    def call_fn() {imm array}:
         var total = 0
         for el in black_box(array):
             total += el
@@ -127,7 +127,7 @@ fn bench_iter[size: Int](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn main() raises:
+def main() raises:
     var m = Bench(
         BenchConfig(
             min_runtime_secs=0.5, max_runtime_secs=2.0, max_iters=100_000

@@ -94,7 +94,7 @@ comptime NUM_SLOTS = 256
 # ===----------------------------------------------------------------------=== #
 
 
-fn writer_kernel[
+def writer_kernel[
     use_fence: Bool,
     fence_scope: StaticString,
 ](peer_buf: MutPointer[Scalar[DTYPE], MutAnyOrigin], num_slots_dev: Int32):
@@ -133,7 +133,7 @@ fn writer_kernel[
 # ===----------------------------------------------------------------------=== #
 
 
-fn reader_kernel[
+def reader_kernel[
     use_fence: Bool,
     fence_scope: StaticString,
 ](
@@ -212,7 +212,7 @@ fn reader_kernel[
 # ===----------------------------------------------------------------------=== #
 
 
-fn run_variant[
+def run_variant[
     use_fence: Bool,
     fence_scope: StaticString,
 ](writer_ctx: DeviceContext, reader_ctx: DeviceContext, label: String) raises:
@@ -321,7 +321,7 @@ fn run_variant[
     seen_host.free()
 
 
-fn main() raises:
+def main() raises:
     assert_true(
         DeviceContext.number_of_devices() > 1,
         "ping-pong micro-test requires >= 2 GPUs",

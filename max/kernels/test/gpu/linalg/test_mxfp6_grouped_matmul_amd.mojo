@@ -51,7 +51,7 @@ from linalg.fp6_utils import (
 from linalg.matmul.gpu.amd import block_scaled_grouped_matmul_amd
 
 
-fn _mfma_format[fmt: FP6Format]() -> CDNA4F8F6F4MatrixFormat:
+def _mfma_format[fmt: FP6Format]() -> CDNA4F8F6F4MatrixFormat:
     comptime if fmt == FP6Format.E2M3:
         return CDNA4F8F6F4MatrixFormat.FLOAT6_E2M3
     return CDNA4F8F6F4MatrixFormat.FLOAT6_E3M2
@@ -70,7 +70,7 @@ fn _mfma_format[fmt: FP6Format]() -> CDNA4F8F6F4MatrixFormat:
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(256))
 )
-fn _mxfp6_matmul_ref[
+def _mxfp6_matmul_ref[
     fmt: FP6Format
 ](
     a_ptr: ImmPointer[UInt8, ImmutAnyOrigin],
@@ -135,7 +135,7 @@ fn _mxfp6_matmul_ref[
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_mxfp6_grouped_matmul[
+def test_mxfp6_grouped_matmul[
     fmt: FP6Format, num_experts: Int, N: Int, K: Int
 ](
     num_active_experts: Int,
@@ -373,7 +373,7 @@ fn test_mxfp6_grouped_matmul[
     return True
 
 
-fn main() raises:
+def main() raises:
     seed(0)
     with DeviceContext() as ctx:
         print("===> MXFP6 grouped matmul (native CDNA4 MFMA)")

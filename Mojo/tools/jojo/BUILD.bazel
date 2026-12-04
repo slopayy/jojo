@@ -1,0 +1,23 @@
+load("//bazel:api.bzl", "modular_cc_binary")
+
+package(default_visibility = ["//Mojo:consumers"])
+
+modular_cc_binary(
+    name = "jojo",
+    srcs = ["jojo.cpp"],
+    linkopts = select({
+        "@platforms//os:linux": [
+            "-Wl,--export-dynamic-symbol=__jit_debug_*",
+            "-Wl,--export-dynamic-symbol=mlir*",
+        ],
+        "//conditions:default": [],
+    }),
+    malloc = select({
+        "//:asan_linux": "@bazel_tools//tools/cpp:malloc",
+        "//:tsan_linux": "@bazel_tools//tools/cpp:malloc",
+        "//:ubsan_linux": "@bazel_tools//tools/cpp:malloc",
+        "@platforms//os:linux": "//bazel/internal:jemalloc_global",
+        "//conditions:default": "@bazel_tools//tools/cpp:malloc",
+    }),
+    deps = ["//Mojo/tools/mojo:mojo_common"],
+)

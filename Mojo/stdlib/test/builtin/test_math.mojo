@@ -16,7 +16,7 @@ from std.testing import assert_equal, TestSuite
 from std.utils.numerics import isnan
 
 
-fn test_abs() raises:
+def test_abs() raises:
     assert_equal(0, abs(0))
     assert_equal(1, abs(1))
     assert_equal(1, abs(-1))
@@ -26,7 +26,7 @@ fn test_abs() raises:
     assert_equal(expected, abs(lhs))
 
 
-fn test_divmod() raises:
+def test_divmod() raises:
     var t = divmod(0, 1)
     assert_equal(0, t[0])
     assert_equal(0, t[1])
@@ -41,7 +41,7 @@ fn test_divmod() raises:
     assert_equal(1, t[1])
 
 
-fn test_min() raises:
+def test_min() raises:
     assert_equal(-2, min(-2, -1))
     assert_equal(-1, min(0, -1))
     assert_equal(0, min(0, 1))
@@ -68,7 +68,7 @@ fn test_min() raises:
     assert_equal(min(500, 1, 2, 3, 4), 1)
 
 
-fn test_max() raises:
+def test_max() raises:
     assert_equal(-1, max(-2, -1))
     assert_equal(0, max(0, -1))
     assert_equal(1, max(0, 1))
@@ -92,7 +92,7 @@ fn test_max() raises:
     assert_equal(max(-10, 2, 3, 4, -10), 4)
 
 
-fn test_round() raises:
+def test_round() raises:
     assert_equal(0.0, round(0.0))
     assert_equal(1.0, round(1.0))
     assert_equal(1.0, round(1.1))
@@ -117,7 +117,7 @@ fn test_round() raises:
     assert_equal(r2, 2.33)
 
 
-fn test_pow() raises:
+def test_pow() raises:
     comptime F = SIMD[.float32, 4]
     var base = F(0.0, 1.0, 2.0, 3.0)
     assert_equal(pow(base, Float32(2.0)), F(0.0, 1.0, 4.0, 9.0))
@@ -126,7 +126,7 @@ fn test_pow() raises:
     assert_equal(pow(I(0, 1, 2, 3), Int(2)), I(0, 1, 4, 9))
 
 
-fn test_isnan() raises:
+def test_isnan() raises:
     # Check that we can run llvm intrinsics returning bool at comptime.
     comptime x1 = isnan(SIMD[.float32, 4](SIMD[.float64, 4](1.0)))
     assert_equal(x1, SIMD[.bool, 4](fill=False))
@@ -135,5 +135,5 @@ fn test_isnan() raises:
     assert_equal(x2, SIMD[.bool, 4](fill=True))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

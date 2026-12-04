@@ -15,7 +15,7 @@ from std.testing import TestSuite
 from std.testing import assert_equal
 
 
-fn test_min() raises:
+def test_min() raises:
     var expected_result = SIMD[.bool, 4](False, True, False, False)
     var actual_result = min(
         SIMD[.bool, 4](
@@ -30,12 +30,12 @@ fn test_min() raises:
     assert_equal(actual_result, expected_result)
 
 
-fn test_min_scalar() raises:
+def test_min_scalar() raises:
     assert_equal(min(Bool(True), Bool(False)), Bool(False))
     assert_equal(min(Bool(False), Bool(True)), Bool(False))
     assert_equal(min(Bool(False), Bool(False)), Bool(False))
     assert_equal(min(Bool(True), Bool(True)), Bool(True))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

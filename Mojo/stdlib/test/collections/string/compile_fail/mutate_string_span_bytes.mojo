@@ -14,7 +14,7 @@
 # RUN: not %mojo %s 2>&1 | FileCheck %s
 
 
-fn main():
+def main():
     var string = String("hello")
     var span = StringSpan(string)
     # CHECK: expression must be mutable in assignment

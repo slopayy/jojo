@@ -33,13 +33,13 @@ from std.testing import assert_almost_equal
 from std.utils.index import IndexList
 
 
-fn legalize_topk_ids[
+def legalize_topk_ids[
     n_experts: Int, top_k: Int
 ](topk_ids: MutPointer[Int32, _], n_tokens: Int):
     for tok_id in range(n_tokens):
         var topk_ids_for_token = topk_ids + tok_id * top_k
 
-        fn is_duplicate() {imm} -> Int:
+        def is_duplicate() {imm} -> Int:
             for i in range(top_k):
                 for j in range(i + 1, top_k):
                     if topk_ids_for_token[i] == topk_ids_for_token[j]:
@@ -52,7 +52,7 @@ fn legalize_topk_ids[
             duplicate_idx = is_duplicate()
 
 
-fn test_skip_a2a[
+def test_skip_a2a[
     hidden_size: Int,
     top_k: Int,
     n_local_experts: Int,
@@ -198,7 +198,7 @@ fn test_skip_a2a[
     @inline(.always)
     @__parameter
     @__copy_capture(router_weights_tt)
-    fn router_weights_fn[
+    def router_weights_fn[
         width: Int
     ](token_idx: Int, topk_id: Int) -> SIMD[.float32, width]:
         var w = router_weights_tt.load[width=1]((token_idx, topk_id))
@@ -207,7 +207,7 @@ fn test_skip_a2a[
     @inline(.always)
     @__parameter
     @__copy_capture(combine_output_tt)
-    fn store_combine_output[
+    def store_combine_output[
         dtype: DType, rank: Int, width: SIMDLength, *, alignment: Int = 1
     ](coords: IndexList[rank], val: SIMD[dtype, width]):
         combine_output_tt.store[
@@ -350,7 +350,7 @@ fn test_skip_a2a[
     _ = device_router_weights_buf^
 
 
-fn main() raises:
+def main() raises:
     comptime assert (
         default_accelerator().is_nvidia_gpu()
         or default_accelerator().is_amd_gpu()

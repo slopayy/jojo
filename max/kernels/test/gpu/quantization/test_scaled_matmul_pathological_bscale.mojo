@@ -48,7 +48,7 @@ from linalg.fp8_quantization import matmul_dynamic_scaled_fp8
 from std.testing import assert_equal
 
 
-fn run_pathological_bscale[
+def run_pathological_bscale[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -207,7 +207,7 @@ fn run_pathological_bscale[
     _ = b_scales_device
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Kimi up-proj-ish dims. Q@w_uk: N=kv_lora_rank(512), K=qk_nope(128).
         # raw_out@w_uv: N=v_head_dim(128), K=kv_lora_rank(512). M = a few

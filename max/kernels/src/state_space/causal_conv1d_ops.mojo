@@ -63,7 +63,7 @@ struct CausalConv1D[activation: StaticString]:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -284,7 +284,7 @@ struct CausalConv1D[activation: StaticString]:
 
 
 @extensibility.register_shape_function("causal_conv1d")
-fn causal_conv1d_shape(
+def causal_conv1d_shape(
     input: Some[Tensor],
     weight: Some[Tensor],
     bias: Some[Tensor],
@@ -343,7 +343,7 @@ struct CausalConv1DUpdate[activation: StaticString]:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         dtype: DType,
         rank: Int,
         target: StaticString,
@@ -455,7 +455,7 @@ struct CausalConv1DUpdate[activation: StaticString]:
 
 
 @extensibility.register_shape_function("causal_conv1d_update")
-fn causal_conv1d_update_shape(
+def causal_conv1d_update_shape(
     input: Some[Tensor],
     conv_state_in: Some[Tensor],
     weight: Some[Tensor],

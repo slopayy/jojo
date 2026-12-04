@@ -33,7 +33,7 @@ from linalg.gemv import (
 )
 
 
-fn _fill[
+def _fill[
     dtype: DType, integral: Bool
 ](x: MutPointer[Scalar[dtype], MutAnyOrigin], length: Int32, seed: Int32,):
     var i = Int(global_idx.x)
@@ -54,7 +54,7 @@ fn _fill[
         ).cast[dtype]()
 
 
-fn _fill_launch[
+def _fill_launch[
     dtype: DType, integral: Bool = False
 ](buf: DeviceBuffer[dtype], length: Int, seed: Int, ctx: DeviceContext) raises:
     ctx.enqueue_function[_fill[dtype, integral]](
@@ -66,7 +66,7 @@ fn _fill_launch[
     )
 
 
-fn test_matches_one_row_kernel[
+def test_matches_one_row_kernel[
     c_type: DType, dtype: DType, N: Int, K: Int, *, with_epilogue: Bool = False
 ](ctx: DeviceContext, seed: Int) raises:
     """Runs both kernels on the same inputs and requires identical outputs."""
@@ -108,7 +108,7 @@ fn test_matches_one_row_kernel[
     var bias = TileTensor[mut=False](bias_dev, row_major(Idx[1], Idx[N]))
 
     @inline(.always)
-    fn bias_epilogue[
+    def bias_epilogue[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var bias} -> SIMD[_dtype, width]:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -237,7 +237,7 @@ fn test_matches_one_row_kernel[
         raise "multi-row GEMV is not bit-exact with the one-row kernel"
 
 
-fn test_matches_host_reference[
+def test_matches_host_reference[
     c_type: DType, dtype: DType, N: Int, K: Int
 ](ctx: DeviceContext) raises:
     """Checks a non-dividing N against a host dot product.
@@ -313,7 +313,7 @@ fn test_matches_host_reference[
         raise "multi-row GEMV disagrees with the host reference"
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Production shape of the wide-N shallow-K path (bf16 in, bf16 out).
         for seed in [1, 7, 24301]:

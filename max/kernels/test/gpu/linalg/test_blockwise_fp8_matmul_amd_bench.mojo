@@ -32,7 +32,7 @@ from linalg.matmul.gpu.amd.blockwise_scaled_fp8_matmul_amd import (
 from std.utils.index import Index
 
 
-fn _median(var xs: List[Float64]) -> Float64:
+def _median(var xs: List[Float64]) -> Float64:
     # Selection sort in place (tiny list); return the middle element.
     for i in range(len(xs)):
         var min_j = i
@@ -45,7 +45,7 @@ fn _median(var xs: List[Float64]) -> Float64:
     return xs[len(xs) // 2]
 
 
-fn bench_shape[
+def bench_shape[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -102,14 +102,14 @@ fn bench_shape[
         row_major(Coord(ceildiv(N, BLOCK_SCALE_N), ceildiv(K, BLOCK_SCALE_K))),
     )
 
-    fn run_mine(c: DeviceContext) raises {imm}:
+    def run_mine(c: DeviceContext) raises {imm}:
         blockwise_scaled_fp8_matmul_amd[
             transpose_b=transpose_b,
             N_SCALE=BLOCK_SCALE_N,
             K_SCALE=BLOCK_SCALE_K,
         ](c_my_dev, a_dev, b_dev, as_dev, bs_dev, c)
 
-    fn run_naive(c: DeviceContext) raises {imm}:
+    def run_naive(c: DeviceContext) raises {imm}:
         naive_blockwise_scaled_fp8_matmul[
             BLOCK_DIM=16,
             transpose_b=transpose_b,
@@ -168,7 +168,7 @@ fn bench_shape[
     )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # GLM q_b and o_proj dense shapes.
         bench_shape(ctx, Idx[2048], Idx[2048], Idx[2048])

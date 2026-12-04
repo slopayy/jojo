@@ -40,22 +40,22 @@ from std.utils.index import product
 from layout import TileTensor, Coord, row_major
 
 
-fn add_const_fn(x: SIMD) -> type_of(x):
+def add_const_fn(x: SIMD) -> type_of(x):
     return x + 42
 
 
-fn copy_fn(x: SIMD) -> type_of(x):
+def copy_fn(x: SIMD) -> type_of(x):
     return x
 
 
-fn simd_sqrt(x: SIMD) -> type_of(x):
+def simd_sqrt(x: SIMD) -> type_of(x):
     return sqrt(x)
 
 
 # `run_elementwise` takes an unconstrained function, so the float-only math
 # functions reach it through this wrapper, which states no obligation of its
 # own.
-fn float_fn[
+def float_fn[
     func: def[fn_dtype: DType, width: SIMDLength](
         SIMD[fn_dtype, width]
     ) thin -> SIMD[fn_dtype, width] where fn_dtype.is_floating_point()
@@ -65,7 +65,7 @@ fn float_fn[
 
 
 @inline(.never)
-fn run_elementwise[
+def run_elementwise[
     rank: Int,
     //,
     dtype: DType,
@@ -112,7 +112,7 @@ fn run_elementwise[
 
     ctx.enqueue_copy(cb_in.device_buffer(), in_host.ptr)
 
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext, iteration: Int
     ) raises {mut cb_in, mut cb_out, imm}:
         var in_tensor = TileTensor(
@@ -123,7 +123,7 @@ fn run_elementwise[
         )
 
         @inline(.always)
-        fn func[simd_width: Int, alignment: Int = 1](coord: Coord) {var}:
+        def func[simd_width: Int, alignment: Int = 1](coord: Coord) {var}:
             comptime assert out_tensor.flat_rank >= coord.flat_rank
             comptime assert in_tensor.flat_rank >= coord.flat_rank
 
@@ -141,7 +141,7 @@ fn run_elementwise[
         )
 
     @inline(.always)
-    fn bench_func(mut b: Bencher) raises {imm}:
+    def bench_func(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, kernel_launch, ctx)
 
     var num_bytes = 2 * N * size_of[dtype]()
@@ -171,7 +171,7 @@ fn run_elementwise[
     dealloc(out_host_alloc^)
 
 
-fn list_to_static_tuple[x: List[Int]]() -> IndexList[len(x)]:
+def list_to_static_tuple[x: List[Int]]() -> IndexList[len(x)]:
     var t = IndexList[len(x)]()
 
     comptime for i in range(len(x)):
@@ -180,7 +180,7 @@ fn list_to_static_tuple[x: List[Int]]() -> IndexList[len(x)]:
     return t
 
 
-fn main() raises:
+def main() raises:
     var op = arg_parse("op", "sqrt")
     comptime dtype = DType._from_str(
         get_defined_string["dtype", "DType.bfloat16"]()

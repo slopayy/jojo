@@ -15,27 +15,27 @@ from std.testing import assert_equal, assert_false, TestSuite
 from std.testing.suite import TestSuiteReport
 
 
-fn nonconforming_name() raises:
+def nonconforming_name() raises:
     raise Error("should not be run")
 
 
-fn test_failing() raises:
+def test_failing() raises:
     raise Error("should be raised")
 
 
-fn test_passing_1() raises:
+def test_passing_1() raises:
     pass
 
 
-fn test_passing_2() raises:
+def test_passing_2() raises:
     pass
 
 
-fn test_skipped() raises:
+def test_skipped() raises:
     raise Error("should be skipped")
 
 
-fn main() raises:
+def main() raises:
     var suite = TestSuite.discover_tests[__functions_in_module()]()
     var report: TestSuiteReport
     try:

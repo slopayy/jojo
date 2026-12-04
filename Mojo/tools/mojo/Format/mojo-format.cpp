@@ -119,7 +119,8 @@ static int format(const State &state) {
     if (ec)
       return state.reportError(ec.message());
 
-    if (inputPath.extension().string() != ".mojo") {
+    std::string ext = inputPath.extension().string();
+    if (ext != ".mojo" && ext != ".jojo") {
       return state.reportError(
           llvm::formatv("invalid input '{0}', expected a source .mojo "
                         "file, or a directory",

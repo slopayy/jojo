@@ -17,7 +17,7 @@ from max.gpu.host import DeviceContext
 from std.testing import assert_equal
 
 
-fn kernel(
+def kernel(
     output: MutPointer[Float32, MutAnyOrigin],
     size_dev: Int32,
 ):
@@ -28,7 +28,7 @@ fn kernel(
     output[global_tid] = Float32(lane_id())
 
 
-fn test_grid_dim(ctx: DeviceContext) raises:
+def test_grid_dim(ctx: DeviceContext) raises:
     comptime block_size = WARP_SIZE
     comptime buffer_size = block_size
     var output_host = ctx.enqueue_create_host_buffer[.float32](buffer_size)
@@ -55,6 +55,6 @@ fn test_grid_dim(ctx: DeviceContext) raises:
         )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_grid_dim(ctx)

@@ -85,7 +85,7 @@ comptime _MACROS: StaticString = """\
   }"""
 
 
-fn preamble(headers: ImmSpan[StaticString, _]) -> String:
+def preamble(headers: ImmSpan[StaticString, _]) -> String:
     """Returns the generated file's includes and macros.
 
     Args:
@@ -124,7 +124,7 @@ __extension Array(_ArrayMarker):
     pass
 
 
-fn _c_scalar_name[T: AnyType]() -> Optional[StaticString]:
+def _c_scalar_name[T: AnyType]() -> Optional[StaticString]:
     """Returns the `<stdint.h>` name for a scalar type, or None if T isn't one.
     """
     comptime if T == Int8:
@@ -147,7 +147,7 @@ fn _c_scalar_name[T: AnyType]() -> Optional[StaticString]:
         return None
 
 
-fn _c_field_decl[T: AnyType]() raises -> Optional[String]:
+def _c_field_decl[T: AnyType]() raises -> Optional[String]:
     """Returns a declarator for a pointer to a field's expected C type.
 
     Parameters:
@@ -188,7 +188,7 @@ fn _c_field_decl[T: AnyType]() raises -> Optional[String]:
     return String(t"struct {_unqualified_type_name[T]()} *ptr")
 
 
-fn struct_checks[T: AnyType]() raises -> String:
+def struct_checks[T: AnyType]() raises -> String:
     """Returns the reporters for a struct and all of its fields.
 
     Parameters:
@@ -258,7 +258,7 @@ struct AbiTypedef[c_name: StaticString, T: AnyType](AbiTypedefLike):
     """The Mojo mirror of the alias."""
 
 
-fn typedef_checks[T: AbiTypedefLike]() -> String:
+def typedef_checks[T: AbiTypedefLike]() -> String:
     """Returns the size and alignment reporters for a C type alias.
 
     Parameters:
@@ -271,7 +271,7 @@ fn typedef_checks[T: AbiTypedefLike]() -> String:
     return String(t"MOJO_CHECK_CABI_LAYOUT({name}, {name})")
 
 
-fn constant_checks(name: StaticString) -> String:
+def constant_checks(name: StaticString) -> String:
     """Returns the value, size, and signedness reporters for a constant.
 
     Args:
@@ -283,7 +283,7 @@ fn constant_checks(name: StaticString) -> String:
     return String(t"MOJO_CHECK_CABI_CONST({name})")
 
 
-fn emit_cabi_checks_for(
+def emit_cabi_checks_for(
     *,
     includes: ImmSpan[StaticString, _],
     structs: TypeList[Trait=AnyType, ...],
@@ -312,7 +312,7 @@ fn emit_cabi_checks_for(
     return out^
 
 
-fn _check[sym: String](mojo_value: Int64) raises:
+def _check[sym: String](mojo_value: Int64) raises:
     assert_equal(mojo_value, external_call[sym, Int64](), sym)
 
 
@@ -328,7 +328,7 @@ struct AbiConstant(TrivialRegisterPassable):
     var signed: Bool
     """Whether the mirror value's type is signed."""
 
-    fn __init__[
+    def __init__[
         dtype: DType, //
     ](out self, name: StaticString, value: Scalar[dtype]):
         """Records a constant and its type from the mirror's typed value.
@@ -346,7 +346,7 @@ struct AbiConstant(TrivialRegisterPassable):
         self.signed = dtype.is_signed()
 
 
-fn assert_cabi_constant[entry: AbiConstant]() raises:
+def assert_cabi_constant[entry: AbiConstant]() raises:
     """Compares a constant's Mojo-side value and type against C.
 
     Checks the value, size, and signedness against the
@@ -365,7 +365,7 @@ fn assert_cabi_constant[entry: AbiConstant]() raises:
     )
 
 
-fn assert_cabi_layout[name: StaticString, T: AnyType]() raises:
+def assert_cabi_layout[name: StaticString, T: AnyType]() raises:
     """Compares a mirror type's size and alignment against C.
 
     Parameters:
@@ -381,7 +381,7 @@ fn assert_cabi_layout[name: StaticString, T: AnyType]() raises:
     _check["mojo_check_cabi_alignof_" + name](Int64(align_of[T]()))
 
 
-fn assert_cabi_layout[T: AbiTypedefLike]() raises:
+def assert_cabi_layout[T: AbiTypedefLike]() raises:
     """Compares a typedef's size and alignment against C.
 
     Parameters:
@@ -393,7 +393,7 @@ fn assert_cabi_layout[T: AbiTypedefLike]() raises:
     assert_cabi_layout[T.name, T.Type]()
 
 
-fn assert_cabi_struct[T: AnyType]() raises:
+def assert_cabi_struct[T: AnyType]() raises:
     """Compares a mirror struct's layout against C, field by field.
 
     Checks the size and alignment of `T`, but also walks through the
@@ -440,7 +440,7 @@ fn assert_cabi_struct[T: AnyType]() raises:
         )
 
 
-fn assert_cabi_checks_for[
+def assert_cabi_checks_for[
     structs: TypeList[Trait=AnyType, ...],
     typedefs: TypeList[Trait=AbiTypedefLike, ...],
     constants: ImmSpan[AbiConstant, _],

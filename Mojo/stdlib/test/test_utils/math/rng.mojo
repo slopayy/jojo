@@ -26,7 +26,7 @@ struct SplitMix64:
     var state: UInt64
     """The generator state."""
 
-    fn __init__(out self, seed: UInt64):
+    def __init__(out self, seed: UInt64):
         """Creates a generator.
 
         Args:
@@ -34,7 +34,7 @@ struct SplitMix64:
         """
         self.state = seed
 
-    fn next(mut self) -> UInt64:
+    def next(mut self) -> UInt64:
         """Advances the generator.
 
         Returns:
@@ -46,7 +46,7 @@ struct SplitMix64:
         z = (z ^ (z >> 27)) * 0x94D049BB133111EB
         return z ^ (z >> 31)
 
-    fn bits[
+    def bits[
         dtype: DType
     ](mut self) -> Scalar[dtype] where dtype.is_floating_point():
         """Returns a value with a uniformly random bit pattern.
@@ -62,7 +62,7 @@ struct SplitMix64:
         var v = self.next() >> UInt64(64 - nbits)
         return Scalar[dtype](from_bits=v.cast[FPUtils[dtype].integral_type]())
 
-    fn uniform(mut self) -> Float64:
+    def uniform(mut self) -> Float64:
         """Returns a uniformly random value in [0, 1).
 
         Returns:

@@ -49,7 +49,7 @@ from layout.layout_tensor import (
 )
 
 
-fn print_tile_tensor(tensor: TileTensor):
+def print_tile_tensor(tensor: TileTensor):
     comptime assert tensor.rank == tensor.flat_rank == 2
     comptime assert tensor.element_size == 1
     for i in range(tensor.dim[0]()):
@@ -59,7 +59,7 @@ fn print_tile_tensor(tensor: TileTensor):
 
 
 @inline(.always)
-fn add_op[
+def add_op[
     dtype: DType, width: SIMDLength
 ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[dtype, width]:
     return lhs + rhs
@@ -68,7 +68,7 @@ fn add_op[
 # ----------------------------------------------------------------------
 # async copy tests
 # ----------------------------------------------------------------------
-fn async_copy_kernel[
+def async_copy_kernel[
     input_layout: MixedLayout,
     BM: Int,
     BN: Int,
@@ -88,7 +88,7 @@ fn async_copy_kernel[
     input_tile.copy_from(smem_tile)
 
 
-fn test_async_copy[
+def test_async_copy[
     layout: MixedLayout, M: Int, N: Int, BM: Int, BN: Int
 ](ctx: DeviceContext) raises:
     print("=== test_async_copy")
@@ -104,7 +104,7 @@ fn test_async_copy[
     print_tile_tensor(input.host_tensor())
 
 
-fn run_async_copy_tests(ctx: DeviceContext) raises:
+def run_async_copy_tests(ctx: DeviceContext) raises:
     # CHECK: === test_async_copy
     # CHECK: 0.0   2.0   4.0   3.0   5.0   7.0
     # CHECK: 6.0   8.0   10.0   9.0   11.0   13.0
@@ -141,7 +141,7 @@ fn run_async_copy_tests(ctx: DeviceContext) raises:
 # ----------------------------------------------------------------------
 
 
-fn swizzle_copy[
+def swizzle_copy[
     layout: TensorLayout, BM: Int, BK: Int, num_threads: Int
 ](
     a: TileTensor[.float32, layout, ImmutAnyOrigin],
@@ -176,7 +176,7 @@ fn swizzle_copy[
     b_gmem_frag.copy_from(a_smem_frag)
 
 
-fn test_swizzle_copy[
+def test_swizzle_copy[
     layout: MixedLayout, M: Int, K: Int, BM: Int, BK: Int, num_threads: Int
 ](ctx: DeviceContext) raises:
     print("=== test_swizzle_copy")
@@ -195,7 +195,7 @@ fn test_swizzle_copy[
     print_tile_tensor(b_tensor.host_tensor())
 
 
-fn run_swizzle_copy_tests(ctx: DeviceContext) raises:
+def run_swizzle_copy_tests(ctx: DeviceContext) raises:
     # CHECK: === test_swizzle_copy
     # CHECK: 0.0 1.0 2.0 3.0 4.0 5.0 6.0 7.0 8.0 9.0 10.0 11.0 12.0 13.0 14.0 15.0
     # CHECK: 16.0 17.0 18.0 19.0 20.0 21.0 22.0 23.0 24.0 25.0 26.0 27.0 28.0 29.0 30.0 31.0
@@ -257,7 +257,7 @@ fn run_swizzle_copy_tests(ctx: DeviceContext) raises:
 
 
 @inline(.always)
-fn partial_copy_dram_to_sram_async_kernel[
+def partial_copy_dram_to_sram_async_kernel[
     layout: MixedLayout,
     thread_layout: MixedLayout,
     num_threads: Int,
@@ -291,7 +291,7 @@ fn partial_copy_dram_to_sram_async_kernel[
     )
 
 
-fn test_partial_copy_dram_to_sram_async[
+def test_partial_copy_dram_to_sram_async[
     layout: MixedLayout,
     thread_layout: MixedLayout,
     block_dim_x: Int,
@@ -320,7 +320,7 @@ fn test_partial_copy_dram_to_sram_async[
     print_tile_tensor(output.host_tensor())
 
 
-fn run_partial_copy_dram_to_sram_async_tests(ctx: DeviceContext) raises:
+def run_partial_copy_dram_to_sram_async_tests(ctx: DeviceContext) raises:
     # CHECK: === test_partial_copy_dram_to_sram_async
     # CHECK: 0.0 1.0 2.0 3.0 4.0 5.0 6.0 7.0 8.0 9.0 10.0 11.0 12.0 13.0 14.0 15.0
     # CHECK: 16.0 17.0 18.0 19.0 20.0 21.0 22.0 23.0 24.0 25.0 26.0 27.0 28.0 29.0 30.0 31.0
@@ -348,7 +348,7 @@ fn run_partial_copy_dram_to_sram_async_tests(ctx: DeviceContext) raises:
 
 
 @inline(.always)
-fn copy_dram_to_sram_kernel[
+def copy_dram_to_sram_kernel[
     layout: MixedLayout,
     thread_layout: MixedLayout,
     num_threads: Int,
@@ -381,7 +381,7 @@ fn copy_dram_to_sram_kernel[
     )
 
 
-fn test_copy_dram_to_sram[
+def test_copy_dram_to_sram[
     layout: MixedLayout,
     thread_layout: MixedLayout,
     block_dim_x: Int,
@@ -410,7 +410,7 @@ fn test_copy_dram_to_sram[
     print_tile_tensor(output.host_tensor())
 
 
-fn run_copy_dram_to_sram_tests(ctx: DeviceContext) raises:
+def run_copy_dram_to_sram_tests(ctx: DeviceContext) raises:
     # CHECK: === test_copy_dram_to_sram
     # CHECK: 0.0 1.0 2.0 3.0 4.0 5.0 6.0 7.0
     # CHECK: 8.0 9.0 10.0 11.0 12.0 13.0 14.0 15.0
@@ -435,7 +435,7 @@ fn run_copy_dram_to_sram_tests(ctx: DeviceContext) raises:
 
 
 @inline(.always)
-fn copy_sram_to_dram_kernel[
+def copy_sram_to_dram_kernel[
     dtype: DType,
     layout: TensorLayout,
     M: Int,
@@ -468,7 +468,7 @@ fn copy_sram_to_dram_kernel[
     )
 
 
-fn test_copy_sram_to_dram[
+def test_copy_sram_to_dram[
     dtype: DType,
     layout: MixedLayout,
     M: Int,
@@ -516,7 +516,7 @@ fn test_copy_sram_to_dram[
     print_tile_tensor(input.host_tensor().tile[M - skew_M, N](0, 0))
 
 
-fn run_copy_sram_to_dram_tests(ctx: DeviceContext) raises:
+def run_copy_sram_to_dram_tests(ctx: DeviceContext) raises:
     # CHECK: === test_copy_sram_to_dram
     # CHECK: 0.0 1.0 2.0 3.0 4.0 5.0 6.0 7.0
     # CHECK: 8.0 9.0 10.0 11.0 12.0 13.0 14.0 15.0
@@ -593,7 +593,7 @@ fn run_copy_sram_to_dram_tests(ctx: DeviceContext) raises:
 
 
 @inline(.always)
-fn copy_local_to_local_kernel[
+def copy_local_to_local_kernel[
     dtype: DType,
     layout: TensorLayout,
     WM: Int,
@@ -628,7 +628,7 @@ fn copy_local_to_local_kernel[
     )
 
 
-fn test_copy_local_to_local[
+def test_copy_local_to_local[
     dtype: DType,
     WM: Int,
     WN: Int,
@@ -666,7 +666,7 @@ fn test_copy_local_to_local[
     print_tile_tensor(output.host_tensor())
 
 
-fn run_copy_local_to_local_tests(ctx: DeviceContext) raises:
+def run_copy_local_to_local_tests(ctx: DeviceContext) raises:
     # CHECK: === test_copy_local_to_local
     # CHECK: 0.0 1.0 0.0 1.0 2.0 3.0 2.0 3.0 4.0 5.0 4.0 5.0 6.0 7.0 6.0 7.0
     # CHECK: 0.0 1.0 0.0 1.0 2.0 3.0 2.0 3.0 4.0 5.0 4.0 5.0 6.0 7.0 6.0 7.0
@@ -728,7 +728,7 @@ fn run_copy_local_to_local_tests(ctx: DeviceContext) raises:
 
 
 @inline(.always)
-fn copy_local_to_sram_kernel[
+def copy_local_to_sram_kernel[
     dtype: DType,
     layout: TensorLayout,
     WM: Int,
@@ -776,7 +776,7 @@ fn copy_local_to_sram_kernel[
     )
 
 
-fn test_copy_local_to_sram[
+def test_copy_local_to_sram[
     dtype: DType,
     WM: Int,
     WN: Int,
@@ -825,7 +825,7 @@ fn test_copy_local_to_sram[
     print_tile_tensor(output.host_tensor())
 
 
-fn run_copy_local_to_sram_tests_float32_simd_size_12(
+def run_copy_local_to_sram_tests_float32_simd_size_12(
     ctx: DeviceContext,
 ) raises:
     # CHECK: === test_copy_local_to_sram_float32_simd_size_12
@@ -872,7 +872,7 @@ fn run_copy_local_to_sram_tests_float32_simd_size_12(
     ](ctx)
 
 
-fn run_copy_local_to_sram_tests_float32_simd_size_21(
+def run_copy_local_to_sram_tests_float32_simd_size_21(
     ctx: DeviceContext,
 ) raises:
     # CHECK: === test_copy_local_to_sram_float32_simd_size_21
@@ -896,7 +896,7 @@ fn run_copy_local_to_sram_tests_float32_simd_size_21(
     ](ctx)
 
 
-fn run_copy_local_to_sram_tests_bfloat16_simd_size_12(
+def run_copy_local_to_sram_tests_bfloat16_simd_size_12(
     ctx: DeviceContext,
 ) raises:
     # CHECK: === test_copy_local_to_sram_bfloat16_simd_size_12
@@ -920,7 +920,7 @@ fn run_copy_local_to_sram_tests_bfloat16_simd_size_12(
     ](ctx)
 
 
-fn run_copy_local_to_sram_tests_bfloat16_simd_size_21(
+def run_copy_local_to_sram_tests_bfloat16_simd_size_21(
     ctx: DeviceContext,
 ) raises:
     # CHECK: === test_copy_local_to_sram_bfloat16_simd_size_21
@@ -944,7 +944,7 @@ fn run_copy_local_to_sram_tests_bfloat16_simd_size_21(
     ](ctx)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         run_async_copy_tests(ctx)
         run_swizzle_copy_tests(ctx)

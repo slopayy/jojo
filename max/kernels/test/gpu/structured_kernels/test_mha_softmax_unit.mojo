@@ -95,7 +95,7 @@ comptime DIAG_PER_LANE = 5  # o_avg, max_vec, norm_vec, scale_vec, nan_count
 
 
 @inline(.always)
-fn _fill_att_block(
+def _fill_att_block(
     mut att_block: RegTile[.float32, _, MutUntrackedOrigin],
     value: Float32,
 ):
@@ -109,7 +109,7 @@ fn _fill_att_block(
 
 
 @inline(.always)
-fn _fill_att_block_one_hot(
+def _fill_att_block_one_hot(
     mut att_block: RegTile[.float32, _, MutUntrackedOrigin],
     base_value: Float32,
     hot_value: Float32,
@@ -131,7 +131,7 @@ fn _fill_att_block_one_hot(
 
 
 @inline(.always)
-fn _exp2_inplace(
+def _exp2_inplace(
     mut att_block: RegTile[.float32, _, MutUntrackedOrigin],
 ):
     """Local copy of `MhaMmaOp.exp2_inplace_range[0, ATT_PER_LANE]` —
@@ -145,7 +145,7 @@ fn _exp2_inplace(
 
 
 @inline(.always)
-fn _accumulate_o_from_att(
+def _accumulate_o_from_att(
     mut o_reg: RegTile[.float32, _, MutUntrackedOrigin],
     att_block: RegTile[.float32, _, MutUntrackedOrigin],
     v_value: Float32,
@@ -180,7 +180,7 @@ fn _accumulate_o_from_att(
 
 
 @inline(.always)
-fn _emit_diag(
+def _emit_diag(
     out_ptr: MutPointer[Float32, MutAnyOrigin],
     o_reg: RegTile[.float32, _, MutUntrackedOrigin],
     softmax: OnlineSoftmax,
@@ -215,7 +215,7 @@ fn _emit_diag(
 # ----------------------------------------------------------------------------
 
 
-fn kernel_case1_uniform(
+def kernel_case1_uniform(
     out_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
     var att_block = reg_alloc[.float32](ATT_LAYOUT)
@@ -252,7 +252,7 @@ fn kernel_case1_uniform(
 # ----------------------------------------------------------------------------
 
 
-fn kernel_case2_one_hot(
+def kernel_case2_one_hot(
     out_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
     var att_block = reg_alloc[.float32](ATT_LAYOUT)
@@ -289,7 +289,7 @@ fn kernel_case2_one_hot(
 # ----------------------------------------------------------------------------
 
 
-fn kernel_case3_negative(
+def kernel_case3_negative(
     out_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
     var att_block = reg_alloc[.float32](ATT_LAYOUT)
@@ -328,7 +328,7 @@ fn kernel_case3_negative(
 # ----------------------------------------------------------------------------
 
 
-fn kernel_case4_subnormal(
+def kernel_case4_subnormal(
     out_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
     var att_block = reg_alloc[.float32](ATT_LAYOUT)
@@ -373,7 +373,7 @@ fn kernel_case4_subnormal(
 
 
 @inline(.always)
-fn _logit_for_tile(t: Int) -> Float32:
+def _logit_for_tile(t: Int) -> Float32:
     """Logit pattern for case 5; selected at runtime since the index is
     iteration-driven. Using a flat function instead of an Array
     sidesteps a constructor-overload picker mismatch in the test env."""
@@ -386,7 +386,7 @@ fn _logit_for_tile(t: Int) -> Float32:
     return Float32(10.0)
 
 
-fn kernel_case5_eager(
+def kernel_case5_eager(
     out_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
     var att_block = reg_alloc[.float32](ATT_LAYOUT)
@@ -416,7 +416,7 @@ fn kernel_case5_eager(
     _emit_diag(out_ptr, o_reg, softmax)
 
 
-fn kernel_case5_lazy(
+def kernel_case5_lazy(
     out_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
     var att_block = reg_alloc[.float32](ATT_LAYOUT)
@@ -465,7 +465,7 @@ fn kernel_case5_lazy(
 # ----------------------------------------------------------------------------
 
 
-fn test_case1_uniform(ctx: DeviceContext) raises:
+def test_case1_uniform(ctx: DeviceContext) raises:
     print("--- Case 1: Uniform positive logits ---")
     var size = NUM_LANES * DIAG_PER_LANE
     var dev_out = ctx.enqueue_create_buffer[.float32](size)
@@ -500,7 +500,7 @@ fn test_case1_uniform(ctx: DeviceContext) raises:
     print("  PASS")
 
 
-fn test_case2_one_hot(ctx: DeviceContext) raises:
+def test_case2_one_hot(ctx: DeviceContext) raises:
     print("--- Case 2: One dominant logit ---")
     var size = NUM_LANES * DIAG_PER_LANE
     var dev_out = ctx.enqueue_create_buffer[.float32](size)
@@ -550,7 +550,7 @@ fn test_case2_one_hot(ctx: DeviceContext) raises:
     print("  PASS")
 
 
-fn test_case3_negative(ctx: DeviceContext) raises:
+def test_case3_negative(ctx: DeviceContext) raises:
     print("--- Case 3: All negative mean-shifted (-10) ---")
     var size = NUM_LANES * DIAG_PER_LANE
     var dev_out = ctx.enqueue_create_buffer[.float32](size)
@@ -583,7 +583,7 @@ fn test_case3_negative(ctx: DeviceContext) raises:
     print("  PASS")
 
 
-fn test_case4_subnormal(ctx: DeviceContext) raises:
+def test_case4_subnormal(ctx: DeviceContext) raises:
     print("--- Case 4: Sub-normal boundary (lane 0 max=120 in tile 0) ---")
     var size = NUM_LANES * DIAG_PER_LANE
     var dev_out = ctx.enqueue_create_buffer[.float32](size)
@@ -618,7 +618,7 @@ fn test_case4_subnormal(ctx: DeviceContext) raises:
     print("  PASS")
 
 
-fn test_case5_lazy_vs_eager(ctx: DeviceContext) raises:
+def test_case5_lazy_vs_eager(ctx: DeviceContext) raises:
     print("--- Case 5: Lazy vs eager rescale equivalence ---")
     var size = NUM_LANES * DIAG_PER_LANE
     var dev_eager = ctx.enqueue_create_buffer[.float32](size)
@@ -679,7 +679,7 @@ fn test_case5_lazy_vs_eager(ctx: DeviceContext) raises:
     print("  PASS")
 
 
-fn main() raises:
+def main() raises:
     print("=" * 60)
     print("OnlineSoftmax UNIT TESTS")
     print("=" * 60)

@@ -40,7 +40,7 @@ from layout import TileTensor, row_major
 
 
 # Derived from https://docs.nvidia.com/cuda/cuda-c-programming-guide/#kernel-example-vector-scalar-multiplication
-fn cluster_launch_control(
+def cluster_launch_control(
     data: MutPointer[Float32, MutAnyOrigin], n_dev: Int32
 ):
     # `Int` is not device-passable; widen the fixed-width arg.
@@ -107,7 +107,7 @@ fn cluster_launch_control(
 
 
 @__llvm_metadata(`nvvm.cluster_dim`=cluster_shape)
-fn pipeline_test_kernel[
+def pipeline_test_kernel[
     num_stages: Int, cluster_shape: StaticTuple[Int32, 3]
 ]():
     var clc_response = unsafe_stack_allocation[
@@ -197,7 +197,7 @@ fn pipeline_test_kernel[
     cluster_sync()
 
 
-fn test_cluster_launch_control(ctx: DeviceContext) raises:
+def test_cluster_launch_control(ctx: DeviceContext) raises:
     comptime n = 4000
 
     var data = ctx.enqueue_create_buffer[.float32](n)
@@ -220,7 +220,7 @@ fn test_cluster_launch_control(ctx: DeviceContext) raises:
         assert_almost_equal(data_host[i], Float32(i % 1024))
 
 
-fn test_cluster_pipeline(ctx: DeviceContext) raises:
+def test_cluster_pipeline(ctx: DeviceContext) raises:
     comptime kernel = pipeline_test_kernel[1, StaticTuple[Int32, 3](2, 2, 1)]
     ctx.enqueue_function[kernel](
         # Use more blocks than SMs to ensure cancel happens.
@@ -246,7 +246,7 @@ fn test_cluster_pipeline(ctx: DeviceContext) raises:
     # CHECK-DAG: cancelled:  False 2 3
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_cluster_launch_control(ctx)
         test_cluster_pipeline(ctx)

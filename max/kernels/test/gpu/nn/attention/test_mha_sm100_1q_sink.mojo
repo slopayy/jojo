@@ -94,7 +94,7 @@ from nn.attention.mha_mask import CausalMask, MHAMask
 comptime _LUT_TAIL_PAD = 16
 
 
-fn padded_lut_cols(cols: Int) -> Int:
+def padded_lut_cols(cols: Int) -> Int:
     return ((cols + 7) // 8) * 8 + _LUT_TAIL_PAD
 
 
@@ -103,7 +103,7 @@ fn padded_lut_cols(cols: Int) -> Int:
 # ===-----------------------------------------------------------------------===#
 
 
-fn execute_1q_sink_test[
+def execute_1q_sink_test[
     num_q_heads: Int,
     kv_params: KVCacheStaticParams,
     mask_t: MHAMask,
@@ -426,7 +426,7 @@ fn execute_1q_sink_test[
 # ===-----------------------------------------------------------------------===#
 
 
-fn main() raises:
+def main() raises:
     # gpt-oss-20b shape: head_size=64, 64 q-heads, 8 kv-heads (group 8).
     comptime num_q_heads = 64
     comptime kv_params = KVCacheStaticParams(num_heads=8, head_size=64)

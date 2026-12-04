@@ -45,17 +45,12 @@ from std.reflection import reflect
 # --- Basic function ---
 
 
-fn greet(name: String) -> String:
+def greet(name: String) -> String:
     return "Hello, " + name
-
-
-def dynamic_add(a, b):
-    return a + b
 
 
 def test_greet() raises:
     assert_equal(greet("Mojo"), "Hello, Mojo")
-    assert_equal(Int(py=dynamic_add(2, 3)), 5)
 
 
 # --- Minimal function ---
@@ -330,16 +325,16 @@ def test_variadic_packs():
 # --- thin function effect ---
 
 
-fn map_thin[
+def map_thin[
     T: Copyable, U: Copyable
-](f: fn(T) thin -> U, input: List[T]) -> List[U]:
+](f: def(T) thin -> U, input: List[T]) -> List[U]:
     var result: List[U] = []
     for item in input:
         result.append(f(item))
     return result^
 
 
-fn square_thin(x: Int) -> Int:
+def square_thin(x: Int) -> Int:
     return x * x
 
 

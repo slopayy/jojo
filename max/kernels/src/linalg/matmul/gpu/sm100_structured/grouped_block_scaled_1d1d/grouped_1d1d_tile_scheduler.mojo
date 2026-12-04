@@ -95,7 +95,7 @@ struct GroupedWorkInfo1D1D(TrivialRegisterPassable, Writable):
     var m_start: UInt32  # Expert's start offset in contiguous token space
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         self.m = 0
         self.n = 0
         self.group_idx = 0
@@ -106,22 +106,22 @@ struct GroupedWorkInfo1D1D(TrivialRegisterPassable, Writable):
 
     @staticmethod
     @inline(.always)
-    fn terminal() -> Self:
+    def terminal() -> Self:
         """Returns the end-of-work marker: no tile, no expert."""
         return Self(0, 0, 0, -1, False, True, 0)
 
     @inline(.always)
-    fn is_valid(self) -> Bool:
+    def is_valid(self) -> Bool:
         """Returns True if this work tile has valid work to do."""
         return self.is_valid_tile
 
     @inline(.always)
-    fn is_done(self) -> Bool:
+    def is_done(self) -> Bool:
         """Returns True if the scheduler has no more work."""
         return self.terminate
 
     @inline(.never)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "GroupedWorkInfo1D1D(m=",
             self.m,
@@ -163,7 +163,7 @@ struct GroupedWorkContext1D1D(ImplicitlyCopyable, Movable):
     var terminate: Bool
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         info: GroupedWorkInfo1D1D,
         expert_scale: Float32,
@@ -180,7 +180,7 @@ struct GroupedWorkContext1D1D(ImplicitlyCopyable, Movable):
         self.terminate = info.terminate
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         m: UInt32,
         n: UInt32,
@@ -202,7 +202,7 @@ struct GroupedWorkContext1D1D(ImplicitlyCopyable, Movable):
 
     @staticmethod
     @inline(.always)
-    fn terminal() -> Self:
+    def terminal() -> Self:
         """Returns the context that marks the end of the work.
 
         `is_done()` is True and `expert_id()` is negative, so both
@@ -211,37 +211,37 @@ struct GroupedWorkContext1D1D(ImplicitlyCopyable, Movable):
         return Self(GroupedWorkInfo1D1D.terminal(), Float32(1.0), UInt32(0))
 
     @inline(.always)
-    fn m(self) -> UInt32:
+    def m(self) -> UInt32:
         """M coordinate in contiguous token space."""
         return self.m_coord
 
     @inline(.always)
-    fn m_start(self) -> UInt32:
+    def m_start(self) -> UInt32:
         """Expert's start token offset in contiguous token space."""
         return self.m_start_coord
 
     @inline(.always)
-    fn n(self) -> UInt32:
+    def n(self) -> UInt32:
         """N coordinate in output space."""
         return self.n_coord
 
     @inline(.always)
-    fn group_idx(self) -> UInt32:
+    def group_idx(self) -> UInt32:
         """Index into active experts list."""
         return self.group_idx_val
 
     @inline(.always)
-    fn expert_id(self) -> Int32:
+    def expert_id(self) -> Int32:
         """Expert ID for B tensor indexing."""
         return self.expert_id_val
 
     @inline(.always)
-    fn is_valid(self) -> Bool:
+    def is_valid(self) -> Bool:
         """Whether this tile has valid work."""
         return self.is_valid_tile
 
     @inline(.always)
-    fn is_done(self) -> Bool:
+    def is_done(self) -> Bool:
         """Whether the scheduler has no more work."""
         return self.terminate
 
@@ -352,7 +352,7 @@ struct GroupedWorkIterator1D1D[
     comptime ExpertScalesStoragePolicy = Self.ExpertScalesEngine
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         num_active_experts: Int,
         group_offsets: Self.OffsetsTile,
@@ -379,11 +379,11 @@ struct GroupedWorkIterator1D1D[
         self.block_idx_start = 0
 
     @inline(.always)
-    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self.copy()
 
     @inline(.always)
-    fn __next__(mut self) raises StopIteration -> GroupedWorkContext1D1D:
+    def __next__(mut self) raises StopIteration -> GroupedWorkContext1D1D:
         """Return next valid work tile, skipping invalid ones.
 
         Raises:
@@ -397,7 +397,7 @@ struct GroupedWorkIterator1D1D[
                 return ctx
 
     @inline(.always)
-    fn next(mut self) -> GroupedWorkContext1D1D:
+    def next(mut self) -> GroupedWorkContext1D1D:
         """Fetch next work tile and return context with work info and scale."""
         var info, m_end = self._fetch_next_work()
         var expert_scale: Float32 = 1.0
@@ -406,7 +406,7 @@ struct GroupedWorkIterator1D1D[
         return GroupedWorkContext1D1D(info, expert_scale, m_end)
 
     @inline(.always)
-    fn _fetch_next_work(mut self) -> Tuple[GroupedWorkInfo1D1D, UInt32]:
+    def _fetch_next_work(mut self) -> Tuple[GroupedWorkInfo1D1D, UInt32]:
         """Internal method to compute next work tile."""
         self.current_iter += 1
         # Normalize by cta_group so all CTAs in a cluster get the same
@@ -499,7 +499,7 @@ struct GroupedWorkIterator1D1D[
         )
 
     @inline(.always)
-    fn current_expert_id(self) -> Int32:
+    def current_expert_id(self) -> Int32:
         """Get the expert ID for the current group."""
         return self.expert_ids[Int(self.current_group_idx)][0]
 
@@ -588,7 +588,7 @@ struct GroupedWorkLookup1D1D[
 
     @staticmethod
     @inline(.always)
-    fn needs_total_m(num_active_experts: Int, num_k_iters: Int) -> Bool:
+    def needs_total_m(num_active_experts: Int, num_k_iters: Int) -> Bool:
         """Whether `can_handle` reads `total_m` for this launch.
 
         Only the density term needs a device-side value. When this is
@@ -608,7 +608,7 @@ struct GroupedWorkLookup1D1D[
 
     @staticmethod
     @inline(.always)
-    fn can_handle(
+    def can_handle(
         num_active_experts: Int, total_m: UInt32, num_k_iters: Int
     ) -> Bool:
         """Whether the lookup is the cheaper path for this launch.
@@ -648,7 +648,7 @@ struct GroupedWorkLookup1D1D[
         )
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         num_active_experts: Int,
         group_offsets: Self.OffsetsTile,
@@ -719,7 +719,7 @@ struct GroupedWorkLookup1D1D[
             self.cum[i] += base
 
     @inline(.always)
-    fn lookup(self, nbi: UInt32) -> GroupedWorkContext1D1D:
+    def lookup(self, nbi: UInt32) -> GroupedWorkContext1D1D:
         """Return the work context for linear block index `nbi`.
 
         Warp-collective; every lane passes the same `nbi`. An index at

@@ -27,7 +27,7 @@ from std.memory import unsafe_memcpy
 from std.runtime import parallelism_level
 
 
-fn unsafe_parallel_memcpy[
+def unsafe_parallel_memcpy[
     dtype: DType
 ](
     *,
@@ -54,7 +54,7 @@ fn unsafe_parallel_memcpy[
         return
 
     @inline(.always)
-    fn _parallel_copy(thread_id: Int) {imm}:
+    def _parallel_copy(thread_id: Int) {imm}:
         var begin = count_per_task * thread_id
         var end = min(
             count_per_task * (thread_id + 1),
@@ -75,7 +75,7 @@ fn unsafe_parallel_memcpy[
     sync_parallelize(_parallel_copy, num_tasks)
 
 
-fn unsafe_parallel_memcpy[
+def unsafe_parallel_memcpy[
     dtype: DType,
 ](
     *,
@@ -117,7 +117,7 @@ fn unsafe_parallel_memcpy[
 
 
 @deprecated(use=unsafe_parallel_memcpy)
-fn parallel_memcpy[
+def parallel_memcpy[
     dtype: DType
 ](
     *,
@@ -153,7 +153,7 @@ fn parallel_memcpy[
 
 
 @deprecated(use=unsafe_parallel_memcpy)
-fn parallel_memcpy[
+def parallel_memcpy[
     dtype: DType,
 ](
     *,

@@ -50,7 +50,7 @@ comptime _ColumnTile[rows: Int] = TileTensor[
 ]
 
 
-fn test_scheduler_kernel[
+def test_scheduler_kernel[
     tile_m: Int,
     tile_n: Int,
     tile_k: Int,
@@ -98,7 +98,7 @@ fn test_scheduler_kernel[
         tile_count[0, 0] = Int32(scheduler.total_tiles())
 
 
-fn test_single_group(ctx: DeviceContext) raises:
+def test_single_group(ctx: DeviceContext) raises:
     """Test scheduler with a single group."""
     print("  Test: Single group (64x64x128)")
 
@@ -200,7 +200,7 @@ fn test_single_group(ctx: DeviceContext) raises:
     _ = tile_count^
 
 
-fn test_two_groups(ctx: DeviceContext) raises:
+def test_two_groups(ctx: DeviceContext) raises:
     """Test scheduler with two groups of different sizes."""
     print("  Test: Two groups (32x32x64, 48x48x96)")
 
@@ -338,7 +338,7 @@ fn test_two_groups(ctx: DeviceContext) raises:
     _ = tile_count^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         print("=" * 60)
         print("Test: GroupedTileScheduler")

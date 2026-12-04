@@ -35,7 +35,7 @@ comptime simd_size: Int = simd_width_of[DType.float32]()
 
 
 # CHECK-LABEL: test_conv3d
-fn test[
+def test[
     dtype: DType, filter_packed: Bool
 ](
     N: Int,
@@ -215,7 +215,7 @@ fn test[
     _ = input_ptr^
 
 
-fn main() raises:
+def main() raises:
     comptime dtype = DType.float32
 
     test[.float32, False](  # dtype, filter_packed

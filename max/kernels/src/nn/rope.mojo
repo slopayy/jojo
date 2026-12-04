@@ -32,7 +32,7 @@ from nn._ragged_utils import get_batch_from_row_offsets
 
 
 @inline(.always)
-fn _rope[
+def _rope[
     dtype: DType,
     freq_dtype: DType,
     width: SIMDLength,
@@ -47,12 +47,12 @@ fn _rope[
 # while in safetensors, the data is stored as real, …, real, imag, …, imag.
 # This function return the indices for the real and imaginary part.
 @inline(.always)
-fn get_safetensors_idx(head_dim_idx: Int, head_size: Int) -> Tuple[Int, Int]:
+def get_safetensors_idx(head_dim_idx: Int, head_size: Int) -> Tuple[Int, Int]:
     return (head_dim_idx // 2, head_dim_idx // 2 + head_size // 2)
 
 
 @inline(.always)
-fn get_identity_rope_coeff[width: Int, dtype: DType]() -> SIMD[dtype, width]:
+def get_identity_rope_coeff[width: Int, dtype: DType]() -> SIMD[dtype, width]:
     # Creates a SIMD vector with real parts set to 1 and imaginary parts to
     # 0, effectively making the RoPE transformation an identity operation.
     return rebind[SIMD[dtype, width]](
@@ -61,7 +61,7 @@ fn get_identity_rope_coeff[width: Int, dtype: DType]() -> SIMD[dtype, width]:
 
 
 @inline(.always)
-fn apply_rope[
+def apply_rope[
     dtype: DType,
     freq_dtype: DType,
     width: SIMDLength,
@@ -117,7 +117,7 @@ fn apply_rope[
 
 
 @inline(.always)
-fn rope_ragged[
+def rope_ragged[
     dtype: DType,
     freq_dtype: DType,
     *,
@@ -206,7 +206,7 @@ fn rope_ragged[
         pos_ids_stride = 0
 
     @inline(.always)
-    fn rope_fn[width: Int, alignment: Int = 1](idx_arg: Coord) {var}:
+    def rope_fn[width: Int, alignment: Int = 1](idx_arg: Coord) {var}:
         comptime assert idx_arg.rank == 3, "Invalid rank passed to rope kernel"
         comptime assert freqs_cis.flat_rank >= 2
 

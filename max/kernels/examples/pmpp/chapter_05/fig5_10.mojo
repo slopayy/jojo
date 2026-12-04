@@ -23,7 +23,7 @@ from std.memory import unsafe_stack_allocation
 # ========================== KERNEL CODE ==========================
 
 
-fn matrix_mul_tiled_kernel(
+def matrix_mul_tiled_kernel(
     M: UnsafePointer[Float32, MutUntrackedOrigin],
     N: UnsafePointer[Float32, MutUntrackedOrigin],
     P: UnsafePointer[Float32, MutUntrackedOrigin],
@@ -83,7 +83,7 @@ fn matrix_mul_tiled_kernel(
     P[g_row * Width + g_col] = tmp
 
 
-fn matmul_tiled(
+def matmul_tiled(
     h_a: UnsafePointer[Float32, MutUntrackedOrigin],
     h_b: UnsafePointer[Float32, MutUntrackedOrigin],
     h_c: UnsafePointer[Float32, MutUntrackedOrigin],
@@ -137,7 +137,7 @@ fn matmul_tiled(
 # ========================== TEST CODE ==========================
 
 
-fn matmul_cpu(
+def matmul_cpu(
     a: UnsafePointer[Float32, MutUntrackedOrigin],
     b: UnsafePointer[Float32, MutUntrackedOrigin],
     c: UnsafePointer[Float32, MutUntrackedOrigin],
@@ -159,7 +159,7 @@ fn matmul_cpu(
                 c[out_idx] += a[row * width + k] * b[k * width + col]
 
 
-fn initialize(
+def initialize(
     a: UnsafePointer[Float32, MutUntrackedOrigin],
     b: UnsafePointer[Float32, MutUntrackedOrigin],
     width: Int,
@@ -176,7 +176,7 @@ fn initialize(
         b[i] = Float32(i)
 
 
-fn main() raises:
+def main() raises:
     var width = 256
     var size = width * width
 

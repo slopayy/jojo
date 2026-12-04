@@ -40,7 +40,7 @@ from std.utils import IndexList, StaticTuple
 from std.utils.index import product
 
 
-fn _tuple_to_list[
+def _tuple_to_list[
     LayoutType: TensorLayout,
     //,
     dtype: DType,
@@ -58,7 +58,7 @@ fn _tuple_to_list[
     return output^
 
 
-fn test_concat_inner_all_outer_dims_singleton() raises:
+def test_concat_inner_all_outer_dims_singleton() raises:
     """Test inner concat path when all outer dims are 1."""
     print("== test_concat_inner_all_outer_dims_singleton")
 
@@ -111,7 +111,7 @@ fn test_concat_inner_all_outer_dims_singleton() raises:
     print("✅ Test passed!")
 
 
-fn test_concat_serial_general_case() raises:
+def test_concat_serial_general_case() raises:
     """Test serial concat with general tensor shapes."""
     print("== test_concat_serial_general_case")
 
@@ -174,7 +174,7 @@ fn test_concat_serial_general_case() raises:
     print("✅ Test passed!")
 
 
-fn test_concat_parallel_large() raises:
+def test_concat_parallel_large() raises:
     """Test parallel concat with large enough data to trigger parallelization.
     """
     print("== test_concat_parallel_large")
@@ -225,7 +225,7 @@ fn test_concat_parallel_large() raises:
     print("✅ Test passed!")
 
 
-fn test_fused_concat_cpu() raises:
+def test_fused_concat_cpu() raises:
     """Test fused concat with input/output lambdas on CPU."""
     print("== test_fused_concat_cpu")
 
@@ -242,7 +242,7 @@ fn test_fused_concat_cpu() raises:
 
     # Input lambda: generates data based on input index
     @inline(.always)
-    fn input_fn[
+    def input_fn[
         input_index: Int, width: Int, alignment: Int = 1
     ](coords: Coord) -> SIMD[dtype, width]:
         var flat = (
@@ -257,7 +257,7 @@ fn test_fused_concat_cpu() raises:
 
     # Output epilogue: multiply by 2
     @inline(.always)
-    fn output_fn[
+    def output_fn[
         c_type: DType, width: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[c_type, width]) {var output}:
         comptime assert output.flat_rank >= coords.flat_rank
@@ -295,7 +295,7 @@ fn test_fused_concat_cpu() raises:
     print("✅ Test passed!")
 
 
-fn test_concat_shape() raises:
+def test_concat_shape() raises:
     """Test concat_shape utility function."""
     print("== test_concat_shape")
 
@@ -330,7 +330,7 @@ fn test_concat_shape() raises:
     print("✅ Test passed!")
 
 
-fn test_concat_with_epilogue() raises:
+def test_concat_with_epilogue() raises:
     """Test concat with epilogue function."""
     print("== test_concat_with_epilogue")
 
@@ -366,7 +366,7 @@ fn test_concat_with_epilogue() raises:
     )
 
     @inline(.always)
-    fn epilogue_add_10[
+    def epilogue_add_10[
         c_type: DType, width: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[c_type, width]) {var output}:
         comptime assert output.flat_rank >= coords.flat_rank
@@ -397,7 +397,7 @@ fn test_concat_with_epilogue() raises:
     print("✅ Test passed!")
 
 
-fn test_concat_many_inputs() raises:
+def test_concat_many_inputs() raises:
     """Test concat with many inputs (5 inputs)."""
     print("== test_concat_many_inputs")
 
@@ -461,7 +461,7 @@ fn test_concat_many_inputs() raises:
     print("✅ Test passed!")
 
 
-fn main() raises:
+def main() raises:
     test_concat_inner_all_outer_dims_singleton()
     test_concat_serial_general_case()
     test_concat_parallel_large()

@@ -39,7 +39,7 @@ from std.memory import unsafe_stack_allocation
 
 # Test loading a single 2d tile.
 @__llvm_arg_metadata(tma_tile, `nvvm.grid_constant`)
-fn tma_swizzle_load_kernel[
+def tma_swizzle_load_kernel[
     dtype: DType,
     layout: MixedLayout,
     tile_shape: Coord,
@@ -82,7 +82,7 @@ fn tma_swizzle_load_kernel[
         dst_tile.copy_from(tile)
 
 
-fn test_tma_swizzle[
+def test_tma_swizzle[
     dtype: DType,
     shape: Coord,
     tile_shape: Coord,
@@ -185,7 +185,7 @@ fn test_tma_swizzle[
     _ = dst^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         print("test_tma_swizzle_bf16")
         test_tma_swizzle[

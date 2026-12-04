@@ -17,9 +17,9 @@ from std.benchmark import Bench, BenchConfig, Bencher, BenchId, keep
 # ===-----------------------------------------------------------------------===#
 # Benchmarks
 # ===-----------------------------------------------------------------------===#
-fn bench_stringify_small_integers(mut b: Bencher) raises:
+def bench_stringify_small_integers(mut b: Bencher) raises:
     @inline(.always)
-    fn call_fn():
+    def call_fn():
         for i in range(1_000):
             var a = String(i)
             keep(Bool(a))
@@ -30,7 +30,7 @@ fn bench_stringify_small_integers(mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark Main
 # ===-----------------------------------------------------------------------===#
-fn main() raises:
+def main() raises:
     var m = Bench(BenchConfig(num_repetitions=1))
     m.bench_function(
         bench_stringify_small_integers,

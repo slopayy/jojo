@@ -27,7 +27,7 @@ from max.gpu.host import DeviceContext
 from std.testing import assert_equal
 
 
-fn test_capturing_enqueue_encodes_device_pointer_tile(
+def test_capturing_enqueue_encodes_device_pointer_tile(
     ctx: DeviceContext,
 ) raises:
     var buf = ctx.enqueue_create_buffer[.float32](1)
@@ -36,7 +36,7 @@ fn test_capturing_enqueue_encodes_device_pointer_tile(
     var tile = TileTensor(buf.device_ptr(), row_major[1]())
     comptime assert tile.Engine == DevicePointerEngine[element_width=1]
 
-    fn kernel() {var tile}:
+    def kernel() {var tile}:
         tile[0] = 42.0
 
     ctx.enqueue_function(kernel, grid_dim=1, block_dim=1)
@@ -47,6 +47,6 @@ fn test_capturing_enqueue_encodes_device_pointer_tile(
     assert_equal(host[0], Float32(42.0))
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_capturing_enqueue_encodes_device_pointer_tile(ctx)

@@ -84,7 +84,7 @@ struct GroupedWorkInfo(
     """True if group changed since last tile (triggers tensormap update)."""
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         """Create an invalid/empty work info."""
         self.m = 0
         self.n = 0
@@ -95,17 +95,17 @@ struct GroupedWorkInfo(
         self.group_changed = False
 
     @inline(.always)
-    fn is_valid(self) -> Bool:
+    def is_valid(self) -> Bool:
         """Check if this work tile is valid."""
         return self.is_valid_tile
 
     @inline(.always)
-    fn coord(self) -> Tuple[Int, Int]:
+    def coord(self) -> Tuple[Int, Int]:
         """Get (m, n) tile coordinates as a tuple."""
         return (Int(self.m), Int(self.n))
 
     @inline(.never)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "GroupedWorkInfo(m=",
             self.m,
@@ -192,7 +192,7 @@ struct GroupedWorkIterator[
     """Number of active groups."""
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         problem_sizes: _ProblemSizesTile[
             Self.max_groups, Self.problem_sizes_engine
@@ -261,11 +261,11 @@ struct GroupedWorkIterator[
         self.work_info.group_changed = True  # First tile always triggers update
 
     @inline(.always)
-    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self.copy()
 
     @inline(.always)
-    fn __next__(mut self) raises StopIteration -> GroupedWorkInfo:
+    def __next__(mut self) raises StopIteration -> GroupedWorkInfo:
         """Return current work item, deferring advance to next call.
 
         Raises:
@@ -290,7 +290,7 @@ struct GroupedWorkIterator[
         return current
 
     @inline(.always)
-    fn _delinearize_to_group(self, linear_idx: UInt32) -> GroupedWorkInfo:
+    def _delinearize_to_group(self, linear_idx: UInt32) -> GroupedWorkInfo:
         """Map linear tile index to group + local coordinates.
 
         Uses binary search to find the group containing this tile index.
@@ -379,7 +379,7 @@ struct GroupedTileScheduler[
     """Problem sizes tensor (num_groups, 4) with [M, N, K, L] per group."""
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         problem_sizes: _ProblemSizesTile[
             Self.max_groups, Self.problem_sizes_engine
@@ -396,7 +396,7 @@ struct GroupedTileScheduler[
         self.num_groups = num_groups
 
     @inline(.always)
-    fn work_iterator(
+    def work_iterator(
         self,
     ) -> GroupedWorkIterator[
         Self.tile_m,
@@ -427,7 +427,7 @@ struct GroupedTileScheduler[
         )
 
     @inline(.always)
-    fn total_tiles(self) -> Int:
+    def total_tiles(self) -> Int:
         """Compute total number of tiles across all groups."""
         var total = 0
         for g in range(self.num_groups):
@@ -519,7 +519,7 @@ struct GroupedCLCWorkIterator[
     """If True, __next__ waits on CLC barriers (for MMA warp)."""
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         problem_sizes: _ProblemSizesTile[
             Self.max_groups, Self.problem_sizes_engine
@@ -583,11 +583,11 @@ struct GroupedCLCWorkIterator[
         self.total_tiles = cumsum
 
     @inline(.always)
-    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self.copy()
 
     @inline(.always)
-    fn __next__(mut self) raises StopIteration -> GroupedWorkInfo:
+    def __next__(mut self) raises StopIteration -> GroupedWorkInfo:
         """Return current work item and advance.
 
         When use_clc_fetch is True (MMA warp), waits on CLC barriers for
@@ -607,7 +607,7 @@ struct GroupedCLCWorkIterator[
         return current
 
     @inline(.always)
-    fn _fetch_next_work(self) -> GroupedWorkInfo:
+    def _fetch_next_work(self) -> GroupedWorkInfo:
         """Fetch next work item with CLC barrier synchronization.
 
         This is the key synchronization point - waits on CLC full barrier
@@ -638,7 +638,7 @@ struct GroupedCLCWorkIterator[
         return self._delinearize_to_group(linear_idx, self.work_info.group_idx)
 
     @inline(.always)
-    fn _read_linear_idx_from_clc(self) -> UInt32:
+    def _read_linear_idx_from_clc(self) -> UInt32:
         """Read linear tile index from CLC response.
 
         The CLC response contains: (linear_idx, 0, 0, is_valid).
@@ -651,7 +651,7 @@ struct GroupedCLCWorkIterator[
         # we just cast the UInt128 to UInt32 to get the first component
 
     @inline(.always)
-    fn _compute_next_work(self) -> GroupedWorkInfo:
+    def _compute_next_work(self) -> GroupedWorkInfo:
         """Compute next work item without CLC wait (for non-MMA warps)."""
         # Simple linear advance
         var linear_idx = self._current_linear_idx() + UInt32(
@@ -662,7 +662,7 @@ struct GroupedCLCWorkIterator[
         return self._delinearize_to_group(linear_idx, self.work_info.group_idx)
 
     @inline(.always)
-    fn _current_linear_idx(self) -> UInt32:
+    def _current_linear_idx(self) -> UInt32:
         """Compute current linear tile index from work_info."""
         var g = Int(self.work_info.group_idx)
         var m_tiles = ceildiv(Int(self.problem_m[g]), Self.tile_m)
@@ -673,7 +673,7 @@ struct GroupedCLCWorkIterator[
         )
 
     @inline(.always)
-    fn _delinearize_to_group(
+    def _delinearize_to_group(
         self, linear_idx: UInt32, prev_group_idx: UInt32
     ) -> GroupedWorkInfo:
         """Map linear tile index to group + local coordinates."""
@@ -783,7 +783,7 @@ struct GroupedCLCSchedulerIterator[
     """Number of signals sent (for pipeline fill tracking)."""
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         problem_sizes: _ProblemSizesTile[
             Self.max_groups, Self.problem_sizes_engine
@@ -849,11 +849,11 @@ struct GroupedCLCSchedulerIterator[
         self.total_tiles = cumsum
 
     @inline(.always)
-    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self.copy()
 
     @inline(.always)
-    fn __next__(mut self) raises StopIteration -> GroupedWorkInfo:
+    def __next__(mut self) raises StopIteration -> GroupedWorkInfo:
         """Return current work item, deferring advance to next call.
 
         Raises:
@@ -878,7 +878,7 @@ struct GroupedCLCSchedulerIterator[
         return current
 
     @inline(.always)
-    fn signal_and_advance(mut self):
+    def signal_and_advance(mut self):
         """Signal CLC throttle and produce next work request.
 
         This is called inside the work loop after processing current work.
@@ -939,7 +939,7 @@ struct GroupedCLCSchedulerIterator[
             )
 
     @inline(.always)
-    fn drain(mut self):
+    def drain(mut self):
         """Drain all pending CLC requests before kernel exit.
 
         Only waits for slots that were actually signaled to avoid deadlock
@@ -960,7 +960,7 @@ struct GroupedCLCSchedulerIterator[
             self.empty_mbar[stage].wait(phase)
 
     @inline(.always)
-    fn _delinearize_to_group(
+    def _delinearize_to_group(
         self, linear_idx: UInt32, prev_group_idx: UInt32
     ) -> GroupedWorkInfo:
         """Map linear tile index to group + local coordinates."""

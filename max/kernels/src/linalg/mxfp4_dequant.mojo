@@ -42,7 +42,7 @@ from std.sys.info import simd_width_of
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(512))
 )
 @__name(t"dequant_mxfp4_to_fp8_{out_dtype}_{scales_dtype}_{in_dtype}")
-fn _dequant_mxfp4_to_fp8_kernel[
+def _dequant_mxfp4_to_fp8_kernel[
     out_dtype: DType,
     scales_dtype: DType,
     in_dtype: DType,
@@ -130,7 +130,7 @@ fn _dequant_mxfp4_to_fp8_kernel[
 
 
 @inline(.always)
-fn dequant_mxfp4[
+def dequant_mxfp4[
     *, SF_VECTOR_SIZE: Int = 32
 ](
     ctx: DeviceContext,
@@ -242,7 +242,7 @@ fn dequant_mxfp4[
     )
 
 
-fn _cast_bf16_to_fp8(
+def _cast_bf16_to_fp8(
     ctx: DeviceContext,
     output: TileTensor,
     input: TileTensor,
@@ -257,7 +257,7 @@ fn _cast_bf16_to_fp8(
     comptime assert out_tt.mut, "output must be mutable"
 
     @inline(.always)
-    fn cast_fn[width: Int, alignment: Int = 1](idx: Coord) {var}:
+    def cast_fn[width: Int, alignment: Int = 1](idx: Coord) {var}:
         comptime assert idx.rank == 2, "cast_fn only supports rank-2 tensors"
         out_tt.store[width=width](
             idx,

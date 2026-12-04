@@ -81,7 +81,7 @@ from std.algorithm import vectorize
 
 
 @__name(t"naive_grouped_matmul_kernel_{c_type}_{a_type}_{b_type}")
-fn naive_grouped_matmul_kernel[
+def naive_grouped_matmul_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -186,7 +186,7 @@ fn naive_grouped_matmul_kernel[
 
 
 @always_inline
-fn _find_tile_group[
+def _find_tile_group[
     BM: Int,
     AOffsetsLayout: TensorLayout,
     a_offsets_engine: TensorEngine,
@@ -249,7 +249,7 @@ fn _find_tile_group[
 
 
 @__name(t"grouped_matmul_amd_{a_type}_{b_type}_{c_type}")
-fn grouped_matmul_amd_kernel_launcher[
+def grouped_matmul_amd_kernel_launcher[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -333,7 +333,7 @@ fn grouped_matmul_amd_kernel_launcher[
 
     # Takes this group's rows from 0; the epilogues take rows of all of `c`.
     @inline(.always)
-    fn group_epilogue_fn[
+    def group_epilogue_fn[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {
         var epilogue_fn, var compute_fn, var c_ptr, var a_start_row
@@ -398,7 +398,7 @@ fn grouped_matmul_amd_kernel_launcher[
             var elements_to_process = thread_end - thread_start
 
             @inline(.always)
-            fn process_elements[width: Int](idx: Int) {mut}:
+            def process_elements[width: Int](idx: Int) {mut}:
                 var elem_idx = thread_start + idx
                 var tile_row, tile_col = divmod(elem_idx, BN)
                 var local_row: UInt32 = UInt32(block_m * BM + tile_row)
@@ -441,7 +441,7 @@ fn grouped_matmul_amd_kernel_launcher[
 
 
 @inline(.always)
-fn dispatch_amd_matmul_by_block_shape[
+def dispatch_amd_matmul_by_block_shape[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -500,7 +500,7 @@ fn dispatch_amd_matmul_by_block_shape[
 
     # Fallback to default config
     @inline(.always)
-    fn default_config_launcher[
+    def default_config_launcher[
         block_m: Int,
         block_n: Int,
         block_k: Int,
@@ -535,7 +535,7 @@ fn dispatch_amd_matmul_by_block_shape[
             default_config_launcher[64, 64, 64]()
 
 
-fn grouped_matmul_amd[
+def grouped_matmul_amd[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -589,7 +589,7 @@ fn grouped_matmul_amd[
     comptime block_dim = 256
 
     @inline(.always)
-    fn launch_kernel[
+    def launch_kernel[
         config: MatmulConfig[a_type, b_type, c_type, transpose_b]
     ]() raises {
         c,
@@ -667,7 +667,7 @@ fn grouped_matmul_amd[
 
 
 @inline(.always)
-fn grouped_matmul[
+def grouped_matmul[
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
     ComputeFnType: ElementwiseComputeFn = type_of(no_compute_fn),
     //,
@@ -794,7 +794,7 @@ fn grouped_matmul[
     )
 
     @inline(.always)
-    fn description_fn() {var c, var a, var b, imm} -> String:
+    def description_fn() {var c, var a, var b, imm} -> String:
         # fmt: off
         return String(
             "(gpu",
@@ -819,7 +819,7 @@ fn grouped_matmul[
         # `expert_usage_stats` (device->host + sync). The SM100 persistent path
         # reads the device tensor directly and never calls this.
         @inline(.always)
-        fn resolve_usage_stats() raises {imm} -> Tuple[Int, Int]:
+        def resolve_usage_stats() raises {imm} -> Tuple[Int, Int]:
             if case .Some(host_stats) = host_stats:
                 return host_stats
             # The sync below aborts an in-flight device-graph capture. On AMD
@@ -874,7 +874,7 @@ fn grouped_matmul[
             comptime MMA_K = 32 // size_of[a_type]()
             comptime contiguous_bytes = max(K, MMA_K) * size_of[a_type]()
 
-            fn get_swizzle_mode(contiguous_bytes: Int) -> TensorMapSwizzle:
+            def get_swizzle_mode(contiguous_bytes: Int) -> TensorMapSwizzle:
                 if contiguous_bytes >= TensorMapSwizzle.SWIZZLE_128B.bytes():
                     return TensorMapSwizzle.SWIZZLE_128B
                 elif contiguous_bytes >= TensorMapSwizzle.SWIZZLE_64B.bytes():
@@ -1065,7 +1065,7 @@ fn grouped_matmul[
 
 
 @inline(.always)
-fn grouped_matmul[
+def grouped_matmul[
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
     ComputeFnType: ElementwiseComputeFn = type_of(no_compute_fn),
     //,
@@ -1120,7 +1120,7 @@ fn grouped_matmul[
 
 
 @inline(.always)
-fn naive_grouped_matmul[
+def naive_grouped_matmul[
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
     ComputeFnType: ElementwiseComputeFn = type_of(no_compute_fn),
     //,
@@ -1220,7 +1220,7 @@ fn naive_grouped_matmul[
 
 
 @__name(t"grouped_matmul_rowwise_scaled_fp8_kernel_{c_type}_{a_type}_{b_type}")
-fn grouped_matmul_rowwise_scaled_fp8_kernel[
+def grouped_matmul_rowwise_scaled_fp8_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1346,7 +1346,7 @@ fn grouped_matmul_rowwise_scaled_fp8_kernel[
 
 
 @inline(.always)
-fn grouped_matmul_rowwise_dynamic_scaled_fp8[
+def grouped_matmul_rowwise_dynamic_scaled_fp8[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -1493,7 +1493,7 @@ fn grouped_matmul_rowwise_dynamic_scaled_fp8[
 
 
 @inline(.always)
-fn grouped_matmul_vendor[
+def grouped_matmul_vendor[
     *,
     transpose_b: Bool = True,
     use_tf32: Bool = False,
@@ -1526,7 +1526,7 @@ fn grouped_matmul_vendor[
     var c_N = Int(c.dim[1]())
 
     @inline(.always)
-    fn vendor_description_fn() {var c, var a, var b, imm} -> String:
+    def vendor_description_fn() {var c, var a, var b, imm} -> String:
         # fmt: off
         return String(
             "(gpu",

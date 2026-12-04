@@ -169,7 +169,7 @@ trait PluginHooks:
     descriptor."""
 
     @staticmethod
-    fn abort_fn():
+    def abort_fn():
         """`abort()` override, called before the default trap. If the hook
         doesn't return (e.g. via `longjmp`), the trap is dead code.
 
@@ -178,7 +178,7 @@ trait PluginHooks:
         pass
 
     @staticmethod
-    fn debug_assert_emit_fn[
+    def debug_assert_emit_fn[
         O: Origin
     ](message: Pointer[Byte, O], length: Int, loc: SourceLocation):
         """Assertion-message emitter for targets without a usable `_printf`.

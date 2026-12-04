@@ -63,7 +63,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var data_seed: Int
     var dist: Int
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "rows=",
             self.rows,
@@ -80,7 +80,7 @@ struct CaseSpec(Copyable, Movable, Writable):
         )
 
 
-fn gen_specs(n: Int) -> List[CaseSpec]:
+def gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         var pad = boundary_int(0, 6400, 64)
@@ -97,7 +97,7 @@ fn gen_specs(n: Int) -> List[CaseSpec]:
     return specs^
 
 
-fn fill_stable(span: Span[mut=True, Scalar[dtype], _], dist: Int):
+def fill_stable(span: Span[mut=True, Scalar[dtype], _], dist: Int):
     """Finite, moderate values; the sparse case produces all-zero groups."""
     if dist == 0:
         fill_normal(span, mean=0.0, std=1.0)
@@ -109,7 +109,7 @@ fn fill_stable(span: Span[mut=True, Scalar[dtype], _], dist: Int):
         fill_all_equal(span, value=0.75)
 
 
-fn run_one_case(
+def run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False
 ) raises:
     seed(spec.data_seed)
@@ -143,7 +143,7 @@ fn run_one_case(
     var w_t = TileTensor(w_d, row_major(inter))
     var out_t = TileTensor(out_d, row_major(rows, inter))
 
-    fn gate_aligned[
+    def gate_aligned[
         width: Int, alignment: Int
     ](n: Int, col: Int) {var gate_t} -> SIMD[dtype, width]:
         return gate_t.load[width=width, alignment=alignment * size_of[dtype]()](
@@ -152,7 +152,7 @@ fn run_one_case(
 
     # A view that cannot prove 16-byte alignment claims none, as the graph
     # compiler's fused input does.
-    fn gate_unaligned[
+    def gate_unaligned[
         width: Int, alignment: Int
     ](n: Int, col: Int) {var gate_t} -> SIMD[dtype, width]:
         return gate_t.load[width=width, alignment=size_of[dtype]()]((n, col))
@@ -208,7 +208,7 @@ fn run_one_case(
     _ = out_d
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

@@ -25,7 +25,7 @@ from state_space.causal_conv1d import (
 from std.testing import TestSuite, assert_almost_equal, assert_true
 
 
-fn main() raises:
+def main() raises:
     var suite = TestSuite()
     suite.test[test_gpu_causal_conv1d_update_basic]()
     suite.test[test_gpu_causal_conv1d_update_with_silu]()
@@ -36,7 +36,7 @@ fn main() raises:
 
 
 @inline(.always)
-fn silu_ref[dtype: DType](x: Scalar[dtype]) -> Scalar[dtype]:
+def silu_ref[dtype: DType](x: Scalar[dtype]) -> Scalar[dtype]:
     """Reference SiLU implementation: x * sigmoid(x) = x / (1 + exp(-x))."""
     var x_f32 = x.cast[.float32]()
     var neg_x = -x_f32
@@ -46,7 +46,7 @@ fn silu_ref[dtype: DType](x: Scalar[dtype]) -> Scalar[dtype]:
     return (x_f32 * sigmoid_x).cast[dtype]()
 
 
-fn run_causal_conv1d_update_gpu[
+def run_causal_conv1d_update_gpu[
     dtype: DType,
     has_bias: Bool,
     activation: StaticString,
@@ -322,21 +322,21 @@ fn run_causal_conv1d_update_gpu[
         )
 
 
-fn test_gpu_causal_conv1d_update_basic() raises:
+def test_gpu_causal_conv1d_update_basic() raises:
     """Test basic GPU causal conv1d update with bias."""
     var ctx = DeviceContext()
     assert_true(ctx.is_compatible(), "The GPU context must be compatible")
     run_causal_conv1d_update_gpu[.float32, True, "none"](2, 8, 1, 3, 4, ctx=ctx)
 
 
-fn test_gpu_causal_conv1d_update_with_silu() raises:
+def test_gpu_causal_conv1d_update_with_silu() raises:
     """Test GPU causal conv1d update with SiLU activation."""
     var ctx = DeviceContext()
     assert_true(ctx.is_compatible(), "The GPU context must be compatible")
     run_causal_conv1d_update_gpu[.float32, True, "silu"](2, 8, 1, 3, 4, ctx=ctx)
 
 
-fn test_gpu_causal_conv1d_update_without_bias() raises:
+def test_gpu_causal_conv1d_update_without_bias() raises:
     """Test GPU causal conv1d update without bias."""
     var ctx = DeviceContext()
     assert_true(ctx.is_compatible(), "The GPU context must be compatible")
@@ -345,14 +345,14 @@ fn test_gpu_causal_conv1d_update_without_bias() raises:
     )
 
 
-fn test_gpu_causal_conv1d_update_seqlen_greater_than_one() raises:
+def test_gpu_causal_conv1d_update_seqlen_greater_than_one() raises:
     """Test GPU causal conv1d update with seqlen > 1."""
     var ctx = DeviceContext()
     assert_true(ctx.is_compatible(), "The GPU context must be compatible")
     run_causal_conv1d_update_gpu[.float32, True, "none"](2, 8, 4, 3, 4, ctx=ctx)
 
 
-fn test_gpu_causal_conv1d_update_various_widths() raises:
+def test_gpu_causal_conv1d_update_various_widths() raises:
     """Test GPU causal conv1d update with various kernel widths."""
     var ctx = DeviceContext()
     assert_true(ctx.is_compatible(), "The GPU context must be compatible")

@@ -33,7 +33,7 @@ comptime AnyCoroutine = __mlir_type.`!co.routine`
 
 
 @inline(.always)
-fn _suspend_async(body: Some[def(AnyCoroutine) -> None]):
+def _suspend_async(body: Some[def(AnyCoroutine) -> None]):
     __mlir_region await_body(hdl: __mlir_type.`!co.routine`):
         body(hdl)
         __mlir_op.`co.suspend.end`()
@@ -61,23 +61,23 @@ struct _CoroutineContext(TrivialRegisterPassable):
 
 
 @inline(.always)
-fn _coro_get_resume_fn(handle: AnyCoroutine) -> def(AnyCoroutine) thin -> None:
+def _coro_get_resume_fn(handle: AnyCoroutine) -> def(AnyCoroutine) thin -> None:
     """This function is a generic coroutine resume function."""
     return __mlir_op.`co.resume`[_type=def(AnyCoroutine) thin -> None](handle)
 
 
 @inline(.always)
-fn _coro_resume_fn(handle: AnyCoroutine):
+def _coro_resume_fn(handle: AnyCoroutine):
     """This function is a generic coroutine resume function."""
     _coro_get_resume_fn(handle)(handle)
 
 
 @inline(.always)
-fn _coro_destroy_fn(handle: AnyCoroutine):
+def _coro_destroy_fn(handle: AnyCoroutine):
     __mlir_op.`co.destroy`(handle)
 
 
-fn _coro_resume_noop_callback(null: AnyCoroutine):
+def _coro_resume_noop_callback(null: AnyCoroutine):
     """Return immediately since nothing to resume."""
     return
 
@@ -106,7 +106,7 @@ struct Coroutine[type: Deinitable, origins: OriginSet](
     var _handle: AnyCoroutine
 
     @inline(.always)
-    fn _get_ctx[
+    def _get_ctx[
         ctx_type: AnyType
     ](self) -> Pointer[ctx_type, MutUntrackedOrigin]:
         """Returns the pointer to the coroutine context.
@@ -127,13 +127,13 @@ struct Coroutine[type: Deinitable, origins: OriginSet](
         }
 
     @inline(.always)
-    fn _set_result_slot(self, slot: MutPointer[Self.type, ...]):
+    def _set_result_slot(self, slot: MutPointer[Self.type, ...]):
         __mlir_op.`co.set_byref_error_result`(
             self._handle, slot._get_kgen_pointer()
         )
 
     @inline(.always)
-    fn _set_noop_callback(self):
+    def _set_noop_callback(self):
         """Set the resume function of the coroutine context to a no-op so it
         doesn't try to resume anything else after executing. This makes
         coroutines suitable for executing from external code (e.g. AsyncRT)
@@ -145,7 +145,7 @@ struct Coroutine[type: Deinitable, origins: OriginSet](
 
     @inline(.always)
     @implicit
-    fn __init__(out self, handle: AnyCoroutine):
+    def __init__(out self, handle: AnyCoroutine):
         """Construct a coroutine object from a handle.
 
         Args:
@@ -154,7 +154,7 @@ struct Coroutine[type: Deinitable, origins: OriginSet](
         self._handle = handle
 
     @inline(.always)
-    fn _unsafe_force_deinit(deinit self):
+    def _unsafe_force_deinit(deinit self):
         """Destroy the coroutine object without running its body to completion.
 
         This is unsafe: if the coroutine is mid-suspension, any linear values
@@ -165,12 +165,12 @@ struct Coroutine[type: Deinitable, origins: OriginSet](
         __mlir_op.`co.destroy`(self._handle)
 
     @inline(.always)
-    fn _take_handle(deinit self) -> AnyCoroutine:
+    def _take_handle(deinit self) -> AnyCoroutine:
         """Take ownership of the raw handle."""
         return self._handle
 
     @inline(.always)
-    fn __await__(deinit self, out result: Self.type):
+    def __await__(deinit self, out result: Self.type):
         """Suspends the current coroutine until the coroutine is complete.
 
         Returns:
@@ -213,7 +213,7 @@ struct RaisingCoroutine[type: AnyType, origins: OriginSet](
     var _handle: AnyCoroutine
 
     @inline(.always)
-    fn _get_ctx[
+    def _get_ctx[
         ctx_type: AnyType
     ](self) -> Pointer[ctx_type, MutUntrackedOrigin]:
         """Returns the pointer to the coroutine context.
@@ -234,7 +234,7 @@ struct RaisingCoroutine[type: AnyType, origins: OriginSet](
         }
 
     @inline(.always)
-    fn _set_result_slot(
+    def _set_result_slot(
         self,
         slot: MutPointer[Self.type, ...],
         err: ImmPointer[Error, ...],
@@ -245,7 +245,7 @@ struct RaisingCoroutine[type: AnyType, origins: OriginSet](
 
     @inline(.always)
     @implicit
-    fn __init__(out self, handle: AnyCoroutine):
+    def __init__(out self, handle: AnyCoroutine):
         """Construct a coroutine object from a handle.
 
         Args:
@@ -254,12 +254,12 @@ struct RaisingCoroutine[type: AnyType, origins: OriginSet](
         self._handle = handle
 
     @inline(.always)
-    fn _take_handle(deinit self) -> AnyCoroutine:
+    def _take_handle(deinit self) -> AnyCoroutine:
         """Take ownership of the raw handle."""
         return self._handle
 
     @inline(.always)
-    fn _unsafe_force_deinit(deinit self):
+    def _unsafe_force_deinit(deinit self):
         """Destroy the coroutine object without running its body to completion.
 
         This is unsafe: if the coroutine is mid-suspension, any linear values
@@ -270,7 +270,7 @@ struct RaisingCoroutine[type: AnyType, origins: OriginSet](
         __mlir_op.`co.destroy`(self._handle)
 
     @inline(.always)
-    fn __await__(var self, out result: Self.type) raises:
+    def __await__(var self, out result: Self.type) raises:
         """Suspends the current coroutine until the coroutine is complete.
 
         Returns:

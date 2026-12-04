@@ -41,7 +41,7 @@ comptime _Collection[
 ]
 
 
-fn _create_kv_collection[
+def _create_kv_collection[
     dtype: DType, //, num_heads: Int, head_dim: Int, page_size: Int
 ](
     kv_block_paged: TileTensor[mut=True, dtype, _, _, linear_idx_type=_],
@@ -64,7 +64,7 @@ fn _create_kv_collection[
     )
 
 
-fn _verify_kv_cache[
+def _verify_kv_cache[
     dtype: DType,
     num_heads: Int,
     head_dim: Int,
@@ -168,7 +168,7 @@ fn _verify_kv_cache[
             slice_row_offset += 1
 
 
-fn test_kv_cache_2m_iadd_gpu[
+def test_kv_cache_2m_iadd_gpu[
     dtype: DType,
     num_heads: Int,
     head_dim: Int,
@@ -321,7 +321,7 @@ fn test_kv_cache_2m_iadd_gpu[
     _ = paged_lut^
 
 
-fn test_kv_cache_2m_iadd_cpu[
+def test_kv_cache_2m_iadd_cpu[
     dtype: DType,
     num_heads: Int,
     head_dim: Int,
@@ -468,7 +468,7 @@ fn test_kv_cache_2m_iadd_cpu[
     _ = paged_lut_host_ptr^
 
 
-fn main() raises:
+def main() raises:
     # CPU tests
     with DeviceContext(api="cpu") as cpu_ctx:
         test_kv_cache_2m_iadd_cpu[.float32, 8, 128, 128, 4](

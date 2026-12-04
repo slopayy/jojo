@@ -119,7 +119,7 @@ struct MhaConfigV2(ImplicitlyCopyable, Movable):
     it always uses 32×32×16. Defaults to False (today's 32×32×64
     path)."""
 
-    fn __init__(
+    def __init__(
         out self,
         *,
         q_block_size: Int,
@@ -232,7 +232,7 @@ struct MlaConfigV2(ImplicitlyCopyable, Movable):
     DeepSeek-V3 MLA: 512 (layout: `k_nope` at `[:, :128]`, gap,
     `k_rope` at `[:, 512:576]`)."""
 
-    fn __init__(
+    def __init__(
         out self,
         *,
         q_block_size: Int,
@@ -266,7 +266,7 @@ struct MlaConfigV2(ImplicitlyCopyable, Movable):
         self.rope_cache_offset = rope_cache_offset
 
     @inline(.always)
-    fn d_nope(self) -> Int:
+    def d_nope(self) -> Int:
         """Returns the non-RoPE segment depth (= `depth` = `d_pv`).
 
         For DeepSeek-V3 MLA `d_nope == depth == 128`. Exposed as an
@@ -277,7 +277,7 @@ struct MlaConfigV2(ImplicitlyCopyable, Movable):
         return self.depth
 
     @inline(.always)
-    fn mha(self) -> MhaConfigV2:
+    def mha(self) -> MhaConfigV2:
         """Returns an `MhaConfigV2` derived from `Self` for sharing
         the `MhaMmaOp[T, ...]` machinery.
 
@@ -521,7 +521,7 @@ struct MhaMmaOp[T: DType, config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    fn _swizzle_K_sub(r: Int, c: Int) -> Int:
+    def _swizzle_K_sub(r: Int, c: Int) -> Int:
         """Returns the byte offset of `(r, c)` within a K sub-block,
         with a two-XOR same-distance swizzle applied for BF16 and FP8.
 
@@ -555,7 +555,7 @@ struct MhaMmaOp[T: DType, config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    fn load_K[
+    def load_K[
         layout_dst: TensorLayout,
         layout_src: TensorLayout,
         //,
@@ -772,7 +772,7 @@ struct MhaMmaOp[T: DType, config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    fn load_V[
+    def load_V[
         layout_dst: TensorLayout,
         layout_src: TensorLayout,
         //,
@@ -963,7 +963,7 @@ struct MhaMmaOp[T: DType, config: MhaConfigV2]:
                     comptime _d_in_sub = _depth_offset % _V_SUB_COLS_
 
                     @inline(.always)
-                    fn _load_keys[key_base: Int]() {imm} -> SIMD[Self.T, 8]:
+                    def _load_keys[key_base: Int]() {imm} -> SIMD[Self.T, 8]:
                         # Comptime per-cell offset, derived from
                         # B = _row_offset + key_base (multiple of 16):
                         #   ((B // V_SUB_ROWS) * subtiles_per_row +
@@ -1044,7 +1044,7 @@ struct MhaMmaOp[T: DType, config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    fn mma_QK[
+    def mma_QK[
         T_att: DType,
         layout_att: TensorLayout,
         layout_k: TensorLayout,
@@ -1110,7 +1110,7 @@ struct MhaMmaOp[T: DType, config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    fn mma_PV[
+    def mma_PV[
         T_o: DType,
         layout_o: TensorLayout,
         layout_v: TensorLayout,
@@ -1178,7 +1178,7 @@ struct MhaMmaOp[T: DType, config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    fn exp2_inplace_range[
+    def exp2_inplace_range[
         T_att: DType,
         layout: TensorLayout,
         //,
@@ -1297,13 +1297,13 @@ struct MlaMmaOp[T: DType, config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    fn _swizzle_K_sub(r: Int, c: Int) -> Int:
+    def _swizzle_K_sub(r: Int, c: Int) -> Int:
         """K sub-block byte swizzle: delegates to `MhaMmaOp`."""
         return Self._Shared._swizzle_K_sub(r, c)
 
     @staticmethod
     @inline(.always)
-    fn mma_QK[
+    def mma_QK[
         T_att: DType,
         layout_att: TensorLayout,
         layout_k: TensorLayout,
@@ -1337,7 +1337,7 @@ struct MlaMmaOp[T: DType, config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    fn mma_PV[
+    def mma_PV[
         T_o: DType,
         layout_o: TensorLayout,
         layout_v: TensorLayout,
@@ -1372,7 +1372,7 @@ struct MlaMmaOp[T: DType, config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    fn exp2_inplace_range[
+    def exp2_inplace_range[
         T_att: DType,
         layout: TensorLayout,
         //,
@@ -1405,7 +1405,7 @@ struct MlaMmaOp[T: DType, config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    fn load_K_frag[
+    def load_K_frag[
         sub_id: Int,
     ](
         src: SMemTile[Self.T, _, MutAnyOrigin, _],
@@ -1472,7 +1472,7 @@ struct MlaMmaOp[T: DType, config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    fn precompute_v_lane_base[
+    def precompute_v_lane_base[
         origin: Origin,
         //,
         v_full_v227: Bool = False,
@@ -1616,7 +1616,7 @@ struct MlaMmaOp[T: DType, config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    fn load_V_from_lane_base[
+    def load_V_from_lane_base[
         layout_dst: TensorLayout,
     ](
         mut dst: RegTile[Self.T, layout_dst, MutUntrackedOrigin],
@@ -1678,7 +1678,7 @@ struct MlaMmaOp[T: DType, config: MhaConfigV2]:
                 comptime _d_in_sub = _depth_offset % _V_SUB_COLS_
 
                 @inline(.always)
-                fn _load_keys[key_base: Int]() {imm} -> SIMD[Self.T, 8]:
+                def _load_keys[key_base: Int]() {imm} -> SIMD[Self.T, 8]:
                     comptime _B = _row_offset + key_base
                     comptime _comptime_cell_offset = (
                         (_B // _V_SUB_ROWS_) * _v_block_stride
@@ -1696,7 +1696,7 @@ struct MlaMmaOp[T: DType, config: MhaConfigV2]:
 
     @staticmethod
     @inline(.always)
-    fn load_V_frag[
+    def load_V_frag[
         i_strip: Int,
         j_depth: Int,
         v_full_v227: Bool = False,
@@ -1776,7 +1776,7 @@ struct MlaMmaOp[T: DType, config: MhaConfigV2]:
         comptime _d_in_sub = _depth_offset % _V_SUB_COLS_
 
         @inline(.always)
-        fn _load_keys[key_base: Int]() {imm} -> SIMD[Self.T, 8]:
+        def _load_keys[key_base: Int]() {imm} -> SIMD[Self.T, 8]:
             comptime _B = _row_offset + key_base
             # Reference FULL-v227 V adapter READ cell offset (the `R` of
             # the `W∘R` pair). The per-lane base `v_lane_base` is already

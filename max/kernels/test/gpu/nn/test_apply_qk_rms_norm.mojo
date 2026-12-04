@@ -22,7 +22,7 @@ from std.testing import assert_almost_equal
 from std.utils.index import Index
 
 
-fn run_apply_qk_rms_norm_gpu[
+def run_apply_qk_rms_norm_gpu[
     in_dtype: DType
 ](
     ctx: DeviceContext,
@@ -140,7 +140,7 @@ fn run_apply_qk_rms_norm_gpu[
     _ = ko_d
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # bfloat16 (primary). MiniMax-M2.7 TP4 decode dims: per-rank Q slice
         # Nq=1536 (6144/4), K slice Nk=256 (1024/4). Decode (small M) +

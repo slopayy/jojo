@@ -31,7 +31,7 @@ struct DispatchSink(Writer):
     var checksum: UInt64
 
     @inline(.always)
-    fn write_string(mut self, string: StringSlice):
+    def write_string(mut self, string: StringSlice):
         for byte in string.bytes():
             self.checksum = self.checksum * 31 + UInt64(byte)
 
@@ -41,37 +41,37 @@ struct NullWritable(Writable):
     var string: StaticString
 
     @inline(.always)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write_string(self.string)
 
 
 @inline(.always)
-fn dispatch_print(tstring: Some[Writable]):
+def dispatch_print(tstring: Some[Writable]):
     var writer = DispatchSink(0)
     tstring.write_to(writer)
     keep(writer.checksum)
 
 
-fn bench_tstring_single_value_dispatch(mut b: Bencher) raises:
+def bench_tstring_single_value_dispatch(mut b: Bencher) raises:
     @inline(.always)
-    fn call_fn():
+    def call_fn():
         var a = NullWritable("The quick brown fox")
         dispatch_print(t"{black_box(a)}")
 
     b.iter(call_fn)
 
 
-fn bench_tstring_only_literal_dispatch(mut b: Bencher) raises:
+def bench_tstring_only_literal_dispatch(mut b: Bencher) raises:
     @inline(.always)
-    fn call_fn():
+    def call_fn():
         dispatch_print(t"The quick brown fox jumps over the lazy dog")
 
     b.iter(call_fn)
 
 
-fn bench_tstring_many_values_no_literals_dispatch(mut b: Bencher) raises:
+def bench_tstring_many_values_no_literals_dispatch(mut b: Bencher) raises:
     @inline(.always)
-    fn call_fn():
+    def call_fn():
         var a = NullWritable("abcdef")
         var b = NullWritable("ghijklm")
         var c = NullWritable("nopqrstuvwxyz")
@@ -84,9 +84,9 @@ fn bench_tstring_many_values_no_literals_dispatch(mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn bench_tstring_long_literals_dispatch(mut b: Bencher) raises:
+def bench_tstring_long_literals_dispatch(mut b: Bencher) raises:
     @inline(.always)
-    fn call_fn():
+    def call_fn():
         var a = NullWritable("I'm short")
         var b = NullWritable("I'm on the other hand a very long string")
         # fmt: off
@@ -101,9 +101,9 @@ fn bench_tstring_long_literals_dispatch(mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn bench_tstring_many_values_many_literals_dispatch(mut b: Bencher) raises:
+def bench_tstring_many_values_many_literals_dispatch(mut b: Bencher) raises:
     @inline(.always)
-    fn call_fn():
+    def call_fn():
         var a = NullWritable("abcdef")
         var b = NullWritable("ghijklm")
         var c = NullWritable("nopqrstuvwxyz")
@@ -121,9 +121,9 @@ fn bench_tstring_many_values_many_literals_dispatch(mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn bench_tstring_mixed_sizes_dispatch(mut b: Bencher) raises:
+def bench_tstring_mixed_sizes_dispatch(mut b: Bencher) raises:
     @inline(.always)
-    fn call_fn():
+    def call_fn():
         var id = NullWritable("7")
         var status = NullWritable("ok")
         var user = NullWritable("🔥")
@@ -150,7 +150,7 @@ fn bench_tstring_mixed_sizes_dispatch(mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn main() raises:
+def main() raises:
     var m = Bench(BenchConfig(min_runtime_secs=0.01, num_repetitions=5))
     m.bench_function(
         bench_tstring_single_value_dispatch,

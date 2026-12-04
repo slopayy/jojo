@@ -47,11 +47,11 @@ struct TuningGroup(EnumLike, Equatable, TrivialRegisterPassable, Writable):
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         return Int(self._value)
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -84,7 +84,7 @@ struct TuningConfigSM90(TrivialRegisterPassable, TuningConfig):
     var raster_order: OptionalReg[RasterOrder]
     var dispatch_group: TuningGroup
 
-    fn __init__(
+    def __init__(
         out self,
         M: Int,
         N: Int,
@@ -116,7 +116,7 @@ struct TuningConfigSM90(TrivialRegisterPassable, TuningConfig):
         self.raster_order = raster_order
         self.dispatch_group = dispatch_group
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes the tuning config as a string.
 
         Args:
@@ -135,7 +135,7 @@ struct TuningConfigSM90(TrivialRegisterPassable, TuningConfig):
         )
 
 
-fn _get_tuning_list_bf16[
+def _get_tuning_list_bf16[
     size_factor: Int, mma_k: Int, BK: Int
 ]() -> List[TuningConfigSM90]:
     # kprofile -s oss/modular/max/kernels/src/linalg/matmul/gpu/sm90/tuning.mojo.snippet oss/modular/max/kernels/src/linalg/matmul/gpu/sm90/tuning_table_bf16.yaml

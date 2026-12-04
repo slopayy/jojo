@@ -19,7 +19,7 @@ from linalg.utils_gpu import MatmulConfig
 from std.utils.index import Index
 
 
-fn test_epilogue_owners[
+def test_epilogue_owners[
     dtype: DType, PARTITIONS: Int
 ](ctx: DeviceContext,) raises:
     comptime M = 32
@@ -86,7 +86,7 @@ fn test_epilogue_owners[
             assert_equal(c[i], Scalar[dtype](-31))
 
 
-fn main() raises:
+def main() raises:
     var ctx = DeviceContext()
     test_epilogue_owners[.bfloat16, 1](ctx)
     test_epilogue_owners[.float16, 1](ctx)

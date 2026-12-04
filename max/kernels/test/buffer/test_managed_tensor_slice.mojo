@@ -31,7 +31,7 @@ from std.testing import assert_equal, TestSuite
 from std.utils import IndexList
 
 
-fn test_basic_construction() raises:
+def test_basic_construction() raises:
     """Test basic ManagedTensorSlice construction from pointer and shape."""
     var storage = Array[Float32, 3 * 4](fill={})
     # Shape-only constructor computes row-major strides automatically
@@ -44,7 +44,7 @@ fn test_basic_construction() raises:
     assert_equal(tensor.size(), 12)
 
 
-fn test_shape_and_strides() raises:
+def test_shape_and_strides() raises:
     """Test shape() and strides() methods."""
     var storage = Array[Float32, 2 * 3 * 4](fill={})
     comptime spec = get_row_major_tensor_spec_static[
@@ -65,7 +65,7 @@ fn test_shape_and_strides() raises:
     assert_equal(strides[2], 1)
 
 
-fn test_dim_size() raises:
+def test_dim_size() raises:
     """Test dim_size methods (compile-time and runtime)."""
     var storage = Array[Float32, 5 * 7](fill={})
     comptime spec = get_row_major_tensor_spec_static[.float32, 2, 5, 7]()
@@ -82,7 +82,7 @@ fn test_dim_size() raises:
     assert_equal(tensor.dim_size(1), 7)
 
 
-fn test_getitem_setitem() raises:
+def test_getitem_setitem() raises:
     """Test __getitem__ and __setitem__ operations."""
     var storage = Array[Float32, 2 * 3](fill={})
     comptime spec = get_row_major_tensor_spec_static[.float32, 2, 2, 3]()
@@ -111,7 +111,7 @@ fn test_getitem_setitem() raises:
     assert_equal(tensor[(1, 0)], 4.0)
 
 
-fn test_simd_load_store() raises:
+def test_simd_load_store() raises:
     """Test SIMD load and store operations."""
     var storage = Array[Float32, 8](fill={})
     comptime spec = get_row_major_tensor_spec_static[.float32, 1, 8]()
@@ -134,7 +134,7 @@ fn test_simd_load_store() raises:
     assert_equal(loaded2, SIMD[.float32, 4](5.0, 6.0, 7.0, 8.0))
 
 
-fn test_stride_length() raises:
+def test_stride_length() raises:
     """Test stride_length methods."""
     var storage = Array[Float32, 3 * 5](fill={})
     comptime spec = get_row_major_tensor_spec_static[.float32, 2, 3, 5]()
@@ -151,7 +151,7 @@ fn test_stride_length() raises:
     assert_equal(tensor.stride_length(1), 1)
 
 
-fn test_simd_load_store_2d() raises:
+def test_simd_load_store_2d() raises:
     """Test SIMD load and store operations on 2D tensor."""
     var storage = Array[Float32, 4 * 8](fill={})
     comptime spec = get_row_major_tensor_spec_static[.float32, 2, 4, 8]()
@@ -188,7 +188,7 @@ fn test_simd_load_store_2d() raises:
     assert_equal(loaded_row3, SIMD[.float32, 4](30.0, 31.0, 32.0, 33.0))
 
 
-fn test_to_tile_tensor() raises:
+def test_to_tile_tensor() raises:
     """Test to_tile_tensor() conversion preserves dtype, layout, and pointer."""
     var storage = Array[Float32, 3 * 4](
         fill_with=lambda (i: Int) -> Float32: Float32(i)
@@ -225,7 +225,7 @@ fn test_to_tile_tensor() raises:
     _ = storage^
 
 
-fn test_shape_coord_static() raises:
+def test_shape_coord_static() raises:
     """Test shape_coord() preserves fully-static shape information."""
     var storage = Array[Float32, 3 * 4](fill={})
     comptime spec = get_row_major_tensor_spec_static[.float32, 2, 3, 4]()
@@ -246,7 +246,7 @@ fn test_shape_coord_static() raises:
     assert_equal(index_list[1], 4)
 
 
-fn test_shape_coord_mixed() raises:
+def test_shape_coord_mixed() raises:
     """Test shape_coord() encodes static dims while filling dynamic ones."""
     var storage = Array[Float32, 2 * 4](fill={})
     # dim 0 is dynamic (-1), dim 1 is static (4); strides are row-major.
@@ -274,7 +274,7 @@ fn test_shape_coord_mixed() raises:
     assert_equal(index_list[1], 4)
 
 
-fn test_strides_coord_static() raises:
+def test_strides_coord_static() raises:
     """Test strides_coord() preserves fully-static stride information."""
     var storage = Array[Float32, 3 * 4](fill={})
     comptime spec = get_row_major_tensor_spec_static[.float32, 2, 3, 4]()
@@ -295,7 +295,7 @@ fn test_strides_coord_static() raises:
     assert_equal(index_list[1], 1)
 
 
-fn test_strides_coord_mixed() raises:
+def test_strides_coord_mixed() raises:
     """Test strides_coord() encodes static strides while filling dynamic ones.
     """
     var storage = Array[Float32, 2 * 4](fill={})
@@ -337,7 +337,7 @@ fn test_strides_coord_mixed() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn _lane_ramp[dtype: DType, width: Int](start: Int) -> SIMD[dtype, width]:
+def _lane_ramp[dtype: DType, width: Int](start: Int) -> SIMD[dtype, width]:
     """`[start, start + 1, ...]` — a body that varies per lane, so a wrong
     index or a collapsed vector shows up as a wrong element."""
     var v = SIMD[dtype, width](0)
@@ -346,7 +346,7 @@ fn _lane_ramp[dtype: DType, width: Int](start: Int) -> SIMD[dtype, width]:
     return v
 
 
-fn _flat_view[
+def _flat_view[
     dtype: DType, n: Int
 ](
     ptr: Pointer[Scalar[dtype], MutUntrackedOrigin],
@@ -361,7 +361,7 @@ fn _flat_view[
     return {ptr, (n,)}
 
 
-fn _flat_output[
+def _flat_output[
     dtype: DType, n: Int
 ](
     ptr: Pointer[Scalar[dtype], MutUntrackedOrigin],
@@ -373,7 +373,7 @@ fn _flat_output[
     return {ptr, (n,)}
 
 
-fn _flat_input[
+def _flat_input[
     dtype: DType, n: Int
 ](
     ptr: Pointer[Scalar[dtype], MutUntrackedOrigin],
@@ -385,14 +385,14 @@ fn _flat_input[
     return {ptr, (n,)}
 
 
-fn _fill_ramp[
+def _fill_ramp[
     dtype: DType, n: Int
 ](tensor: ManagedTensorSlice[mut=True, dtype=dtype, rank=1, ...]):
     for i in range(n):
         tensor.store((i,), SIMD[dtype, 1](Scalar[dtype](i)))
 
 
-fn _check_value_form_rank1[dtype: DType]() raises:
+def _check_value_form_rank1[dtype: DType]() raises:
     comptime N = 32
     var storage = Array[Scalar[dtype], N](fill={})
     var base = storage.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin]()
@@ -402,7 +402,7 @@ fn _check_value_form_rank1[dtype: DType]() raises:
     var bias = Scalar[dtype](3)
 
     @inline(.always)
-    fn body[width: Int](idx: Coord) {var bias} -> SIMD[dtype, width]:
+    def body[width: Int](idx: Coord) {var bias} -> SIMD[dtype, width]:
         return SIMD[dtype, width](bias)
 
     var ctx = DeviceContext(api="cpu")
@@ -413,12 +413,12 @@ fn _check_value_form_rank1[dtype: DType]() raises:
     _ = storage^
 
 
-fn test_foreach_value_form_rank1() raises:
+def test_foreach_value_form_rank1() raises:
     """The value overload resolves and runs over a rank-1 tensor."""
     _check_value_form_rank1[DType.float32]()
 
 
-fn _check_value_form_rank2[dtype: DType]() raises:
+def _check_value_form_rank2[dtype: DType]() raises:
     comptime ROWS = 3
     comptime COLS = 4
     var storage = Array[Scalar[dtype], ROWS * COLS](fill={})
@@ -437,7 +437,7 @@ fn _check_value_form_rank2[dtype: DType]() raises:
     # fills the remaining lanes along the last axis itself. A wrong index or a
     # collapsed vector shows up as a wrong element.
     @inline(.always)
-    fn body[width: Int](idx: Coord) {var scale} -> SIMD[dtype, width]:
+    def body[width: Int](idx: Coord) {var scale} -> SIMD[dtype, width]:
         var il = coord_to_index_list(idx)
         var base_val = Scalar[dtype](il[0]) * scale + Scalar[dtype](il[1])
         var v = SIMD[dtype, width](0)
@@ -454,12 +454,12 @@ fn _check_value_form_rank2[dtype: DType]() raises:
     _ = storage^
 
 
-fn test_foreach_value_form_rank2() raises:
+def test_foreach_value_form_rank2() raises:
     """The value overload handles rank 2, including `Coord` conversion."""
     _check_value_form_rank2[DType.float32]()
 
 
-fn _check_capture_outer_tensor[dtype: DType]() raises:
+def _check_capture_outer_tensor[dtype: DType]() raises:
     comptime N = 32
     var storage = Array[Scalar[dtype], 2 * N](fill={})
     var base = storage.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin]()
@@ -481,7 +481,7 @@ fn _check_capture_outer_tensor[dtype: DType]() raises:
     # The shape every migrated `max/examples/` caller uses: capture the input
     # tensor and read it through `load`.
     @inline(.always)
-    fn body[width: Int](idx: Coord) {var x} -> SIMD[dtype, width]:
+    def body[width: Int](idx: Coord) {var x} -> SIMD[dtype, width]:
         return x.load[width](idx) + 1
 
     var ctx = DeviceContext(api="cpu")
@@ -492,12 +492,12 @@ fn _check_capture_outer_tensor[dtype: DType]() raises:
     _ = storage^
 
 
-fn test_foreach_captures_outer_tensor() raises:
+def test_foreach_captures_outer_tensor() raises:
     """A captured input tensor, the shape the migrated examples use."""
     _check_capture_outer_tensor[DType.float32]()
 
 
-fn _check_capture_tensor_and_scalar[dtype: DType]() raises:
+def _check_capture_tensor_and_scalar[dtype: DType]() raises:
     comptime N = 32
     var storage = Array[Scalar[dtype], 2 * N](fill={})
     var base = storage.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin]()
@@ -513,7 +513,7 @@ fn _check_capture_tensor_and_scalar[dtype: DType]() raises:
 
     # The `add_constant` shape: a tensor and a loose scalar in one capture list.
     @inline(.always)
-    fn body[width: Int](idx: Coord) {var x, var addend} -> SIMD[dtype, width]:
+    def body[width: Int](idx: Coord) {var x, var addend} -> SIMD[dtype, width]:
         return x.load[width](idx) + addend
 
     var ctx = DeviceContext(api="cpu")
@@ -524,13 +524,13 @@ fn _check_capture_tensor_and_scalar[dtype: DType]() raises:
     _ = storage^
 
 
-fn test_foreach_captures_tensor_and_scalar() raises:
+def test_foreach_captures_tensor_and_scalar() raises:
     """Mixed capture list: an outer tensor alongside an outer scalar."""
     _check_capture_tensor_and_scalar[DType.float32]()
 
 
 @inline(.never)
-fn _foreach_over_input[
+def _foreach_over_input[
     dtype: DType, N: Int
 ](
     in_ptr: Pointer[Scalar[dtype], MutUntrackedOrigin],
@@ -549,7 +549,7 @@ fn _foreach_over_input[
     var out = _flat_output[dtype, N](out_ptr)
 
     @inline(.always)
-    fn body[width: Int](idx: Coord) {var x} -> SIMD[dtype, width]:
+    def body[width: Int](idx: Coord) {var x} -> SIMD[dtype, width]:
         return x.load[width](idx) + _lane_ramp[dtype, width](
             coord_to_index_list(idx)[0]
         )
@@ -558,7 +558,7 @@ fn _foreach_over_input[
     foreach(body, out, ctx)
 
 
-fn _check_capture_input_tensor[dtype: DType]() raises:
+def _check_capture_input_tensor[dtype: DType]() raises:
     comptime N = 32
     comptime FILL = 7
     # The one test that captures a real `IOSpec.Input` tensor, so the shape the
@@ -583,12 +583,12 @@ fn _check_capture_input_tensor[dtype: DType]() raises:
     _ = out_storage^
 
 
-fn test_foreach_captures_input_tensor() raises:
+def test_foreach_captures_input_tensor() raises:
     """A captured `IOSpec.Input` tensor, invariant loads and all."""
     _check_capture_input_tensor[DType.float32]()
 
 
-fn _check_simd_width_one[dtype: DType]() raises:
+def _check_simd_width_one[dtype: DType]() raises:
     comptime N = 32
     var storage = Array[Scalar[dtype], N](fill={})
     var base = storage.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin]()
@@ -599,7 +599,7 @@ fn _check_simd_width_one[dtype: DType]() raises:
     # `simd_width=1` is what `image_pipeline.mojo` and `grayscale.mojo` pass;
     # the body asserts it actually arrives.
     @inline(.always)
-    fn body[width: Int](idx: Coord) {var one} -> SIMD[dtype, width]:
+    def body[width: Int](idx: Coord) {var one} -> SIMD[dtype, width]:
         comptime assert width == 1, "simd_width=1 was not honored"
         return SIMD[dtype, width](
             Scalar[dtype](coord_to_index_list(idx)[0]) * one
@@ -613,7 +613,7 @@ fn _check_simd_width_one[dtype: DType]() raises:
     _ = storage^
 
 
-fn test_foreach_honors_simd_width() raises:
+def test_foreach_honors_simd_width() raises:
     """A non-default `simd_width` reaches the body."""
     _check_simd_width_one[DType.float32]()
 
@@ -625,7 +625,7 @@ struct _MarkingOutFusion[fusion_dtype: DType](OutputFusion):
 
     var dst: Pointer[Scalar[Self.fusion_dtype], MutUntrackedOrigin]
 
-    fn store[
+    def store[
         dtype: DType,
         rank: Int,
         simd_width: SIMDLength,
@@ -638,7 +638,7 @@ struct _MarkingOutFusion[fusion_dtype: DType](OutputFusion):
             )
 
 
-fn _check_fused_store[dtype: DType]() raises:
+def _check_fused_store[dtype: DType]() raises:
     comptime N = 32
     # `direct` is what the tensor points at; `fused` is where the fusion
     # writes. A `foreach` that stored straight to the data pointer would fill
@@ -659,7 +659,7 @@ fn _check_fused_store[dtype: DType]() raises:
     var one = Scalar[dtype](1)
 
     @inline(.always)
-    fn body[width: Int](idx: Coord) {var one} -> SIMD[dtype, width]:
+    def body[width: Int](idx: Coord) {var one} -> SIMD[dtype, width]:
         return SIMD[dtype, width](
             Scalar[dtype](coord_to_index_list(idx)[0]) * one
         )
@@ -673,7 +673,7 @@ fn _check_fused_store[dtype: DType]() raises:
     _ = storage^
 
 
-fn test_foreach_routes_through_fused_store() raises:
+def test_foreach_routes_through_fused_store() raises:
     """The value overload stores through `_fused_store`, not the data pointer.
 
     Without this the wrapper could write straight to the tensor and silently
@@ -682,5 +682,5 @@ fn test_foreach_routes_through_fused_store() raises:
     _check_fused_store[DType.float32]()
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

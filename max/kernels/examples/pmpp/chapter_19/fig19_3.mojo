@@ -23,7 +23,7 @@ Y: output feature maps [M, H_out, W_out]
 """
 
 
-fn conv_layer_forward(
+def conv_layer_forward(
     M: Int,
     C: Int,
     H: Int,
@@ -64,7 +64,7 @@ fn conv_layer_forward(
                             Y[out_idx] += X[x_idx] * F[f_idx]
 
 
-fn main():
+def main():
     print("Figure 19.3: Forward propagation for single image convolution")
 
     # Test parameters

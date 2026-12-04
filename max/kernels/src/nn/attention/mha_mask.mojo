@@ -71,7 +71,7 @@ struct MaskName(EnumLike, Equatable, Writable):
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         """Return the active case index."""
         match self.name:
             case "null":
@@ -94,7 +94,7 @@ struct MaskName(EnumLike, Equatable, Writable):
                 return -1
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -102,7 +102,7 @@ struct MaskName(EnumLike, Equatable, Writable):
         """Return the payload of case `id`. MaskName cases carry no payload."""
         comptime assert False, "MaskName has no payload"
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes the mask name.
 
         Args:
@@ -110,7 +110,7 @@ struct MaskName(EnumLike, Equatable, Writable):
         """
         writer.write_string(self.name)
 
-    fn __eq__(self, rhs: String) -> Bool:
+    def __eq__(self, rhs: String) -> Bool:
         return self.name == rhs
 
 
@@ -144,22 +144,22 @@ struct TileMaskStatus(
     # the predefined trip count information.
     comptime UNKNOWN_MASK = Self(4)
 
-    fn __eq__(self, rhs: Self) -> Bool:
+    def __eq__(self, rhs: Self) -> Bool:
         return self.status == rhs.status
 
-    fn __ne__(self, rhs: Self) -> Bool:
+    def __ne__(self, rhs: Self) -> Bool:
         return self.status != rhs.status
 
-    fn __is__(self, rhs: Self) -> Bool:
+    def __is__(self, rhs: Self) -> Bool:
         return self.status == rhs.status
 
-    fn __and__(self, rhs: Self) -> Self:
+    def __and__(self, rhs: Self) -> Self:
         return Self(self.status & rhs.status)
 
-    fn __or__(self, rhs: Self) -> Self:
+    def __or__(self, rhs: Self) -> Self:
         return Self(self.status | rhs.status)
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         if self is Self.NO_MASK:
             return writer.write("not masked")
         if self is Self.PARTIAL_MASK:
@@ -206,15 +206,15 @@ struct MaskStrategy(Equatable, TrivialRegisterPassable):
     """
 
     @inline(.always)
-    fn __and__(self, other: Self) -> Self:
+    def __and__(self, other: Self) -> Self:
         return {self._value & other._value}
 
     @inline(.always)
-    fn __or__(self, other: Self) -> Self:
+    def __or__(self, other: Self) -> Self:
         return {self._value | other._value}
 
     @inline(.always)
-    fn __contains__(self, other: Self) -> Bool:
+    def __contains__(self, other: Self) -> Bool:
         return (self._value | other._value) == self._value
 
 
@@ -243,7 +243,7 @@ trait MHAMask(Copyable, DevicePassable, TrivialRegisterPassable):
     does not return `FULL_MASK`?
     """
 
-    fn mask[
+    def mask[
         dtype: DType,
         width: SIMDLength,
         //,
@@ -275,7 +275,7 @@ trait MHAMask(Copyable, DevicePassable, TrivialRegisterPassable):
     `visibility_mask` the rest of `mask`."""
 
     @inline(.always)
-    fn add_row_bias[
+    def add_row_bias[
         BN: Int, //
     ](
         self,
@@ -301,7 +301,7 @@ trait MHAMask(Copyable, DevicePassable, TrivialRegisterPassable):
         pass
 
     @inline(.always)
-    fn visibility_mask[
+    def visibility_mask[
         dtype: DType,
         width: SIMDLength,
         //,
@@ -328,7 +328,7 @@ trait MHAMask(Copyable, DevicePassable, TrivialRegisterPassable):
         """
         return self.mask(coord, score_vec)
 
-    fn status[
+    def status[
         *, element_type: DType = .uint32
     ](
         self,
@@ -356,7 +356,7 @@ trait MHAMask(Copyable, DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn start_column[
+    def start_column[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32) -> UInt32:
         """
@@ -386,7 +386,7 @@ trait MHAMask(Copyable, DevicePassable, TrivialRegisterPassable):
         ...
 
     @staticmethod
-    fn start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
+    def start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
         """
         The largest power of 2, capped at `BN`, that divides every
         `base_kv_row = start_column + k*BN` produced by BN-stride
@@ -410,7 +410,7 @@ trait MHAMask(Copyable, DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn total_iters[
+    def total_iters[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         """
@@ -433,7 +433,7 @@ trait MHAMask(Copyable, DevicePassable, TrivialRegisterPassable):
         ...
 
     @staticmethod
-    fn count_nonfull_sets(BM: Int, BN: Int) -> Int:
+    def count_nonfull_sets(BM: Int, BN: Int) -> Int:
         """The number of blocks that are all partial-masks or not masked.
 
         Args:
@@ -442,7 +442,7 @@ trait MHAMask(Copyable, DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn masked_set_ends[
+    def masked_set_ends[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> StaticTuple[
         UInt32, Self.count_nonfull_sets(BM, BN)
@@ -468,7 +468,7 @@ trait MHAMask(Copyable, DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn last_masked_set_end[
+    def last_masked_set_end[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         """Equivalent to `masked_set_ends[BM,BN,page_size](seq_id, row, num_cols)[-1]`.
@@ -487,7 +487,7 @@ trait MHAMask(Copyable, DevicePassable, TrivialRegisterPassable):
         ...
 
     @staticmethod
-    fn nonfull_sets[
+    def nonfull_sets[
         BM: Int, BN: Int
     ]() -> StaticTuple[TileMaskStatus, Self.count_nonfull_sets(BM, BN)]:
         """
@@ -507,7 +507,7 @@ trait MHAMask(Copyable, DevicePassable, TrivialRegisterPassable):
         ...
 
     @staticmethod
-    fn mask_strategies[
+    def mask_strategies[
         BM: Int, BN: Int
     ]() -> StaticTuple[MaskStrategy, Self.count_nonfull_sets(BM, BN)]:
         """
@@ -520,7 +520,7 @@ trait MHAMask(Copyable, DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn mask_bits(
+    def mask_bits(
         self,
         seq_id: UInt32,
         score_row: Int32,
@@ -544,7 +544,7 @@ trait MHAMask(Copyable, DevicePassable, TrivialRegisterPassable):
         ...
 
     @staticmethod
-    fn sliding_window_size() -> Int:
+    def sliding_window_size() -> Int:
         """Returns the sliding window lower-bound offset, or 0 if unbounded.
 
         For `SlidingWindowCausalMask`, returns `window_size`. MLA decode
@@ -555,7 +555,7 @@ trait MHAMask(Copyable, DevicePassable, TrivialRegisterPassable):
         ...
 
     @staticmethod
-    fn name() -> String:
+    def name() -> String:
         ...
 
 
@@ -582,21 +582,21 @@ struct CausalMask(MHAMask, TrivialRegisterPassable):
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "CausalMask"
 
     @staticmethod
-    fn name() -> String:
+    def name() -> String:
         return "CausalMask"
 
     @inline(.always)
-    fn mask[
+    def mask[
         dtype: DType,
         width: SIMDLength,
         //,
@@ -625,7 +625,7 @@ struct CausalMask(MHAMask, TrivialRegisterPassable):
         return masked_score_vec
 
     @inline(.always)
-    fn status[
+    def status[
         *, element_type: DType = .uint32
     ](
         self,
@@ -669,7 +669,7 @@ struct CausalMask(MHAMask, TrivialRegisterPassable):
         return TileMaskStatus(min_q_lt_max_k + (max_q_lt_min_k << 1))
 
     @inline(.always)
-    fn start_column[
+    def start_column[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32) -> UInt32:
         # offset0 is row
@@ -680,13 +680,13 @@ struct CausalMask(MHAMask, TrivialRegisterPassable):
         return 0
 
     @staticmethod
-    fn start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
+    def start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
         # `start_column` always returns 0, which is divisible by anything;
         # cap at BN.
         return BN
 
     @inline(.always)
-    fn total_iters[
+    def total_iters[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         # Masked off when row < col
@@ -699,17 +699,17 @@ struct CausalMask(MHAMask, TrivialRegisterPassable):
         return ceildiv(min(row + UInt32(BM), num_cols), UInt32(BN))
 
     @staticmethod
-    fn count_nonfull_sets(BM: Int, BN: Int) -> Int:
+    def count_nonfull_sets(BM: Int, BN: Int) -> Int:
         return 2
 
     @inline(.always)
-    fn last_masked_set_end[
+    def last_masked_set_end[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         return self.total_iters[BM, BN, page_size](seq_id, row, num_cols)
 
     @inline(.always)
-    fn masked_set_ends[
+    def masked_set_ends[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> StaticTuple[
         UInt32, Self.count_nonfull_sets(BM, BN)
@@ -730,19 +730,19 @@ struct CausalMask(MHAMask, TrivialRegisterPassable):
         return {num_unmasked, partial_mask_end}
 
     @staticmethod
-    fn nonfull_sets[
+    def nonfull_sets[
         BM: Int, BN: Int
     ]() -> StaticTuple[TileMaskStatus, Self.count_nonfull_sets(BM, BN)]:
         return {TileMaskStatus.NO_MASK, TileMaskStatus.PARTIAL_MASK}
 
     @staticmethod
-    fn mask_strategies[
+    def mask_strategies[
         BM: Int, BN: Int
     ]() -> StaticTuple[MaskStrategy, Self.count_nonfull_sets(BM, BN)]:
         return {MaskStrategy.NO_MASK, MaskStrategy.BITMASK}
 
     @inline(.always)
-    fn mask_bits(
+    def mask_bits(
         self,
         seq_id: UInt32,
         score_row: Int32,
@@ -757,7 +757,7 @@ struct CausalMask(MHAMask, TrivialRegisterPassable):
         ) if n_valid < 32 else UInt32(0xFFFF_FFFF)
 
     @staticmethod
-    fn sliding_window_size() -> Int:
+    def sliding_window_size() -> Int:
         return 0
 
 
@@ -777,21 +777,21 @@ struct NullMask(MHAMask, TrivialRegisterPassable):
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "NullMask"
 
     @staticmethod
-    fn name() -> String:
+    def name() -> String:
         return "NullMask"
 
     @inline(.always)
-    fn mask[
+    def mask[
         dtype: DType,
         width: SIMDLength,
         //,
@@ -805,7 +805,7 @@ struct NullMask(MHAMask, TrivialRegisterPassable):
         return score_vec
 
     @inline(.always)
-    fn status[
+    def status[
         *, element_type: DType = .uint32
     ](
         self,
@@ -817,18 +817,18 @@ struct NullMask(MHAMask, TrivialRegisterPassable):
         return TileMaskStatus.NO_MASK
 
     @inline(.always)
-    fn start_column[
+    def start_column[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32) -> UInt32:
         return 0
 
     @staticmethod
-    fn start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
+    def start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
         # `start_column` always returns 0; cap at BN.
         return BN
 
     @inline(.always)
-    fn total_iters[
+    def total_iters[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         """
@@ -849,17 +849,17 @@ struct NullMask(MHAMask, TrivialRegisterPassable):
         return ceildiv(num_cols, UInt32(BN))
 
     @inline(.always)
-    fn last_masked_set_end[
+    def last_masked_set_end[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         return self.total_iters[BM, BN, page_size](seq_id, row, num_cols)
 
     @staticmethod
-    fn count_nonfull_sets(BM: Int, BN: Int) -> Int:
+    def count_nonfull_sets(BM: Int, BN: Int) -> Int:
         return 2
 
     @inline(.always)
-    fn masked_set_ends[
+    def masked_set_ends[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> StaticTuple[
         UInt32, Self.count_nonfull_sets(BM, BN)
@@ -870,19 +870,19 @@ struct NullMask(MHAMask, TrivialRegisterPassable):
         }
 
     @staticmethod
-    fn nonfull_sets[
+    def nonfull_sets[
         BM: Int, BN: Int
     ]() -> StaticTuple[TileMaskStatus, Self.count_nonfull_sets(BM, BN)]:
         return {TileMaskStatus.NO_MASK, TileMaskStatus.NO_MASK}
 
     @staticmethod
-    fn mask_strategies[
+    def mask_strategies[
         BM: Int, BN: Int
     ]() -> StaticTuple[MaskStrategy, Self.count_nonfull_sets(BM, BN)]:
         return {MaskStrategy.NO_MASK, MaskStrategy.BITMASK}
 
     @inline(.always)
-    fn mask_bits(
+    def mask_bits(
         self,
         seq_id: UInt32,
         score_row: Int32,
@@ -897,7 +897,7 @@ struct NullMask(MHAMask, TrivialRegisterPassable):
         ) if n_valid_oob < 32 else UInt32(0xFFFF_FFFF)
 
     @staticmethod
-    fn sliding_window_size() -> Int:
+    def sliding_window_size() -> Int:
         return 0
 
 
@@ -939,21 +939,21 @@ struct ChunkedMask[local_window_size: Int](MHAMask, TrivialRegisterPassable):
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "ChunkedMask"
 
     @staticmethod
-    fn name() -> String:
+    def name() -> String:
         return "ChunkedMask[" + String(Self.local_window_size) + "]"
 
     @inline(.always)
-    fn mask[
+    def mask[
         dtype: DType,
         width: SIMDLength,
         //,
@@ -1002,7 +1002,7 @@ struct ChunkedMask[local_window_size: Int](MHAMask, TrivialRegisterPassable):
         return SIMD[dtype, width](MASK_VALUE)
 
     @inline(.always)
-    fn status[
+    def status[
         *, element_type: DType = .uint32
     ](
         self,
@@ -1039,7 +1039,7 @@ struct ChunkedMask[local_window_size: Int](MHAMask, TrivialRegisterPassable):
             return TileMaskStatus.FULL_MASK
 
     @inline(.always)
-    fn start_column[
+    def start_column[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32) -> UInt32:
         # First column for which `row` is not masked is
@@ -1053,12 +1053,12 @@ struct ChunkedMask[local_window_size: Int](MHAMask, TrivialRegisterPassable):
         return align_down(col, UInt32(align_to))
 
     @staticmethod
-    fn start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
+    def start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
         # Matches `align_to` in `start_column`.
         return BN if page_size <= 1 else min(page_size, BN)
 
     @inline(.always)
-    fn total_iters[
+    def total_iters[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         var start_col = self.start_column[BM, BN, page_size](seq_id, row)
@@ -1075,7 +1075,7 @@ struct ChunkedMask[local_window_size: Int](MHAMask, TrivialRegisterPassable):
         return ceildiv(end_col - start_col, UInt32(BN))
 
     @staticmethod
-    fn count_nonfull_sets(BM: Int, BN: Int) -> Int:
+    def count_nonfull_sets(BM: Int, BN: Int) -> Int:
         # When a query block can sit entirely inside one chunk (`W >= BM`) and
         # the chunk boundary is tile-aligned (`W % BN == 0`, so `start_column`
         # lands on the chunk start with no leading FULL tiles), a non-crossing
@@ -1088,13 +1088,13 @@ struct ChunkedMask[local_window_size: Int](MHAMask, TrivialRegisterPassable):
             return 1
 
     @inline(.always)
-    fn last_masked_set_end[
+    def last_masked_set_end[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         return self.total_iters[BM, BN, page_size](seq_id, row, num_cols)
 
     @inline(.always)
-    fn masked_set_ends[
+    def masked_set_ends[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> StaticTuple[
         UInt32, Self.count_nonfull_sets(BM, BN)
@@ -1127,7 +1127,7 @@ struct ChunkedMask[local_window_size: Int](MHAMask, TrivialRegisterPassable):
             return {total}
 
     @staticmethod
-    fn nonfull_sets[
+    def nonfull_sets[
         BM: Int, BN: Int
     ]() -> StaticTuple[TileMaskStatus, Self.count_nonfull_sets(BM, BN)]:
         comptime if (
@@ -1142,7 +1142,7 @@ struct ChunkedMask[local_window_size: Int](MHAMask, TrivialRegisterPassable):
             return {TileMaskStatus.PARTIAL_MASK}
 
     @staticmethod
-    fn mask_strategies[
+    def mask_strategies[
         BM: Int, BN: Int
     ]() -> StaticTuple[MaskStrategy, Self.count_nonfull_sets(BM, BN)]:
         comptime if (
@@ -1166,7 +1166,7 @@ struct ChunkedMask[local_window_size: Int](MHAMask, TrivialRegisterPassable):
             return {MaskStrategy.BITMASK}
 
     @inline(.always)
-    fn mask_bits(
+    def mask_bits(
         self,
         seq_id: UInt32,
         score_row: Int32,
@@ -1198,7 +1198,7 @@ struct ChunkedMask[local_window_size: Int](MHAMask, TrivialRegisterPassable):
         return (high_mask ^ low_mask) & oob_mask
 
     @staticmethod
-    fn sliding_window_size() -> Int:
+    def sliding_window_size() -> Int:
         return 0
 
 
@@ -1241,21 +1241,21 @@ struct SlidingWindowCausalMask[window_size: Int](
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "SlidingWindowCausalMask"
 
     @staticmethod
-    fn name() -> String:
+    def name() -> String:
         return "SlidingWindowCausalMask[" + String(Self.window_size) + "]"
 
     @inline(.always)
-    fn mask[
+    def mask[
         dtype: DType,
         width: SIMDLength,
         *,
@@ -1296,7 +1296,7 @@ struct SlidingWindowCausalMask[window_size: Int](
         )
 
     @inline(.always)
-    fn status[
+    def status[
         *, element_type: DType = .uint32
     ](
         self,
@@ -1363,7 +1363,7 @@ struct SlidingWindowCausalMask[window_size: Int](
         return TileMaskStatus.PARTIAL_MASK
 
     @inline(.always)
-    fn start_column[
+    def start_column[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32) -> UInt32:
         var col: UInt32 = UInt32(
@@ -1377,12 +1377,12 @@ struct SlidingWindowCausalMask[window_size: Int](
         return align_down(col, UInt32(align_to))
 
     @staticmethod
-    fn start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
+    def start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
         # Matches `align_to` in `start_column`.
         return BN if page_size <= 1 else min(page_size, BN)
 
     @inline(.always)
-    fn total_iters[
+    def total_iters[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         var start_col = self.start_column[BM, BN, page_size](seq_id, row)
@@ -1390,14 +1390,14 @@ struct SlidingWindowCausalMask[window_size: Int](
         return ceildiv(end_col - start_col, UInt32(BN))
 
     @staticmethod
-    fn count_nonfull_sets(BM: Int, BN: Int) -> Int:
+    def count_nonfull_sets(BM: Int, BN: Int) -> Int:
         if ((Self.window_size) // BN) > ((BM + BN - 2) // BN):
             return 3
         else:
             return 1
 
     @inline(.always)
-    fn masked_set_ends[
+    def masked_set_ends[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> StaticTuple[
         UInt32, Self.count_nonfull_sets(BM, BN)
@@ -1440,13 +1440,13 @@ struct SlidingWindowCausalMask[window_size: Int](
             return {end_tile}
 
     @inline(.always)
-    fn last_masked_set_end[
+    def last_masked_set_end[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         return self.total_iters[BM, BN, page_size](seq_id, row, num_cols)
 
     @staticmethod
-    fn nonfull_sets[
+    def nonfull_sets[
         BM: Int, BN: Int
     ]() -> StaticTuple[TileMaskStatus, Self.count_nonfull_sets(BM, BN)]:
         comptime if (((Self.window_size) // BN) - ((BM + BN - 2) // BN)) > 0:
@@ -1461,7 +1461,7 @@ struct SlidingWindowCausalMask[window_size: Int](
             }
 
     @staticmethod
-    fn mask_strategies[
+    def mask_strategies[
         BM: Int, BN: Int
     ]() -> StaticTuple[MaskStrategy, Self.count_nonfull_sets(BM, BN)]:
         comptime if (((Self.window_size) // BN) - ((BM + BN - 2) // BN)) > 0:
@@ -1474,7 +1474,7 @@ struct SlidingWindowCausalMask[window_size: Int](
             return {MaskStrategy.BITMASK}
 
     @inline(.always)
-    fn mask_bits(
+    def mask_bits(
         self,
         seq_id: UInt32,
         score_row: Int32,
@@ -1498,7 +1498,7 @@ struct SlidingWindowCausalMask[window_size: Int](
         return bits
 
     @staticmethod
-    fn sliding_window_size() -> Int:
+    def sliding_window_size() -> Int:
         return Self.window_size
 
 
@@ -1543,21 +1543,21 @@ struct SlidingWindowNonCausalMask[window_size: Int](
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "SlidingWindowNonCausalMask"
 
     @staticmethod
-    fn name() -> String:
+    def name() -> String:
         return "SlidingWindowNonCausalMask[" + String(Self.window_size) + "]"
 
     @inline(.always)
-    fn mask[
+    def mask[
         dtype: DType,
         width: SIMDLength,
         *,
@@ -1587,7 +1587,7 @@ struct SlidingWindowNonCausalMask[window_size: Int](
         )
 
     @inline(.always)
-    fn status[
+    def status[
         *, element_type: DType = .uint32
     ](
         self,
@@ -1621,7 +1621,7 @@ struct SlidingWindowNonCausalMask[window_size: Int](
         return TileMaskStatus.PARTIAL_MASK
 
     @inline(.always)
-    fn start_column[
+    def start_column[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32) -> UInt32:
         # Window lower bound `row - window_size + 1` (same as causal). Align
@@ -1633,12 +1633,12 @@ struct SlidingWindowNonCausalMask[window_size: Int](
         return align_down(col, UInt32(align_to))
 
     @staticmethod
-    fn start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
+    def start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
         # Matches `align_to` in `start_column`.
         return BN if page_size <= 1 else min(page_size, BN)
 
     @inline(.always)
-    fn total_iters[
+    def total_iters[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         # Lower bound shifted by the window; no upper bound (iterate to
@@ -1647,17 +1647,17 @@ struct SlidingWindowNonCausalMask[window_size: Int](
         return ceildiv(num_cols - start_col, UInt32(BN))
 
     @staticmethod
-    fn count_nonfull_sets(BM: Int, BN: Int) -> Int:
+    def count_nonfull_sets(BM: Int, BN: Int) -> Int:
         return 2
 
     @inline(.always)
-    fn last_masked_set_end[
+    def last_masked_set_end[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         return self.total_iters[BM, BN, page_size](seq_id, row, num_cols)
 
     @inline(.always)
-    fn masked_set_ends[
+    def masked_set_ends[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> StaticTuple[
         UInt32, Self.count_nonfull_sets(BM, BN)
@@ -1683,14 +1683,14 @@ struct SlidingWindowNonCausalMask[window_size: Int](
         return {partial_end, total}
 
     @staticmethod
-    fn nonfull_sets[
+    def nonfull_sets[
         BM: Int, BN: Int
     ]() -> StaticTuple[TileMaskStatus, Self.count_nonfull_sets(BM, BN)]:
         # PARTIAL near the window edge, then NO_MASK above (mirror of causal).
         return {TileMaskStatus.PARTIAL_MASK, TileMaskStatus.NO_MASK}
 
     @staticmethod
-    fn mask_strategies[
+    def mask_strategies[
         BM: Int, BN: Int
     ]() -> StaticTuple[MaskStrategy, Self.count_nonfull_sets(BM, BN)]:
         # The second set has NO_MASK *status* (no window-edge masking above
@@ -1708,7 +1708,7 @@ struct SlidingWindowNonCausalMask[window_size: Int](
         return {MaskStrategy.BITMASK, MaskStrategy.BITMASK}
 
     @inline(.always)
-    fn mask_bits(
+    def mask_bits(
         self,
         seq_id: UInt32,
         score_row: Int32,
@@ -1733,7 +1733,7 @@ struct SlidingWindowNonCausalMask[window_size: Int](
         return low_mask & oob_mask
 
     @staticmethod
-    fn sliding_window_size() -> Int:
+    def sliding_window_size() -> Int:
         return Self.window_size
 
 
@@ -1763,27 +1763,27 @@ struct CausalPaddingMask[LayoutType: TensorLayout, origin_: ImmOrigin](
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "CausalPaddingMask"
 
     @staticmethod
-    fn name() -> String:
+    def name() -> String:
         return "CausalPaddingMask"
 
-    fn __init__(
+    def __init__(
         out self,
         valid_lengths: ImmTileTensor[.uint32, Self.LayoutType, Self.origin_],
     ):
         self.valid_lengths = valid_lengths
 
     @inline(.always)
-    fn mask[
+    def mask[
         dtype: DType,
         width: SIMDLength,
         //,
@@ -1807,7 +1807,7 @@ struct CausalPaddingMask[LayoutType: TensorLayout, origin_: ImmOrigin](
         return k_positions.lt(valid_len).select(causal_result, MASK_VALUE)
 
     @inline(.always)
-    fn status[
+    def status[
         *, element_type: DType = .uint32
     ](
         self,
@@ -1844,7 +1844,7 @@ struct CausalPaddingMask[LayoutType: TensorLayout, origin_: ImmOrigin](
         return TileMaskStatus.PARTIAL_MASK
 
     @inline(.always)
-    fn start_column[
+    def start_column[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32) -> UInt32:
         # Padding only chops the right end; `start_column` is the same as
@@ -1852,12 +1852,12 @@ struct CausalPaddingMask[LayoutType: TensorLayout, origin_: ImmOrigin](
         return Self.causal_mask.start_column[BM, BN, page_size](seq_id, row)
 
     @staticmethod
-    fn start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
+    def start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
         # Delegates to `CausalMask`, which always returns 0.
         return CausalMask.start_column_alignment[BM, BN, page_size]()
 
     @inline(.always)
-    fn total_iters[
+    def total_iters[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         # Effective right edge is the min of the caller-supplied `num_cols`
@@ -1867,17 +1867,17 @@ struct CausalPaddingMask[LayoutType: TensorLayout, origin_: ImmOrigin](
         return ceildiv(min(row + UInt32(BM), effective), UInt32(BN))
 
     @staticmethod
-    fn count_nonfull_sets(BM: Int, BN: Int) -> Int:
+    def count_nonfull_sets(BM: Int, BN: Int) -> Int:
         return 2
 
     @inline(.always)
-    fn last_masked_set_end[
+    def last_masked_set_end[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         return self.total_iters[BM, BN, page_size](seq_id, row, num_cols)
 
     @inline(.always)
-    fn masked_set_ends[
+    def masked_set_ends[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> StaticTuple[
         UInt32, Self.count_nonfull_sets(BM, BN)
@@ -1894,13 +1894,13 @@ struct CausalPaddingMask[LayoutType: TensorLayout, origin_: ImmOrigin](
         return {num_unmasked, total}
 
     @staticmethod
-    fn nonfull_sets[
+    def nonfull_sets[
         BM: Int, BN: Int
     ]() -> StaticTuple[TileMaskStatus, Self.count_nonfull_sets(BM, BN)]:
         return {TileMaskStatus.NO_MASK, TileMaskStatus.PARTIAL_MASK}
 
     @staticmethod
-    fn mask_strategies[
+    def mask_strategies[
         BM: Int, BN: Int
     ]() -> StaticTuple[MaskStrategy, Self.count_nonfull_sets(BM, BN)]:
         # Partial tiles take the `BITMASK` path. `mask_bits` combines the
@@ -1910,7 +1910,7 @@ struct CausalPaddingMask[LayoutType: TensorLayout, origin_: ImmOrigin](
         return {MaskStrategy.NO_MASK, MaskStrategy.BITMASK}
 
     @inline(.always)
-    fn mask_bits(
+    def mask_bits(
         self,
         seq_id: UInt32,
         score_row: Int32,
@@ -1934,7 +1934,7 @@ struct CausalPaddingMask[LayoutType: TensorLayout, origin_: ImmOrigin](
         return causal_bits & padding_bits
 
     @staticmethod
-    fn sliding_window_size() -> Int:
+    def sliding_window_size() -> Int:
         return 0
 
 
@@ -1969,27 +1969,27 @@ struct PaddingMask[LayoutType: TensorLayout, origin_: ImmOrigin](
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "PaddingMask"
 
     @staticmethod
-    fn name() -> String:
+    def name() -> String:
         return "PaddingMask"
 
-    fn __init__(
+    def __init__(
         out self,
         valid_lengths: ImmTileTensor[.uint32, Self.LayoutType, Self.origin_],
     ):
         self.valid_lengths = valid_lengths
 
     @always_inline
-    fn mask[
+    def mask[
         dtype: DType,
         width: SIMDLength,
         //,
@@ -2010,7 +2010,7 @@ struct PaddingMask[LayoutType: TensorLayout, origin_: ImmOrigin](
         return k_positions.lt(valid_len).select(score_vec, MASK_VALUE)
 
     @always_inline
-    fn status[
+    def status[
         *, element_type: DType = .uint32
     ](
         self,
@@ -2032,18 +2032,18 @@ struct PaddingMask[LayoutType: TensorLayout, origin_: ImmOrigin](
         return TileMaskStatus.PARTIAL_MASK
 
     @always_inline
-    fn start_column[
+    def start_column[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32) -> UInt32:
         # No causal restriction: every batch starts at column 0.
         return 0
 
     @staticmethod
-    fn start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
+    def start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
         return BN
 
     @always_inline
-    fn total_iters[
+    def total_iters[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         var valid_len = UInt32(Int(self.valid_lengths[Int(seq_id)]))
@@ -2051,17 +2051,17 @@ struct PaddingMask[LayoutType: TensorLayout, origin_: ImmOrigin](
         return ceildiv(effective, UInt32(BN))
 
     @staticmethod
-    fn count_nonfull_sets(BM: Int, BN: Int) -> Int:
+    def count_nonfull_sets(BM: Int, BN: Int) -> Int:
         return 2
 
     @always_inline
-    fn last_masked_set_end[
+    def last_masked_set_end[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         return self.total_iters[BM, BN, page_size](seq_id, row, num_cols)
 
     @always_inline
-    fn masked_set_ends[
+    def masked_set_ends[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> StaticTuple[
         UInt32, Self.count_nonfull_sets(BM, BN)
@@ -2073,19 +2073,19 @@ struct PaddingMask[LayoutType: TensorLayout, origin_: ImmOrigin](
         return {num_unmasked, total}
 
     @staticmethod
-    fn nonfull_sets[
+    def nonfull_sets[
         BM: Int, BN: Int
     ]() -> StaticTuple[TileMaskStatus, Self.count_nonfull_sets(BM, BN)]:
         return {TileMaskStatus.NO_MASK, TileMaskStatus.PARTIAL_MASK}
 
     @staticmethod
-    fn mask_strategies[
+    def mask_strategies[
         BM: Int, BN: Int
     ]() -> StaticTuple[MaskStrategy, Self.count_nonfull_sets(BM, BN)]:
         return {MaskStrategy.NO_MASK, MaskStrategy.BITMASK}
 
     @always_inline
-    fn mask_bits(
+    def mask_bits(
         self,
         seq_id: UInt32,
         score_row: Int32,
@@ -2100,7 +2100,7 @@ struct PaddingMask[LayoutType: TensorLayout, origin_: ImmOrigin](
         ) if n_valid_pad < 32 else UInt32(0xFFFF_FFFF)
 
     @staticmethod
-    fn sliding_window_size() -> Int:
+    def sliding_window_size() -> Int:
         return 0
 
 
@@ -2110,7 +2110,7 @@ struct PaddingMask[LayoutType: TensorLayout, origin_: ImmOrigin](
 
 
 @inline(.always)
-fn naively_compute_total_iters[
+def naively_compute_total_iters[
     MaskType: MHAMask, //, BM: Int, BN: Int
 ](mask: MaskType, seq_id: UInt32, q_row: UInt32, end: UInt32) -> UInt32:
     """Count the non-fully-masked KV tile iterations for a query row by linear scan.
@@ -2153,7 +2153,7 @@ fn naively_compute_total_iters[
 
 
 @inline(.always)
-fn naively_get_first_nonempty_mask_col[
+def naively_get_first_nonempty_mask_col[
     MaskType: MHAMask, //, BM: Int, BN: Int
 ](mask: MaskType, seq_id: UInt32, q_row: UInt32) -> UInt32:
     """Find the first KV tile column whose mask status is not `FULL_MASK`.
@@ -2218,20 +2218,20 @@ struct MaterializedMask[
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "MaterializedMask"
 
     @staticmethod
-    fn name() -> String:
+    def name() -> String:
         return "MaterializedMask"
 
-    fn __init__(
+    def __init__(
         out self,
         mask_tensor: ImmTileTensor[Self.dtype_, Self.layout_, Self.origin_],
         start_pos: OptionalReg[
@@ -2249,7 +2249,7 @@ struct MaterializedMask[
         )
 
     @inline(.always)
-    fn get_start_pos(self, batch_idx: Int) -> Int:
+    def get_start_pos(self, batch_idx: Int) -> Int:
         if case .Some(start_pos) = self.start_pos:
             return Int(start_pos[batch_idx])
         else:
@@ -2258,7 +2258,7 @@ struct MaterializedMask[
             )
 
     @inline(.always)
-    fn mask[
+    def mask[
         dtype: DType,
         width: SIMDLength,
         //,
@@ -2313,7 +2313,7 @@ struct MaterializedMask[
         return score_vec + retval
 
     @inline(.always)
-    fn status[
+    def status[
         *, element_type: DType = .uint32
     ](
         self,
@@ -2326,34 +2326,34 @@ struct MaterializedMask[
         return TileMaskStatus.PARTIAL_MASK
 
     @inline(.always)
-    fn start_column[
+    def start_column[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32) -> UInt32:
         return naively_get_first_nonempty_mask_col[BM, BN](self, seq_id, row)
 
     @staticmethod
-    fn start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
+    def start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
         # `naively_get_first_nonempty_mask_col` steps by BN from 0.
         return BN
 
     @inline(.always)
-    fn total_iters[
+    def total_iters[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         return naively_compute_total_iters[BM, BN](self, seq_id, row, num_cols)
 
     @staticmethod
-    fn count_nonfull_sets(BM: Int, BN: Int) -> Int:
+    def count_nonfull_sets(BM: Int, BN: Int) -> Int:
         return 1
 
     @inline(.always)
-    fn last_masked_set_end[
+    def last_masked_set_end[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         return ceildiv(num_cols, UInt32(BN))
 
     @inline(.always)
-    fn masked_set_ends[
+    def masked_set_ends[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> StaticTuple[
         UInt32, Self.count_nonfull_sets(BM, BN)
@@ -2363,19 +2363,19 @@ struct MaterializedMask[
         }
 
     @staticmethod
-    fn nonfull_sets[
+    def nonfull_sets[
         BM: Int, BN: Int
     ]() -> StaticTuple[TileMaskStatus, Self.count_nonfull_sets(BM, BN)]:
         return {TileMaskStatus.UNKNOWN_MASK}
 
     @staticmethod
-    fn mask_strategies[
+    def mask_strategies[
         BM: Int, BN: Int
     ]() -> StaticTuple[MaskStrategy, Self.count_nonfull_sets(BM, BN)]:
         return {MaskStrategy.COMPUTED | MaskStrategy.OUT_OF_BOUNDS}
 
     @inline(.always)
-    fn mask_bits(
+    def mask_bits(
         self,
         seq_id: UInt32,
         score_row: Int32,
@@ -2392,12 +2392,12 @@ struct MaterializedMask[
         return UInt32(0xFFFF_FFFF)
 
     @staticmethod
-    fn sliding_window_size() -> Int:
+    def sliding_window_size() -> Int:
         return 0
 
 
 @inline(.always)
-fn _supports_bitmask[M: MHAMask, BM: Int, BN: Int]() -> Bool:
+def _supports_bitmask[M: MHAMask, BM: Int, BN: Int]() -> Bool:
     """Reports whether `M` can be safely routed through the SM100 BITMASK
     dispatch arm: no partition of its `mask_strategies` requires the
     `COMPUTED` per-element path. Pure `NO_MASK` partitions also qualify,
@@ -2414,7 +2414,7 @@ fn _supports_bitmask[M: MHAMask, BM: Int, BN: Int]() -> Bool:
 
 
 @inline(.always)
-fn _nonfull_sets_known[M: MHAMask, BM: Int, BN: Int]() -> Bool:
+def _nonfull_sets_known[M: MHAMask, BM: Int, BN: Int]() -> Bool:
     """Reports whether `M` publishes a statically-known iteration partition,
     i.e. no element of its `nonfull_sets` is `UNKNOWN_MASK`. Used by
     `AndMask` / `OrMask` to decide whether they can advertise a precise
@@ -2431,7 +2431,7 @@ fn _nonfull_sets_known[M: MHAMask, BM: Int, BN: Int]() -> Bool:
 
 
 @inline(.always)
-fn _both_multiset[T: MHAMask, S: MHAMask](BM: Int, BN: Int) -> Bool:
+def _both_multiset[T: MHAMask, S: MHAMask](BM: Int, BN: Int) -> Bool:
     """Reports whether both inner masks expose a multi-set (`>= 2`) known
     partition for `(BM, BN)`.
 
@@ -2454,7 +2454,7 @@ fn _both_multiset[T: MHAMask, S: MHAMask](BM: Int, BN: Int) -> Bool:
 
 
 @inline(.always)
-fn _child_nomask_cols[
+def _child_nomask_cols[
     M: MHAMask, //, BM: Int, BN: Int, page_size: Int
 ](m: M, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> StaticTuple[
     UInt32, 2
@@ -2506,21 +2506,21 @@ struct AndMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "AndMask"
 
     @staticmethod
-    fn name() -> String:
+    def name() -> String:
         return "AndMask[" + Self.T.name() + ", " + Self.S.name() + "]"
 
     @inline(.always)
-    fn mask[
+    def mask[
         dtype: DType,
         width: SIMDLength,
         //,
@@ -2543,7 +2543,7 @@ struct AndMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
             )
 
     @inline(.always)
-    fn status[
+    def status[
         *, element_type: DType = .uint32
     ](
         self,
@@ -2557,34 +2557,34 @@ struct AndMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
         return lhs_status & rhs_status
 
     @inline(.always)
-    fn start_column[
+    def start_column[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32) -> UInt32:
         return naively_get_first_nonempty_mask_col[BM, BN](self, seq_id, row)
 
     @staticmethod
-    fn start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
+    def start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
         # `naively_get_first_nonempty_mask_col` steps by BN from 0.
         return BN
 
     @inline(.always)
-    fn total_iters[
+    def total_iters[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         return naively_compute_total_iters[BM, BN](self, seq_id, row, num_cols)
 
     @staticmethod
-    fn count_nonfull_sets(BM: Int, BN: Int) -> Int:
+    def count_nonfull_sets(BM: Int, BN: Int) -> Int:
         return 1
 
     @inline(.always)
-    fn last_masked_set_end[
+    def last_masked_set_end[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         return ceildiv(num_cols, UInt32(BN))
 
     @inline(.always)
-    fn masked_set_ends[
+    def masked_set_ends[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> StaticTuple[
         UInt32, Self.count_nonfull_sets(BM, BN)
@@ -2594,7 +2594,7 @@ struct AndMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
         }
 
     @staticmethod
-    fn nonfull_sets[
+    def nonfull_sets[
         BM: Int, BN: Int
     ]() -> StaticTuple[TileMaskStatus, Self.count_nonfull_sets(BM, BN)]:
         # `AndMask` visibility is the *union* of the inners' visibility, so its
@@ -2611,7 +2611,7 @@ struct AndMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
         return {TileMaskStatus.UNKNOWN_MASK}
 
     @staticmethod
-    fn mask_strategies[
+    def mask_strategies[
         BM: Int, BN: Int
     ]() -> StaticTuple[MaskStrategy, Self.count_nonfull_sets(BM, BN)]:
         # `AndMask` masks off an element iff BOTH inners mask it off,
@@ -2629,7 +2629,7 @@ struct AndMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
             return {MaskStrategy.COMPUTED | MaskStrategy.OUT_OF_BOUNDS}
 
     @inline(.always)
-    fn mask_bits(
+    def mask_bits(
         self,
         seq_id: UInt32,
         score_row: Int32,
@@ -2646,7 +2646,7 @@ struct AndMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
         )
 
     @staticmethod
-    fn sliding_window_size() -> Int:
+    def sliding_window_size() -> Int:
         # AND-of-visibility tightens: the tighter (smaller non-zero) window
         # dominates. 0 means unbounded.
         comptime l = Self.T.sliding_window_size()
@@ -2680,21 +2680,21 @@ struct OrMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "OrMask"
 
     @staticmethod
-    fn name() -> String:
+    def name() -> String:
         return "OrMask[" + Self.T.name() + ", " + Self.S.name() + "]"
 
     @inline(.always)
-    fn mask[
+    def mask[
         dtype: DType,
         width: SIMDLength,
         //,
@@ -2716,7 +2716,7 @@ struct OrMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
             )
 
     @inline(.always)
-    fn status[
+    def status[
         *, element_type: DType = .uint32
     ](
         self,
@@ -2729,7 +2729,7 @@ struct OrMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
         return lhs_status | rhs_status
 
     @inline(.always)
-    fn start_column[
+    def start_column[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32) -> UInt32:
         # Closed form, so O(1) instead of the O(start_column / BN)
@@ -2767,18 +2767,18 @@ struct OrMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
         )
 
     @staticmethod
-    fn start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
+    def start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
         # `start_column` above aligns its result down to BN.
         return BN
 
     @inline(.always)
-    fn total_iters[
+    def total_iters[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         return naively_compute_total_iters[BM, BN](self, seq_id, row, num_cols)
 
     @staticmethod
-    fn count_nonfull_sets(BM: Int, BN: Int) -> Int:
+    def count_nonfull_sets(BM: Int, BN: Int) -> Int:
         # 3 ({PARTIAL, NO_MASK, PARTIAL}) when both inners expose a `NO_MASK`
         # band (so a combined `NO_MASK` middle can exist); otherwise 1 (a
         # single `PARTIAL` set when both inners are known, else `UNKNOWN`).
@@ -2788,7 +2788,7 @@ struct OrMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
             return 1
 
     @inline(.always)
-    fn last_masked_set_end[
+    def last_masked_set_end[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         comptime if (
@@ -2802,7 +2802,7 @@ struct OrMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
             return ceildiv(num_cols, UInt32(BN))
 
     @inline(.always)
-    fn masked_set_ends[
+    def masked_set_ends[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> StaticTuple[
         UInt32, Self.count_nonfull_sets(BM, BN)
@@ -2860,7 +2860,7 @@ struct OrMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
                 }
 
     @staticmethod
-    fn nonfull_sets[
+    def nonfull_sets[
         BM: Int, BN: Int
     ]() -> StaticTuple[TileMaskStatus, Self.count_nonfull_sets(BM, BN)]:
         # Precise partition when both inners are statically known. `OrMask`
@@ -2888,7 +2888,7 @@ struct OrMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
                 return {TileMaskStatus.UNKNOWN_MASK}
 
     @staticmethod
-    fn mask_strategies[
+    def mask_strategies[
         BM: Int, BN: Int
     ]() -> StaticTuple[MaskStrategy, Self.count_nonfull_sets(BM, BN)]:
         # `OrMask` masks off an element iff AT LEAST ONE inner masks it off,
@@ -2915,7 +2915,7 @@ struct OrMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
             return {edge}
 
     @inline(.always)
-    fn mask_bits(
+    def mask_bits(
         self,
         seq_id: UInt32,
         score_row: Int32,
@@ -2933,7 +2933,7 @@ struct OrMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
         )
 
     @staticmethod
-    fn sliding_window_size() -> Int:
+    def sliding_window_size() -> Int:
         # AND-of-visibility tightens: the tighter (smaller non-zero) window
         # dominates. 0 means unbounded.
         comptime l = Self.T.sliding_window_size()
@@ -2947,7 +2947,7 @@ struct OrMask[T: MHAMask, S: MHAMask, //, lhs: T, rhs: S](
 
 
 @inline(.always)
-fn ChunkedCausalMask[
+def ChunkedCausalMask[
     local_window_size: Int
 ](out res: OrMask[CausalMask(), ChunkedMask[local_window_size]()]):
     """Mask implementing Chunked Causal attention for Llama4 models.
@@ -3034,20 +3034,20 @@ struct RelativeLogitsMask[
 
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "RelativeLogitsMask"
 
     @staticmethod
-    fn name() -> String:
+    def name() -> String:
         return "RelativeLogitsMask[" + String(Self.window_size) + "]"
 
-    fn __init__(
+    def __init__(
         out self,
         bias: ImmTileTensor[Self.dtype_, Self.BiasLayout, Self.origin_],
         cache_lengths: ImmTileTensor[
@@ -3079,7 +3079,7 @@ struct RelativeLogitsMask[
         self.input_row_offsets = input_row_offsets
 
     @inline(.always)
-    fn _flat_row(self, seq_id: Int, q_idx_abs: Int) -> Int:
+    def _flat_row(self, seq_id: Int, q_idx_abs: Int) -> Int:
         # `q_idx_abs` is the query's absolute in-sequence position (cached
         # prefix + new tokens); subtract the cached length and add this
         # sequence's ragged offset to recover the global flat row into `bias`.
@@ -3088,7 +3088,7 @@ struct RelativeLogitsMask[
         return row_offset + (q_idx_abs - cache_len)
 
     @inline(.always)
-    fn mask[
+    def mask[
         dtype: DType,
         width: SIMDLength,
         //,
@@ -3140,7 +3140,7 @@ struct RelativeLogitsMask[
     comptime has_row_bias: Bool = True
 
     @inline(.always)
-    fn add_row_bias[
+    def add_row_bias[
         BN: Int, //
     ](
         self,
@@ -3205,7 +3205,7 @@ struct RelativeLogitsMask[
             srow[c] += raw_bias if rel_dist < UInt32(extent) else Float32(0)
 
     @inline(.always)
-    fn visibility_mask[
+    def visibility_mask[
         dtype: DType,
         width: SIMDLength,
         //,
@@ -3219,7 +3219,7 @@ struct RelativeLogitsMask[
         return Self.visibility.mask(coord, score_vec)
 
     @inline(.always)
-    fn status[
+    def status[
         *, element_type: DType = .uint32
     ](
         self,
@@ -3237,17 +3237,17 @@ struct RelativeLogitsMask[
         )
 
     @inline(.always)
-    fn start_column[
+    def start_column[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32) -> UInt32:
         return Self.visibility.start_column[BM, BN, page_size](seq_id, row)
 
     @staticmethod
-    fn start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
+    def start_column_alignment[BM: Int, BN: Int, page_size: Int]() -> Int:
         return Self.V.start_column_alignment[BM, BN, page_size]()
 
     @inline(.always)
-    fn total_iters[
+    def total_iters[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         return Self.visibility.total_iters[BM, BN, page_size](
@@ -3255,17 +3255,17 @@ struct RelativeLogitsMask[
         )
 
     @staticmethod
-    fn count_nonfull_sets(BM: Int, BN: Int) -> Int:
+    def count_nonfull_sets(BM: Int, BN: Int) -> Int:
         return 1
 
     @inline(.always)
-    fn last_masked_set_end[
+    def last_masked_set_end[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> UInt32:
         return self.total_iters[BM, BN, page_size](seq_id, row, num_cols)
 
     @inline(.always)
-    fn masked_set_ends[
+    def masked_set_ends[
         BM: Int, BN: Int, page_size: Int
     ](self, seq_id: UInt32, row: UInt32, num_cols: UInt32) -> StaticTuple[
         UInt32, Self.count_nonfull_sets(BM, BN)
@@ -3275,7 +3275,7 @@ struct RelativeLogitsMask[
         }
 
     @staticmethod
-    fn nonfull_sets[
+    def nonfull_sets[
         BM: Int, BN: Int
     ]() -> StaticTuple[TileMaskStatus, Self.count_nonfull_sets(BM, BN)]:
         # One contiguous PARTIAL band when `visibility` publishes a known
@@ -3286,13 +3286,13 @@ struct RelativeLogitsMask[
             return {TileMaskStatus.UNKNOWN_MASK}
 
     @staticmethod
-    fn mask_strategies[
+    def mask_strategies[
         BM: Int, BN: Int
     ]() -> StaticTuple[MaskStrategy, Self.count_nonfull_sets(BM, BN)]:
         return {MaskStrategy.COMPUTED | MaskStrategy.OUT_OF_BOUNDS}
 
     @inline(.always)
-    fn mask_bits(
+    def mask_bits(
         self,
         seq_id: UInt32,
         score_row: Int32,
@@ -3303,5 +3303,5 @@ struct RelativeLogitsMask[
         return UInt32(0xFFFF_FFFF)
 
     @staticmethod
-    fn sliding_window_size() -> Int:
+    def sliding_window_size() -> Int:
         return Self.window_size

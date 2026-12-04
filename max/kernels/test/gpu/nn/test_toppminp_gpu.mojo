@@ -45,7 +45,7 @@ struct TestCase[_dtype: DType, _out_idx_type: DType, _is_top_p: Bool](
     var temperature: Scalar[Self.dtype]
     var p_threshold: Scalar[Self.dtype]
 
-    fn __init__(
+    def __init__(
         out self,
         batch_size: Int,
         vocab_size: Int,
@@ -58,16 +58,16 @@ struct TestCase[_dtype: DType, _out_idx_type: DType, _is_top_p: Bool](
         self.p_threshold = p_threshold
 
 
-fn time_kernel[](
+def time_kernel[](
     mut m: Bench,
     ctx: DeviceContext,
     kernel_name: String,
     func: Some[def(DeviceContext) raises -> None],
 ) raises:
     @inline(.always)
-    fn bench_func(mut m: Bencher) {imm}:
+    def bench_func(mut m: Bencher) {imm}:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             func(ctx)
 
         bencher_iter_custom(m, kernel_launch, ctx)
@@ -75,7 +75,7 @@ fn time_kernel[](
     m.bench_function(bench_func, BenchId(kernel_name))
 
 
-fn fill_random[
+def fill_random[
     dtype: DType
 ](
     mut buffer: TileTensor[
@@ -90,7 +90,7 @@ fn fill_random[
         buffer.raw_store(i, random_value.cast[dtype]())
 
 
-fn fill_iota[
+def fill_iota[
     dtype: DType
 ](
     mut buf: TileTensor[
@@ -100,7 +100,7 @@ fn fill_iota[
     iota(buf._storage, buf.layout.product())
 
 
-fn merge[
+def merge[
     dtype: DType,
 ](
     mut buf: TileTensor[
@@ -150,7 +150,7 @@ fn merge[
         k += 1
 
 
-fn merge_sort_recursive[
+def merge_sort_recursive[
     dtype: DType
 ](
     mut buf: TileTensor[
@@ -167,7 +167,7 @@ fn merge_sort_recursive[
         merge(buf, start, mid, end)
 
 
-fn sort_buf_descending[
+def sort_buf_descending[
     dtype: DType
 ](
     mut buf: TileTensor[
@@ -186,7 +186,7 @@ fn sort_buf_descending[
         merge_sort_recursive(buf, start, end)
 
 
-fn test_is_sorted_descending[
+def test_is_sorted_descending[
     dtype: DType
 ](
     mut buf: TileTensor[
@@ -199,7 +199,7 @@ fn test_is_sorted_descending[
     var _sorted_flag = List(length=batch_size, fill=True)
     var sorted_flag = Span(_sorted_flag)
 
-    fn process_rows(start_batch: Int, end_batch: Int) {var}:
+    def process_rows(start_batch: Int, end_batch: Int) {var}:
         # Process a chunk of batches
         for batch_id in range(start_batch, end_batch):
             var offset = batch_id * vocab_size
@@ -233,7 +233,7 @@ fn test_is_sorted_descending[
     return all_sorted
 
 
-fn print_test_case(test_case: TestCase):
+def print_test_case(test_case: TestCase):
     print(
         "==== Running",
         "Top-P" if test_case.is_top_p else "Min-P",
@@ -252,7 +252,7 @@ fn print_test_case(test_case: TestCase):
     )
 
 
-fn test_case_sampling(
+def test_case_sampling(
     ctx: DeviceContext,
     test_case: TestCase,
     fill_fn: Some[
@@ -353,7 +353,7 @@ fn test_case_sampling(
     comptime if DEBUG_BENCH:
 
         @inline(.always)
-        fn run_func(ctx: DeviceContext) raises {var}:
+        def run_func(ctx: DeviceContext) raises {var}:
             if is_top_p:
                 top_p_sampling_gpu(
                     ctx,
@@ -429,7 +429,7 @@ fn test_case_sampling(
         _m.dump_report()
 
 
-fn test_toppminp_gpu[
+def test_toppminp_gpu[
     dtype: DType,
     out_idx_type: DType,
 ](
@@ -462,7 +462,7 @@ fn test_toppminp_gpu[
     test_case_sampling(ctx, test_case3, fill_fn)
 
 
-fn test_all_out_idx_types[
+def test_all_out_idx_types[
     dtype: DType,
 ](
     ctx: DeviceContext,
@@ -481,7 +481,7 @@ fn test_all_out_idx_types[
     test_toppminp_gpu[dtype, DType.uint64](ctx, fill_fn)
 
 
-fn test_all_types(
+def test_all_types(
     ctx: DeviceContext,
     fill_fn: Some[
         def[
@@ -499,7 +499,7 @@ fn test_all_types(
     test_all_out_idx_types[.bfloat16](ctx, fill_fn)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         print("\n====== Testing Fill Iota ======\n")
         test_all_types(ctx, fill_iota)

@@ -79,7 +79,7 @@ comptime budget = get_defined_int["budget", 16]()
 struct CaseSpec(Copyable, Movable, Writable):
     var m: Int
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "m=",
             self.m,
@@ -94,14 +94,14 @@ struct CaseSpec(Copyable, Movable, Writable):
         )
 
 
-fn gen_specs(n: Int) -> List[CaseSpec]:
+def gen_specs(n: Int) -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         specs.append(CaseSpec(boundary_int(1, 2048, SF_MN_GROUP_SIZE)))
     return specs^
 
 
-fn run_one_case(
+def run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False
 ) raises:
     var m = spec.m
@@ -264,7 +264,7 @@ fn run_one_case(
     _ = b_scales_device^
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

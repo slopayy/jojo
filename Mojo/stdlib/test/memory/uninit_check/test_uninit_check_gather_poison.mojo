@@ -16,7 +16,7 @@ from std.memory import alloc
 
 
 # CHECK: UNINIT_READ at {{.*}}: dtype={{.*}}: load matched debug allocator poison sentinel
-fn main():
+def main():
     var allocation = alloc[Float32]({count = 4}).into_managed()
     var ptr = allocation.unsafe_ptr()
     # Initialize elements.

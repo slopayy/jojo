@@ -113,7 +113,7 @@ comptime logger = Logger()
 
 
 @inline(.always)
-fn quantize_dynamic_scaled_fp4fp8[
+def quantize_dynamic_scaled_fp4fp8[
     out_dtype: DType,
     scales_dtype: DType,
     in_dtype: DType,
@@ -248,7 +248,7 @@ fn quantize_dynamic_scaled_fp4fp8[
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(num_max_threads))
 )
-fn quantize_dynamic_scaled_fp4fp8_kernel[
+def quantize_dynamic_scaled_fp4fp8_kernel[
     out_dtype: DType,
     scales_dtype: DType,
     in_dtype: DType,
@@ -409,7 +409,7 @@ fn quantize_dynamic_scaled_fp4fp8_kernel[
 
 
 @inline(.always)
-fn block_scales_interleave_fp4[
+def block_scales_interleave_fp4[
     scales_dtype: DType,
     //,
     *,
@@ -485,7 +485,7 @@ fn block_scales_interleave_fp4[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(num_max_threads))
 )
 @__name(t"block_scales_interleave_fp4_{scales_dtype}_{SF_VECTOR_SIZE}")
-fn block_scales_interleave_fp4_kernel[
+def block_scales_interleave_fp4_kernel[
     scales_dtype: DType,
     input_scales_layout: TensorLayout,
     output_scales_layout: TensorLayout,
@@ -537,7 +537,7 @@ fn block_scales_interleave_fp4_kernel[
             )
 
 
-fn naive_block_scaled_matmul[
+def naive_block_scaled_matmul[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -720,7 +720,7 @@ fn naive_block_scaled_matmul[
 
 
 @__name(t"naive_block_scaled_matmul")
-fn naive_block_scaled_matmul_kernel[
+def naive_block_scaled_matmul_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -855,7 +855,7 @@ fn naive_block_scaled_matmul_kernel[
 @__llvm_arg_metadata(output_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(scales_tma_op, `nvvm.grid_constant`)
 @__name("quantize_dynamic_scaled_async_fp4_kernel")
-fn quantize_dynamic_scaled_async_fp4_kernel[
+def quantize_dynamic_scaled_async_fp4_kernel[
     input_dtype: DType,
     input_tile_shape: Coord,
     input_desc_shape: Coord,
@@ -1120,7 +1120,7 @@ fn quantize_dynamic_scaled_async_fp4_kernel[
             output_tma_op.wait_group[0]()
 
 
-fn quantize_dynamic_scaled_fp4_async[
+def quantize_dynamic_scaled_fp4_async[
     input_dtype: DType,
     output_dtype: DType,
     scales_dtype: DType,
@@ -1286,7 +1286,7 @@ fn quantize_dynamic_scaled_fp4_async[
 
 
 @inline(.always)
-fn _scale_tile_expert[
+def _scale_tile_expert[
     num_experts: Int
 ](
     row_offsets: ImmTileTensor[.uint32, ...],
@@ -1383,7 +1383,7 @@ fn _scale_tile_expert[
 )
 @__llvm_arg_metadata(scales_tma_op, `nvvm.grid_constant`)
 @__name("grouped_quantize_dynamic_scaled_async_fp4_kernel")
-fn grouped_quantize_dynamic_scaled_fp4_async_kernel[
+def grouped_quantize_dynamic_scaled_fp4_async_kernel[
     output_dtype: DType,
     scales_dtype: DType,
     input_dtype: DType,
@@ -1734,7 +1734,7 @@ fn grouped_quantize_dynamic_scaled_fp4_async_kernel[
             scales_tma_op.wait_group[0]()
 
 
-fn grouped_quantize_dynamic_scaled_fp4_async[
+def grouped_quantize_dynamic_scaled_fp4_async[
     input_dtype: DType,
     output_dtype: DType,
     scales_dtype: DType,
@@ -1908,7 +1908,7 @@ fn grouped_quantize_dynamic_scaled_fp4_async[
         scales_tensor.dim[1]()
     )
 
-    fn launch_quant_fp4_kernel[k_tiles_per_block: Int]() raises {imm}:
+    def launch_quant_fp4_kernel[k_tiles_per_block: Int]() raises {imm}:
         comptime kernel = grouped_quantize_dynamic_scaled_fp4_async_kernel[
             output_dtype,
             scales_dtype,
@@ -1992,7 +1992,7 @@ Nemotron-H `relu(x) * relu(x)` built from `nn.activations.relu`.
     )
 )
 @__name("grouped_quantize_nvfp4_row_amax_kernel")
-fn grouped_quantize_nvfp4_row_amax_kernel[
+def grouped_quantize_nvfp4_row_amax_kernel[
     output_dtype: DType,
     scales_dtype: DType,
     input_dtype: DType,
@@ -2245,7 +2245,7 @@ fn grouped_quantize_nvfp4_row_amax_kernel[
                 # lane`, with zeros past the end of the row, so that the scale
                 # columns the last k-tile does not fill are written as zero.
                 @always_inline
-                fn quantize_chunk(
+                def quantize_chunk(
                     v: InVec, col: Int, inv_row_scale: Float32
                 ) {imm}:
                     var scaled = (v.cast[.float32]() * inv_row_scale).cast[
@@ -2375,7 +2375,7 @@ fn grouped_quantize_nvfp4_row_amax_kernel[
                         quantize_chunk(v, col, inv_row_scale)
 
 
-fn grouped_quantize_nvfp4_row_amax[
+def grouped_quantize_nvfp4_row_amax[
     input_dtype: DType,
     output_dtype: DType,
     scales_dtype: DType,
@@ -2540,7 +2540,7 @@ fn grouped_quantize_nvfp4_row_amax[
 ########################################################
 
 
-fn block_scaled_matmul_with_epilogue[
+def block_scaled_matmul_with_epilogue[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -2652,7 +2652,7 @@ fn block_scaled_matmul_with_epilogue[
         return
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         # fmt: off
         return String(
             "(gpu",
@@ -2680,7 +2680,7 @@ fn block_scaled_matmul_with_epilogue[
             # Nvidia GPUs >= sm_100 arch support 32B load/store to global memory.
             comptime simd_size = 32 // size_of[c_type]()
 
-            fn value_epilogue_wrapper[
+            def value_epilogue_wrapper[
                 simd_width: Int, alignment: Int = 1
             ](idx: Coord) {var c, var epilogue_fn, var compute_fn}:
                 var c_val = c.load[width=simd_width](idx)
@@ -2730,7 +2730,7 @@ fn block_scaled_matmul_with_epilogue[
 
 
 @inline(.always)
-fn block_scaled_matmul[
+def block_scaled_matmul[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -2974,7 +2974,7 @@ fn block_scaled_matmul[
             raise Error("Heuristic and outliers dispatch failed")
 
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         # fmt: off
         return String(
             "(",
@@ -3061,7 +3061,7 @@ fn block_scaled_matmul[
 
 
 @inline(.always)
-fn _heuristic_and_outliers_dispatch_any_epilogue[
+def _heuristic_and_outliers_dispatch_any_epilogue[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -3107,7 +3107,7 @@ fn _heuristic_and_outliers_dispatch_any_epilogue[
 
 
 @inline(.always)
-fn quantize_dynamic_block_scaled[
+def quantize_dynamic_block_scaled[
     out_dtype: DType,
     scales_dtype: DType,
     in_dtype: DType,
@@ -3272,7 +3272,7 @@ fn quantize_dynamic_block_scaled[
 
 
 @inline(.always)
-fn block_scales_interleave[
+def block_scales_interleave[
     scales_dtype: DType,
     //,
     *,
@@ -3335,7 +3335,7 @@ fn block_scales_interleave[
 
 
 @inline(.always)
-fn quantize_mxfp8_lane_group[
+def quantize_mxfp8_lane_group[
     in_dtype: DType,
     width: Int,
     //,
@@ -3401,7 +3401,7 @@ fn quantize_mxfp8_lane_group[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(num_max_threads))
 )
 @__name(t"quantize_mx_amd_kernel_{out_dtype}")
-fn _quantize_mx_amd_kernel[
+def _quantize_mx_amd_kernel[
     out_dtype: DType,
     output_layout: TensorLayout,
     scales_layout: TensorLayout,
@@ -3495,7 +3495,7 @@ fn _quantize_mx_amd_kernel[
 
 
 @inline(.always)
-fn quantize_mx_amd[
+def quantize_mx_amd[
     out_dtype: DType = .uint8,
     scales_dtype: DType = .float8_e8m0fnu,
     in_dtype: DType = .bfloat16,
@@ -3616,7 +3616,7 @@ fn quantize_mx_amd[
 
 
 @__name("quantize_dynamic_block_scaled_mxfp4_kernel")
-fn quantize_dynamic_block_scaled_mxfp4_kernel[
+def quantize_dynamic_block_scaled_mxfp4_kernel[
     in_dtype: DType,
     *,
     elements_per_thread: Int,
@@ -3650,7 +3650,7 @@ fn quantize_dynamic_block_scaled_mxfp4_kernel[
 
 
 @inline(.always)
-fn quantize_dynamic_block_scaled_mxfp4[
+def quantize_dynamic_block_scaled_mxfp4[
     in_dtype: DType
 ](
     output: TileTensor[mut=True, .uint8, ...],
@@ -3704,7 +3704,7 @@ fn quantize_dynamic_block_scaled_mxfp4[
 
 
 @inline(.always)
-fn _mxfp4_dotprod[
+def _mxfp4_dotprod[
     out_dtype: DType,
     //,
     BLOCK_N: Int,
@@ -3717,7 +3717,7 @@ fn _mxfp4_dotprod[
     K: Int,
 ):
     @inline(.always)
-    fn cast_fp2em1x2_to_bf16x2[
+    def cast_fp2em1x2_to_bf16x2[
         byte_select: Int
     ](packed: Int32, scale: Float32) -> SIMD[.bfloat16, 2]:
         return llvm_intrinsic[
@@ -3725,7 +3725,7 @@ fn _mxfp4_dotprod[
         ](packed, scale, Int32(byte_select))
 
     @inline(.always)
-    fn dotprod_bf16x2(
+    def dotprod_bf16x2(
         a: SIMD[.bfloat16, 2], b: SIMD[.bfloat16, 2], c: Float32
     ) -> Float32:
         return llvm_intrinsic["llvm.amdgcn.fdot2.f32.bf16", Float32](
@@ -3778,13 +3778,13 @@ fn _mxfp4_dotprod[
 
 
 @inline(.always)
-fn _mxfp4_dotprod_block_size(static_N: Int) -> Int:
+def _mxfp4_dotprod_block_size(static_N: Int) -> Int:
     comptime target_block_size = 16
     return target_block_size if (static_N % target_block_size) == 0 else 1
 
 
 @__name("matmul_dynamic_block_scaled_amd_kernel")
-fn matmul_dynamic_block_scaled_amd_kernel[
+def matmul_dynamic_block_scaled_amd_kernel[
     out_dtype: DType, BLOCK_N: Int
 ](
     c_ptr: UnsafePointer[Scalar[out_dtype], MutAnyOrigin],
@@ -3818,7 +3818,7 @@ fn matmul_dynamic_block_scaled_amd_kernel[
 
 
 @inline(.always)
-fn matmul_dynamic_block_scaled_amd[
+def matmul_dynamic_block_scaled_amd[
     out_dtype: DType
 ](
     c: TileTensor[mut=True, out_dtype, ...],
@@ -3881,7 +3881,7 @@ fn matmul_dynamic_block_scaled_amd[
 
 
 @__name("grouped_matmul_block_scaled_amd_kernel")
-fn grouped_matmul_block_scaled_amd_kernel[
+def grouped_matmul_block_scaled_amd_kernel[
     out_dtype: DType, BLOCK_N: Int
 ](
     c_ptr: UnsafePointer[Scalar[out_dtype], MutAnyOrigin],
@@ -3929,7 +3929,7 @@ fn grouped_matmul_block_scaled_amd_kernel[
 
 
 @inline(.always)
-fn grouped_matmul_block_scaled_amd[
+def grouped_matmul_block_scaled_amd[
     out_dtype: DType,
 ](
     c: TileTensor[mut=True, out_dtype, ...],

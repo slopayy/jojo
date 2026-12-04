@@ -20,7 +20,7 @@ from std.utils._nicheable import UnsafeNicheable, NicheIndex
 
 
 @inline(.always)
-fn _validate_bytes(slice: Span[Byte, _]) raises:
+def _validate_bytes(slice: Span[Byte, _]) raises:
     var length = Int(_unsafe_strlen(slice.unsafe_ptr(), Int(len(slice))))
     if length == len(slice) - 1:
         return
@@ -52,7 +52,7 @@ struct CStringSpan[origin: ImmOrigin](
     var _data: Self._PointerType
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         *,
         unsafe_from_ptr: Pointer[c_char, Self.origin],
@@ -92,7 +92,7 @@ struct CStringSpan[origin: ImmOrigin](
         self._data = unsafe_from_ptr
 
     @inline(.always)
-    fn __init__(out self, span: StringSpan[Self.origin]) raises:
+    def __init__(out self, span: StringSpan[Self.origin]) raises:
         """Construct a `CStringSpan` from a `StringSpan`.
 
         Args:
@@ -120,7 +120,7 @@ struct CStringSpan[origin: ImmOrigin](
         self._data = span.as_bytes().unsafe_ptr().unsafe_bitcast[c_char]()
 
     @inline(.always)
-    fn __init__(out self, span: Span[Byte, Self.origin]) raises:
+    def __init__(out self, span: Span[Byte, Self.origin]) raises:
         """Construct a `CStringSpan` from a `Span[Byte]`.
 
         Args:
@@ -135,7 +135,7 @@ struct CStringSpan[origin: ImmOrigin](
         self._data = span.unsafe_ptr().unsafe_bitcast[c_char]()
 
     @inline(.always)
-    fn __eq__(self, rhs_same: Self) -> Bool:
+    def __eq__(self, rhs_same: Self) -> Bool:
         """Compare two `CStringSpan`s for equality.
 
         Args:
@@ -147,7 +147,7 @@ struct CStringSpan[origin: ImmOrigin](
         return Self.__eq__(self, rhs=rhs_same)
 
     @inline(.always)
-    fn __eq__(self, rhs: CStringSpan) -> Bool:
+    def __eq__(self, rhs: CStringSpan) -> Bool:
         """Compare two `CStringSpan`s for equality.
 
         Args:
@@ -169,7 +169,7 @@ struct CStringSpan[origin: ImmOrigin](
         return False
 
     @inline(.always)
-    fn __ne__(self, rhs: CStringSpan) -> Bool:
+    def __ne__(self, rhs: CStringSpan) -> Bool:
         """Compare two `CStringSpan`s for inequality.
 
         Args:
@@ -181,7 +181,7 @@ struct CStringSpan[origin: ImmOrigin](
         return not (self == rhs)
 
     @inline(.always)
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         """Get the length of the C string. Like C's strlen this does not include
         the nul terminator.
 
@@ -190,7 +190,7 @@ struct CStringSpan[origin: ImmOrigin](
         """
         return Int(_unsafe_strlen(self._data.unsafe_bitcast[Byte]()))
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Write the `CStringSpan` to a `Writer`, the nul terminator is
         omitted.
 
@@ -200,7 +200,7 @@ struct CStringSpan[origin: ImmOrigin](
         # TODO: This should error if the bytes are not valid UTF-8.
         writer.write_string(StringSpan(unsafe_from_utf8=self.as_bytes()))
 
-    fn write_repr_to(self, mut writer: Some[Writer]):
+    def write_repr_to(self, mut writer: Some[Writer]):
         """Write the string representation of this `CStringSpan` to a `Writer`.
 
         Args:
@@ -209,7 +209,7 @@ struct CStringSpan[origin: ImmOrigin](
         t"CStringSpan({self.as_bytes_with_nul()})".write_to(writer)
 
     @inline(.always)
-    fn ptr(self) -> Pointer[c_char, Self.origin]:
+    def ptr(self) -> Pointer[c_char, Self.origin]:
         """Get a pointer to the underlying `CStringSpan`.
 
         Returns:
@@ -220,7 +220,7 @@ struct CStringSpan[origin: ImmOrigin](
     @doc_hidden
     @inline(.always)
     @deprecated(use=ptr)
-    fn unsafe_ptr(self) -> Pointer[c_char, Self.origin]:
+    def unsafe_ptr(self) -> Pointer[c_char, Self.origin]:
         """Get a pointer to the underlying `CStringSpan`.
 
         Returns:
@@ -229,7 +229,7 @@ struct CStringSpan[origin: ImmOrigin](
         return self.ptr()
 
     @inline(.always)
-    fn as_bytes(self) -> Span[Byte, Self.origin]:
+    def as_bytes(self) -> Span[Byte, Self.origin]:
         """Get a span of the underlying `CStringSpan` as bytes.
 
         The returned span does not include the nul terminator.
@@ -245,7 +245,7 @@ struct CStringSpan[origin: ImmOrigin](
         )
 
     @inline(.always)
-    fn as_bytes_with_nul(self) -> Span[Byte, Self.origin]:
+    def as_bytes_with_nul(self) -> Span[Byte, Self.origin]:
         """Get a span of the underlying `CStringSpan` as bytes including the
         nul terminator.
 
@@ -261,19 +261,19 @@ struct CStringSpan[origin: ImmOrigin](
         )
 
     @doc_hidden
-    fn as_unsafe_any_origin(self) -> CStringSpan[ImmutAnyOrigin]:
+    def as_unsafe_any_origin(self) -> CStringSpan[ImmutAnyOrigin]:
         return {unsafe_from_ptr = self._data.as_unsafe_any_origin()}
 
     @staticmethod
     @doc_hidden
     @inline(.always)
-    fn niche_count() -> Int:
+    def niche_count() -> Int:
         return Self._PointerType.niche_count()
 
     @staticmethod
     @doc_hidden
     @inline(.always)
-    fn write_niche[index: Int](memory: MutPointer[MaybeUninit[Self], _]):
+    def write_niche[index: Int](memory: MutPointer[MaybeUninit[Self], _]):
         comptime assert size_of[Self]() == size_of[Self._PointerType]()
         Self._PointerType.write_niche[index](
             memory.unsafe_bitcast[MaybeUninit[Self._PointerType]]()
@@ -282,7 +282,7 @@ struct CStringSpan[origin: ImmOrigin](
     @staticmethod
     @doc_hidden
     @inline(.always)
-    fn classify_niche(memory: ImmPointer[MaybeUninit[Self], _]) -> NicheIndex:
+    def classify_niche(memory: ImmPointer[MaybeUninit[Self], _]) -> NicheIndex:
         comptime assert size_of[Self]() == size_of[Self._PointerType]()
         return Self._PointerType.classify_niche(
             memory.unsafe_bitcast[MaybeUninit[Self._PointerType]]()

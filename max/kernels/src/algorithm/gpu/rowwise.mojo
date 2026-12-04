@@ -226,7 +226,7 @@ a size cutoff (Welford = 3 words → shuffle; ArgMax/ArgMin → tree)."""
 
 
 @inline(.always)
-fn _state_fits_warp_shuffle[S: ReduceOp]() -> Bool:
+def _state_fits_warp_shuffle[S: ReduceOp]() -> Bool:
     """Returns `True` when `S` is small enough that the register-only
     warp-shuffle butterfly beats the shmem tree in `generic`.
 
@@ -252,7 +252,7 @@ fn _state_fits_warp_shuffle[S: ReduceOp]() -> Bool:
 
 
 @inline(.always)
-fn _warp_shuffle_combine[S: ReduceOp](mut state: S):
+def _warp_shuffle_combine[S: ReduceOp](mut state: S):
     """Within-warp butterfly all-reduce over `state.join`, exchanging
     the multi-field state between lanes as `uint32` words. Register-only
     (`log2(WARP_SIZE)` levels, no shmem); on return **every** lane holds
@@ -295,12 +295,12 @@ struct BlockReducer[BLOCK_SIZE: Int](Reducer, TrivialRegisterPassable):
     """
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         """Default-initializes a `BlockReducer`."""
         pass
 
     @inline(.always)
-    fn sum[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
+    def sum[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
         """Returns the sum of `val` across the block.
 
         Parameters:
@@ -315,7 +315,7 @@ struct BlockReducer[BLOCK_SIZE: Int](Reducer, TrivialRegisterPassable):
         return block.sum[block_size=Self.BLOCK_SIZE, broadcast=True](val)
 
     @inline(.always)
-    fn max[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
+    def max[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
         """Returns the maximum of `val` across the block.
 
         Parameters:
@@ -330,7 +330,7 @@ struct BlockReducer[BLOCK_SIZE: Int](Reducer, TrivialRegisterPassable):
         return block.max[block_size=Self.BLOCK_SIZE, broadcast=True](val)
 
     @inline(.always)
-    fn min[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
+    def min[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
         """Returns the minimum of `val` across the block.
 
         Parameters:
@@ -345,7 +345,7 @@ struct BlockReducer[BLOCK_SIZE: Int](Reducer, TrivialRegisterPassable):
         return block.min[block_size=Self.BLOCK_SIZE, broadcast=True](val)
 
     @inline(.always)
-    fn generic[S: ReduceOp](self, mut state: S):
+    def generic[S: ReduceOp](self, mut state: S):
         """Block-wide all-reduce over `state.join`; on return every
         thread holds the combined value.
 
@@ -448,12 +448,12 @@ struct WarpReducer[WARPS_PER_BLOCK: Int = 1](Reducer, TrivialRegisterPassable):
     """
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         """Default-initializes a `WarpReducer`."""
         pass
 
     @inline(.always)
-    fn sum[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
+    def sum[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
         """Returns the sum of `val` across the warp.
 
         Parameters:
@@ -468,7 +468,7 @@ struct WarpReducer[WARPS_PER_BLOCK: Int = 1](Reducer, TrivialRegisterPassable):
         return warp.sum(val)
 
     @inline(.always)
-    fn max[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
+    def max[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
         """Returns the maximum of `val` across the warp.
 
         Parameters:
@@ -483,7 +483,7 @@ struct WarpReducer[WARPS_PER_BLOCK: Int = 1](Reducer, TrivialRegisterPassable):
         return warp.max(val)
 
     @inline(.always)
-    fn min[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
+    def min[dtype: DType](self, val: Scalar[dtype]) -> Scalar[dtype]:
         """Returns the minimum of `val` across the warp.
 
         Parameters:
@@ -498,7 +498,7 @@ struct WarpReducer[WARPS_PER_BLOCK: Int = 1](Reducer, TrivialRegisterPassable):
         return warp.min(val)
 
     @inline(.always)
-    fn generic[S: ReduceOp](self, mut state: S):
+    def generic[S: ReduceOp](self, mut state: S):
         """Warp-wide all-reduce over `state.join`; on return every lane
         holds the combined value.
 
@@ -559,7 +559,7 @@ struct WarpReducer[WARPS_PER_BLOCK: Int = 1](Reducer, TrivialRegisterPassable):
 
 
 @inline(.always)
-fn reduce[
+def reduce[
     params: ContextParams,
     rank: Int,
     //,
@@ -684,7 +684,7 @@ fn reduce[
 
 
 @inline(.always)
-fn reduce[
+def reduce[
     State: ReduceOp,
     params: ContextParams,
     rank: Int,
@@ -778,7 +778,7 @@ fn reduce[
 
 
 @inline(.always)
-fn pjoin[
+def pjoin[
     State: ReduceOp,
     params: ContextParams,
     //,
@@ -902,7 +902,7 @@ fn pjoin[
 
 
 @inline(.always)
-fn once[
+def once[
     Emit: ImplicitlyCopyable & RegisterPassable & (def() -> None),
     params: ContextParams,
     //,
@@ -960,7 +960,7 @@ fn once[
 
 
 @inline(.always)
-fn _pointwise_splitk_store_partial[
+def _pointwise_splitk_store_partial[
     State: ReduceOp, params: ContextParams, //
 ](mut state: State, ctx: Context[params], reduce_index: Int):
     """PARTIAL pass: block-reduces this block's chunk state and thread 0
@@ -980,7 +980,7 @@ fn _pointwise_splitk_store_partial[
 
 
 @inline(.always)
-fn _pointwise_splitk_combine[
+def _pointwise_splitk_combine[
     params: ContextParams, //, State: ReduceOp
 ](ctx: Context[params], reduce_index: Int) -> State:
     """COMBINE pass: fold the row's `num_splits` partials for reduce
@@ -1023,7 +1023,7 @@ struct _BlockKernel[rank: Int, params: ContextParams, Body: RowBody](
     var shape: DynamicCoord[.int64, Self.rank]
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         body: Self.Body,
         shape: DynamicCoord[.int64, Self.rank],
@@ -1039,7 +1039,7 @@ struct _BlockKernel[rank: Int, params: ContextParams, Body: RowBody](
             Int32(Self.params.BLOCK_SIZE)
         )
     )
-    fn __call__(self) capturing:
+    def __call__(self) capturing:
         var num_rows = _num_outputs_excluding_axis[Self.params.axis](self.shape)
 
         with PDL():
@@ -1061,7 +1061,7 @@ struct _WarpKernel[rank: Int, params: ContextParams, Body: RowBody](
     var shape: DynamicCoord[.int64, Self.rank]
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         body: Self.Body,
         shape: DynamicCoord[.int64, Self.rank],
@@ -1074,7 +1074,7 @@ struct _WarpKernel[rank: Int, params: ContextParams, Body: RowBody](
             Int32(Self.params.BLOCK_SIZE)
         )
     )
-    fn __call__(self) capturing:
+    def __call__(self) capturing:
         comptime warps_per_block = Self.params.BLOCK_SIZE // WARP_SIZE
         var num_rows = _num_outputs_excluding_axis[Self.params.axis](self.shape)
 
@@ -1104,7 +1104,7 @@ struct _TiledKernel[rank: Int, params: ContextParams, Body: RowBody](
     var shape: DynamicCoord[.int64, Self.rank]
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         body: Self.Body,
         shape: DynamicCoord[.int64, Self.rank],
@@ -1117,7 +1117,7 @@ struct _TiledKernel[rank: Int, params: ContextParams, Body: RowBody](
             Int32(Self.params.BLOCK_SIZE)
         )
     )
-    fn __call__(self) capturing:
+    def __call__(self) capturing:
         # The body needs one of these to take the one-thread-per-output
         # branches; without either it compiles fine and reduces across
         # output rows.
@@ -1164,7 +1164,7 @@ struct _SplitkKernel[rank: Int, params: ContextParams, Body: RowBody](
     var blocks_per_row: Int32
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         body: Self.Body,
         shape: DynamicCoord[.int64, Self.rank],
@@ -1183,7 +1183,7 @@ struct _SplitkKernel[rank: Int, params: ContextParams, Body: RowBody](
             Int32(Self.params.BLOCK_SIZE)
         )
     )
-    fn __call__(self) capturing:
+    def __call__(self) capturing:
         var num_rows = _num_outputs_excluding_axis[Self.params.axis](self.shape)
 
         var qr = udivmod(block_idx.x, Int(self.blocks_per_row))
@@ -1225,7 +1225,7 @@ struct _PointwiseSplitkKernel[rank: Int, params: ContextParams, Body: RowBody](
     var phase: Int32
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         body: Self.Body,
         shape: DynamicCoord[.int64, Self.rank],
@@ -1244,7 +1244,7 @@ struct _PointwiseSplitkKernel[rank: Int, params: ContextParams, Body: RowBody](
             Int32(Self.params.BLOCK_SIZE)
         )
     )
-    fn __call__(self) capturing:
+    def __call__(self) capturing:
         var num_rows = _num_outputs_excluding_axis[Self.params.axis](self.shape)
 
         var qr = udivmod(block_idx.x, Int(self.num_splits))
@@ -1275,7 +1275,7 @@ struct _PointwiseSplitkKernel[rank: Int, params: ContextParams, Body: RowBody](
 # ===-----------------------------------------------------------------------===#
 
 
-fn launch[
+def launch[
     Body: RowBody,
     //,
     axis: Int,
@@ -1515,7 +1515,7 @@ fn launch[
                 MutUntrackedOrigin
             ]()
 
-            fn dispatch_pointwise[
+            def dispatch_pointwise[
                 use_simd: Bool
             ]() raises {
                 var shape_dc,
@@ -1594,7 +1594,7 @@ fn launch[
             sm_count * _SM_OVERPROVISION,
         )
 
-        fn dispatch_warp[
+        def dispatch_warp[
             sw: Int
         ]() raises {var shape_il, var num_blocks, var body, imm}:
             comptime warp_params = ContextParams(
@@ -1692,7 +1692,7 @@ fn launch[
                 MutUntrackedOrigin
             ]()
 
-            fn dispatch_splitk[
+            def dispatch_splitk[
                 use_simd: Bool
             ]() raises {
                 var shape_il,
@@ -1766,14 +1766,14 @@ fn launch[
     # smaller block that one-pass-covers the row at full SIMD wins.
     var rows_saturate_gpu = num_rows >= sm_count
 
-    fn dispatch_bs_one_pass[
+    def dispatch_bs_one_pass[
         BS: Int
     ]() raises {var shape_il, var num_blocks, var body, imm}:
         # Smaller-BS one-pass path: `BS * simd >= row_size`. Active
         # threads do one SIMD tile; tail threads stay idle (contribute
         # identity to the block reduce). Reached only when
         # `num_rows >= sm_count`, so the GPU stays saturated.
-        fn dispatch[use_simd: Bool]() raises {imm}:
+        def dispatch[use_simd: Bool]() raises {imm}:
             comptime sw = effective_simd if use_simd else 1
             comptime block_params = ContextParams(
                 axis=axis,
@@ -1794,7 +1794,7 @@ fn launch[
         )
         unswitch(use_simd_full, dispatch)
 
-    fn dispatch_bs_default() raises {
+    def dispatch_bs_default() raises {
         var shape_il, var num_blocks, var body, imm
     }:
         # Default block tier: BS = launched BLOCK_SIZE, multi-pass via
@@ -1813,7 +1813,7 @@ fn launch[
             )
         )
 
-        fn dispatch[use_simd: Bool]() raises {imm}:
+        def dispatch[use_simd: Bool]() raises {imm}:
             comptime sw = effective_simd if use_simd else 1
             comptime block_params = ContextParams(
                 axis=axis,
@@ -1831,7 +1831,7 @@ fn launch[
 
         unswitch(use_simd_full, dispatch)
 
-    fn dispatch_bs_large[
+    def dispatch_bs_large[
         BS: Int
     ]() raises {var shape_il, var num_blocks, var body, imm}:
         # Larger-BS path: few rows leave the GPU under-saturated even at
@@ -1841,7 +1841,7 @@ fn launch[
         # rows). Reached when `num_rows < sm_count` and the row is big
         # enough that `BS * effective_simd` keeps threads busy (no
         # idle-tail).
-        fn dispatch[use_simd: Bool]() raises {imm}:
+        def dispatch[use_simd: Bool]() raises {imm}:
             comptime sw = effective_simd if use_simd else 1
             comptime block_params = ContextParams(
                 axis=axis,

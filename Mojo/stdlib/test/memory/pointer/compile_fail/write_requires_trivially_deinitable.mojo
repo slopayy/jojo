@@ -14,7 +14,7 @@
 # RUN: not %mojo %s 2>&1 | FileCheck %s
 
 
-fn main() raises:
+def main() raises:
     var s = "Mojo!"
     var ptr = Pointer(to=s)
     # CHECK: error: invalid call to 'write': violated constraint

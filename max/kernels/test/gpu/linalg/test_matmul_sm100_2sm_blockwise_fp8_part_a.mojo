@@ -42,14 +42,14 @@ from std.utils.index import Index, IndexList
 from std.utils.static_tuple import StaticTuple
 
 
-fn simple_init() -> Bool:
+def simple_init() -> Bool:
     for arg in argv():
         if arg == "--simple-init":
             return True
     return False
 
 
-fn test_blackwell_matmul_tma_umma_warp_specialized_blockwise_fp8[
+def test_blackwell_matmul_tma_umma_warp_specialized_blockwise_fp8[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -264,7 +264,7 @@ fn test_blackwell_matmul_tma_umma_warp_specialized_blockwise_fp8[
     _ = b_scales_device^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime swizzle = TensorMapSwizzle.SWIZZLE_128B
         comptime in_dtype = DType.float8_e4m3fn

@@ -74,7 +74,7 @@ comptime AG_NORM_FUSE_THRESHOLD = (
     )
 )
 @__name(t"allgather_rmsnorm_{in_dtype}_{ngpus}")
-fn _allgather_rmsnorm_kernel[
+def _allgather_rmsnorm_kernel[
     mut: Bool,
     origin: Origin[mut=mut],
     GammaLayoutType: TensorLayout,
@@ -201,7 +201,7 @@ fn _allgather_rmsnorm_kernel[
 # --- Launcher ---
 
 
-fn _allgather_rmsnorm_launch[
+def _allgather_rmsnorm_launch[
     simd_width: Int,
     in_dtype: DType,
     ngpus: Int,
@@ -286,7 +286,7 @@ fn _allgather_rmsnorm_launch[
 # --- Public API ---
 
 
-fn allgather_rmsnorm[
+def allgather_rmsnorm[
     in_dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,
@@ -344,7 +344,7 @@ fn allgather_rmsnorm[
     )
 
 
-fn _allgather_rmsnorm_impl[
+def _allgather_rmsnorm_impl[
     in_dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,
@@ -562,7 +562,7 @@ fn _allgather_rmsnorm_impl[
     )
 
 
-fn allgather_rmsnorm_quant[
+def allgather_rmsnorm_quant[
     in_dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,
@@ -629,7 +629,7 @@ fn allgather_rmsnorm_quant[
 # --- Dispatch (A/B selector) ---
 
 
-fn _dispatch_ag_norm[
+def _dispatch_ag_norm[
     in_dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,
@@ -757,7 +757,7 @@ fn _dispatch_ag_norm[
         two_launch()
 
 
-fn _dispatch_ag_norm_quant[
+def _dispatch_ag_norm_quant[
     in_dtype: DType,
     ngpus: Int,
     in_layout: TensorLayout,

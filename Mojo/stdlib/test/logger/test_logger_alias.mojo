@@ -17,7 +17,7 @@ from std.testing import TestSuite
 comptime log = Logger[Level.INFO]()
 
 
-fn test_log_alias() raises:
+def test_log_alias() raises:
     # CHECK-NOT: DEBUG
     # CHECK-NOT: :::     hello world
     log.debug("hello", "world")
@@ -27,5 +27,5 @@ fn test_log_alias() raises:
     log.info("hello")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -24,7 +24,7 @@ from std.testing import (
 )
 
 
-fn test_pipe() raises:
+def test_pipe() raises:
     var p = Pipe()
     var s = Array[UInt8, 5](fill=0)
     p.write_bytes("hello".as_bytes())
@@ -35,7 +35,7 @@ fn test_pipe() raises:
         _ = p.read_bytes(Span(s))
 
 
-fn test_process_run() raises:
+def test_process_run() raises:
     print("== test_process_run")
     # CHECK-LABEL: == test_process_run
     # CHECK-NEXT: == TEST_ECHO
@@ -43,7 +43,7 @@ fn test_process_run() raises:
     _ = Process.run(command, ["== TEST_ECHO"])
 
 
-fn test_process_wait() raises:
+def test_process_wait() raises:
     print("== test_process_wait")
     var command = "echo"
     var p = Process.run(command, ["== TEST_WAIT"])
@@ -52,7 +52,7 @@ fn test_process_wait() raises:
     assert_false(p.kill())
 
 
-fn test_process_kill() raises:
+def test_process_kill() raises:
     print("== test_process_kill")
     var command = "sleep"
     var p = Process.run(command, ["60"])
@@ -60,7 +60,7 @@ fn test_process_kill() raises:
     assert_true(p.wait().has_exited())
 
 
-fn test_process_run_missing() raises:
+def test_process_run_missing() raises:
     print("== test_process_run_missing")
     # CHECK-LABEL: == test_process_run_missing
     # CHECK-NEXT: Failed to execute ThIsFiLeCoUlDNoTPoSsIbLlYExIsT.NoTAnExTeNsIoN, EINT error code: 2
@@ -83,7 +83,7 @@ fn test_process_run_missing() raises:
         _ = Process.run(missing_executable_file, List[String]())
 
 
-fn test_process_inherits_env() raises:
+def test_process_inherits_env() raises:
     # Set a unique env var and verify the child process inherits it.
     # `printenv VAR` exits 0 if the variable is set, 1 if unset.
     _ = setenv("_MOJO_TEST_ENV_INHERIT", "inherited_ok")
@@ -93,7 +93,7 @@ fn test_process_inherits_env() raises:
     assert_equal(status.exit_code, Optional(0))
 
 
-fn main() raises:
+def main() raises:
     test_process_run()
     test_process_run_missing()
     test_process_wait()

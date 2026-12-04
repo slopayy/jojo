@@ -21,7 +21,7 @@ from nn.attention.gpu.mla import flare_mla_prefill
 from std.testing import assert_almost_equal
 
 
-fn test_prefill[
+def test_prefill[
     qkv_type: DType,
     k_rope_type: DType,
     sf_dtype: DType,
@@ -451,7 +451,7 @@ fn test_prefill[
     _ = output_ref_device_ptr
 
 
-fn test_mla_prefill[
+def test_mla_prefill[
     batch_size: Int,
     qkv_type: DType,
     k_rope_type: DType,
@@ -538,7 +538,7 @@ fn test_mla_prefill[
     ](120, 240, ctx)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_mla_prefill[
             0,

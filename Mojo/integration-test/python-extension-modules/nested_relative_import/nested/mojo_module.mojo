@@ -18,7 +18,7 @@ from std.python.bindings import PythonModuleBuilder
 
 
 @export
-fn PyInit_mojo_module() abi("C") -> PythonObject:
+def PyInit_mojo_module() abi("C") -> PythonObject:
     try:
         var b = PythonModuleBuilder("mojo_module")
 
@@ -29,5 +29,5 @@ fn PyInit_mojo_module() abi("C") -> PythonObject:
         abort(String("failed to create Python module: ", e))
 
 
-fn noop():
+def noop():
     pass

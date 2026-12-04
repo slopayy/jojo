@@ -52,7 +52,7 @@ __extension HopperMatmulSM90Kernel:
     @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
     @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
     @__llvm_arg_metadata(c_tma_op, `nvvm.grid_constant`)
-    fn run_persistent[
+    def run_persistent[
         a_tile_shape: Coord,
         b_tile_shape: Coord,
         c_tile_shape: Coord,
@@ -193,7 +193,7 @@ __extension HopperMatmulSM90Kernel:
         `nvvm.cluster_dim`=cluster_shape,
     )
     @__llvm_arg_metadata(c_tma_op, `nvvm.grid_constant`)
-    fn run_unaligned[
+    def run_unaligned[
         c_tile_shape: Coord,
         c_desc_shape: Coord,
         EpilogueFnType: ElementwiseEpilogueFn,

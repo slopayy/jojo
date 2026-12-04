@@ -19,23 +19,23 @@ from nn.argsort import argsort
 from std.testing import assert_equal, assert_false, assert_true
 
 
-fn linear_filler(i: Int, n: Int) -> Float32:
+def linear_filler(i: Int, n: Int) -> Float32:
     return Float32(i)
 
 
-fn reverse_filler(i: Int, n: Int) -> Float32:
+def reverse_filler(i: Int, n: Int) -> Float32:
     return Float32(n - i)
 
 
-fn scrambled_filler(i: Int, n: Int) -> Float32:
+def scrambled_filler(i: Int, n: Int) -> Float32:
     return Float32((i * 73 + 19) % n - n // 2)
 
 
-fn repeated_filler(i: Int, n: Int) -> Float32:
+def repeated_filler(i: Int, n: Int) -> Float32:
     return Float32((i * 73) % 17 - 8)
 
 
-fn test_argsort[
+def test_argsort[
     dtype: DType = .float32,
     *,
     filler: def(Int, Int) thin -> Float32,
@@ -115,7 +115,7 @@ fn test_argsort[
     _ = device_input^
 
 
-fn test_argsort_helper[
+def test_argsort_helper[
     *,
     dtype: DType,
     filler: def(Int, Int) thin -> Float32,
@@ -128,7 +128,7 @@ fn test_argsort_helper[
     test_argsort[dtype, filler=filler, ascending=ascending](ctx, N=1024)
 
 
-fn test_argsort_multiblock[
+def test_argsort_multiblock[
     *, dtype: DType, ascending: Bool
 ](ctx: DeviceContext) raises:
     for n in [255, 256, 257, 300, 448, 511, 512, 513, 1024, 4096]:
@@ -138,7 +138,7 @@ fn test_argsort_multiblock[
         test_argsort[dtype, filler=repeated_filler, ascending=ascending](ctx, n)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_argsort_multiblock[dtype=DType.float32, ascending=True](ctx)
         test_argsort_multiblock[dtype=DType.float32, ascending=False](ctx)

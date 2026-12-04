@@ -63,7 +63,7 @@ struct SelectiveScanFwd[delta_softplus: Bool = False]:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         dtype: DType,
         target: StaticString,
     ](
@@ -255,7 +255,7 @@ struct SelectiveScanFwd[delta_softplus: Bool = False]:
 
 
 @extensibility.register_shape_function("selective_scan_fwd")
-fn selective_scan_fwd_shape(
+def selective_scan_fwd_shape(
     u: Some[Tensor],
     delta: Some[Tensor],
     A: Some[Tensor],
@@ -336,7 +336,7 @@ struct SelectiveScanFwdMinimal[delta_softplus: Bool = False]:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         dtype: DType,
         target: StaticString,
     ](
@@ -494,7 +494,7 @@ struct SelectiveScanFwdMinimal[delta_softplus: Bool = False]:
 
 
 @extensibility.register_shape_function("selective_scan_fwd_minimal")
-fn selective_scan_fwd_minimal_shape(
+def selective_scan_fwd_minimal_shape(
     u: Some[Tensor],
     delta: Some[Tensor],
     A: Some[Tensor],
@@ -560,7 +560,7 @@ struct SelectiveScanUpdate[delta_softplus: Bool = False]:
     """
 
     @staticmethod
-    fn execute[
+    def execute[
         dtype: DType,
         target: StaticString,
     ](
@@ -742,7 +742,7 @@ struct SelectiveScanUpdate[delta_softplus: Bool = False]:
 
 
 @extensibility.register_shape_function("selective_scan_update")
-fn selective_scan_update_shape(
+def selective_scan_update_shape(
     state_in: Some[Tensor],
     x: Some[Tensor],
     dt: Some[Tensor],

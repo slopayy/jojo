@@ -35,7 +35,7 @@ from std.utils.index import Index
 
 # fp8 values accumulate in f32 then cast to bf16, so tolerate a few
 # percent round-off (rtol/atol 1e-2) while catching real divergence.
-fn test_batched_matmul_dynamic_scaled_fp8_naive_granularity_64[
+def test_batched_matmul_dynamic_scaled_fp8_naive_granularity_64[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -191,7 +191,7 @@ fn test_batched_matmul_dynamic_scaled_fp8_naive_granularity_64[
     print("  PASSED")
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_batched_matmul_dynamic_scaled_fp8_naive_granularity_64[
             .float8_e4m3fn,

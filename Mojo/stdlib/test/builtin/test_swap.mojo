@@ -15,7 +15,7 @@ from test_utils import MoveOnly
 from std.testing import assert_equal, TestSuite
 
 
-fn test_swap_Int() raises:
+def test_swap_Int() raises:
     var a: Int = 42
     var b: Int = 24
 
@@ -25,7 +25,7 @@ fn test_swap_Int() raises:
     assert_equal(b, 42)
 
 
-fn test_swap_MoveOnlyInt() raises:
+def test_swap_MoveOnlyInt() raises:
     var a: MoveOnly[Int] = 42
     var b: MoveOnly[Int] = 24
 
@@ -35,7 +35,7 @@ fn test_swap_MoveOnlyInt() raises:
     assert_equal(b.data, 42)
 
 
-fn test_swap_String() raises:
+def test_swap_String() raises:
     var a: String = "Hello"
     var b: String = "World"
 
@@ -45,7 +45,7 @@ fn test_swap_String() raises:
     assert_equal(b, "Hello")
 
 
-fn test_swap_Tuple_Int() raises:
+def test_swap_Tuple_Int() raises:
     var a = (1, 2, 3, 4)
     var b = (5, 6, 7, 8)
 
@@ -62,7 +62,7 @@ fn test_swap_Tuple_Int() raises:
     assert_equal(b[3], 4)
 
 
-fn test_swap_Tuple_Mixed() raises:
+def test_swap_Tuple_Mixed() raises:
     var a = (1, "Hello", 3)
     var b = (4, "World", 6)
 
@@ -77,5 +77,5 @@ fn test_swap_Tuple_Mixed() raises:
     assert_equal(b[2], 3)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

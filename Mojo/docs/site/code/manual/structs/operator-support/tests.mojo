@@ -27,7 +27,7 @@ struct Complex(
         self.re = re
         self.im = 0.0
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write("(", self.re)
         if self.im < 0:
             writer.write(" - ", -self.im)

@@ -49,16 +49,16 @@ comptime DEBUG_BENCH = False
 comptime PRINT_OUTPUT = False
 
 
-fn time_kernel(
+def time_kernel(
     mut m: Bench,
     ctx: DeviceContext,
     kernel_name: String,
     func: Some[def(DeviceContext) raises -> None],
 ) raises:
     @inline(.always)
-    fn bench_func(mut m: Bencher) {imm}:
+    def bench_func(mut m: Bencher) {imm}:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             func(ctx)
 
         bencher_iter_custom(m, kernel_launch, ctx)
@@ -71,7 +71,7 @@ fn time_kernel(
     )
 
 
-fn test_case_batched[
+def test_case_batched[
     dtype: DType,
     out_idx_type: DType = .int,
     rank: Int = 2,
@@ -196,7 +196,7 @@ fn test_case_batched[
     comptime if DEBUG_BENCH:
 
         @inline(.always)
-        fn run_func(ctx: DeviceContext) raises {var}:
+        def run_func(ctx: DeviceContext) raises {var}:
             _topk_gpu[sampling=sampling, largest=largest](
                 ctx,
                 max_k,
@@ -275,7 +275,7 @@ fn test_case_batched[
         comptime if DEBUG_BENCH:
 
             @inline(.always)
-            fn run_func_cpu(ctx: DeviceContext) raises {var}:
+            def run_func_cpu(ctx: DeviceContext) raises {var}:
                 _top_k_cpu[
                     dtype=dtype,
                     out_idx_type=DType.int64,
@@ -328,7 +328,7 @@ fn test_case_batched[
         m.dump_report()
 
 
-fn test_case_multi_rank[
+def test_case_multi_rank[
     dtype: DType,
     rank: Int,
     out_idx_type: DType = .int,
@@ -500,7 +500,7 @@ fn test_case_multi_rank[
     _ = K_device_buffer^
 
 
-fn fill_random[
+def fill_random[
     dtype: DType
 ](
     buffer: TileTensor[
@@ -515,7 +515,7 @@ fn fill_random[
         buffer.raw_store(i, random_value.cast[dtype]())
 
 
-fn fill_constant[
+def fill_constant[
     dtype: DType
 ](
     buffer: TileTensor[
@@ -530,7 +530,7 @@ fn fill_constant[
             buffer.raw_store(i, 0.0)
 
 
-fn fill_nan[
+def fill_nan[
     dtype: DType
 ](
     buffer: TileTensor[
@@ -545,7 +545,7 @@ fn fill_nan[
         buffer.raw_store(i, nan_val)
 
 
-fn fill_iota[
+def fill_iota[
     dtype: DType
 ](buf: TileTensor[mut=True, dtype, ..., Engine=DefaultEngine[element_width=1]]):
     iota(
@@ -564,7 +564,7 @@ struct TestCase[_sampling: Bool, _largest: Bool = True](ImplicitlyCopyable):
     var batch_size: Int
     var num_blocks_per_input: Optional[Int]
 
-    fn __init__(
+    def __init__(
         out self,
         N: Int,
         K: Int,
@@ -591,7 +591,7 @@ struct TestCaseMultiRank[_sampling: Bool, rank: Int, _largest: Bool = True](
     var block_size: Optional[Int]
     var num_blocks_per_input: Optional[Int]
 
-    fn __init__(
+    def __init__(
         out self,
         input_shape: IndexList[Self.rank],
         K: Int,
@@ -604,7 +604,7 @@ struct TestCaseMultiRank[_sampling: Bool, rank: Int, _largest: Bool = True](
         self.num_blocks_per_input = num_blocks_per_input
 
 
-fn print_test_case(test_case: TestCase):
+def print_test_case(test_case: TestCase):
     var num_blocks_per_in_msg = "auto"
     if case .Some(num_blocks_per_input) = test_case.num_blocks_per_input:
         num_blocks_per_in_msg = String(num_blocks_per_input)
@@ -626,7 +626,7 @@ fn print_test_case(test_case: TestCase):
     )
 
 
-fn print_test_case(test_case: TestCaseMultiRank):
+def print_test_case(test_case: TestCaseMultiRank):
     var num_blocks_per_in_msg = "auto"
     if case .Some(num_blocks_per_input) = test_case.num_blocks_per_input:
         num_blocks_per_in_msg = String(num_blocks_per_input)
@@ -647,7 +647,7 @@ fn print_test_case(test_case: TestCaseMultiRank):
     )
 
 
-fn test_min_topk[dtype: DType](ctx: DeviceContext) raises:
+def test_min_topk[dtype: DType](ctx: DeviceContext) raises:
     comptime llama3_vocab_size = 128256
 
     comptime test_case0 = TestCase[_sampling=False, _largest=False](
@@ -686,7 +686,7 @@ fn test_min_topk[dtype: DType](ctx: DeviceContext) raises:
     test_case_batched[dtype,](ctx, test_case2, fill_iota)
 
 
-fn test_multi_rank[dtype: DType, sampling: Bool](ctx: DeviceContext) raises:
+def test_multi_rank[dtype: DType, sampling: Bool](ctx: DeviceContext) raises:
     comptime llama3_vocab_size = 128256
 
     comptime test_case_multi_rank1 = TestCaseMultiRank[
@@ -720,7 +720,7 @@ fn test_multi_rank[dtype: DType, sampling: Bool](ctx: DeviceContext) raises:
     test_case_multi_rank[dtype](ctx, test_case_multi_rank3, fill_iota)
 
 
-fn test_gumbel_zero_temperature[dtype: DType](ctx: DeviceContext) raises:
+def test_gumbel_zero_temperature[dtype: DType](ctx: DeviceContext) raises:
     """Regression: temperature == 0 must not cause NaN or an out-of-range token.
 
     Without the clamp, 0.0 / 0.0 = NaN (all-zero logits at temp=0), causing
@@ -768,7 +768,7 @@ fn test_gumbel_zero_temperature[dtype: DType](ctx: DeviceContext) raises:
             )
 
 
-fn test_gumbel_fused_matches_two_kernel[
+def test_gumbel_fused_matches_two_kernel[
     dtype: DType
 ](ctx: DeviceContext, N: Int, batch_size: Int) raises:
     """Bit-identity: fused Gumbel-argmax must match the two-kernel path.
@@ -843,7 +843,7 @@ fn test_gumbel_fused_matches_two_kernel[
     _ = out_fused^
 
 
-fn test_topk_zero_k_row[dtype: DType](ctx: DeviceContext) raises:
+def test_topk_zero_k_row[dtype: DType](ctx: DeviceContext) raises:
     """Regression: a per-row ``k == 0`` must emit the skip-token sentinel, not garbage.
 
     A per-row ``k == 0`` makes ``_topk_stage2`` take the sampling skip branch
@@ -960,7 +960,7 @@ fn test_topk_zero_k_row[dtype: DType](ctx: DeviceContext) raises:
             )
 
 
-fn main() raises:
+def main() raises:
     comptime llama3_vocab_size = 128256
     with DeviceContext() as ctx:
         comptime dtype = DType.float32

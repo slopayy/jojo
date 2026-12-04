@@ -36,7 +36,7 @@ from layout import TileTensor, Coord, CoordLike, Idx, row_major
 from layout.tile_layout import Layout as TileLayout
 
 
-fn test_batched_matmul_sm100_blockwise_scaled_fp8[
+def test_batched_matmul_sm100_blockwise_scaled_fp8[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -152,7 +152,7 @@ fn test_batched_matmul_sm100_blockwise_scaled_fp8[
     var c_tensor = c_device_nd
 
     @inline(.always)
-    fn epilogue_fn[
+    def epilogue_fn[
         dtype: DType,
         width: SIMDLength,
         *,
@@ -251,7 +251,7 @@ fn test_batched_matmul_sm100_blockwise_scaled_fp8[
     )
 
 
-fn test_batched_matmul_sm100_blockwise_scaled_fp8_non_row_major_c[
+def test_batched_matmul_sm100_blockwise_scaled_fp8_non_row_major_c[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -425,7 +425,7 @@ fn test_batched_matmul_sm100_blockwise_scaled_fp8_non_row_major_c[
     )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_batched_matmul_sm100_blockwise_scaled_fp8[
             .float8_e4m3fn,

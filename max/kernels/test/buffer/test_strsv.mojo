@@ -16,7 +16,7 @@ from std.testing import TestSuite
 comptime simd_width = 8
 
 
-fn strsv[
+def strsv[
     size: Int
 ](L_ptr_in: ImmPointer[Float32, _], x_ptr_in: MutPointer[Float32, _],):
     # assuming size is a multiple of simd_width
@@ -65,7 +65,7 @@ fn strsv[
 
 
 # Fill the lower triangle matrix.
-fn fill_L[size: Int](L: MutPointer[Float32, _]):
+def fill_L[size: Int](L: MutPointer[Float32, _]):
     for j in range(size):
         for i in range(size):
             if i == j:
@@ -75,12 +75,12 @@ fn fill_L[size: Int](L: MutPointer[Float32, _]):
 
 
 # Fill the rhs, which is also used to save the solution vector.
-fn fill_x[size: Int](x: MutPointer[Float32, _]):
+def fill_x[size: Int](x: MutPointer[Float32, _]):
     for i in range(size):
         x[i] = 1.0
 
 
-fn naive_strsv[
+def naive_strsv[
     size: Int
 ](L: ImmPointer[Float32, _], x: MutPointer[Float32, _],):
     for j in range(size):
@@ -90,7 +90,7 @@ fn naive_strsv[
 
 
 # CHECK-LABEL: test_strsv
-fn test_strsv() raises:
+def test_strsv() raises:
     print("== test_strsv")
 
     comptime size: Int = 64
@@ -118,5 +118,5 @@ fn test_strsv() raises:
     print(err)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -27,7 +27,7 @@ from linalg.fp4_utils import E2M1_TO_FLOAT32, MXFP4_SF_VECTOR_SIZE
 from linalg.mxfp4_dequant import dequant_mxfp4
 
 
-fn _e8m0_to_float32(bits: UInt8) -> Float32:
+def _e8m0_to_float32(bits: UInt8) -> Float32:
     """Convert E8M0 exponent byte to float32 power-of-two.
 
     E8M0 biased exponent 0 is technically 2^-127, not zero. We map it to 0.0
@@ -39,7 +39,7 @@ fn _e8m0_to_float32(bits: UInt8) -> Float32:
     return bitcast[.float32](f32_bits)
 
 
-fn _dequant_element(packed_byte: UInt8, low: Bool, scale: Float32) -> Float32:
+def _dequant_element(packed_byte: UInt8, low: Bool, scale: Float32) -> Float32:
     """Unpack one FP4 nibble from a packed byte and dequantize it."""
     var nibble: UInt8
     if low:
@@ -49,7 +49,7 @@ fn _dequant_element(packed_byte: UInt8, low: Bool, scale: Float32) -> Float32:
     return E2M1_TO_FLOAT32[Int(nibble)] * scale
 
 
-fn test_quantize_roundtrip[M: Int, K: Int](ctx: DeviceContext) raises:
+def test_quantize_roundtrip[M: Int, K: Int](ctx: DeviceContext) raises:
     """Quantize BF16 -> MXFP4 on GPU, dequant on CPU, check round-trip."""
     comptime packed_K = K // 2
     comptime scale_K = ceildiv(K, MXFP4_SF_VECTOR_SIZE)
@@ -109,7 +109,7 @@ fn test_quantize_roundtrip[M: Int, K: Int](ctx: DeviceContext) raises:
     )
 
 
-fn test_quantize_dequant_gpu_roundtrip[
+def test_quantize_dequant_gpu_roundtrip[
     M: Int, K: Int
 ](ctx: DeviceContext) raises:
     """Quantize BF16 -> MXFP4 on GPU, dequant MXFP4 -> BF16 on GPU via
@@ -157,7 +157,7 @@ fn test_quantize_dequant_gpu_roundtrip[
     )
 
 
-fn test_quantize_all_zeros[M: Int, K: Int](ctx: DeviceContext) raises:
+def test_quantize_all_zeros[M: Int, K: Int](ctx: DeviceContext) raises:
     """Verify all-zero input produces zero nibbles and e8m0=0 scale."""
     comptime packed_K = K // 2
     comptime scale_K = ceildiv(K, MXFP4_SF_VECTOR_SIZE)
@@ -200,7 +200,7 @@ fn test_quantize_all_zeros[M: Int, K: Int](ctx: DeviceContext) raises:
         )
 
 
-fn test_quantize_known_scales(ctx: DeviceContext) raises:
+def test_quantize_known_scales(ctx: DeviceContext) raises:
     """Verify exact E8M0 scale values for blocks with known max values.
 
     Block 0: all 1.0 -> scale = ceil_pow2(1/6) = 0.25 (e8m0=125)
@@ -236,7 +236,7 @@ fn test_quantize_known_scales(ctx: DeviceContext) raises:
     ctx.enqueue_copy(scales_host, scales_dev)
     ctx.synchronize()
 
-    fn _check_block(
+    def _check_block(
         blk: Int, expected_e8m0: Int, expected_val: Float32
     ) raises {imm}:
         var bits = Int(bitcast[.uint8](scales_host[blk]))
@@ -273,7 +273,7 @@ fn test_quantize_known_scales(ctx: DeviceContext) raises:
     _check_block(2, 127, 6.0)
 
 
-fn test_quantize_saturation(ctx: DeviceContext) raises:
+def test_quantize_saturation(ctx: DeviceContext) raises:
     """Verify values beyond FP4 max (6.0) get correct scales."""
     comptime M = 1
     comptime K = 32
@@ -331,7 +331,7 @@ fn test_quantize_saturation(ctx: DeviceContext) raises:
     )
 
 
-fn test_quantize_negative(ctx: DeviceContext) raises:
+def test_quantize_negative(ctx: DeviceContext) raises:
     """Verify all-negative input preserves sign and gets correct scale."""
     comptime M = 1
     comptime K = 32
@@ -381,7 +381,7 @@ fn test_quantize_negative(ctx: DeviceContext) raises:
     )
 
 
-fn test_quantize_even_mode_boundary(ctx: DeviceContext) raises:
+def test_quantize_even_mode_boundary(ctx: DeviceContext) raises:
     """Probe a block where even-mode scale and ceil(max/6) diverge."""
     comptime M = 1
     comptime K = 32
@@ -437,7 +437,7 @@ fn test_quantize_even_mode_boundary(ctx: DeviceContext) raises:
     )
 
 
-fn main() raises:
+def main() raises:
     seed(42)
     var ctx = DeviceContext()
 

@@ -17,7 +17,7 @@ from max.gpu.host import DeviceContext, DeviceMulticastBuffer
 from std.testing import TestSuite
 
 
-fn _test_multicast_memory(contexts: List[DeviceContext]) raises:
+def _test_multicast_memory(contexts: List[DeviceContext]) raises:
     comptime alloc_len = 128 * 1024
     comptime dtype = DType.int32
 
@@ -32,7 +32,7 @@ fn _test_multicast_memory(contexts: List[DeviceContext]) raises:
     print(multicast_buf.unicast_buffer_for(contexts[0]))
 
 
-fn test_multicast() raises:
+def test_multicast() raises:
     var ctx0 = create_test_device_context(device_id=0)
     if not ctx0.supports_multicast():
         print("Multicast memory not supported")
@@ -48,5 +48,5 @@ fn test_multicast() raises:
     _test_multicast_memory([ctx0, ctx1])
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

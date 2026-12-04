@@ -16,7 +16,7 @@ from std.memory.alloc import alloc, dealloc, Layout
 
 
 # start-read-chunks
-fn read_chunks(
+def read_chunks(
     var ptr: Pointer[mut=False, UInt8, _],
 ) -> List[List[UInt32]]:
     var chunks = List[List[UInt32]]()

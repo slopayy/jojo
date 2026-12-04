@@ -16,9 +16,9 @@ from std.subprocess import run
 from std.testing import *
 
 
-fn test_run() raises:
+def test_run() raises:
     assert_not_equal(run("ls"), "")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

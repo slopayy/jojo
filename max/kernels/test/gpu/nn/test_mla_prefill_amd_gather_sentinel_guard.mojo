@@ -92,13 +92,13 @@ comptime NULL_PAGE_VALUE = 999.0
 comptime PRE_FILL_SENTINEL = -1.0
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime if ctx.target.is_amd_gpu():
             test_gather_zeros_out_of_range_rows(ctx)
 
 
-fn test_gather_zeros_out_of_range_rows(ctx: DeviceContext) raises:
+def test_gather_zeros_out_of_range_rows(ctx: DeviceContext) raises:
     comptime batch_size = 1
     comptime MAX_CHUNKS = 1
     var cache_length = 500

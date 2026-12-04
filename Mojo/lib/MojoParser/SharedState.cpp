@@ -1072,6 +1072,14 @@ ASTType SharedState::getPythonObjectType(ASTDecl &context, llvm::SMLoc loc) {
   return getTypeCheckErrorType();
 }
 
+bool SharedState::isJojo(llvm::SMLoc loc) const {
+  unsigned bufId = diags.sourceMgr.FindBufferContainingLoc(loc);
+  if (!bufId)
+    return false;
+  StringRef id = diags.sourceMgr.getMemoryBuffer(bufId)->getBufferIdentifier();
+  return id.ends_with(".jojo") || id.contains(".jojo ");
+}
+
 ASTDecl *SharedState::getCachedBuiltinTypeDecl(const ImportPath &path,
                                                StringRef name,
                                                llvm::SMLoc loc) {

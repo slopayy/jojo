@@ -37,7 +37,7 @@ from std.utils.index import IndexList
 from std.sys import simd_width_of, size_of
 
 
-fn _make_view[
+def _make_view[
     dtype: DType,
     ResultLayout: TensorLayout,
     rank: Int,
@@ -105,7 +105,7 @@ comptime copy_layout = tt_row_major[
 
 
 @__name(t"scout_bounded")
-fn scout_bounded(
+def scout_bounded(
     q_tt: TileTensor[dtype, QTTLayout, ImmutAnyOrigin, linear_idx_type=.int64],
     out_buf: MutPointer[Scalar[dtype], MutAnyOrigin],
     valid_rows_dev: Int32,
@@ -144,7 +144,7 @@ fn scout_bounded(
                 out_buf[r * depth + c] = q_smem[r, c]
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # GMEM holds num_heads interleaved; row stride = num_heads*depth.
         comptime gmem_total = BM * num_heads * depth

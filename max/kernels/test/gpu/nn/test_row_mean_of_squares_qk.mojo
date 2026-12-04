@@ -21,7 +21,7 @@ from std.testing import assert_almost_equal
 from std.utils.index import Index
 
 
-fn run_row_mean_of_squares_qk_gpu[
+def run_row_mean_of_squares_qk_gpu[
     in_dtype: DType
 ](
     ctx: DeviceContext,
@@ -95,7 +95,7 @@ fn run_row_mean_of_squares_qk_gpu[
     _ = out_d
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # bfloat16 (primary): q/k with different widths (the TP case where
         # q_dim = n_heads*head_dim, k_dim = n_kv_heads*head_dim), decode +

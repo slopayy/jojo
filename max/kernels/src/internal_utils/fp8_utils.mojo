@@ -21,7 +21,7 @@ from std.utils.numerics import isinf, isnan, max_finite, min_finite
 
 
 @inline(.always)
-fn guarded_inv_scale[dt: DType](scale: Scalar[dt]) -> Scalar[dt]:
+def guarded_inv_scale[dt: DType](scale: Scalar[dt]) -> Scalar[dt]:
     """Reciprocal of an FP8 scale factor, guarded to stay finite.
 
     For a near-zero quant group the dynamic scale `max_abs / fp8_max` underflows
@@ -49,7 +49,7 @@ fn guarded_inv_scale[dt: DType](scale: Scalar[dt]) -> Scalar[dt]:
 
 
 @inline(.always)
-fn compute_dynamic_fp8_scale[
+def compute_dynamic_fp8_scale[
     out_dtype: DType,
 ](
     row_max: Scalar,
@@ -93,7 +93,7 @@ fn compute_dynamic_fp8_scale[
 
 
 @inline(.always)
-fn fp8_quantize[
+def fp8_quantize[
     out_dtype: DType,
     *,
     use_clamp: Bool = True,
@@ -144,7 +144,7 @@ fn fp8_quantize[
 
 
 @inline(.always)
-fn cast_saturating[
+def cast_saturating[
     in_dtype: DType,
     width: SIMDLength,
     //,

@@ -44,7 +44,7 @@ comptime NUM_LAYERS = 1
 comptime FP8 = DType.float8_e4m3fn
 
 
-fn share[
+def share[
     num_heads: Int, sparse: Bool
 ](ctx: DeviceContext, topk: Int, weight_log2: Int, np: Int) raises -> Float64:
     """Returns the kernel's output mean divided by the exact small-weight share.
@@ -208,7 +208,7 @@ fn share[
     return acc / Float64(num_heads * V_DEPTH) / exact
 
 
-fn check[num_heads: Int, sparse: Bool](ctx: DeviceContext) raises:
+def check[num_heads: Int, sparse: Bool](ctx: DeviceContext) raises:
     # 0 selects the dispatch's own split-K count.
     var split_k_counts: List[Int] = [1, 2, 4, 8, 0]
     for np in split_k_counts:
@@ -226,7 +226,7 @@ fn check[num_heads: Int, sparse: Bool](ctx: DeviceContext) raises:
         assert_true(abs(got - 1.0) < 0.02, name)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         check[16, True](ctx)
         check[128, True](ctx)

@@ -33,7 +33,7 @@ from max.algorithm import sync_parallelize
 
 
 @inline(.always)
-fn bench_multicontext[
+def bench_multicontext[
     FuncType: def(mut Bencher, DeviceContext, Int) raises -> None,
 ](
     mut self_: Bench,
@@ -72,8 +72,8 @@ fn bench_multicontext[
     var results_b = List[BenchmarkInfo](length=num_ctxs, fill=default_info)
 
     # This closure runs in parallel on the host, 1 host thread per context.
-    fn per_gpu(i: Int) raises {mut results_b, imm}:
-        fn context_closure(mut b: Bencher) raises {imm}:
+    def per_gpu(i: Int) raises {mut results_b, imm}:
+        def context_closure(mut b: Bencher) raises {imm}:
             func(b, list_of_ctx[i], i)
 
         var b = Bench()
@@ -100,7 +100,7 @@ fn bench_multicontext[
 # ===----------------------------------------------------------------------=== #
 
 
-fn bencher_iter_custom[
+def bencher_iter_custom[
     FuncType: def(DeviceContext) raises -> None,
 ](mut self_: Bencher, func: FuncType, ctx: DeviceContext):
     """Times a target GPU closure with custom number of iterations via DeviceContext ctx.
@@ -127,7 +127,7 @@ fn bencher_iter_custom[
         abort(String(e))
 
 
-fn bencher_iter_custom[
+def bencher_iter_custom[
     FuncType: def(DeviceContext, Int) raises -> None,
 ](mut self_: Bencher, func: FuncType, ctx: DeviceContext):
     """Times a target GPU closure with custom number of iterations via DeviceContext ctx.

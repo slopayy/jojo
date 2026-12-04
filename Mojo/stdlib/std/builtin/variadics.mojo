@@ -128,7 +128,7 @@ struct TypeList[
 
     @implicit
     @always_inline("builtin")
-    fn __init__(
+    def __init__(
         existing: TypeList[...],
         out self: TypeList[
             Trait=Self.Trait,
@@ -157,7 +157,7 @@ struct TypeList[
     # ===-------------------------------------------------------------------===#
 
     @always_inline("builtin")
-    fn __init__(out self):
+    def __init__(out self):
         """Constructs a TypeList."""
         pass
 
@@ -352,7 +352,7 @@ struct TypeList[
 
     @always_inline("builtin")
     @staticmethod
-    fn any[
+    def any[
         predicate: __generator_type[Type: Self.Trait] Bool,
     ]() -> Bool:
         """Returns true if `predicate` holds for at least one type in this list.
@@ -377,7 +377,7 @@ struct TypeList[
 
     @always_inline("builtin")
     @staticmethod
-    fn all_conforms_to[_trait: type_of(AnyType)]() -> Bool:
+    def all_conforms_to[_trait: type_of(AnyType)]() -> Bool:
         """Returns true if all types in this list conform to `Trait`.
 
         Parameters:
@@ -390,7 +390,7 @@ struct TypeList[
 
     @always_inline("builtin")
     @staticmethod
-    fn all[
+    def all[
         predicate: __generator_type[Type: Self.Trait] Bool,
     ]() -> Bool:
         """Returns true if `predicate` holds for every type in this list.
@@ -415,7 +415,7 @@ struct TypeList[
 
     @always_inline("builtin")
     @staticmethod
-    fn contains[type: AnyType]() -> Bool:
+    def contains[type: AnyType]() -> Bool:
         """Checks if a type is contained in this type list.
 
         Parameters:
@@ -555,7 +555,7 @@ struct TypeList[
     """
 
     @inline(.always)
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         """Gets the number of elements in the TypeList.
 
         Returns:
@@ -588,7 +588,7 @@ struct _ParameterListIter[type: Copyable, //, *values: type](
     var index: Int
 
     @inline(.always)
-    fn __next__(
+    def __next__(
         mut self,
     ) raises StopIteration -> ref[ImmStaticOrigin] Self.type:
         var index = self.index
@@ -598,11 +598,11 @@ struct _ParameterListIter[type: Copyable, //, *values: type](
         self.index = index + 1
         return Self.values[index]
 
-    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self
 
     @inline(.always)
-    fn bounds(self) -> Tuple[Int, Optional[Int]]:
+    def bounds(self) -> Tuple[Int, Optional[Int]]:
         var len = Self.values.size - self.index
         return (len, {len})
 
@@ -683,7 +683,7 @@ struct ParameterList[type: AnyType, //, values: _MLIR.KGENParamListType[type]](
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         """Gets the size of the list.
 
         Returns:
@@ -692,7 +692,7 @@ struct ParameterList[type: AnyType, //, values: _MLIR.KGENParamListType[type]](
         return Self.size
 
     @staticmethod
-    fn get_span() -> Span[Self.type, ImmStaticOrigin]:
+    def get_span() -> Span[Self.type, ImmStaticOrigin]:
         """Gets a span of the elements on the variadic list.
 
         Returns:
@@ -714,7 +714,7 @@ struct ParameterList[type: AnyType, //, values: _MLIR.KGENParamListType[type]](
         return Span(unsafe_ptr=first_elt, length=Self.size)
 
     @inline(.always)
-    fn __getitem__(self, idx: Int) -> ref[ImmStaticOrigin] Self.type:
+    def __getitem__(self, idx: Int) -> ref[ImmStaticOrigin] Self.type:
         """Gets a single element on the variadic list.
 
         Args:
@@ -742,7 +742,7 @@ struct ParameterList[type: AnyType, //, values: _MLIR.KGENParamListType[type]](
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         """Constructs a ParameterList."""
         pass
 
@@ -883,7 +883,7 @@ struct ParameterList[type: AnyType, //, values: _MLIR.KGENParamListType[type]](
 
     @always_inline("builtin")
     @staticmethod
-    fn any[predicate: __generator_type[Elt: Self.type] Bool]() -> Bool:
+    def any[predicate: __generator_type[Elt: Self.type] Bool]() -> Bool:
         """'any' applies a function to each element and returns true if
         the function returns True for any element.
 
@@ -906,7 +906,7 @@ struct ParameterList[type: AnyType, //, values: _MLIR.KGENParamListType[type]](
 
     @always_inline("builtin")
     @staticmethod
-    fn all[predicate: __generator_type[Elt: Self.type] Bool]() -> Bool:
+    def all[predicate: __generator_type[Elt: Self.type] Bool]() -> Bool:
         """'all' applies a function to each element and returns true if
         the function returns True for all elements.
 
@@ -937,7 +937,7 @@ struct ParameterList[type: AnyType, //, values: _MLIR.KGENParamListType[type]](
 
     @always_inline("builtin")
     @staticmethod
-    fn contains[
+    def contains[
         value: Self.type,
     ]() -> Bool where conforms_to(Self.type, Equatable):
         """
@@ -983,7 +983,7 @@ struct ParameterList[type: AnyType, //, values: _MLIR.KGENParamListType[type]](
     # Other
     # ===-------------------------------------------------------------------===#
 
-    fn _write_elements[
+    def _write_elements[
         is_repr: Bool = False
     ](self, mut writer: Some[Writer]) where conforms_to(Self.type, Writable):
         writer.write_string("(")
@@ -998,7 +998,7 @@ struct ParameterList[type: AnyType, //, values: _MLIR.KGENParamListType[type]](
         writer.write_string(")")
 
     @inline(.never)
-    fn write_to(
+    def write_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.type, Writable):
         """Writes the elements of this variadic list to a writer.
@@ -1012,7 +1012,7 @@ struct ParameterList[type: AnyType, //, values: _MLIR.KGENParamListType[type]](
         self._write_elements(writer)
 
     @inline(.never)
-    fn write_repr_to(
+    def write_repr_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.type, Writable):
         """Writes the repr of this variadic list to a writer.
@@ -1026,7 +1026,7 @@ struct ParameterList[type: AnyType, //, values: _MLIR.KGENParamListType[type]](
 
         var self_ptr = Pointer(to=self)
 
-        fn write_fields(mut w: Some[Writer]) {self_ptr}:
+        def write_fields(mut w: Some[Writer]) {self_ptr}:
             self_ptr[]._write_elements[is_repr=True](w)
 
         FormatStruct(writer, "ParameterList").params(
@@ -1036,7 +1036,7 @@ struct ParameterList[type: AnyType, //, values: _MLIR.KGENParamListType[type]](
     # We can only support iteration when the elements are Copyable, because
     # iterators currently need to return the elements by value.
     @inline(.always)
-    fn __iter__(
+    def __iter__(
         ref self,
     ) -> _ParameterListIter[
         *ParameterList[
@@ -1089,7 +1089,7 @@ struct _VariadicListIter[
     var index: Int
     var src: Pointer[Self.variadic_list_type, Self.list_origin]
 
-    fn __init__(
+    def __init__(
         out self,
         index: Int,
         ref[Self.list_origin] list: Self.variadic_list_type,
@@ -1098,7 +1098,7 @@ struct _VariadicListIter[
         self.src = Pointer(to=list)
 
     @inline(.always)
-    fn __next__(
+    def __next__(
         mut self,
     ) raises StopIteration -> ref[self.src[][0]] Self.elt_type:
         var index = self.index
@@ -1143,7 +1143,7 @@ struct VariadicList[
     @doc_hidden
     @inline(.always)
     @implicit
-    fn __init__[
+    def __init__[
         size: __mlir_type.index, container_origin: ImmOrigin
     ](
         out self,
@@ -1179,7 +1179,7 @@ struct VariadicList[
     comptime __del__is_trivial: Bool = not Self.is_owned
 
     @inline(.always)
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         """Destructor that releases elements if owned."""
 
         # Destroy each element if this variadic has owned elements, destroy
@@ -1200,7 +1200,7 @@ struct VariadicList[
                     True
                 ]().unsafe_deinit_pointee()
 
-    fn consume_elements(
+    def consume_elements(
         deinit self,
         elt_handler: Some[def(idx: Int, var elt: Self.element_type)],
     ) where (
@@ -1224,7 +1224,7 @@ struct VariadicList[
             )
 
     # FIXME: This is a hack to work around a miscompile, do not use.
-    fn _annihilate(deinit self):
+    def _annihilate(deinit self):
         pass
 
     # ===-------------------------------------------------------------------===#
@@ -1232,7 +1232,7 @@ struct VariadicList[
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         """Gets the size of the list.
 
         Returns:
@@ -1245,7 +1245,7 @@ struct VariadicList[
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn __getitem__[
+    def __getitem__[
         self_origin: ImmOrigin
     ](ref[self_origin] self, idx: Int) -> ref[
         # cast mutability of self to match the mutability of the element,
@@ -1269,7 +1269,7 @@ struct VariadicList[
         """
         return self._value.unsafe_ptr()[unsafe_offset=idx][]
 
-    fn _write_elements[
+    def _write_elements[
         is_repr: Bool = False
     ](self, mut writer: Some[Writer]) where conforms_to(
         Self.element_type, Writable
@@ -1286,7 +1286,7 @@ struct VariadicList[
         writer.write_string(")")
 
     @inline(.never)
-    fn write_to(
+    def write_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.element_type, Writable):
         """Writes the elements of this variadic list to a writer.
@@ -1300,7 +1300,7 @@ struct VariadicList[
         self._write_elements(writer)
 
     @inline(.never)
-    fn write_repr_to(
+    def write_repr_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.element_type, Writable):
         """Writes the repr of this variadic list to a writer.
@@ -1314,14 +1314,14 @@ struct VariadicList[
 
         var self_ptr = Pointer(to=self)
 
-        fn write_fields(mut w: Some[Writer]) {self_ptr}:
+        def write_fields(mut w: Some[Writer]) {self_ptr}:
             self_ptr[]._write_elements[is_repr=True](w)
 
         FormatStruct(writer, "VariadicList").params(
             TypeNames[Self.element_type](),
         ).fields(write_fields)
 
-    fn __iter__[
+    def __iter__[
         self_origin: ImmOrigin
     ](
         ref[self_origin] self,
@@ -1434,7 +1434,7 @@ struct VariadicPack[
     # raw variadic pack which can have nested origins in it (which this does not
     # dereference).
     @__unsafe_nested_origins_read_only
-    fn __init__(out self, value: Self._mlir_type):
+    def __init__(out self, value: Self._mlir_type):
         """Constructs a VariadicPack from the internal representation.
 
         Args:
@@ -1443,7 +1443,7 @@ struct VariadicPack[
         self._value = value
 
     @inline(.nodebug)
-    fn __init__(
+    def __init__(
         out self, *, copy: Self
     ) where not Self.is_owned else "Cannot copy an owned variadic pack.":
         """Copy construct the variadic pack.
@@ -1461,7 +1461,7 @@ struct VariadicPack[
     comptime __del__is_trivial: Bool = not Self.is_owned
 
     @inline(.nodebug)
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         """Destructor that releases elements if owned."""
 
         comptime if Self.is_owned:
@@ -1480,7 +1480,7 @@ struct VariadicPack[
                     True
                 ]().unsafe_deinit_pointee()
 
-    fn consume_elements[
+    def consume_elements[
         F: def[idx: Int](var elt: Self.Ts[idx])
     ](deinit self, elt_handler: F, /) where (
         Self.is_owned
@@ -1511,7 +1511,7 @@ struct VariadicPack[
 
     @always_inline("builtin")
     @staticmethod
-    fn __len__() -> Int:
+    def __len__() -> Int:
         """Return the VariadicPack length.
 
         Returns:
@@ -1520,7 +1520,7 @@ struct VariadicPack[
         return Self.Ts.length
 
     @inline(.always)
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         """Return the VariadicPack length.
 
         Returns:
@@ -1533,7 +1533,7 @@ struct VariadicPack[
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn __getitem_param__[index: Int](self) -> ref[Self.origin] Self.Ts[index]:
+    def __getitem_param__[index: Int](self) -> ref[Self.origin] Self.Ts[index]:
         """Return a reference to an element of the pack.
 
         Parameters:
@@ -1579,7 +1579,7 @@ struct VariadicPack[
 
     @doc_hidden
     @inline(.nodebug)
-    fn get_as_kgen_pack(self) -> Self._kgen_pack_with_pointer_type:
+    def get_as_kgen_pack(self) -> Self._kgen_pack_with_pointer_type:
         """This rebinds `in_pack` to the equivalent `!kgen.struct` with kgen
         pointers."""
         return rebind[Self._kgen_pack_with_pointer_type](self._value)
@@ -1604,12 +1604,12 @@ struct VariadicPack[
     # Useful for FFI, such as calling printf. Otherwise, avoid this if possible.
     @doc_hidden
     @inline(.nodebug)
-    fn get_loaded_kgen_pack(self) -> Self._loaded_kgen_pack_type:
+    def get_loaded_kgen_pack(self) -> Self._loaded_kgen_pack_type:
         """This returns the stored KGEN pack after loading all of the elements.
         """
         return __mlir_op.`kgen.struct.load_indirect`(self.get_as_kgen_pack())
 
-    fn _write_to[
+    def _write_to[
         O1: ImmOrigin,
         O2: ImmOrigin,
         O3: ImmOrigin,
@@ -1654,7 +1654,7 @@ struct VariadicPack[
         writer.write_string(end)
 
     @inline(.never)
-    fn write_to(
+    def write_to(
         self,
         mut writer: Some[Writer],
     ) where Self.Ts.all_conforms_to[Writable]():
@@ -1670,7 +1670,7 @@ struct VariadicPack[
         )
 
     @inline(.never)
-    fn write_repr_to(
+    def write_repr_to(
         self,
         mut writer: Some[Writer],
     ) where Self.Ts.all_conforms_to[Writable]():
@@ -1687,7 +1687,7 @@ struct VariadicPack[
 
 
 @inline(.always)
-fn _call_with_dynamic_pack_pointers[
+def _call_with_dynamic_pack_pointers[
     ArgTrait: type_of(AnyType),
     Args: TypeList[Trait=ArgTrait, ...],
     RetType: AnyType,
@@ -1728,7 +1728,7 @@ fn _call_with_dynamic_pack_pointers[
 
 # TODO(MSTDL-3177): Take a caller specified origin instead of MutUnsafeAnyOrigin
 @inline(.always)
-fn _create_dynamic_pack[
+def _create_dynamic_pack[
     ArgTrait: type_of(AnyType),
     //,
     Args: TypeList[Trait=ArgTrait, ...],

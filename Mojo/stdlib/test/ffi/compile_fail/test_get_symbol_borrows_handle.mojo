@@ -16,7 +16,7 @@
 from std.ffi import OwnedDLHandle, c_int
 
 
-fn main() raises:
+def main() raises:
     # No path: opens the current process, so this needs no platform-specific
     # library name.
     var lib = OwnedDLHandle()

@@ -15,7 +15,7 @@ from asyncrt_test_utils import create_test_device_context
 from std.testing import TestSuite, assert_equal
 
 
-fn test_host_mapped() raises:
+def test_host_mapped() raises:
     var ctx = create_test_device_context()
 
     comptime length = 20
@@ -36,5 +36,5 @@ fn test_host_mapped() raises:
     print("Done")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

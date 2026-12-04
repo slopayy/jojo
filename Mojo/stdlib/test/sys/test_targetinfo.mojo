@@ -41,7 +41,7 @@ comptime _target_named_plugin = __mlir_attr[
 ]
 
 
-fn test_size_of() raises:
+def test_size_of() raises:
     assert_equal(size_of[__mlir_type.i16](), 2)
 
     assert_equal(size_of[__mlir_type.ui16](), 2)
@@ -53,7 +53,7 @@ fn test_size_of() raises:
     assert_equal(size_of[SIMD[.int16, 2]](), 4)
 
 
-fn test_align_of() raises:
+def test_align_of() raises:
     assert_true(align_of[__mlir_type.i16]() > 0)
 
     assert_true(align_of[__mlir_type.ui16]() > 0)
@@ -65,13 +65,13 @@ fn test_align_of() raises:
     assert_true(align_of[SIMD[.int16, 2]]() > 0)
 
 
-fn test_cores() raises:
+def test_cores() raises:
     assert_true(num_logical_cores() > 0)
     assert_true(num_physical_cores() > 0)
     assert_true(num_performance_cores() > 0)
 
 
-fn test_target_is_apple() raises:
+def test_target_is_apple() raises:
     # Consistency: ensure predicates exist + returns Bool
     var _is_apple_mx: Bool = CompilationTarget.is_apple_m1()
     _is_apple_mx |= CompilationTarget.is_apple_m2()
@@ -87,7 +87,7 @@ fn test_target_is_apple() raises:
         )
 
 
-fn test_target_arch() raises:
+def test_target_arch() raises:
     # This runs on the host, which is always x86 or ARM, and the two are
     # mutually exclusive. RISC-V is a cross-compilation target only, so
     # `test_arch_predicates.mojo` covers it.
@@ -111,7 +111,7 @@ fn test_target_arch() raises:
         )
 
 
-fn test_target_has_feature() raises:
+def test_target_has_feature() raises:
     # Ensures target feature check functions exist and return a boolable value.
     var _has_feature: Bool = CompilationTarget.has_avx()
     _has_feature = CompilationTarget.has_avx2()
@@ -125,7 +125,7 @@ fn test_target_has_feature() raises:
     _has_feature = CompilationTarget.has_vnni()
 
 
-fn test_stdlib_plugin() raises:
+def test_stdlib_plugin() raises:
     # The plugin name defaults to "default" when omitted from the target
     # attribute.
     assert_equal(stdlib_plugin[_target_default_plugin](), "default")
@@ -134,5 +134,5 @@ fn test_stdlib_plugin() raises:
     assert_equal(stdlib_plugin[_target_named_plugin](), "cuda")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

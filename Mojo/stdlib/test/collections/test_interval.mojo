@@ -23,7 +23,7 @@ from std.testing import (
 from std.testing import TestSuite
 
 
-fn test_interval() raises:
+def test_interval() raises:
     # Create an interval from 1 to 10 (exclusive)
     var interval = Interval(1, 10)
 
@@ -131,32 +131,32 @@ struct MyType(
 ):
     var value: Float64
 
-    fn __init__(out self):
+    def __init__(out self):
         self.value = 0.0
 
-    fn __init__(out self, value: Float64, /):
+    def __init__(out self, value: Float64, /):
         self.value = value
 
-    fn __lt__(self, other: Self) -> Bool:
+    def __lt__(self, other: Self) -> Bool:
         return self.value < other.value
 
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self.value == other.value
 
-    fn __sub__(self, other: Self) -> Self:
+    def __sub__(self, other: Self) -> Self:
         return Self(self.value - other.value)
 
-    fn __int__(self) -> Int:
+    def __int__(self) -> Int:
         return Int(self.value)
 
-    fn __float__(self) -> Float64:
+    def __float__(self) -> Float64:
         return self.value
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(self.value)
 
 
-fn test_interval_floating() raises:
+def test_interval_floating() raises:
     # Create an interval with floating point values using MyType wrapper.
     var interval = Interval(MyType(2.4), MyType(3.5))
 
@@ -174,7 +174,7 @@ fn test_interval_floating() raises:
     assert_equal(len(union), 2)
 
 
-fn test_interval_tree() raises:
+def test_interval_tree() raises:
     var tree = IntervalTree[Int, MyType]()
     tree.insert((15, 20), MyType(33.0))
     tree.insert((10, 30), MyType(34.0))
@@ -191,12 +191,12 @@ fn test_interval_tree() raises:
     assert_equal(Float64(elems[2]), 36.0)
 
 
-fn test_interval_write_to() raises:
+def test_interval_write_to() raises:
     check_write_to(Interval(1, 10), expected="(1, 10)", is_repr=False)
     check_write_to(Interval(0, 0), expected="(0, 0)", is_repr=False)
 
 
-fn test_interval_write_repr_to() raises:
+def test_interval_write_repr_to() raises:
     check_write_to(
         Interval(1, 10),
         expected="Interval[SIMD[DType.int, 1]](start=Int(1), end=Int(10))",
@@ -204,14 +204,14 @@ fn test_interval_write_repr_to() raises:
     )
 
 
-fn test_interval_tree_write_to() raises:
+def test_interval_tree_write_to() raises:
     var tree = IntervalTree[Int, MyType]()
     tree.insert((1, 5), MyType(1.0))
     # write_to produces the ASCII tree drawing
     check_write_to(tree, contains="(1, 5)", is_repr=False)
 
 
-fn test_interval_tree_write_repr_to() raises:
+def test_interval_tree_write_repr_to() raises:
     var tree = IntervalTree[Int, MyType]()
     tree.insert((1, 5), MyType(1.0))
     check_write_to(
@@ -223,5 +223,5 @@ fn test_interval_tree_write_repr_to() raises:
     assert_true(output.endswith(")"))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

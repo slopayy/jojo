@@ -22,10 +22,10 @@ from max.gpu import thread_idx
 from max.gpu.host import DeviceContext
 
 
-fn test_compile_function() raises:
+def test_compile_function() raises:
     print("== test_compile_function")
 
-    fn kernel(x: Pointer[Int, MutAnyOrigin]):
+    def kernel(x: Pointer[Int, MutAnyOrigin]):
         x[unsafe_offset=0] = thread_idx.x
 
     # CHECK: tid.x
@@ -34,5 +34,5 @@ fn test_compile_function() raises:
         _ = ctx.compile_function[kernel]()
 
 
-fn main() raises:
+def main() raises:
     test_compile_function()

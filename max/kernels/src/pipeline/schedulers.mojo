@@ -30,7 +30,7 @@ from .dependency_graph import LoopBody
 from .types import OpRole, ResourceKind
 
 
-fn _is_ready(
+def _is_ready(
     body: LoopBody,
     op_idx: Int,
     scheduled: List[Bool],
@@ -61,14 +61,14 @@ struct ScheduleMetrics(ImplicitlyCopyable, Movable):
     """Peak VGPR pressure (max simultaneous live VGPRs)."""
 
 
-fn _evaluate_makespan(
+def _evaluate_makespan(
     body: LoopBody, order: List[Int], lds_contention_penalty: Int = 0
 ) -> Int:
     """Simulate execution and return makespan only (backward-compatible)."""
     return _evaluate_schedule(body, order, lds_contention_penalty).makespan
 
 
-fn _evaluate_schedule(
+def _evaluate_schedule(
     body: LoopBody, order: List[Int], lds_contention_penalty: Int = 0
 ) -> ScheduleMetrics:
     """Simulate execution of an ordering on a simple resource model.
@@ -152,7 +152,7 @@ fn _evaluate_schedule(
     return ScheduleMetrics(makespan=makespan, vgpr_peak=vgpr_peak)
 
 
-fn _asap_lower_bound(body: LoopBody, lds_contention_penalty: Int = 0) -> Int:
+def _asap_lower_bound(body: LoopBody, lds_contention_penalty: Int = 0) -> Int:
     """Compute a lower bound on the achievable within-iteration makespan.
 
     Returns max(critical_path, compute_bound, lds_serial_bound) where:
@@ -229,7 +229,7 @@ fn _asap_lower_bound(body: LoopBody, lds_contention_penalty: Int = 0) -> Int:
     return bound
 
 
-fn greedy_schedule(body: LoopBody) -> List[Int]:
+def greedy_schedule(body: LoopBody) -> List[Int]:
     """Constrained list scheduler for MMA-centered block structure.
 
     Derives a valid execution order from the dependency graph,
@@ -293,7 +293,7 @@ fn greedy_schedule(body: LoopBody) -> List[Int]:
     return order^
 
 
-fn simple_greedy_schedule(body: LoopBody) -> List[Int]:
+def simple_greedy_schedule(body: LoopBody) -> List[Int]:
     """Generic dependency-respecting greedy scheduler.
 
     At each step, picks the lowest-index ready op. Unlike greedy_schedule(),
@@ -330,7 +330,7 @@ fn simple_greedy_schedule(body: LoopBody) -> List[Int]:
     return order^
 
 
-fn _partial_lower_bound(
+def _partial_lower_bound(
     body: LoopBody,
     order: List[Int],
     placed: List[Bool],
@@ -412,7 +412,7 @@ fn _partial_lower_bound(
     return bound
 
 
-fn optimal_schedule(body: LoopBody, max_vgpr: Int = 999999) -> List[Int]:
+def optimal_schedule(body: LoopBody, max_vgpr: Int = 999999) -> List[Int]:
     """Find the minimum-makespan execution ordering via backtracking search.
 
     Explores all valid orderings (respecting d=0 dependency edges) and
@@ -529,7 +529,7 @@ fn optimal_schedule(body: LoopBody, max_vgpr: Int = 999999) -> List[Int]:
     return best_order^
 
 
-fn optimal_schedule_with_halves(
+def optimal_schedule_with_halves(
     body: LoopBody,
     max_globals_per_block: Int = 0,
     lds_contention_penalty: Int = 0,

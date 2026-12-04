@@ -42,7 +42,7 @@ from internal_utils.fp8_utils import compute_dynamic_fp8_scale, fp8_quantize
 
 
 @inline(.always)
-fn block_reduce_sum_and_max[
+def block_reduce_sum_and_max[
     dtype: DType, max_warps_per_block: Int
 ](sum_val: Scalar[dtype], max_val: Scalar[dtype]) -> Tuple[
     Scalar[dtype], Scalar[dtype]
@@ -54,7 +54,7 @@ fn block_reduce_sum_and_max[
     """
 
     @inline(.always)
-    fn _reduce_fn[
+    def _reduce_fn[
         dtype: DType, width: SIMDLength, reduction_idx: Int
     ](v: SIMD[dtype, width]) -> Scalar[dtype]:
         comptime if reduction_idx == 0:
@@ -74,7 +74,7 @@ fn block_reduce_sum_and_max[
 
 
 @inline(.always)
-fn rms_norm_fused_fp8[
+def rms_norm_fused_fp8[
     in_dtype: DType,
     out_dtype: DType,
     scales_dtype: DType,
@@ -141,7 +141,7 @@ fn rms_norm_fused_fp8[
 
     # Tracing for performance profiling
     @inline(.always)
-    fn description_fn() {imm} -> String:
+    def description_fn() {imm} -> String:
         return (
             trace_arg("input", shape, in_dtype)
             + " -> "
@@ -176,7 +176,7 @@ fn rms_norm_fused_fp8[
 
 
 @inline(.always)
-fn _rms_norm_fused_fp8_gpu[
+def _rms_norm_fused_fp8_gpu[
     in_dtype: DType,
     out_dtype: DType,
     scales_dtype: DType,
@@ -209,7 +209,7 @@ fn _rms_norm_fused_fp8_gpu[
 
     # Create 2D input function (following rms_norm_fused_residual_add pattern)
     @inline(.always)
-    fn input_fn_2d[
+    def input_fn_2d[
         simd_width: Int
     ](row: Int, col: Int) {var shape} -> SIMD[in_dtype, simd_width]:
         var indices = _get_start_indices_of_nth_subvolume(row, shape)
@@ -228,7 +228,7 @@ fn _rms_norm_fused_fp8_gpu[
 
     # Dispatch: select SIMD width and kernel strategy based on column count
     @inline(.always)
-    fn launch[sw: Int, warp_tiling: Bool]() raises {var input_fn_2d, imm}:
+    def launch[sw: Int, warp_tiling: Bool]() raises {var input_fn_2d, imm}:
         _rms_norm_fused_fp8_gpu_launch[
             sw,
             in_dtype,
@@ -264,7 +264,7 @@ fn _rms_norm_fused_fp8_gpu[
 
 
 @__name(t"rms_norm_fused_fp8_warp_tiling_{in_dtype}_{out_dtype}")
-fn _rms_norm_fused_fp8_kernel_warp_tiling[
+def _rms_norm_fused_fp8_kernel_warp_tiling[
     mut: Bool,
     origin: Origin[mut=mut],
     LayoutType: TensorLayout,
@@ -322,7 +322,7 @@ fn _rms_norm_fused_fp8_kernel_warp_tiling[
 
     # Helper: Load gamma and apply to value (shared between both kernel variants)
     @inline(.always)
-    fn apply_gamma[
+    def apply_gamma[
         width: Int
     ](val: SIMD[accum_type, width], col: Int) {
         var gamma, var _weight_offset
@@ -385,7 +385,7 @@ fn _rms_norm_fused_fp8_kernel_warp_tiling[
 
 
 @__name(t"rms_norm_fused_fp8_block_{in_dtype}_{out_dtype}")
-fn _rms_norm_fused_fp8_kernel_block[
+def _rms_norm_fused_fp8_kernel_block[
     mut: Bool,
     origin: Origin[mut=mut],
     LayoutType: TensorLayout,
@@ -442,7 +442,7 @@ fn _rms_norm_fused_fp8_kernel_block[
 
     # Helper: Load gamma and apply to value (same as warp-tiling variant)
     @inline(.always)
-    fn apply_gamma[
+    def apply_gamma[
         width: Int
     ](val: SIMD[accum_type, width], col: Int) {
         var gamma, var _weight_offset
@@ -510,7 +510,7 @@ fn _rms_norm_fused_fp8_kernel_block[
                 output_fn[simd_width](row, col, output_fp8)
 
 
-fn _rms_norm_fused_fp8_gpu_launch[
+def _rms_norm_fused_fp8_gpu_launch[
     simd_width: Int,
     in_dtype: DType,
     out_dtype: DType,
@@ -544,7 +544,7 @@ fn _rms_norm_fused_fp8_gpu_launch[
     var block_dim = threads_per_block
 
     @inline(.always)
-    fn output_fn[
+    def output_fn[
         width: Int
     ](row: Int, col: Int, val: SIMD[out_dtype, width]) {var output}:
         """Write output to buffer."""

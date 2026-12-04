@@ -24,7 +24,7 @@ from std.testing import (
 from std.ffi import UnsafeUnion
 
 
-fn test_basic_int_storage() raises:
+def test_basic_int_storage() raises:
     var u = UnsafeUnion[Int32, Int64](Int32(42))
     assert_equal(u.unsafe_get[Int32](), 42)
 
@@ -33,12 +33,12 @@ fn test_basic_int_storage() raises:
     assert_equal(u.unsafe_get[Int32](), -100)
 
 
-fn test_basic_float_storage() raises:
+def test_basic_float_storage() raises:
     var u = UnsafeUnion[Float32, Float64](Float32(3.14))
     assert_almost_equal(u.unsafe_get[Float32](), 3.14, atol=0.01)
 
 
-fn test_type_punning() raises:
+def test_type_punning() raises:
     # IEEE 754: 1.0f = 0x3F800000 = 1065353216
     var u = UnsafeUnion[Int32, Float32](Float32(1.0))
     assert_equal(u.unsafe_get[Int32](), 1065353216)
@@ -48,7 +48,7 @@ fn test_type_punning() raises:
     assert_almost_equal(u2.unsafe_get[Float32](), 1.0, atol=0.01)
 
 
-fn test_union_size() raises:
+def test_union_size() raises:
     # Union uses !pop.union directly, so size is max of element sizes
     # with no discriminant overhead - exactly like C unions.
 
@@ -78,7 +78,7 @@ fn test_union_size() raises:
     assert_equal(size_of[UnsafeUnion[Int16, Int8]](), 2)
 
 
-fn test_union_alignment() raises:
+def test_union_alignment() raises:
     # Int64 has 8-byte alignment - union should have at least this
     comptime U1 = UnsafeUnion[Int8, Int64]
     assert_true(align_of[U1]() >= 8)
@@ -88,7 +88,7 @@ fn test_union_alignment() raises:
     assert_true(align_of[U2]() >= 4)
 
 
-fn test_unsafe_ptr() raises:
+def test_unsafe_ptr() raises:
     var u = UnsafeUnion[Int32, Float32](Int32(0))
 
     # Write through pointer
@@ -101,7 +101,7 @@ fn test_unsafe_ptr() raises:
     assert_equal(ptr[], 123)
 
 
-fn test_unsafe_get() raises:
+def test_unsafe_get() raises:
     var u = UnsafeUnion[Int32, Float32](Int32(42))
 
     # Read via unsafe_get
@@ -112,7 +112,7 @@ fn test_unsafe_get() raises:
     assert_equal(u.unsafe_get[Int32](), 100)
 
 
-fn test_copy() raises:
+def test_copy() raises:
     var u1 = UnsafeUnion[Int32, Float32](Int32(42))
     var u2 = u1  # Copy via copy ctor
     assert_equal(u2.unsafe_get[Int32](), 42)
@@ -123,13 +123,13 @@ fn test_copy() raises:
     assert_equal(u1.unsafe_get[Int32](), 100)
 
 
-fn test_move() raises:
+def test_move() raises:
     var u1 = UnsafeUnion[Int32, Float32](Int32(42))
     var u2 = u1^  # Move via move constructor
     assert_equal(u2.unsafe_get[Int32](), 42)
 
 
-fn test_unsafe_take() raises:
+def test_unsafe_take() raises:
     var u = UnsafeUnion[Int32, Float32](Int32(42))
     var val = u.unsafe_take[Int32]()
     assert_equal(val, 42)
@@ -139,7 +139,7 @@ fn test_unsafe_take() raises:
     assert_almost_equal(u.unsafe_get[Float32](), 3.14, atol=0.01)
 
 
-fn test_multiple_types() raises:
+def test_multiple_types() raises:
     comptime BigUnion = UnsafeUnion[Int8, Int16, Int32, Int64, Float32, Float64]
 
     # Test storing and retrieving each type
@@ -153,21 +153,21 @@ fn test_multiple_types() raises:
     assert_almost_equal(u.unsafe_get[Float64](), 2.718281828, atol=0.01)
 
 
-fn test_explicit_construction() raises:
+def test_explicit_construction() raises:
     # UnsafeUnion requires explicit construction (no @implicit)
     # This is intentional for safety - users must be explicit about unsafe types
     var u = UnsafeUnion[Int32, Float32](Int32(42))
     assert_equal(u.unsafe_get[Int32](), 42)
 
 
-fn test_uninitialized() raises:
+def test_uninitialized() raises:
     var u = UnsafeUnion[Int32, Float32](unsafe_uninitialized=())
     # Set before reading
     u.unsafe_set(Int32(42))
     assert_equal(u.unsafe_get[Int32](), 42)
 
 
-fn test_simd_types() raises:
+def test_simd_types() raises:
     """Test union with SIMD types as members.
 
     SIMD types are common in FFI for vectorized operations.
@@ -194,7 +194,7 @@ fn test_simd_types() raises:
     assert_equal(u.unsafe_get[Int32](), 42)
 
 
-fn test_simd_type_punning() raises:
+def test_simd_type_punning() raises:
     # Store 4 floats and read as integers
     comptime SimdIntUnion = UnsafeUnion[SIMD[.float32, 4], SIMD[.int32, 4]]
 
@@ -222,7 +222,7 @@ struct TrivialSingle(ImplicitlyCopyable, Movable):
     var value: Int64
 
 
-fn test_trivial_struct_types() raises:
+def test_trivial_struct_types() raises:
     comptime TrivialUnion = UnsafeUnion[TrivialPair, TrivialSingle]
 
     # TrivialPair is 8 bytes (2x Int32), TrivialSingle is 8 bytes (1x Int64)
@@ -240,7 +240,7 @@ fn test_trivial_struct_types() raises:
     assert_equal(single.value, Int64.MAX_FINITE)
 
 
-fn test_writable() raises:
+def test_writable() raises:
     var u = UnsafeUnion[Int32, Float32](Int32(42))
     var s = String(u)
 
@@ -253,7 +253,7 @@ fn test_writable() raises:
     assert_true("align=4" in s)
 
 
-fn test_nested_unions() raises:
+def test_nested_unions() raises:
     # Two-level nesting
     comptime InnerUnion = UnsafeUnion[Int32, Float32]
     comptime OuterUnion = UnsafeUnion[InnerUnion, Int64]
@@ -294,5 +294,5 @@ fn test_nested_unions() raises:
     assert_equal(retrieved_l1.unsafe_get[Int16](), 1000)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

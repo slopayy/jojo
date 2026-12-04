@@ -25,7 +25,7 @@ comptime S = Scalar[T]
 
 
 trait MaybeZeroSized(TrivialRegisterPassable):
-    fn value(self) -> S:
+    def value(self) -> S:
         ...
 
 
@@ -35,20 +35,20 @@ struct ZeroSized(
 ):
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode(self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "ZeroSized"
 
     @inline(.always)
-    fn value(self) -> S:
+    def value(self) -> S:
         return 2
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         comptime assert not is_gpu(), "ZeroSized is not supported on GPUs"
         writer.write("ZeroSized(")
         writer.write(self.value())
@@ -61,32 +61,32 @@ struct NotZeroSized(
 ):
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode(self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "ZeroSized"
 
     var val: S
 
-    fn __init__(out self):
+    def __init__(out self):
         self.val = 2
 
     @inline(.always)
-    fn value(self) -> S:
+    def value(self) -> S:
         return self.val
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         comptime assert not is_gpu(), "ZeroSized is not supported on GPUs"
         writer.write("NotZeroSized(")
         writer.write(self.value())
         writer.write(")")
 
 
-fn _vec_func_zero(
+def _vec_func_zero(
     zs: ZeroSized,
     in0: Pointer[S, ImmutAnyOrigin],
     in1: Pointer[S, ImmutAnyOrigin],
@@ -103,7 +103,7 @@ fn _vec_func_zero(
     )
 
 
-fn _vec_func_not_zero(
+def _vec_func_not_zero(
     zs: NotZeroSized,
     in0: Pointer[S, ImmutAnyOrigin],
     in1: Pointer[S, ImmutAnyOrigin],
@@ -120,7 +120,7 @@ fn _vec_func_not_zero(
     )
 
 
-fn _vec_func[
+def _vec_func[
     zero_sized_t: MaybeZeroSized
 ](
     zs: zero_sized_t,
@@ -139,12 +139,12 @@ fn _vec_func[
     )
 
 
-fn test_function_compilation() raises:
+def test_function_compilation() raises:
     var ctx = create_test_device_context()
     _run_test_function_compilation(ctx)
 
 
-fn _run_test_function_compilation(ctx: DeviceContext) raises:
+def _run_test_function_compilation(ctx: DeviceContext) raises:
     # Compile all combinations with and without declaring the trait in
     # the signature.
 
@@ -166,12 +166,12 @@ fn _run_test_function_compilation(ctx: DeviceContext) raises:
     _ = compiled_vec_func_3
 
 
-fn test_function_checked() raises:
+def test_function_checked() raises:
     var ctx = create_test_device_context()
     _run_test_function_checked(ctx)
 
 
-fn _run_test_function_checked(ctx: DeviceContext) raises:
+def _run_test_function_checked(ctx: DeviceContext) raises:
     comptime length = 1024
     comptime block_dim = 32
 
@@ -225,7 +225,7 @@ fn _run_test_function_checked(ctx: DeviceContext) raises:
             )
 
 
-fn main() raises:
+def main() raises:
     # TODO(MOCO-2556): Use automatic discovery when it can handle global_idx.
     # TestSuite.discover_tests[__functions_in_module()]().run()
     var suite = TestSuite()

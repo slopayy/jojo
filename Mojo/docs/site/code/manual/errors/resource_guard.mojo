@@ -17,7 +17,7 @@ from std.reflection import *
 struct ConnectionError(Copyable, Writable):
     var message: String
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write("ConnectionError: ", self.message)
 
 

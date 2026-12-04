@@ -90,7 +90,7 @@ struct TileTensorIter[
     """Valid rows of each tile when `masked`; unused otherwise."""
 
     @always_inline
-    fn __init__(
+    def __init__(
         out self,
         ptr: Pointer[
             Scalar[Self.dtype], Self.origin, address_space=Self.address_space
@@ -125,7 +125,7 @@ struct TileTensorIter[
         self.num_valid_rows = num_valid_rows
 
     @always_inline
-    fn __init__(
+    def __init__(
         out self,
         ptr: Pointer[
             Scalar[Self.dtype], Self.origin, address_space=Self.address_space
@@ -155,7 +155,7 @@ struct TileTensorIter[
         )
 
     @always_inline
-    fn get(self) -> Self.TileType:
+    def get(self) -> Self.TileType:
         """Returns the tile at the current position.
 
         Returns:
@@ -167,7 +167,7 @@ struct TileTensorIter[
         )
 
     @always_inline
-    fn __getitem__(self) -> Self.TileType:
+    def __getitem__(self) -> Self.TileType:
         """Returns the tile at the current position.
 
         Returns:
@@ -176,7 +176,7 @@ struct TileTensorIter[
         return self.get()
 
     @always_inline
-    fn _incr(mut self):
+    def _incr(mut self):
         """Advances by one tile without bounds checking.
 
         A circular iterator wraps with a conditional subtract, so it must
@@ -191,7 +191,7 @@ struct TileTensorIter[
             )
 
     @always_inline
-    fn __iadd__(mut self, rhs: Int):
+    def __iadd__(mut self, rhs: Int):
         """Advances by `rhs` tiles.
 
         A circular iterator wraps with a modulo, so `rhs` may exceed the
@@ -206,7 +206,7 @@ struct TileTensorIter[
             self.offset = self.offset % self.bound
 
     @always_inline
-    fn next(self, rhs: Int = 1) -> Self:
+    def next(self, rhs: Int = 1) -> Self:
         """Returns an iterator `rhs` tiles ahead.
 
         Args:
@@ -220,7 +220,7 @@ struct TileTensorIter[
         return result
 
     @always_inline
-    fn next_unsafe(self, rhs: Int = 1) -> Self:
+    def next_unsafe(self, rhs: Int = 1) -> Self:
         """Returns an iterator `rhs` tiles ahead, wrapping at most once.
 
         Cheaper than `next` for a circular iterator: the wrap is a single
@@ -258,7 +258,7 @@ struct TileTensorIter[
     """
 
     @always_inline
-    fn bitcast[target_dtype: DType](self) -> Self.BitcastType[target_dtype]:
+    def bitcast[target_dtype: DType](self) -> Self.BitcastType[target_dtype]:
         """Reinterprets the buffer as `target_dtype`, keeping the tile layout,
         offset, stride and bound.
 
@@ -293,7 +293,7 @@ struct TileTensorIter[
     """
 
     @always_inline
-    fn reshape[
+    def reshape[
         NewLayout: TensorLayout
     ](self, new_layout: NewLayout) -> Self.ReshapeType[NewLayout]:
         """Views each tile under `new_layout`, keeping the offset, stride and

@@ -74,7 +74,7 @@ struct Stats(Copyable, Movable):
     var max_abs: Float64
 
 
-fn _stats_vs_ref(
+def _stats_vs_ref(
     got: TileTensor[f32, ...],
     reference: TileTensor[f64, ...],
     rows: Int,
@@ -95,7 +95,7 @@ fn _stats_vs_ref(
     return Stats(sum_rel / Float64(rows * N), max_abs)
 
 
-fn _run_matmul[
+def _run_matmul[
     use_tf32: Bool = True
 ](
     a_host: TileTensor[
@@ -137,7 +137,7 @@ fn _run_matmul[
     _ = c_dev_buf^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         seed(0xC0FFEE)
         var a_host_buf = ctx.enqueue_create_host_buffer[f32](MAX_M * K)

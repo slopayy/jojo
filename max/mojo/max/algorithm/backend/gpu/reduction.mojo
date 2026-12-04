@@ -51,7 +51,7 @@ comptime _PDL_LEVEL = PDLLevel.ON
 
 
 @inline(.always)
-fn block_reduce[
+def block_reduce[
     BLOCK_SIZE: Int,
     reduce_fn: def[dtype: DType, width: SIMDLength](
         SIMD[dtype, width], SIMD[dtype, width]
@@ -78,7 +78,7 @@ fn block_reduce[
     comptime num_reductions = 1
 
     @inline(.always)
-    fn reduce_wrapper[
+    def reduce_wrapper[
         dtype: DType, width: SIMDLength, reduction_idx: Int
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[dtype, width]:
         comptime assert (
@@ -99,7 +99,7 @@ fn block_reduce[
 
 
 @inline(.always)
-fn block_reduce[
+def block_reduce[
     BLOCK_SIZE: Int,
     num_reductions: Int,
     reduce_fn: def[dtype: DType, width: SIMDLength, reduction_idx: Int](
@@ -134,7 +134,7 @@ fn block_reduce[
     ), "block size must be a multiple of the warp size"
 
     @inline(.always)
-    fn do_warp_reduce(
+    def do_warp_reduce(
         val: StaticTuple[SIMD[dtype, simd_width], num_reductions]
     ) -> StaticTuple[SIMD[dtype, simd_width], num_reductions]:
         var result = StaticTuple[SIMD[dtype, simd_width], num_reductions]()
@@ -142,7 +142,7 @@ fn block_reduce[
         comptime for i in range(num_reductions):
 
             @inline(.always)
-            fn reduce_wrapper[
+            def reduce_wrapper[
                 dtype: DType, width: SIMDLength
             ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[
                 dtype, width
@@ -190,7 +190,7 @@ fn block_reduce[
     comptime for i in range(num_reductions):
 
         @inline(.always)
-        fn reduce_wrapper[
+        def reduce_wrapper[
             width: SIMDLength
         ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[
             dtype, width
@@ -203,7 +203,7 @@ fn block_reduce[
 
 
 @inline(.always)
-fn row_reduce[
+def row_reduce[
     BLOCK_SIZE: Int,
     input_fn: def[dtype: DType, width: Int](Coord) capturing[_] -> SIMD[
         dtype, width
@@ -247,7 +247,7 @@ fn row_reduce[
     comptime num_reductions = 1
 
     @inline(.always)
-    fn reduce_wrapper[
+    def reduce_wrapper[
         dtype: DType, width: SIMDLength, reduction_idx: Int
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[dtype, width]:
         comptime assert (
@@ -270,7 +270,7 @@ fn row_reduce[
 
 
 @inline(.always)
-fn row_reduce[
+def row_reduce[
     BLOCK_SIZE: Int,
     num_reductions: Int,
     input_fn: def[dtype: DType, width: Int](Coord) capturing[_] -> SIMD[
@@ -358,7 +358,7 @@ fn row_reduce[
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
-fn reduce_kernel[
+def reduce_kernel[
     rank: Int,
     axis: Int,
     num_reductions: Int,
@@ -433,7 +433,7 @@ fn reduce_kernel[
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
-fn small_reduce_kernel[
+def small_reduce_kernel[
     rank: Int,
     axis: Int,
     num_reductions: Int,
@@ -518,7 +518,7 @@ fn small_reduce_kernel[
                 comptime for i in range(num_reductions):
 
                     @inline(.always)
-                    fn reduce_wrapper[
+                    def reduce_wrapper[
                         dtype: DType, width: SIMDLength
                     ](x: SIMD[dtype, width], y: SIMD[dtype, width]) -> SIMD[
                         dtype, width
@@ -544,7 +544,7 @@ fn small_reduce_kernel[
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
-fn twophase_reduce_kernel[
+def twophase_reduce_kernel[
     rank: Int,
     axis: Int,
     num_reductions: Int,
@@ -696,7 +696,7 @@ fn twophase_reduce_kernel[
 @__llvm_metadata(
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(BLOCK_SIZE))
 )
-fn saturated_reduce_kernel[
+def saturated_reduce_kernel[
     rank: Int,
     axis: Int,
     num_reductions: Int,
@@ -782,7 +782,7 @@ fn saturated_reduce_kernel[
             output_fn[dtype, simd_width](row_coords, row_accum_cast)
 
 
-fn reduce_launch[
+def reduce_launch[
     num_reductions: Int,
     input_fn: def[dtype: DType, width: Int](Coord) capturing[_] -> SIMD[
         dtype, width
@@ -994,7 +994,7 @@ fn reduce_launch[
 
 
 @inline(.always)
-fn _reduce_generator_gpu[
+def _reduce_generator_gpu[
     num_reductions: Int,
     init_type: DType,
     input_0_fn: def[dtype: DType, width: Int](Coord) capturing[_] -> SIMD[

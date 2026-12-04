@@ -58,14 +58,14 @@ from std.simd import _convert_f32_to_float8_ue8m0
 from max.gpu.compute.arch.mma_nvidia_sm100 import UMMAKind
 
 
-fn simple_init() -> Bool:
+def simple_init() -> Bool:
     for arg in argv():
         if arg == "--simple-init":
             return True
     return False
 
 
-fn _test_impl[
+def _test_impl[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -255,7 +255,7 @@ fn _test_impl[
     )
 
     @inline(.always)
-    fn store_doubled[
+    def store_doubled[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var c_tensor}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -345,7 +345,7 @@ fn _test_impl[
     _ = b_scales_device^
 
 
-fn run_matmul_sm100_block_scaled_fp4_1sm_prefetch_suite[
+def run_matmul_sm100_block_scaled_fp4_1sm_prefetch_suite[
     suite_scales_dtype: DType,
     suite_sf_vector_size: Int,
     suite_scaling_kind: UMMAKind,
@@ -360,7 +360,7 @@ fn run_matmul_sm100_block_scaled_fp4_1sm_prefetch_suite[
         comptime MMA_K = 32
 
         @inline(.always)
-        fn run[
+        def run[
             MType: CoordLike,
             NType: CoordLike,
             KType: CoordLike,
@@ -634,7 +634,7 @@ fn run_matmul_sm100_block_scaled_fp4_1sm_prefetch_suite[
         )
 
 
-fn main() raises:
+def main() raises:
     run_matmul_sm100_block_scaled_fp4_1sm_prefetch_suite[
         suite_scales_dtype=NVFP4_SF_DTYPE,
         suite_sf_vector_size=NVFP4_SF_VECTOR_SIZE,

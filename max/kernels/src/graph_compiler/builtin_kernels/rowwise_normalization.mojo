@@ -45,7 +45,7 @@ from .monoids import ReduceMax, ReduceSum, Welford
 # ===----------------------------------------------------------------------=== #
 
 
-fn rms_norm[
+def rms_norm[
     dtype: DType,
     rank: Int,
     InputFn: ImplicitlyCopyable
@@ -83,7 +83,7 @@ fn rms_norm[
     var axis_size_accum = Scalar[accum](Int(axis_size.value()))
 
     @inline(.always)
-    fn body[
+    def body[
         params: rowwise.ContextParams
     ](row_coords: Coord, mut ctx_p: rowwise.Context[params]) {
         var axis_size,
@@ -96,7 +96,7 @@ fn rms_norm[
 
         # Load: fuses the caller's input closure into the row's primary load.
         @inline(.always)
-        fn load[
+        def load[
             width: Int, alignment: Int
         ](idx: RowCoord[row_rank]) {var input_fn} -> SIMD[dtype, width]:
             return input_fn[width, alignment](idx.coord)
@@ -107,7 +107,7 @@ fn rms_norm[
 
         # Reduce: sum of squares -> inv_rms.
         @inline(.always)
-        fn square[
+        def square[
             width: Int
         ](tile: SIMD[dtype, width], idx: RowCoord[row_rank]) {} -> SIMD[
             accum, width
@@ -133,7 +133,7 @@ fn rms_norm[
 
         # Emit: per-element normalize, scale by gamma, and store.
         @inline(.always)
-        fn write[
+        def write[
             width: Int
         ](tile: SIMD[dtype, width], idx: RowCoord[row_rank]) {
             var gamma,
@@ -187,7 +187,7 @@ fn rms_norm[
 # ===----------------------------------------------------------------------=== #
 
 
-fn rms_norm_rope[
+def rms_norm_rope[
     input_dtype: DType,
     output_dtype: DType,
     cos_sin_dtype: DType,
@@ -254,7 +254,7 @@ fn rms_norm_rope[
     var axis_size_accum = Scalar[accum](axis_size_int)
 
     @inline(.always)
-    fn body[
+    def body[
         params: rowwise.ContextParams
     ](row_coords: Coord, mut ctx_p: rowwise.Context[params]) {
         var axis_size,
@@ -272,7 +272,7 @@ fn rms_norm_rope[
 
         # Load: fuses the caller's input closure into the row's primary load.
         @inline(.always)
-        fn load[
+        def load[
             width: Int, alignment: Int
         ](idx: RowCoord[row_rank]) {var input_fn} -> SIMD[input_dtype, width]:
             return input_fn[width, alignment](idx.coord)
@@ -283,7 +283,7 @@ fn rms_norm_rope[
 
         # Reduce: sum of squares -> inv_rms.
         @inline(.always)
-        fn square[
+        def square[
             width: Int
         ](tile: SIMD[input_dtype, width], idx: RowCoord[row_rank]) {} -> SIMD[
             accum, width
@@ -313,7 +313,7 @@ fn rms_norm_rope[
         # `multiply_before_cast` selects accum-multiply (True) vs
         # output-dtype-multiply (False), matching legacy.
         @inline(.always)
-        fn normed_tile[
+        def normed_tile[
             width: Int
         ](tile: SIMD[input_dtype, width], idx: RowCoord[row_rank]) {
             var gamma,
@@ -344,7 +344,7 @@ fn rms_norm_rope[
         # doesn't carry them as fields, so `write` captures them too and
         # re-supplies them to `normed.load`.
         @inline(.always)
-        fn write[
+        def write[
             width: Int
         ](nc: SIMD[output_dtype, width], idx: RowCoord[row_rank]) {
             var normed,
@@ -405,7 +405,7 @@ fn rms_norm_rope[
 # ===----------------------------------------------------------------------=== #
 
 
-fn layer_norm[
+def layer_norm[
     dtype: DType,
     rank: Int,
     InputFn: ImplicitlyCopyable
@@ -446,7 +446,7 @@ fn layer_norm[
     ]()
 
     @inline(.always)
-    fn body[
+    def body[
         params: rowwise.ContextParams
     ](row_coords: Coord, mut ctx_p: rowwise.Context[params]) {
         var axis_size,
@@ -460,7 +460,7 @@ fn layer_norm[
 
         # Load: fuses the caller's input closure into the row's primary load.
         @inline(.always)
-        fn load[
+        def load[
             width: Int, alignment: Int
         ](idx: RowCoord[row_rank]) {var input_fn} -> SIMD[dtype, width]:
             return input_fn[width, alignment](idx.coord)
@@ -471,7 +471,7 @@ fn layer_norm[
 
         # Reduce: mean and variance in one Welford pass.
         @inline(.always)
-        fn cast_to_accum[
+        def cast_to_accum[
             width: Int
         ](tile: SIMD[dtype, width], idx: RowCoord[row_rank]) {} -> SIMD[
             accum, width
@@ -496,7 +496,7 @@ fn layer_norm[
 
         # Emit: per-element normalize, scale by gamma, shift by beta, store.
         @inline(.always)
-        fn write[
+        def write[
             width: Int
         ](tile: SIMD[dtype, width], idx: RowCoord[row_rank]) {
             var mean,
@@ -543,7 +543,7 @@ fn layer_norm[
 # ===----------------------------------------------------------------------=== #
 
 
-fn layer_norm_rope_ragged[
+def layer_norm_rope_ragged[
     input_dtype: DType,
     output_dtype: DType,
     freq_dtype: DType,
@@ -598,7 +598,7 @@ fn layer_norm_rope_ragged[
     ) else 1
 
     @inline(.always)
-    fn body[
+    def body[
         params: rowwise.ContextParams
     ](row_coords: Coord, mut ctx_p: rowwise.Context[params]) {
         var axis_size,
@@ -614,7 +614,7 @@ fn layer_norm_rope_ragged[
         comptime row_rank = row_coords.rank
 
         @inline(.always)
-        fn load[
+        def load[
             width: Int, alignment: Int
         ](idx: RowCoord[row_rank]) {var input_fn} -> SIMD[input_dtype, width]:
             return input_fn[width, alignment](idx.coord)
@@ -624,7 +624,7 @@ fn layer_norm_rope_ragged[
         ](row_coords, axis_size, ctx_p, load)
 
         @inline(.always)
-        fn cast_to_accum[
+        def cast_to_accum[
             width: Int
         ](tile: SIMD[input_dtype, width], idx: RowCoord[row_rank]) {} -> SIMD[
             accum, width
@@ -654,7 +654,7 @@ fn layer_norm_rope_ragged[
         # memory so `write` can be a pure per-tile map (no partner lookups
         # needed -- interleaved RoPE pairs adjacent lanes within one tile).
         @inline(.always)
-        fn normalize[
+        def normalize[
             width: Int
         ](tile: SIMD[input_dtype, width], idx: RowCoord[row_rank]) {
             var gamma,
@@ -687,7 +687,7 @@ fn layer_norm_rope_ragged[
         # straight from the staged row cache instead (mirrors
         # row_rms_norm_rope's rotate-half partner load).
         @inline(.always)
-        fn write[
+        def write[
             width: Int
         ](nc: SIMD[output_dtype, width], idx: RowCoord[row_rank]) {
             var normed,
@@ -770,7 +770,7 @@ fn layer_norm_rope_ragged[
 # ===----------------------------------------------------------------------=== #
 
 
-fn row_mean_of_squares[
+def row_mean_of_squares[
     in_dtype: DType,
     out_dtype: DType,
     rank: Int,
@@ -803,7 +803,7 @@ fn row_mean_of_squares[
     var axis_size_accum = Scalar[accum](axis_size)
 
     @inline(.always)
-    fn body[
+    def body[
         params: rowwise.ContextParams
     ](row_coords: Coord, mut ctx_p: rowwise.Context[params]) {
         var axis_size,
@@ -815,7 +815,7 @@ fn row_mean_of_squares[
 
         # Load: fuses the caller's input closure into the row's primary load.
         @inline(.always)
-        fn load[
+        def load[
             width: Int, alignment: Int
         ](idx: RowCoord[row_rank]) {var input_fn} -> SIMD[in_dtype, width]:
             return input_fn[width](idx.coord)
@@ -828,7 +828,7 @@ fn row_mean_of_squares[
 
         # Reduce: sum of squares -> mean of squares.
         @inline(.always)
-        fn square[
+        def square[
             width: Int
         ](tile: SIMD[in_dtype, width], idx: RowCoord[row_rank]) {} -> SIMD[
             accum, width
@@ -845,7 +845,7 @@ fn row_mean_of_squares[
 
         # Emit: one value per row, at `oc` (reduced axis pinned to 0).
         @inline(.always)
-        fn write(
+        def write(
             oc: RowCoord[row_rank],
         ) {var mean_sq, var output_fn}:
             output_fn[params.emit_tile_width](
@@ -874,7 +874,7 @@ fn row_mean_of_squares[
 # ===----------------------------------------------------------------------=== #
 
 
-fn row_mean_of_squares_qk[
+def row_mean_of_squares_qk[
     in_dtype: DType,
     out_dtype: DType,
     //,
@@ -892,7 +892,7 @@ fn row_mean_of_squares_qk[
         return
 
     @inline(.always)
-    fn q_in[width: Int](idx: Coord) {var query} -> SIMD[in_dtype, width]:
+    def q_in[width: Int](idx: Coord) {var query} -> SIMD[in_dtype, width]:
         return query.load[width=width, alignment=1](idx)
 
     # Column 0 (q) / column 1 (k) sit stride-2 apart in `output`'s `[rows, 2]`
@@ -900,7 +900,7 @@ fn row_mean_of_squares_qk[
     # contiguous vector store; write it back lane by lane instead (`width`
     # is comptime, so this unrolls to `width` scalar stores).
     @inline(.always)
-    fn q_out[
+    def q_out[
         width: SIMDLength
     ](oc: Coord, val: SIMD[out_dtype, width]) {var output}:
         comptime for i in range(width):
@@ -911,11 +911,11 @@ fn row_mean_of_squares_qk[
     )
 
     @inline(.always)
-    fn k_in[width: Int](idx: Coord) {var key} -> SIMD[in_dtype, width]:
+    def k_in[width: Int](idx: Coord) {var key} -> SIMD[in_dtype, width]:
         return key.load[width=width, alignment=1](idx)
 
     @inline(.always)
-    fn k_out[
+    def k_out[
         width: SIMDLength
     ](oc: Coord, val: SIMD[out_dtype, width]) {var output}:
         comptime for i in range(width):
@@ -938,7 +938,7 @@ fn row_mean_of_squares_qk[
 # ===----------------------------------------------------------------------=== #
 
 
-fn rms_norm_fused_residual_add[
+def rms_norm_fused_residual_add[
     dtype: DType,
     rank: Int,
     Input0Fn: ImplicitlyCopyable
@@ -990,7 +990,7 @@ fn rms_norm_fused_residual_add[
     var axis_size_accum = Scalar[accum](axis_size_int)
 
     @inline(.always)
-    fn body[
+    def body[
         params: rowwise.ContextParams
     ](row_coords: Coord, mut ctx_p: rowwise.Context[params]) {
         var axis_size,
@@ -1006,7 +1006,7 @@ fn rms_norm_fused_residual_add[
 
         # Load: fuses the caller's input closure into the row's primary load.
         @inline(.always)
-        fn load[
+        def load[
             width: Int, alignment: Int
         ](idx: RowCoord[row_rank]) {var input_0_fn} -> SIMD[dtype, width]:
             return input_0_fn[width](idx.coord)
@@ -1020,7 +1020,7 @@ fn rms_norm_fused_residual_add[
         comptime g_stride = 1 if reduce_dim == rank - 1 else 0
 
         @inline(.always)
-        fn square[
+        def square[
             width: Int
         ](tile: SIMD[dtype, width], idx: RowCoord[row_rank]) {} -> SIMD[
             accum, width
@@ -1042,7 +1042,7 @@ fn rms_norm_fused_residual_add[
         # cached once so phase 2 and the terminal read it back from registers
         # instead of recomputing it (and re-loading the residual) twice.
         @inline(.always)
-        fn intermediate[
+        def intermediate[
             width: Int
         ](tile: SIMD[dtype, width], idx: RowCoord[row_rank]) {
             var gamma1,
@@ -1079,7 +1079,7 @@ fn rms_norm_fused_residual_add[
         var inter = row.cache[dtype](intermediate)
 
         @inline(.always)
-        fn square_intermediate[
+        def square_intermediate[
             width: Int
         ](staged_tile: SIMD[dtype, width], idx: RowCoord[row_rank]) {} -> SIMD[
             accum, width
@@ -1100,7 +1100,7 @@ fn rms_norm_fused_residual_add[
 
         # Emit: apply the second norm to the (staged) intermediate.
         @inline(.always)
-        fn write[
+        def write[
             width: Int
         ](staged_tile: SIMD[dtype, width], idx: RowCoord[row_rank]) {
             var inv_rms2,
@@ -1159,7 +1159,7 @@ fn rms_norm_fused_residual_add[
 # ===----------------------------------------------------------------------=== #
 
 
-fn rms_norm_fused_quantize_dynamic_scaled_fp8[
+def rms_norm_fused_quantize_dynamic_scaled_fp8[
     in_dtype: DType,
     out_dtype: DType,
     scale_dtype: DType,
@@ -1205,7 +1205,7 @@ fn rms_norm_fused_quantize_dynamic_scaled_fp8[
     var axis_size_accum = Scalar[accum](Int(axis_size.value()))
 
     @inline(.always)
-    fn body[
+    def body[
         params: rowwise.ContextParams
     ](row_coords: Coord, mut ctx_p: rowwise.Context[params]) {
         var axis_size,
@@ -1222,7 +1222,7 @@ fn rms_norm_fused_quantize_dynamic_scaled_fp8[
 
         # Load: fuses the caller's input closure into the row's primary load.
         @inline(.always)
-        fn load[
+        def load[
             width: Int, alignment: Int
         ](idx: RowCoord[row_rank]) {var input_fn} -> SIMD[in_dtype, width]:
             return input_fn[width, alignment](idx.coord)
@@ -1239,7 +1239,7 @@ fn rms_norm_fused_quantize_dynamic_scaled_fp8[
         # as arguments (captures no runtime value), so the value-closure
         # callbacks below can call it by name while capturing only plain values.
         @inline(.always)
-        fn gamma_load[
+        def gamma_load[
             width: Int
         ](
             gamma_tensor: TileTensor[mut=False, in_dtype, ...],
@@ -1252,7 +1252,7 @@ fn rms_norm_fused_quantize_dynamic_scaled_fp8[
             return gamma_raw.cast[accum]() + weight_offset.cast[accum]()
 
         @inline(.always)
-        fn square[
+        def square[
             width: Int
         ](tile: SIMD[in_dtype, width], idx: RowCoord[row_rank]) {} -> SIMD[
             accum, width
@@ -1271,7 +1271,7 @@ fn rms_norm_fused_quantize_dynamic_scaled_fp8[
         # max(|gamma*x|)*inv_rms; the FP8 scale is derived from the raw input
         # without staging the normalized row.
         @inline(.always)
-        fn abs_gamma_x[
+        def abs_gamma_x[
             width: Int
         ](tile: SIMD[in_dtype, width], idx: RowCoord[row_rank]) {
             var gamma, var weight_offset
@@ -1298,7 +1298,7 @@ fn rms_norm_fused_quantize_dynamic_scaled_fp8[
         # Emit (scale): per-row output, the dynamic FP8 scale (reduced axis
         # pinned to 0).
         @inline(.always)
-        fn write_scale(
+        def write_scale(
             oc: RowCoord[row_rank],
         ) {var scale_factor, var scale_fn}:
             scale_fn(
@@ -1311,7 +1311,7 @@ fn rms_norm_fused_quantize_dynamic_scaled_fp8[
 
         # Emit (per-element): normalize, scale by gamma, quantize to FP8.
         @inline(.always)
-        fn write[
+        def write[
             width: Int
         ](tile: SIMD[in_dtype, width], idx: RowCoord[row_rank]) {
             var gamma,

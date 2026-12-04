@@ -25,16 +25,16 @@ struct Element(Comparable, ImplicitlyCopyable):
     var c: UInt32
     var v: Float32
 
-    fn __lt__(self, other: Self) -> Bool:
+    def __lt__(self, other: Self) -> Bool:
         if self.c != other.c:
             return self.c < other.c
         return self.r < other.r
 
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self.c == other.c and self.r == other.r
 
 
-fn spmv_csc_kernel(
+def spmv_csc_kernel(
     cscMatrix: CSCMatrix,
     x: UnsafePointer[Float32, ImmutAnyOrigin],
     y: UnsafePointer[Float32, MutAnyOrigin],
@@ -50,7 +50,7 @@ fn spmv_csc_kernel(
             _ = Atomic.fetch_add(y + Int(row), inValue * val)
 
 
-fn main() raises:
+def main() raises:
     var rows = 1024
     var cols = 1024
     var sparsity: Float32 = 0.9

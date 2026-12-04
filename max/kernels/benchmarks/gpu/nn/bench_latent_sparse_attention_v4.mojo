@@ -58,7 +58,7 @@ comptime bf16 = DType.bfloat16
 comptime f32 = DType.float32
 
 
-fn _collection[
+def _collection[
     page: Int
 ](
     blocks: DeviceBuffer[bf16],
@@ -110,13 +110,13 @@ fn _collection[
     )
 
 
-fn _fill_randn(ctx: DeviceContext, buf: DeviceBuffer[bf16], n: Int) raises:
+def _fill_randn(ctx: DeviceContext, buf: DeviceBuffer[bf16], n: Int) raises:
     with buf.map_to_host() as h:
         for i in range(n):
             h[i] = Float32(randn_float64()).cast[bf16]()
 
 
-fn _paged_lut(
+def _paged_lut(
     ctx: DeviceContext, batch: Int, pages_per_seq: Int
 ) raises -> DeviceBuffer[DType.uint32]:
     # Pages mapped in reverse so consecutive keys are not physically adjacent.
@@ -128,7 +128,7 @@ fn _paged_lut(
     return lut
 
 
-fn run_shape[
+def run_shape[
     num_heads: Int
 ](
     ctx: DeviceContext,
@@ -278,7 +278,7 @@ fn run_shape[
     ]
 
     @inline(.always)
-    fn launch_slow(
+    def launch_slow(
         launch_ctx: DeviceContext,
     ) raises {
         imm op_slow,
@@ -318,7 +318,7 @@ fn run_shape[
         )
 
     @inline(.always)
-    fn launch_pbf16(
+    def launch_pbf16(
         launch_ctx: DeviceContext,
     ) raises {
         imm op_pbf16,
@@ -358,7 +358,7 @@ fn run_shape[
         )
 
     @inline(.always)
-    fn launch_fast(
+    def launch_fast(
         launch_ctx: DeviceContext,
     ) raises {
         imm out_tt,
@@ -375,7 +375,7 @@ fn run_shape[
         )
 
     @inline(.always)
-    fn launch_nosplit(
+    def launch_nosplit(
         launch_ctx: DeviceContext,
     ) raises {
         imm out_nosplit_tt,
@@ -443,19 +443,19 @@ fn run_shape[
         )
 
     @inline(.always)
-    fn bench_slow(mut b: Bencher) raises {imm}:
+    def bench_slow(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, launch_slow, ctx)
 
     @inline(.always)
-    fn bench_fast(mut b: Bencher) raises {imm}:
+    def bench_fast(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, launch_fast, ctx)
 
     @inline(.always)
-    fn bench_nosplit(mut b: Bencher) raises {imm}:
+    def bench_nosplit(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, launch_nosplit, ctx)
 
     @inline(.always)
-    fn bench_pbf16(mut b: Bencher) raises {imm}:
+    def bench_pbf16(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, launch_pbf16, ctx)
 
     m.bench_function(bench_slow, BenchId(String("slow ", tag)))
@@ -479,7 +479,7 @@ fn run_shape[
     _ = out_pbf16^
 
 
-fn run_heads[
+def run_heads[
     num_heads: Int
 ](ctx: DeviceContext, mut m: Bench, only: Int, base: Int) raises:
     # The four census shapes of the feasibility bench, at c1, plus the two
@@ -502,7 +502,7 @@ fn run_heads[
         run_shape[num_heads](ctx, m, 8, 8192, 512, 512, 2048)
 
 
-fn main() raises:
+def main() raises:
     var only = arg_parse("case", -1)
     var m = Bench()
     with DeviceContext() as ctx:

@@ -74,7 +74,7 @@ comptime _TAP_LANES[WIDTH: Int] = Int(next_power_of_two(WIDTH))
 
 
 @inline(.always)
-fn _apply_silu[
+def _apply_silu[
     output_dtype: DType, width: Int = 1
 ](out_val: SIMD[output_dtype, width], silu_activation: Bool) -> SIMD[
     output_dtype, width
@@ -115,7 +115,7 @@ fn _apply_silu[
 
 
 @inline(.always)
-fn _channel_weights[
+def _channel_weights[
     weight_dtype: DType,
     WIDTH: Int,
     weight_LT: TensorLayout,
@@ -150,7 +150,7 @@ fn _channel_weights[
 
 
 @inline(.always)
-fn _use_initial_state(
+def _use_initial_state(
     has_initial_state: TileTensor[DType.bool, ...],
     conv_states: TileTensor[...],
     b: Int,
@@ -167,7 +167,7 @@ fn _use_initial_state(
 
 
 @inline(.always)
-fn _write_state(update_state: TileTensor[DType.bool, ...], b: Int) -> Bool:
+def _write_state(update_state: TileTensor[DType.bool, ...], b: Int) -> Bool:
     """Whether sequence `b` writes its new window back to `conv_states`.
 
     An empty `update_state` means every sequence does. Unlike an empty
@@ -179,7 +179,7 @@ fn _write_state(update_state: TileTensor[DType.bool, ...], b: Int) -> Bool:
 
 
 @inline(.always)
-fn _cache_slot[
+def _cache_slot[
     SlotFn: ImplicitlyCopyable
     & RegisterPassable
     & def[width: Int, alignment: Int](Int) -> SIMD[.uint32, width],
@@ -285,14 +285,14 @@ struct VarlenConvIO[
     ]
 
     @inline(.always)
-    fn dim(self) -> Int:
+    def dim(self) -> Int:
         """Returns the number of channels."""
         # `output` has the physical shape of `x`.
         comptime dim_axis = 1 if Self.channels_last else 0
         return Int(self.output.dim[dim_axis]())
 
     @inline(.always)
-    fn load_x[width: Int = 1](self, d: Int, s: Int) -> SIMD[Self.dtype, width]:
+    def load_x[width: Int = 1](self, d: Int, s: Int) -> SIMD[Self.dtype, width]:
         """Load `x[d:d + width, s]`: windowed history read of the input.
 
         Parameters:
@@ -310,7 +310,7 @@ struct VarlenConvIO[
             return self.x_fn[1, 1](d, s)
 
     @inline(.always)
-    fn load_weight(self, d: Int, w: Int) -> Scalar[Self.dtype]:
+    def load_weight(self, d: Int, w: Int) -> Scalar[Self.dtype]:
         """Load `weight[d, w]`: per-channel conv tap.
 
         Args:
@@ -320,7 +320,7 @@ struct VarlenConvIO[
         return self.weight.load[width=1]((d, w))
 
     @inline(.always)
-    fn load_bias[width: Int = 1](self, d: Int) -> SIMD[Self.dtype, width]:
+    def load_bias[width: Int = 1](self, d: Int) -> SIMD[Self.dtype, width]:
         """Load `bias[d:d + width]`, or zero when `bias` is empty.
 
         Parameters:
@@ -334,7 +334,7 @@ struct VarlenConvIO[
         return self.bias.load[width=width]((d,))
 
     @inline(.always)
-    fn store_out[
+    def store_out[
         width: Int = 1
     ](self, d: Int, s: Int, val: SIMD[Self.dtype, width]):
         """Store `output[d:d + width, s] = val`: convolution output.
@@ -359,7 +359,7 @@ struct VarlenConvIO[
 # ============================================================================
 
 
-fn causal_conv1d_varlen_states_cpu[
+def causal_conv1d_varlen_states_cpu[
     x_dtype: DType,
     cu_seqlens_dtype: DType,
     states_dtype: DType,
@@ -424,7 +424,7 @@ fn causal_conv1d_varlen_states_cpu[
                 )
 
 
-fn causal_conv1d_varlen_fwd_cpu[
+def causal_conv1d_varlen_fwd_cpu[
     dtype: DType,
     XFn: ImplicitlyCopyable
     & RegisterPassable
@@ -552,7 +552,7 @@ fn causal_conv1d_varlen_fwd_cpu[
                     conv_states.store((slot, d, s), val)
 
 
-fn causal_conv1d_varlen_update_cpu[
+def causal_conv1d_varlen_update_cpu[
     x_dtype: DType,
     weight_dtype: DType,
     bias_dtype: DType,
@@ -705,7 +705,7 @@ fn causal_conv1d_varlen_update_cpu[
 # ============================================================================
 
 
-fn causal_conv1d_varlen_states_gpu[
+def causal_conv1d_varlen_states_gpu[
     x_dtype: DType,
     cu_seqlens_dtype: DType,
     states_dtype: DType,
@@ -805,7 +805,7 @@ comptime _FWD_MIN_CTAS = 12
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(_FWD_BLOCK_DIM))
 )
 @__llvm_metadata(`nvvm.minctasm`=SIMDLength(_FWD_MIN_CTAS))
-fn _causal_conv1d_varlen_fwd_kernel[
+def _causal_conv1d_varlen_fwd_kernel[
     dtype: DType,
     conv_states_dtype: DType,
     WIDTH: Int,
@@ -996,7 +996,7 @@ fn _causal_conv1d_varlen_fwd_kernel[
     # One U-output trip. The steady state calls this with U=UNROLL so the U
     # loads share no dependencies and can all be in flight; the tile remainder
     # reuses it with U=1.
-    fn _emit_chunk[U: Int](tile_off: Int) {mut win, imm}:
+    def _emit_chunk[U: Int](tile_off: Int) {mut win, imm}:
         var l0 = tile_start + tile_off
         var raw = Array[Vec, U](fill=Vec(0))
         comptime for u in range(U):
@@ -1044,7 +1044,7 @@ fn _causal_conv1d_varlen_fwd_kernel[
                 )
 
 
-fn causal_conv1d_varlen_fwd_gpu[
+def causal_conv1d_varlen_fwd_gpu[
     dtype: DType,
     conv_states_dtype: DType,
     weight_LT: TensorLayout,
@@ -1152,7 +1152,7 @@ fn causal_conv1d_varlen_fwd_gpu[
     var batch = Int(query_start_loc.dim[0]()) - 1
 
     @inline(.always)
-    fn launch[VEC: Int, SEQ_PER_ROW: Bool]() raises {imm}:
+    def launch[VEC: Int, SEQ_PER_ROW: Bool]() raises {imm}:
         comptime kernel = _causal_conv1d_varlen_fwd_kernel[
             dtype,
             conv_states_dtype,
@@ -1223,7 +1223,7 @@ fn causal_conv1d_varlen_fwd_gpu[
     launch[1, False]()
 
 
-fn causal_conv1d_varlen_update_gpu[
+def causal_conv1d_varlen_update_gpu[
     x_dtype: DType,
     weight_dtype: DType,
     bias_dtype: DType,

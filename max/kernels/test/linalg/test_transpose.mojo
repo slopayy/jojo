@@ -23,7 +23,7 @@ from std.utils.index import IndexList
 
 
 # CHECK-LABEL: test_transpose_4x4_tiletensor
-fn test_transpose_4x4_tiletensor():
+def test_transpose_4x4_tiletensor():
     print("== test_transpose_4x4_tiletensor")
 
     var matrix = stack_allocation[dtype=DType.int](row_major[4, 4]())
@@ -97,7 +97,7 @@ fn test_transpose_4x4_tiletensor():
 
 
 # CHECK-LABEL: test_transpose_8x8_tiletensor
-fn test_transpose_8x8_tiletensor():
+def test_transpose_8x8_tiletensor():
     print("== test_transpose_8x8_tiletensor")
 
     comptime num_rows: Int = 8
@@ -124,7 +124,7 @@ fn test_transpose_8x8_tiletensor():
 
 
 # CHECK-LABEL: test_transpose_16x16
-fn test_transpose_16x16_tiletensor():
+def test_transpose_16x16_tiletensor():
     print("== test_transpose_16x16_tiletensor")
 
     comptime num_rows: Int = 16
@@ -151,7 +151,7 @@ fn test_transpose_16x16_tiletensor():
 
 
 # CHECK-LABEL: test_transpose_2d_identity_tiletensor
-fn test_transpose_2d_identity_tiletensor() raises:
+def test_transpose_2d_identity_tiletensor() raises:
     print("== test_transpose_2d_identity_tiletensor")
 
     var input = stack_allocation[dtype=DType.int](row_major[3, 3]())
@@ -193,7 +193,7 @@ fn test_transpose_2d_identity_tiletensor() raises:
 
 
 # CHECK-LABEL: test_transpose_2d_tiletensor
-fn test_transpose_2d_tiletensor() raises:
+def test_transpose_2d_tiletensor() raises:
     print("== test_transpose_2d_tiletensor")
 
     var input = stack_allocation[dtype=DType.int](row_major[3, 3]())
@@ -235,7 +235,7 @@ fn test_transpose_2d_tiletensor() raises:
 
 
 # CHECK-LABEL: test_transpose_3d_identity_tiletensor
-fn test_transpose_3d_identity_tiletensor() raises:
+def test_transpose_3d_identity_tiletensor() raises:
     print("== test_transpose_3d_identity_tiletensor")
 
     var input = stack_allocation[dtype=DType.int](row_major[2, 2, 3]())
@@ -286,7 +286,7 @@ fn test_transpose_3d_identity_tiletensor() raises:
 
 
 # CHECK-LABEL: test_transpose_3d_tiletensor
-fn test_transpose_3d_tiletensor() raises:
+def test_transpose_3d_tiletensor() raises:
     print("== test_transpose_3d_tiletensor")
 
     var input = stack_allocation[dtype=DType.int](row_major[2, 2, 3]())
@@ -337,7 +337,7 @@ fn test_transpose_3d_tiletensor() raises:
 
 
 # CHECK-LABEL: test_transpose_si64_tiletensor
-fn test_transpose_si64_tiletensor() raises:
+def test_transpose_si64_tiletensor() raises:
     print("== test_transpose_si64_tiletensor")
 
     var input = stack_allocation[dtype=DType.int64](row_major[2, 2, 3]())
@@ -388,7 +388,7 @@ fn test_transpose_si64_tiletensor() raises:
 
 
 # CHECK-LABEL: test_simplify_perm
-fn test_simplify_perm():
+def test_simplify_perm():
     print("== test_simplify_perm")
     var perm = IndexList[4](0, 2, 3, 1)
     var shape = IndexList[4](8, 3, 200, 200)
@@ -513,7 +513,7 @@ fn test_simplify_perm():
 
 
 # CHECK-LABEL: test_transpose_4x4
-fn test_transpose_4x4():
+def test_transpose_4x4():
     print("== test_transpose_4x4")
 
     var matrix = stack_allocation[dtype=DType.int](row_major[4, 4]())
@@ -587,7 +587,7 @@ fn test_transpose_4x4():
 
 
 # CHECK-LABEL: test_transpose_8x8
-fn test_transpose_8x8():
+def test_transpose_8x8():
     print("== test_transpose_8x8")
 
     comptime num_rows: Int = 8
@@ -614,7 +614,7 @@ fn test_transpose_8x8():
 
 
 # CHECK-LABEL: test_transpose_16x16
-fn test_transpose_16x16():
+def test_transpose_16x16():
     print("== test_transpose_16x16")
 
     comptime num_rows: Int = 16
@@ -640,7 +640,7 @@ fn test_transpose_16x16():
                 print("Transpose 16x16 failed")
 
 
-fn main() raises:
+def main() raises:
     test_transpose_4x4_tiletensor()
     test_transpose_8x8_tiletensor()
     test_transpose_16x16_tiletensor()

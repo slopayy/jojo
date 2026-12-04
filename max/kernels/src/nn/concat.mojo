@@ -66,14 +66,14 @@ has launched. `width` and `alignment` have no defaults.
 
 
 @inline(.always)
-fn _no_epilogue_body[
+def _no_epilogue_body[
     c_type: DType, width: SIMDLength, *, alignment: Int
 ](coords: Coord, val: SIMD[c_type, width]):
     pass
 
 
 @inline(.always)
-fn _as_epilogue_fn[
+def _as_epilogue_fn[
     EpilogueFnType: ElementwiseEpilogueFn
 ](epilogue_fn: EpilogueFnType) -> EpilogueFnType:
     """Binds a parametric function to its `ElementwiseEpilogueFn` closure type.
@@ -99,7 +99,7 @@ comptime _no_epilogue = _as_epilogue_fn(_no_epilogue_body)
 
 
 @inline(.always)
-fn preferred_simd_width[dtype: DType]() -> Int:
+def preferred_simd_width[dtype: DType]() -> Int:
     """SIMD scalar count for fused GPU concat vectorization.
 
     Uses 32-byte global loads on ``sm_100a``; otherwise the target's native
@@ -122,7 +122,7 @@ fn preferred_simd_width[dtype: DType]() -> Int:
 
 
 @inline(.always)
-fn memcpy_or_fuse[
+def memcpy_or_fuse[
     EpilogueFnType: ElementwiseEpilogueFn,
     //,
     rank: Int,
@@ -184,7 +184,7 @@ fn memcpy_or_fuse[
         )
 
         @inline(.always)
-        fn epilogue_wrapper[
+        def epilogue_wrapper[
             simd_width: Int, alignment: Int = 1
         ](index: Coord) {var}:
             var load = input.load[width=simd_width, alignment=1](index)
@@ -214,11 +214,11 @@ struct _Span(TrivialRegisterPassable):
     var end: Int
 
     @inline(.nodebug)
-    fn empty(self) -> Bool:
+    def empty(self) -> Bool:
         return not (self.start < self.end)
 
     @inline(.nodebug)
-    fn intersect(self, other: Self) -> Self:
+    def intersect(self, other: Self) -> Self:
         return Self(max(self.start, other.start), min(self.end, other.end))
 
 
@@ -232,7 +232,7 @@ struct _CanonicallyReshapedBuffer[mut: Bool, //, origin: Origin[mut=mut]](
     var c: Int
 
 
-fn _canonical_reshape[
+def _canonical_reshape[
     dtype: DType
 ](
     buf: TileTensor[dtype, address_space=.GENERIC, ...],
@@ -245,7 +245,7 @@ fn _canonical_reshape[
     return _CanonicallyReshapedBuffer(buf.ptr.unsafe_bitcast[Int8](), h, w, c)
 
 
-fn _canonical_reshape_output[
+def _canonical_reshape_output[
     input_origin: ImmOrigin,
     InputLayoutType: TensorLayout,
     //,
@@ -267,7 +267,7 @@ fn _canonical_reshape_output[
     )
 
 
-fn _concat_parallel[
+def _concat_parallel[
     input_origin: ImmOrigin,
     InputLayoutType: TensorLayout,
     EpilogueFnType: ElementwiseEpilogueFn,
@@ -298,7 +298,7 @@ fn _concat_parallel[
     comptime parallel_chunk_size = 64 * KB  # TODO autotune
     var num_chunks = ceildiv(total_output_bytes, parallel_chunk_size)
 
-    fn do_chunk(
+    def do_chunk(
         chunk_index: Int,
     ) raises {
         var total_output_bytes,
@@ -425,7 +425,7 @@ fn _concat_parallel[
 
 
 @inline(.always)
-fn _concat[
+def _concat[
     input_origin: ImmOrigin,
     InputLayoutType: TensorLayout,
     EpilogueFnType: ElementwiseEpilogueFn,
@@ -490,7 +490,7 @@ fn _concat[
 
 
 @inline(.always)
-fn _concat_inner[
+def _concat_inner[
     input_origin: ImmOrigin,
     InputLayoutType: TensorLayout,
     EpilogueFnType: ElementwiseEpilogueFn,
@@ -519,7 +519,7 @@ fn _concat_inner[
 
 
 @inline(.always)
-fn _check_input_consistency[
+def _check_input_consistency[
     input_origin: ImmOrigin,
     InputLayoutType: TensorLayout,
     //,
@@ -537,7 +537,7 @@ fn _check_input_consistency[
 
 
 @inline(.always)
-fn _concat_serial[
+def _concat_serial[
     input_origin: ImmOrigin,
     InputLayoutType: TensorLayout,
     EpilogueFnType: ElementwiseEpilogueFn,
@@ -568,7 +568,7 @@ fn _concat_serial[
 
 
 @inline(.always)
-fn _concat_cpu[
+def _concat_cpu[
     input_origin: ImmOrigin,
     InputLayoutType: TensorLayout,
     EpilogueFnType: ElementwiseEpilogueFn,
@@ -585,7 +585,7 @@ fn _concat_cpu[
     _check_input_consistency[dtype](axis, inputs)
 
     @inline(.always)
-    fn dispatch_serial(unused_thread_idx: Int) raises {imm}:
+    def dispatch_serial(unused_thread_idx: Int) raises {imm}:
         _concat_serial[dtype, has_epilogue](output, axis, inputs, epilogue_fn)
 
     comptime KB = 1024
@@ -604,7 +604,7 @@ fn _concat_cpu[
 
 
 @inline(.always)
-fn concat_shape[
+def concat_shape[
     input_origin: ImmOrigin,
     InputLayoutType: TensorLayout,
     //,
@@ -634,7 +634,7 @@ fn concat_shape[
     var normalized_axis = normalize_neg_index(axis, InputLayoutType.rank)
 
     @inline(.always)
-    fn shape_equal_ignore_axis(
+    def shape_equal_ignore_axis(
         s1: IndexList[InputLayoutType.rank],
         s2: IndexList[InputLayoutType.rank],
     ) {imm} -> Bool:
@@ -668,7 +668,7 @@ fn concat_shape[
 
 
 @inline(.always)
-fn concat[
+def concat[
     input_origin: ImmOrigin,
     InputLayoutType: TensorLayout,
     //,
@@ -706,7 +706,7 @@ fn concat[
 
 
 @inline(.always)
-fn concat[
+def concat[
     input_origin: ImmOrigin,
     InputLayoutType: TensorLayout,
     EpilogueFnType: ElementwiseEpilogueFn,
@@ -750,7 +750,7 @@ fn concat[
 
 
 @inline(.always)
-fn _concat_impl[
+def _concat_impl[
     input_origin: ImmOrigin,
     InputLayoutType: TensorLayout,
     EpilogueFnType: ElementwiseEpilogueFn,
@@ -809,7 +809,7 @@ fn _concat_impl[
 
 
 @__name(t"concat_gpu_flat_{dtype}_ax{axis}_w{vec_width}")
-fn _concat_gpu_flat_kernel[
+def _concat_gpu_flat_kernel[
     OutputLayoutType: TensorLayout,
     output_origin: MutOrigin,
     OutputEngine: TensorEngine,
@@ -877,7 +877,7 @@ fn _concat_gpu_flat_kernel[
 
 
 @__name(t"concat_inner_most_single_dim_{dtype}")
-fn _concat_inner_most_single_dim[
+def _concat_inner_most_single_dim[
     OutputLayoutType: TensorLayout,
     output_origin: MutOrigin,
     OutputEngine: TensorEngine,
@@ -933,7 +933,7 @@ fn _concat_inner_most_single_dim[
 
 
 @inline(.always)
-fn _concat_gpu_elementwise[
+def _concat_gpu_elementwise[
     input_origin: ImmOrigin,
     InputLayoutType: TensorLayout,
     InputEngine: TensorEngine,
@@ -961,7 +961,7 @@ fn _concat_gpu_elementwise[
 
 
 @inline(.always)
-fn _concat_gpu_elementwise[
+def _concat_gpu_elementwise[
     input_origin: ImmOrigin,
     InputLayoutType: TensorLayout,
     InputEngine: TensorEngine,
@@ -996,7 +996,7 @@ fn _concat_gpu_elementwise[
         comptime _block_size = 256
 
         @inline(.always)
-        fn _launch_flat[_vw: Int]() raises {var}:
+        def _launch_flat[_vw: Int]() raises {var}:
             comptime kernel_fn = _concat_gpu_flat_kernel[
                 OutputLayoutType=output.LayoutType,
                 output_origin=output.origin,
@@ -1054,7 +1054,7 @@ fn _concat_gpu_elementwise[
     # pointers, so it reads garbage/zeros. Copy-capture brings the device
     # pointers into the closure.
     @inline(.always)
-    fn per_output_elem[
+    def per_output_elem[
         simd_width: Int, alignment: Int = 1
     ](out_index: Coord) {var}:
         var in_index = coord_to_index_list(out_index)
@@ -1094,7 +1094,7 @@ fn _concat_gpu_elementwise[
 
 
 @inline(.always)
-fn _concat_gpu[
+def _concat_gpu[
     input_origin: ImmOrigin,
     InputLayoutType: TensorLayout,
     InputEngine: TensorEngine,
@@ -1120,7 +1120,7 @@ fn _concat_gpu[
         outer_dims *= Int(inputs[0].dim(i))
 
     @inline(.always)
-    fn _concat_buffers_contiguously() raises {imm}:
+    def _concat_buffers_contiguously() raises {imm}:
         var input_size = 0
 
         comptime for i in range(num_inputs):
@@ -1189,7 +1189,7 @@ fn _concat_gpu[
 
 
 @inline(.always)
-fn _fused_concat_cpu[
+def _fused_concat_cpu[
     rank: Int,
     dtype: DType,
     InputFnType: ImplicitlyCopyable
@@ -1212,7 +1212,7 @@ fn _fused_concat_cpu[
         var input_shape = input_shapes[i]
 
         @inline(.always)
-        fn elementwise_wrapper[
+        def elementwise_wrapper[
             _width: Int, alignment: Int = 1
         ](indices: Coord) {var}:
             # `axis` is a runtime value, so shifting the concat dim needs an
@@ -1239,7 +1239,7 @@ fn _fused_concat_cpu[
 
 @inline(.always)
 @__name(t"fused_concat_inner_most_single_dim_{dtype}")
-fn _fused_concat_inner_most_single_dim[
+def _fused_concat_inner_most_single_dim[
     OutputLayoutType: TensorLayout,
     //,
     rank: Int,
@@ -1287,7 +1287,7 @@ fn _fused_concat_inner_most_single_dim[
 
 @inline(.always)
 @__name(t"fused_dual_concat_inner_most_single_dim_{dtype}")
-fn _fused_dual_concat_inner_most_single_dim[
+def _fused_dual_concat_inner_most_single_dim[
     OutputLayoutType0: TensorLayout,
     OutputLayoutType1: TensorLayout,
     //,
@@ -1358,7 +1358,7 @@ fn _fused_dual_concat_inner_most_single_dim[
 
 
 @inline(.always)
-fn _fused_dual_concat_gpu[
+def _fused_dual_concat_gpu[
     rank: Int,
     dtype: DType,
     InputFn0Type: ImplicitlyCopyable
@@ -1428,7 +1428,7 @@ fn _fused_dual_concat_gpu[
 
 
 @inline(.always)
-fn _fused_concat_gpu_elementwise[
+def _fused_concat_gpu_elementwise[
     axis: Int,
     rank: Int,
     dtype: DType,
@@ -1449,7 +1449,7 @@ fn _fused_concat_gpu_elementwise[
     comptime num_inputs = input_shapes.size
 
     @inline(.always)
-    fn per_output_elem[
+    def per_output_elem[
         simd_width: Int, alignment: Int = 1
     ](out_index: Coord) {var}:
         comptime assert out_index.rank == rank
@@ -1519,7 +1519,7 @@ fn _fused_concat_gpu_elementwise[
 
 
 @inline(.always)
-fn _fused_dual_concat_gpu_elementwise[
+def _fused_dual_concat_gpu_elementwise[
     axis: Int,
     rank: Int,
     dtype: DType,
@@ -1554,7 +1554,7 @@ fn _fused_dual_concat_gpu_elementwise[
     """
 
     @inline(.always)
-    fn per_output_elem_0[
+    def per_output_elem_0[
         simd_width: Int, alignment: Int = 1
     ](out_index: Coord) {var}:
         comptime assert out_index.rank == rank
@@ -1572,7 +1572,7 @@ fn _fused_dual_concat_gpu_elementwise[
             )
 
     @inline(.always)
-    fn per_output_elem_1[
+    def per_output_elem_1[
         simd_width: Int, alignment: Int = 1
     ](out_index: Coord) {var}:
         comptime assert out_index.rank == rank
@@ -1679,7 +1679,7 @@ fn _fused_dual_concat_gpu_elementwise[
 
 
 @inline(.always)
-fn _fused_concat_gpu[
+def _fused_concat_gpu[
     rank: Int,
     dtype: DType,
     InputFnType: ImplicitlyCopyable
@@ -1745,7 +1745,7 @@ fn _fused_concat_gpu[
 
 
 @inline(.always)
-fn _fused_dual_concat_gpu[
+def _fused_dual_concat_gpu[
     rank: Int,
     dtype: DType,
     InputFn0Type: ImplicitlyCopyable
@@ -1823,7 +1823,7 @@ fn _fused_dual_concat_gpu[
 
 
 @inline(.always)
-fn fused_concat[
+def fused_concat[
     dtype: DType,
     rank: Int,
     InputFnType: ImplicitlyCopyable

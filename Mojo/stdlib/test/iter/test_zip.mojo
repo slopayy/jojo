@@ -19,7 +19,7 @@ from std.testing import (
 )
 
 
-fn test_zip2() raises:
+def test_zip2() raises:
     var l = ["hey", "hi", "hello"]
     var l2 = [10, 20, 30]
     var it = zip(l, l2)
@@ -36,7 +36,7 @@ fn test_zip2() raises:
         _ = it.__next__()  # raises StopIteration
 
 
-fn test_zip_destructure() raises:
+def test_zip_destructure() raises:
     var l = ["hey", "hi", "hello"]
     var l2 = [10, 20, 30]
     var count = 0
@@ -46,7 +46,7 @@ fn test_zip_destructure() raises:
         count += 1
 
 
-fn test_zip3() raises:
+def test_zip3() raises:
     var l = ["hey", "hi", "hello"]
     var l2 = [10, 20, 30]
     var l3 = [100, 200, 300]
@@ -67,7 +67,7 @@ fn test_zip3() raises:
         _ = it.__next__()  # raises StopIteration
 
 
-fn test_zip4() raises:
+def test_zip4() raises:
     var l = ["hey", "hi", "hello"]
     var l2 = [10, 20, 30]
     var l3 = [100, 200, 300]
@@ -91,7 +91,7 @@ fn test_zip4() raises:
         _ = it.__next__()  # raises StopIteration
 
 
-fn test_zip_unequal_lengths() raises:
+def test_zip_unequal_lengths() raises:
     var l = ["hey", "hi", "hello"]
     var l2 = [10, 20]
     var it = zip(l, l2)
@@ -105,7 +105,7 @@ fn test_zip_unequal_lengths() raises:
         _ = it.__next__()  # raises StopIteration
 
 
-fn test_zip5() raises:
+def test_zip5() raises:
     var l1 = [1, 2]
     var l2 = [3, 4]
     var l3 = [5, 6]
@@ -128,7 +128,7 @@ fn test_zip5() raises:
         _ = it.__next__()  # raises StopIteration
 
 
-fn test_zip6_destructure() raises:
+def test_zip6_destructure() raises:
     var l1 = [1, 2]
     var l2 = [3, 4]
     var l3 = [5, 6]
@@ -147,7 +147,7 @@ fn test_zip6_destructure() raises:
     assert_equal(count, 2)
 
 
-fn test_zip_stop_iteration_destroys_partial_tuple() raises:
+def test_zip_stop_iteration_destroys_partial_tuple() raises:
     # Uses non-trivially-destructible `String` elements (heap-allocated) so
     # that failing to run destructors for partially-built tuples would leak
     # under ASAN. The shorter list stops first, so the first iterator
@@ -173,17 +173,17 @@ struct TestIter(ImplicitlyCopyable, Iterable, Iterator):
     var lower: Int
     var upper: Optional[Int]
 
-    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self.copy()
 
-    fn __next__(mut self) raises StopIteration -> Self.Element:
+    def __next__(mut self) raises StopIteration -> Self.Element:
         return 42
 
-    fn bounds(self) -> Tuple[Int, Optional[Int]]:
+    def bounds(self) -> Tuple[Int, Optional[Int]]:
         return (self.lower, self.upper)
 
 
-fn test_zip_bounds() raises:
+def test_zip_bounds() raises:
     # same size bounds
     var zipA = zip(TestIter(2, {2}), TestIter(2, {2}))
     assert_equal(zipA.bounds()[0], 2)
@@ -210,7 +210,7 @@ fn test_zip_bounds() raises:
     assert_false(Bool(zipD.bounds()[1]))
 
 
-fn test_zip2_owned() raises:
+def test_zip2_owned() raises:
     var la: List[String] = ["a", "b"]
     var lb: List[Int] = [1, 2]
     var it = zip(la^, lb^)
@@ -224,7 +224,7 @@ fn test_zip2_owned() raises:
         _ = next(it)
 
 
-fn test_zip3_owned() raises:
+def test_zip3_owned() raises:
     var la: List[Int] = [1, 2]
     var lb: List[Int] = [3, 4]
     var lc: List[Int] = [5, 6]
@@ -241,7 +241,7 @@ fn test_zip3_owned() raises:
         _ = next(it)
 
 
-fn test_zip4_owned() raises:
+def test_zip4_owned() raises:
     var la: List[Int] = [1, 2]
     var lb: List[Int] = [3, 4]
     var lc: List[Int] = [5, 6]
@@ -261,5 +261,5 @@ fn test_zip4_owned() raises:
         _ = next(it)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

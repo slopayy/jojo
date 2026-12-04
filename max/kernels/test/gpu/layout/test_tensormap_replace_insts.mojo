@@ -44,7 +44,7 @@ from std.utils.index import Index, IndexList
 
 
 @__llvm_arg_metadata(template_tma_tensormap, `nvvm.grid_constant`)
-fn test_tma_replace_global_addr_in_gmem_descriptor_kernel[
+def test_tma_replace_global_addr_in_gmem_descriptor_kernel[
     dtype: DType,
     num_of_tensormaps: Int,
     src_layout: MixedLayout,
@@ -95,7 +95,7 @@ fn test_tma_replace_global_addr_in_gmem_descriptor_kernel[
     copy_sram_to_dram[thread_layout](dst_tile, tile)
 
 
-fn test_tma_replace_global_addr_in_gmem_descriptor[
+def test_tma_replace_global_addr_in_gmem_descriptor[
     src_layout: MixedLayout,
 ](ctx: DeviceContext) raises:
     comptime M = type_of(src_layout).static_shape[0]
@@ -193,7 +193,7 @@ fn test_tma_replace_global_addr_in_gmem_descriptor[
 
 # Test loading a single 2d tile.
 @__llvm_arg_metadata(template_tma_tensormap, `nvvm.grid_constant`)
-fn test_tma_replace_global_addr_in_smem_descriptor_kernel[
+def test_tma_replace_global_addr_in_smem_descriptor_kernel[
     dtype: DType,
     num_of_tensormaps: Int,
     src_layout: MixedLayout,
@@ -264,7 +264,7 @@ fn test_tma_replace_global_addr_in_smem_descriptor_kernel[
     copy_sram_to_dram[thread_layout](dst_tile, tile)
 
 
-fn test_tma_replace_global_addr_in_smem_descriptor[
+def test_tma_replace_global_addr_in_smem_descriptor[
     src_layout: MixedLayout,
 ](ctx: DeviceContext) raises:
     comptime M = type_of(src_layout).static_shape[0]
@@ -360,7 +360,7 @@ fn test_tma_replace_global_addr_in_smem_descriptor[
 
 
 @__llvm_arg_metadata(template_tma_tensormap, `nvvm.grid_constant`)
-fn test_tma_replace_global_dim_in_smem_descriptor_kernel[
+def test_tma_replace_global_dim_in_smem_descriptor_kernel[
     dtype: DType,
     num_of_subtensors: Int,
     src_layout: MixedLayout,
@@ -449,7 +449,7 @@ fn test_tma_replace_global_dim_in_smem_descriptor_kernel[
     copy_sram_to_dram[row_major[tile_M, tile_N]()](dst_tile, tile)
 
 
-fn test_tma_replace_global_dim_in_smem_descriptor[
+def test_tma_replace_global_dim_in_smem_descriptor[
     dtype: DType,
     src_layout: MixedLayout,
     cta_tile_layout: MixedLayout,
@@ -570,7 +570,7 @@ fn test_tma_replace_global_dim_in_smem_descriptor[
     _ = dst^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         print("test_tma_replace_global_addr_in_gmem_descriptor")
         test_tma_replace_global_addr_in_gmem_descriptor[

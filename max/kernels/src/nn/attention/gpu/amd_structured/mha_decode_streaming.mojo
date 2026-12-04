@@ -36,7 +36,7 @@ from .mma import TiledMmaOp
 
 __extension Attention:
     @inline(.always)
-    fn mha_decode_streaming(
+    def mha_decode_streaming(
         mut self,
         exp_sum_ptr: UnsafePointer[
             Scalar[get_accum_type[Self.q_type]()], MutAnyOrigin

@@ -41,7 +41,7 @@ struct RawFileDescriptor(TrivialRegisterPassable, Writer):
     var value: c_int
     """The underlying value of the file descriptor."""
 
-    fn __init__(out self, value: c_int = 1):
+    def __init__(out self, value: c_int = 1):
         """Constructs the file descriptor from an integer.
 
         Args:
@@ -49,7 +49,7 @@ struct RawFileDescriptor(TrivialRegisterPassable, Writer):
         """
         self.value = value
 
-    fn __init__(out self, f: FileHandle):
+    def __init__(out self, f: FileHandle):
         """Constructs the file descriptor from a file handle.
 
         Args:
@@ -58,7 +58,7 @@ struct RawFileDescriptor(TrivialRegisterPassable, Writer):
         self.value = c_int(f._get_raw_fd())
 
     @inline(.always)
-    fn write_bytes(mut self, bytes: Span[Byte, _]):
+    def write_bytes(mut self, bytes: Span[Byte, _]):
         """
         Write a span of bytes to the file.
 
@@ -80,7 +80,7 @@ struct RawFileDescriptor(TrivialRegisterPassable, Writer):
             )
         assert written == len(bytes), "expected amount of bytes not written"
 
-    fn write_string(mut self, string: StringSlice):
+    def write_string(mut self, string: StringSlice):
         """
         Write a `StringSlice` to this `RawFileDescriptor`.
 
@@ -92,7 +92,7 @@ struct RawFileDescriptor(TrivialRegisterPassable, Writer):
         self.write_bytes(string.as_bytes())
 
     @inline(.always)
-    fn read_bytes(mut self, buffer: MutSpan[Byte, _]) raises -> Int:
+    def read_bytes(mut self, buffer: MutSpan[Byte, _]) raises -> Int:
         """Read a number of bytes from the file into a buffer.
 
         Args:
@@ -122,7 +122,7 @@ struct RawFileDescriptor(TrivialRegisterPassable, Writer):
             raise Error("Failed to read bytes.")
         return read
 
-    fn isatty(self) -> Bool:
+    def isatty(self) -> Bool:
         """Checks whether a file descriptor refers to a terminal.
 
         Returns `True` if the file descriptor is open and connected to a
@@ -148,7 +148,7 @@ struct RawFileDescriptor(TrivialRegisterPassable, Writer):
             return False
         return external_call["isatty", c_int](self.value) != 0
 
-    fn fchdir(self) raises:
+    def fchdir(self) raises:
         """Changes the current working directory to the one
            represented by this fd.
 

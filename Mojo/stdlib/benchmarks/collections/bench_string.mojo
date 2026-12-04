@@ -24,7 +24,7 @@ from std.benchmark import Bench, BenchConfig, Bencher, BenchId, black_box, keep
 # ===-----------------------------------------------------------------------===#
 # Benchmark Data
 # ===-----------------------------------------------------------------------===#
-fn make_string(length: Int, filename: String) -> String:
+def make_string(length: Int, filename: String) -> String:
     """Make a `String` made of items in the `./data` directory.
 
     Args:
@@ -66,9 +66,9 @@ struct BenchInput(ImplicitlyCopyable):
 # ===-----------------------------------------------------------------------===#
 # Benchmark string init
 # ===-----------------------------------------------------------------------===#
-fn bench_string_init(mut b: Bencher) raises:
+def bench_string_init(mut b: Bencher) raises:
     @inline(.always)
-    fn call_fn():
+    def call_fn():
         for _ in range(1000):
             var string = String()
             keep(string)
@@ -79,11 +79,11 @@ fn bench_string_init(mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark string count
 # ===-----------------------------------------------------------------------===#
-fn bench_string_count(mut b: Bencher, input: BenchInput) raises:
+def bench_string_count(mut b: Bencher, input: BenchInput) raises:
     var items = make_string(input.length, input.filename + ".txt")
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         var amnt = black_box(items).count(black_box(input.old))
         keep(amnt)
 
@@ -93,13 +93,13 @@ fn bench_string_count(mut b: Bencher, input: BenchInput) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark string split
 # ===-----------------------------------------------------------------------===#
-fn bench_string_split(mut b: Bencher, input: BenchInput) raises:
+def bench_string_split(mut b: Bencher, input: BenchInput) raises:
     var items = StringSlice(
         make_string(input.length, input.filename + ".txt")
     ).as_imm()
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         var res = _split[has_maxsplit=False](
             black_box(items), black_box(input.old), black_box(-1)
         )
@@ -108,13 +108,13 @@ fn bench_string_split(mut b: Bencher, input: BenchInput) raises:
     b.iter(call_fn)
 
 
-fn bench_string_split_none(mut b: Bencher, input: BenchInput) raises:
+def bench_string_split_none(mut b: Bencher, input: BenchInput) raises:
     var items = StringSlice(
         make_string(input.length, input.filename + ".txt")
     ).as_imm()
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         var res = _split[has_maxsplit=False](
             black_box(items), None, black_box(-1)
         )
@@ -126,7 +126,7 @@ fn bench_string_split_none(mut b: Bencher, input: BenchInput) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark string join
 # ===-----------------------------------------------------------------------===#
-fn bench_string_join[short: Bool](mut b: Bencher) raises:
+def bench_string_join[short: Bool](mut b: Bencher) raises:
     var count: Int
     comptime if short:
         count = 100
@@ -140,7 +140,7 @@ fn bench_string_join[short: Bool](mut b: Bencher) raises:
     var separator = String(",")
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         for _ in range(1_000):
             var res = black_box(separator).join(black_box(word_list))
             keep(res)
@@ -151,11 +151,11 @@ fn bench_string_join[short: Bool](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark string splitlines
 # ===-----------------------------------------------------------------------===#
-fn bench_string_splitlines(mut b: Bencher, input: BenchInput) raises:
+def bench_string_splitlines(mut b: Bencher, input: BenchInput) raises:
     var items = StringSlice(make_string(input.length, input.filename + ".txt"))
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         for _ in range(1_000_000 // input.length):
             var res = black_box(items).splitlines()
             keep(res)
@@ -166,11 +166,11 @@ fn bench_string_splitlines(mut b: Bencher, input: BenchInput) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark string lower
 # ===-----------------------------------------------------------------------===#
-fn bench_string_lower(mut b: Bencher, input: BenchInput) raises:
+def bench_string_lower(mut b: Bencher, input: BenchInput) raises:
     var items = make_string(input.length, input.filename + ".txt")
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         var res = black_box(items).lower()
         keep(res)
 
@@ -180,11 +180,11 @@ fn bench_string_lower(mut b: Bencher, input: BenchInput) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark string upper
 # ===-----------------------------------------------------------------------===#
-fn bench_string_upper(mut b: Bencher, input: BenchInput) raises:
+def bench_string_upper(mut b: Bencher, input: BenchInput) raises:
     var items = make_string(input.length, input.filename + ".txt")
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         var res = black_box(items).upper()
         keep(res)
 
@@ -194,11 +194,11 @@ fn bench_string_upper(mut b: Bencher, input: BenchInput) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark string replace
 # ===-----------------------------------------------------------------------===#
-fn bench_string_replace(mut b: Bencher, input: BenchInput) raises:
+def bench_string_replace(mut b: Bencher, input: BenchInput) raises:
     var items = make_string(input.length, input.filename + ".txt")
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         var res = black_box(items).replace(
             black_box(input.old), black_box(input.new)
         )
@@ -210,11 +210,11 @@ fn bench_string_replace(mut b: Bencher, input: BenchInput) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark string count_codepoints
 # ===-----------------------------------------------------------------------===#
-fn bench_string_count_codepoints(mut b: Bencher, input: BenchInput) raises:
+def bench_string_count_codepoints(mut b: Bencher, input: BenchInput) raises:
     var items = make_string(input.length, input.filename + ".txt")
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         var res = black_box(items).count_codepoints()
         keep(res)
 
@@ -224,11 +224,11 @@ fn bench_string_count_codepoints(mut b: Bencher, input: BenchInput) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark string find single
 # ===-----------------------------------------------------------------------===#
-fn bench_string_find_single(mut b: Bencher, input: BenchInput) raises:
+def bench_string_find_single(mut b: Bencher, input: BenchInput) raises:
     var items = make_string(input.length, input.filename + ".txt")
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         # this is to help with instability when measuring small strings
         for _ in range(10**6 // input.length):
             var res = black_box(items).find(
@@ -242,12 +242,12 @@ fn bench_string_find_single(mut b: Bencher, input: BenchInput) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark string find multiple
 # ===-----------------------------------------------------------------------===#
-fn bench_string_find_multiple(mut b: Bencher, input: BenchInput) raises:
+def bench_string_find_multiple(mut b: Bencher, input: BenchInput) raises:
     var items = make_string(input.length, input.filename + ".txt")
     var sequence = "ZZZZ"  # something that probably won't be there
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         # this is to help with instability when measuring small strings
         for _ in range(10**6 // input.length):
             var res = black_box(items).find(black_box(sequence))
@@ -259,12 +259,12 @@ fn bench_string_find_multiple(mut b: Bencher, input: BenchInput) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark string startswith
 # ===-----------------------------------------------------------------------===#
-fn bench_string_startswith(mut b: Bencher, input: BenchInput) raises:
+def bench_string_startswith(mut b: Bencher, input: BenchInput) raises:
     var items = make_string(input.length, input.filename + ".txt")
     var prefix = "ZZZZ"  # something that is not there
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         # this is to help with instability when measuring small strings
         for _ in range(10**6 // input.length):
             var res = black_box(items).startswith(black_box(prefix))
@@ -276,12 +276,12 @@ fn bench_string_startswith(mut b: Bencher, input: BenchInput) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark string endswith
 # ===-----------------------------------------------------------------------===#
-fn bench_string_endswith(mut b: Bencher, input: BenchInput) raises:
+def bench_string_endswith(mut b: Bencher, input: BenchInput) raises:
     var items = make_string(input.length, input.filename + ".txt")
     var suffix = "ZZZZ"  # something that is not there
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         # this is to help with instability when measuring small strings
         for _ in range(10**6 // input.length):
             var res = black_box(items).endswith(black_box(suffix))
@@ -293,11 +293,11 @@ fn bench_string_endswith(mut b: Bencher, input: BenchInput) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark string rjust
 # ===-----------------------------------------------------------------------===#
-fn bench_string_rjust(mut b: Bencher, input: BenchInput) raises:
+def bench_string_rjust(mut b: Bencher, input: BenchInput) raises:
     var items = make_string(input.length, input.filename + ".txt")
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         var res = black_box(items).ascii_rjust(black_box(input.length * 2))
         keep(res)
 
@@ -307,11 +307,11 @@ fn bench_string_rjust(mut b: Bencher, input: BenchInput) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark string mul
 # ===-----------------------------------------------------------------------===#
-fn bench_string_mul(mut b: Bencher, input: BenchInput) raises:
+def bench_string_mul(mut b: Bencher, input: BenchInput) raises:
     var items = make_string(input.length, input.filename + ".txt")
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         var res = StringSlice(black_box(items)) * black_box(4)
         keep(res)
 
@@ -321,11 +321,11 @@ fn bench_string_mul(mut b: Bencher, input: BenchInput) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark string _is_valid_utf8
 # ===-----------------------------------------------------------------------===#
-fn bench_string_is_valid_utf8(mut b: Bencher, input: BenchInput) raises:
+def bench_string_is_valid_utf8(mut b: Bencher, input: BenchInput) raises:
     var items = make_string(input.length, input.filename + ".html")
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         var res = _is_valid_utf8(black_box(items).as_bytes())
         keep(res)
 
@@ -335,7 +335,7 @@ fn bench_string_is_valid_utf8(mut b: Bencher, input: BenchInput) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark write_utf8
 # ===-----------------------------------------------------------------------===#
-fn bench_write_utf8(mut b: Bencher, input: BenchInput) raises:
+def bench_write_utf8(mut b: Bencher, input: BenchInput) raises:
     var items = make_string(input.length, input.filename + ".txt")
     var codepoints_iter = items.codepoints()
     # appending to a list to avoid paying the overhead of codepoint parsing
@@ -344,7 +344,7 @@ fn bench_write_utf8(mut b: Bencher, input: BenchInput) raises:
         codepoints.append(c)
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         var data = Array[Byte, 4](uninitialized=True)
         # this is to help with instability when measuring small strings
         for _ in range(10**6 // input.length):
@@ -360,7 +360,7 @@ fn bench_write_utf8(mut b: Bencher, input: BenchInput) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark string write
 # ===-----------------------------------------------------------------------===#
-fn bench_string_write[short: Bool](mut b: Bencher) raises:
+def bench_string_write[short: Bool](mut b: Bencher) raises:
     var items = make_string(1000, "UN_charter_EN.txt")
     # workaround for "allows writing to mem location ..."
     # even though I tried using an immutable StringSlice
@@ -370,7 +370,7 @@ fn bench_string_write[short: Bool](mut b: Bencher) raises:
     var items_5 = items.copy()
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         for _ in range(1_000_000):
             var res: String
 
@@ -402,15 +402,15 @@ fn bench_string_write[short: Bool](mut b: Bencher) raises:
 
 @fieldwise_init
 struct NullWriter(ImplicitlyCopyable, Writer):
-    fn write_string(mut self, string: StringSlice):
+    def write_string(mut self, string: StringSlice):
         keep(string)
 
 
-fn bench_string_repr(mut b: Bencher, input: BenchInput):
+def bench_string_repr(mut b: Bencher, input: BenchInput):
     var items = make_string(input.length, input.filename + ".txt")
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         # this is to help with instability when measuring small strings
         for _ in range(10**6 // input.length):
             var writer = NullWriter()
@@ -423,16 +423,16 @@ fn bench_string_repr(mut b: Bencher, input: BenchInput):
 # ===-----------------------------------------------------------------------===#
 # Benchmark Main
 # ===-----------------------------------------------------------------------===#
-fn _add_bench[
+def _add_bench[
     F: def(mut Bencher, BenchInput) raises -> None
 ](mut m: Bench, func: F, name: StaticString, input: BenchInput) raises:
-    fn bench(mut b: Bencher) raises {imm func, imm input}:
+    def bench(mut b: Bencher) raises {imm func, imm input}:
         func(b, input)
 
     m.bench_function(bench, BenchId(String(name, "[", input.length, "]")))
 
 
-fn main() raises:
+def main() raises:
     seed()
     var m = Bench(BenchConfig(num_repetitions=1))
     var filenames: List[StaticString] = [

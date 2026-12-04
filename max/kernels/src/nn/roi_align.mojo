@@ -29,14 +29,14 @@ struct Weighted2DPoint[dtype: DType](TrivialRegisterPassable):
     var x: Int
     var w: Scalar[Self.dtype]
 
-    fn __init__(out self, y: Int, x: Int, weight: Scalar[Self.dtype]):
+    def __init__(out self, y: Int, x: Int, weight: Scalar[Self.dtype]):
         self.y = y
         self.x = x
         self.w = weight
 
 
 @inline(.always)
-fn _bilinear_interpolate[
+def _bilinear_interpolate[
     dtype: DType
 ](
     ph: Int,
@@ -110,7 +110,7 @@ fn _bilinear_interpolate[
 
 
 @inline(.always)
-fn roi_align_nhwc[
+def roi_align_nhwc[
     dtype: DType,
     //,
     aligned: Bool,
@@ -209,14 +209,14 @@ fn roi_align_nhwc[
 
         # Pooling init/update/finalize functions parameterized by mode
         @inline(.always)
-        fn init_fn[dtype: DType]() -> Scalar[dtype]:
+        def init_fn[dtype: DType]() -> Scalar[dtype]:
             comptime if mode == "AVG":
                 return 0
             else:
                 return min_or_neg_inf[dtype]()
 
         @inline(.always)
-        fn update_fn[
+        def update_fn[
             dtype: DType
         ](a: Scalar[dtype], b: Scalar[dtype]) -> Scalar[dtype]:
             comptime if mode == "AVG":
@@ -225,7 +225,7 @@ fn roi_align_nhwc[
                 return max(a, b)
 
         @inline(.always)
-        fn reduce_fn[
+        def reduce_fn[
             dtype: DType
         ](a: Scalar[dtype], b: Scalar[dtype]) -> Scalar[dtype]:
             comptime if mode == "AVG":

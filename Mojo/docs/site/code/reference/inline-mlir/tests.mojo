@@ -270,10 +270,10 @@ struct MiniInt(Writable):
             pred=__mlir_attr.`#index.cmp_predicate<slt>`
         ](self._mlir_value, rhs._mlir_value)
 
-    fn to_int(self) -> Int:
+    def to_int(self) -> Int:
         return Int(mlir_value=self._mlir_value)
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(self.to_int())
 
 

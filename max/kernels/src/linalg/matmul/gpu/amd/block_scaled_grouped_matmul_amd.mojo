@@ -46,7 +46,7 @@ from .block_scaled_matmul_amd_preb import BlockScaledMatmulAMD_PreB
 from linalg.swiglu_activation import swiglu, swiglu_activation_type
 
 
-fn _validate_block_scaled_grouped_rows(
+def _validate_block_scaled_grouped_rows(
     c_rows: Int, a_rows: Int, a_scale_rows: Int
 ) raises:
     """Validates the token-row extents, the only dynamic grouped dimensions.
@@ -62,7 +62,7 @@ fn _validate_block_scaled_grouped_rows(
 
 
 @inline(.always)
-fn _waves_per_eu_attr[waves_per_eu: Int]() -> __mlir_type.`!kgen.string`:
+def _waves_per_eu_attr[waves_per_eu: Int]() -> __mlir_type.`!kgen.string`:
     # `amdgpu-waves-per-eu` "1,MAX" cap (avoids EU over-subscription); 0 => "1,8"
     # (CDNA4 max waves/SIMD) = non-binding default. Literal per branch: the LLVM
     # passthrough attr needs a StringLiteral, not a computed string.
@@ -138,7 +138,7 @@ struct PreShuffledBGroupedGEMM[
 
     @inline(.always)
     @staticmethod
-    fn to_swizzled_idx(linear_idx: Int) -> Int:
+    def to_swizzled_idx(linear_idx: Int) -> Int:
         comptime assert (
             Self.wg_per_xcd % Self.effective_xcd_stripe == 0
         ), "wg_per_xcd must be a multiple of xcd_stripe"
@@ -206,7 +206,7 @@ struct PreShuffledBGroupedGEMM[
     @__llvm_metadata(
         `llvm.amdgpu-waves-per-eu`=_waves_per_eu_attr[waves_per_eu]()
     )
-    fn persistent_kernel[
+    def persistent_kernel[
         BM: Int,
         BN: Int,
         BK_ELEMS: Int,
@@ -465,7 +465,7 @@ struct PreShuffledBGroupedGEMM[
     @__llvm_metadata(
         `llvm.amdgpu-waves-per-eu`=_waves_per_eu_attr[waves_per_eu]()
     )
-    fn kernel[
+    def kernel[
         BM: Int,
         BN: Int,
         BK_ELEMS: Int,
@@ -630,7 +630,7 @@ struct PreShuffledBGroupedGEMM[
     # --------------------------------------------------------------------- #
 
     @staticmethod
-    fn launch[
+    def launch[
         BM: Int,
         BN: Int,
         BK_ELEMS: Int,
@@ -855,7 +855,7 @@ struct PreShuffledBGroupedGEMM[
 @__name(
     t"mx_grouped_lb{(32 * matrix_format.bits_per_element()) // 8}{"" if matrix_format == b_matrix_format else "_w4a8"}_{out_dtype}_BM{BM}_BN{BN}_WM{WM}_WN{WN}_BK{BK_ELEMS}"
 )
-fn block_scaled_grouped_matmul_amd_kernel[
+def block_scaled_grouped_matmul_amd_kernel[
     BM: Int,
     BN: Int,
     BK_ELEMS: Int,
@@ -1030,7 +1030,7 @@ fn block_scaled_grouped_matmul_amd_kernel[
 # ===----------------------------------------------------------------------=== #
 
 
-fn block_scaled_grouped_matmul_amd[
+def block_scaled_grouped_matmul_amd[
     matrix_format: CDNA4F8F6F4MatrixFormat = CDNA4F8F6F4MatrixFormat.FLOAT4_E2M1,
     b_matrix_format: CDNA4F8F6F4MatrixFormat = matrix_format,
 ](
@@ -1135,7 +1135,7 @@ fn block_scaled_grouped_matmul_amd[
     )
 
 
-fn _launch_block_scaled_grouped[
+def _launch_block_scaled_grouped[
     BM: Int,
     BN: Int,
     BK_ELEMS: Int,
@@ -1282,7 +1282,7 @@ fn _launch_block_scaled_grouped[
     )
 
 
-fn block_scaled_grouped_matmul_amd_preb[
+def block_scaled_grouped_matmul_amd_preb[
     lane_bytes: Int = 0,
     fp6_format: Int = 0,
     fuse_swiglu_mxfp8: Bool = False,
@@ -1416,7 +1416,7 @@ fn block_scaled_grouped_matmul_amd_preb[
 
     # One launch per band; only the comptime config differs, so capture the
     # runtime args once and let each band be a single line.
-    fn run_kernel[
+    def run_kernel[
         BM: Int,
         BN: Int,
         BK: Int,

@@ -76,7 +76,7 @@ comptime APPLE_GROUPED_GEMV_MAX_TOKENS = 16
     t"apple_grouped_gemv_{a_type}_{b_type}_{c_type}_n{N}_k{K}_r{rows_per_sg}"
     t"_t{tokens_per_pass}_a{acc_width}"
 )
-fn grouped_gemv_kernel[
+def grouped_gemv_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -231,7 +231,7 @@ fn grouped_gemv_kernel[
 @__name(
     t"apple_grouped_matmul_mma_{a_type}_{b_type}_{c_type}_{linear_idx_type}"
 )
-fn grouped_matmul_mma_kernel[
+def grouped_matmul_mma_kernel[
     c_type: DType,
     a_type: DType,
     b_type: DType,
@@ -319,7 +319,7 @@ fn grouped_matmul_mma_kernel[
     var c_ptr = c.ptr
 
     @inline(.always)
-    fn group_epilogue_fn[
+    def group_epilogue_fn[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {
         var epilogue_fn, var compute_fn, var c_ptr, var a_start
@@ -371,7 +371,7 @@ comptime _GroupedMma[
 ]
 
 
-fn _assert_supported_types[c_type: DType, a_type: DType, b_type: DType]():
+def _assert_supported_types[c_type: DType, a_type: DType, b_type: DType]():
     # `b_type` is separate so a weight-only quantized B can join later; the
     # `use_x2` MMA configuration and the GEMV are validated for A == B only.
     comptime assert a_type == b_type and (
@@ -383,7 +383,7 @@ fn _assert_supported_types[c_type: DType, a_type: DType, b_type: DType]():
 
 
 @inline(.always)
-fn enqueue_apple_grouped_gemv[
+def enqueue_apple_grouped_gemv[
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
     ComputeFnType: ElementwiseComputeFn = type_of(no_compute_fn),
     //,
@@ -471,7 +471,7 @@ fn enqueue_apple_grouped_gemv[
 
 
 @inline(.always)
-fn enqueue_apple_grouped_mma[
+def enqueue_apple_grouped_mma[
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
     ComputeFnType: ElementwiseComputeFn = type_of(no_compute_fn),
     //,
@@ -580,7 +580,7 @@ fn enqueue_apple_grouped_mma[
 
 
 @inline(.always)
-fn enqueue_apple_grouped_matmul[
+def enqueue_apple_grouped_matmul[
     EpilogueFnType: ElementwiseEpilogueFn = type_of(no_epilogue_fn),
     ComputeFnType: ElementwiseComputeFn = type_of(no_compute_fn),
     //,

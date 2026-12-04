@@ -57,43 +57,43 @@ comptime FORWARD_BUDGET = 10
 comptime REVERSED_BUDGET = 8
 
 
-fn zero_based(data: Pointer[Float32, MutAnyOrigin], count: Int):
+def zero_based(data: Pointer[Float32, MutAnyOrigin], count: Int):
     for i in range(count):
         data[unsafe_offset=i] = data[unsafe_offset=i] + 1.0
 
 
-fn two_arg(data: Pointer[Float32, MutAnyOrigin], count: Int):
+def two_arg(data: Pointer[Float32, MutAnyOrigin], count: Int):
     for i in range(Int(thread_idx.x), count):
         data[unsafe_offset=i] = data[unsafe_offset=i] + 1.0
 
 
-fn grid_stride(data: Pointer[Float32, MutAnyOrigin], count: Int):
+def grid_stride(data: Pointer[Float32, MutAnyOrigin], count: Int):
     """The spelling almost every kernel's outer loop has."""
     for i in range(Int(thread_idx.x), count, Int(block_dim.x)):
         data[unsafe_offset=i] = data[unsafe_offset=i] + 1.0
 
 
-fn grid_stride_unsigned(data: Pointer[Float32, MutAnyOrigin], count: UInt):
+def grid_stride_unsigned(data: Pointer[Float32, MutAnyOrigin], count: UInt):
     for i in range(UInt(thread_idx.x), count, UInt(block_dim.x)):
         data[unsafe_offset=Int(i)] = data[unsafe_offset=Int(i)] + 1.0
 
 
-fn grid_stride_comptime_step(data: Pointer[Float32, MutAnyOrigin], count: Int):
+def grid_stride_comptime_step(data: Pointer[Float32, MutAnyOrigin], count: Int):
     for i in range(Int(thread_idx.x), count, 128):
         data[unsafe_offset=i] = data[unsafe_offset=i] + 1.0
 
 
-fn grid_stride_descending(data: Pointer[Float32, MutAnyOrigin], count: Int):
+def grid_stride_descending(data: Pointer[Float32, MutAnyOrigin], count: Int):
     for i in range(count - 1 - Int(thread_idx.x), -1, -Int(block_dim.x)):
         data[unsafe_offset=i] = data[unsafe_offset=i] + 1.0
 
 
-fn grid_stride_reversed(data: Pointer[Float32, MutAnyOrigin], count: Int):
+def grid_stride_reversed(data: Pointer[Float32, MutAnyOrigin], count: Int):
     for i in reversed(range(Int(thread_idx.x), count, Int(block_dim.x))):
         data[unsafe_offset=i] = data[unsafe_offset=i] + 1.0
 
 
-fn _innermost_loop_body(asm: String) raises -> String:
+def _innermost_loop_body(asm: String) raises -> String:
     """Returns the instructions between a backward branch and its label."""
     var lines = asm.split("\n")
     for i in range(len(lines)):
@@ -116,7 +116,7 @@ fn _innermost_loop_body(asm: String) raises -> String:
     raise Error("compiled kernel holds no loop")
 
 
-fn _instruction_count(body: String) -> Int:
+def _instruction_count(body: String) -> Int:
     var count = 0
     for line in body.split("\n"):
         # Labels, directives and comments are not instructions. Debug builds
@@ -132,14 +132,14 @@ fn _instruction_count(body: String) -> Int:
     return count
 
 
-fn _assert_absent(body: String, opcode: String, name: String) raises:
+def _assert_absent(body: String, opcode: String, name: String) raises:
     assert_false(
         opcode in body,
         String(name, ": loop body holds a `", opcode, "`\n", body),
     )
 
 
-fn _assert_tight_loop[
+def _assert_tight_loop[
     func_type: TrivialRegisterPassable,
     //,
     func: func_type,
@@ -165,7 +165,7 @@ fn _assert_tight_loop[
     _assert_absent(body, "mul", name)
 
 
-fn _assert_no_division[
+def _assert_no_division[
     func_type: TrivialRegisterPassable,
     //,
     func: func_type,
@@ -177,7 +177,7 @@ fn _assert_no_division[
     assert_false("rem." in asm, String(name, " takes a remainder:\n", asm))
 
 
-fn test_loops_stay_tight[target: CompilationTarget]() raises:
+def test_loops_stay_tight[target: CompilationTarget]() raises:
     _assert_tight_loop[zero_based, target=target]("zero_based")
     _assert_tight_loop[two_arg, target=target]("two_arg")
     _assert_tight_loop[grid_stride, target=target]("grid_stride")
@@ -195,7 +195,7 @@ fn test_loops_stay_tight[target: CompilationTarget]() raises:
     )
 
 
-fn test_signed_ranges_never_divide[target: CompilationTarget]() raises:
+def test_signed_ranges_never_divide[target: CompilationTarget]() raises:
     """Terminating on a comparison needs no division, so no forward form has one.
 
     Only the signed forms are held to that, though the unsigned one also has
@@ -216,7 +216,7 @@ fn test_signed_ranges_never_divide[target: CompilationTarget]() raises:
     )
 
 
-fn _amd_directive(asm: String, directive: String) raises -> Int:
+def _amd_directive(asm: String, directive: String) raises -> Int:
     var start = asm.find(directive)
     assert_true(start >= 0, String("no `", directive, "` in:\n", asm))
     var line_end = asm.find("\n", start)
@@ -224,7 +224,7 @@ fn _amd_directive(asm: String, directive: String) raises -> Int:
     return Int(String(line[byte = line.find(":") + 1 :].strip()))
 
 
-fn test_amd_register_pressure() raises:
+def test_amd_register_pressure() raises:
     """AMD reports its register use, which the loop's shape moves directly.
 
     The `select`-based cursor needed 9 VGPRs for this loop where the carried
@@ -246,7 +246,7 @@ fn test_amd_register_pressure() raises:
     assert_equal(_amd_directive(asm, ".sgpr_spill_count"), 0)
 
 
-fn main() raises:
+def main() raises:
     test_loops_stay_tight[CompilationTarget.from_gpu_arch["sm_90"]()]()
     test_loops_stay_tight[CompilationTarget.from_gpu_arch["sm_100a"]()]()
     test_signed_ranges_never_divide[

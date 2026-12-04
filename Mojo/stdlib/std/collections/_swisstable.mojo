@@ -52,7 +52,7 @@ comptime INITIAL_CAPACITY: Int = 16
 
 
 @inline(.always)
-fn h2(hash: UInt64) -> UInt8:
+def h2(hash: UInt64) -> UInt8:
     """Extract the top 7 bits of the hash as a fingerprint (0x00-0x7F).
 
     Args:
@@ -65,7 +65,7 @@ fn h2(hash: UInt64) -> UInt8:
 
 
 @inline(.always)
-fn is_occupied(ctrl: UInt8) -> Bool:
+def is_occupied(ctrl: UInt8) -> Bool:
     """Check if a control byte represents an occupied slot.
 
     Occupied slots have h2 values in range 0x00-0x7F (top bit clear).
@@ -96,7 +96,7 @@ struct Group(Copyable, Movable):
     var ctrl: SIMD[.uint8, GROUP_WIDTH]
 
     @inline(.always)
-    fn __init__(out self, ptr: Pointer[UInt8, _]):
+    def __init__(out self, ptr: Pointer[UInt8, _]):
         """Load a group of control bytes from memory.
 
         Args:
@@ -110,7 +110,7 @@ struct Group(Copyable, Movable):
     # comptime contexts (e.g., Dict used in `comptime` expressions).
 
     @inline(.always)
-    fn match_h2(self, h2_val: UInt8) -> UInt16:
+    def match_h2(self, h2_val: UInt8) -> UInt16:
         """Return a bitmask of slots matching the given h2 fingerprint.
 
         Args:
@@ -124,7 +124,7 @@ struct Group(Copyable, Movable):
         return pack_bits(self.ctrl.eq(SIMD[.uint8, GROUP_WIDTH](h2_val)))
 
     @inline(.always)
-    fn match_empty(self) -> UInt16:
+    def match_empty(self) -> UInt16:
         """Return a bitmask of empty slots.
 
         Returns:
@@ -135,7 +135,7 @@ struct Group(Copyable, Movable):
         return pack_bits(self.ctrl.eq(SIMD[.uint8, GROUP_WIDTH](CTRL_EMPTY)))
 
     @inline(.always)
-    fn match_empty_or_deleted(self) -> UInt16:
+    def match_empty_or_deleted(self) -> UInt16:
         """Return a bitmask of empty or deleted slots.
 
         Both EMPTY (0xFF) and DELETED (0x80) have the top bit set,
@@ -154,7 +154,7 @@ struct Group(Copyable, Movable):
         return pack_bits(self.ctrl.ge(SIMD[.uint8, GROUP_WIDTH](CTRL_DELETED)))
 
     @inline(.always)
-    fn convert_special_to_empty_and_full_to_deleted(
+    def convert_special_to_empty_and_full_to_deleted(
         self,
     ) -> SIMD[.uint8, GROUP_WIDTH]:
         """Convert ctrl bytes for in-place rehash preparation.
@@ -183,7 +183,7 @@ struct Group(Copyable, Movable):
 
     @staticmethod
     @inline(.always)
-    fn _scalar_match(ctrl: SIMD[.uint8, GROUP_WIDTH], target: UInt8) -> UInt16:
+    def _scalar_match(ctrl: SIMD[.uint8, GROUP_WIDTH], target: UInt8) -> UInt16:
         """Scalar fallback for compile-time evaluation.
 
         Args:
@@ -237,7 +237,7 @@ struct SwissTableEntry[
     var value: Self.V
     """The value associated with the key."""
 
-    fn __init__(out self, var key: Self.K, var value: Self.V):
+    def __init__(out self, var key: Self.K, var value: Self.V):
         """Create an entry from a key and value, computing the hash.
 
         Args:
@@ -249,7 +249,7 @@ struct SwissTableEntry[
         self.value = value^
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self, var key: Self.K, var value: Self.V, *, unsafe_hash: UInt64
     ):
         """Create an entry from a key and value using a caller-provided hash.
@@ -267,7 +267,7 @@ struct SwissTableEntry[
         self.key = key^
         self.value = value^
 
-    fn deinit_with(
+    def deinit_with(
         deinit self, deinit_func: Some[def(var Self.K, var Self.V)]
     ):
         """Deinitializes the entry's key and value using a caller-provided closure.
@@ -277,7 +277,7 @@ struct SwissTableEntry[
         """
         deinit_func(self.key^, self.value^)
 
-    fn reap_key(
+    def reap_key(
         deinit self,
     ) -> Self.K where conforms_to(Self.V, Deinitable):
         """Take the key from an owned entry, discarding hash and value.
@@ -290,7 +290,7 @@ struct SwissTableEntry[
         """
         return self.key^
 
-    fn reap_value(
+    def reap_value(
         deinit self,
     ) -> Self.V where conforms_to(Self.K, Deinitable):
         """Take the value from an owned entry.
@@ -364,7 +364,7 @@ struct SwissTable[
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         """Initialize an empty Swiss Table."""
         self._capacity = 0
         self._ctrl = type_of(self._ctrl).unsafe_dangling()
@@ -373,7 +373,7 @@ struct SwissTable[
         self._growth_left = 0
 
     @inline(.always)
-    fn __init__(out self, *, capacity: Int):
+    def __init__(out self, *, capacity: Int):
         """Initialize an empty Swiss Table with a pre-reserved capacity.
 
         The capacity is defined by `next_power_of_two(ceildiv(capacity * 8, 7))`
@@ -401,7 +401,7 @@ struct SwissTable[
         self._len = 0
         self._growth_left = self._capacity * 7 // 8
 
-    fn __init__(
+    def __init__(
         out self, *, copy: Self
     ) where conforms_to(Self.K, Copyable) and conforms_to(Self.V, Copyable):
         """Copy an existing Swiss Table.
@@ -437,7 +437,7 @@ struct SwissTable[
                     copy=(copy._slots.unsafe_offset(i))[]
                 )
 
-    fn __deinit__(
+    def __deinit__(
         deinit self,
     ) where conforms_to(Self.K, Deinitable) and conforms_to(Self.V, Deinitable):
         """Destroy all entries and free memory.
@@ -450,7 +450,7 @@ struct SwissTable[
         self._delete_occupied_entries()
         self^._deallocate_storage()
 
-    fn deinit_with(
+    def deinit_with(
         var self, deinit_func: Some[def(var Self.K, var Self.V)], /
     ):
         """Deinitializes all entries with a caller-provided closure, then free memory.
@@ -464,7 +464,7 @@ struct SwissTable[
         self._delete_occupied_entries_with(deinit_func)
         self^._deallocate_storage()
 
-    fn _deallocate_storage(deinit self):
+    def _deallocate_storage(deinit self):
         """Free the control and slot arrays without touching entry contents.
 
         The caller must have already destroyed or moved out every occupied
@@ -483,7 +483,7 @@ struct SwissTable[
             )
 
     @inline(.always)
-    fn _delete_occupied_entries(
+    def _delete_occupied_entries(
         mut self,
     ) where conforms_to(Self.K, Deinitable) and conforms_to(Self.V, Deinitable):
         """Run destructors on every occupied slot.
@@ -507,7 +507,7 @@ struct SwissTable[
                     (self._slots.unsafe_offset(i)).unsafe_deinit_pointee()
 
     @inline(.always)
-    fn _delete_occupied_entries_with(
+    def _delete_occupied_entries_with(
         mut self, destroy_func: Some[def(var Self.K, var Self.V)]
     ):
         """Destroy every occupied slot using a caller-provided closure.
@@ -525,7 +525,7 @@ struct SwissTable[
     # ===-------------------------------------------------------------------===#
 
     @inline(.always)
-    fn set_ctrl(mut self, index: Int, value: UInt8):
+    def set_ctrl(mut self, index: Int, value: UInt8):
         """Set a control byte, maintaining the mirror for wrap-around SIMD loads.
 
         Args:
@@ -538,7 +538,7 @@ struct SwissTable[
             self._ctrl[unsafe_offset=self._capacity + index] = value
 
     @inline(.always)
-    fn find_slot(self, hash: UInt64, key: Self.K) -> Tuple[Bool, Int]:
+    def find_slot(self, hash: UInt64, key: Self.K) -> Tuple[Bool, Int]:
         """Find a slot matching the given key, or the first EMPTY slot.
 
         This does NOT return DELETED slots for insertion. This is required
@@ -562,7 +562,7 @@ struct SwissTable[
         )
 
     @inline(.always)
-    fn find_slot_matching(
+    def find_slot_matching(
         self, hash: UInt64, key_matches: Some[def(Self.K) -> Bool]
     ) -> Tuple[Bool, Int]:
         """Find a slot whose stored key satisfies `key_matches`.
@@ -614,7 +614,7 @@ struct SwissTable[
             pos = (pos + GROUP_WIDTH) & (self._capacity - 1)
 
     @inline(.always)
-    fn find_slot_or_deleted(
+    def find_slot_or_deleted(
         self, hash: UInt64, key: Self.K
     ) -> Tuple[Bool, Int]:
         """Find a slot matching the given key, or the first EMPTY or DELETED slot.
@@ -681,7 +681,7 @@ struct SwissTable[
             pos = (pos + GROUP_WIDTH) & (self._capacity - 1)
 
     @inline(.always)
-    fn find_empty_slot(self, hash: UInt64) -> Int:
+    def find_empty_slot(self, hash: UInt64) -> Int:
         """Find the first EMPTY or DELETED slot for the given hash.
 
         Used during resize and in-place rehash when the key is known to
@@ -703,7 +703,7 @@ struct SwissTable[
                 return (pos + bit) & (self._capacity - 1)
             pos = (pos + GROUP_WIDTH) & (self._capacity - 1)
 
-    fn clear(
+    def clear(
         mut self,
     ) where conforms_to(Self.K, Deinitable) and conforms_to(Self.V, Deinitable):
         """Remove all elements, destroying occupied entries.
@@ -721,7 +721,7 @@ struct SwissTable[
         self._len = 0
         self._growth_left = self._capacity * 7 // 8
 
-    fn clear_with(mut self, destroy_func: Some[def(var Self.K, var Self.V)]):
+    def clear_with(mut self, destroy_func: Some[def(var Self.K, var Self.V)]):
         """Remove all elements, disposing each entry with a caller closure.
 
         The closure counterpart of `clear`: it hands each entry's key and value
@@ -739,7 +739,7 @@ struct SwissTable[
         self._len = 0
         self._growth_left = self._capacity * 7 // 8
 
-    fn needs_resize(self) -> Bool:
+    def needs_resize(self) -> Bool:
         """Check whether the table needs a resize.
 
         Returns:
@@ -747,7 +747,7 @@ struct SwissTable[
         """
         return self._growth_left <= 0
 
-    fn is_sparse(self) -> Bool:
+    def is_sparse(self) -> Bool:
         """Check whether the table is sparse enough for in-place rehash.
 
         Returns:
@@ -756,7 +756,7 @@ struct SwissTable[
         return self._len <= self._capacity * 7 // 16
 
     @inline(.never)
-    fn resize(mut self, new_capacity: Int) -> List[Tuple[Int, Int]]:
+    def resize(mut self, new_capacity: Int) -> List[Tuple[Int, Int]]:
         """Double the table capacity and rehash all entries.
 
         Returns a list of (old_slot, new_slot) mappings so the caller can
@@ -808,7 +808,7 @@ struct SwissTable[
         return relocations^
 
     @inline(.never)
-    fn rehash_in_place(mut self) -> Allocation[Int32]:
+    def rehash_in_place(mut self) -> Allocation[Int32]:
         """Rehash in place without changing capacity (Abseil's drop-deletes).
 
         Reclaims DELETED tombstones by moving all entries to their ideal

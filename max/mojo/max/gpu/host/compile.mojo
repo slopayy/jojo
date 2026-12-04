@@ -26,12 +26,12 @@ from std._gpu.host import get_gpu_target
 
 
 @inline(.nodebug)
-fn _cross_compilation() -> Bool:
+def _cross_compilation() -> Bool:
     return __mlir_attr.`#kgen.param.expr<cross_compilation> : i1`
 
 
 @inline(.always)
-fn _compile_code[
+def _compile_code[
     func_type: TrivialRegisterPassable,
     //,
     func: func_type,
@@ -57,7 +57,7 @@ fn _compile_code[
 
 
 @inline(.never)
-fn _to_sass[
+def _to_sass[
     target: CompilationTarget = CompilationTarget.default_accelerator()
 ](asm: String, *, nvdisasm_opts: String = "") raises -> String:
     comptime nvdisasm_path = Path("/usr/local/cuda/bin/nvdisasm")
@@ -83,7 +83,7 @@ fn _to_sass[
 
 
 @inline(.never)
-fn _ptxas_compile[
+def _ptxas_compile[
     target: CompilationTarget = CompilationTarget.default_accelerator()
 ](
     asm: String, *, options: String = "", output_file: Optional[Path] = None

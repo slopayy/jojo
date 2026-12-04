@@ -39,8 +39,9 @@ bool M::Filesystem::isMojoBinaryPackagePath(const std::filesystem::path &path) {
 
 bool M::Filesystem::isMojoSourceFile(const std::filesystem::path &path) {
   std::error_code ec;
+  std::filesystem::path ext = path.extension();
   return std::filesystem::is_regular_file(path, ec) &&
-         path.extension() == ".mojo";
+         (ext == ".mojo" || ext == ".jojo");
 }
 
 bool M::Filesystem::isMLIRByteCodeFile(const std::filesystem::path &path) {

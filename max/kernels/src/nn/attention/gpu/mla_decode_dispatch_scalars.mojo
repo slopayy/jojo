@@ -39,7 +39,7 @@ from nn.attention.gpu.nvidia.sm100.mla_decode_dispatch import (
 )
 
 
-fn mla_decode_dispatch_scalars(
+def mla_decode_dispatch_scalars(
     batch_size: Int,
     max_cache_valid_length: Int,
     q_max_seq_len: Int,

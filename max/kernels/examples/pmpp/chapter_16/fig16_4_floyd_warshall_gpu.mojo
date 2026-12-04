@@ -26,7 +26,7 @@ comptime INF_DIST = Float32.MAX
 # ========================== KERNEL CODE ==========================
 
 
-fn floyd_warshall_kernel(
+def floyd_warshall_kernel(
     A: UnsafePointer[Float32, MutAnyOrigin],
     num_vertices_dev: Int32,
     curr_k_dev: Int32,
@@ -87,7 +87,7 @@ fn floyd_warshall_kernel(
 # ========================== CPU REFERENCE ==========================
 
 
-fn cpu_floyd_warshall(dist: UnsafePointer[mut=True, Float32, _], V: Int):
+def cpu_floyd_warshall(dist: UnsafePointer[mut=True, Float32, _], V: Int):
     """CPU version of Floyd-Warshall algorithm for verification.
 
     Args:
@@ -107,7 +107,7 @@ fn cpu_floyd_warshall(dist: UnsafePointer[mut=True, Float32, _], V: Int):
                 dist[idx_ij] = new_dist
 
 
-fn initialize_dist(dist: UnsafePointer[mut=True, Float32, _], V: Int):
+def initialize_dist(dist: UnsafePointer[mut=True, Float32, _], V: Int):
     """Initialize distance matrix with diagonal = 0, others = INF.
 
     Args:
@@ -121,7 +121,7 @@ fn initialize_dist(dist: UnsafePointer[mut=True, Float32, _], V: Int):
             dist[i * V + j] = INF_DIST
 
 
-fn print_dist(dist: UnsafePointer[Float32, _], V: Int, title: String):
+def print_dist(dist: UnsafePointer[Float32, _], V: Int, title: String):
     """Print distance matrix (partial for large matrices).
 
     Args:
@@ -155,10 +155,10 @@ fn print_dist(dist: UnsafePointer[Float32, _], V: Int, title: String):
 struct SimpleRandom:
     var state: UInt32
 
-    fn __init__(out self, seed: UInt32):
+    def __init__(out self, seed: UInt32):
         self.state = seed
 
-    fn next(mut self) -> UInt32:
+    def next(mut self) -> UInt32:
         # LCG parameters from Numerical Recipes
         self.state = self.state * 1664525 + 1013904223
         return self.state
@@ -167,7 +167,7 @@ struct SimpleRandom:
 # ========================== MAIN ==========================
 
 
-fn main() raises:
+def main() raises:
     var num_vertices = 100  # Default size
 
     print("Floyd-Warshall Algorithm (Fig 16.4) - GPU Implementation")

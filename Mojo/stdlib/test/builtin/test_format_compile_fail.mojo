@@ -17,7 +17,7 @@
 from std.sys import get_defined_int
 
 
-fn main() raises:
+def main() raises:
     comptime if get_defined_int["test"]() == 1:
         # CHECK_1: note: constraint failed: Conversion flag "invalid" not recognized.
         _ = "{!invalid}".format(42)

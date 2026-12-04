@@ -37,7 +37,7 @@ from linalg.utils import elementwise_epilogue_type
 from nn.conv.conv_utils import elementwise_simd_epilogue_type
 
 
-fn dispatch_1x1x1_matmul_conv3d[
+def dispatch_1x1x1_matmul_conv3d[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -155,7 +155,7 @@ fn dispatch_1x1x1_matmul_conv3d[
         @__parameter
         @inline(.always)
         @__copy_capture(DHW_out, HW_out, H_out, W_out)
-        fn _gemm_epilogue[
+        def _gemm_epilogue[
             _dtype: DType,
             _width: SIMDLength,
             *,

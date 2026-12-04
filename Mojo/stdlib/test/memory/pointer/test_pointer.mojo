@@ -40,25 +40,25 @@ from std.testing import (
 # ---------------------------------------------------------------------------- #
 
 
-fn _mutable_pointer(p: MutPointer[Int, ...]) raises:
+def _mutable_pointer(p: MutPointer[Int, ...]) raises:
     assert_equal(p[], 42)
 
 
-fn _immutable_pointer(p: ImmPointer[Int, ...]) raises:
+def _immutable_pointer(p: ImmPointer[Int, ...]) raises:
     assert_equal(p[], 42)
 
 
-fn _parameterized_pointer(p: Pointer[Int, ...]) raises:
+def _parameterized_pointer(p: Pointer[Int, ...]) raises:
     assert_equal(p[], 42)
 
 
-fn _named_origin[
+def _named_origin[
     mut: Bool, //, origin: Origin[mut=mut]
 ](p: Pointer[Int, origin, ...]) raises:
     assert_equal(p[], 42)
 
 
-fn test_mutable_conversions() raises:
+def test_mutable_conversions() raises:
     var x = 42
     var p = Pointer(to=x)
     _named_origin[origin_of(x)](p)
@@ -67,7 +67,7 @@ fn test_mutable_conversions() raises:
     _parameterized_pointer(p)
 
 
-fn test_immutable_conversions() raises:
+def test_immutable_conversions() raises:
     var x = 42
     var p = Pointer(to=x).as_imm()
     _named_origin[mut=False, origin_of(x)](p)
@@ -75,7 +75,7 @@ fn test_immutable_conversions() raises:
     _parameterized_pointer(p)
 
 
-fn test_mutable_any_conversions() raises:
+def test_mutable_any_conversions() raises:
     var x = 42
     var p = Pointer(to=x).as_unsafe_any_origin()
     _mutable_pointer(p)
@@ -83,7 +83,7 @@ fn test_mutable_any_conversions() raises:
     _parameterized_pointer(p)
 
 
-fn test_immutable_any_conversions() raises:
+def test_immutable_any_conversions() raises:
     var x = 42
     var p = Pointer(to=x).as_imm().as_unsafe_any_origin()
     _immutable_pointer(p)
@@ -95,7 +95,7 @@ fn test_immutable_any_conversions() raises:
 # ---------------------------------------------------------------------------- #
 
 
-fn test_unsafepointer_of_move_only_type() raises:
+def test_unsafepointer_of_move_only_type() raises:
     var actions = List[String]()
     var actions_ptr = Pointer(to=actions).as_imm()
 
@@ -133,7 +133,7 @@ fn test_unsafepointer_of_move_only_type() raises:
     assert_equal(actions_ptr[][3], "__deinit__")
 
 
-fn test_unsafepointer_move_pointee_move_count() raises:
+def test_unsafepointer_move_pointee_move_count() raises:
     var allocation = alloc[MoveCounter[Int]]({count = 1}).into_managed()
     var ptr = allocation.unsafe_ptr()
 
@@ -154,7 +154,7 @@ fn test_unsafepointer_move_pointee_move_count() raises:
     assert_equal(2, ptr_2[].move_count)
 
 
-fn test_write() raises:
+def test_write() raises:
     var x = 0
     var ptr = Pointer(to=x)
 
@@ -165,7 +165,7 @@ fn test_write() raises:
     assert_equal(ptr[], 42)
 
 
-fn test_unsafepointer_unsafe_write() raises:
+def test_unsafepointer_unsafe_write() raises:
     var allocation = alloc[ExplicitCopyOnly]({count = 1}).into_managed()
     var ptr = allocation.unsafe_ptr()
 
@@ -179,18 +179,18 @@ fn test_unsafepointer_unsafe_write() raises:
     assert_equal(ptr[].copy_count, 1)
 
 
-fn test_unsafepointer_unsafe_write_closure() raises:
+def test_unsafepointer_unsafe_write_closure() raises:
     var x = 66
     var ptr = Pointer(to=x)
     ptr.unsafe_write(init_with=lambda () -> Int: 42)
     assert_equal(ptr[], 42)
 
 
-fn test_unsafepointer_unsafe_write_non_movable() raises:
+def test_unsafepointer_unsafe_write_non_movable() raises:
     var allocation = alloc[PinnedExplicitDelOnly]({count = 1})
     var ptr = allocation.unsafe_ptr()
 
-    fn make() -> PinnedExplicitDelOnly:
+    def make() -> PinnedExplicitDelOnly:
         return PinnedExplicitDelOnly(5)
 
     ptr.unsafe_write(init_with=make)
@@ -201,7 +201,7 @@ fn test_unsafepointer_unsafe_write_non_movable() raises:
     assert_equal(data, 5)
 
 
-fn test_refitem() raises:
+def test_refitem() raises:
     var allocation = alloc[Int]({count = 1}).into_managed()
     var ptr = allocation.unsafe_ptr()
     ptr[] = 0
@@ -209,7 +209,7 @@ fn test_refitem() raises:
     assert_equal(ptr[], 1)
 
 
-fn test_refitem_offset() raises:
+def test_refitem_offset() raises:
     var allocation = alloc[Int]({count = 5}).into_managed()
     var ptr = allocation.unsafe_ptr()
     for i in range(5):
@@ -218,18 +218,18 @@ fn test_refitem_offset() raises:
         assert_equal(ptr[unsafe_offset=i], i)
 
 
-fn test_address_of() raises:
+def test_address_of() raises:
     var local = 1
     assert_not_equal(0, Int(Pointer[Int](to=local)))
     _ = local
 
 
-fn test_pointer_to() raises:
+def test_pointer_to() raises:
     var local = 1
     assert_not_equal(0, Pointer(to=local)[])
 
 
-fn test_explicit_copy_of_pointer_address() raises:
+def test_explicit_copy_of_pointer_address() raises:
     var local = 1
     var ptr = Pointer[Int](to=local)
     var copy = Pointer.copy(ptr)
@@ -237,7 +237,7 @@ fn test_explicit_copy_of_pointer_address() raises:
     _ = local
 
 
-fn test_address_as_integer_scalar() raises:
+def test_address_as_integer_scalar() raises:
     var local = 1
     var ptr = Pointer[Int](to=local)
     assert_equal(UInt(ptr), UInt(Int(ptr)))
@@ -246,7 +246,7 @@ fn test_address_as_integer_scalar() raises:
     _ = local
 
 
-fn test_bitcast() raises:
+def test_bitcast() raises:
     var local = 1
     var ptr = Pointer[Int](to=local)
     var aliased_ptr = ptr.unsafe_bitcast[SIMD[.uint8, 4]]()
@@ -258,14 +258,14 @@ fn test_bitcast() raises:
     _ = local
 
 
-fn test_unsafepointer_string() raises:
+def test_unsafepointer_string() raises:
     var allocation = alloc[Int]({count = 1}).into_managed()
     var ptr = allocation.unsafe_ptr()
     assert_true(String(ptr).startswith("0x"))
     assert_not_equal(String(ptr), "0x0")
 
 
-fn test_eq() raises:
+def test_eq() raises:
     var local = 1
     # FIXME(#5133): should just be Pointer[mut=False](to=local)
     var p1 = Pointer(to=local).as_imm()
@@ -282,7 +282,7 @@ fn test_eq() raises:
     _ = other_local
 
 
-fn test_comparisons() raises:
+def test_comparisons() raises:
     var allocation = alloc[Int]({count = 1}).into_managed()
     var p1 = allocation.unsafe_ptr()
     assert_true(p1.unsafe_offset(-1) < p1)
@@ -293,7 +293,7 @@ fn test_comparisons() raises:
     assert_true(p1 >= p1)
 
 
-fn test_unsafepointer_address_space() raises:
+def test_unsafepointer_address_space() raises:
     var a1 = alloc[Int]({count = 1}).into_managed()
     var p1 = a1.unsafe_ptr().unsafe_address_space_cast[AddressSpace(0)]()
     assert_equal(Int(p1), Int(a1.unsafe_ptr()))
@@ -303,7 +303,7 @@ fn test_unsafepointer_address_space() raises:
     assert_equal(Int(p2), Int(a2.unsafe_ptr()))
 
 
-fn test_unsafepointer_aligned_alloc() raises:
+def test_unsafepointer_aligned_alloc() raises:
     comptime alignment_1 = 32
     var ptr_allocation = alloc(
         Layout[UInt8, alignment=.of_bytes[alignment_1]()](count=1)
@@ -331,7 +331,7 @@ fn test_unsafepointer_aligned_alloc() raises:
 
 # Test that `alloc` no longer artificially extends the lifetime
 # of every local variable in methods where its used.
-fn test_unsafepointer_alloc_origin() raises:
+def test_unsafepointer_alloc_origin() raises:
     # -----------------------------------------
     # Test with MutAnyOrigin alloc() origin
     # -----------------------------------------
@@ -388,7 +388,7 @@ fn test_unsafepointer_alloc_origin() raises:
 #     assert_true(start_ptr != dest_ptr)
 
 
-fn test_indexing() raises:
+def test_indexing() raises:
     var allocation = alloc[Int]({count = 4}).into_managed()
     var ptr = allocation.unsafe_ptr()
     for i in range(4):
@@ -398,7 +398,7 @@ fn test_indexing() raises:
     assert_equal(ptr[unsafe_offset=3], 3)
 
 
-fn test_indexing_simd() raises:
+def test_indexing_simd() raises:
     var allocation = alloc[Int]({count = 4}).into_managed()
     var ptr = allocation.unsafe_ptr()
     for i in range(4):
@@ -422,7 +422,7 @@ fn test_indexing_simd() raises:
     assert_equal(ptr[unsafe_offset=Int64(3)], 3)
 
 
-fn test_alignment() raises:
+def test_alignment() raises:
     var ptr_allocation = alloc(
         Layout[Int64, alignment=.of_bytes[64]()](count=8)
     ).into_managed()
@@ -436,7 +436,7 @@ fn test_alignment() raises:
     assert_equal(Int(ptr_2) % 32, 0)
 
 
-fn test_offset() raises:
+def test_offset() raises:
     var ptr_allocation = alloc[Int]({count = 5}).into_managed()
     var ptr = ptr_allocation.unsafe_ptr()
     for i in range(5):
@@ -457,7 +457,7 @@ fn test_offset() raises:
     assert_equal(ptr2.unsafe_offset(-Int(UInt(4))), ptr3.unsafe_offset(-6))
 
 
-fn test_offset_from() raises:
+def test_offset_from() raises:
     var ptr_allocation = alloc[Int32]({count = 8}).into_managed()
     var ptr = ptr_allocation.unsafe_ptr()
     var end = ptr.unsafe_offset(8)
@@ -487,7 +487,7 @@ fn test_offset_from() raises:
     assert_equal(data.unsafe_ptr() - first, 0)
 
 
-fn test_load_and_store_simd() raises:
+def test_load_and_store_simd() raises:
     var ptr_allocation = alloc[Int8]({count = 16}).into_managed()
     var ptr = ptr_allocation.unsafe_ptr()
     for i in range(16):
@@ -507,7 +507,7 @@ fn test_load_and_store_simd() raises:
         assert_equal(ptr2[unsafe_offset=i], Int8(i // 4 * 4))
 
 
-fn test_load_and_store_simd_bool() raises:
+def test_load_and_store_simd_bool() raises:
     # Regression test: storing SIMD[DType.bool, N] with width > 1 then
     # loading element-wise should give correct results (github.com/modular/modular/issues/5875).
     var allocation = alloc[Scalar[.bool]]({count = 4}).into_managed()
@@ -527,7 +527,7 @@ fn test_load_and_store_simd_bool() raises:
         assert_equal(p.unsafe_load[width=4](0)[i], p[unsafe_offset=i])
 
 
-fn test_unsafe_methods_on_safe_pointer() raises:
+def test_unsafe_methods_on_safe_pointer() raises:
     var data = List[Int32](length=8, fill=0)
     for i in range(len(data)):
         data[i] = Int32(i)
@@ -544,7 +544,7 @@ fn test_unsafe_methods_on_safe_pointer() raises:
     assert_equal(Int(ptr.unsafe_as_noalias()), Int(ptr))
 
 
-fn test_volatile_load_and_store_simd() raises:
+def test_volatile_load_and_store_simd() raises:
     var ptr_allocation = alloc[Int8]({count = 16}).into_managed()
     var ptr = ptr_allocation.unsafe_ptr()
     for i in range(16):
@@ -565,11 +565,11 @@ fn test_volatile_load_and_store_simd() raises:
 
 
 # Test pointer merging with ternary operation.
-fn test_merge() raises:
+def test_merge() raises:
     var a: List = [1, 2, 3]
     var b: List = [4, 5, 6]
 
-    fn inner(cond: Bool, x: Int, mut a: List[Int], mut b: List[Int]):
+    def inner(cond: Bool, x: Int, mut a: List[Int], mut b: List[Int]):
         var either = Pointer(to=a) if cond else Pointer(to=b)
         either[].append(x)
 
@@ -580,7 +580,7 @@ fn test_merge() raises:
     assert_equal(b, [4, 5, 6, 8])
 
 
-fn test_swap_pointees_trivial_move() raises:
+def test_swap_pointees_trivial_move() raises:
     var a = 42
     Pointer(to=a).as_unsafe_any_origin().swap_pointees(
         Pointer(to=a).as_unsafe_any_origin()
@@ -594,7 +594,7 @@ fn test_swap_pointees_trivial_move() raises:
     assert_equal(y, 1)
 
 
-fn test_swap_pointees_non_trivial_move() raises:
+def test_swap_pointees_non_trivial_move() raises:
     var counter = MoveCounter[Int](42)
     Pointer(to=counter).as_unsafe_any_origin().swap_pointees(
         Pointer(to=counter).as_unsafe_any_origin()
@@ -614,7 +614,7 @@ fn test_swap_pointees_non_trivial_move() raises:
     assert_equal(counterB.move_count, 2)
 
 
-fn test_as_unsafe_any_origin_mutable() raises:
+def test_as_unsafe_any_origin_mutable() raises:
     var deleted = False
     var observer = ObservableDel[origin_of(deleted)](Pointer(to=deleted))
     var x = 42
@@ -627,7 +627,7 @@ fn test_as_unsafe_any_origin_mutable() raises:
     assert_true(deleted)  # AnyOrigin extends all lifetimes
 
 
-fn test_as_unsafe_any_origin_immutable() raises:
+def test_as_unsafe_any_origin_immutable() raises:
     var deleted = False
     var observer = ObservableDel[origin_of(deleted)](Pointer(to=deleted))
     var x = 42
@@ -640,14 +640,14 @@ fn test_as_unsafe_any_origin_immutable() raises:
     assert_true(deleted)  # AnyOrigin extends all lifetimes
 
 
-fn test_as_imm() raises:
+def test_as_imm() raises:
     var x = 42
     var mutable = Pointer(to=x)
     assert_true(mutable.mut)
     assert_false(mutable.as_imm().mut)
 
 
-fn test_unsafe_mut_cast() raises:
+def test_unsafe_mut_cast() raises:
     var x = 42
     var ptr = Pointer(to=x)
     var immutable = ptr.unsafe_mut_cast[False]()
@@ -656,11 +656,11 @@ fn test_unsafe_mut_cast() raises:
     assert_true(_mutable.mut)
 
 
-fn _ref_to[origin: ImmOrigin](ref[origin] to: String):
+def _ref_to[origin: ImmOrigin](ref[origin] to: String):
     pass
 
 
-fn test_unsafe_origin_cast() raises:
+def test_unsafe_origin_cast() raises:
     var x = "hello"
     var y = "world"
 
@@ -669,11 +669,11 @@ fn test_unsafe_origin_cast() raises:
     _ref_to[origin_of(y)](ptr.unsafe_origin_cast[origin_of(y)]()[])
 
 
-fn _ptr_to_int(ptr: Pointer[Int, MutUntrackedOrigin]) -> Int:
+def _ptr_to_int(ptr: Pointer[Int, MutUntrackedOrigin]) -> Int:
     return Int(ptr)
 
 
-fn test_ptr_to_int_llvm_lowering() raises:
+def test_ptr_to_int_llvm_lowering() raises:
     var info = compile_info[_ptr_to_int, emission_kind="llvm-opt"]()
     # https://llvm.org/docs/LangRef.html#ptrtoint-to-instruction
     # We need to check `ptrtoint` is used instead of `ptrtoaddr` to ensure
@@ -682,23 +682,23 @@ fn test_ptr_to_int_llvm_lowering() raises:
     assert_false("ptrtoaddr" in info.asm)
 
 
-fn _from_address(x: Int, out result: Pointer[Int, MutUntrackedOrigin]):
+def _from_address(x: Int, out result: Pointer[Int, MutUntrackedOrigin]):
     result = type_of(result)(unsafe_from_address=x)
 
 
-fn test_unsafe_from_address_llvm_lowering() raises:
+def test_unsafe_from_address_llvm_lowering() raises:
     var info = compile_info[_from_address, emission_kind="llvm-opt"]()
     assert_true("inttoptr" in info.asm)
 
 
-fn test_unsafe_from_address() raises:
+def test_unsafe_from_address() raises:
     var x = 42
     var ptr = Pointer(to=x)
     var ptr2 = type_of(ptr)(unsafe_from_address=Int(ptr))
     assert_equal(ptr2[], 42)
 
 
-fn test_unsafe_from_address_pointer_width() raises:
+def test_unsafe_from_address_pointer_width() raises:
     # `unsafe_from_address`'s bound is address-space specific: the overflow
     # `debug_assert` is only compiled in when the pointer is narrower than
     # `Int`. On an AMDGPU target, GENERIC pointers are 64-bit (as wide as
@@ -715,7 +715,7 @@ fn test_unsafe_from_address_pointer_width() raises:
     assert_equal(bit_width_of[SharedPtr, target=AMD_TARGET](), 32)
 
 
-fn test_write_to() raises:
+def test_write_to() raises:
     var x = 42
     check_write_to(Pointer(to=x), contains="0x", is_repr=False)
 
@@ -723,7 +723,7 @@ fn test_write_to() raises:
     check_write_to(Pointer(to=s), contains="0x", is_repr=False)
 
 
-fn test_write_repr_to() raises:
+def test_write_repr_to() raises:
     var x = 42
     check_write_to(
         Pointer(to=x),
@@ -760,7 +760,7 @@ fn test_write_repr_to() raises:
     )
 
 
-fn test_unsafe_pointer_niche() raises:
+def test_unsafe_pointer_niche() raises:
     var x = 42
     comptime UP = Pointer[Int, ImmOrigin(origin_of(x))]
     assert_equal(size_of[UP](), size_of[Optional[UP]]())
@@ -773,7 +773,7 @@ fn test_unsafe_pointer_niche() raises:
     assert_false(UP.isa_niche(Pointer(to=storage)))
 
 
-fn test_unsafe_pointer_dangling() raises:
+def test_unsafe_pointer_dangling() raises:
     var int_ptr = Pointer[Int, MutUntrackedOrigin].unsafe_dangling()
     assert_equal(Int(int_ptr) % align_of[Int](), 0)
 
@@ -781,7 +781,7 @@ fn test_unsafe_pointer_dangling() raises:
     assert_equal(Int(str_ptr) % align_of[String](), 0)
 
 
-fn test_optional_unsafe_pointer_across_c_ffi() raises:
+def test_optional_unsafe_pointer_across_c_ffi() raises:
     var string = "abc"
     comptime Result = Optional[Pointer[Int8, origin_of(string)]]
 
@@ -799,11 +799,11 @@ fn test_optional_unsafe_pointer_across_c_ffi() raises:
     assert_equal(Int(found[]), Int(string.as_bytes().unsafe_ptr()))
 
 
-fn _test_lower(pointer: Optional[Pointer[Int32, MutAnyOrigin]]) -> Bool:
+def _test_lower(pointer: Optional[Pointer[Int32, MutAnyOrigin]]) -> Bool:
     return Bool(pointer)
 
 
-fn test_optional_unsafe_pointer_llvm_lowering() raises:
+def test_optional_unsafe_pointer_llvm_lowering() raises:
     var info = String(compile_info[_test_lower, emission_kind="llvm-opt"]())
 
     for line in info.splitlines():
@@ -815,7 +815,7 @@ fn test_optional_unsafe_pointer_llvm_lowering() raises:
     raise Error("did not find _test_lower function")
 
 
-fn test_pointer_to_int() raises:
+def test_pointer_to_int() raises:
     var x = 42
     comptime P = Pointer[Int, ImmOrigin(origin_of(x))]
 
@@ -826,7 +826,7 @@ fn test_pointer_to_int() raises:
     assert_equal(pointer_to_int(absent), 0)
 
 
-fn test_alloc_free_single_zst() raises:
+def test_alloc_free_single_zst() raises:
     comptime ZST = Array[Int, 0]
     comptime assert (
         size_of[ZST]() == 0
@@ -844,7 +844,7 @@ fn test_alloc_free_single_zst() raises:
     )
 
 
-fn test_alloc_free_many_zst() raises:
+def test_alloc_free_many_zst() raises:
     comptime ZST = Array[Int, 0]
     comptime assert (
         size_of[ZST]() == 0
@@ -863,5 +863,5 @@ fn test_alloc_free_many_zst() raises:
     )
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

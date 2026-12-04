@@ -27,7 +27,7 @@ comptime MAX_THREADS_PER_BLOCK = 256
 
 
 # TODO: Follow-up: Eliminate offsets calculations and use tensors directly.
-fn scatter_nd_gpu[
+def scatter_nd_gpu[
     dtype: DType,
     indices_type: DType,
 ](
@@ -91,7 +91,7 @@ fn scatter_nd_gpu[
 
 
 # TODO: Extend for using reduce function if needed.
-fn scatter_nd[
+def scatter_nd[
     dtype: DType,
     indices_type: DType,
     data_rank: Int,
@@ -194,7 +194,7 @@ fn scatter_nd[
     # input_strides
     # e.g., for a shape of 2, 3, 4, 5
     #       input_strides --> [3*4*5, 4*5, 5, 1]
-    fn input_strides_at(i: Int) {imm} -> Int64:
+    def input_strides_at(i: Int) {imm} -> Int64:
         var total_stride = 1
         for j in range(i + 1, data_rank):
             total_stride *= data_shape[j]
@@ -253,7 +253,7 @@ fn scatter_nd[
     _ = indices_device
 
 
-fn linear_fill[
+def linear_fill[
     dtype: DType
 ](buf: TileTensor[mut=True, dtype, ...], elems: Span[Scalar[dtype], _]):
     assert buf.num_elements() == len(elems), "must fill all elements of tensor"
@@ -262,7 +262,7 @@ fn linear_fill[
         buf.ptr[i] = elems[i]
 
 
-fn test_case[
+def test_case[
     dtype: DType,
     d0: Int,
     d1: Int,
@@ -305,8 +305,8 @@ fn test_case[
             assert_false(True)
 
 
-fn main():
-    fn test_scatternd_gpu():
+def main():
+    def test_scatternd_gpu():
         print("== test_scatternd_gpu")
         var data: List[Float32] = [
             # fmt: off

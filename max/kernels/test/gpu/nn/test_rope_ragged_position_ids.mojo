@@ -30,7 +30,7 @@ from nn.rope import rope_ragged
 from std.testing import assert_almost_equal, assert_true
 
 
-fn test_rope_ragged_position_ids[
+def test_rope_ragged_position_ids[
     dtype: DType
 ](ctx: DeviceContext) raises where dtype.is_floating_point():
     comptime seq_len = 16
@@ -89,7 +89,7 @@ fn test_rope_ragged_position_ids[
     # follows for its captured tensors; mirrors `test_rope_ragged.mojo`'s
     # `output_fn`.
     @inline(.always)
-    fn output_fn[
+    def output_fn[
         width: SIMDLength, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var out_t} -> None:
         out_t.store[width=width](idx, val)
@@ -142,7 +142,7 @@ fn test_rope_ragged_position_ids[
     )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_rope_ragged_position_ids[.float32](ctx)
         print("test_rope_ragged_position_ids: PASS")

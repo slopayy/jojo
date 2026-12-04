@@ -36,14 +36,14 @@ from shmem.ep_comm import (
 from std.testing import assert_almost_equal, assert_equal
 
 
-fn is_benchmark() -> Bool:
+def is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark":
             return True
     return False
 
 
-fn is_pressure_test() -> Bool:
+def is_pressure_test() -> Bool:
     for arg in argv():
         if arg == "--pressure-test":
             return True
@@ -51,7 +51,7 @@ fn is_pressure_test() -> Bool:
 
 
 @inline(.always)
-fn welford_update(
+def welford_update(
     mut mean: Float64, mut m2: Float64, count: Int, new_value: Float64
 ):
     var delta: Float64
@@ -62,7 +62,7 @@ fn welford_update(
     m2 += delta * delta2
 
 
-fn legalize_topk_ids[
+def legalize_topk_ids[
     n_experts: Int, top_k: Int
 ](topk_ids: Pointer[mut=True, Int32, _], n_tokens: Int):
     for tok_id in range(n_tokens):
@@ -70,7 +70,7 @@ fn legalize_topk_ids[
 
         # The top-k ids for a token should be unique. If not, we will assign a
         # random id to the duplicate id.
-        fn is_duplicate() {imm} -> Int:
+        def is_duplicate() {imm} -> Int:
             for i in range(top_k):
                 for j in range(i + 1, top_k):
                     if topk_ids_for_token[i] == topk_ids_for_token[j]:
@@ -83,7 +83,7 @@ fn legalize_topk_ids[
             duplicate_idx = is_duplicate()
 
 
-fn test_dispatch[
+def test_dispatch[
     fp8_dtype: DType,
     scales_dtype: DType,
     hidden_size: Int,
@@ -242,7 +242,7 @@ fn test_dispatch[
     var e2e_stat_m2: Float64 = 0
 
     @inline(.always)
-    fn run_dispatch_async(ctx: DeviceContext) raises {var atomic_counter, imm}:
+    def run_dispatch_async(ctx: DeviceContext) raises {var atomic_counter, imm}:
         # the recv_buf ptrs and recv_count ptrs need to be passed in a InlinedArray
         var recv_buf_ptrs: Array[Pointer[UInt8, MutAnyOrigin], 1] = [recv_buf]
         var recv_count_ptrs: Array[Pointer[UInt64, MutAnyOrigin], 1] = [
@@ -263,7 +263,7 @@ fn test_dispatch[
         )
 
     @inline(.always)
-    fn run_dispatch_async_wait(
+    def run_dispatch_async_wait(
         ctx: DeviceContext,
     ) raises {var atomic_counter, imm}:
         ctx.enqueue_function(
@@ -281,12 +281,12 @@ fn test_dispatch[
         )
 
     @inline(.always)
-    fn run_e2e(ctx: DeviceContext) raises {imm}:
+    def run_e2e(ctx: DeviceContext) raises {imm}:
         run_dispatch_async(ctx)
         run_dispatch_async_wait(ctx)
 
     @inline(.always)
-    fn clean_up(ctx: DeviceContext) raises {imm}:
+    def clean_up(ctx: DeviceContext) raises {imm}:
         ctx.enqueue_memset(atomic_counter, Int32(0))
 
     for i in range(num_iters):
@@ -499,7 +499,7 @@ fn test_dispatch[
     shmem_free(recv_count)
 
 
-fn main() raises:
+def main() raises:
     comptime test_gpu_counts = (2, 4, 8)
 
     comptime for gpu_idx in range(len(test_gpu_counts)):

@@ -25,7 +25,7 @@
 from std.sys import get_defined_int
 
 
-fn main() raises:
+def main() raises:
     comptime if get_defined_int["test"]() == 1:
         var s = StringSlice("abc")
         # CHECK_1: {{.*}}: Assert Error: slice end index 100 is out of bounds, valid range is 0 to 3

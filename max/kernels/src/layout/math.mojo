@@ -26,7 +26,7 @@ from layout import (
 
 
 @inline(.always)
-fn outer_product_acc(
+def outer_product_acc(
     res: TileTensor[mut=True, ...],
     lhs: TileTensor,
     rhs: TileTensor,
@@ -76,7 +76,7 @@ fn outer_product_acc(
 
 
 @inline(.always)
-fn max(
+def max(
     x: TileTensor,
     y: TileTensor[x.dtype, x.LayoutType, ...],
     out result: TileTensor[
@@ -134,7 +134,7 @@ fn max(
 
 
 @inline(.always)
-fn _reduce_tile_tensor[
+def _reduce_tile_tensor[
     axis: Int, is_max: Bool
 ](inp: TileTensor, outp: TileTensor[mut=True, ...]):
     comptime assert inp.rank == 2, "Only rank-2 reduction is supported"
@@ -191,7 +191,7 @@ comptime _TileReductionResult[
 
 
 @inline(.always)
-fn sum[axis: Int](inp: TileTensor, outp: TileTensor[mut=True, ...]):
+def sum[axis: Int](inp: TileTensor, outp: TileTensor[mut=True, ...]):
     """Computes lane-wise sums along one outer dimension.
 
     Parameters:
@@ -210,7 +210,7 @@ fn sum[axis: Int](inp: TileTensor, outp: TileTensor[mut=True, ...]):
 
 
 @inline(.always)
-fn max[axis: Int](inp: TileTensor, outp: TileTensor[mut=True, ...]):
+def max[axis: Int](inp: TileTensor, outp: TileTensor[mut=True, ...]):
     """Computes lane-wise maxima along one outer dimension.
 
     Parameters:
@@ -229,7 +229,7 @@ fn max[axis: Int](inp: TileTensor, outp: TileTensor[mut=True, ...]):
 
 
 @inline(.always)
-fn sum[
+def sum[
     axis: Int
 ](inp: TileTensor) -> _TileReductionResult[
     inp.dtype,
@@ -273,7 +273,7 @@ fn sum[
 
 
 @inline(.always)
-fn max[
+def max[
     axis: Int
 ](inp: TileTensor) -> _TileReductionResult[
     inp.dtype,
@@ -303,7 +303,7 @@ fn max[
     return result
 
 
-fn variance(src: TileTensor, correction: Int = 1) raises -> Scalar[src.dtype]:
+def variance(src: TileTensor, correction: Int = 1) raises -> Scalar[src.dtype]:
     """Computes the variance value of the elements in a buffer.
 
     ```
@@ -323,7 +323,7 @@ fn variance(src: TileTensor, correction: Int = 1) raises -> Scalar[src.dtype]:
 
     @inline(.always)
     @__parameter
-    fn input_fn_1d[
+    def input_fn_1d[
         dtype_: DType, width: Int
     ](idx: Int) capturing -> SIMD[dtype_, width]:
         var src_idx = src.layout(idx)
@@ -334,7 +334,7 @@ fn variance(src: TileTensor, correction: Int = 1) raises -> Scalar[src.dtype]:
     )
 
 
-fn mean(src: TileTensor) raises -> Scalar[src.dtype]:
+def mean(src: TileTensor) raises -> Scalar[src.dtype]:
     """Computes the mean value of the elements in a buffer.
 
     Args:
@@ -352,7 +352,7 @@ fn mean(src: TileTensor) raises -> Scalar[src.dtype]:
 
     @__parameter
     @inline(.always)
-    fn input_fn_1d[
+    def input_fn_1d[
         dtype_: DType, width: Int
     ](idx: Int) capturing -> SIMD[dtype_, width]:
         var src_idx = src.layout(idx)

@@ -16,7 +16,7 @@ from nn.argmaxmin import argmax, argmin
 
 
 # CHECK-LABEL: test_argn
-fn test_argn() raises:
+def test_argn() raises:
     print("== test_argn")
 
     comptime size = 93
@@ -51,7 +51,7 @@ fn test_argn() raises:
 
 
 # CHECK-LABEL: test_argn_2
-fn test_argn_2() raises:
+def test_argn_2() raises:
     print("== test_argn_2")
 
     comptime batch_size = 4
@@ -95,7 +95,7 @@ fn test_argn_2() raises:
 
 
 # CHECK-LABEL: test_argn_2_test_2
-fn test_argn_2_test_2() raises:
+def test_argn_2_test_2() raises:
     print("== test_argn_2_test_2")
 
     comptime batch_size = 2
@@ -137,7 +137,7 @@ fn test_argn_2_test_2() raises:
 
 
 # CHECK-LABEL: test_argn_2_neg_axis
-fn test_argn_2_neg_axis() raises:
+def test_argn_2_neg_axis() raises:
     print("== test_argn_2_neg_axis")
 
     comptime batch_size = 2
@@ -179,7 +179,7 @@ fn test_argn_2_neg_axis() raises:
 
 
 # CHECK-LABEL: test_argn_test_zeros
-fn test_argn_test_zeros() raises:
+def test_argn_test_zeros() raises:
     print("== test_argn_test_zeros")
 
     comptime batch_size = 1
@@ -215,7 +215,7 @@ fn test_argn_test_zeros() raises:
 
 
 # CHECK-LABEL: test_argn_test_identity
-fn test_argn_test_identity() raises:
+def test_argn_test_identity() raises:
     print("== test_argn_test_identity")
 
     comptime batch_size = 3
@@ -260,7 +260,7 @@ fn test_argn_test_identity() raises:
 
 
 # CHECK-LABEL: test_argn_3d_identity
-fn test_argn_3d_identity() raises:
+def test_argn_3d_identity() raises:
     print("== test_argn_3d_identity")
 
     comptime batch_size = 2
@@ -310,7 +310,7 @@ fn test_argn_3d_identity() raises:
             print("argmin = ", output[i, j, 0])
 
 
-fn test_argn_less_than_simd() raises:
+def test_argn_less_than_simd() raises:
     print("== test_argn_less_than_simd")
 
     comptime batch_size = 2
@@ -355,7 +355,7 @@ fn test_argn_less_than_simd() raises:
 
 
 # CHECK-LABEL: test_argn_simd_edge_case
-fn test_argn_simd_index_order() raises:
+def test_argn_simd_index_order() raises:
     print("== test_argn_simd_edge_case")
 
     # Checks the case where the maximal value is found in two simd_chunks, where
@@ -400,7 +400,7 @@ fn test_argn_simd_index_order() raises:
 
 
 # CHECK-LABEL: test_argn_parallelize
-fn test_argn_parallelize() raises:
+def test_argn_parallelize() raises:
     print("== test_argn_parallelize")
 
     # Checks argn's performance when the size of the TileTensor exceeds the threshold to enable parallelism
@@ -476,7 +476,7 @@ fn test_argn_parallelize() raises:
     _ = input_ptr^
 
 
-fn main() raises:
+def main() raises:
     test_argn()
     test_argn_2()
     test_argn_2_test_2()

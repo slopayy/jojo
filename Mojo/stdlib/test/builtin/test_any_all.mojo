@@ -16,7 +16,7 @@ from std.collections.set import Set
 from std.testing import assert_false, assert_true, TestSuite
 
 
-fn test_list_any() raises:
+def test_list_any() raises:
     # List[Int]
     assert_true(any([-1, 2]))
     assert_true(any([-0, 2, 3]))
@@ -41,7 +41,7 @@ fn test_list_any() raises:
     assert_false(any(List[Bool]()))
 
 
-fn test_list_all() raises:
+def test_list_all() raises:
     # List[Int]
     assert_true(all([-1, 2, 3]))
     assert_false(all([1, 2, 0]))
@@ -66,7 +66,7 @@ fn test_list_all() raises:
     assert_true(all(List[Bool]()))
 
 
-fn test_set_any() raises:
+def test_set_any() raises:
     # Set[Int]
     assert_true(any(Set(-1)))
     assert_true(any(Set(-1, 0, 3)))
@@ -81,7 +81,7 @@ fn test_set_any() raises:
     assert_false(any(Set[String]()))
 
 
-fn test_set_all() raises:
+def test_set_all() raises:
     # Set[Int]
     assert_true(all(Set(-1)))
     assert_false(all(Set(0, 1, 3)))
@@ -96,8 +96,8 @@ fn test_set_all() raises:
     assert_true(all(Set[String]()))
 
 
-fn test_simd_any() raises:
-    fn _test_dtype[dtype: DType]() raises:
+def test_simd_any() raises:
+    def _test_dtype[dtype: DType]() raises:
         assert_true(any(Scalar[dtype](1)))
         assert_false(any(Scalar[dtype](0)))
         assert_true(any(SIMD[dtype, 4](1, 2, 3, 4)))
@@ -121,8 +121,8 @@ fn test_simd_any() raises:
     _test_dtype[.float64]()
 
 
-fn test_simd_all() raises:
-    fn _test_dtype[dtype: DType]() raises:
+def test_simd_all() raises:
+    def _test_dtype[dtype: DType]() raises:
         assert_true(all(Scalar[dtype](1)))
         assert_false(all(Scalar[dtype](0)))
         assert_true(all(SIMD[dtype, 4](1, 2, 3, 4)))
@@ -146,5 +146,5 @@ fn test_simd_all() raises:
     _test_dtype[.float64]()
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

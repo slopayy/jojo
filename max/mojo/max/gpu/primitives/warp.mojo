@@ -80,7 +80,7 @@ comptime _ReduceClosure = (
 
 
 @inline(.always)
-fn _dpp_update_i32[
+def _dpp_update_i32[
     dpp_ctrl: Int,
     row_mask: Int = 0xF,
     bank_mask: Int = 0xF,
@@ -120,7 +120,7 @@ fn _dpp_update_i32[
 
 
 @inline(.always)
-fn _dpp_move[
+def _dpp_move[
     dtype: DType, simd_width: SIMDLength, //, dpp_ctrl: Int
 ](val: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     """Returns a neighboring lane's value via a DPP cross-lane operation.
@@ -162,7 +162,7 @@ fn _dpp_move[
 
 
 @inline(.always)
-fn _dpp_reduce_and_broadcast[
+def _dpp_reduce_and_broadcast[
     dtype: DType,
     simd_width: SIMDLength,
     FuncType: _ReduceClosure,
@@ -238,7 +238,7 @@ fn _dpp_reduce_and_broadcast[
     # shuffle_xor (ds_bpermute through LDS). permlane_shuffle only
     # supports 32-bit operands, so fall back to shuffle_xor for wider types.
     @inline(.always)
-    fn _cross_row_step[
+    def _cross_row_step[
         shuffle_width: Int
     ](v: SIMD[dtype, simd_width]) {imm func} -> SIMD[dtype, simd_width]:
         comptime if _cdna_4_or_newer() and size_of[
@@ -257,7 +257,7 @@ fn _dpp_reduce_and_broadcast[
 
 
 @inline(.always)
-fn _dpp_prefix_sum[
+def _dpp_prefix_sum[
     dtype: DType, //, exclusive: Bool
 ](val: Scalar[dtype]) -> Scalar[dtype]:
     comptime assert _cdna_4_or_newer(), "Requires CDNA4 or newer"
@@ -326,7 +326,7 @@ fn _dpp_prefix_sum[
 
 
 @inline(.always)
-fn _shuffle[
+def _shuffle[
     mnemonic: StringSlice,
     dtype: DType,
     simd_width: SIMDLength,
@@ -384,7 +384,7 @@ fn _shuffle[
 
 
 @inline(.always)
-fn _shuffle_amd_helper[
+def _shuffle_amd_helper[
     dtype: DType, simd_width: SIMDLength
 ](dst_lane: UInt32, val: SIMD[dtype, simd_width]) -> SIMD[dtype, simd_width]:
     comptime if size_of[SIMD[dtype, simd_width]]() == 4:
@@ -415,7 +415,7 @@ fn _shuffle_amd_helper[
 
 
 @inline(.always)
-fn _shuffle_apple_helper[
+def _shuffle_apple_helper[
     op: StringSlice, dtype: DType, simd_width: SIMDLength
 ](
     mask: UInt,  # Ignored, for API parity
@@ -486,7 +486,7 @@ fn _shuffle_apple_helper[
 
 
 @inline(.always)
-fn shuffle_idx[
+def shuffle_idx[
     dtype: DType, simd_width: SIMDLength, //
 ](val: SIMD[dtype, simd_width], offset: UInt32) -> SIMD[dtype, simd_width]:
     """Copies a value from a source lane to other lanes in a warp.
@@ -524,7 +524,7 @@ fn shuffle_idx[
 
 
 @inline(.always)
-fn _shuffle_idx_amd[
+def _shuffle_idx_amd[
     dtype: DType, simd_width: SIMDLength, //
 ](mask: UInt, val: SIMD[dtype, simd_width], offset: UInt32) -> SIMD[
     dtype, simd_width
@@ -541,7 +541,7 @@ fn _shuffle_idx_amd[
 
 
 @inline(.always)
-fn shuffle_idx[
+def shuffle_idx[
     dtype: DType, simd_width: SIMDLength, //
 ](mask: UInt, val: SIMD[dtype, simd_width], offset: UInt32) -> SIMD[
     dtype, simd_width
@@ -600,7 +600,7 @@ fn shuffle_idx[
 
 
 @inline(.always)
-fn shuffle_up[
+def shuffle_up[
     dtype: DType, simd_width: SIMDLength, //
 ](val: SIMD[dtype, simd_width], offset: UInt32) -> SIMD[dtype, simd_width]:
     """Copies values from threads with lower lane IDs in the warp.
@@ -629,7 +629,7 @@ fn shuffle_up[
 
 
 @inline(.always)
-fn _shuffle_up_amd[
+def _shuffle_up_amd[
     dtype: DType, simd_width: SIMDLength, //
 ](mask: UInt, val: SIMD[dtype, simd_width], offset: UInt32) -> SIMD[
     dtype, simd_width
@@ -643,7 +643,7 @@ fn _shuffle_up_amd[
 
 
 @inline(.always)
-fn shuffle_up[
+def shuffle_up[
     dtype: DType, simd_width: SIMDLength, //
 ](mask: UInt, val: SIMD[dtype, simd_width], offset: UInt32) -> SIMD[
     dtype, simd_width
@@ -695,7 +695,7 @@ fn shuffle_up[
 
 
 @inline(.always)
-fn shuffle_down[
+def shuffle_down[
     dtype: DType, simd_width: SIMDLength, //
 ](val: SIMD[dtype, simd_width], offset: UInt32) -> SIMD[dtype, simd_width]:
     """Copies values from threads with higher lane IDs in the warp.
@@ -725,7 +725,7 @@ fn shuffle_down[
 
 
 @inline(.always)
-fn _shuffle_down_amd[
+def _shuffle_down_amd[
     dtype: DType, simd_width: SIMDLength, //
 ](mask: UInt, val: SIMD[dtype, simd_width], offset: UInt32) -> SIMD[
     dtype, simd_width
@@ -740,7 +740,7 @@ fn _shuffle_down_amd[
 
 
 @inline(.always)
-fn shuffle_down[
+def shuffle_down[
     dtype: DType, simd_width: SIMDLength, //
 ](mask: UInt, val: SIMD[dtype, simd_width], offset: UInt32) -> SIMD[
     dtype, simd_width
@@ -795,7 +795,7 @@ fn shuffle_down[
 
 
 @inline(.always)
-fn shuffle_xor[
+def shuffle_xor[
     dtype: DType, simd_width: SIMDLength, //
 ](val: SIMD[dtype, simd_width], offset: UInt32) -> SIMD[dtype, simd_width]:
     """Exchanges values between threads in a warp using a butterfly pattern.
@@ -820,7 +820,7 @@ fn shuffle_xor[
 
 
 @inline(.always)
-fn _shuffle_xor_amd[
+def _shuffle_xor_amd[
     dtype: DType, simd_width: SIMDLength, //
 ](mask: UInt, val: SIMD[dtype, simd_width], offset: UInt32) -> SIMD[
     dtype, simd_width
@@ -836,7 +836,7 @@ fn _shuffle_xor_amd[
 
 
 @inline(.always)
-fn shuffle_xor[
+def shuffle_xor[
     dtype: DType, simd_width: SIMDLength, //
 ](mask: UInt, val: SIMD[dtype, simd_width], offset: UInt32) -> SIMD[
     dtype, simd_width
@@ -896,7 +896,7 @@ fn shuffle_xor[
 
 
 @inline(.always)
-fn lane_group_reduce[
+def lane_group_reduce[
     val_type: DType,
     simd_width: SIMDLength,
     FuncType: _ReduceClosure,
@@ -956,7 +956,7 @@ fn lane_group_reduce[
 
 
 @inline(.always)
-fn reduce[
+def reduce[
     val_type: DType,
     simd_width: SIMDLength,
     FuncType: _ReduceClosure,
@@ -1009,7 +1009,7 @@ fn reduce[
 
 
 @inline(.always)
-fn _lane_group_broadcast_reduce[
+def _lane_group_broadcast_reduce[
     val_type: DType,
     simd_width: SIMDLength,
     FuncType: _ReduceClosure,
@@ -1053,7 +1053,7 @@ fn _lane_group_broadcast_reduce[
 
 
 @inline(.always)
-fn lane_group_sum[
+def lane_group_sum[
     val_type: DType,
     simd_width: SIMDLength,
     //,
@@ -1080,7 +1080,7 @@ fn lane_group_sum[
         Non-participating lanes (lane_id >= num_lanes) retain their original values.
     """
 
-    fn _reduce_add(x: SIMD, y: type_of(x)) -> type_of(x):
+    def _reduce_add(x: SIMD, y: type_of(x)) -> type_of(x):
         return x + y
 
     return _lane_group_broadcast_reduce[num_lanes=num_lanes, stride=stride](
@@ -1089,7 +1089,7 @@ fn lane_group_sum[
 
 
 @inline(.always)
-fn sum(val: SIMD) -> Scalar[val.dtype]:
+def sum(val: SIMD) -> Scalar[val.dtype]:
     """Computes the sum of values across all lanes in a warp.
 
     This is a convenience wrapper around `lane_group_sum` that operates on the
@@ -1111,7 +1111,7 @@ fn sum(val: SIMD) -> Scalar[val.dtype]:
 
 
 @inline(.always)
-fn prefix_sum[
+def prefix_sum[
     dtype: DType,
     //,
     intermediate_type: DType = dtype,
@@ -1179,7 +1179,7 @@ fn prefix_sum[
 
 
 @inline(.nodebug)
-fn _has_redux_f32_support[dtype: DType, simd_width: Int]() -> Bool:
+def _has_redux_f32_support[dtype: DType, simd_width: Int]() -> Bool:
     return (
         (is_nvidia_gpu["sm_100a"]() or is_nvidia_gpu["sm_101a"]())
         and dtype == .float32
@@ -1188,7 +1188,7 @@ fn _has_redux_f32_support[dtype: DType, simd_width: Int]() -> Bool:
 
 
 @inline(.nodebug)
-fn _redux_f32_max_min[direction: StaticString](val: SIMD) -> type_of(val):
+def _redux_f32_max_min[direction: StaticString](val: SIMD) -> type_of(val):
     comptime instruction = StaticString("redux.sync.") + direction + ".NaN.f32"
     return inlined_assembly[
         instruction + " $0, $1, $2;",
@@ -1199,7 +1199,7 @@ fn _redux_f32_max_min[direction: StaticString](val: SIMD) -> type_of(val):
 
 
 @inline(.always)
-fn lane_group_max[
+def lane_group_max[
     val_type: DType,
     simd_width: SIMDLength,
     //,
@@ -1232,7 +1232,7 @@ fn lane_group_max[
     ):
         return _redux_f32_max_min["max"](val)
 
-    fn _reduce_max(x: SIMD, y: type_of(x)) -> type_of(x):
+    def _reduce_max(x: SIMD, y: type_of(x)) -> type_of(x):
         return _max(x, y)
 
     return _lane_group_broadcast_reduce[num_lanes=num_lanes, stride=stride](
@@ -1241,7 +1241,7 @@ fn lane_group_max[
 
 
 @inline(.always)
-fn max(val: SIMD) -> Scalar[val.dtype]:
+def max(val: SIMD) -> Scalar[val.dtype]:
     """Computes the maximum value across all lanes in a warp.
 
     This is a convenience wrapper around lane_group_max that operates on the entire warp.
@@ -1263,7 +1263,7 @@ fn max(val: SIMD) -> Scalar[val.dtype]:
 
 
 @inline(.always)
-fn lane_group_min[
+def lane_group_min[
     val_type: DType,
     simd_width: SIMDLength,
     //,
@@ -1296,7 +1296,7 @@ fn lane_group_min[
     ):
         return _redux_f32_max_min["min"](val)
 
-    fn _reduce_min(x: SIMD, y: type_of(x)) -> type_of(x):
+    def _reduce_min(x: SIMD, y: type_of(x)) -> type_of(x):
         return _min(x, y)
 
     return _lane_group_broadcast_reduce[num_lanes=num_lanes, stride=stride](
@@ -1305,7 +1305,7 @@ fn lane_group_min[
 
 
 @inline(.always)
-fn min(val: SIMD) -> Scalar[val.dtype]:
+def min(val: SIMD) -> Scalar[val.dtype]:
     """Computes the minimum value across all lanes in a warp.
 
     This is a convenience wrapper around lane_group_min that operates on the entire warp.
@@ -1327,7 +1327,7 @@ fn min(val: SIMD) -> Scalar[val.dtype]:
 
 
 @inline(.always)
-fn broadcast[
+def broadcast[
     val_type: DType, simd_width: SIMDLength, //
 ](val: SIMD[val_type, simd_width]) -> SIMD[val_type, simd_width]:
     """Broadcasts a SIMD value from lane 0 to all lanes in the warp.
@@ -1355,7 +1355,7 @@ fn broadcast[
 
 
 @inline(.always)
-fn _vote_nvidia_helper(vote: Bool) -> UInt32:
+def _vote_nvidia_helper(vote: Bool) -> UInt32:
     return llvm_intrinsic[
         "llvm.nvvm.vote.ballot.sync",
         UInt32,
@@ -1366,7 +1366,7 @@ fn _vote_nvidia_helper(vote: Bool) -> UInt32:
 
 
 @inline(.always)
-fn _vote_amd_helper[ret_type: DType](vote: Bool) -> Scalar[ret_type]:
+def _vote_amd_helper[ret_type: DType](vote: Bool) -> Scalar[ret_type]:
     comptime assert ret_type in (
         DType.uint32,
         DType.uint64,
@@ -1383,7 +1383,7 @@ fn _vote_amd_helper[ret_type: DType](vote: Bool) -> Scalar[ret_type]:
 
 
 @inline(.always)
-fn _vote_apple_helper[ret_type: DType](vote: Bool) -> Scalar[ret_type]:
+def _vote_apple_helper[ret_type: DType](vote: Bool) -> Scalar[ret_type]:
     comptime assert ret_type in (
         DType.uint32,
         DType.uint64,
@@ -1397,7 +1397,7 @@ fn _vote_apple_helper[ret_type: DType](vote: Bool) -> Scalar[ret_type]:
 
 
 @inline(.always)
-fn vote[ret_type: DType](val: Bool) -> Scalar[ret_type]:
+def vote[ret_type: DType](val: Bool) -> Scalar[ret_type]:
     """Creates a 32 or 64 bit mask among all threads in the warp, where each bit is set to 1 if the
     corresponding thread voted True, and 0 otherwise.
 
@@ -1436,7 +1436,7 @@ fn vote[ret_type: DType](val: Bool) -> Scalar[ret_type]:
 
 
 @inline(.always)
-fn match_any[
+def match_any[
     dtype: DType,
     //,
     mask_type: DType = (DType.uint32 if WARP_SIZE <= 32 else DType.uint64),
@@ -1555,7 +1555,7 @@ fn match_any[
 
 
 @inline(.always)
-fn match_all[
+def match_all[
     dtype: DType,
     //,
     mask_type: DType = (DType.uint32 if WARP_SIZE <= 32 else DType.uint64),

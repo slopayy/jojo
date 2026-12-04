@@ -18,7 +18,7 @@ from max.gpu import thread_idx
 from max.gpu.compute.mma import mma
 
 
-fn mma_sync_16x8x32_E4M3():
+def mma_sync_16x8x32_E4M3():
     var a = SIMD[.float8_e4m3fn, 16](1.0)
     var b = SIMD[.float8_e4m3fn, 8](2.0)
     var c = SIMD[.float32, 4](0.0)
@@ -34,7 +34,7 @@ fn mma_sync_16x8x32_E4M3():
     )
 
 
-fn test_mma_sync_16x8x32_E4M3(ctx: DeviceContext) raises:
+def test_mma_sync_16x8x32_E4M3(ctx: DeviceContext) raises:
     print("== test_mma_sync_16x8x32_E4M3")
     comptime kernel = mma_sync_16x8x32_E4M3
     ctx.enqueue_function[kernel](
@@ -44,7 +44,7 @@ fn test_mma_sync_16x8x32_E4M3(ctx: DeviceContext) raises:
     ctx.synchronize()
 
 
-fn mma_sync_16x8x32_E4M2():
+def mma_sync_16x8x32_E4M2():
     var a = SIMD[.float8_e5m2, 16](2.0)
     var b = SIMD[.float8_e5m2, 8](3.0)
     var c = SIMD[.float32, 4](0.0)
@@ -60,7 +60,7 @@ fn mma_sync_16x8x32_E4M2():
     )
 
 
-fn test_mma_sync_16x8x32_E5M2(ctx: DeviceContext) raises:
+def test_mma_sync_16x8x32_E5M2(ctx: DeviceContext) raises:
     print("== test_mma_sync_16x8x32_E5M2")
     comptime kernel = mma_sync_16x8x32_E4M2
     ctx.enqueue_function[kernel](
@@ -70,7 +70,7 @@ fn test_mma_sync_16x8x32_E5M2(ctx: DeviceContext) raises:
     ctx.synchronize()
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # CHECK-LABEL: test_mma_sync_16x8x32_E4M3
         # CHECK-DAG: thread 0 : 64 64 64 64

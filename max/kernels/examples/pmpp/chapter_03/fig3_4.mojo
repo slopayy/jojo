@@ -23,7 +23,7 @@ from std.itertools import product
 # ========================== KERNEL CODE ==========================
 
 
-fn color_to_grayscale_kernel(
+def color_to_grayscale_kernel(
     p_out: UnsafePointer[UInt8, MutUntrackedOrigin],
     p_in: UnsafePointer[UInt8, MutUntrackedOrigin],
     width_dev: Int32,
@@ -62,7 +62,7 @@ fn color_to_grayscale_kernel(
 # ========================== TEST CODE ==========================
 
 
-fn color_to_grayscale(
+def color_to_grayscale(
     h_input: UnsafePointer[UInt8, MutUntrackedOrigin],
     h_output: UnsafePointer[UInt8, MutUntrackedOrigin],
     width: Int,
@@ -114,7 +114,7 @@ fn color_to_grayscale(
     ctx.synchronize()
 
 
-fn color_to_grayscale_cpu(
+def color_to_grayscale_cpu(
     input: UnsafePointer[UInt8, MutUntrackedOrigin],
     output: UnsafePointer[UInt8, MutUntrackedOrigin],
     width: Int,
@@ -139,7 +139,7 @@ fn color_to_grayscale_cpu(
         output[gray_offset] = UInt8(0.21 * r + 0.71 * g + 0.07 * b)
 
 
-fn initialize_image(
+def initialize_image(
     image: UnsafePointer[UInt8, MutUntrackedOrigin], width: Int, height: Int
 ):
     """Initialize a test image with gradient pattern.
@@ -159,7 +159,7 @@ fn initialize_image(
         image[idx + 2] = UInt8(((col + row) * 128) // (width + height))  # B
 
 
-fn verify_results(
+def verify_results(
     cpu_output: UnsafePointer[UInt8, MutUntrackedOrigin],
     gpu_output: UnsafePointer[UInt8, MutUntrackedOrigin],
     width: Int,
@@ -200,7 +200,7 @@ fn verify_results(
     return errors == 0
 
 
-fn main() raises:
+def main() raises:
     # Default image dimensions
     var width = 512
     var height = 512

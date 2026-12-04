@@ -68,7 +68,7 @@ from .kernels import *
 
 
 @inline(.always)
-fn _elementwise_tile[
+def _elementwise_tile[
     Op: ElementwiseBinaryOp,
     dtype: DType,
     LayoutType: TensorLayout,
@@ -110,14 +110,14 @@ struct Add(ElementwiseBinaryOp):
     """Registers the `mo.add` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[dtype, width]:
         return lhs + rhs
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         LayoutType: TensorLayout,
         Engine: TensorEngine = DefaultEngine[element_width=1],
@@ -144,7 +144,7 @@ struct Sub(ElementwiseBinaryOp):
     """Registers the `mo.sub` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -156,14 +156,14 @@ struct Mul(ElementwiseBinaryOp):
     """Registers the `mo.mul` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[dtype, width]:
         return lhs * rhs
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         LayoutType: TensorLayout,
         Engine: TensorEngine = DefaultEngine[element_width=1],
@@ -190,7 +190,7 @@ struct Div(ElementwiseBinaryOp):
     """Registers the `mo.div` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -202,7 +202,7 @@ struct Mod(ElementwiseBinaryOp):
     """Registers the `mo.mod` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -214,7 +214,7 @@ struct Equal(ElementwiseBinaryComparisonOp):
     """Registers the `mo.equal` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[
@@ -228,7 +228,7 @@ struct Greater(ElementwiseBinaryComparisonOp):
     """Registers the `mo.greater` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[
@@ -242,7 +242,7 @@ struct GreaterEqual(ElementwiseBinaryComparisonOp):
     """Registers the `mo.greater_equal` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[
@@ -256,7 +256,7 @@ struct NotEqual(ElementwiseBinaryComparisonOp):
     """Registers the `mo.not_equal` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[
@@ -270,7 +270,7 @@ struct And(ElementwiseBinaryOp):
     """Registers the `mo.and` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -283,7 +283,7 @@ struct Or(ElementwiseBinaryOp):
     """Registers the `mo.or` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -296,7 +296,7 @@ struct Xor(ElementwiseBinaryOp):
     """Registers the `mo.xor` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -309,7 +309,7 @@ struct Pow:
     """Registers the `mo.pow` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         pow_dtype: DType,
         width: SIMDLength,
@@ -324,7 +324,7 @@ struct Max(ElementwiseBinaryOp):
     """Registers the `mo.max` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -336,7 +336,7 @@ struct Min(ElementwiseBinaryOp):
     """Registers the `mo.min` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](lhs: SIMD[dtype, width], rhs: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -348,7 +348,7 @@ struct Cast(ElementwiseUnaryMixedOp):
     """Registers the `mo.cast` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         out_dtype: DType,
         width: SIMDLength,
@@ -361,7 +361,7 @@ struct Negative(ElementwiseUnaryOp):
     """Registers the `mo.negative` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -373,14 +373,14 @@ struct ReLU(ElementwiseUnaryOp):
     """Registers the `mo.relu` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
         return relu(x)
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         LayoutType: TensorLayout,
         Engine: TensorEngine = DefaultEngine[element_width=1],
@@ -396,7 +396,7 @@ struct Gelu(ElementwiseUnaryOp):
     """Registers the `mo.gelu` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -408,7 +408,7 @@ struct GeluTanh(ElementwiseUnaryOp):
     """Registers the `mo.gelu_tanh` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -420,7 +420,7 @@ struct GeluQuick(ElementwiseUnaryOp):
     """Registers the `mo.gelu_quick` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -432,7 +432,7 @@ struct Sigmoid(ElementwiseUnaryOp):
     """Registers the `mo.sigmoid` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -444,7 +444,7 @@ struct Silu(ElementwiseUnaryOp):
     """Registers the `mo.silu` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -456,7 +456,7 @@ struct Ceil(ElementwiseUnaryOp):
     """Registers the `mo.ceil` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -468,7 +468,7 @@ struct Floor(ElementwiseUnaryOp):
     """Registers the `mo.floor` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -480,7 +480,7 @@ struct Tanh(ElementwiseUnaryOp):
     """Registers the `mo.tanh` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -495,7 +495,7 @@ struct ACos(ElementwiseUnaryOp):
     """Registers the `mo.acos` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -510,7 +510,7 @@ struct ATanh(ElementwiseUnaryOp):
     """Registers the `mo.atanh` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -525,7 +525,7 @@ struct Cos(ElementwiseUnaryOp):
     """Registers the `mo.cos` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -540,7 +540,7 @@ struct Sin(ElementwiseUnaryOp):
     """Registers the `mo.sin` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -555,7 +555,7 @@ struct Erf(ElementwiseUnaryOp):
     """Registers the `mo.erf` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -570,7 +570,7 @@ struct Exp(ElementwiseUnaryOp):
     """Registers the `mo.exp` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -585,7 +585,7 @@ struct Round(ElementwiseUnaryOp):
     """Registers the `mo.round` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -597,7 +597,7 @@ struct Sqrt(ElementwiseUnaryOp):
     """Registers the `mo.sqrt` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -609,7 +609,7 @@ struct Rsqrt(ElementwiseUnaryOp):
     """Registers the `mo.rsqrt` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -621,7 +621,7 @@ struct Select:
     """Registers the `mo.select` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         cond_dtype: DType,
         dtype: DType,
         width: SIMDLength,
@@ -638,7 +638,7 @@ struct Trunc(ElementwiseUnaryOp):
     """Registers the `mo.trunc` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -652,7 +652,7 @@ struct Log(ElementwiseUnaryOp):
     """Registers the `mo.log` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -667,7 +667,7 @@ struct Log1p(ElementwiseUnaryOp):
     """Registers the `mo.log1p` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -682,7 +682,7 @@ struct IsNan(ElementwiseUnaryMixedOp):
     """Registers the `mo.is_nan` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         out_dtype: DType,
         width: SIMDLength,
@@ -698,7 +698,7 @@ struct IsInf(ElementwiseUnaryMixedOp):
     """Registers the `mo.is_inf` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         out_dtype: DType,
         width: SIMDLength,
@@ -714,7 +714,7 @@ struct Not(ElementwiseUnaryOp):
     """Registers the `mo.not` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:
@@ -727,7 +727,7 @@ struct Abs(ElementwiseUnaryOp):
     """Registers the `mo.abs` graph op with the graph compiler."""
 
     @staticmethod
-    fn elementwise[
+    def elementwise[
         dtype: DType,
         width: SIMDLength,
     ](x: SIMD[dtype, width]) -> SIMD[dtype, width]:

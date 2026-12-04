@@ -49,7 +49,7 @@ from layout import TileTensor
 
 
 @inline(.always)
-fn _batch_of_row(
+def _batch_of_row(
     row: Int,
     row_offsets: Pointer[UInt32, ImmutAnyOrigin],
     num_batches: Int,
@@ -64,7 +64,7 @@ fn _batch_of_row(
     return 0
 
 
-fn _indexer_score_gpu_kernel[
+def _indexer_score_gpu_kernel[
     cache_t: KVCacheT,
     q_type: DType,
     //,
@@ -153,7 +153,7 @@ fn _indexer_score_gpu_kernel[
     out_ptr.unsafe_store(out_row + c, score)
 
 
-fn _indexer_score_cpu[
+def _indexer_score_cpu[
     cache_t: KVCacheT,
     q_type: DType,
     //,
@@ -214,7 +214,7 @@ fn _indexer_score_cpu[
             out_ptr[unsafe_offset=t * out_stride0 + c] = score
 
 
-fn indexer_score_ragged_paged[
+def indexer_score_ragged_paged[
     cache_t: KVCacheT,
     q_type: DType,
     //,

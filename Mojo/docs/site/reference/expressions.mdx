@@ -389,14 +389,17 @@ if (item := readings[0]) < 50:    # stores the reading
 Parentheses are required:
 
 ```mojo
-fn heavy_calculation() -> Int:
+def heavy_calculation() -> Int:
     var sum = 0
     for i in range(1_000_000):
         sum += i
     return sum
 
-var x = comptime(heavy_calculation())
-print(x)
+# var x = comptime heavy_calculation()
+# Error: requires parentheses
+
+var x = comptime(heavy_calculation())  # O(1) at runtime
+print(x)  # 499999500000
 ```
 
 The loop runs once during compilation. At runtime, `x` is
@@ -426,20 +429,19 @@ print(reflect[type_of(x)].name())
 
 ## Function type expressions
 
-A function type expression describes the signature of a function as a type,
-written with either `fn` or `def`:
+A function type expression describes the signature of a
+function as a type:
 
 ```mojo
-fn() -> Int
-fn(Int, Int) -> Int
+def() -> Int
+def(Int, Int) -> Int
 def(var value: String) -> None
-fn() raises -> String
+def() raises -> String
 def(T) -> T
 ```
 
-Function type expressions can include argument types with conventions, return
-types, and effects like `raises` and `thin`. Both `fn(...)` and `def(...)`
-function types are non-raising unless `raises` is specified.
+Function type expressions can include argument types with
+conventions, return types, and effects like `raises`.
 
 ## Lambda expressions
 

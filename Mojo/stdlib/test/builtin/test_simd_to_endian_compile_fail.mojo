@@ -17,5 +17,5 @@
 
 
 # CHECK: SIMD.to/from_endian requires an integral type
-fn main():
+def main():
     _ = Float32(1.0).to_endian[.native()]()

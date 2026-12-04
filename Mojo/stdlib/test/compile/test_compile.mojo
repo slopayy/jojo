@@ -17,8 +17,8 @@ from std.testing import TestSuite
 from std.compile import compile_info
 
 
-fn test_compile_llvm() raises:
-    fn my_add_function[
+def test_compile_llvm() raises:
+    def my_add_function[
         dtype: DType, size: Int
     ](x: SIMD[dtype, size], y: SIMD[dtype, size]) -> SIMD[dtype, size]:
         return x + y
@@ -27,5 +27,5 @@ fn test_compile_llvm() raises:
     assert_true("fadd" in compile_info[func, emission_kind="llvm"]())
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

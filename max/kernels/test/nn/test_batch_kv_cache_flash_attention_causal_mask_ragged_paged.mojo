@@ -37,7 +37,7 @@ comptime kv_params_llama3 = KVCacheStaticParams(num_heads=8, head_size=128)
 comptime llama_num_q_heads = 32
 
 
-fn execute_ragged_flash_attention[
+def execute_ragged_flash_attention[
     num_q_heads: Int, dtype: DType, kv_params: KVCacheStaticParams
 ](
     valid_lengths: List[Int],
@@ -329,7 +329,7 @@ fn execute_ragged_flash_attention[
 comptime dtype = DType.float32
 
 
-fn execute_flash_attention_suite() raises:
+def execute_flash_attention_suite() raises:
     for bs in [1, 16]:
         var ce_cache_sizes = List[Int]()
         var ce_seq_lens = List[Int]()
@@ -363,6 +363,6 @@ fn execute_flash_attention_suite() raises:
     )
 
 
-fn main() raises:
+def main() raises:
     seed(42)
     execute_flash_attention_suite()

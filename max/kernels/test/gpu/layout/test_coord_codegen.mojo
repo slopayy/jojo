@@ -17,7 +17,7 @@ from layout import Coord, Idx
 from std.testing import assert_true
 
 
-fn kernel(v: Int, ptr: MutPointer[Int32, MutAnyOrigin]):
+def kernel(v: Int, ptr: MutPointer[Int32, MutAnyOrigin]):
     """Kernel that uses MixedTuple with both compile-time and runtime indices.
 
     Args:
@@ -29,7 +29,7 @@ fn kernel(v: Int, ptr: MutPointer[Int32, MutAnyOrigin]):
     ptr[1] = Int32(l[1][0].value())
 
 
-fn test_coord_codegen_memory() raises:
+def test_coord_codegen_memory() raises:
     var amd_asm = _compile_code[
         kernel, target=get_gpu_target["amdgpu:gfx942"]()
     ]().asm
@@ -47,5 +47,5 @@ fn test_coord_codegen_memory() raises:
     assert_true("st.global.b32 \t[%rd3+4], %rd1" in nvidia_asm)
 
 
-fn main() raises:
+def main() raises:
     test_coord_codegen_memory()

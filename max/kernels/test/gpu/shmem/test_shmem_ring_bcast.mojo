@@ -20,7 +20,7 @@ from shmem import *
 from std.testing import assert_equal
 
 
-fn ring_bcast(
+def ring_bcast(
     data: Pointer[c_int, MutAnyOrigin],
     nelem_dev: Int32,
     root: c_int,
@@ -47,7 +47,7 @@ fn ring_bcast(
     psync[0] = 0
 
 
-fn test_ring_bcast(ctx: SHMEMContext) raises:
+def test_ring_bcast(ctx: SHMEMContext) raises:
     comptime data_len = 32
     var destination = ctx.enqueue_create_buffer[.int32](1)
 
@@ -93,5 +93,5 @@ fn test_ring_bcast(ctx: SHMEMContext) raises:
         )
 
 
-fn main() raises:
+def main() raises:
     shmem_launch[test_ring_bcast]()

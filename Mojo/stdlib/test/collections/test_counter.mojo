@@ -18,7 +18,7 @@ from std.testing import assert_equal, assert_false, assert_raises, assert_true
 from std.testing import TestSuite
 
 
-fn test_construction_from_iterable() raises:
+def test_construction_from_iterable() raises:
     # From a list literal, inferring `Counter[String]`.
     var c = Counter(["a", "a", "a", "b", "b", "c", "d", "c", "c"])
     assert_equal(c["a"], 3)
@@ -40,7 +40,7 @@ fn test_construction_from_iterable() raises:
     assert_equal(len(empty), 0)
 
 
-fn test_construction_from_iterable_unicode() raises:
+def test_construction_from_iterable_unicode() raises:
     # Multi-byte grapheme keys counted via owned `String` values.
     var c = Counter(["a", "b", "a", "é", "🎉", "é", "a"])
     assert_equal(c["a"], 3)
@@ -285,7 +285,7 @@ fn test_construction_from_iterable_unicode() raises:
 #    # assert_equal(most_common[1][1][Int], 2)
 
 
-fn test_most_common_clamps() raises:
+def test_most_common_clamps() raises:
     var c = Counter[Int](1, 1, 2)
 
     # Asking for more elements than the counter holds returns all of them,
@@ -611,5 +611,5 @@ fn test_most_common_clamps() raises:
 #     assert_equal(it.bounds()[0], 0)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

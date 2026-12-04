@@ -15,7 +15,7 @@ from std.ffi import external_call
 
 
 @inline(.always)
-fn __sanitizer_annotate_contiguous_container(
+def __sanitizer_annotate_contiguous_container(
     *,
     beg: ImmPointer,
     end: ImmPointer,

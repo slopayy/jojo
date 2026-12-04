@@ -29,7 +29,7 @@ from std.testing import assert_almost_equal
 from std.utils.numerics import get_accum_type
 
 
-fn test_ldmatrix_fp32(
+def test_ldmatrix_fp32(
     c_ptr: MutPointer[Float32, MutAnyOrigin],
     a_ptr: ImmPointer[Float32, ImmutAnyOrigin],
     b_ptr: ImmPointer[Float32, ImmutAnyOrigin],
@@ -78,7 +78,7 @@ fn test_ldmatrix_fp32(
     store_matrix_d[mma_m, mma_n, mma_k](c_ptr, d_reg, 0, 0, n)
 
 
-fn test_ldmatrix_transposed[
+def test_ldmatrix_transposed[
     input_type: DType, output_type: DType
 ](
     c_ptr: MutPointer[Scalar[output_type], MutAnyOrigin],
@@ -132,7 +132,7 @@ fn test_ldmatrix_transposed[
     )
 
 
-fn check_ldmatrix_transposed_bf16[
+def check_ldmatrix_transposed_bf16[
     input_type: DType,
     output_type: DType,
 ](ctx: DeviceContext) raises:
@@ -244,7 +244,7 @@ fn check_ldmatrix_transposed_bf16[
     _ = c_host_ref
 
 
-fn check_ldmatrix(
+def check_ldmatrix(
     M: Int, N: Int, K: Int, rand_min: Int64, rand_max: Int64, ctx: DeviceContext
 ) raises:
     print("== test ldmatrix instruction")
@@ -360,7 +360,7 @@ fn check_ldmatrix(
     _ = c_host_ref
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         check_ldmatrix(16, 8, 8, -100, 100, ctx)
         check_ldmatrix_transposed_bf16[.bfloat16, DType.bfloat16](ctx)

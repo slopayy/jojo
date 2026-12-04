@@ -19,7 +19,7 @@ from std.testing import assert_almost_equal
 comptime dtype = DType.float32
 
 
-fn test_irfft_basic[
+def test_irfft_basic[
     batch_size: Int,
     input_size: Int,  # Size of complex input (number of complex values)
     output_size: Int,  # Size of real output
@@ -119,7 +119,7 @@ fn test_irfft_basic[
     print("Succeed")
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Check if we're running on an NVIDIA GPU
         if ctx.default_device_info.api != "cuda":

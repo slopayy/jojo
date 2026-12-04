@@ -41,7 +41,7 @@ comptime _MASK = DType.uint32 if WARP_SIZE <= 32 else DType.uint64
 comptime _TARGET_API = GPUInfo.default_accelerator().api
 
 
-fn _vote_probe[
+def _vote_probe[
     ret_type: DType
 ](
     preds: Pointer[UInt8, MutAnyOrigin],
@@ -53,7 +53,7 @@ fn _vote_probe[
     ).cast[.uint64]()
 
 
-fn _check[
+def _check[
     ret_type: DType = _MASK
 ](ctx: DeviceContext, name: String, preds: List[Int]) raises:
     var n = len(preds)  # == WARP_SIZE
@@ -85,18 +85,18 @@ fn _check[
     _ = out_dev^
 
 
-fn test_vote_all_true() raises:
+def test_vote_all_true() raises:
     # Whole warp votes True -> low WARP_SIZE bits set, no bit above.
     with DeviceContext() as ctx:
         _check(ctx, "all_true", List[Int](length=WARP_SIZE, fill=1))
 
 
-fn test_vote_all_false() raises:
+def test_vote_all_false() raises:
     with DeviceContext() as ctx:
         _check(ctx, "all_false", List[Int](length=WARP_SIZE, fill=0))
 
 
-fn test_vote_alternating() raises:
+def test_vote_alternating() raises:
     # Even lanes vote True (0x...55 pattern).
     with DeviceContext() as ctx:
         var preds = List[Int](length=WARP_SIZE, fill=0)
@@ -105,28 +105,28 @@ fn test_vote_alternating() raises:
         _check(ctx, "alternating", preds)
 
 
-fn test_vote_single_first_lane() raises:
+def test_vote_single_first_lane() raises:
     with DeviceContext() as ctx:
         var preds = List[Int](length=WARP_SIZE, fill=0)
         preds[0] = 1
         _check(ctx, "single_first", preds)
 
 
-fn test_vote_single_last_lane() raises:
+def test_vote_single_last_lane() raises:
     with DeviceContext() as ctx:
         var preds = List[Int](length=WARP_SIZE, fill=0)
         preds[WARP_SIZE - 1] = 1
         _check(ctx, "single_last", preds)
 
 
-fn test_vote_single_middle_lane() raises:
+def test_vote_single_middle_lane() raises:
     with DeviceContext() as ctx:
         var preds = List[Int](length=WARP_SIZE, fill=0)
         preds[13] = 1
         _check(ctx, "single_middle", preds)
 
 
-fn test_vote_uint64_high_bits_masked() raises:
+def test_vote_uint64_high_bits_masked() raises:
     # Force a `uint64` return on backends where WARP_SIZE < 64 and assert no
     # bit `>= WARP_SIZE` survives (exact equality against a low-bits-only
     # reference). Gated off NVIDIA, which supports only a 32-bit return.
@@ -141,5 +141,5 @@ fn test_vote_uint64_high_bits_masked() raises:
             _check[.uint64](ctx, "u64_mod3", preds)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

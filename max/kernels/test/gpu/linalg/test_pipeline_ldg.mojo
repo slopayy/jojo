@@ -120,7 +120,7 @@ from linalg.matmul.gpu.amd.amd_ping_pong_schedule import (
 # =============================================================================
 
 
-fn _default_matmul_body[
+def _default_matmul_body[
     num_k_tiles: Int,
 ]() -> List[OpDesc]:
     """Pipelined loop body for the default single-buffer matmul."""
@@ -135,7 +135,7 @@ fn _default_matmul_body[
     return single_buffer_reorder(logical, mi355x_single_buffer())
 
 
-fn _build_ldg() -> LoopBody:
+def _build_ldg() -> LoopBody:
     """Build LoopBody from ping-pong body + auto-derived edges (test helper)."""
     var sched = DeclarativeSchedule[False, 0, 0](
         config=ScheduleConfig(auto_waits=False)
@@ -149,7 +149,7 @@ fn _build_ldg() -> LoopBody:
     return ldg^
 
 
-fn _build_kernel_entries(
+def _build_kernel_entries(
     config: ScheduleConfig = ScheduleConfig(auto_waits=False),
 ) -> List[ScheduleEntry]:
     """Build ping-pong kernel body as List[ScheduleEntry] (test helper)."""
@@ -158,7 +158,7 @@ fn _build_kernel_entries(
     return sc.kernel.copy()
 
 
-fn _ops_to_ldg(ops: List[OpDesc]) -> LoopBody:
+def _ops_to_ldg(ops: List[OpDesc]) -> LoopBody:
     """Wrap ops + auto-derived edges into a LoopBody (test helper)."""
     var edges = derive_edges_from_ops(ops, mi355x_double_buffer())
     var ldg = LoopBody()
@@ -168,7 +168,7 @@ fn _ops_to_ldg(ops: List[OpDesc]) -> LoopBody:
     return ldg^
 
 
-fn _extract_ldg(
+def _extract_ldg(
     kernel: List[ScheduleEntry],
 ) -> LoopBody:
     """Extract LDG from kernel entries (test helper)."""
@@ -184,7 +184,7 @@ fn _extract_ldg(
     return _ops_to_ldg(ops)
 
 
-fn _validate_c2(
+def _validate_c2(
     kernel: List[ScheduleEntry],
     body: LoopBody,
 ):
@@ -216,7 +216,7 @@ fn _validate_c2(
         )
 
 
-fn test_opnode_resource_assignment() raises:
+def test_opnode_resource_assignment() raises:
     """OpNode auto-derives resource from op metadata."""
     var load = OpNode(
         op=_load_a(stage=0, subtile=0, k_offset=KOffsetKind.K0, vm_cost=4)
@@ -247,7 +247,7 @@ fn test_opnode_resource_assignment() raises:
     print("  test_opnode_resource_assignment PASSED")
 
 
-fn test_linear_chain_asap() raises:
+def test_linear_chain_asap() raises:
     """Linear chain: load_a -> wait_vm -> mma_load_a -> mma."""
     var body = LoopBody()
     body.ops.append(
@@ -273,7 +273,7 @@ fn test_linear_chain_asap() raises:
     print("  test_linear_chain_asap PASSED")
 
 
-fn test_diamond_asap() raises:
+def test_diamond_asap() raises:
     """Diamond: two loads feed a barrier, barrier feeds mma."""
     var body = LoopBody()
     body.ops.append(
@@ -301,7 +301,7 @@ fn test_diamond_asap() raises:
     assert_equal(asap[3], 200, "mma ASAP = barrier ASAP + 0")
 
 
-fn test_loop_carried_edges_skip_asap() raises:
+def test_loop_carried_edges_skip_asap() raises:
     """Loop-carried edges (d>=1) don't constrain ASAP within one iteration."""
     var body = LoopBody()
     body.ops.append(
@@ -320,7 +320,7 @@ fn test_loop_carried_edges_skip_asap() raises:
     assert_equal(asap[1], 0, "mma ASAP = 0 (no same-iter predecessor)")
 
 
-fn test_pp_extract_ldg() raises:
+def test_pp_extract_ldg() raises:
     """Extract LDG from interleaved kernel body: 24 ops, 54 edges."""
     var kernel = _build_kernel_entries()
 
@@ -369,7 +369,7 @@ fn test_pp_extract_ldg() raises:
     print("  test_extract_interleaved_loop_body PASSED")
 
 
-fn test_interleaved_ldg_asap() raises:
+def test_interleaved_ldg_asap() raises:
     """Verify ASAP times reflect the interleaved MMA pipeline structure."""
     var kernel = _build_kernel_entries()
 
@@ -398,7 +398,7 @@ fn test_interleaved_ldg_asap() raises:
     print("  test_interleaved_ldg_asap PASSED")
 
 
-fn test_interleaved_c2_validation() raises:
+def test_interleaved_c2_validation() raises:
     """Validate C2 constraint: all d=0 edges have consumer after producer."""
     var kernel = _build_kernel_entries()
 
@@ -446,7 +446,7 @@ fn test_interleaved_c2_validation() raises:
     print("  test_interleaved_c2_validation PASSED")
 
 
-fn test_pp_build_ldg() raises:
+def test_pp_build_ldg() raises:
     """Declarative LDG matches extracted LDG ops and edges."""
     # Get extracted LDG from the reference schedule.
     var kernel = _build_kernel_entries()
@@ -515,7 +515,7 @@ fn test_pp_build_ldg() raises:
     print("  test_define_interleaved_loop_body PASSED")
 
 
-fn test_greedy_schedule_block_structure() raises:
+def test_greedy_schedule_block_structure() raises:
     """Verify the scheduler output has correct MMA-centered block structure.
 
     Each block should end with exactly one MMA, have at most 2 global loads
@@ -550,7 +550,7 @@ fn test_greedy_schedule_block_structure() raises:
     print("  test_greedy_schedule_block_structure PASSED")
 
 
-fn test_prefetch_marking_in_kernel_body() raises:
+def test_prefetch_marking_in_kernel_body() raises:
     """Verify that kernel body entries have correct is_prefetch flags.
 
     The 70-entry kernel body should have exactly 7 entries with
@@ -596,7 +596,7 @@ fn test_prefetch_marking_in_kernel_body() raises:
 # =============================================================================
 
 
-fn test_default_matmul_full_schedule() raises:
+def test_default_matmul_full_schedule() raises:
     """Test building the full schedule for default matmul."""
     # Use typical BF16 config: 4x4 M/N MMAs, 2 k_mmas, 16x16 MMA shape
     # a_loads=2, b_loads=2
@@ -641,7 +641,7 @@ fn test_default_matmul_full_schedule() raises:
     print("  test_default_matmul_full_schedule PASSED")
 
 
-fn test_default_matmul_full_round_trip() raises:
+def test_default_matmul_full_round_trip() raises:
     """Build full schedule, validate it compiles and has correct counts."""
     var schedule = build_default_matmul_schedule[
         num_k_tiles=2,
@@ -678,7 +678,7 @@ fn test_default_matmul_full_round_trip() raises:
 # =============================================================================
 
 
-fn test_single_buffer_transform_t2() raises:
+def test_single_buffer_transform_t2() raises:
     """Verify single_buffer_reorder produces the expected pipelined order for T=2.
     """
     # Logical iteration: load_global, store_shared, sync, frag[0], frag[1], compute[0], compute[1]
@@ -732,7 +732,7 @@ fn test_single_buffer_transform_t2() raises:
     print("  test_single_buffer_transform_t2 PASSED")
 
 
-fn test_single_buffer_transform_t1() raises:
+def test_single_buffer_transform_t1() raises:
     """Verify single_buffer_reorder for T=1 (no frag[1..T-1] or compute[1..T-1]).
     """
     var logical = List[OpDesc]()
@@ -767,7 +767,7 @@ fn test_single_buffer_transform_t1() raises:
     print("  test_single_buffer_transform_t1 PASSED")
 
 
-fn test_single_buffer_transform_matches_body() raises:
+def test_single_buffer_transform_matches_body() raises:
     """Verify single_buffer_reorder produces correct pipelined order."""
     var body = _default_matmul_body[2]()
 
@@ -801,7 +801,7 @@ fn test_single_buffer_transform_matches_body() raises:
     print("  test_single_buffer_transform_matches_body PASSED")
 
 
-fn test_mma_block_interleave_2x2() raises:
+def test_mma_block_interleave_2x2() raises:
     """Verify mma_block_interleave produces correct block structure for 2x2 grid.
     """
     # Logical iteration for half 0 (s=0, os=1).
@@ -892,7 +892,7 @@ fn test_mma_block_interleave_2x2() raises:
     print("  test_mma_block_interleave_2x2 PASSED")
 
 
-fn test_config_single_buffer_default() raises:
+def test_config_single_buffer_default() raises:
     """Verify mi355x_single_buffer() matches hardcoded transform."""
     var config = mi355x_single_buffer()
     assert_equal(config.depth, 1, "single_buffer depth")
@@ -922,7 +922,7 @@ fn test_config_single_buffer_default() raises:
     print("  test_config_single_buffer_default PASSED")
 
 
-fn test_config_block_sizing() raises:
+def test_config_block_sizing() raises:
     """Verify custom block sizing changes global load distribution."""
     var logical = (
         pipe(_load_a(stage=1, subtile=1, k_offset=KOffsetKind.K_PREV))
@@ -963,7 +963,7 @@ fn test_config_block_sizing() raises:
     print("  test_config_block_sizing PASSED")
 
 
-fn test_schedule_compiler_t2() raises:
+def test_schedule_compiler_t2() raises:
     """Verify ScheduleCompiler produces correct schedule for T=2."""
     var sc = ScheduleCompiler()
     sc.compile(
@@ -1004,7 +1004,7 @@ fn test_schedule_compiler_t2() raises:
     print("  test_schedule_compiler_t2 PASSED")
 
 
-fn test_schedule_compiler_t1() raises:
+def test_schedule_compiler_t1() raises:
     """Verify ScheduleCompiler for T=1 edge case."""
     var sc = ScheduleCompiler()
     sc.compile(
@@ -1029,7 +1029,7 @@ fn test_schedule_compiler_t1() raises:
     print("  test_schedule_compiler_t1 PASSED")
 
 
-fn test_schedule_compiler_interleaved() raises:
+def test_schedule_compiler_interleaved() raises:
     """Verify ScheduleCompiler with DeclarativeSchedule trait impl."""
     var sc = ScheduleCompiler()
     sc.compile(
@@ -1074,7 +1074,7 @@ fn test_schedule_compiler_interleaved() raises:
 # =============================================================================
 
 
-fn test_compute_alap() raises:
+def test_compute_alap() raises:
     """Test ALAP computation on a 3-op linear chain."""
     # load_a(lat=200) -> mma_load_a(lat=20) -> mma(lat=16)
     var body = LoopBody()
@@ -1107,7 +1107,7 @@ fn test_compute_alap() raises:
     print("  test_compute_alap PASSED")
 
 
-fn test_evaluate_makespan_linear_chain() raises:
+def test_evaluate_makespan_linear_chain() raises:
     """Makespan of a serial chain equals critical path."""
     var body = LoopBody()
     body.ops.append(
@@ -1132,7 +1132,7 @@ fn test_evaluate_makespan_linear_chain() raises:
     print("  test_evaluate_makespan_linear_chain PASSED")
 
 
-fn test_evaluate_makespan_serial_mma() raises:
+def test_evaluate_makespan_serial_mma() raises:
     """Two independent MMAs serialize on the MMA_UNIT."""
     # mma0(lat=16) and mma1(lat=16), no deps, both use MMA_UNIT.
     var body = LoopBody()
@@ -1150,7 +1150,7 @@ fn test_evaluate_makespan_serial_mma() raises:
     print("  test_evaluate_makespan_serial_mma PASSED")
 
 
-fn test_optimal_schedule_interleaved() raises:
+def test_optimal_schedule_interleaved() raises:
     """24-op half-isolated search produces valid permutation."""
     var body = _build_ldg()
 
@@ -1192,11 +1192,11 @@ fn test_optimal_schedule_interleaved() raises:
     print("  test_optimal_schedule_interleaved PASSED")
 
 
-fn test_opdesc_metadata() raises:
+def test_opdesc_metadata() raises:
     """Verify OpDesc factory methods set resource, latency, and role correctly.
     """
 
-    fn _check(
+    def _check(
         op: OpDesc,
         name: StringLiteral,
         res: ResourceKind,
@@ -1352,7 +1352,7 @@ fn test_opdesc_metadata() raises:
 # =============================================================================
 
 
-fn test_cost_model_annotation() raises:
+def test_cost_model_annotation() raises:
     """Verify annotate_ops with MI355X model produces same OpDesc as factory functions.
     """
     var model = mi355x_cost_model()
@@ -1433,7 +1433,7 @@ fn test_cost_model_annotation() raises:
 # =============================================================================
 
 
-fn test_target_profile_mi355x() raises:
+def test_target_profile_mi355x() raises:
     """Verify mi355x_target() provides consistent cost model and pipeline config.
     """
     var target = mi355x_target()
@@ -1472,7 +1472,7 @@ fn test_target_profile_mi355x() raises:
     print("  test_target_profile_mi355x PASSED")
 
 
-fn test_target_profile_declarative_equivalence() raises:
+def test_target_profile_declarative_equivalence() raises:
     """DeclarativeSchedule via TargetProfile matches via separate params."""
     # New API: TargetProfile.
     var new_sched = DeclarativeSchedule[False, 0, 0](
@@ -1519,7 +1519,7 @@ fn test_target_profile_declarative_equivalence() raises:
 # =============================================================================
 
 
-fn test_declarative_body_structure() raises:
+def test_declarative_body_structure() raises:
     """DeclarativeSchedule.build_body() produces expected 24-op ping-pong body.
     """
     var sched = DeclarativeSchedule[False, 0, 0](
@@ -1558,7 +1558,7 @@ fn test_declarative_body_structure() raises:
     print("  test_declarative_body_structure PASSED")
 
 
-fn test_declarative_schedule_compiles() raises:
+def test_declarative_schedule_compiles() raises:
     """Full compiled DeclarativeSchedule produces expected phase lengths."""
     var sc = build_schedule[False, 0, 0](
         config=ScheduleConfig(auto_waits=False)
@@ -1588,7 +1588,7 @@ fn test_declarative_schedule_compiles() raises:
     print("  test_declarative_schedule_compiles PASSED")
 
 
-fn test_declarative_c2_validation() raises:
+def test_declarative_c2_validation() raises:
     """Auto-scheduled DeclarativeSchedule satisfies C2 (data dependence)."""
     var sc = ScheduleCompiler()
     sc.compile(
@@ -1619,7 +1619,7 @@ fn test_declarative_c2_validation() raises:
 # =============================================================================
 
 
-fn _edges_match(a: List[DepEdge], b: List[DepEdge]) raises -> Bool:
+def _edges_match(a: List[DepEdge], b: List[DepEdge]) raises -> Bool:
     """Check two edge lists match (unordered — sort by (producer, consumer, kind, d)).
     """
     if len(a) != len(b):
@@ -1649,7 +1649,7 @@ fn _edges_match(a: List[DepEdge], b: List[DepEdge]) raises -> Bool:
     return True
 
 
-fn test_rule_based_edges_match_double_buffer() raises:
+def test_rule_based_edges_match_double_buffer() raises:
     """Verify rule-based edge derivation matches procedural for double-buffer.
     """
     var sched = DeclarativeSchedule[False, 0, 0](
@@ -1678,7 +1678,7 @@ fn test_rule_based_edges_match_double_buffer() raises:
     print("  test_rule_based_edges_match_double_buffer PASSED")
 
 
-fn test_rule_based_edges_match_single_buffer() raises:
+def test_rule_based_edges_match_single_buffer() raises:
     """Verify rule-based edge derivation matches procedural for single-buffer.
     """
     var config = mi355x_single_buffer()
@@ -1706,7 +1706,7 @@ fn test_rule_based_edges_match_single_buffer() raises:
     print("  test_rule_based_edges_match_single_buffer PASSED")
 
 
-fn test_optimize_within_barriers_single_buffer() raises:
+def test_optimize_within_barriers_single_buffer() raises:
     """Verify CSP optimization within barrier segments preserves correctness.
 
     The optimized body must:
@@ -1759,7 +1759,7 @@ fn test_optimize_within_barriers_single_buffer() raises:
     print("  test_optimize_within_barriers_single_buffer PASSED")
 
 
-fn test_phase_recipe_prologue() raises:
+def test_phase_recipe_prologue() raises:
     """Verify recipe-based prologue matches expected structure.
 
     The single-buffer prologue should emit:
@@ -1808,7 +1808,7 @@ fn test_phase_recipe_prologue() raises:
     print("  test_phase_recipe_prologue PASSED")
 
 
-fn test_phase_recipe_epilogue() raises:
+def test_phase_recipe_epilogue() raises:
     """Verify recipe-based epilogue matches expected structure.
 
     With num_k_tiles=2, the body has 2 frags (subtile 0=LC, subtile 1=non-LC)
@@ -1853,7 +1853,7 @@ fn test_phase_recipe_epilogue() raises:
     print("  test_phase_recipe_epilogue PASSED")
 
 
-fn test_edge_rule_count() raises:
+def test_edge_rule_count() raises:
     """Verify rule tables have the expected number of rules."""
     var db_rules = double_buffer_edge_rules()
     assert_equal(len(db_rules), 5, "double-buffer should have 5 rules")
@@ -1875,12 +1875,12 @@ struct _TestProgramResult(Movable):
     var program: PipelineProgram
     var config: PipelineConfig
 
-    fn __init__(out self, program: PipelineProgram, config: PipelineConfig):
+    def __init__(out self, program: PipelineProgram, config: PipelineConfig):
         self.program = program.copy()
         self.config = config
 
 
-fn _build_bf16_program(sched: ScheduleConfig) -> _TestProgramResult:
+def _build_bf16_program(sched: ScheduleConfig) -> _TestProgramResult:
     """Build a BF16 double-buffer program for testing."""
     var target = mi355x_target(vm_per_load_a=4, vm_per_load_b=4)
     var config = target.pipeline
@@ -1907,7 +1907,7 @@ fn _build_bf16_program(sched: ScheduleConfig) -> _TestProgramResult:
     return _TestProgramResult(program, config)
 
 
-fn test_verify_schedule_passes_valid() raises:
+def test_verify_schedule_passes_valid() raises:
     """Default BF16 schedule with auto_waits passes all verification checks."""
     var sched = ScheduleConfig(
         scheduling=SchedulingStrategy.CSP,
@@ -1940,7 +1940,7 @@ fn test_verify_schedule_passes_valid() raises:
     print("  test_verify_schedule_passes_valid PASSED")
 
 
-fn test_drain_mask_selective() raises:
+def test_drain_mask_selective() raises:
     """Manual drain_lgkm_mask=0b1101 drains only blocks 0,2,3."""
     var sched = ScheduleConfig(
         scheduling=SchedulingStrategy.CSP,
@@ -1976,7 +1976,7 @@ fn test_drain_mask_selective() raises:
     print("  test_drain_mask_selective PASSED")
 
 
-fn test_drain_mask_backward_compat() raises:
+def test_drain_mask_backward_compat() raises:
     """All-bits drain mask drains all blocks with frags+globals."""
     var sched = ScheduleConfig(
         scheduling=SchedulingStrategy.CSP,
@@ -2009,7 +2009,7 @@ fn test_drain_mask_backward_compat() raises:
     print("  test_drain_mask_backward_compat PASSED")
 
 
-fn test_auto_drain_derivation() raises:
+def test_auto_drain_derivation() raises:
     """Auto-derived drain mask only sets bits for cross-channel blocks."""
     var sched = ScheduleConfig(
         scheduling=SchedulingStrategy.CSP, auto_waits=True
@@ -2062,7 +2062,7 @@ fn test_auto_drain_derivation() raises:
     print("  test_auto_drain_derivation PASSED")
 
 
-fn test_distribution_preserved_after_csp() raises:
+def test_distribution_preserved_after_csp() raises:
     """CSP + redistribution produces [1,1,1,1] per half with max_globals=1."""
     var sched = ScheduleConfig(
         scheduling=SchedulingStrategy.CSP, auto_waits=True
@@ -2091,7 +2091,7 @@ fn test_distribution_preserved_after_csp() raises:
     print("  test_distribution_preserved_after_csp PASSED")
 
 
-fn test_wait_counts_match_block_structure() raises:
+def test_wait_counts_match_block_structure() raises:
     """Verify derive_waits_from_blocks output matches manual calculation."""
     var sched = ScheduleConfig(
         scheduling=SchedulingStrategy.CSP,
@@ -2161,7 +2161,7 @@ fn test_wait_counts_match_block_structure() raises:
 # =============================================================================
 
 
-fn test_prologue_from_program_structure() raises:
+def test_prologue_from_program_structure() raises:
     """Program-derived prologue has correct structure: loads, waits, barrier."""
     var target = mi355x_target(vm_per_load_a=4, vm_per_load_b=4)
     var config = target.pipeline
@@ -2205,7 +2205,7 @@ fn test_prologue_from_program_structure() raises:
     print("  test_prologue_from_program_structure PASSED")
 
 
-fn test_prologue_from_program_entry_count() raises:
+def test_prologue_from_program_entry_count() raises:
     """Program-derived prologue has correct entry count for BF16 and FP8."""
     var target = mi355x_target(vm_per_load_a=4, vm_per_load_b=4)
     var config = target.pipeline
@@ -2238,7 +2238,7 @@ fn test_prologue_from_program_entry_count() raises:
 # =============================================================================
 
 
-fn test_lds_contention_zero_is_noop() raises:
+def test_lds_contention_zero_is_noop() raises:
     """LDS contention penalty=0 gives same makespan as default model."""
     # Build a simple LDG: load_a → mma_load_a → mma.
     var body = LoopBody()
@@ -2267,7 +2267,7 @@ fn test_lds_contention_zero_is_noop() raises:
     print("  test_lds_contention_zero_is_noop PASSED")
 
 
-fn test_lds_contention_penalty_increases_makespan() raises:
+def test_lds_contention_penalty_increases_makespan() raises:
     """LDS contention penalty > 0 increases makespan when LDS ops overlap."""
     # Two independent loads that use the LDS port:
     # op 0: global_load (GLOBAL_MEM, lat=200)
@@ -2331,7 +2331,7 @@ fn test_lds_contention_penalty_increases_makespan() raises:
     print("  test_lds_contention_penalty_increases_makespan PASSED")
 
 
-fn test_lds_contention_lower_bound() raises:
+def test_lds_contention_lower_bound() raises:
     """LDS contention penalty updates the ASAP lower bound."""
     var body = LoopBody()
     # 4 LDS-port ops (2 global + 2 fragment) + 1 MMA.
@@ -2363,7 +2363,7 @@ fn test_lds_contention_lower_bound() raises:
     print("  test_lds_contention_lower_bound PASSED")
 
 
-fn test_stage_based_completion_symmetric() raises:
+def test_stage_based_completion_symmetric() raises:
     """Both halves should have symmetric wait_vm values.
 
     The bug: _is_prefetch used k_offset (K0/K1=prefetch, K_PREV=completion)
@@ -2447,7 +2447,7 @@ fn test_stage_based_completion_symmetric() raises:
 # =============================================================================
 
 
-fn _assert_ops_equal(a: List[OpDesc], b: List[OpDesc], msg: String) raises:
+def _assert_ops_equal(a: List[OpDesc], b: List[OpDesc], msg: String) raises:
     """Assert two op lists have identical metadata element-by-element."""
     assert_equal(len(a), len(b), msg + ": length mismatch")
     for i in range(len(a)):
@@ -2474,7 +2474,7 @@ fn _assert_ops_equal(a: List[OpDesc], b: List[OpDesc], msg: String) raises:
         )
 
 
-fn test_pipeline_body_single_buffer() raises:
+def test_pipeline_body_single_buffer() raises:
     """PipelineBody produces identical output to _logical_body for single-buffer.
     """
     from linalg.matmul.gpu.amd.amd_matmul_schedule import _logical_body
@@ -2494,7 +2494,7 @@ fn test_pipeline_body_single_buffer() raises:
     print("  test_pipeline_body_single_buffer PASSED")
 
 
-fn test_pipeline_body_pingpong() raises:
+def test_pipeline_body_pingpong() raises:
     """PipelineBody produces identical output to _logical_half for ping-pong."""
     from linalg.matmul.gpu.amd.amd_ping_pong_schedule import _logical_half
     from linalg.matmul.gpu.amd.pipeline_body import PipelineBody
@@ -2522,7 +2522,7 @@ fn test_pipeline_body_pingpong() raises:
     print("  test_pipeline_body_pingpong PASSED")
 
 
-fn test_pipeline_body_fan_and_grid() raises:
+def test_pipeline_body_fan_and_grid() raises:
     """Verify fan and grid combinators produce correct subtile/stage indexing.
     """
     from linalg.matmul.gpu.amd.pipeline_body import PipelineBody
@@ -2568,7 +2568,7 @@ fn test_pipeline_body_fan_and_grid() raises:
 # =============================================================================
 
 
-fn _build_fp8_program(sched: ScheduleConfig) -> _TestProgramResult:
+def _build_fp8_program(sched: ScheduleConfig) -> _TestProgramResult:
     """Build an FP8 double-buffer program for testing (max_globals=0)."""
     var target = mi355x_target(vm_per_load_a=4, vm_per_load_b=4, max_globals=0)
     var config = target.pipeline
@@ -2595,28 +2595,28 @@ fn _build_fp8_program(sched: ScheduleConfig) -> _TestProgramResult:
     return _TestProgramResult(program, config)
 
 
-fn test_derive_safe_max_globals_bf16() raises:
+def test_derive_safe_max_globals_bf16() raises:
     """BF16 with num_k_mmas=2 should return max_globals=1 (safe)."""
     var result = derive_safe_max_globals(num_k_mmas=2)
     assert_equal(result, 1)
     print("  test_derive_safe_max_globals_bf16 PASSED")
 
 
-fn test_derive_safe_max_globals_fp8() raises:
+def test_derive_safe_max_globals_fp8() raises:
     """FP8 with num_k_mmas=1 should return max_globals=0 (unsafe)."""
     var result = derive_safe_max_globals(num_k_mmas=1)
     assert_equal(result, 0)
     print("  test_derive_safe_max_globals_fp8 PASSED")
 
 
-fn test_derive_safe_max_globals_large_k() raises:
+def test_derive_safe_max_globals_large_k() raises:
     """Large num_k_mmas (4) should return max_globals=1 (safe)."""
     var result = derive_safe_max_globals(num_k_mmas=4)
     assert_equal(result, 1)
     print("  test_derive_safe_max_globals_large_k PASSED")
 
 
-fn test_warp_stagger_safety_bf16() raises:
+def test_warp_stagger_safety_bf16() raises:
     """BF16 schedule (max_globals=1, num_k_mmas=2) passes LDS safety check."""
     var sched = ScheduleConfig(
         scheduling=SchedulingStrategy.CSP,
@@ -2647,7 +2647,7 @@ fn test_warp_stagger_safety_bf16() raises:
     print("  test_warp_stagger_safety_bf16 PASSED")
 
 
-fn test_warp_stagger_safety_fp8_bunched() raises:
+def test_warp_stagger_safety_fp8_bunched() raises:
     """FP8 schedule with max_globals=0 (bunched) passes LDS safety check."""
     var sched = ScheduleConfig(
         scheduling=SchedulingStrategy.CSP,
@@ -2678,7 +2678,7 @@ fn test_warp_stagger_safety_fp8_bunched() raises:
     print("  test_warp_stagger_safety_fp8_bunched PASSED")
 
 
-fn main() raises:
+def main() raises:
     test_opnode_resource_assignment()
     test_linear_chain_asap()
     test_diamond_asap()

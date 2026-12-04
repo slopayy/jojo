@@ -44,7 +44,7 @@ from nn.conv.conv_utils import elementwise_simd_epilogue_type
 
 
 @__name(t"conv2d_im2col_nhwc_{dtype}")
-fn _im2col_nhwc_kernel[
+def _im2col_nhwc_kernel[
     dtype: DType,
 ](
     output_ptr: UnsafePointer[Scalar[dtype], MutAnyOrigin],
@@ -127,7 +127,7 @@ fn _im2col_nhwc_kernel[
 
 
 @__name(t"conv2d_transpose_filter_to_nk_{dtype}_{filter_is_fcrs}")
-fn _transpose_filter_to_nk[
+def _transpose_filter_to_nk[
     dtype: DType,
     filter_is_fcrs: Bool,
 ](
@@ -172,7 +172,7 @@ comptime _DEFAULT_M_TILE_BYTE_BUDGET = 256 * 1024 * 1024
 comptime _MIN_M_TILE = 1024
 
 
-fn dispatch_im2col_matmul_conv2d[
+def dispatch_im2col_matmul_conv2d[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -373,7 +373,7 @@ fn dispatch_im2col_matmul_conv2d[
             @__parameter
             @inline(.always)
             @__copy_capture(HW_out, _W_out, m_offset)
-            fn _gemm_epilogue[
+            def _gemm_epilogue[
                 _dtype: DType,
                 _width: SIMDLength,
                 *,
@@ -416,7 +416,7 @@ fn dispatch_im2col_matmul_conv2d[
     return True
 
 
-fn dispatch_fused_im2col_conv2d_apple[
+def dispatch_fused_im2col_conv2d_apple[
     input_type: DType,
     filter_type: DType,
     output_type: DType,
@@ -596,7 +596,7 @@ fn dispatch_fused_im2col_conv2d_apple[
         var HW_out = _H_out * _W_out
 
         @inline(.always)
-        fn _gemm_epilogue[
+        def _gemm_epilogue[
             _dtype: DType,
             _width: SIMDLength,
             *,

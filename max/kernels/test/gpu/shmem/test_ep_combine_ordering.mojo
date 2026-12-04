@@ -42,7 +42,7 @@ comptime N_CONSUMERS = 512  # oversubscribed vs CU count -> widens the window
 comptime MSG_ELEMS = 256
 
 
-fn ordering_guard_kernel(
+def ordering_guard_kernel(
     payload: MutPointer[Float32, MutAnyOrigin],
     flags: MutPointer[Int32, MutAnyOrigin],
     output: MutPointer[Float32, MutAnyOrigin],
@@ -86,7 +86,7 @@ fn ordering_guard_kernel(
             output[base + e] = payload[base + e]
 
 
-fn main() raises:
+def main() raises:
     var ctx = DeviceContext()
     comptime total_elems = N_CONSUMERS * MSG_ELEMS
     var payload = ctx.enqueue_create_buffer[.float32](total_elems)

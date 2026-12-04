@@ -16,19 +16,19 @@ from std.testing import TestSuite, assert_raises, assert_equal
 from std.iter import empty
 
 
-fn test_empty() raises:
+def test_empty() raises:
     var it = empty[Int]()
     with assert_raises():
         _ = next(it)
 
 
-fn test_empty_owned() raises:
+def test_empty_owned() raises:
     var it = iter(empty[Int]())
     with assert_raises():
         _ = next(it)
 
 
-fn test_empty_bounds() raises:
+def test_empty_bounds() raises:
     var it = empty[Int]()
 
     var lower, upper = it.bounds()
@@ -36,5 +36,5 @@ fn test_empty_bounds() raises:
     assert_equal(upper, Optional(0))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

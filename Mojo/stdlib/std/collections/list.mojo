@@ -75,10 +75,10 @@ struct _ListIter[
     var _length: Int
 
     @inline(.always)
-    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         return self.copy()
 
-    fn __next__(
+    def __next__(
         mut self,
     ) raises StopIteration -> ref[Self.origin] Self.Element:
         comptime if Self.forward:
@@ -93,7 +93,7 @@ struct _ListIter[
             return self._data[unsafe_offset=self._index]
 
     @inline(.always)
-    fn bounds(self) -> Tuple[Int, Optional[Int]]:
+    def bounds(self) -> Tuple[Int, Optional[Int]]:
         var iter_len: Int
 
         comptime if Self.forward:
@@ -121,7 +121,7 @@ struct _ListIterOwned[T: Movable & Deinitable](
     var _index: Int
 
     @inline(.always)
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         # Destroy the remaining elements that have not yet been
         # iterated over.
         Span(self._list)._unchecked_subspan(
@@ -130,10 +130,10 @@ struct _ListIterOwned[T: Movable & Deinitable](
         self._list._len = 0
 
     @inline(.always)
-    fn __iter__(var self) -> Self.IteratorOwnedType:
+    def __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
-    fn __next__(mut self) raises StopIteration -> Self.Element:
+    def __next__(mut self) raises StopIteration -> Self.Element:
         if self._index >= len(self._list):
             raise StopIteration()
         self._index += 1
@@ -144,7 +144,7 @@ struct _ListIterOwned[T: Movable & Deinitable](
         )
 
     @inline(.always)
-    fn bounds(self) -> Tuple[Int, Optional[Int]]:
+    def bounds(self) -> Tuple[Int, Optional[Int]]:
         var iter_len = len(self._list) - self._index
         return (iter_len, {iter_len})
 
@@ -365,7 +365,7 @@ struct List[T: AnyType, /](
     """The owned iterator type for this list."""
 
     # asan annotation methods
-    fn _annotate_new(self):
+    def _annotate_new(self):
         var data = self.unsafe_ptr()
         __sanitizer_annotate_contiguous_container(
             beg=data,
@@ -374,7 +374,7 @@ struct List[T: AnyType, /](
             new_mid=data.unsafe_offset(self._len),
         )
 
-    fn _annotate_delete(self):
+    def _annotate_delete(self):
         var data = self.unsafe_ptr()
         __sanitizer_annotate_contiguous_container(
             beg=data,
@@ -383,7 +383,7 @@ struct List[T: AnyType, /](
             new_mid=data.unsafe_offset(self.capacity()),
         )
 
-    fn _annotate_increase(self, n: Int = 1):
+    def _annotate_increase(self, n: Int = 1):
         var data = self.unsafe_ptr()
         __sanitizer_annotate_contiguous_container(
             beg=data,
@@ -392,7 +392,7 @@ struct List[T: AnyType, /](
             new_mid=data.unsafe_offset(self._len + n),
         )
 
-    fn _annotate_shrink(self, old_size: Int):
+    def _annotate_shrink(self, old_size: Int):
         var data = self.unsafe_ptr()
         __sanitizer_annotate_contiguous_container(
             beg=data,
@@ -406,13 +406,13 @@ struct List[T: AnyType, /](
     # ===-------------------------------------------------------------------===#
 
     @stable(since="1.0")
-    fn __init__(out self):
+    def __init__(out self):
         """Constructs an empty list."""
         self._storage = Self._dangling_storage()
         self._len = 0
 
     @stable(since="1.0")
-    fn __init__(out self, *, capacity: Int):
+    def __init__(out self, *, capacity: Int):
         """Constructs a list with the given capacity.
 
         Args:
@@ -426,7 +426,7 @@ struct List[T: AnyType, /](
         self._annotate_new()
 
     @stable(since="1.0")
-    fn __init__(
+    def __init__(
         out self, *, length: Int, fill: Self.T
     ) where conforms_to(Self.T, Copyable):
         """Constructs a list with the given length.
@@ -439,7 +439,7 @@ struct List[T: AnyType, /](
         self._unchecked_grow(length, fill)
 
     @inline(.always)
-    fn __init__(out self, *, length: Int, fill_with: Some[def(Int) -> Self.T]):
+    def __init__(out self, *, length: Int, fill_with: Some[def(Int) -> Self.T]):
         """Constructs a list by calling `fill_with(i)` for each index `i`.
 
         Args:
@@ -460,7 +460,7 @@ struct List[T: AnyType, /](
         _ = self._storage.storage().unsafe_init_with(fill_with)
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self, var *values: Self.T, __list_literal__: NoneType
     ) where conforms_to(Self.T, Movable):
         """Constructs a list from the given values.
@@ -474,7 +474,7 @@ struct List[T: AnyType, /](
         self._annotate_increase(length)
 
         # Transfer all of the elements into the List.
-        fn init_elt(idx: Int, var elt: Self.T) {ref}:
+        def init_elt(idx: Int, var elt: Self.T) {ref}:
             self.unsafe_ptr().unsafe_offset(idx).unsafe_write(elt^)
 
         values^.consume_elements(init_elt)
@@ -482,7 +482,7 @@ struct List[T: AnyType, /](
         # Remember how many values we have.
         self._len = length
 
-    fn __init__[
+    def __init__[
         IterableType: Iterable,
     ](
         ref iterable: IterableType,
@@ -504,7 +504,7 @@ struct List[T: AnyType, /](
             self.append(rebind_var[type_of(self).T](value^))
 
     @inline(.always)
-    fn __init__(out self, *, unsafe_uninit_length: Int):
+    def __init__(out self, *, unsafe_uninit_length: Int):
         """Construct a list with the specified length, with uninitialized
         memory. This is unsafe, as it relies on the caller initializing the
         elements with unsafe operations, not assigning over the uninitialized
@@ -518,7 +518,7 @@ struct List[T: AnyType, /](
         self._len = unsafe_uninit_length
 
     @stable(since="1.0")
-    fn __init__(out self, *, copy: Self) where conforms_to(Self.T, Copyable):
+    def __init__(out self, *, copy: Self) where conforms_to(Self.T, Copyable):
         """Creates a deep copy of the given list.
 
         Args:
@@ -529,14 +529,14 @@ struct List[T: AnyType, /](
 
     @staticmethod
     @inline(.always)
-    fn _dangling_storage() -> Allocation[Self.T]:
+    def _dangling_storage() -> Allocation[Self.T]:
         return ThinAllocation(
             unsafe_owned_ptr=Self._PointerType.unsafe_dangling()
         ).unsafe_with_layout(Layout[Self.T](count=0))
 
     @staticmethod
     @inline(.always)
-    fn _dealloc_storage(var storage: Allocation[Self.T]):
+    def _dealloc_storage(var storage: Allocation[Self.T]):
         # Zero-capacity storage is the placeholder from `_dangling_storage`,
         # which never came from the allocator, so it must not reach `dealloc`.
         if len(storage) > 0:
@@ -544,7 +544,7 @@ struct List[T: AnyType, /](
         else:
             _ = storage^.unsafe_leak()
 
-    fn _unsafe_assume_destroyed_and_deallocate(deinit self):
+    def _unsafe_assume_destroyed_and_deallocate(deinit self):
         """Assumes self's values are already destroyed and deallocate the backing storage.
         """
         if self.capacity() > 0:
@@ -552,12 +552,12 @@ struct List[T: AnyType, /](
         Self._dealloc_storage(self._storage^)
 
     @stable(since="1.0")
-    fn __deinit__(deinit self) where conforms_to(Self.T, Deinitable):
+    def __deinit__(deinit self) where conforms_to(Self.T, Deinitable):
         """Destroy all elements in the list and free its memory."""
         Span(self).unsafe_deinit_elements()
         self^._unsafe_assume_destroyed_and_deallocate()
 
-    fn deinit_with(deinit self, deinit_func: Some[def(var Self.T)], /):
+    def deinit_with(deinit self, deinit_func: Some[def(var Self.T)], /):
         """Consumes this list and deinitializes its values using the provided closure.
 
         This can be used to destroy a `List` of non-`Deinitable` values.
@@ -574,7 +574,7 @@ struct List[T: AnyType, /](
 
     @stable(since="1.0")
     @inline(.always)
-    fn __eq__(
+    def __eq__(
         self, other: Self, /
     ) -> Bool where conforms_to(Self.T, Equatable):
         """Checks if two lists are equal.
@@ -603,7 +603,7 @@ struct List[T: AnyType, /](
             index += 1
         return True
 
-    fn __hash__[
+    def __hash__[
         H: Hasher
     ](self, mut hasher: H) where conforms_to(Self.T, Hashable):
         """Updates hasher with the hash of each element in the list.
@@ -618,7 +618,7 @@ struct List[T: AnyType, /](
             element.__hash__(hasher)
 
     @stable(since="1.0")
-    fn __contains__(
+    def __contains__(
         self, value: Self.T, /
     ) -> Bool where conforms_to(Self.T, Equatable):
         """Verify if a given value is present in the list.
@@ -641,7 +641,7 @@ struct List[T: AnyType, /](
                 return True
         return False
 
-    fn __mul__(
+    def __mul__(
         self, x: Int
     ) -> Self where conforms_to(Self.T, Copyable & Deinitable):
         """Multiplies the list by x and returns a new list.
@@ -659,7 +659,7 @@ struct List[T: AnyType, /](
         result *= x
         return result^
 
-    fn __imul__(
+    def __imul__(
         mut self, x: Int
     ) where conforms_to(Self.T, Deinitable & Copyable) and conforms_to(
         Self, Deinitable & Copyable
@@ -683,7 +683,7 @@ struct List[T: AnyType, /](
         for _ in range(x - 1):
             self.extend(Span(orig))
 
-    fn __add__(
+    def __add__(
         self, var other: Self
     ) -> Self where conforms_to(Self.T, Copyable):
         """Concatenates self with other and returns the result as a new list.
@@ -700,7 +700,7 @@ struct List[T: AnyType, /](
         return result^
 
     @stable(since="1.0")
-    fn __iadd__(
+    def __iadd__(
         mut self, var other: Self, /
     ) where conforms_to(Self.T, Copyable):
         """Appends the elements of other into self.
@@ -710,7 +710,7 @@ struct List[T: AnyType, /](
         """
         self.extend(other^)
 
-    fn __iter__(
+    def __iter__(
         var self,
     ) -> Self.IteratorOwnedType where conforms_to(Self.T, Deinitable & Movable):
         """Consume `self`, returning an owned iterator over its elements.
@@ -720,7 +720,7 @@ struct List[T: AnyType, /](
         """
         return {self^, 0}
 
-    fn __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
+    def __iter__(ref self) -> Self.IteratorType[origin_of(self)]:
         """Iterate over elements of the list, returning immutable references.
 
         Returns:
@@ -732,7 +732,7 @@ struct List[T: AnyType, /](
         ), "List iteration requires the element to be `Copyable`."
         return _ListIter(0, self.unsafe_ptr(), self._len)
 
-    fn __reversed__(
+    def __reversed__(
         ref self,
     ) -> _ListIter[Self.T, origin_of(self), False] where conforms_to(
         Self.T, Copyable
@@ -749,7 +749,7 @@ struct List[T: AnyType, /](
     # ===-------------------------------------------------------------------===#
 
     @inline(.nodebug)
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         """Gets the number of elements in the list.
 
         Returns:
@@ -757,7 +757,7 @@ struct List[T: AnyType, /](
         """
         return self._len
 
-    fn __bool__(self) -> Bool:
+    def __bool__(self) -> Bool:
         """Checks whether the list has any elements or not.
 
         Returns:
@@ -766,19 +766,19 @@ struct List[T: AnyType, /](
         """
         return len(self) > 0
 
-    fn _write_self_to[
+    def _write_self_to[
         f: def(Self.T, mut Some[Writer]) thin
     ](self, mut writer: Some[Writer]) where conforms_to(Self.T, Writable):
         var iterator = self.__iter__()
 
-        fn iterate(mut w: Some[Writer]) raises StopIteration {mut iterator}:
+        def iterate(mut w: Some[Writer]) raises StopIteration {mut iterator}:
             f(iterator.__next__(), w)
 
         fmt.write_sequence_to(writer, iterate)
         _ = iterator^
 
     @inline(.never)
-    fn write_to(
+    def write_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.T, Writable):
         """Write this list to a `Writer`.
@@ -789,7 +789,7 @@ struct List[T: AnyType, /](
         self._write_self_to[f=fmt.write_to[Self.T]](writer)
 
     @inline(.never)
-    fn write_repr_to(
+    def write_repr_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.T, Writable):
         """Write this list to a `Writer`.
@@ -800,7 +800,7 @@ struct List[T: AnyType, /](
 
         var self_ptr = Pointer(to=self)
 
-        fn write_fields(mut w: Some[Writer]) {self_ptr}:
+        def write_fields(mut w: Some[Writer]) {self_ptr}:
             self_ptr[]._write_self_to[f=fmt.write_repr_to[Self.T]](w)
 
         fmt.FormatStruct(writer, "List").params(
@@ -811,7 +811,7 @@ struct List[T: AnyType, /](
     # Methods
     # ===-------------------------------------------------------------------===#
 
-    fn byte_length(self) -> Int:
+    def byte_length(self) -> Int:
         """Gets the byte length of the List (`len(self) * size_of[T]()`).
 
         Returns:
@@ -820,7 +820,7 @@ struct List[T: AnyType, /](
         return len(self) * size_of[Self.T]()
 
     @inline(.nodebug)
-    fn capacity(self) -> Int:
+    def capacity(self) -> Int:
         """Gets the number of elements that can fit in the list without resizing.
 
         Returns:
@@ -836,7 +836,7 @@ struct List[T: AnyType, /](
         return len(self._storage)
 
     @inline(.never)
-    fn _realloc(
+    def _realloc(
         mut self, new_capacity: Int
     ) where conforms_to(Self.T, Movable):
         var new_storage = alloc(Layout[Self.T](count=new_capacity))
@@ -854,7 +854,7 @@ struct List[T: AnyType, /](
         self._annotate_new()
 
     @inline(.always)
-    fn _grow_amortized(
+    def _grow_amortized(
         mut self, min_capacity: Int
     ) where conforms_to(Self.T, Movable):
         """Grows the storage to hold at least `min_capacity` elements, at least
@@ -879,7 +879,7 @@ struct List[T: AnyType, /](
     # mutable origins.
     @__unsafe_nested_origins_read_only
     @stable(since="1.1")
-    fn append(
+    def append(
         mut self, var value: Self.T, /
     ) where conforms_to(Self.T, Movable):
         """Appends a value to this list.
@@ -906,7 +906,7 @@ struct List[T: AnyType, /](
         self._len += 1
 
     @inline(.always)
-    fn insert(
+    def insert(
         mut self, i: Int, var value: Self.T, /
     ) where conforms_to(Self.T, Movable):
         """Inserts a value to the list at the given index.
@@ -942,7 +942,7 @@ struct List[T: AnyType, /](
         self._len = old_len + 1
 
     @stable(since="1.0")
-    fn extend(mut self, var other: Self) where conforms_to(Self.T, Movable):
+    def extend(mut self, var other: Self) where conforms_to(Self.T, Movable):
         """Extends this list by consuming the elements of `other`.
 
         Args:
@@ -977,7 +977,7 @@ struct List[T: AnyType, /](
         # its elements as they were moved into `self`.
         other^._unsafe_assume_destroyed_and_deallocate()
 
-    fn extend(
+    def extend(
         mut self, elements: Span[Self.T, _]
     ) where conforms_to(Self.T, Copyable):
         """Extend this list by copying elements from a `Span`.
@@ -1009,7 +1009,7 @@ struct List[T: AnyType, /](
         self._len = new_num_elts
 
     @__allow_legacy_custom_self_type
-    fn extend[
+    def extend[
         dtype: DType, //
     ](mut self: List[Scalar[dtype]], value: SIMD[dtype, _]):
         """Extends this list with the elements of a vector.
@@ -1041,7 +1041,7 @@ struct List[T: AnyType, /](
         self._len += value.length
 
     @__allow_legacy_custom_self_type
-    fn extend[
+    def extend[
         dtype: DType, //
     ](mut self: List[Scalar[dtype]], value: SIMD[dtype, _], *, count: Int):
         """Extends this list with `count` number of elements from a vector.
@@ -1078,7 +1078,7 @@ struct List[T: AnyType, /](
         )
         self._len += count
 
-    fn pop(mut self) -> Self.T where conforms_to(Self.T, Movable):
+    def pop(mut self) -> Self.T where conforms_to(Self.T, Movable):
         """Pops the last value from the list.
 
         Returns:
@@ -1095,7 +1095,7 @@ struct List[T: AnyType, /](
         return self.pop(len(self) - 1)
 
     @inline(.always)
-    fn pop(mut self, i: Int) -> Self.T where conforms_to(Self.T, Movable):
+    def pop(mut self, i: Int) -> Self.T where conforms_to(Self.T, Movable):
         """Pops a value from the list at the given index.
 
         Args:
@@ -1126,7 +1126,7 @@ struct List[T: AnyType, /](
         return ret_val^
 
     @stable(since="1.0")
-    fn reserve(mut self, capacity: Int) where conforms_to(Self.T, Movable):
+    def reserve(mut self, capacity: Int) where conforms_to(Self.T, Movable):
         """Reserves the requested capacity.
 
         Args:
@@ -1141,7 +1141,7 @@ struct List[T: AnyType, /](
         self._realloc(capacity)
 
     @stable(since="1.0")
-    fn resize(
+    def resize(
         mut self, length: Int, fill: Self.T
     ) where conforms_to(Self.T, Copyable & Deinitable):
         """Resizes the list to the given new length.
@@ -1170,7 +1170,7 @@ struct List[T: AnyType, /](
         else:
             self._unchecked_grow(length, fill)
 
-    fn _unchecked_grow(
+    def _unchecked_grow(
         mut self, new_length: Int, fill: Self.T
     ) where conforms_to(Self.T, Copyable):
         assert new_length >= self._len
@@ -1184,7 +1184,7 @@ struct List[T: AnyType, /](
         )
         self._len = new_length
 
-    fn resize(
+    def resize(
         mut self, *, unsafe_uninit_length: Int
     ) where conforms_to(Self.T, Deinitable & Movable):
         """Resizes the list to the given new size leaving any new elements
@@ -1214,7 +1214,7 @@ struct List[T: AnyType, /](
             self._annotate_increase(unsafe_uninit_length - self._len)
             self._len = unsafe_uninit_length
 
-    fn shrink(mut self, new_length: Int) where conforms_to(Self.T, Deinitable):
+    def shrink(mut self, new_length: Int) where conforms_to(Self.T, Deinitable):
         """Resizes to the given new length which must be <= the current size.
 
         Args:
@@ -1250,7 +1250,7 @@ struct List[T: AnyType, /](
         self._len = new_length
         self._annotate_shrink(old_length)
 
-    fn reverse(mut self) where conforms_to(Self.T, Movable):
+    def reverse(mut self) where conforms_to(Self.T, Movable):
         """Reverses the elements of the list.
 
         Examples:
@@ -1273,7 +1273,7 @@ struct List[T: AnyType, /](
             earlier_idx += 1
             later_idx -= 1
 
-    fn try_index(
+    def try_index(
         ref self,
         value: Self.T,
         start: Int = 0,
@@ -1321,7 +1321,7 @@ struct List[T: AnyType, /](
                 return i
         return None
 
-    fn index(
+    def index(
         ref self,
         value: Self.T,
         start: Int = 0,
@@ -1355,7 +1355,7 @@ struct List[T: AnyType, /](
             raise "ValueError: Given element is not in list"
         return result.value()
 
-    fn clear(
+    def clear(
         mut self,
     ) where conforms_to(Self.T, Deinitable):
         """Clears the elements in the list.
@@ -1374,7 +1374,7 @@ struct List[T: AnyType, /](
         self._len = 0
         self._annotate_shrink(old_size)
 
-    fn unsafe_take_allocation(mut self) -> Allocation[Self.T]:
+    def unsafe_take_allocation(mut self) -> Allocation[Self.T]:
         """Take ownership of the underlying storage from the list.
 
         Returns:
@@ -1414,7 +1414,7 @@ struct List[T: AnyType, /](
         self._len = 0
         return storage^
 
-    fn __getitem__(
+    def __getitem__(
         self, slice: StridedSlice
     ) -> Self where conforms_to(Self.T, Copyable):
         """Gets the sequence of elements at the specified positions.
@@ -1441,7 +1441,7 @@ struct List[T: AnyType, /](
     @__unsafe_nested_origins_read_only
     @stable(since="1.0")
     @inline(.always)
-    fn __getitem__(
+    def __getitem__(
         ref self, slice: ContiguousSlice
     ) -> Span[Self.T, Self._InteriorOrigin[origin_of(self)]]:
         """Gets the sequence of elements at the specified positions.
@@ -1464,7 +1464,7 @@ struct List[T: AnyType, /](
 
     @__unsafe_nested_origins_read_only
     @inline(.always)
-    fn __getitem__(
+    def __getitem__(
         ref self, idx: IntLiteral, /
     ) -> ref[Self._InteriorOrigin[origin_of(self)]] Self.T:
         """Gets the list element at the given index.
@@ -1484,7 +1484,7 @@ struct List[T: AnyType, /](
     @stable(since="1.0")
     @__unsafe_nested_origins_read_only
     @inline(.always)
-    fn __getitem__(
+    def __getitem__(
         ref self, idx: Int, /
     ) -> ref[Self._InteriorOrigin[origin_of(self)]] Self.T:
         """Gets the list element at the given index.
@@ -1504,7 +1504,7 @@ struct List[T: AnyType, /](
 
     @__unsafe_nested_origins_read_only
     @inline(.always)
-    fn __getitem__(
+    def __getitem__(
         ref self, idx: Some[Indexer]
     ) -> ref[Self._InteriorOrigin[origin_of(self)]] Self.T:
         """Gets the list element at the given index.
@@ -1524,7 +1524,7 @@ struct List[T: AnyType, /](
 
     @__unsafe_nested_origins_read_only
     @inline(.always)
-    fn unsafe_get(
+    def unsafe_get(
         ref self, idx: Int
     ) -> ref[Self._InteriorOrigin[origin_of(self)]] Self.T:
         """Get a reference to an element of self without checking index bounds.
@@ -1549,7 +1549,7 @@ struct List[T: AnyType, /](
         return self._unsafe_interior_ptr().unsafe_offset(idx)[]
 
     @inline(.always)
-    fn unsafe_set(
+    def unsafe_set(
         mut self, idx: Int, var value: Self.T
     ) where conforms_to(Self.T, Deinitable & Movable):
         """Write a value to a given location without checking index bounds.
@@ -1571,7 +1571,7 @@ struct List[T: AnyType, /](
         check_bounds[cpu_default=False](idx, len(self))
         Span(self)._unchecked_get(idx) = value^
 
-    fn count(self, value: Self.T) -> Int where conforms_to(Self.T, Equatable):
+    def count(self, value: Self.T) -> Int where conforms_to(Self.T, Equatable):
         """Counts the number of occurrences of a value in the list.
 
         Args:
@@ -1593,7 +1593,7 @@ struct List[T: AnyType, /](
                 count += 1
         return count
 
-    fn swap_elements(
+    def swap_elements(
         mut self, elt_idx_1: Int, elt_idx_2: Int
     ) where conforms_to(Self.T, Movable):
         """Swaps elements at the specified indexes if they are different.
@@ -1621,7 +1621,7 @@ struct List[T: AnyType, /](
         Span(self).unsafe_swap_elements(elt_idx_1, elt_idx_2)
 
     @inline(.always)
-    fn _unsafe_interior_ptr[
+    def _unsafe_interior_ptr[
         origin: Origin,
         //,
     ](ref[origin] self) -> Pointer[Self.T, Self._InteriorOrigin[origin]]:
@@ -1631,7 +1631,7 @@ struct List[T: AnyType, /](
             ]()
         )
 
-    fn unsafe_ptr[
+    def unsafe_ptr[
         origin: Origin,
         //,
     ](ref[origin] self) -> Pointer[Self.T, origin]:
@@ -1650,7 +1650,7 @@ struct List[T: AnyType, /](
         return self._storage.unsafe_ptr().unsafe_origin_cast[origin]()
 
     @inline(.always)
-    fn _unsafe_next_uninit_ptr(
+    def _unsafe_next_uninit_ptr(
         ref self,
     ) -> Pointer[Self.T, origin_of(self)]:
         """Retrieves a pointer to the next uninitialized element position.
@@ -1678,5 +1678,5 @@ struct List[T: AnyType, /](
         return self.unsafe_ptr().unsafe_offset(length)
 
 
-fn _clip(value: Int, start: Int, end: Int) -> Int:
+def _clip(value: Int, start: Int, end: Int) -> Int:
     return max(start, min(value, end))

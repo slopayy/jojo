@@ -35,7 +35,7 @@ from .int_tuple import IntTuple, UNKNOWN_VALUE, _get_index_type
 
 
 @inline(.always)
-fn _get_offset[
+def _get_offset[
     i: Int
 ](runtime_layout: RuntimeLayout) -> Scalar[runtime_layout.linear_idx_type]:
     """Returns the offset for a single index into the runtime layout.
@@ -58,7 +58,7 @@ fn _get_offset[
 
 
 @inline(.always)
-fn _get_offset[
+def _get_offset[
     i: Int, j: Int
 ](runtime_layout: RuntimeLayout) -> Scalar[runtime_layout.linear_idx_type]:
     """Returns the offset for a 2D index into the runtime layout.
@@ -128,7 +128,7 @@ struct Element[
     runtime-determined access patterns.
     """
 
-    fn __init__(out self, element_data: Self.element_data_type):
+    def __init__(out self, element_data: Self.element_data_type):
         """Initializes an Element with the given SIMD data.
 
         Args:
@@ -137,7 +137,7 @@ struct Element[
         self.element_data = element_data
         self.runtime_layout = {}
 
-    fn __init__(
+    def __init__(
         out self,
         element_data: Self.element_data_type,
         runtime_layout: RuntimeLayout[
@@ -157,7 +157,7 @@ struct Element[
 
     @inline(.nodebug)
     @staticmethod
-    fn load(
+    def load(
         # Bare `Pointer`, not `ImmPointer`: a `mut=True` source pointer (the
         # usual case, since `MemoryElement` wraps a mutable `LayoutTensor`'s
         # `.ptr`) passed to `ImmPointer[Scalar, ...]` would force a mut->imm
@@ -246,7 +246,7 @@ struct Element[
 
     @inline(.nodebug)
     @staticmethod
-    fn masked_load(
+    def masked_load(
         ptr: Pointer[Scalar[Self.dtype], ...],
         runtime_layout: RuntimeLayout[
             Self.layout,
@@ -375,7 +375,7 @@ struct Element[
         return Element(element_data, runtime_layout)
 
     @inline(.nodebug)
-    fn store(self, ptr: MutPointer[Scalar[Self.dtype], ...]):
+    def store(self, ptr: MutPointer[Scalar[Self.dtype], ...]):
         """Stores element data to memory according to the specified layout.
 
         This method performs a layout-aware store operation, writing data to memory
@@ -447,7 +447,7 @@ struct Element[
                 )
 
     @inline(.nodebug)
-    fn masked_store(self, ptr: MutPointer[Scalar[Self.dtype], ...]):
+    def masked_store(self, ptr: MutPointer[Scalar[Self.dtype], ...]):
         """Stores element data to memory with masking for partial stores.
 
         This method performs a layout-aware store operation with boundary checking.
@@ -569,7 +569,7 @@ struct Element[
                 )
 
     @inline(.never)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes the element to the specified writer.
 
         Args:
@@ -642,7 +642,7 @@ struct MemoryElement[
     It handles both compile-time known dimensions and runtime-determined dimensions.
     """
 
-    fn __init__(
+    def __init__(
         out self,
         ptr: Pointer[
             Scalar[Self.dtype], Self.origin, address_space=Self.address_space
@@ -663,7 +663,7 @@ struct MemoryElement[
         self.runtime_layout = runtime_layout
 
     @inline(.nodebug)
-    fn load(
+    def load(
         self,
         out result: Element[
             Self.dtype, Self.layout, index_type=Self.index_type
@@ -685,7 +685,7 @@ struct MemoryElement[
 
     @__allow_legacy_custom_self_type
     @inline(.nodebug)
-    fn store(
+    def store(
         self: Self._AsMut,
         src: Element[Self.dtype, Self.layout, ...],
     ):
@@ -706,7 +706,7 @@ struct MemoryElement[
 
     @__allow_legacy_custom_self_type
     @inline(.nodebug)
-    fn transfer(self: Self._AsMut, src: MemoryElement):
+    def transfer(self: Self._AsMut, src: MemoryElement):
         """Transfers data from another `MemoryElement` to this one.
 
         This method efficiently transfers data between memory locations with potentially

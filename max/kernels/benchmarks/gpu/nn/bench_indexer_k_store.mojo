@@ -20,7 +20,7 @@ from max.gpu.host import DeviceContext
 from nn.indexer_k_store import indexer_k_norm_rope_store
 
 
-fn bench_store[
+def bench_store[
     fp4: Bool, ratio: Int
 ](ctx: DeviceContext, mut bench: Bench, count: Int) raises:
     comptime page_size = 64
@@ -61,7 +61,7 @@ fn bench_store[
     # cache tensor an immutable origin.
     var cache = TileTensor(d_cache, row_major(pages, page_size * row_bytes))
 
-    fn launch(c: DeviceContext) raises {imm}:
+    def launch(c: DeviceContext) raises {imm}:
         indexer_k_norm_rope_store[fp4, ratio](
             TileTensor(d_keys, row_major(count, 128)),
             TileTensor(d_positions, row_major(count)),
@@ -74,7 +74,7 @@ fn bench_store[
             c,
         )
 
-    fn measure(mut b: Bencher) raises {imm}:
+    def measure(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, launch, ctx)
 
     bench.bench_function(
@@ -87,7 +87,7 @@ fn bench_store[
     ctx.synchronize()
 
 
-fn main() raises:
+def main() raises:
     var ctx = DeviceContext()
     var bench = Bench(BenchConfig(max_iters=10000))
     comptime for mode in range(2):

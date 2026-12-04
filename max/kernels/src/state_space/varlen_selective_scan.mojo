@@ -31,7 +31,7 @@ comptime LOG2E = 1.4426950408889634
 comptime MAX_DSTATE = 256  # Larger for Mamba-2 models
 
 
-fn varlen_selective_state_update_gpu[
+def varlen_selective_state_update_gpu[
     kernel_dtype: DType,
     DSTATE: Int,
     state_LT: TensorLayout,
@@ -178,7 +178,7 @@ fn varlen_selective_state_update_gpu[
         output.store[width=1]((pid_b, pid_h, m), out_val.cast[kernel_dtype]())
 
 
-fn varlen_selective_scan_fwd_gpu[
+def varlen_selective_scan_fwd_gpu[
     kernel_dtype: DType,
     DSTATE: Int,
     u_LT: TensorLayout,
@@ -371,7 +371,7 @@ fn varlen_selective_scan_fwd_gpu[
         )
 
 
-fn varlen_selective_state_update_cpu[
+def varlen_selective_state_update_cpu[
     kernel_dtype: DType,
     DSTATE: Int,
 ](
@@ -403,7 +403,7 @@ fn varlen_selective_state_update_cpu[
     var dt_softplus_bool = Bool(Int(dt_softplus) != 0)
     var has_state_batch_indices_bool = Bool(Int(has_state_batch_indices) != 0)
 
-    fn worker(idx: Int) {imm}:
+    def worker(idx: Int) {imm}:
         var b, remaining = divmod(idx, nheads * dim)
         var h, m = divmod(remaining, dim)
 
@@ -483,7 +483,7 @@ fn varlen_selective_state_update_cpu[
     sync_parallelize(worker, batch * nheads * dim, ctx)
 
 
-fn varlen_selective_scan_fwd_cpu[
+def varlen_selective_scan_fwd_cpu[
     kernel_dtype: DType,
     DSTATE: Int,
 ](
@@ -517,7 +517,7 @@ fn varlen_selective_scan_fwd_cpu[
     var delta_softplus_bool = Bool(Int(delta_softplus) != 0)
     var group_size = dim // ngroups
 
-    fn worker(d: Int) {imm}:
+    def worker(d: Int) {imm}:
         # Pre-load D and delta_bias for this dim
         var D_val = Float32(0.0)
         if has_D:

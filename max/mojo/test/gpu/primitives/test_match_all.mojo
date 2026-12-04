@@ -26,7 +26,7 @@ from max.gpu.primitives.warp import match_all
 from std.testing import assert_equal, TestSuite
 
 
-fn _match_all_probe[
+def _match_all_probe[
     dtype: DType,
 ](
     values: Pointer[Scalar[dtype], ImmutAnyOrigin],
@@ -38,7 +38,7 @@ fn _match_all_probe[
     ]()
 
 
-fn _check[
+def _check[
     dtype: DType
 ](ctx: DeviceContext, name: String, values: List[Scalar[dtype]]) raises:
     var n = len(values)
@@ -71,14 +71,14 @@ fn _check[
     _ = out_dev^
 
 
-fn test_match_all_all_same() raises:
+def test_match_all_all_same() raises:
     # Every lane agrees -> the full warp mask.
     with DeviceContext() as ctx:
         comptime w = WARP_SIZE
         _check(ctx, "all_same", List[Int32](length=w, fill=Int32(7)))
 
 
-fn test_match_all_one_different() raises:
+def test_match_all_one_different() raises:
     # A single disagreeing lane -> 0 for every lane.
     with DeviceContext() as ctx:
         comptime w = WARP_SIZE
@@ -87,7 +87,7 @@ fn test_match_all_one_different() raises:
         _check(ctx, "one_different", vals)
 
 
-fn test_match_all_all_distinct() raises:
+def test_match_all_all_distinct() raises:
     # No two lanes agree -> 0.
     with DeviceContext() as ctx:
         comptime w = WARP_SIZE
@@ -97,7 +97,7 @@ fn test_match_all_all_distinct() raises:
         _check(ctx, "all_distinct", vals)
 
 
-fn test_match_all_64bit_same() raises:
+def test_match_all_64bit_same() raises:
     # 64-bit values exercise the `match.all.sync.b64` / 64-bit fold path.
     with DeviceContext() as ctx:
         comptime w = WARP_SIZE
@@ -106,7 +106,7 @@ fn test_match_all_64bit_same() raises:
         )
 
 
-fn test_match_all_64bit_one_different() raises:
+def test_match_all_64bit_one_different() raises:
     # Differs only in the high 32 bits, so the b64 path must compare them.
     with DeviceContext() as ctx:
         comptime w = WARP_SIZE
@@ -115,5 +115,5 @@ fn test_match_all_64bit_one_different() raises:
         _check(ctx, "int64_one_different", vals)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

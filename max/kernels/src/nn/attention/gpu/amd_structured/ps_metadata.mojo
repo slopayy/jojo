@@ -32,7 +32,7 @@ from std.collections import List
 from std.math import ceildiv
 
 
-fn pack_dword(low_part: Int32, high_part: Int32) -> Int32:
+def pack_dword(low_part: Int32, high_part: Int32) -> Int32:
     """Packs two 16-bit halves into one 32-bit word as `(high<<16) | (low & 0xFFFF)`.
 
     Mirrors `ps.h:10-14` from the reference implementation.
@@ -75,13 +75,13 @@ struct PsMetadata(Copyable, Movable):
     var work_info: List[Int32]  # [num_works * 8], flat WorkInfo
     var num_works: Int
 
-    fn __init__(out self):
+    def __init__(out self):
         self.work_indptr = List[Int32]()
         self.work_info = List[Int32]()
         self.num_works = 0
 
 
-fn _append_work(
+def _append_work(
     mut wi: List[Int32],
     batch_idx: Int32,
     partial_o_loc: Int32,
@@ -102,7 +102,7 @@ fn _append_work(
     wi.append(q_head_range)
 
 
-fn kn_generate_ps_metadata(
+def kn_generate_ps_metadata(
     seqlens_qo_indptr: List[Int32],  # [batch+1] token indptr
     pages_kv_indptr: List[Int32],  # [batch+1] block indptr
     context_lens: List[Int32],  # [batch] kv token length
@@ -299,7 +299,7 @@ fn kn_generate_ps_metadata(
     return result^
 
 
-fn _gcd(a: Int32, b: Int32) -> Int32:
+def _gcd(a: Int32, b: Int32) -> Int32:
     var x = a
     var y = b
     while y != 0:
@@ -309,7 +309,7 @@ fn _gcd(a: Int32, b: Int32) -> Int32:
     return x
 
 
-fn build_ps_metadata(
+def build_ps_metadata(
     seqlens_qo_indptr: List[Int32],
     pages_kv_indptr: List[Int32],
     context_lens: List[Int32],
@@ -391,7 +391,7 @@ fn build_ps_metadata(
     return result^
 
 
-fn build_uniform(
+def build_uniform(
     batch: Int,
     seq: Int32,
     num_q_heads: Int32 = 16,

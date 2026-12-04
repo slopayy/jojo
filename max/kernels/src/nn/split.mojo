@@ -34,7 +34,7 @@ from std.utils import IndexList, StaticTuple
 # ===-----------------------------------------------------------------------===#
 
 
-fn split[
+def split[
     OutputLayoutType: TensorLayout,
     OutputEngine: TensorEngine,
     //,
@@ -98,7 +98,7 @@ fn split[
         output_sizes[i] = Int(outputs[i].dim(axis))
 
     @inline(.always)
-    fn elementwise_fn_wrapper[
+    def elementwise_fn_wrapper[
         width: Int, alignment: Int = 1
     ](input_coords: Coord) {var output_sizes, var input, var outputs,}:
         # The associated index in the output tensor

@@ -83,7 +83,7 @@ from .dispatch import dispatch_sm100_conv2d, test_alignment_sm100_conv2d
 
 
 @__name(t"qslice_accum_bf16_to_fp32_{dtype}")
-fn _accum_bf16_to_fp32_kernel[
+def _accum_bf16_to_fp32_kernel[
     dtype: DType,
     output_simd_width: Int,
 ](
@@ -114,7 +114,7 @@ fn _accum_bf16_to_fp32_kernel[
 
 
 @__name(t"qslice_fp32_to_dtype_plain_{dtype}")
-fn _fp32_to_dtype_plain_kernel[
+def _fp32_to_dtype_plain_kernel[
     dtype: DType,
     output_simd_width: Int,
 ](
@@ -137,7 +137,7 @@ fn _fp32_to_dtype_plain_kernel[
 
 
 @__name(t"qslice_fp32_to_dtype_epilogue_{dtype}")
-fn _fp32_to_dtype_epilogue_kernel[
+def _fp32_to_dtype_epilogue_kernel[
     dtype: DType,
     C_out: Int,
     epilogue: elementwise_simd_epilogue_type,
@@ -184,7 +184,7 @@ fn _fp32_to_dtype_epilogue_kernel[
 # =========================================================================
 
 
-fn dispatch_qslice_conv3d_sm100[
+def dispatch_qslice_conv3d_sm100[
     input_type: DType,
     filter_type: DType,
     output_type: DType,

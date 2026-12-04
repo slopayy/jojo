@@ -51,14 +51,14 @@ comptime float_dtypes: List[DType] = [
 comptime all_dtypes = List([DType.bool]) + integral_dtypes + float_dtypes
 
 
-fn test_equality() raises:
+def test_equality() raises:
     assert_true(DType.float32 == .float32)
     assert_true(DType.float32 != .int32)
     assert_true(DType.float32 == .float32)
     assert_true(DType.float32 != .int32)
 
 
-fn test_stringable() raises:
+def test_stringable() raises:
     assert_equal(String(DType.bool), "bool")
     assert_equal(String(DType.int), "int")
     assert_equal(String(DType.uint), "uint")
@@ -66,8 +66,8 @@ fn test_stringable() raises:
     assert_equal(String(DType.float32), "float32")
 
 
-fn test_is_xxx() raises:
-    fn _is_category[
+def test_is_xxx() raises:
+    def _is_category[
         test: def(DType) thin -> Bool,
         true_dtypes: List[DType],
     ]() raises:
@@ -81,13 +81,13 @@ fn test_is_xxx() raises:
     # _is_category[DType.is_signed, [DType.int] + int_dtypes + float_dtypes]()
 
 
-fn test_key_element() raises:
+def test_key_element() raises:
     var s = {DType.bool, DType.int64}
     assert_true(DType.int64 in s)
     assert_false(DType.float32 in s)
 
 
-fn test_from_str() raises:
+def test_from_str() raises:
     comptime dt = DType._from_str("bool")
     assert_equal(dt, DType.bool)
 
@@ -107,7 +107,7 @@ fn test_from_str() raises:
         assert_equal(DType._from_str(String(dt)), dt)
 
 
-fn test_mantissa_width() raises:
+def test_mantissa_width() raises:
     """Mantissa widths must match each format's specification.
 
     Sub-byte dtypes are the interesting case: `bit_width_of` rounds them up to
@@ -125,7 +125,7 @@ fn test_mantissa_width() raises:
     assert_equal(DType.mantissa_width[.float64](), 52)
 
 
-fn test_float6() raises:
+def test_float6() raises:
     """The OCP MX FP6 encodings, per the microscaling specification."""
     assert_equal(DType.exponent_width[.float6_e2m3fn](), 2)
     assert_equal(DType.exponent_width[.float6_e3m2fn](), 3)
@@ -145,5 +145,5 @@ fn test_float6() raises:
     assert_equal(DType._from_str("float6_e3m2fn"), DType.float6_e3m2fn)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

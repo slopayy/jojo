@@ -16,7 +16,7 @@ from layout.math import outer_product_acc
 from std.testing import assert_equal
 
 
-fn test_strided_mixed_dtype() raises:
+def test_strided_mixed_dtype() raises:
     var lhs_storage = Array[Float16, 3](fill=-100)
     var rhs_storage = Array[Float32, 7](fill=-200)
     var result_storage = Array[Float32, 6](fill=0)
@@ -45,7 +45,7 @@ fn test_strided_mixed_dtype() raises:
         assert_equal(rhs_storage[j], Float32(-200))
 
 
-fn test_vector_elements() raises:
+def test_vector_elements() raises:
     var lhs_storage = Array[Float32, 8](fill=0)
     var rhs_storage = Array[Float32, 12](fill=0)
     var result_storage = Array[Float32, 24](fill=0)
@@ -77,6 +77,6 @@ fn test_vector_elements() raises:
                 )
 
 
-fn main() raises:
+def main() raises:
     test_strided_mixed_dtype()
     test_vector_elements()

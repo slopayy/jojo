@@ -30,7 +30,7 @@ from std.utils.numerics import isnan
 
 
 # TF32 Tensor core Matmul with shape m16n8k8
-fn mma_kernel_fp32_tf32(
+def mma_kernel_fp32_tf32(
     c_ptr: MutPointer[Float32, MutAnyOrigin],
     a_ptr: ImmPointer[Float32, ImmutAnyOrigin],
     b_ptr: ImmPointer[Float32, ImmutAnyOrigin],
@@ -70,7 +70,7 @@ fn mma_kernel_fp32_tf32(
 
 
 # FP32-BF16 (mixed precision) Tensor core Matmul with shape m16n8k8
-fn mma_kernel_fp32_bf16(
+def mma_kernel_fp32_bf16(
     c_ptr: MutPointer[Float32, MutAnyOrigin],
     a_ptr: ImmPointer[BFloat16, ImmutAnyOrigin],
     b_ptr: ImmPointer[BFloat16, ImmutAnyOrigin],
@@ -110,7 +110,7 @@ fn mma_kernel_fp32_bf16(
 
 
 # FP32-BF16 (mixed precision) Tensor core Matmul with shape m16n8k16
-fn mma_kernel_fp32_bf16_2(
+def mma_kernel_fp32_bf16_2(
     c_ptr: MutPointer[Float32, MutAnyOrigin],
     a_ptr: ImmPointer[BFloat16, ImmutAnyOrigin],
     b_ptr: ImmPointer[BFloat16, ImmutAnyOrigin],
@@ -150,7 +150,7 @@ fn mma_kernel_fp32_bf16_2(
 
 
 # FP32-FP16 (mixed precision) Tensor core Matmul with shape m16n8k8
-fn mma_kernel_fp32_fp16(
+def mma_kernel_fp32_fp16(
     c_ptr: MutPointer[Float32, MutAnyOrigin],
     a_ptr: ImmPointer[Float16, ImmutAnyOrigin],
     b_ptr: ImmPointer[Float16, ImmutAnyOrigin],
@@ -190,7 +190,7 @@ fn mma_kernel_fp32_fp16(
 
 
 # FP16 Tensor core Matmul with shape m16n8k8
-fn mma_kernel_fp16_fp16(
+def mma_kernel_fp16_fp16(
     c_ptr: MutPointer[Float16, MutAnyOrigin],
     a_ptr: ImmPointer[Float16, ImmutAnyOrigin],
     b_ptr: ImmPointer[Float16, ImmutAnyOrigin],
@@ -229,7 +229,7 @@ fn mma_kernel_fp16_fp16(
     store_matrix_d[mma_m, mma_n, mma_k](c_ptr, d_reg, c_tile_row, c_tile_col, n)
 
 
-fn run_mma_fp32_tf32(
+def run_mma_fp32_tf32(
     M: Int,
     N: Int,
     K: Int,
@@ -278,7 +278,7 @@ fn run_mma_fp32_tf32(
     comptime MMA_K = 8
 
     @inline(.always)
-    fn run_func_mma(ctx: DeviceContext) raises {imm}:
+    def run_func_mma(ctx: DeviceContext) raises {imm}:
         comptime kernel = mma_kernel_fp32_tf32
         ctx.enqueue_function[kernel](
             c_device,
@@ -329,7 +329,7 @@ fn run_mma_fp32_tf32(
     )
 
     @inline(.always)
-    fn run_func_naive(ctx: DeviceContext) raises {imm}:
+    def run_func_naive(ctx: DeviceContext) raises {imm}:
         comptime kernel = matmul_kernel_naive[
             DType.float32,
             DType.float32,
@@ -398,7 +398,7 @@ fn run_mma_fp32_tf32(
     _ = c_host_ref
 
 
-fn run_mma_fp32_bf16(
+def run_mma_fp32_bf16(
     M: Int,
     N: Int,
     K: Int,
@@ -447,7 +447,7 @@ fn run_mma_fp32_bf16(
     comptime MMA_K = 8
 
     @inline(.always)
-    fn run_func_mma(ctx: DeviceContext) raises {imm}:
+    def run_func_mma(ctx: DeviceContext) raises {imm}:
         comptime kernel = mma_kernel_fp32_bf16
         ctx.enqueue_function[kernel](
             c_device,
@@ -495,7 +495,7 @@ fn run_mma_fp32_bf16(
     )
 
     @inline(.always)
-    fn run_func_naive(ctx: DeviceContext) raises {imm}:
+    def run_func_naive(ctx: DeviceContext) raises {imm}:
         comptime kernel = matmul_kernel_naive[
             DType.float32,
             DType.float32,
@@ -563,7 +563,7 @@ fn run_mma_fp32_bf16(
     _ = c_host_ref
 
 
-fn run_mma_fp32_bf16_2(
+def run_mma_fp32_bf16_2(
     M: Int,
     N: Int,
     K: Int,
@@ -612,7 +612,7 @@ fn run_mma_fp32_bf16_2(
     comptime MMA_K = 8
 
     @inline(.always)
-    fn run_func_mma(ctx: DeviceContext) raises {imm}:
+    def run_func_mma(ctx: DeviceContext) raises {imm}:
         comptime kernel = mma_kernel_fp32_bf16_2
         ctx.enqueue_function[kernel](
             c_device,
@@ -660,7 +660,7 @@ fn run_mma_fp32_bf16_2(
     )
 
     @inline(.always)
-    fn run_func_naive(ctx: DeviceContext) raises {imm}:
+    def run_func_naive(ctx: DeviceContext) raises {imm}:
         comptime kernel = matmul_kernel_naive[
             DType.float32,
             DType.float32,
@@ -728,7 +728,7 @@ fn run_mma_fp32_bf16_2(
     _ = c_host_ref
 
 
-fn run_mma_fp32_fp16(
+def run_mma_fp32_fp16(
     M: Int,
     N: Int,
     K: Int,
@@ -777,7 +777,7 @@ fn run_mma_fp32_fp16(
     comptime MMA_K = 8
 
     @inline(.always)
-    fn run_func_mma(ctx: DeviceContext) raises {imm}:
+    def run_func_mma(ctx: DeviceContext) raises {imm}:
         comptime kernel = mma_kernel_fp32_fp16
         ctx.enqueue_function[kernel](
             c_device,
@@ -825,7 +825,7 @@ fn run_mma_fp32_fp16(
     )
 
     @inline(.always)
-    fn run_func_naive(ctx: DeviceContext) raises {imm}:
+    def run_func_naive(ctx: DeviceContext) raises {imm}:
         comptime kernel = matmul_kernel_naive[
             DType.float32,
             DType.float32,
@@ -893,7 +893,7 @@ fn run_mma_fp32_fp16(
     _ = c_host_ref
 
 
-fn run_mma_fp16_fp16(
+def run_mma_fp16_fp16(
     M: Int,
     N: Int,
     K: Int,
@@ -942,7 +942,7 @@ fn run_mma_fp16_fp16(
     comptime MMA_K = 8
 
     @inline(.always)
-    fn run_func_mma(ctx: DeviceContext) raises {imm}:
+    def run_func_mma(ctx: DeviceContext) raises {imm}:
         comptime kernel = mma_kernel_fp16_fp16
         ctx.enqueue_function[kernel](
             c_device,
@@ -990,7 +990,7 @@ fn run_mma_fp16_fp16(
     )
 
     @inline(.always)
-    fn run_func_naive(ctx: DeviceContext) raises {imm}:
+    def run_func_naive(ctx: DeviceContext) raises {imm}:
         comptime kernel = matmul_kernel_naive[
             DType.float32,
             DType.float32,
@@ -1059,7 +1059,7 @@ fn run_mma_fp16_fp16(
     _ = c_host_ref
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Run tensor core versions of matmul, verify correctness & compare to naive.
         run_mma_fp32_fp16(16, 8, 8, -100, 100, 10, 0.01, ctx)

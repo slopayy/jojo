@@ -27,7 +27,7 @@ from std.utils.index import Index, IndexList
 from std.math import ceildiv
 
 
-fn run_varlen_selective_scan_fwd_gpu[
+def run_varlen_selective_scan_fwd_gpu[
     dtype: DType,
     DSTATE: Int,
     has_D: Bool = True,
@@ -386,7 +386,7 @@ fn run_varlen_selective_scan_fwd_gpu[
 # =============================================================================
 
 
-fn test_varlen_selective_scan_fwd_gpu_equal_lengths() raises:
+def test_varlen_selective_scan_fwd_gpu_equal_lengths() raises:
     """Test varlen selective scan forward GPU with equal-length sequences."""
     with DeviceContext() as ctx:
         if not ctx.is_compatible():
@@ -401,7 +401,7 @@ fn test_varlen_selective_scan_fwd_gpu_equal_lengths() raises:
         ](batch=2, dim=4, ngroups=1, seq_lengths=Index(8, 8), ctx=ctx)
 
 
-fn test_varlen_selective_scan_fwd_gpu_variable_lengths() raises:
+def test_varlen_selective_scan_fwd_gpu_variable_lengths() raises:
     """Test varlen selective scan forward GPU with variable-length sequences."""
     with DeviceContext() as ctx:
         if not ctx.is_compatible():
@@ -422,7 +422,7 @@ fn test_varlen_selective_scan_fwd_gpu_variable_lengths() raises:
         )
 
 
-fn test_varlen_selective_scan_fwd_gpu_without_D() raises:
+def test_varlen_selective_scan_fwd_gpu_without_D() raises:
     """Test varlen selective scan forward GPU without D tensor."""
     with DeviceContext() as ctx:
         if not ctx.is_compatible():
@@ -437,7 +437,7 @@ fn test_varlen_selective_scan_fwd_gpu_without_D() raises:
         ](batch=2, dim=4, ngroups=1, seq_lengths=Index(8, 8), ctx=ctx)
 
 
-fn test_varlen_selective_scan_fwd_gpu_without_z() raises:
+def test_varlen_selective_scan_fwd_gpu_without_z() raises:
     """Test varlen selective scan forward GPU without z tensor."""
     with DeviceContext() as ctx:
         if not ctx.is_compatible():
@@ -452,7 +452,7 @@ fn test_varlen_selective_scan_fwd_gpu_without_z() raises:
         ](batch=2, dim=4, ngroups=1, seq_lengths=Index(8, 8), ctx=ctx)
 
 
-fn test_varlen_selective_scan_fwd_gpu_with_delta_softplus() raises:
+def test_varlen_selective_scan_fwd_gpu_with_delta_softplus() raises:
     """Test varlen selective scan forward GPU with delta softplus activation."""
     with DeviceContext() as ctx:
         if not ctx.is_compatible():
@@ -467,7 +467,7 @@ fn test_varlen_selective_scan_fwd_gpu_with_delta_softplus() raises:
         ](batch=2, dim=4, ngroups=1, seq_lengths=Index(8, 8), ctx=ctx)
 
 
-fn run_varlen_selective_state_update_gpu[
+def run_varlen_selective_state_update_gpu[
     dtype: DType,
     DSTATE: Int,
     dt_softplus: Bool = False,
@@ -666,7 +666,7 @@ fn run_varlen_selective_state_update_gpu[
     sbi_h.free()
 
 
-fn test_varlen_selective_state_update_gpu() raises:
+def test_varlen_selective_state_update_gpu() raises:
     """Test varlen selective state update GPU against the CPU kernel."""
     with DeviceContext() as ctx:
         if not ctx.is_compatible():
@@ -676,7 +676,7 @@ fn test_varlen_selective_state_update_gpu() raises:
         )
 
 
-fn test_varlen_selective_state_update_gpu_softplus() raises:
+def test_varlen_selective_state_update_gpu_softplus() raises:
     """Test varlen selective state update GPU with dt softplus."""
     with DeviceContext() as ctx:
         if not ctx.is_compatible():
@@ -686,5 +686,5 @@ fn test_varlen_selective_state_update_gpu_softplus() raises:
         ](batch=2, nheads=2, dim=7, ngroups=1, ctx=ctx)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

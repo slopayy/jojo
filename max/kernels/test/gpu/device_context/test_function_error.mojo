@@ -16,13 +16,13 @@ from std.memory import OwnedPointer
 from std.testing import *
 
 
-fn kernel(res: MutPointer[UInt32, MutAnyOrigin]):
+def kernel(res: MutPointer[UInt32, MutAnyOrigin]):
     res[] = 0
 
 
 # Here the argument is a host pointer and not a device pointer, so we expect
 # an error about an illegal memory address.
-fn test_function_error(ctx: DeviceContext) raises:
+def test_function_error(ctx: DeviceContext) raises:
     # CHECK: test_function_error
     print("== test_function_error")
     try:
@@ -45,7 +45,7 @@ fn test_function_error(ctx: DeviceContext) raises:
         print(e)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # CHECK: To get more accurate error information, set MODULAR_DEBUG=device-sync-mode
         test_function_error(ctx)

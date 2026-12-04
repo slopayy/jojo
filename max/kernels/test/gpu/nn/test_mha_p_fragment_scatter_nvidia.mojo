@@ -41,11 +41,11 @@ comptime TOTAL = RING_SIZE + 2 * GUARD + 2 * LANES
 
 
 @inline(.always)
-fn _register_value(n_mma: Int, m_mma: Int, lane: Int, frag: Int) -> Float32:
+def _register_value(n_mma: Int, m_mma: Int, lane: Int, frag: Int) -> Float32:
     return Float32(n_mma * 10000 + m_mma * 1000 + lane * 16 + frag + 1) / 32
 
 
-fn _scatter[
+def _scatter[
     dtype: DType, WIDTH: Int
 ](output: UnsafePointer[Scalar[dtype], MutAnyOrigin]):
     comptime assert WIDTH == 1 or WIDTH == 2
@@ -106,7 +106,7 @@ fn _scatter[
     ].cast[dtype]()
 
 
-fn _check_scatter[dtype: DType, WIDTH: Int](ctx: DeviceContext) raises:
+def _check_scatter[dtype: DType, WIDTH: Int](ctx: DeviceContext) raises:
     comptime fragment_rows = MMA_M // 8
     comptime fragment_cols = (MMA_N // WIDTH) // 4
     comptime vectors = FRAGMENT // WIDTH
@@ -169,7 +169,7 @@ fn _check_scatter[dtype: DType, WIDTH: Int](ctx: DeviceContext) raises:
         assert_equal(actual[i], expected[i])
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         _check_scatter[.bfloat16, 2](ctx)
         _check_scatter[.float16, 2](ctx)

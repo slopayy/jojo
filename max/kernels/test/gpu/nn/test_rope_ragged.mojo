@@ -24,7 +24,7 @@ from testdata.fused_qk_rope_goldens import (
 )
 
 
-fn _test_rope_ragged_gpu_impl[
+def _test_rope_ragged_gpu_impl[
     rope_dim: Int, dtype: DType, has_position_ids: Bool
 ](ctx: DeviceContext) raises -> None:
     """Verifies rope_ragged GPU kernel against golden values computed with PyTorch.
@@ -165,7 +165,7 @@ fn _test_rope_ragged_gpu_impl[
     var q_out_device_tensor = TileTensor(q_out_device_buffer, q_layout)
 
     @inline(.always)
-    fn output_fn[
+    def output_fn[
         width: SIMDLength, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var q_out_device_tensor} -> None:
         q_out_device_tensor.store[width=width](idx, val)
@@ -269,19 +269,19 @@ fn _test_rope_ragged_gpu_impl[
                     )
 
 
-fn test_rope_ragged_gpu[
+def test_rope_ragged_gpu[
     rope_dim: Int, dtype: DType
 ](ctx: DeviceContext) raises -> None:
     _test_rope_ragged_gpu_impl[rope_dim, dtype, has_position_ids=False](ctx)
 
 
-fn test_rope_ragged_gpu_with_position_ids[
+def test_rope_ragged_gpu_with_position_ids[
     rope_dim: Int, dtype: DType
 ](ctx: DeviceContext) raises -> None:
     _test_rope_ragged_gpu_impl[rope_dim, dtype, has_position_ids=True](ctx)
 
 
-fn test_rope_ragged_gpu_rope_first[
+def test_rope_ragged_gpu_rope_first[
     rope_dim: Int, dtype: DType
 ](ctx: DeviceContext) raises -> None:
     """Checks `rope_first` against an explicit slice -> RoPE -> concat.
@@ -409,13 +409,13 @@ fn test_rope_ragged_gpu_rope_first[
     )
 
     @inline(.always)
-    fn full_output_fn[
+    def full_output_fn[
         width: SIMDLength, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var full_out_device_tensor} -> None:
         full_out_device_tensor.store[width=width](idx, val)
 
     @inline(.always)
-    fn prefix_output_fn[
+    def prefix_output_fn[
         width: SIMDLength, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {
         var prefix_out_device_tensor
@@ -480,7 +480,7 @@ fn test_rope_ragged_gpu_rope_first[
             )
 
 
-fn execute_rope_ragged_gpu(ctx: DeviceContext) raises -> None:
+def execute_rope_ragged_gpu(ctx: DeviceContext) raises -> None:
     """Execute GPU RoPE tests with different rope dimensions."""
     # Full head RoPE
     test_rope_ragged_gpu[8, DType.float32](ctx)
@@ -494,6 +494,6 @@ fn execute_rope_ragged_gpu(ctx: DeviceContext) raises -> None:
     test_rope_ragged_gpu_rope_first[4, DType.float32](ctx)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         execute_rope_ragged_gpu(ctx)

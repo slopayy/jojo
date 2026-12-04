@@ -48,7 +48,7 @@ from std.testing import assert_true
 
 
 @inline(.always)
-fn _input_value[dtype: DType](root: Int, j: Int) -> Scalar[dtype]:
+def _input_value[dtype: DType](root: Int, j: Int) -> Scalar[dtype]:
     """Generate position-based input value that includes root rank.
 
     Each element has a unique value based on position, and includes the root
@@ -58,7 +58,7 @@ fn _input_value[dtype: DType](root: Int, j: Int) -> Scalar[dtype]:
     return Scalar[dtype](Scalar[dtype](root + 1) + Scalar[dtype](j % 251))
 
 
-fn _get_test_str[
+def _get_test_str[
     dtype: DType, use_multimem: Bool, use_vendor_ccl: Bool, cache_busting: Bool
 ](ngpus: Int, num_bytes: Int, root: Int) -> String:
     var multimem_tag = "-multimem" if use_multimem else ""
@@ -79,7 +79,7 @@ fn _get_test_str[
     )
 
 
-fn bench_broadcast[
+def bench_broadcast[
     dtype: DType,
     ngpus: Int,
     *,
@@ -212,11 +212,11 @@ fn bench_broadcast[
         vendor_ccl.init_comms(ngpus)
 
     @inline(.always)
-    fn bench_iter(
+    def bench_iter(
         mut bencher: Bencher, ctx: DeviceContext, ctx_idx: Int
     ) raises {imm}:
         @inline(.always)
-        fn call_fn(ctx_inner: DeviceContext, cache_iter: Int) raises {imm}:
+        def call_fn(ctx_inner: DeviceContext, cache_iter: Int) raises {imm}:
             var in_tile = TileTensor(
                 cb_in.offset_ptr(cache_iter), row_major(length)
             ).as_imm()
@@ -329,7 +329,7 @@ fn bench_broadcast[
     _ = host_buffer^
 
 
-fn main() raises:
+def main() raises:
     var num_bytes = arg_parse("num_bytes", 64 * 1024 * 1024)
     var root = arg_parse("root", 0)
 

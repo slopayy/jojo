@@ -28,7 +28,7 @@ from layout import TileTensor, row_major
 from nn.argsort import argsort
 
 
-fn bench_argsort[
+def bench_argsort[
     dtype: DType
 ](ctx: DeviceContext, mut m: Bench, N: Int) raises:
     # Allocate and fill host data with random values.
@@ -61,11 +61,11 @@ fn bench_argsort[
     ctx.synchronize()
 
     @inline(.always)
-    fn bench_ascending(
+    def bench_ascending(
         mut b: Bencher,
     ) raises {var device_input_tensor, var device_indices_tensor, imm}:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext) raises {imm}:
+        def kernel_launch(ctx: DeviceContext) raises {imm}:
             argsort[ascending=True, target="gpu"](
                 device_indices_tensor, device_input_tensor, ctx
             )
@@ -86,7 +86,7 @@ fn bench_argsort[
     _ = input_host_ptr^
 
 
-fn main() raises:
+def main() raises:
     comptime dtype = get_defined_dtype["dtype", .float32]()
     var N = get_defined_int["N", 131072]()
 

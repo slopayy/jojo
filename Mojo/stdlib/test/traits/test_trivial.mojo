@@ -37,20 +37,20 @@ struct ConditionalTriviality[
 ](Copyable):
     var events: Pointer[List[Int], Self.O]
 
-    fn add_event(mut self, event: Int):
+    def add_event(mut self, event: Int):
         self.events[].append(event)
 
-    fn __init__(out self, ref[Self.O] events: List[Int]):
+    def __init__(out self, ref[Self.O] events: List[Int]):
         self.events = Pointer(to=events)
         self.add_event(EVENT_INIT)
 
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         comptime if IsTriviallyDeinitable[Self.T]:
             self.add_event(EVENT_DEL | EVENT_TRIVIAL)
         else:
             self.add_event(EVENT_DEL)
 
-    fn __init__(out self, *, copy: Self):
+    def __init__(out self, *, copy: Self):
         self.events = copy.events
 
         comptime if IsTriviallyCopyable[Self.T]:
@@ -58,7 +58,7 @@ struct ConditionalTriviality[
         else:
             self.add_event(EVENT_COPY)
 
-    fn __init__(out self, *, deinit move: Self):
+    def __init__(out self, *, deinit move: Self):
         self.events = move.events
 
         comptime if IsTriviallyMovable[Self.T]:
@@ -78,7 +78,7 @@ struct StructInheritTriviality[T: Copyable & Deinitable](Copyable):
 # ===-----------------------------------------------------------------------===#
 
 
-fn _test_type_trivial[T: Copyable & Deinitable]() raises:
+def _test_type_trivial[T: Copyable & Deinitable]() raises:
     var events = List[Int]()
     var value = ConditionalTriviality[T](events)
     var value_copy = value.copy()
@@ -95,11 +95,11 @@ fn _test_type_trivial[T: Copyable & Deinitable]() raises:
     )
 
 
-fn test_type_trivial() raises:
+def test_type_trivial() raises:
     _test_type_trivial[Int]()
 
 
-fn _test_type_not_trivial[T: Copyable & Deinitable]() raises:
+def _test_type_not_trivial[T: Copyable & Deinitable]() raises:
     var events = List[Int]()
     var value = ConditionalTriviality[T](events)
     var value_copy = value.copy()
@@ -116,11 +116,11 @@ fn _test_type_not_trivial[T: Copyable & Deinitable]() raises:
     )
 
 
-fn test_type_not_trivial() raises:
+def test_type_not_trivial() raises:
     _test_type_not_trivial[String]()
 
 
-fn _test_type_inherit_triviality[T: Copyable & Deinitable]() raises:
+def _test_type_inherit_triviality[T: Copyable & Deinitable]() raises:
     var events = List[Int]()
     var value = ConditionalTriviality[StructInheritTriviality[T]](events)
     var value_copy = value.copy()
@@ -137,12 +137,12 @@ fn _test_type_inherit_triviality[T: Copyable & Deinitable]() raises:
     )
 
 
-fn test_type_inherit_triviality() raises:
+def test_type_inherit_triviality() raises:
     _test_type_inherit_triviality[Float64]()
     # _test_type_inherit_triviality[Array[Array[Int, 4], 4]]()
 
 
-fn _test_type_inherit_non_triviality[T: Copyable & Deinitable]() raises:
+def _test_type_inherit_non_triviality[T: Copyable & Deinitable]() raises:
     var events = List[Int]()
     var value = ConditionalTriviality[StructInheritTriviality[T]](events)
     var value_copy = value.copy()
@@ -159,10 +159,10 @@ fn _test_type_inherit_non_triviality[T: Copyable & Deinitable]() raises:
     )
 
 
-fn test_type_inherit_non_triviality() raises:
+def test_type_inherit_non_triviality() raises:
     _test_type_inherit_non_triviality[String]()
     # _test_type_inherit_non_triviality[Array[Array[String, 4], 4]]()
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

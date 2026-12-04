@@ -19,7 +19,7 @@ from std.reflection import source_location
 from std.testing import TestSuite, assert_equal
 
 
-fn test_split() raises:
+def test_split() raises:
     # Normal case
     var head, tail = split(std.os.path.join("a", "b", "c.txt"))
     assert_equal(head, std.os.path.join("a", "b"))
@@ -66,5 +66,5 @@ fn test_split() raises:
     assert_equal(head + std.os.sep + tail, source_location)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

@@ -289,7 +289,7 @@ struct MLAPrefillSparseFP8[
 
     @inline(.always)
     @staticmethod
-    fn load_k_fp8_tma(
+    def load_k_fp8_tma(
         k_tma_op_fp8: TMATensorTile[
             Self.k_tma_dtype_fp8,
             Self.k_tma_tile_shape_fp8,
@@ -353,7 +353,7 @@ struct MLAPrefillSparseFP8[
 
     @inline(.always)
     @staticmethod
-    fn load_k_scales_to_smem[
+    def load_k_scales_to_smem[
         scale_block_size: Int
     ](
         scales_ptr: UnsafePointer[Float32, ImmutAnyOrigin],
@@ -394,7 +394,7 @@ struct MLAPrefillSparseFP8[
 
     @inline(.always)
     @staticmethod
-    fn convert_k_fp8_to_bf16[
+    def convert_k_fp8_to_bf16[
         scale_block_size: Int
     ](
         k_smem_fp8_ptr: UnsafePointer[
@@ -538,7 +538,7 @@ struct MLAPrefillSparseFP8[
 
     @inline(.always)
     @staticmethod
-    fn load_v_fp8_tma(
+    def load_v_fp8_tma(
         v_tma_op_fp8: TMATensorTile[
             Self.v_tma_dtype_fp8,
             Self.v_tma_tile_shape_fp8,
@@ -621,7 +621,7 @@ struct MLAPrefillSparseFP8[
 
     @inline(.always)
     @staticmethod
-    fn load_v_scales_to_smem[
+    def load_v_scales_to_smem[
         scale_block_size: Int
     ](
         scales_ptr: UnsafePointer[Float32, ImmutAnyOrigin],
@@ -673,7 +673,7 @@ struct MLAPrefillSparseFP8[
 
     @inline(.always)
     @staticmethod
-    fn convert_v_fp8_to_bf16[
+    def convert_v_fp8_to_bf16[
         scale_block_size: Int
     ](
         v_smem_fp8_ptr: UnsafePointer[
@@ -856,7 +856,7 @@ struct MLAPrefillSparseFP8[
     @__name(
         t"mla_prefill_sparse_fp8_{Self.qkv_dtype}_nqh{Self.config.num_q_heads}_nkvh{Self.config.num_kv_heads}",
     )
-    fn kernel_fp8[
+    def kernel_fp8[
         TopKLengthLayout: TensorLayout,
         IndicesLayout: TensorLayout,
         TopKLengthEngine: TensorEngine,
@@ -1198,7 +1198,7 @@ struct MLAPrefillSparseFP8[
                 # the SS-MMA reads. Keep the packed 128-bit store: a plain
                 # SIMD[bf16, 8] store scalarizes into bank-conflicting
                 # half-word stores.
-                fn store_s() {imm}:
+                def store_s() {imm}:
                     comptime for i in range(P_PER_THREAD // 8):
                         var s_vec = SIMD[Self.qkv_dtype, 8](
                             s_bf16[i * 8 + 0],
@@ -1672,7 +1672,7 @@ struct MLAPrefillSparseFP8[
 
 
 @inline(.always)
-fn mla_prefill_sparse_fp8[
+def mla_prefill_sparse_fp8[
     output_dtype: DType,
     q_type: DType,
     cache_t: KVCacheT,

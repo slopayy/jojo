@@ -18,7 +18,7 @@ from std.memory import alloc
 from std.testing import assert_equal
 
 
-fn test_buffer_copy(ctx: SHMEMContext) raises:
+def test_buffer_copy(ctx: SHMEMContext) raises:
     comptime length = 1024
 
     var host_buffer = alloc[Float32](length)
@@ -36,5 +36,5 @@ fn test_buffer_copy(ctx: SHMEMContext) raises:
         assert_equal(host_buffer[i], host_buffer_2[i])
 
 
-fn main() raises:
+def main() raises:
     shmem_launch[test_buffer_copy]()

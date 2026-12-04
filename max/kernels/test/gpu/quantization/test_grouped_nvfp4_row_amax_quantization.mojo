@@ -35,18 +35,18 @@ comptime _RANGE = Float32(6.0 * 448.0)
 comptime _ROW_SCALE_SENTINEL = Scalar[DType.bfloat16](-3.0)
 
 
-fn _scales_tile_gap(row_scales_stride: Int) -> Int:
+def _scales_tile_gap(row_scales_stride: Int) -> Int:
     """Unused scale bytes between M tiles in the strided-output cases."""
     return 0 if row_scales_stride == 1 else 512
 
 
-fn _next_random(mut state: UInt64) -> Float32:
+def _next_random(mut state: UInt64) -> Float32:
     """A deterministic uniform value in [0, 1)."""
     state = state * 6364136223846793005 + 1442695040888963407
     return Float32(Int(state >> 40)) / Float32(1 << 24)
 
 
-fn _fill_row(
+def _fill_row(
     row: UnsafePointer[mut=True, Scalar[DType.bfloat16], _],
     n: Int,
     kind: Int,
@@ -83,7 +83,7 @@ fn _fill_row(
         row[c] = v.cast[DType.bfloat16]()
 
 
-fn test_row_amax_quantization[
+def test_row_amax_quantization[
     N: Int, apply_relu2: Bool, row_scales_stride: Int = 1
 ](
     ctx: DeviceContext, expert_counts: List[Int], top_k: Int, gather: Bool
@@ -292,7 +292,7 @@ fn test_row_amax_quantization[
     tile_starts.free()
 
 
-fn _run_case[
+def _run_case[
     N: Int, num_experts: Int, apply_relu2: Bool, row_scales_stride: Int
 ](
     ctx: DeviceContext,
@@ -382,7 +382,7 @@ fn _run_case[
     ctx.synchronize()
 
 
-fn _launch_fused[
+def _launch_fused[
     N: Int, num_experts: Int, apply_relu2: Bool, row_scales_stride: Int
 ](
     ctx: DeviceContext,
@@ -408,7 +408,7 @@ fn _launch_fused[
 
     @__parameter
     @inline(.always)
-    fn input_fn[
+    def input_fn[
         dtype: DType, width: SIMDLength
     ](v: SIMD[dtype, width]) capturing -> SIMD[dtype, width]:
         comptime if apply_relu2:
@@ -494,7 +494,7 @@ fn _launch_fused[
         )
 
 
-fn test_empty_batch(ctx: DeviceContext) raises:
+def test_empty_batch(ctx: DeviceContext) raises:
     """An empty batch (no rows, no scale tiles) returns without launching."""
     var dev_out = ctx.enqueue_create_buffer[DType.uint8](1)
     var dev_scales = ctx.enqueue_create_buffer[NVFP4_SF_DTYPE](1)
@@ -523,7 +523,7 @@ fn test_empty_batch(ctx: DeviceContext) raises:
         )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # The Nemotron-H shapes: the hidden size, and the expert width that
         # the down projection reads under relu2.

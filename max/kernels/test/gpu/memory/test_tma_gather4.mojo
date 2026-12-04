@@ -92,7 +92,7 @@ from std.testing import assert_equal
 
 
 @__llvm_arg_metadata(descriptor, `nvvm.grid_constant`)
-fn gather4_raw_smoke_kernel[
+def gather4_raw_smoke_kernel[
     dtype: DType, row_width: Int
 ](
     descriptor: TMADescriptor,
@@ -142,7 +142,7 @@ fn gather4_raw_smoke_kernel[
 # ===========================================================================
 
 
-fn _verify_gathered_rows[
+def _verify_gathered_rows[
     dtype: DType, row_width: Int
 ](
     h_out: ImmPointer[Scalar[dtype], _],
@@ -176,7 +176,7 @@ fn _verify_gathered_rows[
 # ===========================================================================
 
 
-fn _typed_row_major[
+def _typed_row_major[
     L: TensorLayout, rank: Int
 ](shape: IndexList[rank]) -> MixedLayout[
     shape_types=L._shape_types, stride_types=L._stride_types
@@ -215,7 +215,7 @@ comptime _PagedCollection[
 ]
 
 
-fn _paged_collection[
+def _paged_collection[
     blocks_layout: TensorLayout,
     cache_layout: TensorLayout,
     lookup_layout: TensorLayout,
@@ -277,7 +277,7 @@ comptime _ContinuousCollection[
 ]
 
 
-fn _continuous_collection[
+def _continuous_collection[
     blocks_layout: TensorLayout,
     cache_layout: TensorLayout,
     lookup_layout: TensorLayout,
@@ -328,7 +328,7 @@ fn _continuous_collection[
     )
 
 
-fn test_raw_smoke[
+def test_raw_smoke[
     dtype: DType, row_width: Int, num_tokens: Int
 ](ctx: DeviceContext) raises:
     """Single gather4 via raw intrinsic -- minimal smoke test."""
@@ -399,7 +399,7 @@ fn test_raw_smoke[
     _ = d_out
 
 
-fn _run_paged_gather4_test[
+def _run_paged_gather4_test[
     dtype: DType,
     num_heads: Int,
     head_size: Int,
@@ -566,7 +566,7 @@ fn _run_paged_gather4_test[
     _ = lut_managed^
 
 
-fn test_paged_kv_cache[
+def test_paged_kv_cache[
     dtype: DType,
     num_heads: Int,
     head_size: Int,
@@ -596,7 +596,7 @@ fn test_paged_kv_cache[
     ](ctx)
 
 
-fn test_continuous_kv_cache[
+def test_continuous_kv_cache[
     dtype: DType,
     num_heads: Int,
     head_size: Int,
@@ -724,7 +724,7 @@ fn test_continuous_kv_cache[
     _ = lookup_managed^
 
 
-fn test_device_buffer_overload[
+def test_device_buffer_overload[
     dtype: DType, row_width: Int, num_tokens: Int, topk: Int
 ](ctx: DeviceContext) raises:
     """Tests the DeviceBuffer overload of create_tma_tile_gather4."""
@@ -799,7 +799,7 @@ fn test_device_buffer_overload[
     _ = d_indices
 
 
-fn test_mha_operand_gather4[
+def test_mha_operand_gather4[
     dtype: DType,
     num_heads: Int,
     head_size: Int,
@@ -830,7 +830,7 @@ fn test_mha_operand_gather4[
 
 
 @__llvm_arg_metadata(kv_tile, `nvvm.grid_constant`)
-fn gather4_kernel[
+def gather4_kernel[
     dtype: DType,
     tile_width: Int,
     tile_shape_param: Coord,
@@ -917,7 +917,7 @@ fn gather4_kernel[
         tile_idx += 1
 
 
-fn test_wide_gather4_device_buffer[
+def test_wide_gather4_device_buffer[
     dtype: DType,
     tile_width: Int,
     num_tokens: Int,
@@ -1001,7 +1001,7 @@ fn test_wide_gather4_device_buffer[
     _ = d_indices
 
 
-fn test_wide_gather4_paged_kv[
+def test_wide_gather4_paged_kv[
     dtype: DType,
     num_heads: Int,
     head_size: Int,
@@ -1140,7 +1140,7 @@ fn test_wide_gather4_paged_kv[
     _ = lut_managed^
 
 
-fn test_wide_gather4_continuous_kv[
+def test_wide_gather4_continuous_kv[
     dtype: DType,
     num_heads: Int,
     head_size: Int,
@@ -1275,7 +1275,7 @@ fn test_wide_gather4_continuous_kv[
     _ = lookup_managed^
 
 
-fn test_wide_gather4_mha_operand[
+def test_wide_gather4_mha_operand[
     dtype: DType,
     num_heads: Int,
     head_size: Int,
@@ -1415,7 +1415,7 @@ fn test_wide_gather4_mha_operand[
     _ = lut_managed^
 
 
-fn test_non_divisible_width[
+def test_non_divisible_width[
     dtype: DType,
     tile_width: Int,
     num_tokens: Int,
@@ -1561,7 +1561,7 @@ fn test_non_divisible_width[
 
 
 @__llvm_arg_metadata(g4t_tma, `nvvm.grid_constant`)
-fn gather4_tile_api_kernel[
+def gather4_tile_api_kernel[
     dtype: DType,
     bn: Int,
     cols: Int,
@@ -1608,7 +1608,7 @@ fn gather4_tile_api_kernel[
         output[base + i] = smem_ptr[base + i]
 
 
-fn test_gather4_tile_api[
+def test_gather4_tile_api[
     dtype: DType, bn: Int, cols: Int, total_tokens: Int
 ](ctx: DeviceContext) raises:
     """Tests async_copy_gather4_tile with a flat DeviceBuffer."""
@@ -1738,7 +1738,7 @@ fn test_gather4_tile_api[
     _ = k_full^
 
 
-fn test_gather4_tile_api_paged[
+def test_gather4_tile_api_paged[
     dtype: DType,
     num_heads: Int,
     head_size: Int,
@@ -1920,7 +1920,7 @@ fn test_gather4_tile_api_paged[
 # ===========================================================================
 
 
-fn main() raises:
+def main() raises:
     seed()
 
     with DeviceContext() as ctx:

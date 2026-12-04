@@ -73,7 +73,7 @@ from _paged_prefill_test_utils import (
 comptime PAGE_SIZE = get_defined_int["page_size", 256]()
 
 
-fn run_finite_check[
+def run_finite_check[
     qkv_type: DType,
     k_rope_type: DType,
     output_type: DType,
@@ -307,7 +307,7 @@ fn run_finite_check[
     return num_nonfinite
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime if _is_sm10x_gpu(ctx.default_device_info):
             # Sweep cache_length over {0, 1k, 8k, 32k, 94715}. A small

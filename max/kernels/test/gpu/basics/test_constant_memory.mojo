@@ -19,8 +19,8 @@ from std.memory import unsafe_stack_allocation
 from std.testing import assert_equal, assert_true
 
 
-fn test_constant_memory_compile(ctx: DeviceContext) raises:
-    fn _alloc[
+def test_constant_memory_compile(ctx: DeviceContext) raises:
+    def _alloc[
         n: Int
     ]() -> MutPointer[Float32, MutUntrackedOrigin, address_space=.CONSTANT]:
         return unsafe_stack_allocation[n, Float32, address_space=.CONSTANT]()
@@ -32,10 +32,10 @@ fn test_constant_memory_compile(ctx: DeviceContext) raises:
     )
 
 
-fn test_constant_mem(ctx: DeviceContext) raises:
+def test_constant_mem(ctx: DeviceContext) raises:
     print("== test_constant_mem")
 
-    fn _fill_impl[
+    def _fill_impl[
         n: Int
     ]() -> MutPointer[Float32, MutUntrackedOrigin, address_space=.CONSTANT]:
         var ptr = unsafe_stack_allocation[n, Float32, address_space=.CONSTANT]()
@@ -44,7 +44,7 @@ fn test_constant_mem(ctx: DeviceContext) raises:
             ptr[i] = Float32(i)
         return ptr
 
-    fn static_constant_kernel[n: Int](data: MutPointer[Float32, MutAnyOrigin]):
+    def static_constant_kernel[n: Int](data: MutPointer[Float32, MutAnyOrigin]):
         comptime val = _fill_impl[n]()
         data[thread_idx.x] = val[thread_idx.x]
 
@@ -59,10 +59,10 @@ fn test_constant_mem(ctx: DeviceContext) raises:
             assert_equal(res_host[i], Float32(i))
 
 
-fn test_constant_mem_via_func(ctx: DeviceContext) raises:
+def test_constant_mem_via_func(ctx: DeviceContext) raises:
     print("== test_constant_mem_via_func")
 
-    fn _fill_impl[
+    def _fill_impl[
         n: Int
     ]() -> MutPointer[Float32, MutUntrackedOrigin, address_space=.CONSTANT]:
         var ptr = unsafe_stack_allocation[n, Float32, address_space=.CONSTANT]()
@@ -71,7 +71,7 @@ fn test_constant_mem_via_func(ctx: DeviceContext) raises:
             ptr[i] = Float32(i)
         return ptr
 
-    fn static_constant_kernel[
+    def static_constant_kernel[
         get_constant_memory: def() thin -> MutPointer[
             Float32, MutUntrackedOrigin, address_space=.CONSTANT
         ]
@@ -90,10 +90,10 @@ fn test_constant_mem_via_func(ctx: DeviceContext) raises:
             assert_equal(res_host[i], Float32(i))
 
 
-fn test_external_constant_mem(ctx: DeviceContext) raises:
+def test_external_constant_mem(ctx: DeviceContext) raises:
     print("== test_external_constant_mem")
 
-    fn static_constant_kernel(data: MutPointer[Float32, MutAnyOrigin]):
+    def static_constant_kernel(data: MutPointer[Float32, MutAnyOrigin]):
         var static_constant = unsafe_stack_allocation[
             16,
             Float32,
@@ -152,7 +152,7 @@ fn test_external_constant_mem(ctx: DeviceContext) raises:
             assert_equal(res_host[i], Float32(i))
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_constant_memory_compile(ctx)
         test_constant_mem(ctx)

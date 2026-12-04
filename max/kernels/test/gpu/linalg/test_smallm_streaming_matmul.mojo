@@ -37,7 +37,7 @@ comptime TEST_N = get_defined_int["N", 512]()
 comptime TEST_K = get_defined_int["K", 2048]()
 
 
-fn test_smallm_streaming[N: Int, K: Int](m: Int, ctx: DeviceContext) raises:
+def test_smallm_streaming[N: Int, K: Int](m: Int, ctx: DeviceContext) raises:
     comptime dtype = DType.bfloat16
     comptime max_m = 128
 
@@ -153,7 +153,7 @@ fn test_smallm_streaming[N: Int, K: Int](m: Int, ctx: DeviceContext) raises:
     print(t"PASS m={m} (N={N}, K={K})")
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Every row-tile instantiation plus clamp edges: 1..16 -> 1 tile
         # (register-A at this K), 17..32 -> 2, 33..64 -> 4, 65..128 -> 8.

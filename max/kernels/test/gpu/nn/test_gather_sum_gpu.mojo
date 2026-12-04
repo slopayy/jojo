@@ -17,7 +17,7 @@ from nn.gather_scatter import gather_sum
 from std.testing import assert_equal, TestSuite
 
 
-fn test_gather_sum_gpu_basic() raises:
+def test_gather_sum_gpu_basic() raises:
     """Gather rows then sum over the multi-hot dimension.
 
     input = [[0..11] as 4x3], indices = [[0, 2], [1, 3]]:
@@ -62,7 +62,7 @@ fn test_gather_sum_gpu_basic() raises:
             assert_equal(output_host[i], Float32(expected[i]))
 
 
-fn test_gather_sum_gpu_single_index() raises:
+def test_gather_sum_gpu_single_index() raises:
     """Single index per row — sum is a plain row copy."""
     comptime table_layout = row_major[3, 2]()
     comptime indices_layout = row_major[2, 1]()
@@ -104,7 +104,7 @@ fn test_gather_sum_gpu_single_index() raises:
         assert_equal(output_host[3], Float32(20.0))
 
 
-fn test_gather_sum_gpu_int64_data() raises:
+def test_gather_sum_gpu_int64_data() raises:
     """Integer input dtype exercises the generic-dtype kernel path."""
     comptime table_layout = row_major[4, 2]()
     comptime indices_layout = row_major[2, 2]()
@@ -146,7 +146,7 @@ fn test_gather_sum_gpu_int64_data() raises:
         assert_equal(Int(output_host[3]), 12)
 
 
-fn test_gather_sum_gpu_negative_indices() raises:
+def test_gather_sum_gpu_negative_indices() raises:
     """Negative indices normalize against the table size (row-major wrap)."""
     comptime table_layout = row_major[4, 3]()
     comptime indices_layout = row_major[2, 2]()
@@ -188,7 +188,7 @@ fn test_gather_sum_gpu_negative_indices() raises:
             assert_equal(output_host[i], Float32(expected[i]))
 
 
-fn test_gather_sum_gpu_rank3_output() raises:
+def test_gather_sum_gpu_rank3_output() raises:
     """Rank-3 output ([batch, 1, emb_dim]) matches the fused reduce.add
     result, which keeps the reduced axis at size 1."""
     comptime table_layout = row_major[4, 3]()
@@ -228,7 +228,7 @@ fn test_gather_sum_gpu_rank3_output() raises:
             assert_equal(output_host[i], Float32(expected[i]))
 
 
-fn test_gather_sum_gpu_large_embedding_dim() raises:
+def test_gather_sum_gpu_large_embedding_dim() raises:
     """An emb_dim larger than one block span exercises the k-stride loop
     across multiple block iterations, with an unaligned tail."""
     comptime batch = 3
@@ -288,7 +288,7 @@ fn test_gather_sum_gpu_large_embedding_dim() raises:
                 )
 
 
-fn main() raises:
+def main() raises:
     var suite = TestSuite()
     suite.test[test_gather_sum_gpu_basic]()
     suite.test[test_gather_sum_gpu_single_index]()

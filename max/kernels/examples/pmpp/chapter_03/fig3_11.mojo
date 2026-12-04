@@ -22,7 +22,7 @@ from std.itertools import product
 # ========================== KERNEL CODE ==========================
 
 
-fn matrix_mul_kernel(
+def matrix_mul_kernel(
     M: UnsafePointer[Float32, MutUntrackedOrigin],
     N: UnsafePointer[Float32, MutUntrackedOrigin],
     P: UnsafePointer[Float32, MutUntrackedOrigin],
@@ -51,7 +51,7 @@ fn matrix_mul_kernel(
 # ========================== TEST CODE ==========================
 
 
-fn matmul_cpu(
+def matmul_cpu(
     A_host: UnsafePointer[mut=False, Float32, _],
     B_host: UnsafePointer[mut=False, Float32, _],
     C_ref: UnsafePointer[mut=True, Float32, _],
@@ -73,7 +73,7 @@ fn matmul_cpu(
         C_ref[out_idx] = tmp
 
 
-fn initialize_host(
+def initialize_host(
     A_host: UnsafePointer[Float32, MutUntrackedOrigin],
     B_host: UnsafePointer[Float32, MutUntrackedOrigin],
     Width: Int,
@@ -91,7 +91,7 @@ fn initialize_host(
         B_host[idx] = Float32(idx)
 
 
-fn main() raises:
+def main() raises:
     # Matrix dimensions
     var Width = 512
     var num_elements = Width * Width

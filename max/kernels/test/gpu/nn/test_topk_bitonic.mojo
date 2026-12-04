@@ -46,7 +46,7 @@ from nn.topk_bitonic import (
 # ===----------------------------------------------------------------------=== #
 
 
-fn _as_read[in_dtype: DType](scores: List[Float32]) -> List[Float32]:
+def _as_read[in_dtype: DType](scores: List[Float32]) -> List[Float32]:
     """The scores as the kernel will actually see them.
 
     The kernel reads `in_dtype` and widens exactly, so what it selects over is
@@ -63,7 +63,7 @@ fn _as_read[in_dtype: DType](scores: List[Float32]) -> List[Float32]:
     return out^
 
 
-fn _cpu_topk_set(scores: List[Float32], K: Int) -> Set[Int]:
+def _cpu_topk_set(scores: List[Float32], K: Int) -> Set[Int]:
     """CPU reference: return the set of indices of the K largest values."""
     var N = len(scores)
     var order = List[Int](capacity=N)
@@ -90,7 +90,7 @@ fn _cpu_topk_set(scores: List[Float32], K: Int) -> Set[Int]:
 # ===----------------------------------------------------------------------=== #
 
 
-fn _run_and_check(
+def _run_and_check(
     ctx: DeviceContext,
     scores_host: List[Float32],
     N: Int,
@@ -207,7 +207,7 @@ fn _run_and_check(
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_full_sort_n2048(ctx: DeviceContext) raises:
+def test_full_sort_n2048(ctx: DeviceContext) raises:
     """K=N=2048 — full sort; the exact bottleneck shape from the issue."""
     comptime N = 2048
     comptime K = 2048
@@ -220,7 +220,7 @@ fn test_full_sort_n2048(ctx: DeviceContext) raises:
     print("PASS test_full_sort_n2048")
 
 
-fn test_random_full_sort_n2048(ctx: DeviceContext) raises:
+def test_random_full_sort_n2048(ctx: DeviceContext) raises:
     """K=N=2048 with random float32 scores (may have near-duplicates)."""
     comptime N = 2048
     comptime K = 2048
@@ -240,7 +240,7 @@ fn test_random_full_sort_n2048(ctx: DeviceContext) raises:
     print("PASS test_random_full_sort_n2048")
 
 
-fn test_partial_topk_k16(ctx: DeviceContext) raises:
+def test_partial_topk_k16(ctx: DeviceContext) raises:
     """K=16, N=2048 — sparse selection (matches MSA block-indexer k=16)."""
     comptime N = 2048
     comptime K = 16
@@ -251,7 +251,7 @@ fn test_partial_topk_k16(ctx: DeviceContext) raises:
     print("PASS test_partial_topk_k16")
 
 
-fn test_partial_topk_k1024(ctx: DeviceContext) raises:
+def test_partial_topk_k1024(ctx: DeviceContext) raises:
     """K=1024, N=2048 — half-sort."""
     comptime N = 2048
     comptime K = 1024
@@ -262,7 +262,7 @@ fn test_partial_topk_k1024(ctx: DeviceContext) raises:
     print("PASS test_partial_topk_k1024")
 
 
-fn test_small_n_padded(ctx: DeviceContext) raises:
+def test_small_n_padded(ctx: DeviceContext) raises:
     """N=64, K=16 — heavily padded (2048 - 64 = 1984 -inf slots)."""
     comptime N = 64
     comptime K = 16
@@ -273,7 +273,7 @@ fn test_small_n_padded(ctx: DeviceContext) raises:
     print("PASS test_small_n_padded")
 
 
-fn test_n_equals_k_small(ctx: DeviceContext) raises:
+def test_n_equals_k_small(ctx: DeviceContext) raises:
     """N=K=32 — small full sort; all padded slots must be ignored."""
     comptime N = 32
     comptime K = 32
@@ -284,7 +284,7 @@ fn test_n_equals_k_small(ctx: DeviceContext) raises:
     print("PASS test_n_equals_k_small")
 
 
-fn test_n_equals_k_power_of_2(ctx: DeviceContext) raises:
+def test_n_equals_k_power_of_2(ctx: DeviceContext) raises:
     """N=K=512 — mid-size full sort; also a power of 2."""
     comptime N = 512
     comptime K = 512
@@ -295,7 +295,7 @@ fn test_n_equals_k_power_of_2(ctx: DeviceContext) raises:
     print("PASS test_n_equals_k_power_of_2")
 
 
-fn test_duplicate_scores(ctx: DeviceContext) raises:
+def test_duplicate_scores(ctx: DeviceContext) raises:
     """All scores identical — every index is a valid answer, no duplicates allowed.
     """
     comptime N = 256
@@ -307,7 +307,7 @@ fn test_duplicate_scores(ctx: DeviceContext) raises:
     print("PASS test_duplicate_scores")
 
 
-fn test_two_valued_scores(ctx: DeviceContext) raises:
+def test_two_valued_scores(ctx: DeviceContext) raises:
     """Scores are 0.0 or 1.0 alternating — tests tie-breaking within a value class.
     """
     comptime N = 128
@@ -319,7 +319,7 @@ fn test_two_valued_scores(ctx: DeviceContext) raises:
     print("PASS test_two_valued_scores")
 
 
-fn test_negative_scores(ctx: DeviceContext) raises:
+def test_negative_scores(ctx: DeviceContext) raises:
     """All negative scores — top-K should select the least negative."""
     comptime N = 128
     comptime K = 16
@@ -332,7 +332,7 @@ fn test_negative_scores(ctx: DeviceContext) raises:
     print("PASS test_negative_scores")
 
 
-fn test_multi_batch(ctx: DeviceContext) raises:
+def test_multi_batch(ctx: DeviceContext) raises:
     """Multiple batch rows — each must be sorted independently and correctly."""
     comptime N = 256
     comptime K = 32
@@ -413,7 +413,7 @@ fn test_multi_batch(ctx: DeviceContext) raises:
     print("PASS test_multi_batch")
 
 
-fn test_sorted_input_already_descending(ctx: DeviceContext) raises:
+def test_sorted_input_already_descending(ctx: DeviceContext) raises:
     """Input is already sorted descending — bitonic sort must not corrupt it."""
     comptime N = 2048
     comptime K = 64
@@ -424,7 +424,7 @@ fn test_sorted_input_already_descending(ctx: DeviceContext) raises:
     print("PASS test_sorted_input_already_descending")
 
 
-fn test_sorted_input_ascending(ctx: DeviceContext) raises:
+def test_sorted_input_ascending(ctx: DeviceContext) raises:
     """Input is sorted ascending — the reverse of the desired output."""
     comptime N = 2048
     comptime K = 64
@@ -435,7 +435,7 @@ fn test_sorted_input_ascending(ctx: DeviceContext) raises:
     print("PASS test_sorted_input_ascending")
 
 
-fn test_single_element(ctx: DeviceContext) raises:
+def test_single_element(ctx: DeviceContext) raises:
     """N=K=1 — degenerate case."""
     comptime N = 1
     comptime K = 1
@@ -450,7 +450,7 @@ fn test_single_element(ctx: DeviceContext) raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_streaming_n16384_random(ctx: DeviceContext) raises:
+def test_streaming_n16384_random(ctx: DeviceContext) raises:
     """N=16384 (8 tiles), K=2048 random — the long-context decode shape."""
     comptime N = 16384
     comptime K = 2048
@@ -465,7 +465,7 @@ fn test_streaming_n16384_random(ctx: DeviceContext) raises:
     print("PASS test_streaming_n16384_random")
 
 
-fn test_streaming_n16006_nonmultiple(ctx: DeviceContext) raises:
+def test_streaming_n16006_nonmultiple(ctx: DeviceContext) raises:
     """N=16006 (not a multiple of the 2048 tile), K=2048 — partial last tile."""
     comptime N = 16006
     comptime K = 2048
@@ -480,7 +480,7 @@ fn test_streaming_n16006_nonmultiple(ctx: DeviceContext) raises:
     print("PASS test_streaming_n16006_nonmultiple")
 
 
-fn test_streaming_n163840_ascending(ctx: DeviceContext) raises:
+def test_streaming_n163840_ascending(ctx: DeviceContext) raises:
     """N=163840 (80 tiles, GLM max context), K=2048 — the max-shape stress."""
     comptime N = 163840
     comptime K = 2048
@@ -491,7 +491,7 @@ fn test_streaming_n163840_ascending(ctx: DeviceContext) raises:
     print("PASS test_streaming_n163840_ascending")
 
 
-fn test_streaming_masked_and_ties(ctx: DeviceContext) raises:
+def test_streaming_masked_and_ties(ctx: DeviceContext) raises:
     """N=8192 with a masked (-1e30) prefix and heavy ties (causal-mask regime).
     """
     comptime N = 8192
@@ -512,7 +512,7 @@ fn test_streaming_masked_and_ties(ctx: DeviceContext) raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn _check_topk_row(
+def _check_topk_row(
     scores_row: List[Float32],
     idxs: List[Int],
     N: Int,
@@ -571,7 +571,7 @@ fn _check_topk_row(
             )
 
 
-fn _run_and_check_split(
+def _run_and_check_split(
     ctx: DeviceContext,
     scores_host: List[Float32],  # B * N flat, row-major
     N: Int,
@@ -619,7 +619,7 @@ fn _run_and_check_split(
     _ = idxs_host
 
 
-fn _lcg_scores(B: Int, N: Int, sd: UInt32, scale: Float32) -> List[Float32]:
+def _lcg_scores(B: Int, N: Int, sd: UInt32, scale: Float32) -> List[Float32]:
     var a: UInt32 = 1664525
     var c: UInt32 = 1013904223
     var state = sd
@@ -630,7 +630,7 @@ fn _lcg_scores(B: Int, N: Int, sd: UInt32, scale: Float32) -> List[Float32]:
     return scores^
 
 
-fn test_split_decode_long(ctx: DeviceContext) raises:
+def test_split_decode_long(ctx: DeviceContext) raises:
     """Rows=8, N=32769 (17 tiles, non-multiple), K=2048 — the decode-long shape.
     """
     comptime N = 32769
@@ -641,7 +641,7 @@ fn test_split_decode_long(ctx: DeviceContext) raises:
     print("PASS test_split_decode_long")
 
 
-fn test_split_decode_mtp(ctx: DeviceContext) raises:
+def test_split_decode_mtp(ctx: DeviceContext) raises:
     """Rows=16, N=8193 (5 tiles), K=2048 — the MTP decode shape."""
     comptime N = 8193
     comptime K = 2048
@@ -651,7 +651,7 @@ fn test_split_decode_mtp(ctx: DeviceContext) raises:
     print("PASS test_split_decode_mtp")
 
 
-fn test_split_max_context(ctx: DeviceContext) raises:
+def test_split_max_context(ctx: DeviceContext) raises:
     """Rows=2, N=163840 (80 tiles, GLM max context), K=2048."""
     comptime N = 163840
     comptime K = 2048
@@ -661,7 +661,7 @@ fn test_split_max_context(ctx: DeviceContext) raises:
     print("PASS test_split_max_context")
 
 
-fn test_split_partial_k(ctx: DeviceContext) raises:
+def test_split_partial_k(ctx: DeviceContext) raises:
     """Rows=4, N=8193, K=512 — split with K < champion width."""
     comptime N = 8193
     comptime K = 512
@@ -671,7 +671,7 @@ fn test_split_partial_k(ctx: DeviceContext) raises:
     print("PASS test_split_partial_k")
 
 
-fn test_split_masked_and_ties(ctx: DeviceContext) raises:
+def test_split_masked_and_ties(ctx: DeviceContext) raises:
     """Rows=4, N=8193 with a masked prefix + heavy ties — the causal regime.
 
     The tie-robust check accepts any valid boundary tie-break, so the split's
@@ -698,7 +698,7 @@ fn test_split_masked_and_ties(ctx: DeviceContext) raises:
 # keeps the last tile partial too.
 
 
-fn test_split_tree_s6(ctx: DeviceContext) raises:
+def test_split_tree_s6(ctx: DeviceContext) raises:
     """Rows=8, N=12287 (6 tiles) -> S=6, one reduce round (6 -> 2) + final."""
     comptime N = 12287
     comptime K = 2048
@@ -708,7 +708,7 @@ fn test_split_tree_s6(ctx: DeviceContext) raises:
     print("PASS test_split_tree_s6")
 
 
-fn test_split_tree_s8(ctx: DeviceContext) raises:
+def test_split_tree_s8(ctx: DeviceContext) raises:
     """Rows=8, N=16383 (8 tiles) -> S=8, one reduce round (8 -> 2) + final."""
     comptime N = 16383
     comptime K = 2048
@@ -718,7 +718,7 @@ fn test_split_tree_s8(ctx: DeviceContext) raises:
     print("PASS test_split_tree_s8")
 
 
-fn test_split_tree_s13(ctx: DeviceContext) raises:
+def test_split_tree_s13(ctx: DeviceContext) raises:
     """Rows=8, N=26623 (13 tiles) -> S=13, reduce (13 -> 3) + final of 3."""
     comptime N = 26623
     comptime K = 2048
@@ -741,7 +741,7 @@ fn test_split_tree_s13(ctx: DeviceContext) raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn _run_and_check_block_multirow[
+def _run_and_check_block_multirow[
     in_dtype: DType = .float32
 ](
     ctx: DeviceContext,
@@ -793,7 +793,7 @@ fn _run_and_check_block_multirow[
     _ = idxs_host
 
 
-fn test_block_odd_n_multirow(ctx: DeviceContext) raises:
+def test_block_odd_n_multirow(ctx: DeviceContext) raises:
     """N=1025 (odd, <=2048), rows=8, K=512 — 2048 kernel, misaligned bases.
 
     `token*1025` is non-16B-aligned for most rows, forcing the scalar-fallback
@@ -807,7 +807,7 @@ fn test_block_odd_n_multirow(ctx: DeviceContext) raises:
     print("PASS test_block_odd_n_multirow")
 
 
-fn test_block_streaming_odd_n_multirow(ctx: DeviceContext) raises:
+def test_block_streaming_odd_n_multirow(ctx: DeviceContext) raises:
     """N=8193 (odd, >2048), rows=8, K=2048 — streaming kernel, misaligned bases.
 
     Drives `persistent_topk_block` (not the split launcher), so the streaming
@@ -827,7 +827,7 @@ fn test_block_streaming_odd_n_multirow(ctx: DeviceContext) raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn _expected_topk_set(scores_row: List[Float32], K: Int) -> Set[Int]:
+def _expected_topk_set(scores_row: List[Float32], K: Int) -> Set[Int]:
     """Exact top-`K` under the kernel's total order: descending score, then
     ascending column.
 
@@ -875,7 +875,7 @@ fn _expected_topk_set(scores_row: List[Float32], K: Int) -> Set[Int]:
     return res^
 
 
-fn _check_set_row(
+def _check_set_row(
     scores_row: List[Float32],
     idxs: List[Int],
     N: Int,
@@ -922,7 +922,7 @@ fn _check_set_row(
         )
 
 
-fn _check_score_valid_row(
+def _check_score_valid_row(
     scores_row: List[Float32],
     idxs: List[Int],
     N: Int,
@@ -1014,7 +1014,7 @@ fn _check_score_valid_row(
     )
 
 
-fn _run_split[
+def _run_split[
     ordered: Bool = True,
     deterministic: Bool = True,
     in_dtype: DType = .float32,
@@ -1062,7 +1062,7 @@ fn _run_split[
     return out^
 
 
-fn _check_both(
+def _check_both(
     ctx: DeviceContext,
     scores_host: List[Float32],
     N: Int,
@@ -1167,7 +1167,7 @@ fn _check_both(
         )
 
 
-fn test_unordered_resident_band(ctx: DeviceContext) raises:
+def test_unordered_resident_band(ctx: DeviceContext) raises:
     """The resident band, with lengths either side of the `bin_digit` crossover.
     """
     comptime K = 2048
@@ -1178,7 +1178,7 @@ fn test_unordered_resident_band(ctx: DeviceContext) raises:
     print("PASS test_unordered_resident_band")
 
 
-fn test_phi16_identity() raises:
+def test_phi16_identity() raises:
     """`_phi_of` at a 16-bit payload is the top half of the 32-bit one. All 65536.
 
     This is the whole basis for narrowing the payload, so it is proven rather
@@ -1277,7 +1277,7 @@ fn test_phi16_identity() raises:
     print("PASS test_phi16_identity")
 
 
-fn test_unord_nd_predicate_bites() raises:
+def test_unord_nd_predicate_bites() raises:
     """The unord_nd predicate must reject the row its weaker form used to accept.
 
     A checker that cannot fail is not a gate, and this one silently could not: see
@@ -1318,7 +1318,7 @@ fn test_unord_nd_predicate_bites() raises:
     print("PASS test_unord_nd_predicate_bites")
 
 
-fn test_unordered_wide_payload_band(ctx: DeviceContext) raises:
+def test_unordered_wide_payload_band(ctx: DeviceContext) raises:
     """The wide register payload: both its edges, both row regimes, maximal ties.
 
     A row narrow enough is held in registers when the rows under-fill the GPU and
@@ -1349,7 +1349,7 @@ fn test_unordered_wide_payload_band(ctx: DeviceContext) raises:
     print("PASS test_unordered_wide_payload_band")
 
 
-fn test_unordered_prime_lengths(ctx: DeviceContext) raises:
+def test_unordered_prime_lengths(ctx: DeviceContext) raises:
     """Prime `N`, so no tile, vector or bin width divides the row.
 
     8191 is also not a multiple of four, which is what forces the scalar tail of
@@ -1365,7 +1365,7 @@ fn test_unordered_prime_lengths(ctx: DeviceContext) raises:
     print("PASS test_unordered_prime_lengths")
 
 
-fn test_unordered_k_edges(ctx: DeviceContext) raises:
+def test_unordered_k_edges(ctx: DeviceContext) raises:
     """`K` at its extremes, including 1, 2 and `K = N - 1`."""
     comptime B = 12
     comptime N = 4099
@@ -1375,7 +1375,7 @@ fn test_unordered_k_edges(ctx: DeviceContext) raises:
     print("PASS test_unordered_k_edges")
 
 
-fn test_unordered_row_counts(ctx: DeviceContext) raises:
+def test_unordered_row_counts(ctx: DeviceContext) raises:
     """Row counts around the SM count, which is what picks resident vs streaming.
     """
     comptime N = 4097
@@ -1386,7 +1386,7 @@ fn test_unordered_row_counts(ctx: DeviceContext) raises:
     print("PASS test_unordered_row_counts")
 
 
-fn test_unordered_all_equal(ctx: DeviceContext) raises:
+def test_unordered_all_equal(ctx: DeviceContext) raises:
     """Every score identical, so the whole row is one tie plateau.
 
     The answer is then forced to columns `0 .. K-1`: ties go to the lower column,
@@ -1419,7 +1419,7 @@ fn test_unordered_all_equal(ctx: DeviceContext) raises:
     print("PASS test_unordered_all_equal")
 
 
-fn test_unordered_plateau_straddles_k(ctx: DeviceContext) raises:
+def test_unordered_plateau_straddles_k(ctx: DeviceContext) raises:
     """A plateau of equal scores spanning the `K` boundary.
 
     `0 .. K-201` score high, `K-200 .. K+399` share one middle score, the rest
@@ -1469,7 +1469,7 @@ fn test_unordered_plateau_straddles_k(ctx: DeviceContext) raises:
     print("PASS test_unordered_plateau_straddles_k")
 
 
-fn test_unordered_plateau_edges(ctx: DeviceContext) raises:
+def test_unordered_plateau_edges(ctx: DeviceContext) raises:
     """Plateaus that end exactly at `K`, and that start exactly at `K`.
 
     Both are off-by-one bait: the first needs the whole plateau in, the second
@@ -1492,7 +1492,7 @@ fn test_unordered_plateau_edges(ctx: DeviceContext) raises:
     print("PASS test_unordered_plateau_edges")
 
 
-fn test_unordered_k1_all_equal(ctx: DeviceContext) raises:
+def test_unordered_k1_all_equal(ctx: DeviceContext) raises:
     """`K = 1` on an all-equal row: the answer is exactly column 0."""
     comptime N = 3079
     comptime K = 1
@@ -1511,7 +1511,7 @@ fn test_unordered_k1_all_equal(ctx: DeviceContext) raises:
     print("PASS test_unordered_k1_all_equal")
 
 
-fn test_unordered_two_valued(ctx: DeviceContext) raises:
+def test_unordered_two_valued(ctx: DeviceContext) raises:
     """Two distinct scores only, so the digit has almost nothing to split on."""
     comptime N = 2560
     comptime K = 2048
@@ -1524,7 +1524,7 @@ fn test_unordered_two_valued(ctx: DeviceContext) raises:
     print("PASS test_unordered_two_valued")
 
 
-fn test_unordered_masked_tail(ctx: DeviceContext) raises:
+def test_unordered_masked_tail(ctx: DeviceContext) raises:
     """A masked tail at `-3.0e38` over 17 score levels, as the indexer produces.
 
     Rows differ in valid length, and the lowest ones have fewer valid columns
@@ -1545,7 +1545,7 @@ fn test_unordered_masked_tail(ctx: DeviceContext) raises:
     print("PASS test_unordered_masked_tail")
 
 
-fn test_unordered_negative_and_extremes(ctx: DeviceContext) raises:
+def test_unordered_negative_and_extremes(ctx: DeviceContext) raises:
     """All-negative rows, and rows mixing huge magnitudes with denormals.
 
     Exercises the sign-flip half of the key map and a very wide exponent range,
@@ -1580,7 +1580,7 @@ fn test_unordered_negative_and_extremes(ctx: DeviceContext) raises:
     print("PASS test_unordered_negative_and_extremes")
 
 
-fn test_unordered_sorted_inputs(ctx: DeviceContext) raises:
+def test_unordered_sorted_inputs(ctx: DeviceContext) raises:
     """Already-sorted rows, both directions.
 
     Descending input makes the answer the first `K` columns; ascending makes it
@@ -1600,7 +1600,7 @@ fn test_unordered_sorted_inputs(ctx: DeviceContext) raises:
     print("PASS test_unordered_sorted_inputs")
 
 
-fn test_unordered_beyond_resident(ctx: DeviceContext) raises:
+def test_unordered_beyond_resident(ctx: DeviceContext) raises:
     """`N` past the narrow resident cap, over every select the contract can reach.
 
     Both row counts, because they instantiate different kernels: below the SM
@@ -1623,7 +1623,7 @@ fn test_unordered_beyond_resident(ctx: DeviceContext) raises:
     print("PASS test_unordered_beyond_resident")
 
 
-fn test_unordered_small_n(ctx: DeviceContext) raises:
+def test_unordered_small_n(ctx: DeviceContext) raises:
     """`N` at or below the champion width, which routes to the block kernel."""
     comptime B = 8
     for cfg in [(2048, 2048), (2048, 16), (512, 512), (64, 16), (1, 1)]:
@@ -1654,7 +1654,7 @@ struct _MirrorSink(TopkSink):
     var row: Int
 
     @inline(.always)
-    fn __init__(
+    def __init__(
         out self,
         out_ptr: UnsafePointer[Int32, MutAnyOrigin],
         mirror: UnsafePointer[Int32, MutUntrackedOrigin],
@@ -1665,13 +1665,13 @@ struct _MirrorSink(TopkSink):
         self.row = row
 
     @inline(.always)
-    fn store(self, idx: Int, col: Int32):
+    def store(self, idx: Int, col: Int32):
         self.out[idx] = col
         self.mirror[idx] = _mirror_of(col, self.row)
 
 
 @inline(.always)
-fn _mirror_of(col: Int32, row: Int) -> Int32:
+def _mirror_of(col: Int32, row: Int) -> Int32:
     """What `_MirrorSink` writes for `col` on `row`; `-1` stays `-1`."""
     return col * 3 + Int32(row) if col >= 0 else Int32(-1)
 
@@ -1690,7 +1690,7 @@ struct _MirrorBound(RowBound):
     var bounds: UnsafePointer[Int32, ImmUntrackedOrigin]
     var mirror: UnsafePointer[Int32, MutUntrackedOrigin]
 
-    fn __init__(
+    def __init__(
         out self,
         bounds: UnsafePointer[Int32, ImmutAnyOrigin],
         mirror: UnsafePointer[Int32, MutAnyOrigin],
@@ -1699,22 +1699,22 @@ struct _MirrorBound(RowBound):
         self.mirror = mirror.unsafe_origin_cast[MutUntrackedOrigin]()
 
     @inline(.always)
-    fn row(
+    def row(
         self, row: Int, out_idxs: UnsafePointer[Int32, MutAnyOrigin]
     ) -> Tuple[Int, _MirrorSink]:
         return (Int(self.bounds[row]), _MirrorSink(out_idxs, self.mirror, row))
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode(self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "_MirrorBound"
 
 
-fn _run_and_check_bounded[
+def _run_and_check_bounded[
     in_dtype: DType = .float32,
     ordered: Bool = True,
     deterministic: Bool = True,
@@ -1873,7 +1873,7 @@ fn _run_and_check_bounded[
     _ = mirror_host
 
 
-fn _poisoned_bounded_scores(
+def _poisoned_bounded_scores(
     B: Int, N: Int, bounds: List[Int], sd: UInt32
 ) -> List[Float32]:
     """LCG scores with columns at/past each row's bound poisoned to +1e30."""
@@ -1884,7 +1884,7 @@ fn _poisoned_bounded_scores(
     return scores^
 
 
-fn test_bounded_2048_kernel(ctx: DeviceContext) raises:
+def test_bounded_2048_kernel(ctx: DeviceContext) raises:
     """N=K=2048 — the single-block bitonic kernel with per-row bounds."""
     comptime N = 2048
     comptime K = 2048
@@ -1895,7 +1895,7 @@ fn test_bounded_2048_kernel(ctx: DeviceContext) raises:
     print("PASS test_bounded_2048_kernel")
 
 
-fn test_bounded_resident(ctx: DeviceContext) raises:
+def test_bounded_resident(ctx: DeviceContext) raises:
     """N=4096 (register-resident histsel, plain digit) with per-row bounds."""
     comptime N = 4096
     comptime K = 2048
@@ -1906,7 +1906,7 @@ fn test_bounded_resident(ctx: DeviceContext) raises:
     print("PASS test_bounded_resident")
 
 
-fn test_bounded_resident_bin_digit(ctx: DeviceContext) raises:
+def test_bounded_resident_bin_digit(ctx: DeviceContext) raises:
     """N=2560 < K + K//2 — the bin-digit resident instantiation, bounded."""
     comptime N = 2560
     comptime K = 2048
@@ -1917,7 +1917,7 @@ fn test_bounded_resident_bin_digit(ctx: DeviceContext) raises:
     print("PASS test_bounded_resident_bin_digit")
 
 
-fn test_bounded_histsel_prefetch(ctx: DeviceContext) raises:
+def test_bounded_histsel_prefetch(ctx: DeviceContext) raises:
     """N=32769, few rows — the prefetching streaming histsel, bounded.
 
     This is the capture-frozen decode shape: the stride is far above every
@@ -1932,7 +1932,7 @@ fn test_bounded_histsel_prefetch(ctx: DeviceContext) raises:
     print("PASS test_bounded_histsel_prefetch")
 
 
-fn test_bounded_histsel_fills_gpu(ctx: DeviceContext) raises:
+def test_bounded_histsel_fills_gpu(ctx: DeviceContext) raises:
     """Rows above the SM count — the non-prefetch histsel, bounded."""
     comptime N = 8193
     comptime K = 2048
@@ -1953,7 +1953,7 @@ fn test_bounded_histsel_fills_gpu(ctx: DeviceContext) raises:
     print("PASS test_bounded_histsel_fills_gpu")
 
 
-fn test_bounded_histsel_select_all_tail(ctx: DeviceContext) raises:
+def test_bounded_histsel_select_all_tail(ctx: DeviceContext) raises:
     """A causal prefill whose rows mostly hold fewer live keys than `K`.
 
     The MLA indexer's shape and contract (`ordered=False`,
@@ -2020,7 +2020,7 @@ fn test_bounded_histsel_select_all_tail(ctx: DeviceContext) raises:
 # rather than to the exact oracle, which is all that contract promises.
 
 
-fn _check_split_bf16[
+def _check_split_bf16[
     ordered: Bool = False, in_dtype: DType = .bfloat16
 ](
     ctx: DeviceContext,
@@ -2056,7 +2056,7 @@ fn _check_split_bf16[
         _check_set_row(row_scores, row, N, K, label, b)
 
 
-fn test_bf16_block_multirow(ctx: DeviceContext) raises:
+def test_bf16_block_multirow(ctx: DeviceContext) raises:
     """`_load4_scores` at bf16, both paths, across both single-block kernels.
 
     Odd `N` leaves most rows' bases off the 4-element multiple the width-4 load
@@ -2074,7 +2074,7 @@ fn test_bf16_block_multirow(ctx: DeviceContext) raises:
     print("PASS test_bf16_block_multirow")
 
 
-fn test_bf16_resident(ctx: DeviceContext) raises:
+def test_bf16_resident(ctx: DeviceContext) raises:
     """`_phi4` at bf16: vector path, scalar tail, and the past-the-end branch.
 
     `B` under the SM count is what keeps the register-resident select chosen.
@@ -2090,7 +2090,7 @@ fn test_bf16_resident(ctx: DeviceContext) raises:
     print("PASS test_bf16_resident")
 
 
-fn test_bf16_histsel(ctx: DeviceContext) raises:
+def test_bf16_histsel(ctx: DeviceContext) raises:
     """`_load_scan_group` at bf16 -- including its 16-byte-aligned fast path.
 
     These are the only shapes that reach `parked`, so they are also the only
@@ -2111,7 +2111,7 @@ fn test_bf16_histsel(ctx: DeviceContext) raises:
     print("PASS test_bf16_histsel")
 
 
-fn test_bf16_bounded(ctx: DeviceContext) raises:
+def test_bf16_bounded(ctx: DeviceContext) raises:
     """The bound contract at bf16, across all three load helpers.
 
     `_poisoned_bounded_scores` puts values larger than any live score at and
@@ -2136,7 +2136,7 @@ fn test_bf16_bounded(ctx: DeviceContext) raises:
     print("PASS test_bf16_bounded")
 
 
-fn test_bf16_rounding_plateau(ctx: DeviceContext) raises:
+def test_bf16_rounding_plateau(ctx: DeviceContext) raises:
     """Scores distinct in f32 that collapse to one bf16 value across `K`.
 
     A monotone ramp will not do this, which is worth stating because it is the
@@ -2196,7 +2196,7 @@ fn test_bf16_rounding_plateau(ctx: DeviceContext) raises:
     print("PASS test_bf16_rounding_plateau")
 
 
-fn _wide_negative_plateau(
+def _wide_negative_plateau(
     B: Int, N: Int, n_above: Int, plateau: Int
 ) -> List[Float32]:
     """Rows whose threshold sits inside a wide NEGATIVE tie plateau.
@@ -2228,7 +2228,7 @@ fn _wide_negative_plateau(
     return scores^
 
 
-fn test_bf16_unord_nd_streaming(ctx: DeviceContext) raises:
+def test_bf16_unord_nd_streaming(ctx: DeviceContext) raises:
     """The relaxed contract at bf16, on the arm production actually launches.
 
     `_check_split_bf16` pins `deterministic=True` because the relaxed contract
@@ -2281,7 +2281,7 @@ fn test_bf16_unord_nd_streaming(ctx: DeviceContext) raises:
     print("PASS test_bf16_unord_nd_streaming")
 
 
-fn test_bf16_negative_plateau_streaming(ctx: DeviceContext) raises:
+def test_bf16_negative_plateau_streaming(ctx: DeviceContext) raises:
     """The two-round score half's handoff, on the streaming select.
 
     `N` past `_HSEL_RES_MAX` with `B` under the SM count is what streams; 32769
@@ -2307,7 +2307,7 @@ fn test_bf16_negative_plateau_streaming(ctx: DeviceContext) raises:
     print("PASS test_bf16_negative_plateau_streaming")
 
 
-fn test_bf16_negative_plateau_resident(ctx: DeviceContext) raises:
+def test_bf16_negative_plateau_resident(ctx: DeviceContext) raises:
     """The same handoff on the register-resident select, ordered contract.
 
     Ordered on purpose: under the cheap contract this kernel folds a
@@ -2330,7 +2330,7 @@ fn test_bf16_negative_plateau_resident(ctx: DeviceContext) raises:
     print("PASS test_bf16_negative_plateau_resident")
 
 
-fn test_bf16_negative_levels_masked(ctx: DeviceContext) raises:
+def test_bf16_negative_levels_masked(ctx: DeviceContext) raises:
     """The indexer's own shape with the levels pushed negative.
 
     A per-row valid prefix, a `-3.0e38` masked tail, and four coarse score
@@ -2368,7 +2368,7 @@ fn test_bf16_negative_levels_masked(ctx: DeviceContext) raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn _run_short_row_overrun[
+def _run_short_row_overrun[
     in_dtype: DType, ordered: Bool, deterministic: Bool
 ](
     ctx: DeviceContext,
@@ -2535,7 +2535,7 @@ fn _run_short_row_overrun[
             )
 
 
-fn test_short_row_beside_long_row_bf16(ctx: DeviceContext) raises:
+def test_short_row_beside_long_row_bf16(ctx: DeviceContext) raises:
     """GLM's decode shape: a freshly admitted short request beside a long one.
 
     `N` sits in the wide register-resident window (`8192 < N <= 16384`, taken
@@ -2562,7 +2562,7 @@ fn test_short_row_beside_long_row_bf16(ctx: DeviceContext) raises:
     print("PASS test_short_row_beside_long_row_bf16")
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_full_sort_n2048(ctx)
         test_random_full_sort_n2048(ctx)

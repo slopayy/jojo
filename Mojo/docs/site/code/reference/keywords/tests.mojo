@@ -118,7 +118,7 @@ def test_make_point() raises:
 # --- `raises` clause in signatures ---
 
 
-fn validate(value: Int) raises:
+def validate(value: Int) raises:
     if value < 0:
         raise Error("must be non-negative")
 

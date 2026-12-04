@@ -17,14 +17,14 @@ from max.gpu.host import DeviceContext
 from std.testing import TestSuite, assert_equal, assert_true
 
 
-fn test_iter_custom_device_context_closure() raises:
+def test_iter_custom_device_context_closure() raises:
     """Tests the closure overload for `def(DeviceContext) raises`."""
     var bencher = Bencher(3)
     var ctx = DeviceContext(api="cpu")
     var count = 0
 
     @inline(.always)
-    fn launch(ctx: DeviceContext) raises {mut count, imm}:
+    def launch(ctx: DeviceContext) raises {mut count, imm}:
         _ = ctx
         count += 1
 
@@ -34,14 +34,14 @@ fn test_iter_custom_device_context_closure() raises:
     assert_true(bencher.elapsed >= 0)
 
 
-fn test_iter_custom_device_context_iteration_closure() raises:
+def test_iter_custom_device_context_iteration_closure() raises:
     """Tests the closure overload for `def(DeviceContext, Int) raises`."""
     var bencher = Bencher(4)
     var ctx = DeviceContext(api="cpu")
     var iteration_sum = 0
 
     @inline(.always)
-    fn launch(
+    def launch(
         ctx: DeviceContext, iteration: Int
     ) raises {mut iteration_sum, imm}:
         _ = ctx
@@ -53,5 +53,5 @@ fn test_iter_custom_device_context_iteration_closure() raises:
     assert_true(bencher.elapsed >= 0)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

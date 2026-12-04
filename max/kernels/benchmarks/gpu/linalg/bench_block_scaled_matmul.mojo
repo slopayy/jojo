@@ -76,17 +76,17 @@ from max.gpu.primitives import block
 comptime AUTOTUNING_MODE = get_defined_bool["AUTOTUNING_MODE", False]()
 
 
-fn _scales_dtype[micro_scaling_mode: StaticString]() -> DType:
+def _scales_dtype[micro_scaling_mode: StaticString]() -> DType:
     """Returns E4M3 scales for NVFP4 and E8M0 for MXFP8, MXFP4 and W4A8."""
     return NVFP4_SF_DTYPE if micro_scaling_mode == "nvfp4" else MXFP8_SF_DTYPE
 
 
-fn _is_packed_fp4_mode[micro_scaling_mode: StaticString]() -> Bool:
+def _is_packed_fp4_mode[micro_scaling_mode: StaticString]() -> Bool:
     """Reports whether A is nibble-packed E2M1, stored as `K // 2` bytes."""
     return micro_scaling_mode == "nvfp4" or micro_scaling_mode == "mxfp4"
 
 
-fn _sf_vector_size[micro_scaling_mode: StaticString]() -> Int:
+def _sf_vector_size[micro_scaling_mode: StaticString]() -> Int:
     """Returns 16 elements per scale for NVFP4 and 32 for every E8M0 format."""
     return (
         NVFP4_SF_VECTOR_SIZE if micro_scaling_mode
@@ -94,7 +94,7 @@ fn _sf_vector_size[micro_scaling_mode: StaticString]() -> Int:
     )
 
 
-fn _tune_config[
+def _tune_config[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -145,7 +145,7 @@ fn _tune_config[
     )
 
 
-fn _widen_e2m1_to_e4m3_gpu(
+def _widen_e2m1_to_e4m3_gpu(
     packed: ImmPointer[Scalar[.uint8], ImmutAnyOrigin],
     widened: MutPointer[Scalar[.float8_e4m3fn], MutAnyOrigin],
     num_bytes: Int32,
@@ -168,7 +168,7 @@ fn _widen_e2m1_to_e4m3_gpu(
         i += stride
 
 
-fn _widen_e2m1_to_e4m3_into(
+def _widen_e2m1_to_e4m3_into(
     ctx: DeviceContext,
     packed: DeviceBuffer[.uint8],
     widened: DeviceBuffer[.float8_e4m3fn],
@@ -185,7 +185,7 @@ fn _widen_e2m1_to_e4m3_into(
     )
 
 
-fn _widen_e2m1_to_e4m3(
+def _widen_e2m1_to_e4m3(
     ctx: DeviceContext, packed: DeviceBuffer[.uint8], num_bytes: Int
 ) raises -> DeviceBuffer[.float8_e4m3fn]:
     """Returns a new E4M3 buffer holding `2 * num_bytes` widened E2M1 values."""
@@ -194,7 +194,7 @@ fn _widen_e2m1_to_e4m3(
     return widened
 
 
-fn _pow2_e4m3_scales_gpu(
+def _pow2_e4m3_scales_gpu(
     random_bytes: ImmPointer[Scalar[.uint8], ImmutAnyOrigin],
     scales: MutPointer[Scalar[.float8_e4m3fn], MutAnyOrigin],
     length: Int32,
@@ -208,7 +208,7 @@ fn _pow2_e4m3_scales_gpu(
         i += stride
 
 
-fn _init_matched_operand[
+def _init_matched_operand[
     dtype: DType
 ](ctx: DeviceContext, buf: DeviceBuffer[dtype], length: Int) raises:
     """Fills an operand with uniformly random E2M1 values, in any format.
@@ -244,7 +244,7 @@ fn _init_matched_operand[
         ctx.synchronize()
 
 
-fn _init_matched_scales[
+def _init_matched_scales[
     dtype: DType
 ](ctx: DeviceContext, buf: DeviceBuffer[dtype], length: Int) raises:
     """Fills scales with powers of two drawn uniformly from {1, 2, 4, 8}.
@@ -279,7 +279,7 @@ fn _init_matched_scales[
         ctx.synchronize()
 
 
-fn _verify_buffers_gpu[
+def _verify_buffers_gpu[
     c_type: DType, BLOCK_SIZE: Int
 ](
     output: ImmPointer[Scalar[c_type], ImmutAnyOrigin],
@@ -337,7 +337,7 @@ fn _verify_buffers_gpu[
         result[base + 4] = ref_nz
 
 
-fn verify_matmul[
+def verify_matmul[
     c_type: DType,
     a_type: DType,
     scales_type: DType,
@@ -498,7 +498,7 @@ fn verify_matmul[
     print("\n=== TEST PASSED ===\n")
 
 
-fn _check_against_reference[
+def _check_against_reference[
     c_type: DType
 ](
     ctx: DeviceContext,
@@ -619,7 +619,7 @@ fn _check_against_reference[
         )
 
 
-fn _get_run_name[
+def _get_run_name[
     dtype: DType,
     *,
     transpose_b: Bool,
@@ -670,7 +670,7 @@ fn _get_run_name[
     )
 
 
-fn bench_matmul[
+def bench_matmul[
     dtype: DType,
     *,
     cache_busting: Bool,
@@ -700,7 +700,7 @@ fn bench_matmul[
     # 128 MiB is larger that twice the L2 cache on the A100, A10, and L4.
     # update: using 512 to be 2x the infinity cache on MI300x
     @inline(.always)
-    fn get_size(shape: Coord) -> Int:
+    def get_size(shape: Coord) -> Int:
         return Int(shape[0].value()) * Int(shape[1].value())
 
     comptime scales_type = _scales_dtype[micro_scaling_mode]()
@@ -767,7 +767,7 @@ fn bench_matmul[
         cb_b_scales.init_scales_on_device(init_type, ctx)
 
     # Helper to run vendor BLAS matmul - used by both benchmark and verification
-    fn run_vendor_blas(
+    def run_vendor_blas(
         ctx: DeviceContext,
         c: TileTensor[mut=True, .bfloat16, ...],
         a: TileTensor[dtype, ...],
@@ -787,7 +787,7 @@ fn bench_matmul[
         )
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext, iteration: Int
     ) raises {
         mut cb_a, mut cb_b, mut cb_c, mut cb_a_scales, mut cb_b_scales, imm
@@ -805,7 +805,7 @@ fn bench_matmul[
 
         @inline(.always)
         @__copy_capture(c)
-        fn test_lambda_add_coords_prod[
+        def test_lambda_add_coords_prod[
             _dtype: DType,
             width: Int,
             *,
@@ -844,7 +844,7 @@ fn bench_matmul[
             )
 
     @inline(.always)
-    fn bench_func(mut b: Bencher) raises {imm}:
+    def bench_func(mut b: Bencher) raises {imm}:
         bencher_iter_custom(b, kernel_launch, ctx)
 
     var flops = ThroughputMeasure(
@@ -905,7 +905,7 @@ fn bench_matmul[
             ](ctx, shape_c, shape_a, shape_b, init_type)
 
 
-fn create_matmul_bench[
+def create_matmul_bench[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -953,7 +953,7 @@ fn create_matmul_bench[
     )
 
 
-fn get_dtype[micro_scaling_mode: StaticString]() -> DType:
+def get_dtype[micro_scaling_mode: StaticString]() -> DType:
     comptime assert (
         micro_scaling_mode == "mxfp8"
         or _is_packed_fp4_mode[micro_scaling_mode]()
@@ -965,7 +965,7 @@ fn get_dtype[micro_scaling_mode: StaticString]() -> DType:
         return DType.uint8
 
 
-fn _launch_tuned[
+def _launch_tuned[
     c_type: DType, a_type: DType, b_type: DType, scales_type: DType, //
 ](
     c: TileTensor[mut=True, c_type, ...],
@@ -1001,7 +1001,7 @@ fn _launch_tuned[
     ](c, a, b, a_scales, b_scales, ctx)
 
 
-fn verify_w4a8[
+def verify_w4a8[
     N: Int, K: Int
 ](ctx: DeviceContext, M: Int, init_type: InitializationType) raises:
     """Checks the W4A8 kernel at the `TUNE_*` config on fresh buffers.
@@ -1116,7 +1116,7 @@ fn verify_w4a8[
     _ = b_wide_dev^
 
 
-fn bench_w4a8[
+def bench_w4a8[
     N: Int, K: Int
 ](
     ctx: DeviceContext,
@@ -1198,7 +1198,7 @@ fn bench_w4a8[
         cb_sfb.init_scales_on_device(init_type, ctx)
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext, iteration: Int
     ) raises {mut cb_a, mut cb_b, mut cb_c, mut cb_sfa, mut cb_sfb, imm}:
         _launch_tuned(
@@ -1211,7 +1211,7 @@ fn bench_w4a8[
         )
 
     @inline(.always)
-    fn bench_func(mut bencher: Bencher) raises {imm}:
+    def bench_func(mut bencher: Bencher) raises {imm}:
         bencher_iter_custom(bencher, kernel_launch, ctx)
 
     if run_benchmark:
@@ -1249,7 +1249,7 @@ fn bench_w4a8[
 # ===----------------------------------------------------------------------=== #
 
 
-fn bench_mxfp4_amd[
+def bench_mxfp4_amd[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -1312,7 +1312,7 @@ fn bench_mxfp4_amd[
     # Run hipBLASLt on the given tensors via the handle-taking vendor_blas
     # entry. The 2D scale tiles are passed through as-is.
     @inline(.always)
-    fn run_vendor_blas(
+    def run_vendor_blas(
         ctx: DeviceContext,
         c: TileTensor[mut=True, .float32, ...],
         a: TileTensor[.uint8, ...],
@@ -1336,7 +1336,7 @@ fn bench_mxfp4_amd[
             )
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext, iteration: Int
     ) raises {mut cb_a, mut cb_b, mut cb_c, mut cb_sfa, mut cb_sfb, imm}:
         var a_tt = TileTensor[mut=False](cb_a.offset_ptr(iteration), a_shape)
@@ -1354,7 +1354,7 @@ fn bench_mxfp4_amd[
             block_scaled_matmul_amd(c_tt, a_tt, b_tt, sfa_tt, sfb_tt, ctx)
 
     @inline(.always)
-    fn bench_func(mut bencher: Bencher) raises {imm}:
+    def bench_func(mut bencher: Bencher) raises {imm}:
         bencher_iter_custom(bencher, kernel_launch, ctx)
 
     var flops = ThroughputMeasure(
@@ -1469,7 +1469,7 @@ fn bench_mxfp4_amd[
             _ = result_host^
 
 
-fn main() raises:
+def main() raises:
     comptime micro_scaling_mode = get_defined_string["scaling_mode", "nvfp4"]()
 
     var M = Int(arg_parse("M", 1))

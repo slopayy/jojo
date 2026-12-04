@@ -29,7 +29,7 @@ comptime NUM_WARPS = BLOCK_DIM // WARP_SIZE
 
 
 # ========================== DEVICE FUNCTIONS ==========================
-fn warp_scan(val: Float32) -> Float32:
+def warp_scan(val: Float32) -> Float32:
     """Warp-level inclusive scan using shuffle operations.
 
     Args:
@@ -51,7 +51,7 @@ fn warp_scan(val: Float32) -> Float32:
     return result
 
 
-fn block_scan(val: Float32) -> Float32:
+def block_scan(val: Float32) -> Float32:
     """Block-level inclusive scan using hierarchical warp scans.
 
     Args:
@@ -94,7 +94,7 @@ fn block_scan(val: Float32) -> Float32:
     return result
 
 
-fn inter_block_scan(
+def inter_block_scan(
     val: Float32,
     bid: UInt32,
     partial_sums: UnsafePointer[Float32, MutAnyOrigin],
@@ -140,7 +140,7 @@ fn inter_block_scan(
 
 
 # ========================== KERNEL CODE ==========================
-fn scan_kernel(
+def scan_kernel(
     input: UnsafePointer[Float32, MutAnyOrigin],
     output: UnsafePointer[Float32, MutAnyOrigin],
     block_counter: UnsafePointer[UInt32, MutAnyOrigin],
@@ -238,7 +238,7 @@ fn scan_kernel(
 
 
 # ========================== TEST CODE ==========================
-fn cpu_scan(
+def cpu_scan(
     input: UnsafePointer[mut=False, Float32, _],
     output: UnsafePointer[mut=True, Float32, _],
     N: UInt32,
@@ -255,7 +255,7 @@ fn cpu_scan(
         output[i] = output[i - 1] + input[i]
 
 
-fn main() raises:
+def main() raises:
     """Example usage of full scan kernel."""
     comptime num_blocks = 4
     comptime N = COARSE_FACTOR * BLOCK_DIM * num_blocks

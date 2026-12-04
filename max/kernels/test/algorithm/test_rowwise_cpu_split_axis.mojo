@@ -29,14 +29,14 @@ comptime cols_even = 524288
 comptime cols_uneven = 262147
 
 
-fn _input(rows: Int, cols: Int) -> List[Scalar[dtype]]:
+def _input(rows: Int, cols: Int) -> List[Scalar[dtype]]:
     var x = List[Scalar[dtype]](length=rows * cols, fill=0)
     for i in range(rows * cols):
         x[i] = Scalar[dtype]((i * 7919) % 101) * 0.02 - 1.0
     return x^
 
 
-fn _sample_cols(cols: Int) -> List[Int]:
+def _sample_cols(cols: Int) -> List[Int]:
     var out = List[Int]()
     for c in range(0, cols, 4099):
         out.append(c)
@@ -44,7 +44,7 @@ fn _sample_cols(cols: Int) -> List[Int]:
     return out^
 
 
-fn _check_rms_norm[cols: Int](rows: Int) raises:
+def _check_rms_norm[cols: Int](rows: Int) raises:
     var x = _input(rows, cols)
     var out = List[Scalar[dtype]](length=rows * cols, fill=0)
     var gamma_h = List[Scalar[dtype]](length=cols, fill=1)
@@ -56,14 +56,14 @@ fn _check_rms_norm[cols: Int](rows: Int) raises:
     comptime eps = Float32(1e-5)
 
     @inline(.always)
-    fn input_fn[
+    def input_fn[
         width: Int, alignment: Int
     ](c: Coord) {var x_ptr} -> SIMD[dtype, width]:
         var i = Int(c[0].value()) * cols + Int(c[1].value())
         return x_ptr.unsafe_offset(i).unsafe_load[width=width]()
 
     @inline(.always)
-    fn output_fn[
+    def output_fn[
         width: SIMDLength, alignment: Int
     ](c: Coord, v: SIMD[dtype, width]) {var out_ptr}:
         var i = Int(c[0].value()) * cols + Int(c[1].value())
@@ -92,7 +92,7 @@ fn _check_rms_norm[cols: Int](rows: Int) raises:
     _ = gamma_h^
 
 
-fn _check_softmax[cols: Int, logsoftmax: Bool = False](rows: Int) raises:
+def _check_softmax[cols: Int, logsoftmax: Bool = False](rows: Int) raises:
     var x = _input(rows, cols)
     var out = List[Scalar[dtype]](length=rows * cols, fill=0)
     var out_t = TileTensor(
@@ -101,7 +101,7 @@ fn _check_softmax[cols: Int, logsoftmax: Bool = False](rows: Int) raises:
     var x_ptr = x.unsafe_ptr()
 
     @inline(.always)
-    fn input_fn[
+    def input_fn[
         width: Int, alignment: Int
     ](c: Coord) {var x_ptr} -> SIMD[dtype, width]:
         var i = Int(c[0].value()) * cols + Int(c[1].value())
@@ -137,33 +137,33 @@ fn _check_softmax[cols: Int, logsoftmax: Bool = False](rows: Int) raises:
                 )
 
 
-fn test_rms_norm_one_row() raises:
+def test_rms_norm_one_row() raises:
     _check_rms_norm[cols_even](1)
 
 
-fn test_rms_norm_one_row_uneven() raises:
+def test_rms_norm_one_row_uneven() raises:
     _check_rms_norm[cols_uneven](1)
 
 
-fn test_rms_norm_two_rows() raises:
+def test_rms_norm_two_rows() raises:
     _check_rms_norm[cols_even](2)
 
 
-fn test_softmax_one_row() raises:
+def test_softmax_one_row() raises:
     _check_softmax[cols_even](1)
 
 
-fn test_softmax_one_row_uneven() raises:
+def test_softmax_one_row_uneven() raises:
     _check_softmax[cols_uneven](1)
 
 
-fn test_softmax_two_rows() raises:
+def test_softmax_two_rows() raises:
     _check_softmax[cols_even](2)
 
 
-fn test_logsoftmax_one_row() raises:
+def test_logsoftmax_one_row() raises:
     _check_softmax[cols_even, logsoftmax=True](1)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

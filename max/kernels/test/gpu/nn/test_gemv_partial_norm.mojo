@@ -35,7 +35,7 @@ from internal_utils import assert_almost_equal
 from nn.gemv_partial_norm import gemv_and_partial_norm
 
 
-fn _host_reference[
+def _host_reference[
     c_type: DType, a_type: DType
 ](
     y_ref_ptr: ImmPointer[Scalar[c_type], _],
@@ -64,7 +64,7 @@ fn _host_reference[
         unnormed_ref[i] = y_ref_ptr[n_normed + i]
 
 
-fn test_gemv_partial_norm[
+def test_gemv_partial_norm[
     NType: CoordLike,
     KType: CoordLike,
     NNormedType: CoordLike,
@@ -201,7 +201,7 @@ fn test_gemv_partial_norm[
     _ = unnormed_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Primary shape: N=2112, K=7168, N_normed=1536.
         test_gemv_partial_norm[.bfloat16, DType.bfloat16, fused=False](

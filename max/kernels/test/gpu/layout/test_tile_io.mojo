@@ -82,7 +82,7 @@ comptime _NUM_ELEMENTS = _N * _N
 comptime _BLOCK_DIM = 4
 
 
-fn generic_to_shared_to_generic_kernel(
+def generic_to_shared_to_generic_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -100,7 +100,7 @@ fn generic_to_shared_to_generic_kernel(
     SharedToGenericTileCopier[thread_layout]().copy(dst, smem)
 
 
-fn generic_to_local_to_generic_kernel(
+def generic_to_local_to_generic_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -121,7 +121,7 @@ fn generic_to_local_to_generic_kernel(
     LocalToGenericTileCopier[thread_layout]().copy(dst, local)
 
 
-fn shared_local_shared_kernel(
+def shared_local_shared_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -155,7 +155,7 @@ fn shared_local_shared_kernel(
     SharedToGenericTileCopier[thread_layout]().copy(dst, smem_out)
 
 
-fn swizzled_local_to_shared_to_generic_kernel(
+def swizzled_local_to_shared_to_generic_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -187,7 +187,7 @@ fn swizzled_local_to_shared_to_generic_kernel(
     SharedToGenericTileCopier[thread_layout, swizzle=swizzle]().copy(dst, smem)
 
 
-fn async_generic_to_shared_to_generic_kernel(
+def async_generic_to_shared_to_generic_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -214,7 +214,7 @@ fn async_generic_to_shared_to_generic_kernel(
     SharedToGenericTileCopier[thread_layout]().copy(dst, smem)
 
 
-fn async_generic_to_shared_to_generic_8b_kernel(
+def async_generic_to_shared_to_generic_8b_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -241,7 +241,7 @@ fn async_generic_to_shared_to_generic_8b_kernel(
     SharedToGenericTileCopier[thread_layout]().copy(dst, smem)
 
 
-fn async_generic_to_shared_to_generic_16b_kernel(
+def async_generic_to_shared_to_generic_16b_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -280,7 +280,7 @@ comptime _BF16_SWIZZLED_NUM_ELEMENTS = (
 )
 
 
-fn async_generic_to_shared_to_generic_16b_bf16_kernel(
+def async_generic_to_shared_to_generic_16b_bf16_kernel(
     src_ptr: MutPointer[BFloat16, MutAnyOrigin],
     dst_ptr: MutPointer[BFloat16, MutAnyOrigin],
 ):
@@ -309,7 +309,7 @@ fn async_generic_to_shared_to_generic_16b_bf16_kernel(
     SharedToGenericTileCopier[thread_layout]().copy(dst, smem)
 
 
-fn access_size_swizzled_vectorized_async_bf16_kernel(
+def access_size_swizzled_vectorized_async_bf16_kernel(
     src_ptr: MutPointer[BFloat16, MutAnyOrigin],
     dst_ptr: MutPointer[BFloat16, MutAnyOrigin],
 ):
@@ -345,7 +345,7 @@ fn access_size_swizzled_vectorized_async_bf16_kernel(
     )
 
 
-fn masked_async_generic_to_shared_to_generic_kernel(
+def masked_async_generic_to_shared_to_generic_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -379,7 +379,7 @@ fn masked_async_generic_to_shared_to_generic_kernel(
     SharedToGenericTileCopier[thread_layout]().copy(dst, smem)
 
 
-fn access_size_swizzled_vectorized_async_kernel(
+def access_size_swizzled_vectorized_async_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -416,7 +416,7 @@ fn access_size_swizzled_vectorized_async_kernel(
     )
 
 
-fn swizzled_async_generic_to_shared_to_generic_kernel(
+def swizzled_async_generic_to_shared_to_generic_kernel(
     src_ptr: MutPointer[Float32, MutAnyOrigin],
     dst_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
@@ -452,7 +452,7 @@ comptime _MASK_VEC = 8
 comptime _MASK_SENTINEL = 7
 
 
-fn masked_shared_to_generic_kernel[
+def masked_shared_to_generic_kernel[
     src_dtype: DType, dst_dtype: DType, swizzled: Bool
 ](
     src_ptr: MutPointer[Scalar[src_dtype], MutAnyOrigin],
@@ -505,7 +505,7 @@ fn masked_shared_to_generic_kernel[
         )
 
 
-fn _run_masked[
+def _run_masked[
     src_dtype: DType, dst_dtype: DType, swizzled: Bool
 ](valid_rows: Int, ctx: DeviceContext) raises:
     comptime count = _MASK_ROWS * _MASK_COLS
@@ -537,7 +537,7 @@ fn _run_masked[
             assert_equal(dst_host[i], expected)
 
 
-fn test_masked_shared_to_generic(ctx: DeviceContext) raises:
+def test_masked_shared_to_generic(ctx: DeviceContext) raises:
     # The swizzled writer (`cp.async`) caps vectors at 16 bytes, so the
     # swizzled case covers only bf16; the downcast is covered unswizzled.
     for rows in [0, 1, 3, 5, 8]:
@@ -547,7 +547,7 @@ fn test_masked_shared_to_generic(ctx: DeviceContext) raises:
         _run_masked[.bfloat16, .bfloat16, True](rows, ctx)
 
 
-fn _run_roundtrip[
+def _run_roundtrip[
     kernel_fn: def(
         MutPointer[Float32, MutAnyOrigin],
         MutPointer[Float32, MutAnyOrigin],
@@ -576,49 +576,49 @@ fn _run_roundtrip[
         assert_equal(dst_host[i], src_host[i])
 
 
-fn test_generic_to_shared_to_generic(ctx: DeviceContext) raises:
+def test_generic_to_shared_to_generic(ctx: DeviceContext) raises:
     _run_roundtrip[generic_to_shared_to_generic_kernel](
         "test_generic_to_shared_to_generic", ctx
     )
 
 
-fn test_generic_to_local_to_generic(ctx: DeviceContext) raises:
+def test_generic_to_local_to_generic(ctx: DeviceContext) raises:
     _run_roundtrip[generic_to_local_to_generic_kernel](
         "test_generic_to_local_to_generic", ctx
     )
 
 
-fn test_shared_local_shared_roundtrip(ctx: DeviceContext) raises:
+def test_shared_local_shared_roundtrip(ctx: DeviceContext) raises:
     _run_roundtrip[shared_local_shared_kernel](
         "test_shared_local_shared_roundtrip", ctx
     )
 
 
-fn test_swizzled_local_to_shared_to_generic(ctx: DeviceContext) raises:
+def test_swizzled_local_to_shared_to_generic(ctx: DeviceContext) raises:
     _run_roundtrip[swizzled_local_to_shared_to_generic_kernel](
         "test_swizzled_local_to_shared_to_generic", ctx
     )
 
 
-fn test_async_generic_to_shared_to_generic(ctx: DeviceContext) raises:
+def test_async_generic_to_shared_to_generic(ctx: DeviceContext) raises:
     _run_roundtrip[async_generic_to_shared_to_generic_kernel](
         "test_async_generic_to_shared_to_generic", ctx
     )
 
 
-fn test_async_generic_to_shared_to_generic_8b(ctx: DeviceContext) raises:
+def test_async_generic_to_shared_to_generic_8b(ctx: DeviceContext) raises:
     _run_roundtrip[async_generic_to_shared_to_generic_8b_kernel](
         "test_async_generic_to_shared_to_generic_8b", ctx
     )
 
 
-fn test_async_generic_to_shared_to_generic_16b(ctx: DeviceContext) raises:
+def test_async_generic_to_shared_to_generic_16b(ctx: DeviceContext) raises:
     _run_roundtrip[async_generic_to_shared_to_generic_16b_kernel](
         "test_async_generic_to_shared_to_generic_16b", ctx
     )
 
 
-fn test_async_generic_to_shared_to_generic_16b_bf16(
+def test_async_generic_to_shared_to_generic_16b_bf16(
     ctx: DeviceContext,
 ) raises:
     var name = "test_async_generic_to_shared_to_generic_16b_bf16"
@@ -645,7 +645,7 @@ fn test_async_generic_to_shared_to_generic_16b_bf16(
         assert_equal(dst_host[i], src_host[i])
 
 
-fn test_swizzled_async_generic_to_shared_to_generic(
+def test_swizzled_async_generic_to_shared_to_generic(
     ctx: DeviceContext,
 ) raises:
     _run_roundtrip[swizzled_async_generic_to_shared_to_generic_kernel](
@@ -653,7 +653,7 @@ fn test_swizzled_async_generic_to_shared_to_generic(
     )
 
 
-fn test_masked_async_generic_to_shared_to_generic(
+def test_masked_async_generic_to_shared_to_generic(
     ctx: DeviceContext,
 ) raises:
     _run_roundtrip[masked_async_generic_to_shared_to_generic_kernel](
@@ -661,13 +661,13 @@ fn test_masked_async_generic_to_shared_to_generic(
     )
 
 
-fn test_access_size_swizzled_vectorized_async(ctx: DeviceContext) raises:
+def test_access_size_swizzled_vectorized_async(ctx: DeviceContext) raises:
     _run_roundtrip[access_size_swizzled_vectorized_async_kernel](
         "test_access_size_swizzled_vectorized_async", ctx
     )
 
 
-fn test_access_size_swizzled_vectorized_async_bf16(
+def test_access_size_swizzled_vectorized_async_bf16(
     ctx: DeviceContext,
 ) raises:
     var name = "test_access_size_swizzled_vectorized_async_bf16"
@@ -702,7 +702,7 @@ fn test_access_size_swizzled_vectorized_async_bf16(
         assert_equal(dst_host[i], src_host[i])
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_generic_to_shared_to_generic(ctx)
         test_generic_to_local_to_generic(ctx)

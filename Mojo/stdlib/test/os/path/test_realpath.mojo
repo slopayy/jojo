@@ -17,7 +17,7 @@ from std.pathlib import cwd
 from std.testing import TestSuite, assert_equal, assert_raises, assert_true
 
 
-fn test_realpath() raises:
+def test_realpath() raises:
     print("test resolution of: .. . ./")
     var cwd_realpath = realpath("../.././.")
     var os_cwd = String(realpath(".././.././."))
@@ -58,5 +58,5 @@ fn test_realpath() raises:
     assert_equal(root_path, "/")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

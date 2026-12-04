@@ -46,7 +46,7 @@ from kv_cache_test_utils import padded_lut_cols
 comptime _NUM_PROBES = 32
 
 
-fn _coords_kernel[
+def _coords_kernel[
     cache_t: KVCacheT,
 ](
     kv: cache_t,
@@ -66,7 +66,7 @@ fn _coords_kernel[
         block_out[i] = block
 
 
-fn _check_decomposition[
+def _check_decomposition[
     dtype: DType,
     kv_params: KVCacheStaticParams,
     page_size: Int,
@@ -165,7 +165,7 @@ fn _check_decomposition[
         )
 
 
-fn test_flat_row_overflows_where_the_split_does_not() raises:
+def test_flat_row_overflows_where_the_split_does_not() raises:
     """GLM-5.3-Flash's indexer geometry, as arithmetic.
 
     Eleven sparse-MLA layers at a 128-row page give a 1408-row block pitch,
@@ -192,7 +192,7 @@ fn test_flat_row_overflows_where_the_split_does_not() raises:
     assert_equal(last_block, (2 * total_blocks - 1) // 2)
 
 
-fn main() raises:
+def main() raises:
     test_flat_row_overflows_where_the_split_does_not()
     with DeviceContext() as ctx:
         _check_decomposition[

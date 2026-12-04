@@ -36,7 +36,7 @@ from layout.tile_layout import Layout as NativeLayout
 from std.testing import TestSuite, assert_equal
 
 
-fn _check_flat[
+def _check_flat[
     Native: TensorLayout,
     //,
     legacy_layout: Layout,
@@ -92,7 +92,7 @@ fn _check_flat[
         assert_equal(native_storage[i], expected[i])
 
 
-fn test_static_padded_and_column_major() raises:
+def test_static_padded_and_column_major() raises:
     _check_flat[Layout(IntTuple(3, 4), IntTuple(6, 1)), index_type=.int32](
         NativeLayout(Coord(Idx[3], Idx[4]), Coord(Idx[6], Idx[1])), 6, 1
     )
@@ -101,7 +101,7 @@ fn test_static_padded_and_column_major() raises:
     )
 
 
-fn test_dynamic_and_mixed_strides() raises:
+def test_dynamic_and_mixed_strides() raises:
     comptime dynamic = Layout(
         IntTuple(UNKNOWN_VALUE, 4), IntTuple(UNKNOWN_VALUE, 1)
     )
@@ -116,7 +116,7 @@ fn test_dynamic_and_mixed_strides() raises:
     )
 
 
-fn test_nested_runtime_colex_memory_mapping() raises:
+def test_nested_runtime_colex_memory_mapping() raises:
     comptime nested = IntTuple(IntTuple(-1, -1), IntTuple(-1, -1))
     comptime legacy_layout = Layout(nested, nested)
     var runtime = RuntimeLayout[legacy_layout](
@@ -159,7 +159,7 @@ fn test_nested_runtime_colex_memory_mapping() raises:
         assert_equal(storage[i], expected[i])
 
 
-fn test_typed_index_wrap_is_arithmetic_only() raises:
+def test_typed_index_wrap_is_arithmetic_only() raises:
     comptime legacy_layout = Layout(IntTuple(3, 4), IntTuple(-1, 1))
     var native = NativeLayout(
         Coord(Idx[3], Idx[4]), Coord(Int64(2147483647), Idx[1])
@@ -180,7 +180,7 @@ fn test_typed_index_wrap_is_arithmetic_only() raises:
     )
 
 
-fn test_nested_index_narrowing_precedes_colex_expansion() raises:
+def test_nested_index_narrowing_precedes_colex_expansion() raises:
     comptime old = Layout(
         IntTuple(IntTuple(3, 2), 4), IntTuple(IntTuple(1, 8), 32)
     )
@@ -202,7 +202,7 @@ fn test_nested_index_narrowing_precedes_colex_expansion() raises:
     assert_equal(Int(native[linear_idx_type=.int32](Coord(wide, Int64(0)))), 1)
 
 
-fn test_borrowed_views_keep_origin_and_alias_storage() raises:
+def test_borrowed_views_keep_origin_and_alias_storage() raises:
     var storage = Array[Int32, 14](fill=-777)
     var tensor = TileTensor(storage.unsafe_ptr() + 1, row_major[3, 4]())
     var reshaped = tensor.reshape[2, 6]()
@@ -217,5 +217,5 @@ fn test_borrowed_views_keep_origin_and_alias_storage() raises:
     assert_equal(storage[13], -777)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

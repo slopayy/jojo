@@ -74,15 +74,15 @@ struct MLAMaskType(TrivialRegisterPassable):
     comptime NO_MASK = Self(0)
     comptime CAUSAL = Self(1)
 
-    fn __eq__(self, rhs: Self) -> Bool:
+    def __eq__(self, rhs: Self) -> Bool:
         return self.value == rhs.value
 
-    fn __ne__(self, rhs: Self) -> Bool:
+    def __ne__(self, rhs: Self) -> Bool:
         return self.value != rhs.value
 
 
 @inline(.always)
-fn host_cast_fp8_to_bf16[
+def host_cast_fp8_to_bf16[
     fp8_t: DType,
     bf16_t: DType,
 ](
@@ -96,7 +96,7 @@ fn host_cast_fp8_to_bf16[
 
 
 @inline(.always)
-fn host_quantize_bf16_to_fp8[
+def host_quantize_bf16_to_fp8[
     bf16_t: DType,
     fp8_t: DType,
 ](
@@ -109,14 +109,14 @@ fn host_quantize_bf16_to_fp8[
         dst[i] = src[i].cast[fp8_t]()
 
 
-fn is_benchmark() -> Bool:
+def is_benchmark() -> Bool:
     for arg in argv():
         if arg == "--benchmark" or arg == "-benchmark":
             return True
     return False
 
 
-fn test[
+def test[
     mla_mask_type: MLAMaskType,
     q_type: DType,  # float8_e4m3fn
     kv_type: DType,  # float8_e4m3fn
@@ -268,7 +268,7 @@ fn test[
     var scalar_args_buf_tt = mla_args.gpu_tile_tensor()
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext,
     ) raises {var q_fp8_tt, var k_fp8_tt, var out_tt, var scalar_args_buf_tt}:
         comptime config = MHAConfig[q_type](num_heads, depth)
@@ -414,7 +414,7 @@ fn test[
     _ = output_ref_full_device_ptr
 
 
-fn bench[
+def bench[
     q_type: DType,
     kv_type: DType,
     output_type: DType,
@@ -489,7 +489,7 @@ fn bench[
     var scalar_args_buf_tt = mla_args.gpu_tile_tensor()
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext,
     ) raises {
         var q_fp8_tt, var k_fp8_tt, var out_tt, var scalar_args_buf_tt, imm
@@ -536,7 +536,7 @@ fn bench[
     _ = output_device_ptr
 
 
-fn test_decoding[
+def test_decoding[
     batch_size: Int,
     mla_mask_type: MLAMaskType,
 ](ctx: DeviceContext, seq_len: Int, num_keys: Int) raises:
@@ -579,7 +579,7 @@ fn test_decoding[
 # Small head groups (num_heads in {8, 16}) at seq_len in {2, 4, 8} exercise the
 # M-dimension fold: BM=64 packs q_len_fold * num_q_heads rows of the same
 # batch element, collapsing grid.y to 1.
-fn test_decoding_fold[
+def test_decoding_fold[
     batch_size: Int,
     num_heads: Int,
     mla_mask_type: MLAMaskType,
@@ -607,7 +607,7 @@ fn test_decoding_fold[
 # One fold config under both masks. CAUSAL is the discriminating case (only it
 # exercises the per-token score_row = num_keys - S + token transform); NO_MASK
 # pairs with it to also cover the unmasked reduction.
-fn run_fold_both_masks[
+def run_fold_both_masks[
     batch_size: Int,
     num_heads: Int,
 ](ctx: DeviceContext, seq_len: Int, num_keys: Int) raises:
@@ -622,7 +622,7 @@ fn run_fold_both_masks[
 # AMD warp-local coverage triple for one (batch, num_heads, S): NO_MASK + CAUSAL
 # at a short cache (heuristic np=1), then CAUSAL at cl=2048 (heuristic np>1, so
 # the row-keyed split-K reduce is exercised for this fold).
-fn run_fold_warp_local[
+def run_fold_warp_local[
     batch_size: Int,
     num_heads: Int,
 ](ctx: DeviceContext, seq_len: Int) raises:
@@ -636,7 +636,7 @@ fn run_fold_warp_local[
 # Mirrors `test` but launches the kernel and the GPU naive reference with
 # a SlidingWindowCausalMask instead of NullMask/CausalMask, since the
 # MLAMaskType enum only encodes NO_MASK / CAUSAL.
-fn test_sw[
+def test_sw[
     window_size: Int,
     q_type: DType,
     kv_type: DType,
@@ -756,7 +756,7 @@ fn test_sw[
     var scalar_args_buf_tt = mla_args.gpu_tile_tensor()
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext,
     ) raises {var q_fp8_tt, var k_fp8_tt, var out_tt, var scalar_args_buf_tt}:
         comptime config = MHAConfig[q_type](num_heads, depth)
@@ -868,7 +868,7 @@ fn test_sw[
 
 # SlidingWindowCausalMask helper that wraps `test_sw` with the standard
 # FP8 dtypes / depth=576 used elsewhere in this file.
-fn test_decoding_sw[
+def test_decoding_sw[
     batch_size: Int,
     num_heads: Int,
     window_size: Int,
@@ -885,7 +885,7 @@ fn test_decoding_sw[
     ](seq_len, num_keys, ctx)
 
 
-fn main() raises:
+def main() raises:
     print("Starting test_mla_decode_qkv_fp8...")
     with DeviceContext() as ctx:
         comptime if ctx.target.is_amd_gpu() or (

@@ -22,7 +22,7 @@ from std.python.numpy import copy_to_numpy_array
 from std.sys import get_defined_int
 
 
-fn main() raises:
+def main() raises:
     comptime if get_defined_int["test"]() == 1:
         # `Int` is a machine-word integer, not a fixed-width dtype. This is the
         # case a plain list comprehension (`[i for i in range(n)]`) produces.

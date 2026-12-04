@@ -60,7 +60,7 @@ struct BoundingBox[dtype: DType](ImplicitlyCopyable):
     var nw: SIMD[Self.dtype, 2]
     var se: SIMD[Self.dtype, 2]
 
-    fn __init__(
+    def __init__(
         out self,
         y1: Scalar[Self.dtype],
         x1: Scalar[Self.dtype],
@@ -82,7 +82,7 @@ struct BoundingBox[dtype: DType](ImplicitlyCopyable):
         self.nw = SIMD[Self.dtype, 2](max(y1, y2), max(x1, x2))
         self.se = SIMD[Self.dtype, 2](min(y1, y2), min(x1, x2))
 
-    fn iou(self, other: BoundingBox[Self.dtype]) -> Scalar[Self.dtype]:
+    def iou(self, other: BoundingBox[Self.dtype]) -> Scalar[Self.dtype]:
         """Calculate Intersection over Union (IoU) with another bounding box.
 
         Args:
@@ -97,7 +97,7 @@ struct BoundingBox[dtype: DType](ImplicitlyCopyable):
         var iou_val = abs(intersection_area) / abs(union_area)
         return iou_val
 
-    fn intersection_area(
+    def intersection_area(
         self, other: BoundingBox[Self.dtype]
     ) -> Scalar[Self.dtype]:
         """Calculate the area of intersection with another bounding box.
@@ -117,7 +117,7 @@ struct BoundingBox[dtype: DType](ImplicitlyCopyable):
 
         return Self(nw, se).area()
 
-    fn area(self) -> Scalar[Self.dtype]:
+    def area(self) -> Scalar[Self.dtype]:
         """Calculate the area of this bounding box.
 
         Returns:
@@ -127,7 +127,7 @@ struct BoundingBox[dtype: DType](ImplicitlyCopyable):
 
 
 @inline(.always)
-fn _get_bounding_box[
+def _get_bounding_box[
     dtype: DType
 ](
     batch_size: Int,
@@ -157,7 +157,7 @@ fn _get_bounding_box[
     return BoundingBox(y1, x1, y2, x2)
 
 
-fn non_max_suppression[
+def non_max_suppression[
     dtype: DType
 ](
     boxes: TileTensor[dtype, ...],
@@ -195,7 +195,7 @@ fn non_max_suppression[
     var pred_count = 0
 
     @inline(.always)
-    fn store_to_outputs(
+    def store_to_outputs(
         batch_idx: Int64, class_idx: Int64, box_idx: Int64
     ) {output, mut pred_count}:
         """Store selected box indices to output tensor."""
@@ -214,7 +214,7 @@ fn non_max_suppression[
     )
 
 
-fn non_max_suppression_shape_func[
+def non_max_suppression_shape_func[
     dtype: DType
 ](
     boxes: TileTensor[dtype, ...],
@@ -248,7 +248,7 @@ fn non_max_suppression_shape_func[
     var box_pred_count: Int64 = 0
 
     @inline(.always)
-    fn incr_pred_count(
+    def incr_pred_count(
         batch_idx: Int64, class_idx: Int64, box_idx: Int64
     ) {mut box_pred_count}:
         """Count selected boxes without storing them."""
@@ -266,7 +266,7 @@ fn non_max_suppression_shape_func[
     return IndexList[2](Int(box_pred_count), 3)
 
 
-fn non_max_suppression[
+def non_max_suppression[
     dtype: DType,
     FuncType: ImplicitlyCopyable & def(Int64, Int64, Int64) -> None,
 ](
@@ -347,7 +347,7 @@ fn non_max_suppression[
             iota(box_idxs)
 
             @inline(.always)
-            fn _greater_than(
+            def _greater_than(
                 lhs: Int64, rhs: Int64
             ) {per_class_scores} -> Bool:
                 """Compare boxes by their scores in descending order.
@@ -414,7 +414,7 @@ fn non_max_suppression[
                 )
 
             @inline(.always)
-            fn sorted() {imm} -> Bool:
+            def sorted() {imm} -> Bool:
                 for i in range(len(box_idxs) - 1):
                     if (
                         per_class_scores[Int(box_idxs[i])]
@@ -436,7 +436,7 @@ comptime _NMS_MAX_LOCAL = 4096
 
 
 @inline(.always)
-fn _iou_pair[
+def _iou_pair[
     dtype: DType
 ](
     a_y1: Scalar[dtype],
@@ -482,7 +482,7 @@ fn _iou_pair[
     MAX_THREADS_PER_BLOCK_METADATA=StaticTuple[Int32, 1](Int32(_NMS_BLOCK_SIZE))
 )
 @__name(t"nms_greedy_{dtype}")
-fn _nms_greedy_kernel[
+def _nms_greedy_kernel[
     dtype: DType,
     BoxesLayout: TensorLayout,
     ScoresLayout: TensorLayout,
@@ -695,7 +695,7 @@ fn _nms_greedy_kernel[
         pair += 1
 
 
-fn non_max_suppression_gpu[
+def non_max_suppression_gpu[
     dtype: DType,
     BoxesLayout: TensorLayout,
     ScoresLayout: TensorLayout,
@@ -821,7 +821,7 @@ fn non_max_suppression_gpu[
     )
 
 
-fn non_max_suppression[
+def non_max_suppression[
     dtype: DType,
     target: StaticString,
     BoxesLayout: TensorLayout,
@@ -950,7 +950,7 @@ fn non_max_suppression[
             )
 
 
-fn _nms_host_fallback[
+def _nms_host_fallback[
     dtype: DType,
     BoxesLayout: TensorLayout,
     ScoresLayout: TensorLayout,

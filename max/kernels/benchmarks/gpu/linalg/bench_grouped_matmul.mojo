@@ -64,7 +64,7 @@ from linalg.fp4_utils import (
 )
 
 
-fn _get_run_name[
+def _get_run_name[
     in_type: DType,
     out_type: DType,
     *,
@@ -113,14 +113,14 @@ comptime epilogue_func_type = def[
 
 
 @inline(.always)
-fn test_epilogue[
+def test_epilogue[
     dtype: DType
 ](m: Int, n: Int, val: Scalar[dtype]) -> Scalar[dtype]:
     return val + 4 * (Scalar[dtype]((m + n) % 21 - 10))
 
 
 @inline(.always)
-fn add_two[
+def add_two[
     dtype: DType,
     width: SIMDLength,
     *,
@@ -129,7 +129,7 @@ fn add_two[
     return val + 2
 
 
-fn bench_grouped_matmul[
+def bench_grouped_matmul[
     _in_type: DType,
     out_type: DType,
     num_experts: Int,
@@ -229,7 +229,7 @@ fn bench_grouped_matmul[
                 )
             )
 
-    fn _ri(v: Int) -> Int64:
+    def _ri(v: Int) -> Int64:
         return Int64(v)
 
     # Define shapes and sizes
@@ -316,7 +316,7 @@ fn bench_grouped_matmul[
     ctx.enqueue_copy(expert_ids_dev_buffer, expert_ids_host_ptr)
 
     @inline(.always)
-    fn epilogue_value_fn[
+    def epilogue_value_fn[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[dtype, width]) {var c_dev} -> None:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -433,7 +433,7 @@ fn bench_grouped_matmul[
         )
 
         @inline(.always)
-        fn bench_func_nvfp4(
+        def bench_func_nvfp4(
             mut bench: Bencher,
         ) {
             var a_dev,
@@ -448,7 +448,7 @@ fn bench_grouped_matmul[
             imm,
         }:
             @inline(.always)
-            fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+            def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
                 comptime if use_vendor_blas:
                     # TODO: Implement vendor grouped matmul
                     pass
@@ -639,7 +639,7 @@ fn bench_grouped_matmul[
         ).as_unsafe_any_origin()
 
         @inline(.always)
-        fn bench_func_mxf8f6f4(
+        def bench_func_mxf8f6f4(
             mut bench: Bencher,
         ) {
             var a_dev,
@@ -654,7 +654,7 @@ fn bench_grouped_matmul[
             imm,
         }:
             @inline(.always)
-            fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+            def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
                 comptime if use_vendor_blas:
                     # TODO: Implement vendor grouped matmul
                     pass
@@ -761,7 +761,7 @@ fn bench_grouped_matmul[
         )
 
         @inline(.always)
-        fn bench_func_fp8_1d2d(
+        def bench_func_fp8_1d2d(
             mut bench: Bencher,
         ) {
             var a_dev,
@@ -774,7 +774,7 @@ fn bench_grouped_matmul[
             imm,
         }:
             @inline(.always)
-            fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+            def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
                 comptime if use_vendor_blas:
                     # TODO: Implement vendor grouped matmul
                     pass
@@ -837,7 +837,7 @@ fn bench_grouped_matmul[
     else:
 
         @inline(.always)
-        fn bench_func(
+        def bench_func(
             mut bench: Bencher,
         ) {
             var a_dev,
@@ -848,7 +848,7 @@ fn bench_grouped_matmul[
             imm,
         }:
             @inline(.always)
-            fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+            def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
                 comptime if use_vendor_blas:
                     # TODO: Implement vendor grouped matmul
                     pass
@@ -903,7 +903,7 @@ fn bench_grouped_matmul[
     _ = a_offsets_host_ptr^
 
 
-fn create_grouped_matmul_bench[
+def create_grouped_matmul_bench[
     in_type: DType,
     out_type: DType,
     num_experts: Int,
@@ -955,7 +955,7 @@ fn create_grouped_matmul_bench[
     )
 
 
-fn string_to_list(string: String) raises -> List[Int]:
+def string_to_list(string: String) raises -> List[Int]:
     var s = string.strip("[]")
     var list = List[Int]()
     for i in s.split(","):
@@ -966,7 +966,7 @@ fn string_to_list(string: String) raises -> List[Int]:
     return list^
 
 
-fn main() raises:
+def main() raises:
     comptime in_type = get_defined_dtype["in_type", .bfloat16]()
     comptime out_type = get_defined_dtype["out_type", .bfloat16]()
     # Defaults to `in_type` so every existing (same-dtype) config is

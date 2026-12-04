@@ -25,7 +25,7 @@ comptime _MI250X_SPELLINGS = (
 )
 
 
-fn test_amd_spellings_resolve() raises:
+def test_amd_spellings_resolve() raises:
     """Each accepted spelling of an AMD target must reach the same record.
 
     Model names are declared as alternative target-accelerator values on their
@@ -54,5 +54,5 @@ fn test_amd_spellings_resolve() raises:
     assert_equal(GPUInfo.from_name["amdgpu:mi300a"]().name, "MI300A")
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

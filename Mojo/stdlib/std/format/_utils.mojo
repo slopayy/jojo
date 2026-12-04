@@ -41,23 +41,23 @@ struct _SequenceWriter[W: Writer, origin: MutOrigin](Movable, Writer):
     var at_element_start: Bool
     var sep: StaticString
 
-    fn __init__(out self, ref[Self.origin] writer: Self.W, sep: StaticString):
+    def __init__(out self, ref[Self.origin] writer: Self.W, sep: StaticString):
         self.writer = Pointer(to=writer)
         self.is_first_element = True
         self.at_element_start = True
         self.sep = sep
 
     @inline(.always)
-    fn next_element(mut self):
+    def next_element(mut self):
         """Mark the start of the next element in the sequence."""
         self.at_element_start = True
 
     @inline(.always)
-    fn write_string(mut self, string: StringSlice):
+    def write_string(mut self, string: StringSlice):
         self.write(string)
 
     @inline(.always)
-    fn write[*Ts: Writable](mut self, *args: *Ts):
+    def write[*Ts: Writable](mut self, *args: *Ts):
         if self.at_element_start:
             if not self.is_first_element:
                 self.writer[].write_string(self.sep)
@@ -69,7 +69,7 @@ struct _SequenceWriter[W: Writer, origin: MutOrigin](Movable, Writer):
 
 
 @inline(.always)
-fn write_sequence_to[
+def write_sequence_to[
     W: Writer
 ](
     mut writer: W,
@@ -114,7 +114,7 @@ fn write_sequence_to[
 
 
 @inline(.always)
-fn write_sequence_to[
+def write_sequence_to[
     *Ts: Writable,
 ](
     mut writer: Some[Writer],
@@ -143,7 +143,7 @@ fn write_sequence_to[
 
 
 @inline(.always)
-fn write_sequence_to[
+def write_sequence_to[
     size: Int,
 ](
     mut writer: Some[Writer],
@@ -189,8 +189,8 @@ struct TypeNames[*Ts: AnyType](ImplicitlyCopyable, Writable):
     """A wrapper type that writes a comma-separated list of type names."""
 
     @inline(.always)
-    fn write_to(self, mut writer: Some[Writer]):
-        fn elements[i: Int](mut writer: Some[Writer]) {}:
+    def write_to(self, mut writer: Some[Writer]):
+        def elements[i: Int](mut writer: Some[Writer]) {}:
             writer.write_string(_unqualified_type_name[Self.Ts[i]]())
 
         write_sequence_to[size=Self.Ts.length](
@@ -199,13 +199,13 @@ struct TypeNames[*Ts: AnyType](ImplicitlyCopyable, Writable):
 
 
 @inline(.always)
-fn write_repr_to[T: AnyType](t: T, mut writer: Some[Writer]):
+def write_repr_to[T: AnyType](t: T, mut writer: Some[Writer]):
     comptime assert conforms_to(T, Writable), "T must be Writable"
     t.write_repr_to(writer)
 
 
 @inline(.always)
-fn write_to[T: AnyType](t: T, mut writer: Some[Writer]):
+def write_to[T: AnyType](t: T, mut writer: Some[Writer]):
     comptime assert conforms_to(T, Writable), "T must be Writable"
     t.write_to(writer)
 
@@ -226,7 +226,7 @@ struct Repr[T: Writable, o: ImmOrigin](ImplicitlyCopyable, Writable):
     var _value: Pointer[Self.T, Self.o]
 
     @inline(.always)
-    fn __init__(out self, ref[Self.o] value: Self.T):
+    def __init__(out self, ref[Self.o] value: Self.T):
         """Constructs a `Repr` wrapper around a reference to a value.
 
         Args:
@@ -235,7 +235,7 @@ struct Repr[T: Writable, o: ImmOrigin](ImplicitlyCopyable, Writable):
         self._value = Pointer(to=value)
 
     @inline(.always)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes the repr representation of the wrapped value.
 
         This method delegates to the wrapped value's `write_repr_to` method,
@@ -263,7 +263,7 @@ struct Named[T: Writable, o: ImmOrigin](ImplicitlyCopyable, Writable):
     var _value: Pointer[Self.T, Self.o]
 
     @inline(.always)
-    fn __init__(out self, name: StaticString, ref[Self.o] value: Self.T):
+    def __init__(out self, name: StaticString, ref[Self.o] value: Self.T):
         """Constructs a `Named` wrapper for a field.
 
         Args:
@@ -274,7 +274,7 @@ struct Named[T: Writable, o: ImmOrigin](ImplicitlyCopyable, Writable):
         self._value = Pointer(to=value)
 
     @inline(.always)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes the named field in the format `name=value`.
 
         Args:
@@ -304,7 +304,7 @@ struct FormatStruct[T: Writer, o: MutOrigin](Movable):
     var _writer: Pointer[Self.T, Self.o]
 
     @inline(.always)
-    fn __init__(out self, ref[Self.o] writer: Self.T, name: StaticString):
+    def __init__(out self, ref[Self.o] writer: Self.T, name: StaticString):
         """Constructs a `FormatStruct` and writes the struct name.
 
         Args:
@@ -315,7 +315,7 @@ struct FormatStruct[T: Writer, o: MutOrigin](Movable):
         self._writer = Pointer(to=writer)
 
     @inline(.always)
-    fn params[*Ts: Writable](self, *args: *Ts) -> ref[self] Self:
+    def params[*Ts: Writable](self, *args: *Ts) -> ref[self] Self:
         """Writes type parameters in bracket notation `[param1, param2, ...]`.
 
         This method is used to write compile-time parameters of a parameterized
@@ -335,7 +335,7 @@ struct FormatStruct[T: Writer, o: MutOrigin](Movable):
         return self
 
     @inline(.always)
-    fn fields[*Ts: Writable](self, *args: *Ts):
+    def fields[*Ts: Writable](self, *args: *Ts):
         """Writes field values in parentheses `(field1, field2, ...)`.
 
         This method is used to write the runtime field values of a struct.
@@ -352,7 +352,7 @@ struct FormatStruct[T: Writer, o: MutOrigin](Movable):
         args._write_to(self._writer[], start="(", end=")")
 
     @inline(.always)
-    fn fields(self, fields_fn: Some[def[T: Writer](mut T)]):
+    def fields(self, fields_fn: Some[def[T: Writer](mut T)]):
         """Writes field values in parentheses using a callback function.
 
         This overload is used when field values need to be generated dynamically
@@ -385,7 +385,7 @@ comptime FLUSHING_WRITE_BUFFER_BYTES = get_defined_int[
 
 
 @inline(.never)
-fn _fixed_buffer_exceeded() -> Never:
+def _fixed_buffer_exceeded() -> Never:
     """Reports a `_FixedWriteBuffer` overflow and aborts.
 
     Kept separate from its `@inline(.always)` callers (and shared between them)
@@ -411,12 +411,12 @@ struct _FixedWriteBuffer(Writer):
     var _data: Array[Byte, FIXED_WRITE_BUFFER_BYTES]
     var _pos: Int
 
-    fn __init__(out self):
+    def __init__(out self):
         self._data = {uninitialized = True}
         self._pos = 0
 
     @inline(.always)
-    fn write_string(mut self, string: StringSlice):
+    def write_string(mut self, string: StringSlice):
         var len_bytes = string.byte_length()
         if len_bytes + self._pos > FIXED_WRITE_BUFFER_BYTES:
             _fixed_buffer_exceeded()
@@ -427,7 +427,7 @@ struct _FixedWriteBuffer(Writer):
         )
         self._pos += len_bytes
 
-    fn nul_terminate(
+    def nul_terminate(
         mut self,
     ) -> CStringSpan[origin_of(self)]:
         if self._pos + 1 > FIXED_WRITE_BUFFER_BYTES:
@@ -460,12 +460,12 @@ struct _FlushingWriteBuffer[
     var pos: Int
     var writer: Pointer[Self.W, Self.origin]
 
-    fn __init__(out self, ref[Self.origin] writer: Self.W):
+    def __init__(out self, ref[Self.origin] writer: Self.W):
         self.data = {uninitialized = True}
         self.pos = 0
         self.writer = Pointer(to=writer)
 
-    fn flush(mut self):
+    def flush(mut self):
         self.writer[].write_string(
             StringSlice(
                 unsafe_from_utf8=Span(
@@ -475,7 +475,7 @@ struct _FlushingWriteBuffer[
         )
         self.pos = 0
 
-    fn write_string(mut self, string: StringSlice):
+    def write_string(mut self, string: StringSlice):
         var len_bytes = string.byte_length()
         # If span is too large to fit in buffer, write directly and return
         if len_bytes > Int(Self.capacity_bytes):
@@ -497,10 +497,10 @@ struct _FlushingWriteBuffer[
 struct _TotalWritableBytes(Writer):
     var size: Int
 
-    fn __init__(out self):
+    def __init__(out self):
         self.size = 0
 
-    fn __init__[
+    def __init__[
         T: Copyable & Writable,
         //,
         origin: ImmOrigin,
@@ -518,11 +518,11 @@ struct _TotalWritableBytes(Writer):
             for i in range(1, length):
                 self.write(sep, values[i])
 
-    fn write_string(mut self, string: StringSlice):
+    def write_string(mut self, string: StringSlice):
         self.size += string.byte_length()
 
 
-fn _ord_ascii(s: StringSlice) -> UInt8:
+def _ord_ascii(s: StringSlice) -> UInt8:
     return UInt8(ord(s))
 
 
@@ -536,7 +536,7 @@ comptime _hex_table = SIMD[.uint8, 16](
 
 
 @inline(.always)
-fn _hex_digits_to_hex_chars(
+def _hex_digits_to_hex_chars(
     decimal: Scalar,
 ) -> SIMD[.uint8, size_of[decimal.dtype]() * 2]:
     """Return a fixed width hexadecimal value according to the scalar dtype.
@@ -570,7 +570,7 @@ fn _hex_digits_to_hex_chars(
 
 
 @inline(.always)
-fn _write_hex[
+def _write_hex[
     *, amnt_hex_bytes: Int
 ](mut writer: Some[Writer], decimal: Scalar):
     """Write a python compliant hexadecimal value into a writer.

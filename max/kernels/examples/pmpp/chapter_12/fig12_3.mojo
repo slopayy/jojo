@@ -26,7 +26,7 @@ comptime BLOCK_DIM = 256
 
 # ========================== DEVICE FUNCTIONS ==========================
 @inline(.always)
-fn cond(val: UInt32) -> Bool:
+def cond(val: UInt32) -> Bool:
     """Filter: keep only even numbers.
 
     Args:
@@ -39,7 +39,7 @@ fn cond(val: UInt32) -> Bool:
 
 
 # ========================== KERNEL CODE ==========================
-fn filter_kernel(
+def filter_kernel(
     input: UnsafePointer[UInt32, MutAnyOrigin],
     output: UnsafePointer[UInt32, MutAnyOrigin],
     output_size: UnsafePointer[UInt32, MutAnyOrigin],
@@ -88,7 +88,7 @@ fn filter_kernel(
         output[Int(j) + offset] = val
 
 
-fn main() raises:
+def main() raises:
     """Test the coalesced atomic operations filter kernel."""
     comptime N = 10000
     comptime dtype = DType.uint32

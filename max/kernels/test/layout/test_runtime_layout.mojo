@@ -27,7 +27,7 @@ from layout.runtime_layout import coalesce, make_layout
 from std.testing import assert_equal
 
 
-fn test_runtime_layout_const() raises:
+def test_runtime_layout_const() raises:
     print("== test_runtime_layout_const")
 
     comptime shape = IntTuple(UNKNOWN_VALUE, 8)
@@ -50,7 +50,7 @@ fn test_runtime_layout_const() raises:
     assert_equal(String(layout_r), "((16, 8):(8, 1))")
 
 
-fn test_static_and_dynamic_size() raises:
+def test_static_and_dynamic_size() raises:
     print("== test_static_and_dynamic_size")
     comptime d_layout = Layout(IntTuple(UNKNOWN_VALUE, 4), IntTuple(4, 1))
     var layout = RuntimeLayout[
@@ -62,7 +62,7 @@ fn test_static_and_dynamic_size() raises:
     assert_equal(layout.size(), 32)
 
 
-fn test_tiled_layout_indexing() raises:
+def test_tiled_layout_indexing() raises:
     print("== test_tiled_layout_indexing")
 
     comptime shape = IntTuple(IntTuple(2, 2), IntTuple(2, 2))
@@ -95,7 +95,7 @@ fn test_tiled_layout_indexing() raises:
                     )
 
 
-fn test_tiled_layout_indexing_linear_idx() raises:
+def test_tiled_layout_indexing_linear_idx() raises:
     print("== test_tiled_layout_indexing_linear_idx")
 
     comptime shape = IntTuple(IntTuple(2, 2), IntTuple(2, 2))
@@ -125,7 +125,7 @@ fn test_tiled_layout_indexing_linear_idx() raises:
         )
 
 
-fn test_sublayout_indexing() raises:
+def test_sublayout_indexing() raises:
     print("== test_sublayout_indexing")
     comptime layout_t = Layout.row_major(UNKNOWN_VALUE, UNKNOWN_VALUE)
     comptime layout = RuntimeLayout[
@@ -138,7 +138,7 @@ fn test_sublayout_indexing() raises:
     assert_equal(String(layout.sublayout[1]()), "(4:1)")
 
 
-fn test_coalesce() raises:
+def test_coalesce() raises:
     print("== test_coalesce")
     comptime layout_t = Layout.row_major(UNKNOWN_VALUE, UNKNOWN_VALUE)
     var layout = RuntimeLayout[
@@ -170,7 +170,7 @@ fn test_coalesce() raises:
     )
 
 
-fn test_make_layout() raises:
+def test_make_layout() raises:
     print("== test_make_layout")
     comptime layout_t = Layout.row_major(UNKNOWN_VALUE, UNKNOWN_VALUE)
     var l_a = RuntimeLayout[
@@ -190,7 +190,7 @@ fn test_make_layout() raises:
     )
 
 
-fn test_large_layout_linear_index() raises:
+def test_large_layout_linear_index() raises:
     print("== test_large_layout_linear_index")
     # Shape size exceeds Int32 max but stays within UInt32 max.
     # Both tensor views and runtime layouts need Int64 linear indexing.
@@ -218,7 +218,7 @@ fn test_large_layout_linear_index() raises:
     assert_equal(Int(idx), expected)
 
 
-fn main() raises:
+def main() raises:
     test_runtime_layout_const()
     test_static_and_dynamic_size()
     test_tiled_layout_indexing()

@@ -60,17 +60,17 @@ struct PtrPair[
 
     comptime device_type: AnyType = PtrPairDevice
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self.device_type](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "PtrPair"
 
 
-fn test_closure_registers_captured_buffers() raises:
+def test_closure_registers_captured_buffers() raises:
     var ctx = DeviceContext()
     var a = ctx.enqueue_create_buffer[.float32](16)
     var b = ctx.enqueue_create_buffer[.float32](32)
@@ -79,7 +79,7 @@ fn test_closure_registers_captured_buffers() raises:
 
     # `pa`/`pb` are captured by value; the body uses them so they are really
     # captured. The closure is encoded, never executed.
-    fn k(z: Int) {var pa, var pb} -> Int:
+    def k(z: Int) {var pa, var pb} -> Int:
         return pa.offset() + pb.offset()
 
     var storage = alloc[type_of(k)]({count = 1}).unsafe_leak()
@@ -107,7 +107,7 @@ fn test_closure_registers_captured_buffers() raises:
     storage.unsafe_free()
 
 
-fn test_closure_registers_buffers_via_nested_struct() raises:
+def test_closure_registers_buffers_via_nested_struct() raises:
     var ctx = DeviceContext()
     var a = ctx.enqueue_create_buffer[.float32](16)
     var b = ctx.enqueue_create_buffer[.float32](32)
@@ -115,7 +115,7 @@ fn test_closure_registers_buffers_via_nested_struct() raises:
 
     # The closure captures a struct whose `DevicePassable` members are one
     # level down; `encode_fields` must recurse into it.
-    fn k(z: Int) {var pair} -> Int:
+    def k(z: Int) {var pair} -> Int:
         return pair.first.offset() + pair.second.offset()
 
     var storage = alloc[type_of(k)]({count = 1}).unsafe_leak()
@@ -141,5 +141,5 @@ fn test_closure_registers_buffers_via_nested_struct() raises:
     storage.unsafe_free()
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

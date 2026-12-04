@@ -42,7 +42,7 @@ from nn.conv.gpu.nvidia.sm100.conv_config import Conv2dProblemShape
 # coords[1] = C_out). Used to validate the SM100-style ordering
 # `D = lambda(Conv(A,B)) + beta * C`.
 @inline(.always)
-fn _bias_compute_lambda[
+def _bias_compute_lambda[
     _dtype: DType,
     _width: SIMDLength,
     *,
@@ -52,7 +52,7 @@ fn _bias_compute_lambda[
     return val + SIMD[_dtype, _width](0.5)
 
 
-fn _permute_filter_frsc_to_kpadded_host[
+def _permute_filter_frsc_to_kpadded_host[
     dtype: DType
 ](
     src_ptr: ImmPointer[Scalar[dtype], ImmutAnyOrigin],
@@ -78,7 +78,7 @@ fn _permute_filter_frsc_to_kpadded_host[
             dst_ptr[f * K_padded + k] = Scalar[dtype](0)
 
 
-fn _conv2d_residual_host_ref[
+def _conv2d_residual_host_ref[
     in_dtype: DType,
     out_dtype: DType,
 ](
@@ -151,7 +151,7 @@ fn _conv2d_residual_host_ref[
                     ] = v
 
 
-fn _compare[
+def _compare[
     dtype: DType
 ](
     actual: ImmPointer[Scalar[dtype], _],
@@ -196,7 +196,7 @@ fn _compare[
     assert_equal(n_exceed, 0)
 
 
-fn test_conv_residual[
+def test_conv_residual[
     in_dtype: DType,
     *,
     # Output dtype. Defaults to in_dtype for BF16/FP16; FP8 callers
@@ -412,7 +412,7 @@ fn test_conv_residual[
     )
 
 
-fn run_dtype_sweep[
+def run_dtype_sweep[
     in_dtype: DType, *, out_dtype: DType = in_dtype
 ](ctx: DeviceContext) raises:
     """Run the four residual variants for one dtype on a naturally
@@ -647,7 +647,7 @@ fn run_dtype_sweep[
     ](ctx)
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # In-main dtype iteration (HK MHA pattern).
         run_dtype_sweep[.bfloat16](ctx)

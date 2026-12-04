@@ -41,7 +41,7 @@ from std.utils.index import Index, IndexList
 from std.utils.static_tuple import StaticTuple
 
 
-fn test_blackwell_matmul_with_weight_prefetch[
+def test_blackwell_matmul_with_weight_prefetch[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -172,7 +172,7 @@ fn test_blackwell_matmul_with_weight_prefetch[
     _ = c_device_ref^
 
 
-fn test_rmsnorm_then_matmul[
+def test_rmsnorm_then_matmul[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -260,13 +260,13 @@ fn test_rmsnorm_then_matmul[
     @inline(.always)
     @__copy_capture(a_raw_tensor)
     @__parameter
-    fn input_fn[width: Int](coords: Coord) -> SIMD[a_type, width]:
+    def input_fn[width: Int](coords: Coord) -> SIMD[a_type, width]:
         return a_raw_tensor.raw_load[width=width](a_raw_tensor.layout(coords))
 
     @inline(.always)
     @__copy_capture(a_normed_vendor_tensor)
     @__parameter
-    fn output_fn_vendor[
+    def output_fn_vendor[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[a_type, width]) -> None:
         a_normed_vendor_tensor.raw_store[width=width, alignment=alignment](
@@ -294,7 +294,7 @@ fn test_rmsnorm_then_matmul[
     @inline(.always)
     @__copy_capture(a_normed_ours_tensor)
     @__parameter
-    fn output_fn_ours[
+    def output_fn_ours[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[a_type, width]) -> None:
         a_normed_ours_tensor.raw_store[width=width, alignment=alignment](
@@ -326,7 +326,7 @@ fn test_rmsnorm_then_matmul[
         Int(c_ours_tensor.dim[0]()), Int(c_ours_tensor.dim[1]())
     )
 
-    fn epilogue_fn[
+    def epilogue_fn[
         _dtype: DType, width: SIMDLength, *, alignment: Int
     ](idx: Coord, val: SIMD[_dtype, width]) {var c_ours_tensor}:
         comptime assert idx.rank == 2, "the matmul epilogue contract is rank 2"
@@ -370,7 +370,7 @@ fn test_rmsnorm_then_matmul[
     _ = c_ours_device^
 
 
-fn test_prefetch_depth_fits_the_ring[
+def test_prefetch_depth_fits_the_ring[
     a_type: DType, c_type: DType
 ](N: Int, K: Int) raises:
     """The prefetch must never outrun the pipeline, or Phase 1 fills the ring
@@ -396,7 +396,7 @@ fn test_prefetch_depth_fits_the_ring[
             )
 
 
-fn main() raises:
+def main() raises:
     comptime for nk in [(2624, 6144), (2048, 2048), (256, 128), (8192, 7168)]:
         test_prefetch_depth_fits_the_ring[.bfloat16, .bfloat16](nk[0], nk[1])
 

@@ -23,7 +23,7 @@ comptime NUM_BINS = 256
 
 
 # ========================== KERNEL CODE ==========================
-fn histogram_kernel(
+def histogram_kernel(
     image: UnsafePointer[UInt8, ImmutAnyOrigin],
     bins: UnsafePointer[UInt32, MutAnyOrigin],
     bins_pool: UnsafePointer[UInt32, MutAnyOrigin],
@@ -58,7 +58,7 @@ fn histogram_kernel(
 
 
 # ========================== TEST CODE ==========================
-fn cpu_histogram(
+def cpu_histogram(
     image: UnsafePointer[mut=False, UInt8, _],
     bins: UnsafePointer[mut=True, UInt32, _],
     width: UInt32,
@@ -76,7 +76,7 @@ fn cpu_histogram(
         bins[Int(image[i])] += 1
 
 
-fn main() raises:
+def main() raises:
     """Example usage of GPU histogram with block-level privatization."""
     var width = UInt32(1024)
     var height = UInt32(1024)

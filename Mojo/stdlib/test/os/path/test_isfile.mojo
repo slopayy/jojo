@@ -18,12 +18,12 @@ from std.reflection import source_location
 from std.testing import TestSuite, assert_false, assert_true
 
 
-fn test_isfile() raises:
+def test_isfile() raises:
     assert_true(isfile(source_location().file_name()))
     assert_false(isfile("this/file/does/not/exist"))
 
     assert_false(isfile(Path()))
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

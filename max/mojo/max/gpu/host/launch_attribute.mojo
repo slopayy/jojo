@@ -160,7 +160,7 @@ struct LaunchAttributeID(Equatable, TrivialRegisterPassable, Writable):
     the launch."""
 
     @inline(.nodebug)
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         """Checks if two `LaunchAttribute` instances are equal.
 
         Compares the underlying integer values of the attributes.
@@ -174,7 +174,7 @@ struct LaunchAttributeID(Equatable, TrivialRegisterPassable, Writable):
         return self._value == other._value
 
     @inline(.nodebug)
-    fn __ne__(self, other: Self) -> Bool:
+    def __ne__(self, other: Self) -> Bool:
         """Checks if two `LaunchAttribute` instances are not equal.
 
         Args:
@@ -186,7 +186,7 @@ struct LaunchAttributeID(Equatable, TrivialRegisterPassable, Writable):
         return not (self == other)
 
     @inline(.never)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes the string representation of the attribute to a writer.
 
         Args:
@@ -212,11 +212,11 @@ struct LaunchAttributeValue(Defaultable, TrivialRegisterPassable):
     var _storage: Self._storage_type
     """Internal storage for the attribute value, represented as a fixed-size byte array."""
 
-    fn __init__(out self):
+    def __init__(out self):
         """Initializes a new `LaunchAttributeValue` with zeroed storage."""
         self._storage = StaticTuple[UInt8, 64](0)
 
-    fn __init__(out self, policy: AccessPolicyWindow):
+    def __init__(out self, policy: AccessPolicyWindow):
         """Initializes a `LaunchAttributeValue` from an `AccessPolicyWindow`.
 
         Args:
@@ -224,7 +224,7 @@ struct LaunchAttributeValue(Defaultable, TrivialRegisterPassable):
         """
         self = Self._zero_extended(policy)
 
-    fn __init__(out self, dim: Dim):
+    def __init__(out self, dim: Dim):
         """Initializes a LaunchAttributeValue from a Dim (dimension) object.
 
         Args:
@@ -236,7 +236,7 @@ struct LaunchAttributeValue(Defaultable, TrivialRegisterPassable):
             )
         )
 
-    fn __init__(out self, value: Bool):
+    def __init__(out self, value: Bool):
         """Initializes a LaunchAttributeValue from a boolean object..
 
         Args:
@@ -245,7 +245,7 @@ struct LaunchAttributeValue(Defaultable, TrivialRegisterPassable):
         self = Self._zero_extended(UInt32(Int(value)))
 
     @staticmethod
-    fn _zero_extended[T: AnyType](value: T) -> Self:
+    def _zero_extended[T: AnyType](value: T) -> Self:
         # The bytes past `value` must be zero, not stack contents: the launch
         # trace that verifies graph replay hashes the whole attribute.
         comptime assert size_of[T]() <= size_of[Self._storage_type]()
@@ -282,7 +282,7 @@ struct AccessProperty(Equatable, TrivialRegisterPassable, Writable):
     """Persisting access is more likely to persist in cache, optimized for reused data."""
 
     @inline(.nodebug)
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         """Compares two `AccessProperty` instances for equality.
 
         Args:
@@ -294,7 +294,7 @@ struct AccessProperty(Equatable, TrivialRegisterPassable, Writable):
         return self._value == other._value
 
     @inline(.nodebug)
-    fn __ne__(self, other: Self) -> Bool:
+    def __ne__(self, other: Self) -> Bool:
         """Compares two `AccessProperty` instances for inequality.
 
         Args:
@@ -306,7 +306,7 @@ struct AccessProperty(Equatable, TrivialRegisterPassable, Writable):
         return not (self == other)
 
     @inline(.never)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes a string representation of the `AccessProperty` to a writer.
 
         Args:
@@ -341,13 +341,13 @@ struct LaunchAttribute(Defaultable, TrivialRegisterPassable):
     var value: LaunchAttributeValue
     """The value associated with this launch attribute."""
 
-    fn __init__(out self):
+    def __init__(out self):
         """Initializes a new LaunchAttribute with IGNORE ID and zeroed value."""
         self.id = LaunchAttributeID.IGNORE
         self.__pad = Self._PadType(fill=0)
         self.value = {}
 
-    fn __init__(out self, id: LaunchAttributeID, value: LaunchAttributeValue):
+    def __init__(out self, id: LaunchAttributeID, value: LaunchAttributeValue):
         """Initializes a `LaunchAttribute` with a specific ID and value.
 
         Args:
@@ -358,7 +358,7 @@ struct LaunchAttribute(Defaultable, TrivialRegisterPassable):
         self.__pad = Self._PadType(fill=0)
         self.value = value
 
-    fn __init__(out self, policy: AccessPolicyWindow):
+    def __init__(out self, policy: AccessPolicyWindow):
         """Initializes a `LaunchAttribute` from an `AccessPolicyWindow`.
 
         Creates a launch attribute with `ACCESS_POLICY_WINDOW` ID and the provided policy.
@@ -371,7 +371,7 @@ struct LaunchAttribute(Defaultable, TrivialRegisterPassable):
         self.value = LaunchAttributeValue(policy)
 
     @staticmethod
-    fn from_cluster_dim(dim: Dim) -> Self:
+    def from_cluster_dim(dim: Dim) -> Self:
         """Creates a `LaunchAttribute` for cluster dimensions.
 
         Creates a launch attribute with `CLUSTER_DIMENSION` ID and the provided dimensions.
@@ -425,7 +425,7 @@ struct AccessPolicyWindow(
     """AccessProperty applied to miss segments within the window.
     Must be either NORMAL or STREAMING."""
 
-    fn __init__(out self):
+    def __init__(out self):
         """Initializes a new AccessPolicyWindow with default values."""
         self.base_ptr = None
         self.num_bytes = 0
@@ -433,7 +433,7 @@ struct AccessPolicyWindow(
         self.hit_prop = AccessProperty.NORMAL
         self.miss_prop = AccessProperty.NORMAL
 
-    fn __init__[
+    def __init__[
         T: AnyType
     ](
         out self,
@@ -468,7 +468,7 @@ struct AccessPolicyWindow(
         self.miss_prop = miss_prop
 
     @inline(.never)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes a string representation of the `AccessPolicyWindow` to a writer.
 
         This method formats all the fields of the AccessPolicyWindow into a human-readable

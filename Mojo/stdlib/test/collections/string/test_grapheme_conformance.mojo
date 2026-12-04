@@ -25,7 +25,7 @@ from std.testing import assert_equal, TestSuite
 from _grapheme_conformance_data import GRAPHEME_CONFORMANCE_DATA
 
 
-fn _string_from_data(
+def _string_from_data(
     data: Span[UInt32, _], offset: Int, num_cps: Int
 ) -> String:
     """Build a String from codepoints in the test data array."""
@@ -35,7 +35,7 @@ fn _string_from_data(
     return s
 
 
-fn test_unicode_grapheme_break_conformance() raises:
+def test_unicode_grapheme_break_conformance() raises:
     """Run all official GraphemeBreakTest.txt test vectors."""
     var data = Span(global_constant[GRAPHEME_CONFORMANCE_DATA]())
     var idx = 0
@@ -60,7 +60,7 @@ fn test_unicode_grapheme_break_conformance() raises:
         )
 
 
-fn test_unicode_grapheme_reverse_matches_forward() raises:
+def test_unicode_grapheme_reverse_matches_forward() raises:
     """Every conformance vector, iterated in reverse, produces the same
     clusters as forward iteration reversed."""
     var data = Span(global_constant[GRAPHEME_CONFORMANCE_DATA]())
@@ -100,6 +100,6 @@ fn test_unicode_grapheme_reverse_matches_forward() raises:
             )
 
 
-fn main() raises:
+def main() raises:
     var suite = TestSuite.discover_tests[__functions_in_module()]()
     suite^.run()

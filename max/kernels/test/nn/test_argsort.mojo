@@ -17,7 +17,7 @@ from nn.argsort import argsort
 from std.testing import assert_true
 
 
-fn test_argsort[
+def test_argsort[
     *,
     ascending: Bool,
     filler: def(Int, Int) thin -> Float32,
@@ -126,11 +126,11 @@ fn test_argsort[
     _ = input_ptr^
 
 
-fn main() raises:
-    fn linear_filler(i: Int, n: Int) -> Float32:
+def main() raises:
+    def linear_filler(i: Int, n: Int) -> Float32:
         return Float32(i)
 
-    fn reverse_filler(i: Int, n: Int) -> Float32:
+    def reverse_filler(i: Int, n: Int) -> Float32:
         return Float32(n - i)
 
     test_argsort[ascending=True, filler=linear_filler]()

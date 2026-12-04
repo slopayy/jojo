@@ -28,7 +28,7 @@ from nn._ragged_utils import get_batch_from_row_offsets
 from std.utils.coord import Coord
 
 
-fn apply_penalties_to_logits[
+def apply_penalties_to_logits[
     logit_type: DType,
     penalty_type: DType,
     //,
@@ -89,7 +89,7 @@ fn apply_penalties_to_logits[
     comptime assert logits.element_size == 1
 
     @inline(.always)
-    fn apply_penalties_fn[width: Int, alignment: Int = 1](idx: Coord) {var}:
+    def apply_penalties_fn[width: Int, alignment: Int = 1](idx: Coord) {var}:
         comptime assert idx.rank == 1, "apply_penalties_fn: rank must be 1"
 
         var batch_id = get_batch_from_row_offsets(
@@ -138,7 +138,7 @@ fn apply_penalties_to_logits[
     ](apply_penalties_fn, dispatch_shape, ctx)
 
 
-fn apply_masked_penalties_to_logits[
+def apply_masked_penalties_to_logits[
     logit_type: DType,
     penalty_type: DType,
     //,
@@ -184,7 +184,7 @@ fn apply_masked_penalties_to_logits[
     comptime assert presence_penalty.flat_rank == 1
 
     @inline(.always)
-    fn apply_masked_penalties_fn[
+    def apply_masked_penalties_fn[
         width: Int, alignment: Int = 1
     ](idx: Coord) {var}:
         comptime assert idx.rank == 1, "apply_masked_penalties_fn: rank 1"
@@ -217,7 +217,7 @@ fn apply_masked_penalties_to_logits[
 
 
 @__name(t"update_frequency_data_{token_type}")
-fn update_frequency_data_kernel[
+def update_frequency_data_kernel[
     freq_data_origin: MutOrigin,
     FreqDataLayoutType: TensorLayout,
     freq_offsets_origin: ImmOrigin,
@@ -345,7 +345,7 @@ fn update_frequency_data_kernel[
             return
 
 
-fn update_frequency_data[
+def update_frequency_data[
     token_type: DType,
     //,
     target: StaticString,
@@ -412,7 +412,7 @@ fn update_frequency_data[
     else:
 
         @inline(.always)
-        fn update_frequency_data_fn[
+        def update_frequency_data_fn[
             width: Int, alignment: Int = 1
         ](idx: Coord) {var}:
             comptime assert (

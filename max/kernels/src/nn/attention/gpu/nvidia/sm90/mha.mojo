@@ -116,7 +116,7 @@ from std.utils.static_tuple import StaticTuple
 
 
 @inline(.always)
-fn mha_sm90_dispatch[
+def mha_sm90_dispatch[
     q_type: DType,
     KVType: MHAOperand,
     MaskType: MHAMask,
@@ -585,7 +585,7 @@ fn mha_sm90_dispatch[
 
 # materializes max prompt len, call partition
 @inline(.always)
-fn _mha_sm90_sink_dispatch[
+def _mha_sm90_sink_dispatch[
     q_tile_shape: Coord,
     q_desc_shape: Coord,
     SchedulerType: MHATileScheduler,
@@ -717,7 +717,7 @@ fn _mha_sm90_sink_dispatch[
 
 
 @inline(.always)
-fn _mha_sm90_kv_input_row_offset_dispatch[
+def _mha_sm90_kv_input_row_offset_dispatch[
     q_tile_shape: Coord,
     q_desc_shape: Coord,
     KVLUTType: MHAOperand,
@@ -840,7 +840,7 @@ fn _mha_sm90_kv_input_row_offset_dispatch[
 
 
 @inline(.always)
-fn _mha_sm90_valid_length_dispatch[
+def _mha_sm90_valid_length_dispatch[
     q_tile_shape: Coord,
     q_desc_shape: Coord,
     KVLUTType: MHAOperand,
@@ -961,7 +961,7 @@ fn _mha_sm90_valid_length_dispatch[
 
 
 @inline(.always)
-fn _mha_sm90_enqueue[
+def _mha_sm90_enqueue[
     q_tile_shape: Coord,
     q_desc_shape: Coord,
     KVLUTType: MHAOperand,
@@ -1079,7 +1079,7 @@ fn _mha_sm90_enqueue[
 @__name(
     t"sm90_mha_depth{config.depth}_{KVLUTType.dtype}_{output_type}_nqh{config.num_heads}_nkvh{config.num_heads // group}",
 )
-fn _mha_sm90[
+def _mha_sm90[
     q_tile_shape: Coord,
     q_desc_shape: Coord,
     KVLUTType: MHAOperand,
@@ -1380,7 +1380,7 @@ fn _mha_sm90[
 
     # returns `true` if we are done
     @inline(.always)
-    fn advance[
+    def advance[
         producer: Bool,
         sync: MHASchedulerSynchronization = MHASchedulerSynchronization.DEFAULT,
     ](pipeline_idx: UInt32) {mut state, imm} -> OptionalReg[SeqInfo]:
@@ -1425,7 +1425,7 @@ fn _mha_sm90[
     ]
 
     @inline(.always)
-    fn k_tile(
+    def k_tile(
         idx: UInt32,
         out k_smem: TileTensor[
             kv_type,
@@ -1441,7 +1441,7 @@ fn _mha_sm90[
         )
 
     @inline(.always)
-    fn v_tile(
+    def v_tile(
         idx: UInt32,
         out v_smem: TileTensor[
             kv_type,
@@ -1457,7 +1457,7 @@ fn _mha_sm90[
         )
 
     @inline(.always)
-    fn get_position(seq_info: SeqInfo) {imm} -> PositionType:
+    def get_position(seq_info: SeqInfo) {imm} -> PositionType:
         return _get_position[
             BM,
             BN,
@@ -1529,7 +1529,7 @@ fn _mha_sm90[
         var local_warp_group_idx: UInt32 = warp_group_idx - 1
 
         @inline(.nodebug)
-        fn q_consumer(
+        def q_consumer(
             q_idx: UInt32,
         ) {imm} -> TileTensor[
             kv_type,
@@ -1633,7 +1633,7 @@ fn _mha_sm90[
         ]
 
         @inline(.always)
-        fn vectorize_p_reg_tile(
+        def vectorize_p_reg_tile(
             out result: VecPType,
         ) {imm}:
             result = {
@@ -1648,7 +1648,7 @@ fn _mha_sm90[
             }
 
         @inline(.always)
-        fn vectorize_o_reg_tile(
+        def vectorize_o_reg_tile(
             out result: VecOType,
         ) {imm}:
             result = {
@@ -1685,7 +1685,7 @@ fn _mha_sm90[
         )
 
         @inline(.always)
-        fn q_mul_k(read_idx: UInt32, read_phase: UInt32, q_idx: UInt32) {imm}:
+        def q_mul_k(read_idx: UInt32, read_phase: UInt32, q_idx: UInt32) {imm}:
             var k_smem_sub = k_tile(read_idx)
             var q_smem_sub = q_consumer(q_idx)
             produced_mbar_kv[read_idx].wait(read_phase)
@@ -1708,7 +1708,7 @@ fn _mha_sm90[
             warpgroup_fence(p_reg_tile)
 
         @inline(.always)
-        fn p_mul_v(read_idx: UInt32, read_phase: UInt32) {imm}:
+        def p_mul_v(read_idx: UInt32, read_phase: UInt32) {imm}:
             var v_smem_sub = v_tile(read_idx)
             produced_mbar_kv[read_idx].wait(read_phase)
             warpgroup_fence(output_reg_tile)
@@ -1722,17 +1722,17 @@ fn _mha_sm90[
             warpgroup_fence(output_reg_tile)
 
         @inline(.always)
-        fn wait_for_q_mul_k[wgmma_left_in_flight: Int](read_idx: UInt32) {imm}:
+        def wait_for_q_mul_k[wgmma_left_in_flight: Int](read_idx: UInt32) {imm}:
             wgmma_0.wait_group[wgmma_left_in_flight]()  # P is available
             _ = consumed_mbar_kv[read_idx].arrive()
 
         @inline(.always)
-        fn wait_for_p_mul_v(read_idx: UInt32) {imm}:
+        def wait_for_p_mul_v(read_idx: UInt32) {imm}:
             wgmma_1.wait_group[0]()  # output is available
             _ = consumed_mbar_kv[read_idx].arrive()
 
         @inline(.always)
-        fn apply_mask(
+        def apply_mask(
             position: PositionType,
             mask_status: TileMaskStatus,
             kv_tile_start_row: UInt32,
@@ -1759,7 +1759,7 @@ fn _mha_sm90[
             )
 
         @inline(.always)
-        fn scale_output(correction: type_of(rowmax)) {imm}:
+        def scale_output(correction: type_of(rowmax)) {imm}:
             # we are now able to read/modify `output_reg_tile` and modify `p_frag`
             var vout = vectorize_o_reg_tile()
 
@@ -1778,7 +1778,7 @@ fn _mha_sm90[
                     )
 
         @inline(.always)
-        fn elementwise_reciprocal(
+        def elementwise_reciprocal(
             old_rowsum: type_of(rowsum), new_rowsum: type_of(rowsum)
         ):
             # new_rowsum, old_rowsum = 1/old_rowsum, new_rowsum
@@ -1789,7 +1789,7 @@ fn _mha_sm90[
                 old_rowsum[Coord(Idx[row])] = new
 
         @inline(.always)
-        fn write_output(
+        def write_output(
             position: PositionType,
             q_idx: UInt32,
             rowsum_inv: type_of(rowsum),

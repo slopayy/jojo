@@ -32,7 +32,7 @@ comptime kv_params_test = KVCacheStaticParams(num_heads=4, head_size=64)
 comptime dtype = DType.float32
 
 
-fn test_kv_cache_store_ragged_basic(ctx: DeviceContext) raises:
+def test_kv_cache_store_ragged_basic(ctx: DeviceContext) raises:
     comptime dtype = DType.float32
     comptime page_size = 128
     comptime num_kv_heads = 2
@@ -131,7 +131,7 @@ fn test_kv_cache_store_ragged_basic(ctx: DeviceContext) raises:
     @__parameter
     @inline(.always)
     @__copy_capture(q_device_tensor)
-    fn input_fn[width: Int, alignment: Int](idx: Coord) -> SIMD[dtype, width]:
+    def input_fn[width: Int, alignment: Int](idx: Coord) -> SIMD[dtype, width]:
         return q_device_tensor.load[width=width](idx)
 
     var k_cache_device = kv_collection_paged_device.get_key_cache(0)
@@ -204,7 +204,7 @@ fn test_kv_cache_store_ragged_basic(ctx: DeviceContext) raises:
     _ = paged_lut^
 
 
-fn test_kv_cache_store_padded_basic(ctx: DeviceContext) raises:
+def test_kv_cache_store_padded_basic(ctx: DeviceContext) raises:
     comptime dtype = DType.float32
     comptime page_size = 128
     comptime num_kv_heads = 2
@@ -319,7 +319,7 @@ fn test_kv_cache_store_padded_basic(ctx: DeviceContext) raises:
     @__parameter
     @inline(.always)
     @__copy_capture(q_device_tensor)
-    fn input_fn[width: Int, alignment: Int](idx: Coord) -> SIMD[dtype, width]:
+    def input_fn[width: Int, alignment: Int](idx: Coord) -> SIMD[dtype, width]:
         comptime assert idx.rank == 4
         return q_device_tensor.load[width=width](idx)
 
@@ -410,7 +410,7 @@ fn test_kv_cache_store_padded_basic(ctx: DeviceContext) raises:
     _ = paged_lut^
 
 
-fn main() raises:
+def main() raises:
     seed(42)  # Set seed for reproducible tests
 
     with DeviceContext() as ctx:

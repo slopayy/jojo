@@ -51,7 +51,7 @@ from linalg.matmul.gpu.apple.matmul_kernel import (
 comptime _MM = AppleM5MatMul[.float16]
 
 
-fn _launch[
+def _launch[
     a_type: DType, transpose_b: Bool, c_type: DType = .float32
 ](
     ctx: DeviceContext,
@@ -84,7 +84,7 @@ from linalg.utils import (
 from std.math import ceildiv
 
 
-fn _host_matmul_nn[
+def _host_matmul_nn[
     a_type: DType, b_type: DType
 ](
     a_ptr: ImmPointer[Scalar[a_type], ...],
@@ -104,7 +104,7 @@ fn _host_matmul_nn[
 
 
 @inline(.always)
-fn _within_tol[c_type: DType](got: Float32, exp: Float32) -> Bool:
+def _within_tol[c_type: DType](got: Float32, exp: Float32) -> Bool:
     """Standard mixed tolerance: ``|got - exp| <= atol + rtol * |exp|``.
 
     Per-c_type bounds:
@@ -125,7 +125,7 @@ fn _within_tol[c_type: DType](got: Float32, exp: Float32) -> Bool:
 # ===----------------------------------------------------------------------=== #
 
 
-fn _run_8x8_case[
+def _run_8x8_case[
     a_type: DType, c_type: DType, transpose_b: Bool
 ](ctx: DeviceContext, M: Int, N: Int, K: Int, name: String) raises:
     """One launch + forced readback of `gemm_kernel_apple_8x8`, checked against
@@ -218,7 +218,7 @@ fn _run_8x8_case[
     print("PASS")
 
 
-fn _run_8x8_bias_case[
+def _run_8x8_bias_case[
     a_type: DType, c_type: DType, transpose_b: Bool
 ](ctx: DeviceContext, M: Int, N: Int, K: Int, name: String) raises:
     """`gemm_kernel_apple_8x8` with a bias-add `compute_fn`, checked against
@@ -262,7 +262,7 @@ fn _run_8x8_bias_case[
     var bias_ptr = bias_dev.unsafe_ptr()
 
     @inline(.always)
-    fn bias_add[
+    def bias_add[
         dt: DType, w: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[dt, w]) {var bias_ptr} -> SIMD[dt, w]:
         comptime assert (
@@ -333,7 +333,7 @@ fn _run_8x8_bias_case[
     print("PASS")
 
 
-fn test_morton_decode_2d() raises:
+def test_morton_decode_2d() raises:
     """Verify Morton bit-interleave decode on a 4x4 virtual grid.
 
     Canonical Z-order on 2-bit x 2-bit -> 4-bit flat index:
@@ -408,7 +408,7 @@ fn test_morton_decode_2d() raises:
     print("PASS")
 
 
-fn test_morton_decode_2d_rect() raises:
+def test_morton_decode_2d_rect() raises:
     """Verify rectangular Morton decode covers each (m, n) exactly once.
 
     Tests three regimes:
@@ -551,7 +551,7 @@ fn test_morton_decode_2d_rect() raises:
     print("PASS")
 
 
-fn test_kernel_single_tile_nn_fp16(ctx: DeviceContext) raises:
+def test_kernel_single_tile_nn_fp16(ctx: DeviceContext) raises:
     """D[64,64] = A[64,16] @ B[16,64], NN, fp16->fp32, single threadgroup."""
     print("== test_kernel_single_tile_nn_fp16")
     comptime M = 64
@@ -606,7 +606,7 @@ fn test_kernel_single_tile_nn_fp16(ctx: DeviceContext) raises:
     print("PASS")
 
 
-fn test_kernel_single_tile_k128_nn_fp16(ctx: DeviceContext) raises:
+def test_kernel_single_tile_k128_nn_fp16(ctx: DeviceContext) raises:
     """D[64,64] = A[64,128] @ B[128,64], NN, fp16->fp32."""
     print("== test_kernel_single_tile_k128_nn_fp16")
     comptime M = 64
@@ -661,7 +661,7 @@ fn test_kernel_single_tile_k128_nn_fp16(ctx: DeviceContext) raises:
     print("PASS")
 
 
-fn test_kernel_64x64x17_nn_fp16(ctx: DeviceContext) raises:
+def test_kernel_64x64x17_nn_fp16(ctx: DeviceContext) raises:
     """K=17 with clean M/N: exercises the fast-strip + bounded-tail K split.
 
     M=64 (one 64x64 threadgroup tile, clean), N=64 (clean), K=17 (= BK + 1
@@ -721,7 +721,7 @@ fn test_kernel_64x64x17_nn_fp16(ctx: DeviceContext) raises:
     print("PASS")
 
 
-fn test_kernel_256x256x16_nn_fp16(ctx: DeviceContext) raises:
+def test_kernel_256x256x16_nn_fp16(ctx: DeviceContext) raises:
     """D[256,256] = A[256,16] @ B[16,256] -- 16 threadgroups (4x4 tiles)."""
     print("== test_kernel_256x256x16_nn_fp16")
     comptime M = 256
@@ -776,7 +776,7 @@ fn test_kernel_256x256x16_nn_fp16(ctx: DeviceContext) raises:
     print("PASS")
 
 
-fn _host_matmul_nt[
+def _host_matmul_nt[
     a_type: DType, b_type: DType
 ](
     a_ptr: ImmPointer[Scalar[a_type], ...],
@@ -795,7 +795,7 @@ fn _host_matmul_nt[
     return acc
 
 
-fn _run_split_k_case[
+def _run_split_k_case[
     in_type: DType,
     c_type: DType,
     transpose_b: Bool,
@@ -856,7 +856,7 @@ fn _run_split_k_case[
         var bias_ptr = bias_dev.unsafe_ptr()
 
         @inline(.always)
-        fn bias_add[
+        def bias_add[
             dt: DType, w: SIMDLength, *, alignment: Int
         ](coords: Coord, val: SIMD[dt, w]) {var bias_ptr} -> SIMD[dt, w]:
             comptime assert (
@@ -919,7 +919,7 @@ fn _run_split_k_case[
     _ = d_dev^
 
 
-fn _check_split_k_result[
+def _check_split_k_result[
     in_type: DType, c_type: DType, transpose_b: Bool
 ](
     a_ptr: ImmPointer[Scalar[in_type], ...],
@@ -952,7 +952,7 @@ fn _check_split_k_result[
     print("PASS")
 
 
-fn test_kernel_128x128x32_nt_fp16(ctx: DeviceContext) raises:
+def test_kernel_128x128x32_nt_fp16(ctx: DeviceContext) raises:
     """D[128,128] = A[128,32] @ B[128,32]^T, NT, fp16->fp32."""
     print("== test_kernel_128x128x32_nt_fp16")
     comptime M = 128
@@ -1008,7 +1008,7 @@ fn test_kernel_128x128x32_nt_fp16(ctx: DeviceContext) raises:
     print("PASS")
 
 
-fn test_kernel_ragged_100x200x33_nn_fp16(ctx: DeviceContext) raises:
+def test_kernel_ragged_100x200x33_nn_fp16(ctx: DeviceContext) raises:
     """Ragged shape: M=100 (< 2*64), N=200 (< 4*64), K=33 (not 16-aligned)."""
     print("== test_kernel_ragged_100x200x33_nn_fp16")
     comptime M = 100
@@ -1068,7 +1068,7 @@ fn test_kernel_ragged_100x200x33_nn_fp16(ctx: DeviceContext) raises:
     print("PASS")
 
 
-fn test_kernel_ragged_100x200x32_nn_fp16(ctx: DeviceContext) raises:
+def test_kernel_ragged_100x200x32_nn_fp16(ctx: DeviceContext) raises:
     """Bounded path with K-clean: M=100, N=200, K=32 (BK-aligned).
 
     Exercises m_n_edge=True && has_k_tail=False -- the bounded for-loop
@@ -1134,7 +1134,7 @@ fn test_kernel_ragged_100x200x32_nn_fp16(ctx: DeviceContext) raises:
     print("PASS")
 
 
-fn test_kernel_ragged_100x200x32_nt_fp16(ctx: DeviceContext) raises:
+def test_kernel_ragged_100x200x32_nt_fp16(ctx: DeviceContext) raises:
     """Bounded path with K-clean and transpose_b=True.
 
     Exercises the NT bounded-K-clean branch (the equivalent of the NN
@@ -1201,7 +1201,7 @@ fn test_kernel_ragged_100x200x32_nt_fp16(ctx: DeviceContext) raises:
     print("PASS")
 
 
-fn test_kernel_M20_N80_K16_nn_fp16(ctx: DeviceContext) raises:
+def test_kernel_M20_N80_K16_nn_fp16(ctx: DeviceContext) raises:
     """M < SG_M edge: triggers the per-simdgroup OOB early return.
 
     M=20 < SG_M=32. With grid_m=1, grid_n=2 -> side_m=1, side_n=2 -> 2
@@ -1267,7 +1267,7 @@ fn test_kernel_M20_N80_K16_nn_fp16(ctx: DeviceContext) raises:
     print("PASS")
 
 
-fn _run_partial_m_nt_case[
+def _run_partial_m_nt_case[
     in_type: DType
 ](ctx: DeviceContext, M: Int, N: Int, K: Int, name: String) raises:
     """Concurrent-decode partial-M co-batched GEMM (NT) vs an fp32 CPU reference.
@@ -1349,7 +1349,7 @@ fn _run_partial_m_nt_case[
     print("PASS")
 
 
-fn test_partial_m_decode_nt_bf16(ctx: DeviceContext) raises:
+def test_partial_m_decode_nt_bf16(ctx: DeviceContext) raises:
     """Partial-M sweep at real Llama-3.1-8B decode weight shapes (NT bf16).
 
     Covers the concurrent-decode batch widths that the relaxed `m > 1` guard now
@@ -1370,7 +1370,7 @@ fn test_partial_m_decode_nt_bf16(ctx: DeviceContext) raises:
     _run_partial_m_nt_case[.bfloat16](ctx, 63, 4096, 4096, "oproj m63")
 
 
-fn test_kernel_128x128x32_nn_bf16(ctx: DeviceContext) raises:
+def test_kernel_128x128x32_nn_bf16(ctx: DeviceContext) raises:
     """D[128,128] = A[128,32] @ B[32,128], NN, bf16->fp32."""
     print("== test_kernel_128x128x32_nn_bf16")
     comptime M = 128
@@ -1425,7 +1425,7 @@ fn test_kernel_128x128x32_nn_bf16(ctx: DeviceContext) raises:
     print("PASS")
 
 
-fn test_kernel_ragged_100x200x64_nn_bf16_clamp_chain(
+def test_kernel_ragged_100x200x64_nn_bf16_clamp_chain(
     ctx: DeviceContext,
 ) raises:
     """D[100,200] = A[100,64] @ B[64,200], NN, bf16->fp32, via `enqueue_apple_matmul`.
@@ -1488,7 +1488,7 @@ fn test_kernel_ragged_100x200x64_nn_bf16_clamp_chain(
     print("PASS")
 
 
-fn test_kernel_128x128x32_nn_fp32(ctx: DeviceContext) raises:
+def test_kernel_128x128x32_nn_fp32(ctx: DeviceContext) raises:
     """D[128,128] = A[128,32] @ B[32,128], NN, fp32 input + accum."""
     print("== test_kernel_128x128x32_nn_fp32")
     comptime M = 128
@@ -1543,7 +1543,7 @@ fn test_kernel_128x128x32_nn_fp32(ctx: DeviceContext) raises:
     print("PASS")
 
 
-fn test_enqueue_helper_fp16(ctx: DeviceContext) raises:
+def test_enqueue_helper_fp16(ctx: DeviceContext) raises:
     """Smoke-test the host-side helper: 128x128x16 fp16 NN."""
     print("== test_enqueue_helper_fp16")
     comptime M = 128
@@ -1594,7 +1594,7 @@ fn test_enqueue_helper_fp16(ctx: DeviceContext) raises:
     print("PASS")
 
 
-fn test_kernel_128_nn_fp16_fp16_no_lambda(ctx: DeviceContext) raises:
+def test_kernel_128_nn_fp16_fp16_no_lambda(ctx: DeviceContext) raises:
     """Cast-only epilogue: c_type triggers `use_epilogue_path`, no lambda."""
     print("== test_kernel_128_nn_fp16_fp16_no_lambda")
     comptime M = 128
@@ -1650,7 +1650,7 @@ fn test_kernel_128_nn_fp16_fp16_no_lambda(ctx: DeviceContext) raises:
     print("PASS")
 
 
-fn test_kernel_128_nn_fp16_bf16_no_lambda(ctx: DeviceContext) raises:
+def test_kernel_128_nn_fp16_bf16_no_lambda(ctx: DeviceContext) raises:
     """D[128,128,128] = A @ B, NN, fp16 in / bf16 out, no lambda."""
     print("== test_kernel_128_nn_fp16_bf16_no_lambda")
     comptime M = 128
@@ -1706,7 +1706,7 @@ fn test_kernel_128_nn_fp16_bf16_no_lambda(ctx: DeviceContext) raises:
 
 
 @inline(.always)
-fn _run_bias_epilogue_test[
+def _run_bias_epilogue_test[
     in_type: DType,
     c_type: DType,
     transpose_b: Bool,
@@ -1748,7 +1748,7 @@ fn _run_bias_epilogue_test[
     var bias_ptr = bias_dev.unsafe_ptr()
 
     @inline(.always)
-    fn bias_add[
+    def bias_add[
         dt: DType, w: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[dt, w]) {var bias_ptr} -> SIMD[dt, w]:
         comptime assert (
@@ -1826,116 +1826,116 @@ fn _run_bias_epilogue_test[
     print("PASS")
 
 
-fn test_kernel_128_nt_fp16_fp16_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nt_fp16_fp16_bias_epilogue(ctx: DeviceContext) raises:
     """Bias-add via `compute_fn` — exercises column-coord propagation."""
     _run_bias_epilogue_test[.float16, .float16, True](
         ctx, "test_kernel_128_nt_fp16_fp16_bias_epilogue"
     )
 
 
-fn test_kernel_128_nn_fp16_fp16_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nn_fp16_fp16_bias_epilogue(ctx: DeviceContext) raises:
     _run_bias_epilogue_test[.float16, .float16, False](
         ctx, "test_kernel_128_nn_fp16_fp16_bias_epilogue"
     )
 
 
-fn test_kernel_128_nn_fp16_bf16_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nn_fp16_bf16_bias_epilogue(ctx: DeviceContext) raises:
     _run_bias_epilogue_test[.float16, .bfloat16, False](
         ctx, "test_kernel_128_nn_fp16_bf16_bias_epilogue"
     )
 
 
-fn test_kernel_128_nn_fp16_fp32_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nn_fp16_fp32_bias_epilogue(ctx: DeviceContext) raises:
     _run_bias_epilogue_test[.float16, .float32, False](
         ctx, "test_kernel_128_nn_fp16_fp32_bias_epilogue"
     )
 
 
-fn test_kernel_128_nt_fp16_bf16_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nt_fp16_bf16_bias_epilogue(ctx: DeviceContext) raises:
     _run_bias_epilogue_test[.float16, .bfloat16, True](
         ctx, "test_kernel_128_nt_fp16_bf16_bias_epilogue"
     )
 
 
-fn test_kernel_128_nt_fp16_fp32_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nt_fp16_fp32_bias_epilogue(ctx: DeviceContext) raises:
     _run_bias_epilogue_test[.float16, .float32, True](
         ctx, "test_kernel_128_nt_fp16_fp32_bias_epilogue"
     )
 
 
-fn test_kernel_128_nn_bf16_fp16_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nn_bf16_fp16_bias_epilogue(ctx: DeviceContext) raises:
     _run_bias_epilogue_test[.bfloat16, .float16, False](
         ctx, "test_kernel_128_nn_bf16_fp16_bias_epilogue"
     )
 
 
-fn test_kernel_128_nn_bf16_bf16_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nn_bf16_bf16_bias_epilogue(ctx: DeviceContext) raises:
     _run_bias_epilogue_test[.bfloat16, .bfloat16, False](
         ctx, "test_kernel_128_nn_bf16_bf16_bias_epilogue"
     )
 
 
-fn test_kernel_128_nn_bf16_fp32_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nn_bf16_fp32_bias_epilogue(ctx: DeviceContext) raises:
     _run_bias_epilogue_test[.bfloat16, .float32, False](
         ctx, "test_kernel_128_nn_bf16_fp32_bias_epilogue"
     )
 
 
-fn test_kernel_128_nt_bf16_fp16_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nt_bf16_fp16_bias_epilogue(ctx: DeviceContext) raises:
     _run_bias_epilogue_test[.bfloat16, .float16, True](
         ctx, "test_kernel_128_nt_bf16_fp16_bias_epilogue"
     )
 
 
-fn test_kernel_128_nt_bf16_bf16_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nt_bf16_bf16_bias_epilogue(ctx: DeviceContext) raises:
     _run_bias_epilogue_test[.bfloat16, .bfloat16, True](
         ctx, "test_kernel_128_nt_bf16_bf16_bias_epilogue"
     )
 
 
-fn test_kernel_128_nt_bf16_fp32_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nt_bf16_fp32_bias_epilogue(ctx: DeviceContext) raises:
     _run_bias_epilogue_test[.bfloat16, .float32, True](
         ctx, "test_kernel_128_nt_bf16_fp32_bias_epilogue"
     )
 
 
-fn test_kernel_128_nn_fp32_fp16_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nn_fp32_fp16_bias_epilogue(ctx: DeviceContext) raises:
     _run_bias_epilogue_test[.float32, .float16, False](
         ctx, "test_kernel_128_nn_fp32_fp16_bias_epilogue"
     )
 
 
-fn test_kernel_128_nn_fp32_bf16_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nn_fp32_bf16_bias_epilogue(ctx: DeviceContext) raises:
     _run_bias_epilogue_test[.float32, .bfloat16, False](
         ctx, "test_kernel_128_nn_fp32_bf16_bias_epilogue"
     )
 
 
-fn test_kernel_128_nn_fp32_fp32_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nn_fp32_fp32_bias_epilogue(ctx: DeviceContext) raises:
     _run_bias_epilogue_test[.float32, .float32, False](
         ctx, "test_kernel_128_nn_fp32_fp32_bias_epilogue"
     )
 
 
-fn test_kernel_128_nt_fp32_fp16_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nt_fp32_fp16_bias_epilogue(ctx: DeviceContext) raises:
     _run_bias_epilogue_test[.float32, .float16, True](
         ctx, "test_kernel_128_nt_fp32_fp16_bias_epilogue"
     )
 
 
-fn test_kernel_128_nt_fp32_bf16_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nt_fp32_bf16_bias_epilogue(ctx: DeviceContext) raises:
     _run_bias_epilogue_test[.float32, .bfloat16, True](
         ctx, "test_kernel_128_nt_fp32_bf16_bias_epilogue"
     )
 
 
-fn test_kernel_128_nt_fp32_fp32_bias_epilogue(ctx: DeviceContext) raises:
+def test_kernel_128_nt_fp32_fp32_bias_epilogue(ctx: DeviceContext) raises:
     _run_bias_epilogue_test[.float32, .float32, True](
         ctx, "test_kernel_128_nt_fp32_fp32_bias_epilogue"
     )
 
 
-fn test_kernel_128_nt_fp16_fp16_relu_compose_epilogue(
+def test_kernel_128_nt_fp16_fp16_relu_compose_epilogue(
     ctx: DeviceContext,
 ) raises:
     """ReLU composed into `compute_fn` — mirrors MXF-369's
@@ -1964,7 +1964,7 @@ fn test_kernel_128_nt_fp16_fp16_relu_compose_epilogue(
     var d_tt = TileTensor(d_dev.unsafe_ptr(), row_major(M, N))
 
     @inline(.always)
-    fn relu_compose[
+    def relu_compose[
         dt: DType, w: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[dt, w]) -> SIMD[dt, w]:
         comptime assert (
@@ -2005,7 +2005,7 @@ fn test_kernel_128_nt_fp16_fp16_relu_compose_epilogue(
     print("PASS")
 
 
-fn test_kernel_128_nt_fp16_fp16_bias_relu_compose_epilogue(
+def test_kernel_128_nt_fp16_fp16_bias_relu_compose_epilogue(
     ctx: DeviceContext,
 ) raises:
     """Chained bias-then-ReLU composed into one `compute_fn`."""
@@ -2041,7 +2041,7 @@ fn test_kernel_128_nt_fp16_fp16_bias_relu_compose_epilogue(
     var bias_ptr = bias_dev.unsafe_ptr()
 
     @inline(.always)
-    fn bias_relu_compose[
+    def bias_relu_compose[
         dt: DType, w: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[dt, w]) {var bias_ptr} -> SIMD[dt, w]:
         comptime assert (
@@ -2086,7 +2086,7 @@ fn test_kernel_128_nt_fp16_fp16_bias_relu_compose_epilogue(
     print("PASS")
 
 
-fn test_kernel_ragged_100x100x97_nt_fp16_fp16_bias_epilogue(
+def test_kernel_ragged_100x100x97_nt_fp16_fp16_bias_epilogue(
     ctx: DeviceContext,
 ) raises:
     """Bounded store + `compute_fn` at ragged M/N/K — OOB rows/cols are never
@@ -2124,7 +2124,7 @@ fn test_kernel_ragged_100x100x97_nt_fp16_fp16_bias_epilogue(
     var bias_ptr = bias_dev.unsafe_ptr()
 
     @inline(.always)
-    fn bias_add[
+    def bias_add[
         dt: DType, w: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[dt, w]) {var bias_ptr} -> SIMD[dt, w]:
         comptime assert (
@@ -2168,7 +2168,7 @@ fn test_kernel_ragged_100x100x97_nt_fp16_fp16_bias_epilogue(
     print("PASS")
 
 
-fn test_kernel_64x130x64_nn_fp16_fp16_oddn(ctx: DeviceContext) raises:
+def test_kernel_64x130x64_nn_fp16_fp16_oddn(ctx: DeviceContext) raises:
     """Cast epilogue, non-mult-of-4 N (130): the width-4 store stride `row*N`
     is element- but not vector-aligned. Guards the unaligned store path.
     """
@@ -2225,7 +2225,7 @@ fn test_kernel_64x130x64_nn_fp16_fp16_oddn(ctx: DeviceContext) raises:
     print("PASS")
 
 
-fn test_kernel_64x130x64_nn_fp16_fp16_oddn_bias_epilogue(
+def test_kernel_64x130x64_nn_fp16_fp16_oddn_bias_epilogue(
     ctx: DeviceContext,
 ) raises:
     """`compute_fn`, non-mult-of-4 N (130): exercises the unaligned store
@@ -2263,7 +2263,7 @@ fn test_kernel_64x130x64_nn_fp16_fp16_oddn_bias_epilogue(
     var bias_ptr = bias_dev.unsafe_ptr()
 
     @inline(.always)
-    fn bias_add[
+    def bias_add[
         dt: DType, w: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[dt, w]) {var bias_ptr} -> SIMD[dt, w]:
         comptime assert (
@@ -2314,14 +2314,14 @@ fn test_kernel_64x130x64_nn_fp16_fp16_oddn_bias_epilogue(
 comptime _GEMV_SENTINEL = -12345.0
 
 
-fn _gemv_fill_random[
+def _gemv_fill_random[
     dtype: DType
 ](buf: HostBuffer[dtype], count: Int, scale: Float64 = 1.0):
     for i in range(count):
         buf[i] = Scalar[dtype]((random_float64() * 2.0 - 1.0) * scale)
 
 
-fn _gemv_fill_hash[dtype: DType](buf: HostBuffer[dtype], count: Int):
+def _gemv_fill_hash[dtype: DType](buf: HostBuffer[dtype], count: Int):
     """Fills `buf` with values in [-1, 1) that differ from element to element.
 
     Cheaper than `_gemv_fill_random` at billions of elements, and a read from
@@ -2332,7 +2332,7 @@ fn _gemv_fill_hash[dtype: DType](buf: HostBuffer[dtype], count: Int):
         buf[i] = Scalar[dtype](Float64(Int(h)) / 32768.0 - 1.0)
 
 
-fn _gemv_check[
+def _gemv_check[
     in_type: DType, c_type: DType
 ](
     got: HostBuffer[c_type],
@@ -2383,7 +2383,7 @@ fn _gemv_check[
         raise Error(String(name, ": ", bad, " mismatches"))
 
 
-fn _run_gemv_case[
+def _run_gemv_case[
     in_type: DType,
     c_type: DType,
     N: Int,
@@ -2427,7 +2427,7 @@ fn _run_gemv_case[
     var bias_ptr = bias_d.unsafe_ptr()
 
     @inline(.always)
-    fn bias_add_fn[
+    def bias_add_fn[
         dtype: DType, width: SIMDLength, *, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) {var bias_ptr} -> SIMD[
         dtype, width
@@ -2464,7 +2464,7 @@ fn _run_gemv_case[
     print("  PASS")
 
 
-fn test_gemv_configs(ctx: DeviceContext) raises:
+def test_gemv_configs(ctx: DeviceContext) raises:
     """Each launch parameter on its own, at small N and K."""
     seed(0)
     _run_gemv_case[.bfloat16, .float32, 256, 512, tile_m=1, rows_per_warp=1](
@@ -2490,7 +2490,7 @@ fn test_gemv_configs(ctx: DeviceContext) raises:
     )
 
 
-fn test_gemv_ragged(ctx: DeviceContext) raises:
+def test_gemv_ragged(ctx: DeviceContext) raises:
     """Ragged N, K below one warp stride, and partial unrolls."""
     seed(1)
     _run_gemv_case[.bfloat16, .float32, 203, 512, tile_m=1, rows_per_warp=4](
@@ -2515,7 +2515,7 @@ fn test_gemv_ragged(ctx: DeviceContext) raises:
     ](ctx, 1, "u4 rem3")
 
 
-fn test_gemv_small_batch(ctx: DeviceContext) raises:
+def test_gemv_small_batch(ctx: DeviceContext) raises:
     """M in 2..4 on the multi-row launches, including M below `tile_m`."""
     seed(2)
     _run_gemv_case[.bfloat16, .float32, 256, 512, tile_m=2, rows_per_warp=1](
@@ -2532,7 +2532,7 @@ fn test_gemv_small_batch(ctx: DeviceContext) raises:
     )
 
 
-fn test_gemv_compute_fn(ctx: DeviceContext) raises:
+def test_gemv_compute_fn(ctx: DeviceContext) raises:
     """`compute_fn` at ragged N and M below `tile_m`."""
     seed(4)
     _run_gemv_case[
@@ -2543,7 +2543,7 @@ fn test_gemv_compute_fn(ctx: DeviceContext) raises:
     ](ctx, 8, "compute_fn fp16 m8")
 
 
-fn test_gemv_large_shapes(ctx: DeviceContext) raises:
+def test_gemv_large_shapes(ctx: DeviceContext) raises:
     """Narrow N, short K, long K, and K below the dispatch floor."""
     seed(3)
     _run_gemv_case[.bfloat16, .bfloat16, 576, 7168, tile_m=1, rows_per_warp=2](
@@ -2560,7 +2560,7 @@ fn test_gemv_large_shapes(ctx: DeviceContext) raises:
     )
 
 
-fn _run_gemv_dispatch_case[
+def _run_gemv_dispatch_case[
     N: Int,
     K: Int,
     *,
@@ -2607,7 +2607,7 @@ fn _run_gemv_dispatch_case[
 
     @inline(.always)
     @__copy_capture(c_tt, bias_tt)
-    fn bias_epilogue[
+    def bias_epilogue[
         dt: DType, w: SIMDLength, *, alignment: Int = 1
     ](coords: Coord, val: SIMD[dt, w]) capturing -> None:
         comptime assert (
@@ -2648,7 +2648,7 @@ fn _run_gemv_dispatch_case[
     print("  PASS")
 
 
-fn test_gemv_dispatch(ctx: DeviceContext) raises:
+def test_gemv_dispatch(ctx: DeviceContext) raises:
     """`_matmul_gpu` at every M the GEMV serves, and at its M boundaries.
 
     M = 1 and M = 9 take the split-K GEMV and the tiled matmul; they are here
@@ -2688,7 +2688,7 @@ fn test_gemv_dispatch(ctx: DeviceContext) raises:
         _run_gemv_dispatch_case[163840, 7168, sampled=True](ctx, m, "lm_head")
 
 
-fn main() raises:
+def main() raises:
     test_morton_decode_2d()
     test_morton_decode_2d_rect()
     comptime if "metal" not in _accelerator_arch():

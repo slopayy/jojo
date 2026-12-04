@@ -49,7 +49,7 @@ import linalg.matmul.vendor.blas as vendor_blas
 from max.gpu.compute.arch.mma_nvidia_sm100 import UMMAKind
 
 
-fn _test_impl[
+def _test_impl[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -258,7 +258,7 @@ fn _test_impl[
     _ = b_scales_device^
 
 
-fn run_matmul_sm100_block_scaled_fp4_2sm_prefetch_suite[
+def run_matmul_sm100_block_scaled_fp4_2sm_prefetch_suite[
     suite_scales_dtype: DType,
     suite_sf_vector_size: Int,
     suite_scaling_kind: UMMAKind,
@@ -273,7 +273,7 @@ fn run_matmul_sm100_block_scaled_fp4_2sm_prefetch_suite[
         comptime MMA_K = 32
 
         @inline(.always)
-        fn run[
+        def run[
             MType: CoordLike,
             NType: CoordLike,
             KType: CoordLike,
@@ -500,7 +500,7 @@ fn run_matmul_sm100_block_scaled_fp4_2sm_prefetch_suite[
                 )
 
 
-fn main() raises:
+def main() raises:
     run_matmul_sm100_block_scaled_fp4_2sm_prefetch_suite[
         suite_scales_dtype=NVFP4_SF_DTYPE,
         suite_sf_vector_size=NVFP4_SF_VECTOR_SIZE,

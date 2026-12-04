@@ -21,7 +21,7 @@ from std.testing import assert_almost_equal
 from std.utils.numerics import get_accum_type
 
 
-fn compute_layer_norm_rope_ragged_ref[
+def compute_layer_norm_rope_ragged_ref[
     dtype: DType, output_dtype: DType, freq_dtype: DType
 ](
     input_h: Pointer[Scalar[dtype], _],
@@ -102,7 +102,7 @@ fn compute_layer_norm_rope_ragged_ref[
             output_ref[r * cols + c] = result.cast[output_dtype]()
 
 
-fn run_layer_norm_rope_ragged_gpu[
+def run_layer_norm_rope_ragged_gpu[
     dtype: DType,
     rope_dim: Int,
     max_seq_len: Int,
@@ -190,7 +190,7 @@ fn run_layer_norm_rope_ragged_gpu[
     var freqs_buf = TileTensor(freqs_d, row_major[max_seq_len, rope_dim]())
 
     @inline(.always)
-    fn input_fn[
+    def input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var data_buf} -> SIMD[dtype, width]:
         var idx = data_buf.layout(coords)
@@ -199,7 +199,7 @@ fn run_layer_norm_rope_ragged_gpu[
         ](idx)
 
     @inline(.always)
-    fn output_fn[
+    def output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[output_dtype, width]) {var output_buf} -> None:
         var idx = output_buf.layout(coords)
@@ -244,7 +244,7 @@ fn run_layer_norm_rope_ragged_gpu[
     _ = output_d
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # Basic shapes: 2 sequences of 3 tokens each (rows=6), full-width RoPE
         # (rope_dim == cols).

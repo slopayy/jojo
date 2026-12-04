@@ -70,7 +70,7 @@ struct ConvIm2colParams(
     var stride_h: Int32
     var stride_w: Int32
 
-    fn __init__(out self):
+    def __init__(out self):
         """Zero-init all fields, for the dense matmul path that ignores conv."""
         self.H = 0
         self.W = 0
@@ -87,13 +87,13 @@ struct ConvIm2colParams(
     # `DevicePassable`: identity device form (all-Int32 POD, bit-copied).
     comptime device_type: AnyType = Self
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         return "ConvIm2colParams"
 
 
@@ -137,18 +137,18 @@ struct MmaOpApple[
     var cb: Int
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         var lid = Int(lane_id())
         self.rb = ((lid & 7) >> 1) + ((lid & 16) >> 2)
         self.cb = ((lid & 1) << 2) + (lid & 8)
 
     @staticmethod
     @inline(.always)
-    fn zero_accum() -> Self.AccumType:
+    def zero_accum() -> Self.AccumType:
         return Self.AccumType(fill=SIMD[Self.out_type, Self.FRAG_SIZE](0))
 
     @staticmethod
-    fn _row_stride(tile: TileTensor) -> Int:
+    def _row_stride(tile: TileTensor) -> Int:
         """Return the non-unit stride (row stride for fragment layout).
 
         For row-major (stride[1]=1): returns stride[0].
@@ -165,7 +165,7 @@ struct MmaOpApple[
             ), "Tile must have a contiguous dimension (static_stride == 1)"
 
     @inline(.always)
-    fn _load_fragment[
+    def _load_fragment[
         dtype: DType
     ](
         self,
@@ -184,7 +184,7 @@ struct MmaOpApple[
         return lo.join(hi)
 
     @inline(.always)
-    fn _store_fragment[
+    def _store_fragment[
         dtype: DType
     ](self, tile: TileTensor[mut=True, dtype, ...], frag: SIMD[dtype, 8],):
         var row_stride = Self._row_stride(tile)
@@ -194,7 +194,7 @@ struct MmaOpApple[
         tile.raw_store[width=4](off_hi, frag.slice[4, offset=4]())
 
     @inline(.always)
-    fn load_fragment[
+    def load_fragment[
         dtype: DType, bounded: Bool = False
     ](
         self,
@@ -241,7 +241,7 @@ struct MmaOpApple[
             return self._load_fragment[dtype](tile, lo_off, hi_off)
 
     @inline(.always)
-    fn _do_load[
+    def _do_load[
         dtype: DType, bounded: Bool
     ](
         self,
@@ -266,7 +266,7 @@ struct MmaOpApple[
             return self._load_fragment[dtype](tile, lo_off, hi_off)
 
     @inline(.always)
-    fn _bounded_load[
+    def _bounded_load[
         dtype: DType
     ](
         self,
@@ -289,7 +289,7 @@ struct MmaOpApple[
         return lo.join(hi)
 
     @inline(.always)
-    fn _bounded_store[
+    def _bounded_store[
         dtype: DType
     ](
         self,
@@ -325,7 +325,7 @@ struct MmaOpApple[
                         tile.raw_store[width=1](off + i, frag[4 + i])
 
     @inline(.always)
-    fn mma[
+    def mma[
         bounded: Bool = False
     ](
         self,
@@ -469,7 +469,7 @@ struct MmaOpApple[
                     )
 
     @inline(.always)
-    fn _load_frag_x2[
+    def _load_frag_x2[
         dtype: DType, bounded: Bool
     ](
         self,
@@ -516,7 +516,7 @@ struct MmaOpApple[
         return (lo_a.join(hi_a), lo_b.join(hi_b))
 
     @inline(.always)
-    fn mma_dense_x2[
+    def mma_dense_x2[
         bounded: Bool = False
     ](
         self,
@@ -612,7 +612,7 @@ struct MmaOpApple[
                 )
 
     @inline(.always)
-    fn _load_a_im2col_fragment_x2[
+    def _load_a_im2col_fragment_x2[
         input_origin: ImmOrigin, bounded: Bool, c_aligned: Bool, mi: Int
     ](
         self,
@@ -716,7 +716,7 @@ struct MmaOpApple[
         return (frag0, frag1)
 
     @inline(.always)
-    fn _load_b_fragment_x2[
+    def _load_b_fragment_x2[
         dtype: DType, bounded: Bool
     ](
         self,
@@ -770,7 +770,7 @@ struct MmaOpApple[
         return (f0, f1)
 
     @inline(.always)
-    fn mma_im2col[
+    def mma_im2col[
         input_origin: ImmOrigin, bounded: Bool = True, c_aligned: Bool = False
     ](
         self,
@@ -910,7 +910,7 @@ struct MmaOpApple[
             ), "Apple fused conv requires BK=32 (num_k_steps == 2)"
 
     @inline(.always)
-    fn store(
+    def store(
         self,
         accum: Self.AccumType,
         d_tile: TileTensor[mut=True, Self.out_type, ...],
@@ -931,7 +931,7 @@ struct MmaOpApple[
                 self._store_fragment(sub, accum[mi * Self.num_n_mmas + ni])
 
     @inline(.always)
-    fn store_bounded(
+    def store_bounded(
         self,
         accum: Self.AccumType,
         d_tile: TileTensor[mut=True, Self.out_type, ...],
@@ -963,7 +963,7 @@ struct MmaOpApple[
                 )
 
     @inline(.always)
-    fn load_accum(
+    def load_accum(
         self,
         d_tile: TileTensor[Self.out_type, ...],
     ) -> Self.AccumType:
@@ -974,7 +974,7 @@ struct MmaOpApple[
         Caller guarantees all elements are in-bounds.
         """
 
-        fn fragment_at[
+        def fragment_at[
             idx: Int
         ]() {imm} -> SIMD[Self.out_type, Self.FRAG_SIZE]:
             comptime mi, ni = divmod(idx, Self.num_n_mmas)

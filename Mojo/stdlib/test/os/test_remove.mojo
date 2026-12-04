@@ -18,7 +18,7 @@ from std.pathlib import Path
 from std.testing import TestSuite, assert_false, assert_raises, assert_true
 
 
-fn create_file_and_test_delete_path[
+def create_file_and_test_delete_path[
     func: def[PathLike: PathLike](PathLike) thin raises -> None,
     name: StaticString,
 ](filepath: Path) raises:
@@ -33,7 +33,7 @@ fn create_file_and_test_delete_path[
     assert_false(exists(filepath), "test with '" + name + "' failed")
 
 
-fn test_remove() raises:
+def test_remove() raises:
     var cwd_path = Path()
     var my_file_path = cwd_path / "my_file.test"
     var my_file_name = String(my_file_path)
@@ -60,5 +60,5 @@ fn test_remove() raises:
     create_file_and_test_delete_path[remove, "remove"](my_file_name)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

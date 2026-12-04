@@ -29,7 +29,7 @@ from max.gpu.host.device_context import (
 )
 
 
-fn _start_metal_trace_capture(ctx: DeviceContext, path: String) raises:
+def _start_metal_trace_capture(ctx: DeviceContext, path: String) raises:
     """Starts a Metal GPU capture writing to `path` (a `.gputrace` file).
 
     Args:
@@ -51,7 +51,7 @@ fn _start_metal_trace_capture(ctx: DeviceContext, path: String) raises:
     )
 
 
-fn _end_metal_trace_capture(ctx: DeviceContext) raises:
+def _end_metal_trace_capture(ctx: DeviceContext) raises:
     """Ends the active Metal GPU capture and finalizes the `.gputrace` file.
 
     Args:
@@ -69,7 +69,7 @@ fn _end_metal_trace_capture(ctx: DeviceContext) raises:
     )
 
 
-fn _set_metal_gpu_print_enabled(ctx: DeviceContext, enabled: Bool) raises:
+def _set_metal_gpu_print_enabled(ctx: DeviceContext, enabled: Bool) raises:
     """Enables or disables Metal GPU `print` (os_log) for this context.
 
     Disabling removes the per-command-buffer log state, which both enables

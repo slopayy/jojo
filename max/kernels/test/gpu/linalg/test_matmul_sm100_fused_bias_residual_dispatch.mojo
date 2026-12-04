@@ -54,7 +54,7 @@ comptime EpilogueTile[c_type: DType] = TileTensor[
 
 
 @inline(.always)
-fn _make_epilogue[
+def _make_epilogue[
     c_type: DType, //
 ](resid_dev_buf: DeviceBuffer[c_type], epi_m: Int, epi_n: Int) -> EpilogueTile[
     c_type
@@ -74,7 +74,7 @@ fn _make_epilogue[
 
 
 @inline(.always)
-fn _add_residual_and_assert[
+def _add_residual_and_assert[
     c_type: DType, //
 ](
     c_host_ptr: MutPointer[Scalar[c_type], MutAnyOrigin],
@@ -107,7 +107,7 @@ fn _add_residual_and_assert[
     print("    PASS")
 
 
-fn run_case[
+def run_case[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -293,7 +293,7 @@ fn run_case[
     _ = resid_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime bf16 = DType.bfloat16
 

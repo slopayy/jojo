@@ -28,7 +28,7 @@ comptime b_type = DType.float32
 comptime c_type = DType.float32
 
 
-fn gemm_naive(
+def gemm_naive(
     c: TileTensor[mut=True, ...],
     a: TileTensor,
     b: TileTensor,
@@ -48,7 +48,7 @@ fn gemm_naive(
                 c.store(Coord(i, j), cur + a_val * b_val)
 
 
-fn test_matmul(
+def test_matmul(
     c: TileTensor[mut=True, ...],
     a: TileTensor[mut=True, ...],
     b: TileTensor[mut=True, ...],
@@ -109,7 +109,7 @@ fn test_matmul(
     golden_ptr.free()
 
 
-fn test_matmul(m: Int, n: Int, k: Int) raises:
+def test_matmul(m: Int, n: Int, k: Int) raises:
     var c_ptr = alloc[Scalar[c_type]](m * n, alignment=alignment)
     var a_ptr = alloc[Scalar[a_type]](m * k, alignment=alignment)
     var b_ptr = alloc[Scalar[b_type]](k * n, alignment=alignment)
@@ -125,7 +125,7 @@ fn test_matmul(m: Int, n: Int, k: Int) raises:
     a_ptr.free()
 
 
-fn test_matmul() raises:
+def test_matmul() raises:
     test_matmul(256, 1024, 4096)
     test_matmul(4, 5, 6)
     test_matmul(15, 16, 17)
@@ -136,7 +136,7 @@ fn test_matmul() raises:
     test_matmul(2, 65, 1200)
 
 
-fn bmm_naive(
+def bmm_naive(
     c: TileTensor[mut=True, ...],
     a: TileTensor,
     b: TileTensor,
@@ -158,7 +158,7 @@ fn bmm_naive(
                     c.store(Coord(batch, i, j), cur + a_val * b_val)
 
 
-fn test_batched_matmul(
+def test_batched_matmul(
     c: TileTensor[mut=True, ...],
     a: TileTensor[mut=True, ...],
     b: TileTensor[mut=True, ...],
@@ -238,7 +238,7 @@ fn test_batched_matmul(
     golden_ptr.free()
 
 
-fn test_batched_matmul(batch: Int, m: Int, n: Int, k: Int) raises:
+def test_batched_matmul(batch: Int, m: Int, n: Int, k: Int) raises:
     var c_ptr = alloc[Scalar[c_type]](batch * m * n, alignment=alignment)
     var a_ptr = alloc[Scalar[a_type]](batch * m * k, alignment=alignment)
     var b_ptr = alloc[Scalar[b_type]](batch * k * n, alignment=alignment)
@@ -254,7 +254,7 @@ fn test_batched_matmul(batch: Int, m: Int, n: Int, k: Int) raises:
     a_ptr.free()
 
 
-fn test_batched_matmul() raises:
+def test_batched_matmul() raises:
     for batch in [1, 2, 4, 9, 12]:
         test_batched_matmul(batch, 256, 1024, 4096)
         test_batched_matmul(batch, 4, 5, 6)
@@ -266,6 +266,6 @@ fn test_batched_matmul() raises:
         test_batched_matmul(batch, 2, 65, 1200)
 
 
-fn main() raises:
+def main() raises:
     test_matmul()
     test_batched_matmul()

@@ -97,7 +97,7 @@ comptime WRAP_SEED_FLAG = UInt32(0xFFFFFFFE)
 comptime NUM_WRAP_CALLS = 6
 
 
-fn _set_lamport_flag(sig: MutPointer[Signal, MutAnyOrigin], flag: UInt32):
+def _set_lamport_flag(sig: MutPointer[Signal, MutAnyOrigin], flag: UInt32):
     """Overwrites a rank's device-resident Lamport generation counter.
 
     Lets a test place the counter just below the uint32 wrap without issuing
@@ -106,7 +106,7 @@ fn _set_lamport_flag(sig: MutPointer[Signal, MutAnyOrigin], flag: UInt32):
     sig[].lamport_state_ptr().store[volatile=True](Lamport.STATE_FLAG, flag)
 
 
-fn lamport_allreduce_test[
+def lamport_allreduce_test[
     dtype: DType,
     ngpus: Int,
     *,
@@ -228,7 +228,7 @@ fn lamport_allreduce_test[
         @inline(.always)
         @__parameter
         @__copy_capture(out_capture)
-        fn lamport_epilogue[
+        def lamport_epilogue[
             input_index: Int,
             _dtype: DType,
             _width: SIMDLength,
@@ -300,7 +300,7 @@ fn lamport_allreduce_test[
         host_buffers[i].free()
 
 
-fn lamport_mixed_size_test[
+def lamport_mixed_size_test[
     dtype: DType,
     ngpus: Int,
 ](list_of_ctx: List[DeviceContext], max_length: Int) raises:
@@ -368,7 +368,7 @@ fn lamport_mixed_size_test[
     @inline(.always)
     @__parameter
     @__copy_capture(out_capture)
-    fn mixed_epilogue[
+    def mixed_epilogue[
         input_index: Int,
         _dtype: DType,
         _width: SIMDLength,
@@ -494,7 +494,7 @@ fn lamport_mixed_size_test[
         host[i].free()
 
 
-fn _lamport_random_call[
+def _lamport_random_call[
     dtype: DType,
     ngpus: Int,
 ](
@@ -598,7 +598,7 @@ fn _lamport_random_call[
     expected.free()
 
 
-fn lamport_mixed_dtype_test[
+def lamport_mixed_dtype_test[
     ngpus: Int
 ](list_of_ctx: List[DeviceContext]) raises:
     """Alternates fp32 and bf16 Lamport allreduces on ONE shared signal buffer
@@ -644,7 +644,7 @@ fn lamport_mixed_dtype_test[
         )
 
 
-fn _lamport_rmsnorm_random_call[
+def _lamport_rmsnorm_random_call[
     dtype: DType,
     ngpus: Int,
 ](
@@ -760,7 +760,7 @@ fn _lamport_rmsnorm_random_call[
     expected.free()
 
 
-fn lamport_rmsnorm_mixed_dtype_test[
+def lamport_rmsnorm_mixed_dtype_test[
     ngpus: Int
 ](list_of_ctx: List[DeviceContext]) raises:
     """Interleaves the fused Lamport allreduce + RMSNorm with the plain Lamport
@@ -811,7 +811,7 @@ fn lamport_rmsnorm_mixed_dtype_test[
         )
 
 
-fn lamport_coexist_test[
+def lamport_coexist_test[
     dtype: DType,
     ngpus: Int,
 ](list_of_ctx: List[DeviceContext], small_len: Int, large_len: Int) raises:
@@ -913,7 +913,7 @@ fn lamport_coexist_test[
     @inline(.always)
     @__parameter
     @__copy_capture(out_capture)
-    fn coexist_epilogue[
+    def coexist_epilogue[
         input_index: Int,
         _dtype: DType,
         _width: SIMDLength,
@@ -1010,7 +1010,7 @@ fn lamport_coexist_test[
     lfill.free()
 
 
-fn lamport_unsynced_skew_test[
+def lamport_unsynced_skew_test[
     dtype: DType,
     ngpus: Int,
 ](list_of_ctx: List[DeviceContext], length: Int) raises:
@@ -1110,7 +1110,7 @@ fn lamport_unsynced_skew_test[
         @inline(.always)
         @__parameter
         @__copy_capture(out_capture)
-        fn skew_epilogue[
+        def skew_epilogue[
             input_index: Int,
             _dtype: DType,
             _width: SIMDLength,
@@ -1183,7 +1183,7 @@ fn lamport_unsynced_skew_test[
         host[i].free()
 
 
-fn lamport_wrap_test[
+def lamport_wrap_test[
     dtype: DType,
     ngpus: Int,
 ](list_of_ctx: List[DeviceContext], length: Int) raises:
@@ -1239,7 +1239,7 @@ fn lamport_wrap_test[
     @inline(.always)
     @__parameter
     @__copy_capture(out_capture)
-    fn wrap_epilogue[
+    def wrap_epilogue[
         input_index: Int,
         _dtype: DType,
         _width: SIMDLength,
@@ -1352,7 +1352,7 @@ fn lamport_wrap_test[
         host[i].free()
 
 
-fn _case_str[
+def _case_str[
     dtype: DType, seed_neg_zero: Bool
 ](ngpus: Int, length: Int) -> String:
     var tag = "-negzero" if seed_neg_zero else ""
@@ -1367,7 +1367,7 @@ fn _case_str[
     )
 
 
-fn main() raises:
+def main() raises:
     assert_true(
         DeviceContext.number_of_devices() > 1, "must have multiple GPUs"
     )

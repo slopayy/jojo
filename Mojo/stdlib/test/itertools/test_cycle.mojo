@@ -21,7 +21,7 @@ from std.testing import (
 )
 
 
-fn test_cycle_basic() raises:
+def test_cycle_basic() raises:
     """Tests basic cycling through a list."""
     var nums = [1, 2, 3]
     var it = cycle(nums)
@@ -42,7 +42,7 @@ fn test_cycle_basic() raises:
     assert_equal(next(it), 3)
 
 
-fn test_cycle_strings() raises:
+def test_cycle_strings() raises:
     """Tests cycling through a list of strings."""
     var colors = ["red", "green", "blue"]
     var it = cycle(colors)
@@ -58,7 +58,7 @@ fn test_cycle_strings() raises:
     assert_equal(next(it), "blue")
 
 
-fn test_cycle_single_element() raises:
+def test_cycle_single_element() raises:
     """Tests cycling through a single element."""
     var single = [42]
     var it = cycle(single)
@@ -70,7 +70,7 @@ fn test_cycle_single_element() raises:
     assert_equal(next(it), 42)
 
 
-fn test_cycle_two_elements() raises:
+def test_cycle_two_elements() raises:
     """Tests cycling through two elements."""
     var pair = [True, False]
     var it = cycle(pair)
@@ -83,7 +83,7 @@ fn test_cycle_two_elements() raises:
     assert_false(next(it))
 
 
-fn test_cycle_empty() raises:
+def test_cycle_empty() raises:
     """Tests cycling through an empty list raises StopIteration."""
     var empty = List[Int]()
     var it = cycle(empty)
@@ -92,7 +92,7 @@ fn test_cycle_empty() raises:
         _ = next(it)
 
 
-fn test_cycle_empty_stays_exhausted() raises:
+def test_cycle_empty_stays_exhausted() raises:
     """Tests that empty cycle consistently raises StopIteration."""
     var empty = List[Int]()
     var it = cycle(empty)
@@ -103,7 +103,7 @@ fn test_cycle_empty_stays_exhausted() raises:
             _ = next(it)
 
 
-fn test_cycle_is_lazy() raises:
+def test_cycle_is_lazy() raises:
     """Tests that cycle doesn't consume the source iterator at construction."""
     # Create a cycle but don't iterate - this should not consume the range
     var it = cycle(range(1000000))
@@ -116,7 +116,7 @@ fn test_cycle_is_lazy() raises:
     assert_equal(next(it), 2)
 
 
-fn test_cycle_multiple_resets() raises:
+def test_cycle_multiple_resets() raises:
     """Tests that cycle correctly resets multiple times."""
     var nums = [1, 2]
     var it = cycle(nums)
@@ -127,7 +127,7 @@ fn test_cycle_multiple_resets() raises:
         assert_equal(next(it), 2)
 
 
-fn test_cycle_in_for_loop() raises:
+def test_cycle_in_for_loop() raises:
     """Tests cycle iterator in a for loop with early termination."""
     var items = [10, 20, 30]
     var it = cycle(items)
@@ -150,7 +150,7 @@ fn test_cycle_in_for_loop() raises:
     assert_equal(results[6], 10)
 
 
-fn test_cycle_large_count() raises:
+def test_cycle_large_count() raises:
     """Tests cycling many times."""
     var small = [1, 2]
     var it = cycle(small)
@@ -163,7 +163,7 @@ fn test_cycle_large_count() raises:
     assert_equal(sum, 1500)
 
 
-fn test_cycle_preserves_order() raises:
+def test_cycle_preserves_order() raises:
     """Tests that cycle preserves the original order of elements."""
     var ordered = [5, 4, 3, 2, 1]
     var it = cycle(ordered)
@@ -177,7 +177,7 @@ fn test_cycle_preserves_order() raises:
         assert_equal(next(it), 1)
 
 
-fn test_cycle_from_range() raises:
+def test_cycle_from_range() raises:
     """Tests cycling through a range."""
     var it = cycle(range(3))
 
@@ -189,7 +189,7 @@ fn test_cycle_from_range() raises:
     assert_equal(next(it), 2)
 
 
-fn test_cycle_copyable() raises:
+def test_cycle_copyable() raises:
     """Tests that cycle iterator is copyable."""
     var nums = [1, 2, 3]
     var it1 = cycle(nums)
@@ -210,7 +210,7 @@ fn test_cycle_copyable() raises:
     assert_equal(next(it2), 1)
 
 
-fn test_cycle_iterator_protocol() raises:
+def test_cycle_iterator_protocol() raises:
     """Tests that cycle conforms to iterator protocol."""
     var nums = [1, 2, 3]
     var it = cycle(nums)
@@ -223,7 +223,7 @@ fn test_cycle_iterator_protocol() raises:
     assert_equal(next(it2), 1)
 
 
-fn test_cycle_modulo_behavior() raises:
+def test_cycle_modulo_behavior() raises:
     """Tests that cycle correctly wraps around."""
     var items = [100, 200, 300, 400]
     var it = cycle(items)
@@ -243,17 +243,17 @@ struct _CopyableOwnedIter[size: Int](Copyable, IterableOwned, Iterator):
     var _data: Array[Int, Self.size]
     var _index: Int
 
-    fn __iter__(var self) -> Self.IteratorOwnedType:
+    def __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
-    fn __next__(mut self) raises StopIteration -> Int:
+    def __next__(mut self) raises StopIteration -> Int:
         if self._index >= Self.size:
             raise StopIteration()
         var val = self._data[self._index]
         self._index += 1
         return val
 
-    fn bounds(self) -> Tuple[Int, Optional[Int]]:
+    def bounds(self) -> Tuple[Int, Optional[Int]]:
         var remaining = Self.size - self._index
         return (remaining, remaining)
 
@@ -265,21 +265,21 @@ struct _CopyableOwned[size: Int](IterableOwned):
     comptime IteratorOwnedType: Iterator = _CopyableOwnedIter[Self.size]
     var _data: Array[Int, Self.size]
 
-    fn __iter__(var self) -> Self.IteratorOwnedType:
+    def __iter__(var self) -> Self.IteratorOwnedType:
         return _CopyableOwnedIter(self._data.copy(), 0)
 
 
-fn _owned1(a: Int) -> _CopyableOwned[1]:
+def _owned1(a: Int) -> _CopyableOwned[1]:
     var data: Array[Int, 1] = [a]
     return _CopyableOwned(data^)
 
 
-fn _owned3(a: Int, b: Int, c: Int) -> _CopyableOwned[3]:
+def _owned3(a: Int, b: Int, c: Int) -> _CopyableOwned[3]:
     var data: Array[Int, 3] = [a, b, c]
     return _CopyableOwned(data^)
 
 
-fn test_cycle_owned() raises:
+def test_cycle_owned() raises:
     var it = cycle(_owned3(1, 2, 3))
 
     # First cycle
@@ -298,7 +298,7 @@ fn test_cycle_owned() raises:
     assert_equal(next(it), 3)
 
 
-fn test_cycle_owned_single() raises:
+def test_cycle_owned_single() raises:
     var it = cycle(_owned1(42))
 
     assert_equal(next(it), 42)
@@ -308,5 +308,5 @@ fn test_cycle_owned_single() raises:
     assert_equal(next(it), 42)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

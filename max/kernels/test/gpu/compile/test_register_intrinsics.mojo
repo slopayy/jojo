@@ -17,12 +17,12 @@ from max.gpu.intrinsics import warpgroup_reg_alloc, warpgroup_reg_dealloc
 from std.testing import *
 
 
-fn register_intrinsics():
+def register_intrinsics():
     warpgroup_reg_alloc[64]()
     warpgroup_reg_dealloc[64]()
 
 
-fn test_register_intrinsics_sm80() raises:
+def test_register_intrinsics_sm80() raises:
     var asm = _compile_code[
         register_intrinsics, target=get_gpu_target["sm_80"]()
     ]().asm
@@ -30,7 +30,7 @@ fn test_register_intrinsics_sm80() raises:
     assert_false("setmaxnreg.dec.sync.aligned.u32" in asm)
 
 
-fn test_register_intrinsics_sm90() raises:
+def test_register_intrinsics_sm90() raises:
     var asm = _compile_code[
         register_intrinsics, target=get_gpu_target["sm_90a"]()
     ]().asm
@@ -38,6 +38,6 @@ fn test_register_intrinsics_sm90() raises:
     assert_true("setmaxnreg.dec.sync.aligned.u32" in asm)
 
 
-fn main() raises:
+def main() raises:
     test_register_intrinsics_sm80()
     test_register_intrinsics_sm90()

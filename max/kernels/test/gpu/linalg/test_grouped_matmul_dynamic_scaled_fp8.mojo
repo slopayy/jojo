@@ -36,7 +36,7 @@ from linalg.grouped_matmul_sm100_blockwise_fp8 import (
 )
 
 
-fn test_grouped_matmul_dynamic_scaled_fp8_zero_edge_case[
+def test_grouped_matmul_dynamic_scaled_fp8_zero_edge_case[
     num_experts: Int = 4,
     N: Int = 256,
     K: Int = 256,
@@ -237,7 +237,7 @@ fn test_grouped_matmul_dynamic_scaled_fp8_zero_edge_case[
     _ = b_scales_device_buffer^
 
 
-fn test_grouped_matmul_dynamic_scaled_fp8_nonzero_sanity[
+def test_grouped_matmul_dynamic_scaled_fp8_nonzero_sanity[
     num_experts: Int = 8,
     N: Int = 256,
     K: Int = 256,
@@ -453,7 +453,7 @@ fn test_grouped_matmul_dynamic_scaled_fp8_nonzero_sanity[
     _ = b_scales_device_buffer^
 
 
-fn main() raises:
+def main() raises:
     """Run all edge case tests for grouped_matmul_dynamic_scaled_fp8."""
     with DeviceContext() as ctx:
         # Test zero num_active_experts (with non-zero max_num_tokens_per_expert)

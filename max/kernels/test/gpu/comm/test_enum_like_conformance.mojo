@@ -39,7 +39,7 @@ from pipeline.phase_derivation import PhaseAction
 from pipeline.types import Phase
 
 
-fn _allreduce_rank(algorithm: AllReduceAlgorithm) -> Int:
+def _allreduce_rank(algorithm: AllReduceAlgorithm) -> Int:
     match algorithm:
         case .ONE_STAGE:
             return 0
@@ -49,7 +49,7 @@ fn _allreduce_rank(algorithm: AllReduceAlgorithm) -> Int:
             return 2
 
 
-fn _thread_scope_rank(scope: ThreadScope) -> Int:
+def _thread_scope_rank(scope: ThreadScope) -> Int:
     match scope:
         case .BLOCK:
             return 0
@@ -57,7 +57,7 @@ fn _thread_scope_rank(scope: ThreadScope) -> Int:
             return 1
 
 
-fn _fp6_rank(format: FP6Format) -> Int:
+def _fp6_rank(format: FP6Format) -> Int:
     match format:
         case .E2M3:
             return 0
@@ -65,7 +65,7 @@ fn _fp6_rank(format: FP6Format) -> Int:
             return 1
 
 
-fn _mx_rank(format: MXFormat) -> Int:
+def _mx_rank(format: MXFormat) -> Int:
     """Returns -1 when no named case matches (raw backing values).
 
     `MXFormat` is non-exhaustive: its public `__init__(value: Int)` accepts
@@ -86,7 +86,7 @@ fn _mx_rank(format: MXFormat) -> Int:
             return -1
 
 
-fn _matmul_schedule_rank(schedule: MatmulSchedule) -> Int:
+def _matmul_schedule_rank(schedule: MatmulSchedule) -> Int:
     match schedule:
         case .NONE:
             return 0
@@ -98,7 +98,7 @@ fn _matmul_schedule_rank(schedule: MatmulSchedule) -> Int:
             return 3
 
 
-fn _raster_rank(order: RasterOrder) -> Int:
+def _raster_rank(order: RasterOrder) -> Int:
     match order:
         case .AlongN:
             return 0
@@ -106,7 +106,7 @@ fn _raster_rank(order: RasterOrder) -> Int:
             return 1
 
 
-fn _reduction_mode_rank(mode: ReductionMode) -> Int:
+def _reduction_mode_rank(mode: ReductionMode) -> Int:
     match mode:
         case .Deterministic:
             return 0
@@ -114,7 +114,7 @@ fn _reduction_mode_rank(mode: ReductionMode) -> Int:
             return 1
 
 
-fn _gemm_kind_rank(kind: GEMMKind) -> Int:
+def _gemm_kind_rank(kind: GEMMKind) -> Int:
     """Returns -1 when no named case matches (raw invalid values).
 
     `GEMMKind` is non-exhaustive: its implicit fieldwise initializer permits
@@ -133,7 +133,7 @@ fn _gemm_kind_rank(kind: GEMMKind) -> Int:
             return -1
 
 
-fn _backend_rank(backend: Backend) -> Int:
+def _backend_rank(backend: Backend) -> Int:
     match backend:
         case .AUTOMATIC:
             return 0
@@ -147,7 +147,7 @@ fn _backend_rank(backend: Backend) -> Int:
             return 4
 
 
-fn _fa_algorithm_rank(algorithm: FlashAttentionAlgorithm) -> Int:
+def _fa_algorithm_rank(algorithm: FlashAttentionAlgorithm) -> Int:
     """Returns -1 when no named case matches (the `unspecified` state).
 
     The enum is non-exhaustive: `__init__(-1)` is the runtime "unspecified"
@@ -166,7 +166,7 @@ fn _fa_algorithm_rank(algorithm: FlashAttentionAlgorithm) -> Int:
             return -1
 
 
-fn _iglp_rank(strategy: AMDIGLPStrategy) -> Int:
+def _iglp_rank(strategy: AMDIGLPStrategy) -> Int:
     match strategy:
         case .MFMA_SMALL_GEMM:
             return 0
@@ -178,7 +178,7 @@ fn _iglp_rank(strategy: AMDIGLPStrategy) -> Int:
             return 3
 
 
-fn _mha_schedule_rank(schedule: MHASchedule) -> Int:
+def _mha_schedule_rank(schedule: MHASchedule) -> Int:
     match schedule:
         case .DEFAULT:
             return 0
@@ -186,7 +186,7 @@ fn _mha_schedule_rank(schedule: MHASchedule) -> Int:
             return 1
 
 
-fn _scatter_strategy_rank(strategy: ScatterOobIndexStrategy) -> Int:
+def _scatter_strategy_rank(strategy: ScatterOobIndexStrategy) -> Int:
     match strategy:
         case .UNDEFINED:
             return 0
@@ -194,7 +194,7 @@ fn _scatter_strategy_rank(strategy: ScatterOobIndexStrategy) -> Int:
             return 1
 
 
-fn _scheduling_strategy_rank(strategy: SchedulingStrategy) -> Int:
+def _scheduling_strategy_rank(strategy: SchedulingStrategy) -> Int:
     match strategy:
         case .IDENTITY:
             return 0
@@ -204,7 +204,7 @@ fn _scheduling_strategy_rank(strategy: SchedulingStrategy) -> Int:
             return 2
 
 
-fn _phase_rank(phase: Phase) -> Int:
+def _phase_rank(phase: Phase) -> Int:
     match phase:
         case .PROLOGUE:
             return 0
@@ -214,7 +214,7 @@ fn _phase_rank(phase: Phase) -> Int:
             return 2
 
 
-fn _phase_action_rank(action: PhaseAction) -> Int:
+def _phase_action_rank(action: PhaseAction) -> Int:
     match action:
         case .EMIT:
             return 0
@@ -224,7 +224,7 @@ fn _phase_action_rank(action: PhaseAction) -> Int:
             return 2
 
 
-fn test_allreduce_algorithm_match() raises:
+def test_allreduce_algorithm_match() raises:
     var algorithms = List[AllReduceAlgorithm]()
     algorithms.append(AllReduceAlgorithm.ONE_STAGE)
     algorithms.append(AllReduceAlgorithm.TWO_STAGE)
@@ -235,7 +235,7 @@ fn test_allreduce_algorithm_match() raises:
         )
 
 
-fn test_thread_scope_match() raises:
+def test_thread_scope_match() raises:
     var scopes = List[ThreadScope]()
     scopes.append(ThreadScope.BLOCK)
     scopes.append(ThreadScope.WARP)
@@ -243,7 +243,7 @@ fn test_thread_scope_match() raises:
         assert_equal(_thread_scope_rank(scopes[i]), i, "wrong ThreadScope case")
 
 
-fn test_fp6_format_match() raises:
+def test_fp6_format_match() raises:
     var formats = List[FP6Format]()
     formats.append(FP6Format.E2M3)
     formats.append(FP6Format.E3M2)
@@ -251,7 +251,7 @@ fn test_fp6_format_match() raises:
         assert_equal(_fp6_rank(formats[i]), i, "wrong FP6Format case")
 
 
-fn test_mx_format_match() raises:
+def test_mx_format_match() raises:
     var formats = List[MXFormat]()
     formats.append(MXFormat.FP8_E4M3)
     formats.append(MXFormat.FP8_E5M2)
@@ -267,7 +267,7 @@ fn test_mx_format_match() raises:
     assert_equal(_mx_rank(invalid), -1, "raw MXFormat(99) must match no case")
 
 
-fn test_matmul_schedule_match() raises:
+def test_matmul_schedule_match() raises:
     var schedules = List[MatmulSchedule]()
     schedules.append(MatmulSchedule.NONE)
     schedules.append(MatmulSchedule.TILE1D)
@@ -279,7 +279,7 @@ fn test_matmul_schedule_match() raises:
         )
 
 
-fn test_raster_order_match() raises:
+def test_raster_order_match() raises:
     var orders = List[RasterOrder]()
     orders.append(RasterOrder.AlongN)
     orders.append(RasterOrder.AlongM)
@@ -287,7 +287,7 @@ fn test_raster_order_match() raises:
         assert_equal(_raster_rank(orders[i]), i, "wrong RasterOrder case")
 
 
-fn test_reduction_mode_match() raises:
+def test_reduction_mode_match() raises:
     var modes = List[ReductionMode]()
     modes.append(ReductionMode.Deterministic)
     modes.append(ReductionMode.Nondeterministic)
@@ -297,7 +297,7 @@ fn test_reduction_mode_match() raises:
         )
 
 
-fn test_gemm_kind_match() raises:
+def test_gemm_kind_match() raises:
     var kinds = List[GEMMKind]()
     kinds.append(GEMMKind.GEMM)
     kinds.append(GEMMKind.BMM)
@@ -314,7 +314,7 @@ fn test_gemm_kind_match() raises:
     )
 
 
-fn test_backend_match() raises:
+def test_backend_match() raises:
     var backends = List[Backend]()
     backends.append(Backend.AUTOMATIC)
     backends.append(Backend.CUBLAS)
@@ -325,7 +325,7 @@ fn test_backend_match() raises:
         assert_equal(_backend_rank(backends[i]), i, "wrong Backend case")
 
 
-fn test_flash_attention_algorithm_match() raises:
+def test_flash_attention_algorithm_match() raises:
     var algorithms = List[FlashAttentionAlgorithm]()
     algorithms.append(FlashAttentionAlgorithm.NAIVE)
     algorithms.append(FlashAttentionAlgorithm.FLASH_ATTENTION_1)
@@ -348,7 +348,7 @@ fn test_flash_attention_algorithm_match() raises:
     )
 
 
-fn test_iglp_strategy_match() raises:
+def test_iglp_strategy_match() raises:
     var strategies = List[AMDIGLPStrategy]()
     strategies.append(AMDIGLPStrategy.MFMA_SMALL_GEMM)
     strategies.append(AMDIGLPStrategy.MFMA_SMALL_GEMM_SINGLE_WAVE)
@@ -358,7 +358,7 @@ fn test_iglp_strategy_match() raises:
         assert_equal(_iglp_rank(strategies[i]), i, "wrong AMDIGLPStrategy case")
 
 
-fn test_mha_schedule_match() raises:
+def test_mha_schedule_match() raises:
     var schedules = List[MHASchedule]()
     schedules.append(MHASchedule.DEFAULT)
     schedules.append(MHASchedule.PROMPT_ROTATE)
@@ -368,7 +368,7 @@ fn test_mha_schedule_match() raises:
         )
 
 
-fn test_scatter_strategy_match() raises:
+def test_scatter_strategy_match() raises:
     var strategies = List[ScatterOobIndexStrategy]()
     strategies.append(ScatterOobIndexStrategy.UNDEFINED)
     strategies.append(ScatterOobIndexStrategy.SKIP)
@@ -380,7 +380,7 @@ fn test_scatter_strategy_match() raises:
         )
 
 
-fn test_scheduling_strategy_match() raises:
+def test_scheduling_strategy_match() raises:
     var strategies = List[SchedulingStrategy]()
     strategies.append(SchedulingStrategy.IDENTITY)
     strategies.append(SchedulingStrategy.GREEDY)
@@ -393,7 +393,7 @@ fn test_scheduling_strategy_match() raises:
         )
 
 
-fn test_phase_match() raises:
+def test_phase_match() raises:
     var phases = List[Phase]()
     phases.append(Phase.PROLOGUE)
     phases.append(Phase.KERNEL)
@@ -402,7 +402,7 @@ fn test_phase_match() raises:
         assert_equal(_phase_rank(phases[i]), i, "wrong Phase case")
 
 
-fn test_phase_action_match() raises:
+def test_phase_action_match() raises:
     var actions = List[PhaseAction]()
     actions.append(PhaseAction.EMIT)
     actions.append(PhaseAction.BARRIER)
@@ -413,5 +413,5 @@ fn test_phase_action_match() raises:
         )
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

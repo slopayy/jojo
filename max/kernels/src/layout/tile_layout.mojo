@@ -67,7 +67,7 @@ from .layout import Layout as LegacyLayout
 
 
 @inline(.nodebug)
-fn _divide_by_stride[StrideType: CoordLike](idx: Int, stride_val: Int) -> Int:
+def _divide_by_stride[StrideType: CoordLike](idx: Int, stride_val: Int) -> Int:
     """Divide idx by stride, specializing for compile-time known values."""
     comptime if StrideType.is_static_value and StrideType.static_value == 1:
         return idx
@@ -80,7 +80,7 @@ fn _divide_by_stride[StrideType: CoordLike](idx: Int, stride_val: Int) -> Int:
 
 
 @inline(.nodebug)
-fn _mod_by_shape[ShapeType: CoordLike](val: Int, shape_val: Int) -> Int:
+def _mod_by_shape[ShapeType: CoordLike](val: Int, shape_val: Int) -> Int:
     """Compute val % shape, specializing for compile-time known values.
 
     When the shape is compile-time known, uses the static value so LLVM can
@@ -139,7 +139,7 @@ trait TensorLayout(DevicePassable, TrivialRegisterPassable):
     comptime _shape_types: TypeList[Trait=CoordLike, Self.__shape_types]
     comptime _stride_types: TypeList[Trait=CoordLike, Self.__stride_types]
 
-    fn shape[i: Int](self) -> Self._shape_types[i]:
+    def shape[i: Int](self) -> Self._shape_types[i]:
         """Returns the i-th shape dimension.
 
         Parameters:
@@ -150,7 +150,7 @@ trait TensorLayout(DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn stride[i: Int](self) -> Self._stride_types[i]:
+    def stride[i: Int](self) -> Self._stride_types[i]:
         """Returns the i-th stride dimension.
 
         Parameters:
@@ -161,7 +161,7 @@ trait TensorLayout(DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn product(self) -> Int:
+    def product(self) -> Int:
         """Returns the total number of elements in the layout's domain.
 
         Returns:
@@ -169,7 +169,7 @@ trait TensorLayout(DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn size(self) -> Int:
+    def size(self) -> Int:
         """Returns the total number of elements. Alias for `product()`.
 
         Returns:
@@ -177,7 +177,7 @@ trait TensorLayout(DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn __call__[
+    def __call__[
         index_type: CoordLike,
         *,
         linear_idx_type: DType = .int64,
@@ -196,7 +196,7 @@ trait TensorLayout(DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn idx2crd[
+    def idx2crd[
         *,
         out_dtype: DType = .int64,
     ](self, idx: Int) -> Coord[
@@ -228,7 +228,7 @@ trait TensorLayout(DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn shape_coord(self) -> Coord[*Self._shape_types]:
+    def shape_coord(self) -> Coord[*Self._shape_types]:
         """Returns the full shape as a `Coord`.
 
         Returns:
@@ -236,7 +236,7 @@ trait TensorLayout(DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn stride_coord(self) -> Coord[*Self._stride_types]:
+    def stride_coord(self) -> Coord[*Self._stride_types]:
         """Returns the full stride as a `Coord`.
 
         Returns:
@@ -244,7 +244,7 @@ trait TensorLayout(DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn transpose(
+    def transpose(
         self,
     ) -> Layout[Self._shape_types.reverse(), Self._stride_types.reverse()]:
         """Transposes the layout by reversing the order of dimensions.
@@ -257,7 +257,7 @@ trait TensorLayout(DevicePassable, TrivialRegisterPassable):
         """
         ...
 
-    fn make_dynamic[
+    def make_dynamic[
         dtype: DType
     ](self) -> Layout[
         _CoordToDynamic[dtype, Self._shape_types],
@@ -366,7 +366,7 @@ struct Layout[
     """The compile-time size of the memory region spanned by the layout."""
 
     @inline(.nodebug)
-    fn __init__(out self):
+    def __init__(out self):
         """Default-initialize a layout from its compile-time type parameters.
 
         Each dimension is initialized to its default value: compile-time
@@ -378,7 +378,7 @@ struct Layout[
         self._stride = Coord[*Self.stride_types]()
 
     @inline(.nodebug)
-    fn __init__(
+    def __init__(
         out self,
         shape: Coord[*Self.shape_types],
         stride: Coord[*Self.stride_types],
@@ -403,7 +403,7 @@ struct Layout[
         self._shape = shape
         self._stride = stride
 
-    fn __call__[
+    def __call__[
         index_type: CoordLike,
         *,
         linear_idx_type: DType = .int64,
@@ -459,7 +459,7 @@ struct Layout[
             )
 
     @inline(.nodebug)
-    fn idx2crd[
+    def idx2crd[
         *,
         out_dtype: DType = .int64,
     ](self, idx: Int) -> Coord[
@@ -535,7 +535,7 @@ struct Layout[
         return result
 
     @inline(.nodebug)
-    fn product(self) -> Int:
+    def product(self) -> Int:
         """Returns the total number of elements in the layout's domain.
 
         For a layout with shape (m, n), this returns m * n, representing
@@ -547,7 +547,7 @@ struct Layout[
         return Int(self._shape.product())
 
     @inline(.nodebug)
-    fn size(self) -> Int:
+    def size(self) -> Int:
         """Returns the total number of elements in the layout's domain.
 
         Alias for `product()`. Compatible with the legacy Layout API.
@@ -558,7 +558,7 @@ struct Layout[
         return self.product()
 
     @inline(.nodebug)
-    fn cosize[
+    def cosize[
         linear_idx_type: DType = .int64
     ](self) -> Scalar[linear_idx_type]:
         """Returns the size of the memory region spanned by the layout.
@@ -575,7 +575,7 @@ struct Layout[
         return self[linear_idx_type=linear_idx_type](self.product() - 1) + 1
 
     @inline(.nodebug)
-    fn to_layout(self) -> LegacyLayout:
+    def to_layout(self) -> LegacyLayout:
         """Converts this mixed layout to a legacy `Layout` using `IntTuple`.
 
         Returns:
@@ -587,7 +587,7 @@ struct Layout[
         )
 
     @staticmethod
-    fn to_legacy_layout() -> LegacyLayout:
+    def to_legacy_layout() -> LegacyLayout:
         """Converts this layout type to a legacy `Layout` via type-level extraction.
 
         All dimensions must be known at compile time. Uses direct `IntTuple`
@@ -605,7 +605,7 @@ struct Layout[
         )
 
     @inline(.nodebug)
-    fn reverse(
+    def reverse(
         self,
     ) -> Layout[Self.shape_types.reverse(), Self.stride_types.reverse(),]:
         """Reverse the order of dimensions in the layout.
@@ -619,7 +619,7 @@ struct Layout[
         return Layout(self._shape.reverse(), self._stride.reverse())
 
     @inline(.nodebug)
-    fn transpose(
+    def transpose(
         self,
     ) -> Layout[Self.shape_types.reverse(), Self.stride_types.reverse()]:
         """Transposes the layout by reversing the order of dimensions.
@@ -643,7 +643,7 @@ struct Layout[
         return self.reverse()
 
     @inline(.nodebug)
-    fn make_dynamic[
+    def make_dynamic[
         dtype: DType
     ](self) -> Layout[
         _CoordToDynamic[dtype, Self.shape_types],
@@ -672,7 +672,7 @@ struct Layout[
         )
 
     @inline(.nodebug)
-    fn shape[i: Int](self) -> Self._shape_types[i]:
+    def shape[i: Int](self) -> Self._shape_types[i]:
         """Returns the i-th shape dimension.
 
         Parameters:
@@ -684,7 +684,7 @@ struct Layout[
         return self._shape[i]
 
     @inline(.nodebug)
-    fn stride[i: Int](self) -> Self._stride_types[i]:
+    def stride[i: Int](self) -> Self._stride_types[i]:
         """Returns the i-th stride dimension.
 
         Parameters:
@@ -696,7 +696,7 @@ struct Layout[
         return self._stride[i]
 
     @inline(.nodebug)
-    fn shape_coord(self) -> Coord[*Self._shape_types]:
+    def shape_coord(self) -> Coord[*Self._shape_types]:
         """Returns the full shape as a `Coord`.
 
         Returns:
@@ -705,7 +705,7 @@ struct Layout[
         return self._shape
 
     @inline(.nodebug)
-    fn stride_coord(self) -> Coord[*Self._stride_types]:
+    def stride_coord(self) -> Coord[*Self._stride_types]:
         """Returns the full stride as a `Coord`.
 
         Returns:
@@ -714,7 +714,7 @@ struct Layout[
         return self._stride
 
     @inline(.nodebug)
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes the Layout representation to a Writer.
 
         Args:
@@ -725,13 +725,13 @@ struct Layout[
     comptime device_type = Self
     """Device-side type for GPU kernel parameter passing."""
 
-    fn _to_device_type(
+    def _to_device_type(
         self, mut encoder: Some[DeviceTypeEncoder], target: MutOpaquePointer[_]
     ):
         encoder.encode_fields[Self](self, target)
 
     @staticmethod
-    fn get_type_name() -> String:
+    def get_type_name() -> String:
         """Gets the name of the host type.
 
         Returns:
@@ -748,7 +748,7 @@ struct Layout[
 # ===----------------------------------------------------------------------=== #
 
 
-fn _type_to_int_tuple[T: CoordLike]() -> IntTuple:
+def _type_to_int_tuple[T: CoordLike]() -> IntTuple:
     """Convert a CoordLike type to an IntTuple via direct construction.
 
     For scalar types, returns IntTuple(static_value).
@@ -761,7 +761,7 @@ fn _type_to_int_tuple[T: CoordLike]() -> IntTuple:
         return _types_to_int_tuple[T.ParamListType]()
 
 
-fn _types_to_int_tuple[Types: TypeList[Trait=CoordLike, ...]]() -> IntTuple:
+def _types_to_int_tuple[Types: TypeList[Trait=CoordLike, ...]]() -> IntTuple:
     """Convert variadic CoordLike types to an IntTuple.
 
     Uses direct IntTuple construction (no append) for rank 1-2.
@@ -998,7 +998,7 @@ row-major over the flattened shape, then re-nested."""
 
 
 @inline(.always)
-fn row_major(var shape: Coord) -> RowMajorLayout[*shape.element_types]:
+def row_major(var shape: Coord) -> RowMajorLayout[*shape.element_types]:
     """Creates a row-major layout from a shape `Coord`.
 
     Row-major means the rightmost dimension has stride 1, and each preceding
@@ -1050,7 +1050,7 @@ fn row_major(var shape: Coord) -> RowMajorLayout[*shape.element_types]:
 
 
 @inline(.always)
-fn row_major[
+def row_major[
     *element_types: CoordLike
 ](var *elements: *element_types) -> RowMajorLayout[*element_types]:
     """Creates a row-major layout from a shape `Coord`.
@@ -1108,7 +1108,7 @@ fn row_major[
 
 
 @inline(.nodebug)
-fn row_major[*idxs: Int]() -> RowMajorLayout[*_IntToComptimeInt[*idxs]]:
+def row_major[*idxs: Int]() -> RowMajorLayout[*_IntToComptimeInt[*idxs]]:
     """Creates a row-major layout from compile-time shape dimensions.
 
     Parameters:
@@ -1127,7 +1127,7 @@ fn row_major[*idxs: Int]() -> RowMajorLayout[*_IntToComptimeInt[*idxs]]:
 
 
 @inline(.always)
-fn row_major_nested(
+def row_major_nested(
     var shape: Coord,
 ) -> RowMajorNestedLayout[*shape.element_types]:
     """Creates a row-major layout from a nested shape `Coord`.
@@ -1245,7 +1245,7 @@ comptime _ColMajorMapperIdx[
 
 
 @inline(.always)
-fn col_major[
+def col_major[
     *element_types: CoordLike
 ](var *elements: *element_types) -> ColMajorLayout[element_types]:
     """Create a column-major layout from variadic arguments.
@@ -1266,7 +1266,7 @@ fn col_major[
 
 
 @inline(.always)
-fn col_major(var shape: Coord) -> ColMajorLayout[shape.element_types]:
+def col_major(var shape: Coord) -> ColMajorLayout[shape.element_types]:
     """Create a column-major layout from a shape.
 
     Column-major means the first dimension has stride 1, and each subsequent
@@ -1319,7 +1319,7 @@ fn col_major(var shape: Coord) -> ColMajorLayout[shape.element_types]:
 
 
 @inline(.nodebug)
-fn col_major[*idxs: Int]() -> ColMajorLayout[_IntToComptimeInt[*idxs]]:
+def col_major[*idxs: Int]() -> ColMajorLayout[_IntToComptimeInt[*idxs]]:
     """Create a column-major layout from compile-time shape dimensions.
 
     Parameters:
@@ -1342,7 +1342,7 @@ fn col_major[*idxs: Int]() -> ColMajorLayout[_IntToComptimeInt[*idxs]]:
 
 
 @inline(.always)
-fn col_major_nested(
+def col_major_nested(
     var shape: Coord,
 ) -> ColMajorNestedLayout[shape.element_types]:
     """Creates a column-major layout from a nested shape `Coord`.
@@ -1374,7 +1374,7 @@ fn col_major_nested(
 
 
 @inline(.nodebug)
-fn col_major(
+def col_major(
     idx: ComptimeInt[...],
 ) -> Layout[
     shape_types=Coord[type_of(idx)].element_types,
@@ -1392,7 +1392,7 @@ fn col_major(
 
 
 @inline(.nodebug)
-fn col_major(
+def col_major(
     idx: Scalar[...],
 ) -> Layout[
     shape_types=Coord[type_of(idx)].element_types,
@@ -1409,7 +1409,7 @@ fn col_major(
     return Layout(Coord(idx), Coord(Idx[1]))
 
 
-fn zipped_divide[
+def zipped_divide[
     LayoutType: TensorLayout, //, tile: Coord
 ](layout: LayoutType) -> ZippedDivideLayout[LayoutType, tile.element_types]:
     """Divides a layout into inner (tile) and outer (number-of-tiles) parts.
@@ -1687,7 +1687,7 @@ Returns:
 """
 
 
-fn blocked_product[
+def blocked_product[
     BlockLayoutType: TensorLayout,
     TilerLayoutType: TensorLayout,
     //,
@@ -1778,7 +1778,7 @@ fn blocked_product[
     return Layout(result_shape, result_stride)
 
 
-fn blocked_product[
+def blocked_product[
     BlockLayoutType: TensorLayout,
     TilerLayoutType: TensorLayout,
     //,
@@ -1827,7 +1827,7 @@ fn blocked_product[
 # ===----------------------------------------------------------------------=== #
 
 
-fn _comptime_shape_div(a: Int, b: Int) -> Int:
+def _comptime_shape_div(a: Int, b: Int) -> Int:
     """Compile-time shape_div: ``a // b`` if divisible, else ``signum(a * b)``.
 
     This mirrors the int-int case of the legacy ``shape_div`` function.
@@ -1932,7 +1932,7 @@ Parameters:
 
 
 @inline(.nodebug)
-fn _runtime_shape_div(a: Int, b: Int) -> Int:
+def _runtime_shape_div(a: Int, b: Int) -> Int:
     """Runtime shape_div: ``a // b`` if divisible, else ``signum(a * b)``.
 
     Runtime counterpart of ``_comptime_shape_div``, used in the ``upcast``
@@ -1951,7 +1951,7 @@ fn _runtime_shape_div(a: Int, b: Int) -> Int:
     return 1 if a * b > 0 else -1
 
 
-fn upcast[
+def upcast[
     LayoutType: TensorLayout, factor: Int, //
 ](layout: LayoutType) -> UpcastLayout[LayoutType, factor]:
     """Fuses consecutive elements in a layout to create a coarser layout.
@@ -2195,7 +2195,7 @@ Parameters:
 
 
 @inline(.nodebug)
-fn coalesce[
+def coalesce[
     LayoutType: TensorLayout,
     //,
 ](layout: LayoutType) -> CoalesceLayout[LayoutType]:
@@ -2327,7 +2327,7 @@ Parameters:
 
 
 @inline(.never)
-fn _print_layout(layout: Layout):
+def _print_layout(layout: Layout):
     """Prints a 2D layout to the standard output.
 
     This function visualizes a 2D layout by printing a formatted table showing
@@ -2343,7 +2343,7 @@ fn _print_layout(layout: Layout):
 
 
 @inline(.nodebug)
-fn _dim_size[T: CoordLike](dim: T) -> Int:
+def _dim_size[T: CoordLike](dim: T) -> Int:
     """Returns the element count for a single layout dimension.
 
     For scalar CoordLike types (ComptimeInt, Scalar), returns the value.
@@ -2361,7 +2361,7 @@ fn _dim_size[T: CoordLike](dim: T) -> Int:
 
 
 @inline(.never)
-fn _format_layout[W: Writer](layout: Layout, mut writer: W):
+def _format_layout[W: Writer](layout: Layout, mut writer: W):
     """Formats a 2D layout as a table and writes it to the specified writer.
 
     This function creates a visual representation of a 2D layout as a table
@@ -2376,7 +2376,7 @@ fn _format_layout[W: Writer](layout: Layout, mut writer: W):
     """
     comptime assert layout.rank == 2, "_format_layout only supports 2D layouts"
 
-    fn _write_divider(column_count: Int, cell_width: Int) {mut writer}:
+    def _write_divider(column_count: Int, cell_width: Int) {mut writer}:
         for _ in range(column_count):
             writer.write("+")
             for _ in range(cell_width):

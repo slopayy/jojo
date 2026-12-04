@@ -20,14 +20,14 @@ from std.testing import assert_equal, TestSuite
 from std.utils.lock import BlockingScopedLock, BlockingSpinLock
 
 
-fn test_basic_lock() raises:
+def test_basic_lock() raises:
     var lock = BlockingSpinLock()
     var rawCounter = 0
     var counter = Atomic[Int64](0)
     comptime maxI = 100
     comptime maxJ = 100
 
-    __async fn inc(mut blockingLock: BlockingSpinLock) {mut}:
+    __async def inc(mut blockingLock: BlockingSpinLock) {mut}:
         with BlockingScopedLock(blockingLock):
             rawCounter += 1
             _ = counter.fetch_add(1)
@@ -40,7 +40,7 @@ fn test_basic_lock() raises:
         rawCounter,
     )
 
-    fn test_atomic() {mut} -> None:
+    def test_atomic() {mut} -> None:
         var tg = TaskGroup()
         for _ in range(0, maxI):
             for _ in range(0, maxJ):
@@ -63,5 +63,5 @@ fn test_basic_lock() raises:
     return
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

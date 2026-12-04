@@ -64,7 +64,7 @@ comptime Kernel = def[w: Int](Int) thin -> Int where w > 0 else (
 )
 
 
-fn times[w: Int](x: Int) -> Int where w > 0 else "'w' must be positive":
+def times[w: Int](x: Int) -> Int where w > 0 else "'w' must be positive":
     return x * w
 
 
@@ -103,7 +103,7 @@ def test_conformances() raises:
 
 
 # --- run code at compile time: any function, no marker ---
-fn square(x: Int) -> Int:
+def square(x: Int) -> Int:
     return x * x
 
 

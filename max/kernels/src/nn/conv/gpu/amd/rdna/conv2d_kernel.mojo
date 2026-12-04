@@ -57,7 +57,7 @@ comptime SMEM_PAD = 8
 
 
 @inline(.always)
-fn _load_im2col_a_tile[
+def _load_im2col_a_tile[
     dtype: DType,
     BLOCK_M: Int,
     BLOCK_K: Int,
@@ -137,7 +137,7 @@ fn _load_im2col_a_tile[
 
 
 @inline(.always)
-fn _load_b_tile_to_smem[
+def _load_b_tile_to_smem[
     dtype: DType,
     tile_layout: TensorLayout,
     BLOCK_N: Int,
@@ -187,7 +187,7 @@ fn _load_b_tile_to_smem[
 
 
 @__name(t"rdna_conv2d_{out_type}_{in_type}_{filter_type}")
-fn conv2d_kernel_rdna[
+def conv2d_kernel_rdna[
     out_type: DType,
     in_type: DType,
     filter_type: DType,

@@ -37,7 +37,7 @@ comptime UNIT_STEP_3 = IntTuple(1, 1, 1)
 comptime UNKNOWN_SHAPE_3 = IntTuple(UNKNOWN_VALUE, UNKNOWN_VALUE, UNKNOWN_VALUE)
 
 
-fn test_column_slice_bounded_by_row_pitch() raises:
+def test_column_slice_bounded_by_row_pitch() raises:
     """`x[:, :8]` of a `[4, 10]` float32 tensor: rows are 40 bytes apart."""
     comptime shape = IntTuple(4, 10)
     comptime strides = IntTuple(10, 1)
@@ -48,7 +48,7 @@ fn test_column_slice_bounded_by_row_pitch() raises:
     assert_equal(got, 8)
 
 
-fn test_aligned_row_pitch_is_a_no_op() raises:
+def test_aligned_row_pitch_is_a_no_op() raises:
     """`[4, 64]` float32 rows are 256 bytes, so the pitch costs nothing."""
     comptime shape = IntTuple(4, 64)
     comptime strides = IntTuple(64, 1)
@@ -61,7 +61,7 @@ fn test_aligned_row_pitch_is_a_no_op() raises:
     assert_equal(got, 256)
 
 
-fn test_moe_gate_row_pitch() raises:
+def test_moe_gate_row_pitch() raises:
     """Selecting 256 routed experts out of 258 logits: 1032-byte rows."""
     comptime shape = IntTuple(8, 258)
     comptime strides = IntTuple(258, 1)
@@ -72,7 +72,7 @@ fn test_moe_gate_row_pitch() raises:
     assert_equal(got, 8)
 
 
-fn test_step_scales_the_pitch() raises:
+def test_step_scales_the_pitch() raises:
     """A step of 2 doubles what one move along that dimension covers."""
     comptime shape = IntTuple(4, 10)
     comptime strides = IntTuple(10, 1)
@@ -84,7 +84,7 @@ fn test_step_scales_the_pitch() raises:
     assert_equal(got, 16)
 
 
-fn test_innermost_start_offset_shrinks_alignment() raises:
+def test_innermost_start_offset_shrinks_alignment() raises:
     """`x[:, 2:]` of `[4, 64]` float32: an aligned pitch, an offset base."""
     comptime shape = IntTuple(4, 64)
     comptime strides = IntTuple(64, 1)
@@ -97,7 +97,7 @@ fn test_innermost_start_offset_shrinks_alignment() raises:
     assert_equal(got, 8)
 
 
-fn test_dense_rank3_outer_strides_are_dominated() raises:
+def test_dense_rank3_outer_strides_are_dominated() raises:
     """On a dense source each outer stride is a multiple of the next inner."""
     comptime shape = IntTuple(2, 3, 10)
     comptime strides = IntTuple(30, 10, 1)
@@ -108,7 +108,7 @@ fn test_dense_rank3_outer_strides_are_dominated() raises:
     assert_equal(got, 8)
 
 
-fn test_permuted_rank3_every_dimension_contributes() raises:
+def test_permuted_rank3_every_dimension_contributes() raises:
     """Strides stop nesting once a view is permuted, so all of them matter."""
     comptime strides = IntTuple(24, 64, 1)
     var got = Slice.get_view_alignment[
@@ -120,7 +120,7 @@ fn test_permuted_rank3_every_dimension_contributes() raises:
     assert_equal(got, 32)
 
 
-fn test_dynamic_stride_bails_to_one() raises:
+def test_dynamic_stride_bails_to_one() raises:
     """With nothing static inside it, a dynamic stride admits no promise."""
     comptime shape = IntTuple(UNKNOWN_VALUE, UNKNOWN_VALUE)
     comptime strides = IntTuple(UNKNOWN_VALUE, 1)
@@ -131,7 +131,7 @@ fn test_dynamic_stride_bails_to_one() raises:
     assert_equal(got, 1)
 
 
-fn test_dynamic_batch_stride_keeps_vector_alignment() raises:
+def test_dynamic_batch_stride_keeps_vector_alignment() raises:
     """`[batch, seq_len, 8192]` bfloat16: the batch stride is symbolic."""
     comptime shape = IntTuple(UNKNOWN_VALUE, UNKNOWN_VALUE, 8192)
     comptime strides = IntTuple(UNKNOWN_VALUE, 8192, 1)
@@ -145,7 +145,7 @@ fn test_dynamic_batch_stride_keeps_vector_alignment() raises:
     assert_equal(got, 256)
 
 
-fn test_dynamic_batch_stride_with_start_offset() raises:
+def test_dynamic_batch_stride_with_start_offset() raises:
     """The same view, offset by one along the symbolic dimension."""
     comptime shape = IntTuple(UNKNOWN_VALUE, UNKNOWN_VALUE, 8192)
     comptime strides = IntTuple(UNKNOWN_VALUE, 8192, 1)
@@ -157,7 +157,7 @@ fn test_dynamic_batch_stride_with_start_offset() raises:
     assert_equal(got, 256)
 
 
-fn test_dynamic_stride_still_bounded_by_row_pitch() raises:
+def test_dynamic_stride_still_bounded_by_row_pitch() raises:
     """The GEX-4058 pitch under `[4, seq_len, 10]`: rows 40 bytes apart."""
     comptime shape = IntTuple(4, UNKNOWN_VALUE, 10)
     comptime strides = IntTuple(UNKNOWN_VALUE, 10, 1)
@@ -170,7 +170,7 @@ fn test_dynamic_stride_still_bounded_by_row_pitch() raises:
     assert_equal(got, 8)
 
 
-fn test_dynamic_stride_over_a_strided_suffix_bails() raises:
+def test_dynamic_stride_over_a_strided_suffix_bails() raises:
     """A step already folded into `stride[1]` breaks the dense chain."""
     comptime shape = IntTuple(4, UNKNOWN_VALUE, 10)
     comptime strides = IntTuple(UNKNOWN_VALUE, 160, 1)
@@ -182,5 +182,5 @@ fn test_dynamic_stride_over_a_strided_suffix_bails() raises:
     assert_equal(got, 1)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

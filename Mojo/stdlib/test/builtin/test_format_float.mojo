@@ -15,7 +15,7 @@ from std.builtin._format_float import _write_float
 from std.testing import assert_equal, TestSuite
 
 
-fn test_float64() raises:
+def test_float64() raises:
     var cases = Dict[String, Float64]()
     # Zero values
     cases["0.0"] = Float64(0.0)
@@ -93,7 +93,7 @@ fn test_float64() raises:
         assert_equal(entry.key, mojo_f64_str)
 
 
-fn test_float32() raises:
+def test_float32() raises:
     var cases = Dict[String, Float32]()
     # Zero values
     cases["0.0"] = Float32(0.0)
@@ -188,5 +188,5 @@ fn test_float32() raises:
         assert_equal(entry.key, mojo_f32_str)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

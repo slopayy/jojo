@@ -50,7 +50,7 @@ trait Movable:
     """
 
     @stable(since="1.0")
-    fn __init__(out self, *, deinit move: Self):
+    def __init__(out self, *, deinit move: Self):
         """Create a new instance of the value by moving the value of another.
 
         Args:

@@ -18,10 +18,10 @@ from max.gpu.sync import barrier
 from std.testing import assert_equal
 
 
-fn test_external_shared_mem(ctx: DeviceContext) raises:
+def test_external_shared_mem(ctx: DeviceContext) raises:
     print("== test_external_shared_mem")
 
-    fn dynamic_smem_kernel(data: MutPointer[Float32, MutAnyOrigin]):
+    def dynamic_smem_kernel(data: MutPointer[Float32, MutAnyOrigin]):
         var dynamic_sram = external_memory[
             Float32, address_space=.SHARED, alignment=4
         ]()
@@ -76,6 +76,6 @@ fn test_external_shared_mem(ctx: DeviceContext) raises:
     _ = res_device
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_external_shared_mem(ctx)

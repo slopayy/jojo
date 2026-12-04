@@ -55,7 +55,7 @@ trait Copyable(Movable):
     """
 
     @stable(since="1.0")
-    fn __init__(out self, *, copy: Self):
+    def __init__(out self, *, copy: Self):
         """Create a new instance of the value by copying an existing one.
 
         Args:
@@ -65,7 +65,7 @@ trait Copyable(Movable):
 
     @inline(.always)
     @stable(since="1.0")
-    fn copy(self) -> Self:
+    def copy(self) -> Self:
         """Explicitly construct a copy of self, a convenience method for
         `Self(copy=self)` when the type is inconvenient to write out.
 

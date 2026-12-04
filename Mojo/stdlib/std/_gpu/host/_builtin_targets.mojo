@@ -95,7 +95,7 @@ struct BuiltinTargets(TargetAcceleratorCollection):
     # fmt: on
 
     @staticmethod
-    fn normalize_target_arch(target_arch0: StaticString) -> String:
+    def normalize_target_arch(target_arch0: StaticString) -> String:
         # Normalize syntax-level target spellings before resolving table aliases.
         #
         # NVIDIA: "nvidia:sm_90a" -> "sm_90a", "nvidia:sm90" -> "sm_90",
@@ -124,7 +124,7 @@ struct BuiltinTargets(TargetAcceleratorCollection):
         )
 
     @staticmethod
-    fn supported_archs_message() -> String:
+    def supported_archs_message() -> String:
         comptime nvidia_archs = (
             "sm_52 (Maxwell), sm_60/sm_61 (Pascal), sm_75 (Turing), sm_80"
             " (Ampere A100), sm_86 (Ampere A10), sm_87 (Orin), sm_89 (Ada"
@@ -749,7 +749,7 @@ comptime B300 = TargetAccelerator[
 """NVIDIA B300 GPU configuration."""
 
 
-fn _is_sm10x_gpu(info: GPUInfo) -> Bool:
+def _is_sm10x_gpu(info: GPUInfo) -> Bool:
     """Returns True for any Blackwell datacenter GPU (B100, B200, B300).
 
     Use this to check if the GPU supports SM100-class features. For
@@ -769,7 +769,7 @@ fn _is_sm10x_gpu(info: GPUInfo) -> Bool:
     )
 
 
-fn _is_sm12x_gpu(info: GPUInfo) -> Bool:
+def _is_sm12x_gpu(info: GPUInfo) -> Bool:
     """Returns True for any Blackwell consumer GPU (sm_120 / sm_121).
 
     Covers the RTX 50-series / RTX PRO (sm_120) and GB10 / DGX Spark (sm_121),

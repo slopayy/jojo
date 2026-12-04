@@ -18,7 +18,7 @@ struct WeightsRegistry(ImplicitlyCopyable):
 
     var dict: Dict[String, OpaquePointer[ImmUntrackedOrigin]]
 
-    fn __init__(out self, *, copy: Self):
+    def __init__(out self, *, copy: Self):
         """Copy an existing weights registry.
 
         Args:
@@ -26,7 +26,7 @@ struct WeightsRegistry(ImplicitlyCopyable):
         """
         self.dict = copy.dict.copy()
 
-    fn __getitem__(
+    def __getitem__(
         self, name: String
     ) raises -> OpaquePointer[ImmUntrackedOrigin]:
         var lookup = self.dict.get(name)

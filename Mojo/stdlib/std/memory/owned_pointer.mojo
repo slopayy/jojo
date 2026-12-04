@@ -66,7 +66,7 @@ struct OwnedPointer[T: AnyType](
     # Life cycle methods
     # ===-------------------------------------------------------------------===#
 
-    fn __init__[_T: Movable](out self: OwnedPointer[_T], var value: _T):
+    def __init__[_T: Movable](out self: OwnedPointer[_T], var value: _T):
         """Construct a new `OwnedPointer` by moving the passed value into a new backing allocation.
 
         Parameters:
@@ -78,7 +78,7 @@ struct OwnedPointer[T: AnyType](
         self._inner = alloc(Layout[_T].single()).into_thin()
         self._inner.unsafe_ptr().unsafe_write(value^)
 
-    fn __init__[_T: Copyable](out self: OwnedPointer[_T], *, copy_value: _T):
+    def __init__[_T: Copyable](out self: OwnedPointer[_T], *, copy_value: _T):
         """Construct a new `OwnedPointer` by explicitly copying the passed value into a new backing allocation.
 
         Parameters:
@@ -91,7 +91,7 @@ struct OwnedPointer[T: AnyType](
         self._inner = alloc(Layout[_T].single()).into_thin()
         self._inner.unsafe_ptr().unsafe_write(copy=copy_value)
 
-    fn __init__[
+    def __init__[
         _T: Copyable, U: NoneType = None
     ](out self: OwnedPointer[_T], value: _T):
         """Construct a new `OwnedPointer` by copying the passed value into a new backing allocation.
@@ -106,7 +106,7 @@ struct OwnedPointer[T: AnyType](
         self._inner = alloc(Layout[_T].single()).into_thin()
         self._inner.unsafe_ptr().unsafe_write(copy=value)
 
-    fn __init__[
+    def __init__[
         _T: Copyable
     ](out self: OwnedPointer[_T], *, other: OwnedPointer[_T]):
         """Construct a new `OwnedPointer` by explicitly copying the value from another `OwnedPointer`.
@@ -119,7 +119,7 @@ struct OwnedPointer[T: AnyType](
         """
         self = OwnedPointer[_T](copy_value=other[])
 
-    fn __init__(
+    def __init__(
         out self,
         *,
         unsafe_from_raw_pointer: Pointer[Self.T, MutUntrackedOrigin],
@@ -141,7 +141,7 @@ struct OwnedPointer[T: AnyType](
         """
         self._inner = ThinAllocation(unsafe_owned_ptr=unsafe_from_raw_pointer)
 
-    fn __init__(out self, *, unsafe_from_opaque_pointer: MutOpaquePointer[_]):
+    def __init__(out self, *, unsafe_from_opaque_pointer: MutOpaquePointer[_]):
         """Construct a new `OwnedPointer` by taking ownership of the provided `Pointer`.
 
         Args:
@@ -162,7 +162,7 @@ struct OwnedPointer[T: AnyType](
             unsafe_from_raw_pointer=ptr.unsafe_origin_cast[MutUntrackedOrigin]()
         )
 
-    fn __deinit__(deinit self) where conforms_to(Self.T, Deinitable):
+    def __deinit__(deinit self) where conforms_to(Self.T, Deinitable):
         """Destroy the `OwnedPointer`, running the destructor of its value.
 
         Constraints:
@@ -179,7 +179,7 @@ struct OwnedPointer[T: AnyType](
     # ===-------------------------------------------------------------------===#
 
     @__unsafe_nested_origins_read_only
-    fn __getitem__(
+    def __getitem__(
         ref[AddressSpace.GENERIC] self,
     ) -> ref[
         origin_of(self)._get_owned_interior["value"], AddressSpace.GENERIC
@@ -197,7 +197,7 @@ struct OwnedPointer[T: AnyType](
     # Methods
     # ===-------------------------------------------------------------------===#
 
-    fn ptr[origin: Origin, //](ref[origin] self) -> Pointer[Self.T, origin]:
+    def ptr[origin: Origin, //](ref[origin] self) -> Pointer[Self.T, origin]:
         """Returns a pointer to the `OwnedPointer`'s contents.
 
         Parameters:
@@ -214,7 +214,7 @@ struct OwnedPointer[T: AnyType](
 
     @doc_hidden
     @deprecated(use=ptr)
-    fn unsafe_ptr[
+    def unsafe_ptr[
         mut: Bool,
         origin: Origin[mut=mut],
         //,
@@ -230,7 +230,7 @@ struct OwnedPointer[T: AnyType](
         """
         return self.ptr()
 
-    fn into_inner(deinit self) -> Self.T where conforms_to(Self.T, Movable):
+    def into_inner(deinit self) -> Self.T where conforms_to(Self.T, Movable):
         """Move the value within the `OwnedPointer` out of it, consuming the
         `OwnedPointer` in the process.
 
@@ -241,7 +241,7 @@ struct OwnedPointer[T: AnyType](
         dealloc(self._inner^.unsafe_with_layout(Layout[Self.T].single()))
         return r^
 
-    fn unsafe_take_allocation(deinit self) -> Allocation[Self.T]:
+    def unsafe_take_allocation(deinit self) -> Allocation[Self.T]:
         """Take ownership of the heap allocation backing this `OwnedPointer`.
 
         Returns:
@@ -259,7 +259,7 @@ struct OwnedPointer[T: AnyType](
         """
         return self._inner^.unsafe_with_layout(Layout[Self.T].single())
 
-    fn write_to(
+    def write_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.T, Writable):
         """Formats this pointer's value to the provided Writer.
@@ -272,7 +272,7 @@ struct OwnedPointer[T: AnyType](
         """
         self[].write_to(writer)
 
-    fn write_repr_to(
+    def write_repr_to(
         self, mut writer: Some[Writer]
     ) where conforms_to(Self.T, Writable):
         """Write the string representation of the `OwnedPointer`.

@@ -1432,6 +1432,10 @@ ParseResult ExprParser::parseFunctionType(ExprNode *&result) {
   // Parse the function effects from the leading keyword.
   warnIfUnprefixedAsyncSpelling(getToken());
   fnSignature.effects.setAsync(consumeIf(Token::kw___async));
+  if (!shared.isJojo(getToken().getLoc()) && getToken().is(Token::kw_fn)) {
+    emitError(getToken().getLoc(), "'fn' has been removed; use 'def' instead")
+        << FixIt::replaceToken(getToken().getLoc(), "def");
+  }
   consumeToken();
 
   // Parameter signature, argument list and the function effects next.

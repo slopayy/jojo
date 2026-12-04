@@ -17,7 +17,7 @@ from max.gpu.host import DeviceContext
 from std.testing import TestSuite, assert_equal
 
 
-fn vec_func(
+def vec_func(
     in0: Pointer[Float32, ImmutAnyOrigin],
     in1: Pointer[Float32, ImmutAnyOrigin],
     output: Pointer[Float32, MutAnyOrigin],
@@ -31,13 +31,13 @@ fn vec_func(
     output[unsafe_offset=tid] = in0[unsafe_offset=tid] + in1[unsafe_offset=tid]
 
 
-fn test_multi_function() raises:
+def test_multi_function() raises:
     var ctx1 = create_test_device_context()
     var ctx2 = create_test_device_context()
     _run_test_multi_function(ctx1, ctx2)
 
 
-fn _run_test_multi_function(ctx1: DeviceContext, ctx2: DeviceContext) raises:
+def _run_test_multi_function(ctx1: DeviceContext, ctx2: DeviceContext) raises:
     comptime length = 1024
 
     var in0_dev1 = ctx1.enqueue_create_buffer[.float32](length)
@@ -107,7 +107,7 @@ fn _run_test_multi_function(ctx1: DeviceContext, ctx2: DeviceContext) raises:
             )
 
 
-fn test_cross_context_stream_event() raises:
+def test_cross_context_stream_event() raises:
     var ctx1 = create_test_device_context()
     var ctx2 = create_test_device_context()
     comptime length = 1 << 20
@@ -141,7 +141,7 @@ fn test_cross_context_stream_event() raises:
             assert_equal(out_host[i], Float32(14.0), String("at index ", i))
 
 
-fn main() raises:
+def main() raises:
     # TODO(MOCO-2556): Use automatic discovery when it can handle global_idx.
     # TestSuite.discover_tests[__functions_in_module()]().run()
     var suite = TestSuite()

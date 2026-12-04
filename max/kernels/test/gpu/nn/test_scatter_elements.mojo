@@ -43,45 +43,45 @@ comptime GUARD = 17
 
 
 @inline(.always)
-fn _add[
+def _add[
     ty: DType, width: SIMDLength
 ](lhs: SIMD[ty, width], rhs: SIMD[ty, width]) -> SIMD[ty, width]:
     return lhs + rhs
 
 
 @inline(.always)
-fn _mul[
+def _mul[
     ty: DType, width: SIMDLength
 ](lhs: SIMD[ty, width], rhs: SIMD[ty, width]) -> SIMD[ty, width]:
     return lhs * rhs
 
 
 @inline(.always)
-fn _max[
+def _max[
     ty: DType, width: SIMDLength
 ](lhs: SIMD[ty, width], rhs: SIMD[ty, width]) -> SIMD[ty, width]:
     return max(lhs, rhs)
 
 
 @inline(.always)
-fn _min[
+def _min[
     ty: DType, width: SIMDLength
 ](lhs: SIMD[ty, width], rhs: SIMD[ty, width]) -> SIMD[ty, width]:
     return min(lhs, rhs)
 
 
 @inline(.always)
-fn _upd_distinct[dt: DType](k: Int) -> Scalar[dt]:
+def _upd_distinct[dt: DType](k: Int) -> Scalar[dt]:
     return Scalar[dt](k % 97 + 20)
 
 
 @inline(.always)
-fn _upd_small[dt: DType](k: Int) -> Scalar[dt]:
+def _upd_small[dt: DType](k: Int) -> Scalar[dt]:
     return Scalar[dt](k % 3 + 1)
 
 
 @inline(.always)
-fn _upd_sparse_twos[dt: DType](k: Int) -> Scalar[dt]:
+def _upd_sparse_twos[dt: DType](k: Int) -> Scalar[dt]:
     """Every 256 updates, 4 consecutive ones are twos. Along an axis with 4
     duplicate targets those land on distinct targets, so each target gets at
     most 17 factors of two: products stay exact and in range even for int32,
@@ -90,12 +90,12 @@ fn _upd_sparse_twos[dt: DType](k: Int) -> Scalar[dt]:
 
 
 @inline(.always)
-fn _upd_signed[dt: DType](k: Int) -> Scalar[dt]:
+def _upd_signed[dt: DType](k: Int) -> Scalar[dt]:
     return Scalar[dt]((k * 37) % 251 - 125)
 
 
 @inline(.always)
-fn _poison[dt: DType]() -> Scalar[dt]:
+def _poison[dt: DType]() -> Scalar[dt]:
     comptime if dt.is_floating_point():
         return nan[dt]()
     else:
@@ -103,7 +103,7 @@ fn _poison[dt: DType]() -> Scalar[dt]:
 
 
 @inline(.always)
-fn _is_poison[dt: DType](v: Scalar[dt]) -> Bool:
+def _is_poison[dt: DType](v: Scalar[dt]) -> Bool:
     comptime if dt.is_floating_point():
         return isnan(v)
     else:
@@ -111,16 +111,16 @@ fn _is_poison[dt: DType](v: Scalar[dt]) -> Bool:
 
 
 @inline(.always)
-fn _upd_with_inf[dt: DType](k: Int) -> Scalar[dt]:
+def _upd_with_inf[dt: DType](k: Int) -> Scalar[dt]:
     return inf[dt]() if k % 7 == 0 else Scalar[dt](k % 3 + 1)
 
 
 @inline(.always)
-fn _upd_with_nan[dt: DType](k: Int) -> Scalar[dt]:
+def _upd_with_nan[dt: DType](k: Int) -> Scalar[dt]:
     return nan[dt]() if k % 7 == 0 else Scalar[dt](k % 3 + 1)
 
 
-fn _unravel[rank: Int](flat: Int, shape: IndexList[rank]) -> IndexList[rank]:
+def _unravel[rank: Int](flat: Int, shape: IndexList[rank]) -> IndexList[rank]:
     var coords = IndexList[rank]()
     var rem = flat
     comptime for i in reversed(range(rank)):
@@ -129,18 +129,18 @@ fn _unravel[rank: Int](flat: Int, shape: IndexList[rank]) -> IndexList[rank]:
     return coords
 
 
-fn _ravel[rank: Int](coords: IndexList[rank], shape: IndexList[rank]) -> Int:
+def _ravel[rank: Int](coords: IndexList[rank], shape: IndexList[rank]) -> Int:
     var flat = 0
     comptime for i in range(rank):
         flat = flat * shape[i] + coords[i]
     return flat
 
 
-fn _poisoned_output[dt: DType](num_elements: Int) -> List[Scalar[dt]]:
+def _poisoned_output[dt: DType](num_elements: Int) -> List[Scalar[dt]]:
     return List[Scalar[dt]](length=num_elements + GUARD, fill=_poison[dt]())
 
 
-fn _check_output[
+def _check_output[
     dt: DType
 ](got: List[Scalar[dt]], expected: List[Scalar[dt]], label: String) raises:
     for i in range(len(expected)):
@@ -157,7 +157,7 @@ fn _check_output[
         )
 
 
-fn run_case[
+def run_case[
     rank: Int,
     //,
     dt: DType,
@@ -278,7 +278,7 @@ fn run_case[
     _ = out_dev^
 
 
-fn test_overwrite(gpu: DeviceContext, cpu: DeviceContext) raises:
+def test_overwrite(gpu: DeviceContext, cpu: DeviceContext) raises:
     comptime f32 = DType.float32
     comptime upd = _upd_distinct[f32]
     run_case[f32, DType.int64, upd](gpu, cpu, IndexList[1](13), (11,), 0)
@@ -320,7 +320,7 @@ fn test_overwrite(gpu: DeviceContext, cpu: DeviceContext) raises:
     )
 
 
-fn test_reductions[dt: DType](gpu: DeviceContext, cpu: DeviceContext) raises:
+def test_reductions[dt: DType](gpu: DeviceContext, cpu: DeviceContext) raises:
     # Each case sends 5 * 4099 updates to 4 positions per row, so thousands
     # of threads reduce into the same elements concurrently.
     comptime heavy_in = IndexList[2](5, 4099)
@@ -351,7 +351,7 @@ fn test_reductions[dt: DType](gpu: DeviceContext, cpu: DeviceContext) raises:
     )
 
 
-fn test_native_add_dtypes(gpu: DeviceContext, cpu: DeviceContext) raises:
+def test_native_add_dtypes(gpu: DeviceContext, cpu: DeviceContext) raises:
     """64-bit adds, and inf and NaN, which an atomic add carries through."""
     comptime heavy = IndexList[2](5, 4099)
     comptime f64 = DType.float64
@@ -372,7 +372,7 @@ fn test_native_add_dtypes(gpu: DeviceContext, cpu: DeviceContext) raises:
     )
 
 
-fn test_narrow_reductions(gpu: DeviceContext, cpu: DeviceContext) raises:
+def test_narrow_reductions(gpu: DeviceContext, cpu: DeviceContext) raises:
     """16- and 8-bit dtypes go through sub-word compare-exchange atomics.
     Few enough collisions that bf16 sums stay exact."""
     comptime bf16 = DType.bfloat16
@@ -398,14 +398,14 @@ fn test_narrow_reductions(gpu: DeviceContext, cpu: DeviceContext) raises:
     )
 
 
-fn test_empty_updates(gpu: DeviceContext, cpu: DeviceContext) raises:
+def test_empty_updates(gpu: DeviceContext, cpu: DeviceContext) raises:
     """No updates: the output is a plain copy of the input."""
     run_case[
         DType.float32, DType.int64, _upd_small[DType.float32], _add, _atomic_add
     ](gpu, cpu, IndexList[2](7, 5), (0, 5), 0)
 
 
-fn main() raises:
+def main() raises:
     var cpu = DeviceContext(api="cpu")
     with DeviceContext() as gpu:
         test_overwrite(gpu, cpu)

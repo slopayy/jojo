@@ -216,7 +216,7 @@ static ASTDecl *buildPackageDecl(const std::filesystem::path &filepath,
 static ASTDecl *buildModuleOrPackageDecl(const std::filesystem::path &path,
                                          SharedState &sharedState) {
   // Handle the case of a file.
-  if (path.extension() == ".mojo") {
+  if (path.extension() == ".mojo" || path.extension() == ".jojo") {
     SourceMgr &sourceMgr = sharedState.getSourceMgr();
     std::string fullPath;
     int fileId = sourceMgr.AddIncludeFile(path, SMLoc(), fullPath);

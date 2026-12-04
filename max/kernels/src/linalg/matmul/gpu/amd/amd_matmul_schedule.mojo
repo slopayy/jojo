@@ -109,7 +109,7 @@ struct DefaultMatmulOps(EnumLike, ScheduleOps):
     ].values
 
     @inline(.always)
-    fn _get_enum_discriminant(self) -> Int:
+    def _get_enum_discriminant(self) -> Int:
         match self.value:
             case Self.LOAD_DRAM.value:
                 return 0
@@ -129,7 +129,7 @@ struct DefaultMatmulOps(EnumLike, ScheduleOps):
                 return -1
 
     @inline(.always)
-    fn _unsafe_get_enum_payload[
+    def _unsafe_get_enum_payload[
         id: Int
     ](ref self) -> ref[self] TypeList[Trait=AnyType, Self._enum_case_types]()[
         id
@@ -152,25 +152,25 @@ comptime _LDS = ResourceKind.LDS
 comptime _MMA = ResourceKind.MMA_UNIT
 
 
-fn _load_dram() -> OpDesc:
+def _load_dram() -> OpDesc:
     return OpDesc.op(LOAD_DRAM, _GMEM, 200, OpRole.GLOBAL_LOAD, channel=0)
 
 
-fn _store_smem() -> OpDesc:
+def _store_smem() -> OpDesc:
     return OpDesc.op(STORE_SMEM, _LDS, 20, OpRole.SHARED_STORE, channel=0)
 
 
-fn _load_frag(*, subtile: Int = 0) -> OpDesc:
+def _load_frag(*, subtile: Int = 0) -> OpDesc:
     return OpDesc.op(
         LOAD_FRAG, _LDS, 20, OpRole.FRAGMENT_LOAD, channel=0, subtile=subtile
     )
 
 
-fn _compute(*, subtile: Int = 0) -> OpDesc:
+def _compute(*, subtile: Int = 0) -> OpDesc:
     return OpDesc.op(COMPUTE, _MMA, 64, OpRole.COMPUTE, subtile=subtile)
 
 
-fn load_frags[start: Int, end: Int]() -> Pipe[end - start]:
+def load_frags[start: Int, end: Int]() -> Pipe[end - start]:
     """Build a Pipe of load_frag ops for k-tiles start..end-1.
 
     Parameters:
@@ -183,7 +183,7 @@ fn load_frags[start: Int, end: Int]() -> Pipe[end - start]:
     return p^
 
 
-fn compute_range[start: Int, end: Int]() -> Pipe[end - start]:
+def compute_range[start: Int, end: Int]() -> Pipe[end - start]:
     """Build a Pipe of compute ops for k-tiles start..end-1.
 
     Parameters:
@@ -201,7 +201,7 @@ fn compute_range[start: Int, end: Int]() -> Pipe[end - start]:
 # =============================================================================
 
 
-fn _logical_body[num_k_tiles: Int]() -> List[OpDesc]:
+def _logical_body[num_k_tiles: Int]() -> List[OpDesc]:
     """Logical op table for single-buffer matmul iteration.
 
     Pure data: declares WHAT ops exist with buffer metadata only.
@@ -237,7 +237,7 @@ struct SingleBufferSchedule[num_k_tiles: Int](PipelineSchedule):
     var hints: AMDScheduleHints
     var _target: TargetProfile
 
-    fn __init__(
+    def __init__(
         out self,
         hints: AMDScheduleHints,
         target: TargetProfile = mi355x_single_buffer_target(),
@@ -245,10 +245,10 @@ struct SingleBufferSchedule[num_k_tiles: Int](PipelineSchedule):
         self.hints = hints
         self._target = target
 
-    fn config(self) -> PipelineConfig:
+    def config(self) -> PipelineConfig:
         return self._target.pipeline
 
-    fn build_body(self) -> List[OpDesc]:
+    def build_body(self) -> List[OpDesc]:
         """Declare logical ops, annotate with cost model, reorder for pipeline.
         """
         # Table-driven: logical ops are pure data (tag + buffer metadata).
@@ -263,7 +263,7 @@ struct SingleBufferSchedule[num_k_tiles: Int](PipelineSchedule):
         # CSP optimization: optimal ordering within each segment.
         return optimize_within_barriers(body, self._target.pipeline)
 
-    fn transform_kernel(
+    def transform_kernel(
         self, ker: List[ScheduleEntry], body: List[OpDesc]
     ) -> List[ScheduleEntry]:
         """Append AMD schedule_group_barrier hints to kernel entries.
@@ -284,7 +284,7 @@ struct SingleBufferSchedule[num_k_tiles: Int](PipelineSchedule):
 # =============================================================================
 
 
-fn build_default_matmul_schedule[
+def build_default_matmul_schedule[
     num_k_tiles: Int,
     num_m_mmas: Int,
     num_n_mmas: Int,

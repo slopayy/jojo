@@ -147,53 +147,53 @@ struct WarpRole(TrivialRegisterPassable):
     comptime Epilogue = Self(3)
 
     @inline(.always)
-    fn __eq__(self, other: Int) -> Bool:
+    def __eq__(self, other: Int) -> Bool:
         return self._role == Int32(other)
 
     @inline(.always)
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self._role == other._role
 
     @inline(.always)
-    fn __ne__(self, other: Self) -> Bool:
+    def __ne__(self, other: Self) -> Bool:
         return self._role != other._role
 
     @inline(.always)
-    fn __ge__(self, other: Int) -> Bool:
+    def __ge__(self, other: Int) -> Bool:
         return self._role >= Int32(other)
 
     @inline(.always)
-    fn __le__(self, other: Int) -> Bool:
+    def __le__(self, other: Int) -> Bool:
         return self._role <= Int32(other)
 
     @staticmethod
     @inline(.always)
-    fn is_sfb_ready() -> Bool:
+    def is_sfb_ready() -> Bool:
         return Self.SfbReady == get_warp_id()
 
     @staticmethod
     @inline(.always)
-    fn is_sfb_load() -> Bool:
+    def is_sfb_load() -> Bool:
         return Self.SfbLoad == get_warp_id()
 
     @staticmethod
     @inline(.always)
-    fn is_main_load() -> Bool:
+    def is_main_load() -> Bool:
         return Self.MainLoad == get_warp_id()
 
     @staticmethod
     @inline(.always)
-    fn is_mma() -> Bool:
+    def is_mma() -> Bool:
         return Self.Mma == get_warp_id()
 
     @staticmethod
     @inline(.always)
-    fn is_epilogue() -> Bool:
+    def is_epilogue() -> Bool:
         return Self.Epilogue >= get_warp_id()
 
     @staticmethod
     @inline(.always)
-    fn is_scheduler() -> Bool:
+    def is_scheduler() -> Bool:
         return Self.Scheduler == get_warp_id()
 
 
@@ -313,7 +313,7 @@ struct B200BlockScaledMatmulSmem[
 
 
 @inline(.always)
-fn load_AB_SFA[
+def load_AB_SFA[
     a_type: DType,
     b_type: DType,
     sfa_dtype: DType,
@@ -520,7 +520,7 @@ fn load_AB_SFA[
 
 
 @inline(.always)
-fn _prefetch_weight_tiles_sbn[
+def _prefetch_weight_tiles_sbn[
     a_type: DType,
     b_type: DType,
     sfa_dtype: DType,
@@ -659,7 +659,7 @@ fn _prefetch_weight_tiles_sbn[
 
 
 @inline(.always)
-fn _complete_activation_tiles_sbn[
+def _complete_activation_tiles_sbn[
     a_type: DType,
     b_type: DType,
     sfa_dtype: DType,
@@ -781,7 +781,7 @@ fn _complete_activation_tiles_sbn[
 
 
 @inline(.always)
-fn consumer_main_loop[
+def consumer_main_loop[
     accum_type: DType,
     c_type: DType,
     a_type: DType,
@@ -969,7 +969,7 @@ fn consumer_main_loop[
 
 
 @inline(.always)
-fn _sfb_cpasync_produce_tile[
+def _sfb_cpasync_produce_tile[
     sfb_dtype: DType,
     MMA_N: Int,
     num_sf_k_tiles: Int,
@@ -1115,7 +1115,7 @@ fn _sfb_cpasync_produce_tile[
 
 
 @inline(.always)
-fn _sfb_cpasync_produce_tile_warpwide[
+def _sfb_cpasync_produce_tile_warpwide[
     sfb_dtype: DType,
     MMA_N: Int,
     num_sf_k_tiles: Int,
@@ -1283,7 +1283,7 @@ fn _sfb_cpasync_produce_tile_warpwide[
     + StaticString("_epilogue_fn" if has_epilogue_fn else "")
     + StaticString("_compute_fn" if has_compute_fn else ""),
 )
-fn blackwell_block_scaled_tma_umma_warp_specialized_kernel[
+def blackwell_block_scaled_tma_umma_warp_specialized_kernel[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -2229,7 +2229,7 @@ fn blackwell_block_scaled_tma_umma_warp_specialized_kernel[
 # =============================================================================
 
 
-fn _create_tma_and_launch[
+def _create_tma_and_launch[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,
@@ -2522,7 +2522,7 @@ fn _create_tma_and_launch[
 # =============================================================================
 
 
-fn _blackwell_block_scaled_matmul_tma_umma_warp_specialized[
+def _blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,
@@ -2646,7 +2646,7 @@ fn _blackwell_block_scaled_matmul_tma_umma_warp_specialized[
 
     # Reshape scale factors to 5D TileTensor for TMA.
     # create_tensor_tile reads .layout.shape/stride from the TileTensor.
-    fn _scales_5d_shape(
+    def _scales_5d_shape(
         scales: TileTensor,
     ) -> Coord[
         Int64,
@@ -2721,7 +2721,7 @@ fn _blackwell_block_scaled_matmul_tma_umma_warp_specialized[
         )
 
 
-fn blackwell_block_scaled_matmul_tma_umma_warp_specialized[
+def blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     sfa_dtype: DType,
     sfb_dtype: DType,
     transpose_b: Bool,
@@ -2800,7 +2800,7 @@ fn blackwell_block_scaled_matmul_tma_umma_warp_specialized[
     )
 
 
-fn _blackwell_block_scaled_matmul_small_bn_impl[
+def _blackwell_block_scaled_matmul_small_bn_impl[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,

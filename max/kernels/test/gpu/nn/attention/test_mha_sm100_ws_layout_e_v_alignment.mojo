@@ -100,11 +100,11 @@ comptime num_keys = cache_length + valid_length
 comptime _LUT_TAIL_PAD = 16
 
 
-fn padded_lut_cols(cols: Int) -> Int:
+def padded_lut_cols(cols: Int) -> Int:
     return ((cols + 7) // 8) * 8 + _LUT_TAIL_PAD
 
 
-fn main() raises:
+def main() raises:
     comptime Collection = PagedKVCacheCollection[
         dtype,
         kv_params,

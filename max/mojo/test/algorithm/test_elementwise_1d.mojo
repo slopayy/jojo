@@ -22,7 +22,7 @@ from std.testing import TestSuite
 from std.utils.coord import Coord
 
 
-fn test_elementwise_1d() raises:
+def test_elementwise_1d() raises:
     var ctx = DeviceContext(api="cpu")
     comptime num_elements = 64
     var data = List(length=num_elements, fill=Float32(0))
@@ -33,7 +33,7 @@ fn test_elementwise_1d() raises:
         vector[i] = Float32(i)
 
     @inline(.always)
-    fn func[simd_width: Int, alignment: Int = 1](idx: Coord) {var vector}:
+    def func[simd_width: Int, alignment: Int = 1](idx: Coord) {var vector}:
         var vector_ptr: Pointer[vector.T, vector.origin] = vector.unsafe_ptr()
         var elem = vector_ptr.unsafe_load[width=simd_width](idx[0].value())
         var val = exp(erf(tanh(elem + 1)))
@@ -44,5 +44,5 @@ fn test_elementwise_1d() raises:
     assert_almost_equal(vector[0], 2.051446)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

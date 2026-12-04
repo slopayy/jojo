@@ -13,7 +13,7 @@
 
 
 # ========================== CPU CODE ==========================
-fn sequential_scan(
+def sequential_scan(
     input: UnsafePointer[mut=False, Float32, _],
     output: UnsafePointer[mut=True, Float32, _],
     N: UInt32,
@@ -31,7 +31,7 @@ fn sequential_scan(
 
 
 # ========================== TEST CODE ==========================
-fn main() raises:
+def main() raises:
     """Example usage of sequential scan."""
     comptime N = 16
 

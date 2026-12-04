@@ -86,7 +86,7 @@ from ...structuring import SMemTile
 
 
 @inline(.always)
-fn distance[
+def distance[
     dtype: DType, //
 ](
     arg0: UnsafePointer[mut=False, Scalar[dtype], _],
@@ -104,7 +104,7 @@ comptime WarpSplitKReductionSMem[
 
 
 @inline(.always)
-fn warp_split_k_reduction[
+def warp_split_k_reduction[
     c_type: DType,
     c_layout: TensorLayout,
     //,
@@ -167,7 +167,7 @@ fn warp_split_k_reduction[
 
 
 @inline(.always)
-fn warp_split_k_reduction[
+def warp_split_k_reduction[
     c_type: DType,
     c_layout: TensorLayout,
     //,
@@ -195,7 +195,7 @@ fn warp_split_k_reduction[
 
 
 @inline(.always)
-fn multistage_mma[
+def multistage_mma[
     c_type: DType,
     c_layout: TensorLayout,
     a_type: DType,
@@ -319,7 +319,7 @@ fn multistage_mma[
     # its bound from `static_stride[0]` alone, which cannot express the
     # runtime-stride operands these tiles carry.
     @inline(.always)
-    fn _mask_tensor_row(
+    def _mask_tensor_row(
         tensor: LayoutTensor, num_rows: Int, out result: type_of(tensor)
     ):
         return {
@@ -336,7 +336,7 @@ fn multistage_mma[
         }
 
     @inline(.always)
-    fn _copy_tensor_to_sram[
+    def _copy_tensor_to_sram[
         thread_layout: Layout, swizzle: Bool
     ](dst: LayoutTensor[mut=True, ...], src: LayoutTensor):
         comptime if is_nvidia_gpu():
@@ -729,7 +729,7 @@ fn multistage_mma[
 
 
 @always_inline
-fn _static_tile_layout[
+def _static_tile_layout[
     L: TensorLayout
 ]() -> TileLayout[
     shape_types=L._shape_types, stride_types=L._stride_types
@@ -741,7 +741,7 @@ fn _static_tile_layout[
 
 
 @inline(.always)
-fn multistage_mma[
+def multistage_mma[
     c_type: DType,
     c_layout: TensorLayout,
     a_type: DType,
@@ -855,7 +855,7 @@ fn multistage_mma[
     comptime b_masked = type_of(b_iter).masked
 
     @inline(.always)
-    fn _copy_tile_to_sram[
+    def _copy_tile_to_sram[
         thread_layout: TileLayout, swizzle: Bool, masked: Bool
     ](
         dst: TileTensor[mut=True, address_space=.SHARED, ...],
@@ -873,7 +873,7 @@ fn multistage_mma[
     # Rows of the B tile to copy: the iterator's own count unless the caller
     # bounds B globally, in which case the bound shrinks with the k tile.
     @inline(.always)
-    fn _b_valid_rows(
+    def _b_valid_rows(
         iter_valid_rows: Int, rows_are_per_tile: Bool, k_tile: Int
     ) {imm num_b_rows} -> Int:
         if case .Some(rows) = num_b_rows:
@@ -951,7 +951,7 @@ fn multistage_mma[
     ]() if swizzle_a else Optional[Swizzle]()
 
     @inline(.always)
-    fn _load_b_frags(
+    def _load_b_frags(
         warp_tile: TileTensor[address_space=.SHARED, ...],
         reg_idx: Int,
         k_mma_idx: Int,
@@ -991,7 +991,7 @@ fn multistage_mma[
         _load_b_frags(b_warp_tile, i, i, Int(warp_x), mma_op, b_reg_native)
 
     @inline(.always)
-    fn _mma(
+    def _mma(
         current: Int,
         mma_op: type_of(mma_op),
         a_reg_native: type_of(a_reg_native),
@@ -1251,7 +1251,7 @@ fn multistage_mma[
 @__name(
     t"multistage_gemm_kernel_{c_type}_{a_type}_{b_type}_{transpose_b}",
 )
-fn multistage_gemm_kernel[
+def multistage_gemm_kernel[
     c_type: DType,
     CLT: TensorLayout,
     a_type: DType,
@@ -1296,7 +1296,7 @@ fn multistage_gemm_kernel[
 @__name(
     t"multistage_gemm_kernel_epilogue_fn_{c_type}_{a_type}_{b_type}_{transpose_b}",
 )
-fn multistage_gemm_kernel_epilogue_fn[
+def multistage_gemm_kernel_epilogue_fn[
     c_type: DType,
     CLT: TensorLayout,
     a_type: DType,
@@ -1368,7 +1368,7 @@ fn multistage_gemm_kernel_epilogue_fn[
 @__name(
     t"multistage_gemm_kernel_compute_fn_{c_type}_{a_type}_{b_type}_{transpose_b}",
 )
-fn multistage_gemm_kernel_compute_fn[
+def multistage_gemm_kernel_compute_fn[
     c_type: DType,
     CLT: TensorLayout,
     a_type: DType,
@@ -1436,7 +1436,7 @@ fn multistage_gemm_kernel_compute_fn[
 
 
 @inline(.always)
-fn _multistage_gemm_kernel_impl[
+def _multistage_gemm_kernel_impl[
     EpilogueFnType: ElementwiseEpilogueFn,
     ComputeFnType: ElementwiseComputeFn,
     //,
@@ -1666,7 +1666,7 @@ fn _multistage_gemm_kernel_impl[
     # Stores `vec` at `(m, n)` through the output closure. `alignment` is in
     # bytes.
     @inline(.always)
-    fn store_output[
+    def store_output[
         dtype: DType, width: SIMDLength, //, alignment: Int
     ](m: Int, n: Int, vec: SIMD[dtype, width]) {imm}:
         comptime if has_compute_fn:
@@ -1680,7 +1680,7 @@ fn _multistage_gemm_kernel_impl[
             ](epilogue_fn, (m, n), vec)
 
     @inline(.always)
-    fn apply_epilogue() {imm}:
+    def apply_epilogue() {imm}:
         # This block is identical to the one used for f32 case
         # but putting this in a lambda function leads to test failures
         # TODO: Refactor to remove code duplication
@@ -1729,7 +1729,7 @@ fn _multistage_gemm_kernel_impl[
                             )
 
     @inline(.always)
-    fn store_c_scalar() {imm}:
+    def store_c_scalar() {imm}:
         """Writes C one element at a time, bounded by the real (row, col).
 
         Used for the C tiles the vectorized stores cannot handle: an odd fp32 N
@@ -1924,7 +1924,7 @@ fn _multistage_gemm_kernel_impl[
 @__name(
     t"multistage_gemm_split_k_kernel_{c_type}_{a_type}_{b_type}_{transpose_b}",
 )
-fn multistage_gemm_split_k_kernel[
+def multistage_gemm_split_k_kernel[
     c_type: DType,
     CLT: TensorLayout,
     a_type: DType,

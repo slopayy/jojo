@@ -127,7 +127,7 @@ struct AMDMatmul[
     comptime num_k_mmas = Self.WK // Self.MMA_K
 
     @staticmethod
-    fn make_mma_swizzle() -> Swizzle:
+    def make_mma_swizzle() -> Swizzle:
         """Swizzle for blocked-product SMEM layout (LDS bank conflict avoidance).
 
         The blocked-product layout stores k-tile elements in contiguous blocks.
@@ -155,7 +155,7 @@ struct AMDMatmul[
         t"amd_matmul_{Self.a_type}_{Self.b_type}_{Self.c_type}_BM{Self.BM}_BN{Self.BN}_BK{Self.BK}_WM{Self.WM}_WN{Self.WN}"
     )
     @staticmethod
-    fn run[
+    def run[
         c_layout: TensorLayout,
         a_layout: TensorLayout,
         b_layout: TensorLayout,
@@ -198,7 +198,7 @@ struct AMDMatmul[
         t"amd_matmul_epilogue_fn_{Self.a_type}_{Self.b_type}_{Self.c_type}_BM{Self.BM}_BN{Self.BN}_BK{Self.BK}_WM{Self.WM}_WN{Self.WN}"
     )
     @staticmethod
-    fn run_with_epilogue_fn[
+    def run_with_epilogue_fn[
         c_layout: TensorLayout,
         a_layout: TensorLayout,
         b_layout: TensorLayout,
@@ -244,7 +244,7 @@ struct AMDMatmul[
         t"amd_matmul_compute_fn_{Self.a_type}_{Self.b_type}_{Self.c_type}_BM{Self.BM}_BN{Self.BN}_BK{Self.BK}_WM{Self.WM}_WN{Self.WN}"
     )
     @staticmethod
-    fn run_with_compute_fn[
+    def run_with_compute_fn[
         c_layout: TensorLayout,
         a_layout: TensorLayout,
         b_layout: TensorLayout,
@@ -283,7 +283,7 @@ struct AMDMatmul[
         )
 
     @staticmethod
-    fn run_at_tile[
+    def run_at_tile[
         c_layout: TensorLayout,
         a_layout: TensorLayout,
         b_layout: TensorLayout,
@@ -304,7 +304,7 @@ struct AMDMatmul[
 
     @staticmethod
     @inline(.always)
-    fn _run_at_tile_impl[
+    def _run_at_tile_impl[
         c_layout: TensorLayout,
         a_layout: TensorLayout,
         b_layout: TensorLayout,
@@ -415,7 +415,7 @@ struct AMDMatmul[
         var k_counter = 0
 
         @inline(.always)
-        fn load_tiles_from_dram() {mut k_counter, imm}:
+        def load_tiles_from_dram() {mut k_counter, imm}:
             var a_block = a_blockrow.tile[BM, BK](0, k_counter)
             var b_block = b_blockrow.tile[BN, BK](0, k_counter)
             a_loader.load(a_load_reg, a_block.vectorize[1, simd_width]())
@@ -423,7 +423,7 @@ struct AMDMatmul[
             k_counter += 1
 
         @inline(.always)
-        fn copy_tiles_to_smem() {imm}:
+        def copy_tiles_to_smem() {imm}:
             comptime thread_layout = row_major[
                 load_thread_rows, load_thread_cols
             ]()
@@ -462,7 +462,7 @@ struct AMDMatmul[
         ]()
 
         @inline(.always)
-        fn _bind[entry: ScheduleEntry]() {imm}:
+        def _bind[entry: ScheduleEntry]() {imm}:
             comptime op = DefaultMatmulOps(entry.op.tag)
             comptime match op:
                 case .LOAD_DRAM:

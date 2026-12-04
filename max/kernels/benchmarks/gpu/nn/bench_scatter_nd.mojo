@@ -42,7 +42,7 @@ comptime itype = DType.int64
 
 
 @inline(.never)
-fn run_row_scatter[
+def run_row_scatter[
     dtype: DType, rows: Int, cols: Int, num_idx: Int
 ](mut m: Bench, ctx: DeviceContext) raises:
     var data_dev = ctx.enqueue_create_buffer[dtype](rows * cols)
@@ -64,11 +64,11 @@ fn run_row_scatter[
     var idx_tt = TileTensor(idx_dev, row_major[num_idx, 1]())
 
     @inline(.always)
-    fn bench_func(
+    def bench_func(
         mut b: Bencher,
     ) raises {var data_tt, var out_tt, var upd_tt, var idx_tt, imm}:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext) raises {imm}:
+        def kernel_launch(ctx: DeviceContext) raises {imm}:
             scatter_nd_generator[target="gpu"](
                 data_tt, idx_tt, upd_tt, out_tt, ctx
             )
@@ -99,7 +99,7 @@ fn run_row_scatter[
 
 
 @inline(.never)
-fn run_elem_scatter[
+def run_elem_scatter[
     dtype: DType, rows: Int, cols: Int, num_idx: Int
 ](mut m: Bench, ctx: DeviceContext) raises:
     var data_dev = ctx.enqueue_create_buffer[dtype](rows * cols)
@@ -121,11 +121,11 @@ fn run_elem_scatter[
     var idx_tt = TileTensor(idx_dev, row_major[num_idx, 2]())
 
     @inline(.always)
-    fn bench_func(
+    def bench_func(
         mut b: Bencher,
     ) raises {var data_tt, var out_tt, var upd_tt, var idx_tt, imm}:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext) raises {imm}:
+        def kernel_launch(ctx: DeviceContext) raises {imm}:
             scatter_nd_generator[target="gpu"](
                 data_tt, idx_tt, upd_tt, out_tt, ctx
             )
@@ -155,7 +155,7 @@ fn run_elem_scatter[
     _ = idx_host
 
 
-fn main() raises:
+def main() raises:
     var mode = arg_parse("mode", "row")
     comptime dtype = get_defined_dtype["dtype", .float32]()
     comptime rows = get_defined_int["rows", 131072]()

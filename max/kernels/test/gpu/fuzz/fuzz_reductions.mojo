@@ -109,7 +109,7 @@ comptime IDX_SENTINEL = Scalar[idx_type](-12345)
 comptime NO_WINNER = Scalar[idx_type](-1)
 
 
-fn op_name(op: Int) -> String:
+def op_name(op: Int) -> String:
     if op == OP_MAX:
         return "max"
     if op == OP_MIN:
@@ -133,7 +133,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var op: Int
     var dist: Int
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "rank=",
             self.rank,
@@ -152,7 +152,7 @@ struct CaseSpec(Copyable, Movable, Writable):
         )
 
 
-fn gen_specs(n: Int) raises -> List[CaseSpec]:
+def gen_specs(n: Int) raises -> List[CaseSpec]:
     var specs = List[CaseSpec]()
     for _ in range(n):
         # (rank, reduce_dim) is compile-time in `reduce_*`, so only the four
@@ -206,7 +206,7 @@ fn gen_specs(n: Int) raises -> List[CaseSpec]:
     return specs^
 
 
-fn _reduce_ref(
+def _reduce_ref(
     src: Span[Scalar[rd_type], _],
     ref_vals: Span[mut=True, Scalar[rd_type], _],
     ref_idx: Span[mut=True, Scalar[idx_type], _],
@@ -274,7 +274,7 @@ fn _reduce_ref(
                 ref_idx[row] = idx_min
 
 
-fn _check_arg_outputs(
+def _check_arg_outputs(
     src: Span[Scalar[rd_type], _],
     got: Span[Scalar[idx_type], _],
     ref_vals: Span[Scalar[rd_type], _],
@@ -333,7 +333,7 @@ fn _check_arg_outputs(
                 )
 
 
-fn _run_shaped[
+def _run_shaped[
     nd: Int, dim: Int, dtype: DType = rd_type
 ](
     ctx: DeviceContext,
@@ -380,7 +380,7 @@ fn _run_shaped[
     var out_idx_ptr = out_idx_d.unsafe_ptr()
 
     @inline(.always)
-    fn input_fn[
+    def input_fn[
         width: Int, alignment: Int
     ](coords: Coord) {var in_buf} -> SIMD[dtype, width]:
         var idx = in_buf.layout(coords)
@@ -391,7 +391,7 @@ fn _run_shaped[
         )
 
     @inline(.always)
-    fn output_fn[
+    def output_fn[
         width: SIMDLength
     ](coords: Coord, val: SIMD[dtype, width]) {var out_ptr, var shape}:
         # `Row.emit` zeroes the reduced axis rather than dropping it, so the
@@ -405,7 +405,7 @@ fn _run_shaped[
         )
 
     @inline(.always)
-    fn idx_output_fn[
+    def idx_output_fn[
         width: SIMDLength
     ](coords: Coord, val: SIMD[idx_type, width]) {var out_idx_ptr, var shape}:
         var row = 0
@@ -557,7 +557,7 @@ fn _run_shaped[
     _ = in_buf
 
 
-fn run_one_case(
+def run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False
 ) raises:
     # Clamp the structural fields into the instantiated domain rather than
@@ -591,7 +591,7 @@ fn run_one_case(
         )
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

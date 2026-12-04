@@ -34,7 +34,7 @@ from layout.tensor_core import TensorCore
 from std.utils.index import IndexList
 
 
-fn mma_load_and_multiply[
+def mma_load_and_multiply[
     dst_dtype: DType,
     dtype: DType,
     lhs_layout: TensorLayout,
@@ -145,7 +145,7 @@ fn mma_load_and_multiply[
     _ = c_reg_tile
 
 
-fn mma_write_operand_kernel[
+def mma_write_operand_kernel[
     dst_dtype: DType,
     dtype: DType,
     layout: TensorLayout,
@@ -165,7 +165,7 @@ fn mma_write_operand_kernel[
     mma.store_d(output, thread_reg_tile)
 
 
-fn test_load_and_mma_and_multiply_operands[
+def test_load_and_mma_and_multiply_operands[
     dst_dtype: DType,
     dtype: DType,
     shape: IndexList[3],
@@ -203,7 +203,7 @@ fn test_load_and_mma_and_multiply_operands[
     ctx.synchronize()
 
 
-fn test_write_res_operand[
+def test_write_res_operand[
     dst_dtype: DType, dtype: DType, shape: IndexList[3]
 ](ctx: DeviceContext) raises:
     comptime M = shape[0]
@@ -230,7 +230,7 @@ fn test_write_res_operand[
         print()
 
 
-fn mma_load_and_print_operands_kernel_ldmatrix[
+def mma_load_and_print_operands_kernel_ldmatrix[
     dst_dtype: DType,
     dtype: DType,
     lhs_layout: TensorLayout,
@@ -327,7 +327,7 @@ fn mma_load_and_print_operands_kernel_ldmatrix[
         )
 
 
-fn test_load_operands_ldmatrix[
+def test_load_operands_ldmatrix[
     dst_dtype: DType,
     dtype: DType,
     shape: IndexList[3],

@@ -24,7 +24,7 @@ from builtin_kernels.rowwise_normalization import rms_norm_fused_residual_add
 from std.utils.index import Index, IndexList
 
 
-fn bench_rms_norm_fused_residual_add_gpu[
+def bench_rms_norm_fused_residual_add_gpu[
     rank: Int, //, dtype: DType, shape: IndexList[rank]
 ](ctx: DeviceContext, mut b: Bench, fn_name: String) raises:
     comptime cols = shape[rank - 1]
@@ -73,31 +73,31 @@ fn bench_rms_norm_fused_residual_add_gpu[
     # `Output0Fn` precedes `OutputResidualFn`, the reverse of the deleted
     # `..._gpu` kernel's order.
     @inline(.always)
-    fn input_fn[
+    def input_fn[
         width: Int
     ](coords: Coord) {var data_buf} -> SIMD[dtype, width]:
         return data_buf.load[width=width](coords)
 
     @inline(.always)
-    fn residual_input_fn[
+    def residual_input_fn[
         width: Int
     ](coords: Coord) {var residual_buf} -> SIMD[dtype, width]:
         return residual_buf.load[width=width](coords)
 
     @inline(.always)
-    fn output_fn[
+    def output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) {var output_buf} -> None:
         output_buf.store[alignment=alignment](coords, val)
 
     @inline(.always)
-    fn residual_output_fn[
+    def residual_output_fn[
         width: SIMDLength, alignment: Int
     ](coords: Coord, val: SIMD[dtype, width]) {var residual_output_buf} -> None:
         residual_output_buf.store[alignment=alignment](coords, val)
 
     @inline(.always)
-    fn bench_fn(
+    def bench_fn(
         mut b: Bencher,
     ) raises {
         var gamma1,
@@ -109,7 +109,7 @@ fn bench_rms_norm_fused_residual_add_gpu[
         imm,
     }:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext) raises {imm}:
+        def kernel_launch(ctx: DeviceContext) raises {imm}:
             rms_norm_fused_residual_add[
                 dtype,
                 rank,
@@ -155,7 +155,7 @@ fn bench_rms_norm_fused_residual_add_gpu[
     _ = gamma2_h^
 
 
-fn main() raises:
+def main() raises:
     comptime dtype = get_defined_dtype["dtype", .bfloat16]()
     comptime shape = int_list_to_tuple[get_defined_shape["shape", "1x5376"]()]()
 

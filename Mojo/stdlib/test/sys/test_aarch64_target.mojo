@@ -18,7 +18,7 @@ from std.testing import assert_equal, assert_false, assert_true
 from std.testing import TestSuite
 
 
-fn test_arch_query() raises:
+def test_arch_query() raises:
     assert_true(CompilationTarget.is_arm())
 
     assert_false(CompilationTarget.is_x86())
@@ -30,5 +30,5 @@ fn test_arch_query() raises:
     assert_false(CompilationTarget.has_avx512f())
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

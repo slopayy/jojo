@@ -64,7 +64,7 @@ from std.utils.static_tuple import StaticTuple
 @__llvm_metadata(`nvvm.cluster_dim`=cluster_shape)
 @__llvm_arg_metadata(a_tma_op, `nvvm.grid_constant`)
 @__llvm_arg_metadata(b_tma_op, `nvvm.grid_constant`)
-fn tma_umma_kernel_pair_cta[
+def tma_umma_kernel_pair_cta[
     a_type: DType,
     b_type: DType,
     c_type: DType,
@@ -385,7 +385,7 @@ fn tma_umma_kernel_pair_cta[
                 )
 
 
-fn test_tma_umma_pair_cta[
+def test_tma_umma_pair_cta[
     *,
     ab_type: DType,
     c_type: DType,
@@ -567,7 +567,7 @@ fn test_tma_umma_pair_cta[
             )
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime for dtype in [DType.bfloat16, DType.float8_e4m3fn]:
             comptime for swizzle in [

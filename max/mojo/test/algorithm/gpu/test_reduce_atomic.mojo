@@ -31,11 +31,11 @@ struct FillStrategy(Equatable, ImplicitlyCopyable):
     comptime ZEROS = Self(3)
     comptime ONES = Self(4)
 
-    fn __eq__(self, other: Self) -> Bool:
+    def __eq__(self, other: Self) -> Bool:
         return self.value == other.value
 
 
-fn reduce_add(
+def reduce_add(
     res_add: Pointer[Float32, MutAnyOrigin],
     vec: Pointer[Float32, MutAnyOrigin],
     len_dev: Int32,
@@ -50,7 +50,7 @@ fn reduce_add(
     _ = Atomic.fetch_add(res_add, vec[unsafe_offset=tid])
 
 
-fn reduce_add_via_cas(
+def reduce_add_via_cas(
     res_add: Pointer[Float32, MutAnyOrigin],
     vec: Pointer[Float32, MutAnyOrigin],
     len_dev: Int32,
@@ -71,7 +71,7 @@ fn reduce_add_via_cas(
             return
 
 
-fn reduce_add_via_shared_cas(
+def reduce_add_via_shared_cas(
     res_add: Pointer[Float32, MutAnyOrigin],
     vec: Pointer[Float32, MutAnyOrigin],
     len_dev: Int32,
@@ -102,7 +102,7 @@ fn reduce_add_via_shared_cas(
         _ = Atomic.fetch_add(res_add, shared[unsafe_offset=0])
 
 
-fn reduce_min_max(
+def reduce_min_max(
     res_min: Pointer[Float32, MutAnyOrigin],
     res_max: Pointer[Float32, MutAnyOrigin],
     vec: Pointer[Float32, MutAnyOrigin],
@@ -119,7 +119,7 @@ fn reduce_min_max(
     Atomic.max(res_max, vec[unsafe_offset=tid])
 
 
-fn run_reduce(fill_strategy: FillStrategy, ctx: DeviceContext) raises:
+def run_reduce(fill_strategy: FillStrategy, ctx: DeviceContext) raises:
     comptime BLOCK_SIZE = 32
     comptime n = 1024
     comptime F32 = DType.float32
@@ -212,7 +212,7 @@ fn run_reduce(fill_strategy: FillStrategy, ctx: DeviceContext) raises:
     _ = vec_device
 
 
-fn run_reduce_via_cas(ctx: DeviceContext) raises:
+def run_reduce_via_cas(ctx: DeviceContext) raises:
     # CAS-loop correctness under contention doesn't depend on the data, so
     # (unlike `run_reduce`) this runs once rather than per `FillStrategy`.
     comptime BLOCK_SIZE = 32
@@ -258,7 +258,7 @@ fn run_reduce_via_cas(ctx: DeviceContext) raises:
     _ = vec_device
 
 
-fn test_reduce_atomic() raises:
+def test_reduce_atomic() raises:
     with DeviceContext() as ctx:
         run_reduce(FillStrategy.LINSPACE, ctx)
         run_reduce(FillStrategy.NEG_LINSPACE, ctx)
@@ -268,7 +268,7 @@ fn test_reduce_atomic() raises:
         run_reduce_via_cas(ctx)
 
 
-fn main() raises:
+def main() raises:
     # TODO(MOCO-2556): Use automatic discovery when it can handle global_idx.
     # TestSuite.discover_tests[__functions_in_module()]().run()
     var suite = TestSuite()

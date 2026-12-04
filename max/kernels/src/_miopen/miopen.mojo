@@ -36,20 +36,20 @@ from .utils import _get_dylib_function
 # ===-----------------------------------------------------------------------===#
 
 
-fn miopenCreate(handle: OpaquePointer) raises -> Status:
+def miopenCreate(handle: OpaquePointer) raises -> Status:
     return _get_dylib_function[
         "miopenCreate",
         def(type_of(handle)) thin -> Status,
     ]()(handle)
 
 
-fn miopenDestroy(handle: Handle) raises -> Status:
+def miopenDestroy(handle: Handle) raises -> Status:
     return _get_dylib_function["miopenDestroy", def(Handle) thin -> Status]()(
         handle
     )
 
 
-fn miopenSetStream(handle: Handle, stream: hipStream_t) raises -> Status:
+def miopenSetStream(handle: Handle, stream: hipStream_t) raises -> Status:
     return _get_dylib_function[
         "miopenSetStream",
         def(Handle, hipStream_t) thin -> Status,
@@ -61,7 +61,7 @@ fn miopenSetStream(handle: Handle, stream: hipStream_t) raises -> Status:
 # ===-----------------------------------------------------------------------===#
 
 
-fn miopenCreateTensorDescriptor(
+def miopenCreateTensorDescriptor(
     desc: OpaquePointer,
 ) raises -> Status:
     return _get_dylib_function[
@@ -70,7 +70,7 @@ fn miopenCreateTensorDescriptor(
     ]()(desc)
 
 
-fn miopenDestroyTensorDescriptor(
+def miopenDestroyTensorDescriptor(
     desc: TensorDescriptor,
 ) raises -> Status:
     return _get_dylib_function[
@@ -79,7 +79,7 @@ fn miopenDestroyTensorDescriptor(
     ]()(desc)
 
 
-fn miopenSetTensorDescriptor(
+def miopenSetTensorDescriptor(
     desc: TensorDescriptor,
     dtype: DataType,
     num_dims: Int32,
@@ -100,7 +100,7 @@ fn miopenSetTensorDescriptor(
     ]()(desc, dtype, num_dims, dims, strides)
 
 
-fn miopenSetTensorDescriptorV2(
+def miopenSetTensorDescriptorV2(
     desc: TensorDescriptor,
     dtype: DataType,
     num_dims: Int32,
@@ -121,7 +121,7 @@ fn miopenSetTensorDescriptorV2(
     ]()(desc, dtype, num_dims, dims, strides)
 
 
-fn miopenSetNdTensorDescriptorWithLayout(
+def miopenSetNdTensorDescriptorWithLayout(
     desc: TensorDescriptor,
     layout: TensorLayout,
     dtype: DataType,
@@ -140,7 +140,7 @@ fn miopenSetNdTensorDescriptorWithLayout(
     ]()(desc, layout, dtype, num_dims, dims)
 
 
-fn miopenSet4dTensorDescriptorEx(
+def miopenSet4dTensorDescriptorEx(
     desc: TensorDescriptor,
     dtype: DataType,
     n: Int32,
@@ -175,7 +175,7 @@ fn miopenSet4dTensorDescriptorEx(
 # ===-----------------------------------------------------------------------===#
 
 
-fn miopenCreateConvolutionDescriptor(
+def miopenCreateConvolutionDescriptor(
     desc: OpaquePointer,
 ) raises -> Status:
     return _get_dylib_function[
@@ -184,7 +184,7 @@ fn miopenCreateConvolutionDescriptor(
     ]()(desc)
 
 
-fn miopenDestroyConvolutionDescriptor(
+def miopenDestroyConvolutionDescriptor(
     desc: ConvolutionDescriptor,
 ) raises -> Status:
     return _get_dylib_function[
@@ -193,7 +193,7 @@ fn miopenDestroyConvolutionDescriptor(
     ]()(desc)
 
 
-fn miopenInitConvolutionNdDescriptor(
+def miopenInitConvolutionNdDescriptor(
     desc: ConvolutionDescriptor,
     spatial_dim: Int32,
     pad: UnsafePointer[Int32, ImmutAnyOrigin],
@@ -214,7 +214,7 @@ fn miopenInitConvolutionNdDescriptor(
     ]()(desc, spatial_dim, pad, stride, dilation, mode)
 
 
-fn miopenSetConvolutionGroupCount(
+def miopenSetConvolutionGroupCount(
     desc: ConvolutionDescriptor,
     group_count: Int32,
 ) raises -> Status:
@@ -229,7 +229,7 @@ fn miopenSetConvolutionGroupCount(
 # ===-----------------------------------------------------------------------===#
 
 
-fn miopenConvolutionForwardGetWorkSpaceSize(
+def miopenConvolutionForwardGetWorkSpaceSize(
     handle: Handle,
     w_desc: TensorDescriptor,
     x_desc: TensorDescriptor,
@@ -250,7 +250,7 @@ fn miopenConvolutionForwardGetWorkSpaceSize(
     ]()(handle, w_desc, x_desc, conv_desc, y_desc, workspace_size)
 
 
-fn miopenFindConvolutionForwardAlgorithm(
+def miopenFindConvolutionForwardAlgorithm(
     handle: Handle,
     x_desc: TensorDescriptor,
     x: OpaquePointer,
@@ -302,7 +302,7 @@ fn miopenFindConvolutionForwardAlgorithm(
     )
 
 
-fn miopenConvolutionForward(
+def miopenConvolutionForward(
     handle: Handle,
     alpha: UnsafePointer[Float32, ImmutAnyOrigin],
     x_desc: TensorDescriptor,
@@ -356,7 +356,7 @@ fn miopenConvolutionForward(
 # ===-----------------------------------------------------------------------===#
 
 
-fn miopenConvolutionForwardGetSolutionCount(
+def miopenConvolutionForwardGetSolutionCount(
     handle: Handle,
     w_desc: TensorDescriptor,
     x_desc: TensorDescriptor,
@@ -377,7 +377,7 @@ fn miopenConvolutionForwardGetSolutionCount(
     ]()(handle, w_desc, x_desc, conv_desc, y_desc, solution_count)
 
 
-fn miopenConvolutionForwardGetSolution(
+def miopenConvolutionForwardGetSolution(
     handle: Handle,
     w_desc: TensorDescriptor,
     x_desc: TensorDescriptor,
@@ -411,7 +411,7 @@ fn miopenConvolutionForwardGetSolution(
     )
 
 
-fn miopenConvolutionForwardCompileSolution(
+def miopenConvolutionForwardCompileSolution(
     handle: Handle,
     w_desc: TensorDescriptor,
     x_desc: TensorDescriptor,
@@ -432,7 +432,7 @@ fn miopenConvolutionForwardCompileSolution(
     ]()(handle, w_desc, x_desc, conv_desc, y_desc, solution_id)
 
 
-fn miopenConvolutionForwardImmediate(
+def miopenConvolutionForwardImmediate(
     handle: Handle,
     w_desc: TensorDescriptor,
     w: OpaquePointer,
@@ -480,7 +480,7 @@ fn miopenConvolutionForwardImmediate(
 # ===-----------------------------------------------------------------------===#
 
 
-fn miopenCreateConvProblem(
+def miopenCreateConvProblem(
     problem: OpaquePointer,
     conv_desc: ConvolutionDescriptor,
     direction: ProblemDirection,
@@ -495,7 +495,7 @@ fn miopenCreateConvProblem(
     ]()(problem, conv_desc, direction)
 
 
-fn miopenDestroyProblem(
+def miopenDestroyProblem(
     problem: Problem,
 ) raises -> Status:
     return _get_dylib_function[
@@ -504,7 +504,7 @@ fn miopenDestroyProblem(
     ]()(problem)
 
 
-fn miopenSetProblemTensorDescriptor(
+def miopenSetProblemTensorDescriptor(
     problem: Problem,
     id: TensorArgumentId,
     desc: TensorDescriptor,
@@ -519,7 +519,7 @@ fn miopenSetProblemTensorDescriptor(
     ]()(problem, id, desc)
 
 
-fn miopenCreateFindOptions(
+def miopenCreateFindOptions(
     options: OpaquePointer,
 ) raises -> Status:
     return _get_dylib_function[
@@ -528,7 +528,7 @@ fn miopenCreateFindOptions(
     ]()(options)
 
 
-fn miopenDestroyFindOptions(
+def miopenDestroyFindOptions(
     options: FindOptions,
 ) raises -> Status:
     return _get_dylib_function[
@@ -537,7 +537,7 @@ fn miopenDestroyFindOptions(
     ]()(options)
 
 
-fn miopenSetFindOptionPreallocatedWorkspace(
+def miopenSetFindOptionPreallocatedWorkspace(
     options: FindOptions,
     workspace: OpaquePointer,
     workspace_size: UInt64,
@@ -552,7 +552,7 @@ fn miopenSetFindOptionPreallocatedWorkspace(
     ]()(options, workspace, workspace_size)
 
 
-fn miopenFindSolutions(
+def miopenFindSolutions(
     handle: Handle,
     problem: Problem,
     options: FindOptions,
@@ -573,7 +573,7 @@ fn miopenFindSolutions(
     ]()(handle, problem, options, solutions, num_solutions, max_solutions)
 
 
-fn miopenGetSolutionWorkspaceSize(
+def miopenGetSolutionWorkspaceSize(
     solution: Solution,
     workspace_size: OpaquePointer,
 ) raises -> Status:
@@ -583,7 +583,7 @@ fn miopenGetSolutionWorkspaceSize(
     ]()(solution, workspace_size)
 
 
-fn miopenRunSolution(
+def miopenRunSolution(
     handle: Handle,
     solution: Solution,
     num_inputs: UInt64,
@@ -604,7 +604,7 @@ fn miopenRunSolution(
     ]()(handle, solution, num_inputs, tensor_args, workspace, workspace_size)
 
 
-fn miopenDestroySolution(
+def miopenDestroySolution(
     solution: Solution,
 ) raises -> Status:
     return _get_dylib_function[

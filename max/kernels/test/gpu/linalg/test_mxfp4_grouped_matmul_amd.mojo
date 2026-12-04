@@ -38,7 +38,7 @@ from linalg.matmul.gpu.amd import (
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_mxfp4_grouped_matmul[
+def test_mxfp4_grouped_matmul[
     num_experts: Int, N: Int, K: Int
 ](
     num_active_experts: Int,
@@ -251,7 +251,7 @@ fn test_mxfp4_grouped_matmul[
     _ = c_ref_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         print("===> MXFP4 grouped matmul (native CDNA4 MFMA)")
 

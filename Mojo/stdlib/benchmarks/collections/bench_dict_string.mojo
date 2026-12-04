@@ -36,7 +36,7 @@ from std.testing import assert_equal
 # ===-----------------------------------------------------------------------===#
 # Benchmark Data
 # ===-----------------------------------------------------------------------===#
-fn make_small_keys(filename: String = "UN_charter_EN.txt") -> List[String]:
+def make_small_keys(filename: String = "UN_charter_EN.txt") -> List[String]:
     """Make a `String` made of items in the `./data` directory.
 
     Args:
@@ -56,7 +56,7 @@ fn make_small_keys(filename: String = "UN_charter_EN.txt") -> List[String]:
 # ===-----------------------------------------------------------------------===#
 # Long Key Data
 # ===-----------------------------------------------------------------------===#
-fn make_long_keys(filename: String = "UN_charter_EN.txt") -> List[String]:
+def make_long_keys(filename: String = "UN_charter_EN.txt") -> List[String]:
     """Make a `String` made of items in the `./data` directory.
 
     Args:
@@ -87,7 +87,7 @@ struct KeysContainer[KeyEndType: DType = .uint32](ImplicitlyCopyable, Sized):
     var count: Int
     var capacity: Int
 
-    fn __init__(out self, capacity: Int):
+    def __init__(out self, capacity: Int):
         comptime assert (
             Self.KeyEndType == .uint8
             or Self.KeyEndType == .uint16
@@ -102,7 +102,7 @@ struct KeysContainer[KeyEndType: DType = .uint32](ImplicitlyCopyable, Sized):
         self.count = 0
         self.capacity = capacity
 
-    fn __init__(out self, *, copy: Self):
+    def __init__(out self, *, copy: Self):
         self.allocated_bytes = copy.allocated_bytes
         self.count = copy.count
         self.capacity = copy.capacity
@@ -115,7 +115,7 @@ struct KeysContainer[KeyEndType: DType = .uint32](ImplicitlyCopyable, Sized):
             dest=self.keys_end, src=copy.keys_end, count=self.capacity
         )
 
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         dealloc(
             Allocation(
                 unsafe_owned_ptr=self.keys,
@@ -129,7 +129,7 @@ struct KeysContainer[KeyEndType: DType = .uint32](ImplicitlyCopyable, Sized):
         )
 
     @inline(.always)
-    fn add(mut self, key: StringSlice):
+    def add(mut self, key: StringSlice):
         var prev_end = (
             0 if self.count
             == 0 else self.keys_end[unsafe_offset=self.count - 1]
@@ -181,7 +181,7 @@ struct KeysContainer[KeyEndType: DType = .uint32](ImplicitlyCopyable, Sized):
         self.count = count
 
     @inline(.always)
-    fn get(self, index: Int) -> StringSlice[ImmOrigin(origin_of(self))]:
+    def get(self, index: Int) -> StringSlice[ImmOrigin(origin_of(self))]:
         var keys_ptr = self.keys.as_imm().unsafe_origin_cast[origin_of(self)]()
         if index < 0 or index >= self.count:
             return StringSlice(
@@ -198,26 +198,26 @@ struct KeysContainer[KeyEndType: DType = .uint32](ImplicitlyCopyable, Sized):
         )
 
     @inline(.always)
-    fn clear(mut self):
+    def clear(mut self):
         self.count = 0
 
     @inline(.always)
-    fn __getitem__(
+    def __getitem__(
         self, index: Int
     ) -> StringSlice[ImmOrigin(origin_of(self))]:
         return self.get(index)
 
     @inline(.always)
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         return self.count
 
-    fn keys_vec(self, out result: List[StringSlice[origin_of(self)]]):
+    def keys_vec(self, out result: List[StringSlice[origin_of(self)]]):
         var keys = type_of(result)(capacity=self.count)
         for i in range(self.count):
             keys.append(self[i])
         return keys^
 
-    fn print_keys(self):
+    def print_keys(self):
         print("(" + String(self.count) + ")[", end="")
         for i in range(self.count):
             var end = ", " if i < self.count - 1 else ""
@@ -240,7 +240,7 @@ struct StringDict[
     var count: Int
     var capacity: Int
 
-    fn __init__(out self, capacity: Int = 16):
+    def __init__(out self, capacity: Int = 16):
         comptime assert (
             Self.KeyCountType == .uint8
             or Self.KeyCountType == .uint16
@@ -279,7 +279,7 @@ struct StringDict[
         else:
             self.deleted_mask = alloc[UInt8]({count = 0}).unsafe_leak()
 
-    fn __init__(out self, *, copy: Self):
+    def __init__(out self, *, copy: Self):
         self.count = copy.count
         self.capacity = copy.capacity
         self.keys = copy.keys
@@ -317,7 +317,7 @@ struct StringDict[
         else:
             self.deleted_mask = type_of(self.deleted_mask).unsafe_dangling()
 
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         dealloc(
             Allocation(
                 unsafe_owned_ptr=self.slot_to_index,
@@ -339,14 +339,14 @@ struct StringDict[
                 )
             )
 
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         return self.count
 
     @inline(.always)
-    fn __contains__(self, key: StringSlice) -> Bool:
+    def __contains__(self, key: StringSlice) -> Bool:
         return self._find_key_index(key) != 0
 
-    fn put(mut self, key: StringSlice, value: Self.V):
+    def put(mut self, key: StringSlice, value: Self.V):
         if self.count >= self.capacity - (self.capacity >> 3):
             self._rehash()
 
@@ -395,7 +395,7 @@ struct StringDict[
             slot = (slot + 1) & modulo_mask
 
     @inline(.always)
-    fn _is_deleted(self, index: Int) -> Bool:
+    def _is_deleted(self, index: Int) -> Bool:
         var offset = index >> 3
         var bit_index = index & 7
         return (
@@ -405,7 +405,7 @@ struct StringDict[
         )
 
     @inline(.always)
-    fn _deleted(self, index: Int):
+    def _deleted(self, index: Int):
         var offset = index >> 3
         var bit_index = index & 7
         var p = self.deleted_mask.unsafe_offset(offset)
@@ -413,7 +413,7 @@ struct StringDict[
         p.unsafe_store(mask | UInt8((1 << bit_index)))
 
     @inline(.always)
-    fn _not_deleted(self, index: Int):
+    def _not_deleted(self, index: Int):
         var offset = index >> 3
         var bit_index = index & 7
         var p = self.deleted_mask.unsafe_offset(offset)
@@ -421,7 +421,7 @@ struct StringDict[
         p.unsafe_store(mask & UInt8(~(1 << bit_index)))
 
     @inline(.always)
-    fn _rehash(mut self):
+    def _rehash(mut self):
         var old_slot_to_index = self.slot_to_index
         var old_capacity = self.capacity
         self.capacity <<= 1
@@ -503,7 +503,7 @@ struct StringDict[
             )
         )
 
-    fn get(self, key: StringSlice, default: Self.V) -> Self.V:
+    def get(self, key: StringSlice, default: Self.V) -> Self.V:
         var key_index = self._find_key_index(key)
         if key_index == 0:
             return default.copy()
@@ -513,7 +513,7 @@ struct StringDict[
                 return default.copy()
         return self.values[key_index - 1].copy()
 
-    fn delete(mut self, key: StringSlice):
+    def delete(mut self, key: StringSlice):
         comptime if not Self.destructive:
             return
 
@@ -524,7 +524,7 @@ struct StringDict[
             self.count -= 1
         self._deleted(key_index - 1)
 
-    fn upsert(
+    def upsert(
         mut self,
         key: StringSlice,
         update: def(value: Optional[Self.V]) thin -> Self.V,
@@ -545,7 +545,7 @@ struct StringDict[
 
             self.values[key_index] = update(self.values[key_index].copy())
 
-    fn clear(mut self):
+    def clear(mut self):
         self.values.clear()
         self.keys.clear()
         unsafe_memset_zero(self.slot_to_index, self.capacity)
@@ -555,7 +555,7 @@ struct StringDict[
         self.count = 0
 
     @inline(.always)
-    fn _find_key_index(self, key: StringSlice) -> Int:
+    def _find_key_index(self, key: StringSlice) -> Int:
         var key_hash = hash(key).cast[Self.KeyCountType]()
         var modulo_mask = self.capacity - 1
 
@@ -582,11 +582,11 @@ struct StringDict[
 # ===-----------------------------------------------------------------------===#
 # Benchmark Dict init
 # ===-----------------------------------------------------------------------===#
-fn bench_dict_init_with_short_keys[file_name: String](mut b: Bencher) raises:
+def bench_dict_init_with_short_keys[file_name: String](mut b: Bencher) raises:
     var keys = make_small_keys(file_name)
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         var d = Dict[String, Int]()
         for i, key in enumerate(keys):
             d[key] = i
@@ -595,11 +595,11 @@ fn bench_dict_init_with_short_keys[file_name: String](mut b: Bencher) raises:
     b.iter(call_fn)
 
 
-fn bench_dict_init_with_long_keys[file_name: String](mut b: Bencher) raises:
+def bench_dict_init_with_long_keys[file_name: String](mut b: Bencher) raises:
     var keys = make_long_keys(file_name)
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         var d = Dict[String, Int, default_hasher]()
         for i, key in enumerate(keys):
             d[key] = i
@@ -611,13 +611,13 @@ fn bench_dict_init_with_long_keys[file_name: String](mut b: Bencher) raises:
 # ===-----------------------------------------------------------------------===#
 # Benchmark StringDict init
 # ===-----------------------------------------------------------------------===#
-fn bench_string_dict_init_with_short_keys[
+def bench_string_dict_init_with_short_keys[
     file_name: String
 ](mut b: Bencher) raises:
     var keys = make_small_keys(file_name)
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         var d = StringDict[Int]()
         for i, key in enumerate(keys):
             d.put(key, i)
@@ -626,13 +626,13 @@ fn bench_string_dict_init_with_short_keys[
     b.iter(call_fn)
 
 
-fn bench_string_dict_init_with_long_keys[
+def bench_string_dict_init_with_long_keys[
     file_name: String
 ](mut b: Bencher) raises:
     var keys = make_long_keys(file_name)
 
     @inline(.always)
-    fn call_fn() {imm}:
+    def call_fn() {imm}:
         var d = StringDict[Int]()
         for i, key in enumerate(keys):
             d.put(key, i)
@@ -646,7 +646,7 @@ fn bench_string_dict_init_with_long_keys[
 # ===-----------------------------------------------------------------------===#
 
 
-fn validate_dicts(
+def validate_dicts(
     file_name: String = "UN_charter_EN.txt", small_keys: Bool = True
 ) raises:
     var keys = make_small_keys(file_name) if small_keys else make_long_keys(
@@ -673,7 +673,7 @@ fn validate_dicts(
 # ===-----------------------------------------------------------------------===#
 # Benchmark Main
 # ===-----------------------------------------------------------------------===#
-fn main() raises:
+def main() raises:
     validate_dicts("UN_charter_EN.txt", small_keys=True)
     validate_dicts("UN_charter_EN.txt", small_keys=False)
     validate_dicts("UN_charter_AR.txt", small_keys=True)

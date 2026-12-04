@@ -47,7 +47,7 @@ from layout.tile_layout import Layout as TTLayout
 from std.testing import assert_equal, TestSuite
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()
 
 
@@ -73,7 +73,7 @@ fn main() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn _legacy_vec_output_layout[
+def _legacy_vec_output_layout[
     num_row_blocks_per_mma: Int,
     num_m_mmas: Int,
     num_n_mmas: Int,
@@ -136,7 +136,7 @@ comptime _TTVecOutputLayout[
 ]
 
 
-fn _tt_vec_output_layout[
+def _tt_vec_output_layout[
     num_row_blocks_per_mma: Int,
     num_m_mmas: Int,
     num_n_mmas: Int,
@@ -179,7 +179,7 @@ fn _tt_vec_output_layout[
 # ===----------------------------------------------------------------------=== #
 
 
-fn _assert_crd2idx_parity[
+def _assert_crd2idx_parity[
     num_row_blocks_per_mma: Int,
     num_m_mmas: Int,
     num_n_mmas: Int,
@@ -241,7 +241,7 @@ fn _assert_crd2idx_parity[
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_mha_default_p_frag_size_16() raises:
+def test_mha_default_p_frag_size_16() raises:
     _assert_crd2idx_parity[
         num_row_blocks_per_mma=2,
         num_m_mmas=1,
@@ -251,7 +251,7 @@ fn test_mha_default_p_frag_size_16() raises:
     ]()
 
 
-fn test_mha_default_p_frag_size_8() raises:
+def test_mha_default_p_frag_size_8() raises:
     _assert_crd2idx_parity[
         num_row_blocks_per_mma=2,
         num_m_mmas=1,
@@ -261,7 +261,7 @@ fn test_mha_default_p_frag_size_8() raises:
     ]()
 
 
-fn test_mha_default_p_frag_size_32() raises:
+def test_mha_default_p_frag_size_32() raises:
     _assert_crd2idx_parity[
         num_row_blocks_per_mma=2,
         num_m_mmas=1,
@@ -271,7 +271,7 @@ fn test_mha_default_p_frag_size_32() raises:
     ]()
 
 
-fn test_mha_default_o_frag_size_64() raises:
+def test_mha_default_o_frag_size_64() raises:
     # o_frag_size differs from p_frag_size in general (MMA_N1 != MMA_N0); the
     # layout formula is identical, only frag_size changes.
     _assert_crd2idx_parity[
@@ -289,7 +289,7 @@ fn test_mha_default_o_frag_size_64() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_mha_multi_mma_2x2_frag_size_16() raises:
+def test_mha_multi_mma_2x2_frag_size_16() raises:
     _assert_crd2idx_parity[
         num_row_blocks_per_mma=2,
         num_m_mmas=2,
@@ -299,7 +299,7 @@ fn test_mha_multi_mma_2x2_frag_size_16() raises:
     ]()
 
 
-fn test_mha_multi_mma_2x2_frag_size_32() raises:
+def test_mha_multi_mma_2x2_frag_size_32() raises:
     _assert_crd2idx_parity[
         num_row_blocks_per_mma=2,
         num_m_mmas=2,
@@ -309,7 +309,7 @@ fn test_mha_multi_mma_2x2_frag_size_32() raises:
     ]()
 
 
-fn test_mha_multi_mma_2x1_frag_size_16() raises:
+def test_mha_multi_mma_2x1_frag_size_16() raises:
     # Asymmetric: num_m_mmas=2, num_n_mmas=1.
     _assert_crd2idx_parity[
         num_row_blocks_per_mma=2,
@@ -320,7 +320,7 @@ fn test_mha_multi_mma_2x1_frag_size_16() raises:
     ]()
 
 
-fn test_mha_multi_mma_1x2_frag_size_16() raises:
+def test_mha_multi_mma_1x2_frag_size_16() raises:
     # Asymmetric: num_m_mmas=1, num_n_mmas=2.
     _assert_crd2idx_parity[
         num_row_blocks_per_mma=2,
@@ -331,7 +331,7 @@ fn test_mha_multi_mma_1x2_frag_size_16() raises:
     ]()
 
 
-fn test_mha_multi_mma_2x2_o_frag_size_64() raises:
+def test_mha_multi_mma_2x2_o_frag_size_64() raises:
     # The o-fragment at a multi-MMA shape (deeper split-K configs).
     _assert_crd2idx_parity[
         num_row_blocks_per_mma=2,

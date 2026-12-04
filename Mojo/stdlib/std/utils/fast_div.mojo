@@ -46,7 +46,7 @@ struct FastDiv[dtype: DType](TrivialRegisterPassable, Writable):
     var _log2_shift: UInt8
 
     @inline(.always)
-    fn __init__(out self, divisor: Int = 1):
+    def __init__(out self, divisor: Int = 1):
         """Initializes FastDiv with the divisor.
 
         Constraints:
@@ -93,7 +93,7 @@ struct FastDiv[dtype: DType](TrivialRegisterPassable, Writable):
             self._sh2 = 0
 
     @inline(.always)
-    fn __rdiv__(self, other: Scalar[Self.uint_type]) -> Scalar[Self.uint_type]:
+    def __rdiv__(self, other: Scalar[Self.uint_type]) -> Scalar[Self.uint_type]:
         """Divides the other scalar by the divisor.
 
         Args:
@@ -105,7 +105,7 @@ struct FastDiv[dtype: DType](TrivialRegisterPassable, Writable):
         return other / self
 
     @inline(.always)
-    fn __rtruediv__(
+    def __rtruediv__(
         self, other: Scalar[Self.uint_type]
     ) -> Scalar[Self.uint_type]:
         """Divides the other scalar by the divisor (true division).
@@ -140,7 +140,7 @@ struct FastDiv[dtype: DType](TrivialRegisterPassable, Writable):
             ) >> self._sh2.cast[Self.uint_type]()
 
     @inline(.always)
-    fn __rmod__(self, other: Scalar[Self.uint_type]) -> Scalar[Self.uint_type]:
+    def __rmod__(self, other: Scalar[Self.uint_type]) -> Scalar[Self.uint_type]:
         """Computes the remainder of division.
 
         Args:
@@ -153,7 +153,7 @@ struct FastDiv[dtype: DType](TrivialRegisterPassable, Writable):
         return other - (q * self._div)
 
     @inline(.always)
-    fn __divmod__(
+    def __divmod__(
         self, other: Scalar[Self.uint_type]
     ) -> Tuple[Scalar[Self.uint_type], Scalar[Self.uint_type]]:
         """Computes both quotient and remainder.
@@ -168,7 +168,7 @@ struct FastDiv[dtype: DType](TrivialRegisterPassable, Writable):
         return q, (other - (q * self._div))
 
     @inline(.never)
-    fn write_to[W: Writer](self, mut writer: W):
+    def write_to[W: Writer](self, mut writer: W):
         """Writes the FastDiv parameters to a writer.
 
         Parameters:

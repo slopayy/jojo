@@ -24,14 +24,14 @@ from nn.indexer_candidates import (
 )
 
 
-fn _host(ctx: DeviceContext, size: Int) raises -> HostBuffer[.int32]:
+def _host(ctx: DeviceContext, size: Int) raises -> HostBuffer[.int32]:
     var buffer = ctx.enqueue_create_host_buffer[.int32](size)
     for i in range(size):
         buffer[i] = Int32.MIN
     return buffer^
 
 
-fn _upload(
+def _upload(
     ctx: DeviceContext, host: HostBuffer[.int32]
 ) raises -> DeviceBuffer[.int32]:
     var buffer = ctx.enqueue_create_buffer[.int32](len(host))
@@ -39,7 +39,7 @@ fn _upload(
     return buffer^
 
 
-fn _compare(
+def _compare(
     ctx: DeviceContext,
     actual: DeviceBuffer[.int32],
     expected: HostBuffer[.int32],
@@ -51,7 +51,7 @@ fn _compare(
         assert_equal(host[i], expected[i], String("offset=", i))
 
 
-fn _case[
+def _case[
     candidates: Int, ratio: Int, block_kv: Int
 ](ctx: DeviceContext, rows: Int, seed: Int) raises:
     comptime size = candidates * ratio
@@ -158,7 +158,7 @@ fn _case[
     _compare(ctx, d_remap, expected_remap)
 
 
-fn main() raises:
+def main() raises:
     var ctx = DeviceContext()
     comptime for ci in range(3):
         comptime candidates = 8 if ci == 0 else (128 if ci == 1 else 2048)

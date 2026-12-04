@@ -27,7 +27,7 @@ from .tensor_engine import DefaultEngine
 
 
 @inline(.nodebug)
-fn _get_worker_idx[thread_scope: ThreadScope]() -> Int:
+def _get_worker_idx[thread_scope: ThreadScope]() -> Int:
     """Returns the worker index for the current thread scope.
 
     Returns the index of the current worker (thread) based on the specified
@@ -71,7 +71,7 @@ trait TileCopier:
     comptime dst_address_space: AddressSpace
     """Destination `AddressSpace` the copier writes to."""
 
-    fn copy(
+    def copy(
         self,
         dst: TileTensor[mut=True, address_space=Self.dst_address_space, ...],
         src: TileTensor[address_space=Self.src_address_space, ...],
@@ -109,7 +109,7 @@ trait AsyncTileCopier:
     comptime dst_address_space: AddressSpace
     """Destination `AddressSpace` the copier writes to."""
 
-    fn copy(
+    def copy(
         self,
         dst: TileTensor[mut=True, address_space=Self.dst_address_space, ...],
         src: TileTensor[address_space=Self.src_address_space, ...],
@@ -153,7 +153,7 @@ struct GenericToSharedTileCopier[
     """Destination `AddressSpace` this copier writes to."""
 
     @inline(.nodebug)
-    fn copy(
+    def copy(
         self,
         dst: TileTensor[mut=True, address_space=Self.dst_address_space, ...],
         src: TileTensor[address_space=Self.src_address_space, ...],
@@ -219,7 +219,7 @@ struct SharedToGenericTileCopier[
     """Destination `AddressSpace` this copier writes to."""
 
     @inline(.nodebug)
-    fn copy(
+    def copy(
         self,
         dst: TileTensor[mut=True, address_space=Self.dst_address_space, ...],
         src: TileTensor[address_space=Self.src_address_space, ...],
@@ -237,7 +237,7 @@ struct SharedToGenericTileCopier[
         self.copy_bounded(dst, src, None)
 
     @inline(.nodebug)
-    fn copy_bounded(
+    def copy_bounded(
         self,
         dst: TileTensor[mut=True, address_space=Self.dst_address_space, ...],
         src: TileTensor[address_space=Self.src_address_space, ...],
@@ -390,7 +390,7 @@ struct GenericToLocalTileCopier[
     """Destination `AddressSpace` this copier writes to."""
 
     @inline(.nodebug)
-    fn copy(
+    def copy(
         self,
         dst: TileTensor[mut=True, address_space=Self.dst_address_space, ...],
         src: TileTensor[address_space=Self.src_address_space, ...],
@@ -442,7 +442,7 @@ struct LocalToGenericTileCopier[
     """Destination `AddressSpace` this copier writes to."""
 
     @inline(.nodebug)
-    fn copy(
+    def copy(
         self,
         dst: TileTensor[mut=True, address_space=Self.dst_address_space, ...],
         src: TileTensor[address_space=Self.src_address_space, ...],
@@ -496,7 +496,7 @@ struct SharedToLocalTileCopier[
     """Destination `AddressSpace` this copier writes to."""
 
     @inline(.nodebug)
-    fn copy(
+    def copy(
         self,
         dst: TileTensor[mut=True, address_space=Self.dst_address_space, ...],
         src: TileTensor[address_space=Self.src_address_space, ...],
@@ -548,7 +548,7 @@ struct LocalToSharedTileCopier[
     """Destination `AddressSpace` this copier writes to."""
 
     @inline(.nodebug)
-    fn copy(
+    def copy(
         self,
         dst: TileTensor[mut=True, address_space=Self.dst_address_space, ...],
         src: TileTensor[address_space=Self.src_address_space, ...],
@@ -666,7 +666,7 @@ struct GenericToSharedAsyncTileCopier[
     """Destination `AddressSpace` this copier writes to."""
 
     @inline(.nodebug)
-    fn copy(
+    def copy(
         self,
         dst: TileTensor[mut=True, address_space=Self.dst_address_space, ...],
         src: TileTensor[address_space=Self.src_address_space, ...],
@@ -688,7 +688,7 @@ struct GenericToSharedAsyncTileCopier[
         self.copy_bounded(dst, src, None)
 
     @inline(.nodebug)
-    fn copy_bounded(
+    def copy_bounded(
         self,
         dst: TileTensor[mut=True, address_space=Self.dst_address_space, ...],
         src: TileTensor[address_space=Self.src_address_space, ...],
@@ -790,7 +790,7 @@ struct GenericToSharedAsyncTileCopier[
 
 
 @inline(.nodebug)
-fn copy_dram_to_sram[
+def copy_dram_to_sram[
     thread_layout: Layout,
     *,
     swizzle: Optional[Swizzle] = None,
@@ -826,7 +826,7 @@ fn copy_dram_to_sram[
 
 
 @inline(.nodebug)
-fn copy_sram_to_dram[
+def copy_sram_to_dram[
     thread_layout: Layout,
     *,
     swizzle: Optional[Swizzle] = None,
@@ -870,7 +870,7 @@ fn copy_sram_to_dram[
 
 
 @inline(.nodebug)
-fn copy_local_to_dram[
+def copy_local_to_dram[
     thread_layout: Layout,
     *,
     num_threads: Int = thread_layout.size(),
@@ -903,7 +903,7 @@ fn copy_local_to_dram[
 
 
 @inline(.nodebug)
-fn copy_local_to_dram[
+def copy_local_to_dram[
     thread_layout: Layout,
     *,
     num_threads: Int = thread_layout.size(),
@@ -988,7 +988,7 @@ fn copy_local_to_dram[
 
 
 @inline(.nodebug)
-fn copy_dram_to_local[
+def copy_dram_to_local[
     thread_layout: Layout,
     *,
     num_threads: Int = thread_layout.size(),
@@ -1021,7 +1021,7 @@ fn copy_dram_to_local[
 
 
 @inline(.nodebug)
-fn copy_local_to_shared[
+def copy_local_to_shared[
     thread_layout: Layout,
     *,
     swizzle: Optional[Swizzle] = None,
@@ -1059,7 +1059,7 @@ fn copy_local_to_shared[
 
 
 @inline(.nodebug)
-fn copy_sram_to_local[
+def copy_sram_to_local[
     thread_layout: Layout,
     *,
     thread_scope: ThreadScope = ThreadScope.BLOCK,
@@ -1088,7 +1088,7 @@ fn copy_sram_to_local[
 
 
 @inline(.nodebug)
-fn copy_dram_to_sram_async[
+def copy_dram_to_sram_async[
     thread_layout: Layout,
     *,
     swizzle: Optional[Swizzle] = None,

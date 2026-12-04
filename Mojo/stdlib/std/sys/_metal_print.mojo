@@ -35,7 +35,7 @@ comptime _CHUNK_SIZE = 64
 
 
 @inline(.always)
-fn _metal_os_log_chunk(data: Pointer[UInt8, MutUntrackedOrigin]):
+def _metal_os_log_chunk(data: Pointer[UInt8, MutUntrackedOrigin]):
     """Emit a single 64-byte chunk via the os_log sentinel.
 
     The compiler's InstructionRewrite pass replaces this sentinel call
@@ -48,7 +48,7 @@ fn _metal_os_log_chunk(data: Pointer[UInt8, MutUntrackedOrigin]):
 
 
 @inline(.always)
-fn _metal_print_write(text: StringSlice[_]):
+def _metal_print_write(text: StringSlice[_]):
     """Write bytes to Metal GPU output via os_log chunking.
 
     Splits the input into 64-byte chunks, zero-pads each chunk,

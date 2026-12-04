@@ -38,7 +38,7 @@ comptime _PY_C_CONTIGUOUS = "C_CONTIGUOUS"
 comptime _PY_WRITEABLE = "WRITEABLE"
 
 
-fn _numpy_dtype_name[dtype: DType]() -> Optional[StaticString]:
+def _numpy_dtype_name[dtype: DType]() -> Optional[StaticString]:
     """Returns the NumPy dtype string for `dtype`, or `None` if unsupported."""
     match dtype:
         case .int8:
@@ -67,7 +67,7 @@ fn _numpy_dtype_name[dtype: DType]() -> Optional[StaticString]:
             return None
 
 
-fn _is_numpy_dtype[dtype: DType]() -> Bool:
+def _is_numpy_dtype[dtype: DType]() -> Bool:
     """Reports whether `dtype` maps to a supported NumPy dtype."""
     return _numpy_dtype_name[dtype]() is not None
 
@@ -77,7 +77,7 @@ fn _is_numpy_dtype[dtype: DType]() -> Bool:
 # ===----------------------------------------------------------------------=== #
 
 
-fn copy_to_numpy_array[
+def copy_to_numpy_array[
     dtype: DType, origin: Origin
 ](data: Span[Scalar[dtype], origin]) raises -> PythonObject:
     """Builds a 1-D NumPy array from a Mojo `Span` of scalars.
@@ -143,7 +143,7 @@ fn copy_to_numpy_array[
     return arr
 
 
-fn copy_to_numpy_tensor[
+def copy_to_numpy_tensor[
     dtype: DType, origin: ImmOrigin, *shape_types: CoordLike
 ](
     data: Span[Scalar[dtype], origin], shape: Coord[*shape_types]
@@ -259,7 +259,7 @@ struct NumPyView[
     var shape: DynamicCoord[.int, Self.rank]
     """The extent of each axis. Subscript it with a compile-time index."""
 
-    fn __getitem__[
+    def __getitem__[
         *Ts: Intable
     ](self, *idx: *Ts) -> ref[Self.origin] Scalar[Self.dtype]:
         """Returns a reference to the element at `idx`.
@@ -291,7 +291,7 @@ struct NumPyView[
         return self.data[offset]
 
 
-fn _check_borrowable[
+def _check_borrowable[
     dtype: DType, mut: Bool
 ](array: PythonObject, name: StaticString) raises:
     """Raises unless `array` can back a `Span[Scalar[dtype]]` borrow.
@@ -323,7 +323,7 @@ fn _check_borrowable[
             )
 
 
-fn from_numpy_array[
+def from_numpy_array[
     mut: Bool,
     //,
     dtype: DType,
@@ -405,7 +405,7 @@ fn from_numpy_array[
     )
 
 
-fn from_numpy_tensor[
+def from_numpy_tensor[
     mut: Bool,
     //,
     dtype: DType,

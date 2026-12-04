@@ -20,7 +20,7 @@ from std.memory import unsafe_stack_allocation
 from std.testing import assert_true
 
 
-fn test_mbarrier(
+def test_mbarrier(
     addr0: MutPointer[Int8, MutAnyOrigin],
     addr1: MutPointer[UInt8, MutAnyOrigin],
     addr2: MutPointer[Float32, MutAnyOrigin, address_space=.GLOBAL],
@@ -36,18 +36,18 @@ fn test_mbarrier(
     async_copy_arrive(addr5)
 
 
-fn _verify_mbarrier(asm: StringSlice) raises -> None:
+def _verify_mbarrier(asm: StringSlice) raises -> None:
     assert_true("cp.async.mbarrier.arrive.b64" in asm)
     assert_true("cp.async.mbarrier.arrive.shared.b64" in asm)
 
 
-fn test_mbarrier_sm80() raises:
+def test_mbarrier_sm80() raises:
     print("test_mbarrier_sm80")
     var asm = _compile_code[test_mbarrier, target=get_gpu_target()]().asm
     _verify_mbarrier(asm)
 
 
-fn test_mbarrier_sm90() raises:
+def test_mbarrier_sm90() raises:
     print("test_mbarrier_sm90")
     var asm = _compile_code[
         test_mbarrier, target=get_gpu_target["sm_90"]()
@@ -55,26 +55,26 @@ fn test_mbarrier_sm90() raises:
     _verify_mbarrier(asm)
 
 
-fn test_mbarrier_init(
+def test_mbarrier_init(
     shared_mem: MutPointer[Int32, MutAnyOrigin, address_space=.SHARED],
 ):
     mbarrier_init(shared_mem, 4)
 
 
-fn _verify_mbarrier_init(asm: StringSlice) raises -> None:
+def _verify_mbarrier_init(asm: StringSlice) raises -> None:
     assert_true("ld.param::entry.b32" in asm)
     assert_true("mov.b32" in asm)
     assert_true("mbarrier.init.shared.b64" in asm)
 
 
-fn test_mbarrier_init_sm80() raises:
+def test_mbarrier_init_sm80() raises:
     print("test_mbarrier_init_sm80")
     var asm = _compile_code[test_mbarrier_init, target=get_gpu_target()]().asm
 
     _verify_mbarrier_init(asm)
 
 
-fn test_mbarrier_init_sm90() raises:
+def test_mbarrier_init_sm90() raises:
     print("test_mbarrier_init_sm90")
     var asm = _compile_code[
         test_mbarrier_init, target=get_gpu_target["sm_90"]()
@@ -82,7 +82,7 @@ fn test_mbarrier_init_sm90() raises:
     _verify_mbarrier_init(asm)
 
 
-fn test_mbarrier_test_wait(
+def test_mbarrier_test_wait(
     shared_mem: MutPointer[Int32, MutAnyOrigin, address_space=.SHARED],
     state: Int,
 ):
@@ -91,11 +91,11 @@ fn test_mbarrier_test_wait(
         done = mbarrier_test_wait(shared_mem, state)
 
 
-fn _verify_mbarrier_test_wait(asm: StringSlice) raises -> None:
+def _verify_mbarrier_test_wait(asm: StringSlice) raises -> None:
     assert_true("mbarrier.test_wait.shared.b64" in asm)
 
 
-fn test_mbarrier_test_wait_sm80() raises:
+def test_mbarrier_test_wait_sm80() raises:
     print("test_mbarrier_test_wait_sm80")
     var asm = _compile_code[
         test_mbarrier_test_wait, target=get_gpu_target()
@@ -103,7 +103,7 @@ fn test_mbarrier_test_wait_sm80() raises:
     _verify_mbarrier_test_wait(asm)
 
 
-fn test_mbarrier_test_wait_sm90() raises:
+def test_mbarrier_test_wait_sm90() raises:
     print("test_mbarrier_test_wait_sm90")
     var asm = _compile_code[
         test_mbarrier_test_wait, target=get_gpu_target["sm_90"]()
@@ -111,7 +111,7 @@ fn test_mbarrier_test_wait_sm90() raises:
     assert_true("mbarrier.test_wait.shared.b64" in asm)
 
 
-fn test_async_copy(
+def test_async_copy(
     src: ImmPointer[Float32, ImmutAnyOrigin, address_space=.GLOBAL]
 ):
     var shared_mem = unsafe_stack_allocation[
@@ -121,18 +121,18 @@ fn test_async_copy(
     async_copy[16](src, shared_mem)
 
 
-fn _verify_async_copy(asm: StringSlice) raises -> None:
+def _verify_async_copy(asm: StringSlice) raises -> None:
     assert_true("cp.async.ca.shared.global" in asm)
     assert_true("cp.async.cg.shared.global" in asm)
 
 
-fn test_async_copy_sm80() raises:
+def test_async_copy_sm80() raises:
     print("test_async_copy_sm80")
     var asm = _compile_code[test_async_copy, target=get_gpu_target()]().asm
     _verify_async_copy(asm)
 
 
-fn test_async_copy_sm90() raises:
+def test_async_copy_sm90() raises:
     print("test_async_copy_sm90")
     var asm = _compile_code[
         test_async_copy, target=get_gpu_target["sm_90"]()
@@ -140,7 +140,7 @@ fn test_async_copy_sm90() raises:
     _verify_async_copy(asm)
 
 
-fn test_async_copy_l2_prefetch(
+def test_async_copy_l2_prefetch(
     src: ImmPointer[Float32, ImmutAnyOrigin, address_space=.GLOBAL]
 ):
     var shared_mem = unsafe_stack_allocation[
@@ -150,12 +150,12 @@ fn test_async_copy_l2_prefetch(
     async_copy[16, bypass_L1_16B=False, l2_prefetch=64](src, shared_mem)
 
 
-fn _verify_async_copy_l2_prefetch(asm: StringSlice) raises -> None:
+def _verify_async_copy_l2_prefetch(asm: StringSlice) raises -> None:
     assert_true("cp.async.ca.shared.global.L2::128B" in asm)
     assert_true("cp.async.ca.shared.global.L2::64B" in asm)
 
 
-fn test_async_copy_l2_prefetch_sm80() raises:
+def test_async_copy_l2_prefetch_sm80() raises:
     print("test_async_l2_prefetch_sm80")
     var asm = _compile_code[
         test_async_copy_l2_prefetch, target=get_gpu_target()
@@ -163,7 +163,7 @@ fn test_async_copy_l2_prefetch_sm80() raises:
     _verify_async_copy_l2_prefetch(asm)
 
 
-fn test_async_copy_l2_prefetch_sm90() raises:
+def test_async_copy_l2_prefetch_sm90() raises:
     print("test_async_l2_prefetch_sm90")
     var asm = _compile_code[
         test_async_copy_l2_prefetch, target=get_gpu_target["sm_90"]()
@@ -171,7 +171,7 @@ fn test_async_copy_l2_prefetch_sm90() raises:
     _verify_async_copy_l2_prefetch(asm)
 
 
-fn test_async_copy_with_zero_fill_kernel(
+def test_async_copy_with_zero_fill_kernel(
     src: ImmPointer[Float32, ImmutAnyOrigin, address_space=.GLOBAL]
 ):
     var shared_mem = unsafe_stack_allocation[
@@ -185,7 +185,7 @@ fn test_async_copy_with_zero_fill_kernel(
     )
 
 
-fn _verify_test_async_copy_with_zero_fill(asm: StringSlice) raises -> None:
+def _verify_test_async_copy_with_zero_fill(asm: StringSlice) raises -> None:
     # Should contain something like:
     #     cp.async.ca.shared.global.L2::128B [%r1], [%rd2], 4, %r2;
     # Regex would be nice here, but alas...
@@ -231,7 +231,7 @@ fn _verify_test_async_copy_with_zero_fill(asm: StringSlice) raises -> None:
     assert_true(cp64_bytes_pos < cp64_last_reg32_pos)
 
 
-fn test_async_copy_with_zero_fill() raises:
+def test_async_copy_with_zero_fill() raises:
     print("test_async_copy_zero_fill")
     var asm = _compile_code[
         test_async_copy_with_zero_fill_kernel, target=get_gpu_target()
@@ -239,7 +239,7 @@ fn test_async_copy_with_zero_fill() raises:
     _verify_test_async_copy_with_zero_fill(asm)
 
 
-fn test_async_copy_with_eviction(
+def test_async_copy_with_eviction(
     src: ImmPointer[Float32, ImmutAnyOrigin, address_space=.GLOBAL]
 ):
     print("test_async_copy_with_eviction")
@@ -251,7 +251,7 @@ fn test_async_copy_with_eviction(
     async_copy[16, eviction_policy=CacheEviction.EVICT_LAST](src, shared_mem)
 
 
-fn async_copy_with_non_zero_fill_kernel(
+def async_copy_with_non_zero_fill_kernel(
     src: ImmPointer[Int32, ImmutAnyOrigin, address_space=.GLOBAL]
 ):
     var shared_mem = unsafe_stack_allocation[
@@ -265,14 +265,14 @@ fn async_copy_with_non_zero_fill_kernel(
     )
 
 
-fn _verify_async_copy_with_non_zero_fill(asm: StringSlice) raises -> None:
+def _verify_async_copy_with_non_zero_fill(asm: StringSlice) raises -> None:
     assert_true("mov.b32 	%r3, 32;" in asm)
     assert_true("@p cp.async.ca.shared.global.L2::128B" in asm and "16" in asm)
     assert_true("@p cp.async.ca.shared.global.L2::64B" in asm and "16" in asm)
     assert_true("@!p st.shared.v4.b32" in asm)
 
 
-fn test_async_copy_with_non_zero_fill() raises:
+def test_async_copy_with_non_zero_fill() raises:
     print("test_async_copy_with_non_zero_fill")
     var asm = _compile_code[
         async_copy_with_non_zero_fill_kernel, target=get_gpu_target()
@@ -280,13 +280,13 @@ fn test_async_copy_with_non_zero_fill() raises:
     _verify_async_copy_with_non_zero_fill(asm)
 
 
-fn _verify_async_copy_with_eviction(asm: StringSlice) raises -> None:
+def _verify_async_copy_with_eviction(asm: StringSlice) raises -> None:
     assert_true("createpolicy.fractional.L2::evict_first.b64" in asm)
     assert_true("createpolicy.fractional.L2::evict_last.b64" in asm)
     assert_true("cp.async.ca.shared.global" in asm)
 
 
-fn test_async_copy_with_eviction_sm80() raises:
+def test_async_copy_with_eviction_sm80() raises:
     print("test_async_copy_with_eviction_sm80")
     var asm = _compile_code[
         test_async_copy_with_eviction, target=get_gpu_target["sm_80"]()
@@ -294,7 +294,7 @@ fn test_async_copy_with_eviction_sm80() raises:
     _verify_async_copy_with_eviction(asm)
 
 
-fn test_async_copy_with_eviction_sm90() raises:
+def test_async_copy_with_eviction_sm90() raises:
     print("test_async_copy_with_eviction_sm90")
     var asm = _compile_code[
         test_async_copy_with_eviction, target=get_gpu_target["sm_90"]()
@@ -302,7 +302,7 @@ fn test_async_copy_with_eviction_sm90() raises:
     _verify_async_copy_with_eviction(asm)
 
 
-fn main() raises:
+def main() raises:
     test_mbarrier_sm80()
     test_mbarrier_sm90()
     test_mbarrier_init_sm80()

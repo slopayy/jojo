@@ -48,8 +48,8 @@ comptime target_regular = CompilationTarget[
 ]()
 
 
-fn _test_data_layout_llvm[emission_kind: StaticString]() raises:
-    fn my_func(src: Pointer[Int32, ImmutAnyOrigin]):
+def _test_data_layout_llvm[emission_kind: StaticString]() raises:
+    def my_func(src: Pointer[Int32, ImmutAnyOrigin]):
         return
 
     var target_short_llvm = compile_info[
@@ -70,13 +70,13 @@ fn _test_data_layout_llvm[emission_kind: StaticString]() raises:
     )
 
 
-fn test_data_layout_llvm() raises:
+def test_data_layout_llvm() raises:
     _test_data_layout_llvm["llvm"]()
     _test_data_layout_llvm["llvm-opt"]()
 
 
-fn test_data_layout_asm() raises:
-    fn my_func(src: Pointer[Int32, ImmutAnyOrigin]):
+def test_data_layout_asm() raises:
+    def my_func(src: Pointer[Int32, ImmutAnyOrigin]):
         var a = unsafe_stack_allocation[20, Int32, address_space=.SHARED]()
         a[unsafe_offset=thread_idx.x] = src[unsafe_offset=0]
         barrier()
@@ -92,14 +92,14 @@ fn test_data_layout_asm() raises:
     assert_false("mov.u64" in target_short_asm)
 
 
-fn test_cross_compile() raises:
+def test_cross_compile() raises:
     comptime if SanitizeAddress:
         # TODO: MOCO-2593, this test deadlocks in mojo build in ASAN
         return
 
     comptime MI355X_TARGET = get_gpu_target["mi355x"]()
 
-    fn test_kernel():
+    def test_kernel():
         comptime assert (
             _cdna_4_or_newer()
         ), "test_kernel is only supported on CDNA4+"
@@ -108,5 +108,5 @@ fn test_cross_compile() raises:
     assert_true("amdgpu9.50-amd-amdhsa-unknown-gfx950" in asm)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

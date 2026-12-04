@@ -16,8 +16,8 @@ from max.gpu.host.compile import _compile_code
 from std.testing import *
 
 
-fn test_convert_asm() raises:
-    fn my_cast[
+def test_convert_asm() raises:
+    def my_cast[
         frm: DType, to: DType
     ](output: MutPointer[Scalar[to], MutAnyOrigin], x: Scalar[frm]):
         output[] = x.cast[to]()
@@ -59,7 +59,7 @@ fn test_convert_asm() raises:
     )
 
 
-fn convert_kernel[
+def convert_kernel[
     src_type: DType, dst_type: DType, size: Int
 ](dst_ptr: MutPointer[Scalar[dst_type], MutAnyOrigin]):
     comptime for i in range(0, size, 2):
@@ -70,7 +70,7 @@ fn convert_kernel[
         dst_ptr.store(i, dst_vec)
 
 
-fn test_convert[src_type: DType, dst_type: DType](ctx: DeviceContext) raises:
+def test_convert[src_type: DType, dst_type: DType](ctx: DeviceContext) raises:
     """Test the conversion ptx instruction.
 
     We can't verify this just by compilation. The instruction converts two values
@@ -88,7 +88,7 @@ fn test_convert[src_type: DType, dst_type: DType](ctx: DeviceContext) raises:
             assert_equal(host_buf[i], Scalar[dst_type](i))
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         test_convert_asm()
         # Only support 2xFP32 -> 2xBF16 conversion via ptx.

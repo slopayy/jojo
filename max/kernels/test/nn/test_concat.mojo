@@ -24,7 +24,7 @@ from nn.concat import _concat_parallel, _concat_serial, concat
 from std.utils import StaticTuple
 
 
-fn _tuple_to_list[
+def _tuple_to_list[
     LayoutType: TensorLayout,
     //,
     dtype: DType,
@@ -42,7 +42,7 @@ fn _tuple_to_list[
     return output^
 
 
-fn test_concat() raises:
+def test_concat() raises:
     print("== test_concat")
 
     comptime dtype = DType.float32
@@ -74,7 +74,7 @@ fn test_concat() raises:
     )
 
     @inline(.always)
-    fn epilogue_plus_one[
+    def epilogue_plus_one[
         c_type: DType, width: SIMDLength, *, alignment: Int
     ](coord: Coord, val: SIMD[c_type, width]) {var output}:
         comptime assert output.flat_rank >= coord.flat_rank
@@ -109,7 +109,7 @@ fn test_concat() raises:
         print(output_flat.load[1]((i,)))
 
 
-fn test_concat_parallel() raises:
+def test_concat_parallel() raises:
     print("== test_concat_parallel")
 
     comptime dtype = DType.float32
@@ -144,7 +144,7 @@ fn test_concat_parallel() raises:
     )
 
     @inline(.always)
-    fn epilogue_plus_one[
+    def epilogue_plus_one[
         c_type: DType, width: SIMDLength, *, alignment: Int
     ](coord: Coord, val: SIMD[c_type, width]) {var output}:
         comptime assert output.flat_rank >= coord.flat_rank
@@ -180,7 +180,7 @@ fn test_concat_parallel() raises:
 
 
 # CHECK-LABEL: test_concat_inner
-fn test_concat_inner() raises:
+def test_concat_inner() raises:
     print("== test_concat_inner")
 
     comptime dtype = DType.float32
@@ -217,7 +217,7 @@ fn test_concat_inner() raises:
     var input_vec = _tuple_to_list(input_tuple)
 
     @inline(.always)
-    fn epilogue_plus_one[
+    def epilogue_plus_one[
         c_type: DType, width: SIMDLength, *, alignment: Int
     ](coord: Coord, val: SIMD[c_type, width]) {var output}:
         comptime assert output.flat_rank >= coord.flat_rank
@@ -244,7 +244,7 @@ fn test_concat_inner() raises:
         print(output_flat.load[1]((i,)))
 
 
-fn main() raises:
+def main() raises:
     test_concat()
     test_concat_parallel()
     test_concat_inner()

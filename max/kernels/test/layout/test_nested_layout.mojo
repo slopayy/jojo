@@ -40,7 +40,7 @@ from layout.tile_layout import (
 from std.testing import assert_equal, assert_true, TestSuite
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()
 
 
@@ -51,7 +51,7 @@ fn main() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_nested_coord_flat_rank() raises:
+def test_nested_coord_flat_rank() raises:
     """Pins `flat_rank` walking nesting on a `Coord(Coord, Coord)` shape."""
     var s = Coord(Coord(Idx[4], Idx[16]), Coord(Idx[1], Idx[1]))
     comptime ShapeT = type_of(s)
@@ -60,7 +60,7 @@ fn test_nested_coord_flat_rank() raises:
     _ = s
 
 
-fn test_nested_coord_all_dims_known_static() raises:
+def test_nested_coord_all_dims_known_static() raises:
     """Pins that a fully-static nested Coord reports `all_dims_known=True`."""
     var s = Coord(Coord(Idx[4], Idx[16]), Coord(Idx[1], Idx[1]))
     comptime ShapeT = type_of(s)
@@ -68,7 +68,7 @@ fn test_nested_coord_all_dims_known_static() raises:
     _ = s
 
 
-fn test_nested_coord_static_product() raises:
+def test_nested_coord_static_product() raises:
     """Pins recursive `static_product`: 4*16*1*1 = 64, 2*3*4*5 = 120."""
     var s1 = Coord(Coord(Idx[4], Idx[16]), Coord(Idx[1], Idx[1]))
     var s2 = Coord(Coord(Idx[2], Idx[3]), Coord(Idx[4], Idx[5]))
@@ -81,7 +81,7 @@ fn test_nested_coord_static_product() raises:
     _ = s3
 
 
-fn test_nested_coord_product_runtime() raises:
+def test_nested_coord_product_runtime() raises:
     """Pins `.product()` (runtime) recursing through nested Coord leaves."""
     var s = Coord(Coord(Idx[4], Idx[16]), Coord(Idx[1], Idx[1]))
     assert_equal(Int(s.product()), 64)
@@ -92,7 +92,7 @@ fn test_nested_coord_product_runtime() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_row_major_nested_value_form_basic() raises:
+def test_row_major_nested_value_form_basic() raises:
     """Builds a nested `row_major` and pins flat/nested stride agreement.
 
     Flat shape `(4,16,1,1)` -> flat strides `(16,1,1,1)` -> nested
@@ -116,7 +116,7 @@ fn test_row_major_nested_value_form_basic() raises:
     _ = L
 
 
-fn test_row_major_nested_value_form_asymmetric() raises:
+def test_row_major_nested_value_form_asymmetric() raises:
     """Pins asymmetric nested row-major.
 
     Shape `((4,16),(8,2))` -> flat `(4,16,8,2)` -> flat strides
@@ -132,7 +132,7 @@ fn test_row_major_nested_value_form_asymmetric() raises:
     _ = L
 
 
-fn test_col_major_nested_value_form() raises:
+def test_col_major_nested_value_form() raises:
     """Pins col-major on a nested shape.
 
     `((4,16),(8,2))` -> flat strides `(1,4,64,512)` -> nested
@@ -148,7 +148,7 @@ fn test_col_major_nested_value_form() raises:
     _ = L
 
 
-fn test_row_major_nested_vs_blocked_product_different_strides() raises:
+def test_row_major_nested_vs_blocked_product_different_strides() raises:
     """Pins the stride divergence between `row_major(nested)` and
     `blocked_product` on the same nested shape.
 
@@ -190,7 +190,7 @@ fn test_row_major_nested_vs_blocked_product_different_strides() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_layout_call_row_major_nested_exact() raises:
+def test_layout_call_row_major_nested_exact() raises:
     """Layout((4,16),(1,1)) row-major -> strides ((16,1),(1,1)). Exact-match
     coord ((2,5),(0,0)) -> 2*16 + 5*1 + 0*1 + 0*1 = 37."""
     var L = row_major_nested(
@@ -200,7 +200,7 @@ fn test_layout_call_row_major_nested_exact() raises:
     assert_equal(L(c), 37)
 
 
-fn test_layout_call_row_major_nested_flat() raises:
+def test_layout_call_row_major_nested_flat() raises:
     """Flat coord (2,5,0,0) -> same offset 37 via flat dot product."""
     var L = row_major_nested(
         Coord(Coord(Idx[4], Idx[16]), Coord(Idx[1], Idx[1]))
@@ -211,7 +211,7 @@ fn test_layout_call_row_major_nested_flat() raises:
     )
 
 
-fn test_layout_call_row_major_nested_consistency_asymmetric() raises:
+def test_layout_call_row_major_nested_consistency_asymmetric() raises:
     """For shape ((4,16),(8,2)) strides ((256,16),(2,1)), check that exact /
     flat coord forms give the same offset on three coords."""
     var L = row_major_nested(
@@ -237,7 +237,7 @@ fn test_layout_call_row_major_nested_consistency_asymmetric() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_tile_tensor_dim_on_nested_returns_product() raises:
+def test_tile_tensor_dim_on_nested_returns_product() raises:
     """TileTensor.dim[i]() must return the product of the i-th outer-mode
     sub-shape, not trap. For shape ((4,16),(1,1)): dim[0]=64, dim[1]=1."""
     var L = row_major_nested(
@@ -249,7 +249,7 @@ fn test_tile_tensor_dim_on_nested_returns_product() raises:
     assert_equal(Int(t.dim[1]()), 1)
 
 
-fn test_tile_tensor_load_store_via_nested_coord() raises:
+def test_tile_tensor_load_store_via_nested_coord() raises:
     """Round-trip a value with hierarchical and flat coord forms."""
     var L = row_major_nested(
         Coord(Coord(Idx[4], Idx[16]), Coord(Idx[1], Idx[1]))
@@ -263,7 +263,7 @@ fn test_tile_tensor_load_store_via_nested_coord() raises:
     assert_equal(t[2, 5, 0, 0], 42.0)
 
 
-fn test_tile_tensor_tile_outer_mode_basic() raises:
+def test_tile_tensor_tile_outer_mode_basic() raises:
     """`.tile[inner_h, inner_w](outer_h, outer_w)` slices ONE outer index
     per mode, returning a rank-2 sub-tile whose shape is the inner sub-
     shape. For ((OUTER_H=4, FRAG_H=16), (OUTER_W=1, FRAG_W=1)):
@@ -291,7 +291,7 @@ fn test_tile_tensor_tile_outer_mode_basic() raises:
     assert_equal(sub_zero[5, 0], 0.0)
 
 
-fn test_tile_tensor_tile_outer_mode_asymmetric() raises:
+def test_tile_tensor_tile_outer_mode_asymmetric() raises:
     """`.tile[inner_h, inner_w](i, j)` on shape ((B0,T0),(B1,T1)) returns
     the (T0, T1) sub-tile at outer index (i, j) — depth-1 nested case.
     """
@@ -310,7 +310,7 @@ fn test_tile_tensor_tile_outer_mode_asymmetric() raises:
     assert_equal(sub[3, 1], 77.0)
 
 
-fn test_tile_tensor_tile_coord_form() raises:
+def test_tile_tensor_tile_coord_form() raises:
     """`.tile[*sizes](coordinates: Coord)` is the Coord-arg overload
     of `.tile[]`; same semantics as the variadic-`Int` form.
     """
@@ -328,7 +328,7 @@ fn test_tile_tensor_tile_coord_form() raises:
     assert_equal(sub[3, 1], 77.0)
 
 
-fn test_tile_tensor_tile_on_col_major() raises:
+def test_tile_tensor_tile_on_col_major() raises:
     """`.tile[]` on a `col_major_nested` parent. For shape
     `((B0,T0),(B1,T1))` col-major has flat strides `(1, B0, B0*T0,
     B0*T0*B1)` re-nested to `((1, B0), (B0*T0, B0*T0*B1))`. The
@@ -351,7 +351,7 @@ fn test_tile_tensor_tile_on_col_major() raises:
     assert_equal(sub[3, 1], 88.0)
 
 
-fn test_tile_tensor_tile_on_flat_parent() raises:
+def test_tile_tensor_tile_on_flat_parent() raises:
     """`.tile[]` works on a flat (non-nested) parent too — falls
     back to classic `coord * tile_size * stride` offset per mode.
 
@@ -382,7 +382,7 @@ fn test_tile_tensor_tile_on_flat_parent() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_mha_mma_op_att_layout_nested_geometry() raises:
+def test_mha_mma_op_att_layout_nested_geometry() raises:
     """Pins shape/stride of MhaMmaOp.ATT_LAYOUT_NESTED for the default
     MHA kernel config — `((4, 16), (1, 1))` shape, `((16, 1), (1, 1))`
     strides, same per-lane 64-FP32 storage as the flat ATT_LAYOUT.
@@ -425,7 +425,7 @@ fn test_mha_mma_op_att_layout_nested_geometry() raises:
     _ = L
 
 
-fn test_mha_mma_op_att_layout_nested_tile_semantics() raises:
+def test_mha_mma_op_att_layout_nested_tile_semantics() raises:
     """Drives the softmax `.tile[FRAG_H, FRAG_W](outer_h, outer_w)`
     access pattern on the ATT_LAYOUT_NESTED-equivalent geometry — host-
     side stand-in for what `_col_reduce_at_j` would do on GPU under the
@@ -473,7 +473,7 @@ fn test_mha_mma_op_att_layout_nested_tile_semantics() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_row_major_nested_depth2_mixed_subtree() raises:
+def test_row_major_nested_depth2_mixed_subtree() raises:
     """Shape `((a, (b, c)), (d, e))` mixes a scalar and a sub-tuple inside
     one outer mode.
 
@@ -510,7 +510,7 @@ fn test_row_major_nested_depth2_mixed_subtree() raises:
     assert_equal(L(cf), 838)
 
 
-fn test_col_major_nested_depth2_mixed_subtree() raises:
+def test_col_major_nested_depth2_mixed_subtree() raises:
     """Col-major mirror of the above.
 
     For a=2, b=3, c=4, d=5, e=7: flat (2,3,4,5,7) → col-major flat strides
@@ -534,7 +534,7 @@ fn test_col_major_nested_depth2_mixed_subtree() raises:
     _ = L
 
 
-fn test_row_major_nested_depth2_symmetric() raises:
+def test_row_major_nested_depth2_symmetric() raises:
     """Fully-symmetric depth-2 shape `(((a, b), c), ((d, e), f))`.
 
     For a=2, b=3, c=4, d=5, e=6, f=7: flat (2,3,4,5,6,7) → row-major flat
@@ -567,7 +567,7 @@ fn test_row_major_nested_depth2_symmetric() raises:
     _ = L
 
 
-fn test_row_major_nested_depth3() raises:
+def test_row_major_nested_depth3() raises:
     """Depth-3 shape `((((a, b), c), d), e)`.
 
     For a=2, b=3, c=4, d=5, e=7: flat (2,3,4,5,7) → flat strides
@@ -605,7 +605,7 @@ fn test_row_major_nested_depth3() raises:
 # ===----------------------------------------------------------------------=== #
 
 
-fn test_coord_to_int_tuple_types_nested() raises:
+def test_coord_to_int_tuple_types_nested() raises:
     """The type-only `coord_to_int_tuple` recurses into nested `Coord`s.
 
     Every level must shrink the pack it recurses on, otherwise the comptime
@@ -618,7 +618,7 @@ fn test_coord_to_int_tuple_types_nested() raises:
     _ = s
 
 
-fn test_to_layout_tensor_nested_layout() raises:
+def test_to_layout_tensor_nested_layout() raises:
     """`to_layout_tensor()` carries a nested layout across unchanged.
 
     The runtime shape/stride are flat arrays of the layout's leaves, so a

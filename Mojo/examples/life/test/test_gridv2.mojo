@@ -22,7 +22,7 @@ comptime data4x4: List[List[Int8]] = [
 ]
 
 
-fn grid4x4() raises -> Grid[4, 4]:
+def grid4x4() raises -> Grid[4, 4]:
     var grid = Grid[4, 4]()
     for row in range(4):
         for col in range(4):
@@ -30,7 +30,7 @@ fn grid4x4() raises -> Grid[4, 4]:
     return grid^
 
 
-fn test_gridv2_init() raises:
+def test_gridv2_init() raises:
     var grid = Grid[4, 4]()
     assert_equal(4, grid.rows)
     assert_equal(4, grid.cols)
@@ -39,7 +39,7 @@ fn test_gridv2_init() raises:
             assert_equal(Int8(0), grid[row, col])
 
 
-fn test_gridv2_index() raises:
+def test_gridv2_index() raises:
     var grid = grid4x4()
     for row in range(4):
         for col in range(4):
@@ -50,14 +50,14 @@ fn test_gridv2_index() raises:
             assert_equal(Int8(0), grid[row, col])
 
 
-fn test_gridv2_str() raises:
+def test_gridv2_str() raises:
     var grid = grid4x4()
     var grid_str = String(grid)
     var str4x4 = " ** \n**  \n  **\n*  *"
     assert_equal(str4x4, grid_str)
 
 
-fn test_gridv2_evolve() raises:
+def test_gridv2_evolve() raises:
     var data_gen2: List[List[Int8]] = [
         [0, 0, 1, 0],
         [1, 0, 0, 0],
@@ -84,5 +84,5 @@ fn test_gridv2_evolve() raises:
             assert_equal(data_gen3[row][col], grid_gen3[row, col])
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

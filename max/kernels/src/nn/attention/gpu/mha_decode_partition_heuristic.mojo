@@ -27,7 +27,7 @@ from std.math import ceildiv, clamp
 
 
 @inline(.always)
-fn _bucket_partitions(n: Int) -> Int:
+def _bucket_partitions(n: Int) -> Int:
     """Bucket a partition count up to a fixed grid-shape ladder.
 
     Power-of-two bucketing leaves a 2x gap between 64 and 128, meaningful
@@ -59,7 +59,7 @@ fn _bucket_partitions(n: Int) -> Int:
     return 256
 
 
-fn cuda_mha_decoding_max_num_partitions(
+def cuda_mha_decoding_max_num_partitions(
     batch_size: Int,
     heads_per_group: Int,
     sm_count: Int,
@@ -95,7 +95,7 @@ fn cuda_mha_decoding_max_num_partitions(
     return clamp(sm_count // (batch_size * heads_per_group), 1, 32)
 
 
-fn cuda_mha_decoding_num_partitions(
+def cuda_mha_decoding_num_partitions(
     batch_size: Int,
     num_keys: Int,
     heads_per_group: Int,
@@ -130,7 +130,7 @@ fn cuda_mha_decoding_num_partitions(
     )
 
 
-fn hip_mha_decoding_num_partitions(
+def hip_mha_decoding_num_partitions(
     batch_size: Int,
     num_keys: Int,
     heads_per_group: Int,
@@ -350,7 +350,7 @@ fn hip_mha_decoding_num_partitions(
     return min(_bucket_partitions(num_partitions), partition_cap)
 
 
-fn mha_decoding_num_partitions(
+def mha_decoding_num_partitions(
     batch_size: Int,
     num_keys: Int,
     heads_per_group: Int,
@@ -399,7 +399,7 @@ fn mha_decoding_num_partitions(
     return 1
 
 
-fn mha_decoding_max_num_partitions(
+def mha_decoding_max_num_partitions(
     batch_size: Int,
     num_keys: Int,
     heads_per_group: Int,

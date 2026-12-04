@@ -43,7 +43,7 @@ from linalg.fp4_utils import E2M1_TO_FLOAT32, NVFP4_SF_VECTOR_SIZE
 
 
 @inline(.always)
-fn dequant_fp4_nibble[
+def dequant_fp4_nibble[
     out_type: DType
 ](packed_byte: UInt8, nibble_hi: Bool, scale_abs: Float32) -> Scalar[out_type]:
     """Dequantizes one E2M1 nibble of a packed byte to `out_type`.
@@ -71,7 +71,7 @@ fn dequant_fp4_nibble[
 
 
 @__name(t"apple_fp4_materialize_{out_type}")
-fn fp4_materialize_kernel[
+def fp4_materialize_kernel[
     out_type: DType,
     w_layout: TensorLayout,
     s_layout: TensorLayout,
@@ -134,7 +134,7 @@ fn fp4_materialize_kernel[
 
 
 @inline(.always)
-fn enqueue_fp4_materialize[
+def enqueue_fp4_materialize[
     out_type: DType
 ](
     out_w: TileTensor[mut=True, out_type, ...],

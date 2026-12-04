@@ -41,7 +41,7 @@ comptime PRINT_OUTPUT = False
 comptime NUM_VALIDATION_TRIALS = 50
 
 
-fn fill_random_for_test[
+def fill_random_for_test[
     dtype: DType, normalized: Bool
 ](buffer: TileTensor[mut=True, dtype, ...]):
     """Fill buffer with random values, optionally normalizing to probabilities.
@@ -75,7 +75,7 @@ fn fill_random_for_test[
                 buffer[b, i] = random_value.cast[dtype]()
 
 
-fn compute_topk_mask[
+def compute_topk_mask[
     dtype: DType,
 ](
     values: TileTensor[dtype, ...],
@@ -102,7 +102,7 @@ fn compute_topk_mask[
         for i in range(N):
             values_list.append(values.load[width=1]((b, i)))
 
-        fn _greater_than(lhs: Scalar[dtype], rhs: Scalar[dtype]) -> Bool:
+        def _greater_than(lhs: Scalar[dtype], rhs: Scalar[dtype]) -> Bool:
             return lhs > rhs
 
         sort(values_list, _greater_than)
@@ -115,7 +115,7 @@ fn compute_topk_mask[
             mask[b, i] = values[b, i] >= kth_value
 
 
-fn validate_sampling_results[
+def validate_sampling_results[
     out_idx_type: DType,
 ](
     sampled_idxs: TileTensor[out_idx_type, ...],
@@ -189,7 +189,7 @@ fn validate_sampling_results[
 # ===----------------------------------------------------------------------=== #
 
 
-fn compute_topp_mask[
+def compute_topp_mask[
     dtype: DType,
 ](
     probs: TileTensor[dtype, ...],
@@ -213,7 +213,7 @@ fn compute_topp_mask[
             prob_idx.append((probs.load[width=1]((b, i)), i))
 
         # Sort descending by probability.
-        fn _greater_than(
+        def _greater_than(
             lhs: Tuple[Scalar[dtype], Int], rhs: Tuple[Scalar[dtype], Int]
         ) -> Bool:
             return lhs[0] > rhs[0]
@@ -232,7 +232,7 @@ fn compute_topp_mask[
                 mask[b, idx] = False
 
 
-fn validate_topk_topp_sampling_results[
+def validate_topk_topp_sampling_results[
     out_idx_type: DType,
 ](
     sampled_idxs: TileTensor[out_idx_type, ...],
@@ -290,7 +290,7 @@ fn validate_topk_topp_sampling_results[
             )
 
 
-fn test_topk_topp_sampling[
+def test_topk_topp_sampling[
     dtype: DType,
     out_idx_type: DType = .int32,
     block_size: Int = 1024,
@@ -404,7 +404,7 @@ fn test_topk_topp_sampling[
     print("  All", num_passed, "trials passed!")
 
 
-fn test_topk_topp_rng_offset_batch_invariant[
+def test_topk_topp_rng_offset_batch_invariant[
     dtype: DType,
     out_idx_type: DType = .int32,
     block_size: Int = 1024,
@@ -496,7 +496,7 @@ fn test_topk_topp_rng_offset_batch_invariant[
     print("  All", batch_size, "slots sampled the same token!")
 
 
-fn test_topk_sampling[
+def test_topk_sampling[
     dtype: DType,
     out_idx_type: DType = .int32,
     block_size: Int = 1024,
@@ -658,7 +658,7 @@ fn test_topk_sampling[
     comptime if DEBUG_BENCH:
 
         @inline(.always)
-        fn run_func(ctx: DeviceContext) raises {var}:
+        def run_func(ctx: DeviceContext) raises {var}:
             comptime if sampling_from_prob:
                 topk_sampling_from_prob[dtype, out_idx_type, block_size](
                     ctx,
@@ -687,7 +687,7 @@ fn test_topk_sampling[
         m.dump_report()
 
 
-fn extract_topk_from_masked[
+def extract_topk_from_masked[
     dtype: DType,
     out_idx_type: DType,
 ](
@@ -751,7 +751,7 @@ fn extract_topk_from_masked[
                 topk_idxs_out[b, k] = Scalar[out_idx_type](-1)
 
 
-fn test_case_batched[
+def test_case_batched[
     dtype: DType,
     out_idx_type: DType = .int,
 ](
@@ -818,7 +818,7 @@ fn test_case_batched[
     comptime if DEBUG_BENCH:
 
         @inline(.always)
-        fn run_func(ctx: DeviceContext) raises {var}:
+        def run_func(ctx: DeviceContext) raises {var}:
             topk_mask_logits[dtype, out_idx_type, block_size](
                 ctx,
                 in_tensor,
@@ -887,7 +887,7 @@ fn test_case_batched[
                 comptime if DEBUG_BENCH:
 
                     @inline(.always)
-                    fn run_func_cpu(ctx: DeviceContext) raises {var}:
+                    def run_func_cpu(ctx: DeviceContext) raises {var}:
                         _top_k_cpu[
                             dtype=dtype,
                             out_idx_type=DType.int64,
@@ -950,16 +950,16 @@ fn test_case_batched[
         m.dump_report()
 
 
-fn time_kernel(
+def time_kernel(
     mut m: Bench,
     ctx: DeviceContext,
     kernel_name: String,
     func: Some[def(DeviceContext) raises -> None],
 ) raises:
     @inline(.always)
-    fn bench_func(mut m: Bencher) {imm}:
+    def bench_func(mut m: Bencher) {imm}:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             func(ctx)
 
         bencher_iter_custom(m, kernel_launch, ctx)
@@ -972,7 +972,7 @@ fn time_kernel(
     )
 
 
-fn fill_random[
+def fill_random[
     rank: Int, dtype: DType
 ](buffer: TileTensor[mut=True, dtype, ...]):
     comptime min_val = -1e9
@@ -994,7 +994,7 @@ struct TestCase[_sampling: Bool, _largest: Bool = True, _block_size: Int = 256](
     var batch_size: Int
     var num_blocks_per_input: Optional[Int]
 
-    fn __init__(
+    def __init__(
         out self,
         N: Int,
         K: Int,
@@ -1007,7 +1007,7 @@ struct TestCase[_sampling: Bool, _largest: Bool = True, _block_size: Int = 256](
         self.num_blocks_per_input = num_blocks_per_input
 
 
-fn print_test_case(test_case: TestCase):
+def print_test_case(test_case: TestCase):
     var num_blocks_per_in_msg = "auto"
     if case .Some(num_blocks_per_input) = test_case.num_blocks_per_input:
         num_blocks_per_in_msg = String(num_blocks_per_input)
@@ -1027,7 +1027,7 @@ fn print_test_case(test_case: TestCase):
     )
 
 
-fn _cpu_softmax[
+def _cpu_softmax[
     dtype: DType,
 ](
     logits: TileTensor[dtype, ...],
@@ -1058,7 +1058,7 @@ fn _cpu_softmax[
             probs_out[b, i] = probs_out[b, i] / exp_sum
 
 
-fn test_topk_topp_sampling_fi[
+def test_topk_topp_sampling_fi[
     dtype: DType,
     out_idx_type: DType = .int32,
 ](
@@ -1197,7 +1197,7 @@ fn test_topk_topp_sampling_fi[
     print("  All", num_passed, "trials passed!")
 
 
-fn main() raises:
+def main() raises:
     """Test suite for topk_mask_logits kernel.
 
     This function tests the topk_mask_logits kernel by comparing its output

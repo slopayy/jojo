@@ -54,7 +54,7 @@ from linalg.matmul.gpu.amd.mxfp4_dequant_matmul_amd import (
 from linalg.mxfp4_dequant import dequant_mxfp4
 
 
-fn _fill_random_mxfp4_data[
+def _fill_random_mxfp4_data[
     N: Int, K: Int
 ](
     ctx: DeviceContext,
@@ -93,7 +93,7 @@ fn _fill_random_mxfp4_data[
     ctx.synchronize()
 
 
-fn verify_mxfp4_matmul[
+def verify_mxfp4_matmul[
     N: Int, K: Int
 ](
     ctx: DeviceContext,
@@ -165,7 +165,7 @@ fn verify_mxfp4_matmul[
     print("  PASSED")
 
 
-fn bench_dequant_mxfp4[
+def bench_dequant_mxfp4[
     N: Int, K: Int
 ](ctx: DeviceContext, mut b: Bench,) raises:
     """Benchmark dequant_mxfp4 (packed uint8 + E8M0 scales -> FP8) independently.
@@ -197,7 +197,7 @@ fn bench_dequant_mxfp4[
     var b_fp8_tt = TileTensor(b_fp8_device, row_major((Idx[N], Idx[K])))
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext, iteration: Int
     ) raises {mut b_fp8_tt, imm}:
         dequant_mxfp4(
@@ -210,7 +210,7 @@ fn bench_dequant_mxfp4[
         )
 
     @inline(.always)
-    fn bench_func(mut bencher: Bencher) raises {imm}:
+    def bench_func(mut bencher: Bencher) raises {imm}:
         bencher_iter_custom(bencher, kernel_launch, ctx)
 
     # Memory traffic: read packed (N*K/2) + scales (N*K/32), write FP8 (N*K)
@@ -226,7 +226,7 @@ fn bench_dequant_mxfp4[
     )
 
 
-fn bench_cast_bf16_to_fp8[
+def bench_cast_bf16_to_fp8[
     K: Int
 ](ctx: DeviceContext, mut b: Bench, M: Int,) raises:
     """Benchmark BF16 to FP8 activation cast independently."""
@@ -248,13 +248,13 @@ fn bench_cast_bf16_to_fp8[
     from linalg.matmul.gpu.amd.mxfp4_dequant_matmul_amd import _cast_bf16_to_fp8
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext, iteration: Int
     ) raises {mut a_fp8_tt, imm}:
         _cast_bf16_to_fp8(ctx, a_fp8_tt, a_tt, M, K)
 
     @inline(.always)
-    fn bench_func(mut bencher: Bencher) raises {imm}:
+    def bench_func(mut bencher: Bencher) raises {imm}:
         bencher_iter_custom(bencher, kernel_launch, ctx)
 
     # Memory traffic: read BF16 (M*K*2), write FP8 (M*K*1)
@@ -268,7 +268,7 @@ fn bench_cast_bf16_to_fp8[
     )
 
 
-fn bench_fp8_matmul[
+def bench_fp8_matmul[
     N: Int, K: Int
 ](ctx: DeviceContext, mut b: Bench, M: Int,) raises:
     """Benchmark _matmul_gpu on FP8 data (pure GEMM, no dequant)."""
@@ -309,7 +309,7 @@ fn bench_fp8_matmul[
     from linalg.matmul.gpu import _matmul_gpu
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext, iteration: Int
     ) raises {mut c_tt, imm}:
         _matmul_gpu[use_tensor_core=True, transpose_b=True](
@@ -317,7 +317,7 @@ fn bench_fp8_matmul[
         )
 
     @inline(.always)
-    fn bench_func(mut bencher: Bencher) raises {imm}:
+    def bench_func(mut bencher: Bencher) raises {imm}:
         bencher_iter_custom(bencher, kernel_launch, ctx)
 
     var flops = ThroughputMeasure(BenchMetric.flops, 2 * M * N * K)
@@ -329,7 +329,7 @@ fn bench_fp8_matmul[
     )
 
 
-fn bench_mxfp4_matmul[
+def bench_mxfp4_matmul[
     N: Int, K: Int
 ](
     ctx: DeviceContext,
@@ -358,7 +358,7 @@ fn bench_mxfp4_matmul[
     var c_tt = TileTensor(c_device, row_major((M, Idx[N])))
 
     @inline(.always)
-    fn kernel_launch(
+    def kernel_launch(
         ctx: DeviceContext, iteration: Int
     ) raises {mut c_tt, imm}:
         mxfp4_dequant_matmul_amd(c_tt, a_tt, b_packed_tt, b_scales_tt, ctx)
@@ -367,7 +367,7 @@ fn bench_mxfp4_matmul[
     if run_benchmark:
 
         @inline(.always)
-        fn bench_func(mut bencher: Bencher) raises {imm}:
+        def bench_func(mut bencher: Bencher) raises {imm}:
             bencher_iter_custom(bencher, kernel_launch, ctx)
 
         var flops = ThroughputMeasure(BenchMetric.flops, 2 * M * N * K)
@@ -401,7 +401,7 @@ fn bench_mxfp4_matmul[
         )
 
 
-fn main() raises:
+def main() raises:
     var M = Int(arg_parse("M", 256))
     comptime N = get_defined_int["N", 2880]()
     comptime K = get_defined_int["K", 2880]()

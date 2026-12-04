@@ -140,12 +140,12 @@ struct Alignment(TrivialRegisterPassable, Writable):
     var _value: Int
 
     @doc_hidden
-    fn __init__(out self, *, _unsafe_alignment: Int):
+    def __init__(out self, *, _unsafe_alignment: Int):
         self._value = _unsafe_alignment
 
     @inline(.always)
     @staticmethod
-    fn of[T: AnyType, /]() -> Self:
+    def of[T: AnyType, /]() -> Self:
         """Returns the natural alignment of `T`.
 
         Parameters:
@@ -158,7 +158,7 @@ struct Alignment(TrivialRegisterPassable, Writable):
 
     @inline(.always)
     @staticmethod
-    fn of_bytes[n: Int, /]() -> Self:
+    def of_bytes[n: Int, /]() -> Self:
         """Returns an alignment of exactly `n` bytes.
 
         Parameters:
@@ -174,7 +174,7 @@ struct Alignment(TrivialRegisterPassable, Writable):
         return {_unsafe_alignment = n}
 
     @inline(.always)
-    fn bytes(self) -> Int:
+    def bytes(self) -> Int:
         """Returns the byte alignment.
 
         Returns:
@@ -182,7 +182,7 @@ struct Alignment(TrivialRegisterPassable, Writable):
         """
         return self._value
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes a human-readable representation of this alignment to `writer`.
 
         Args:
@@ -238,7 +238,7 @@ struct Allocation[T: AnyType, *, alignment: Alignment = .of[T]()](
     """The layout (the element count) the storage was allocated with."""
 
     @doc_hidden
-    fn __init__(
+    def __init__(
         out self,
         *,
         var _alloc: ThinAllocation[Self.T],
@@ -248,7 +248,7 @@ struct Allocation[T: AnyType, *, alignment: Alignment = .of[T]()](
         self._layout = _layout
 
     @implicit
-    fn __init__(
+    def __init__(
         out self,
         var managed: ManagedAllocation[Self.T, alignment=Self.alignment],
     ):
@@ -259,7 +259,7 @@ struct Allocation[T: AnyType, *, alignment: Alignment = .of[T]()](
         """
         self = managed^._into_allocation()
 
-    fn __init__(
+    def __init__(
         out self,
         *,
         unsafe_owned_ptr: Pointer[Self.T, MutUntrackedOrigin],
@@ -284,7 +284,7 @@ struct Allocation[T: AnyType, *, alignment: Alignment = .of[T]()](
         self._alloc = ThinAllocation(unsafe_owned_ptr=unsafe_owned_ptr)
         self._layout = layout
 
-    fn unsafe_leak(
+    def unsafe_leak(
         deinit self,
     ) -> Pointer[Self.T, MutUntrackedOrigin]:
         """Consumes the `Allocation` and returns its raw owning pointer.
@@ -308,7 +308,7 @@ struct Allocation[T: AnyType, *, alignment: Alignment = .of[T]()](
         """
         return self._alloc^.unsafe_leak()
 
-    fn unsafe_ptr(ref self) -> Pointer[Self.T, origin_of(self._alloc)]:
+    def unsafe_ptr(ref self) -> Pointer[Self.T, origin_of(self._alloc)]:
         """Returns a pointer to the allocated storage without consuming `self`.
 
         The returned pointer borrows from `self`, so the `Allocation` retains
@@ -325,7 +325,7 @@ struct Allocation[T: AnyType, *, alignment: Alignment = .of[T]()](
         """
         return self._alloc.unsafe_ptr()
 
-    fn unsafe_span(ref self) -> Span[Self.T, origin_of(self._alloc)]:
+    def unsafe_span(ref self) -> Span[Self.T, origin_of(self._alloc)]:
         """Returns a span over the allocated storage without consuming `self`.
 
         The returned span borrows from `self`, so the `Allocation` retains
@@ -341,7 +341,7 @@ struct Allocation[T: AnyType, *, alignment: Alignment = .of[T]()](
         """
         return {unsafe_ptr = self.unsafe_ptr(), length = self._layout.count()}
 
-    fn layout(self) -> Layout[Self.T, alignment=Self.alignment]:
+    def layout(self) -> Layout[Self.T, alignment=Self.alignment]:
         """Returns the `Layout` the storage was allocated with.
 
         The returned `Layout` carries the element count used to allocate the
@@ -352,7 +352,7 @@ struct Allocation[T: AnyType, *, alignment: Alignment = .of[T]()](
         """
         return self._layout
 
-    fn __len__(self) -> Int:
+    def __len__(self) -> Int:
         """Returns the number of elements the storage was allocated for.
 
         Returns:
@@ -361,7 +361,7 @@ struct Allocation[T: AnyType, *, alignment: Alignment = .of[T]()](
         """
         return self._layout.count()
 
-    fn storage(
+    def storage(
         ref self,
     ) -> Span[MaybeUninit[Self.T], origin_of(self._alloc)]:
         """Returns a span over the allocated storage as possibly uninitialized
@@ -377,7 +377,7 @@ struct Allocation[T: AnyType, *, alignment: Alignment = .of[T]()](
             length = len(self),
         }
 
-    fn into_thin(
+    def into_thin(
         deinit self,
     ) -> ThinAllocation[Self.T]:
         """Consumes the `Allocation` and returns its associated `ThinAllocation`.
@@ -390,7 +390,7 @@ struct Allocation[T: AnyType, *, alignment: Alignment = .of[T]()](
         """
         return self._alloc^
 
-    fn into_managed(
+    def into_managed(
         deinit self,
     ) -> ManagedAllocation[Self.T, alignment=Self.alignment] where (
         IsTriviallyDeinitable[Self.T]
@@ -441,7 +441,7 @@ struct Allocation[T: AnyType, *, alignment: Alignment = .of[T]()](
         """
         return {self^}
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes a human-readable representation of this allocation to `writer`.
 
         Args:
@@ -454,7 +454,7 @@ struct Allocation[T: AnyType, *, alignment: Alignment = .of[T]()](
             Named("layout", self._layout),
         )
 
-    fn write_repr_to(self, mut writer: Some[Writer]):
+    def write_repr_to(self, mut writer: Some[Writer]):
         """Writes a debug representation of this allocation to `writer`.
 
         Args:
@@ -512,7 +512,7 @@ struct ManagedAllocation[T: AnyType, *, alignment: Alignment = .of[T]()](
     var _alloc: Allocation[Self.T, alignment=Self.alignment]
     """The wrapped `Allocation` that owns the storage."""
 
-    fn __init__(
+    def __init__(
         out self,
         var allocation: Allocation[Self.T, alignment=Self.alignment],
         /,
@@ -540,7 +540,7 @@ struct ManagedAllocation[T: AnyType, *, alignment: Alignment = .of[T]()](
         """
         self._alloc = allocation^
 
-    fn __deinit__(deinit self):
+    def __deinit__(deinit self):
         """Deallocates the owned storage.
 
         Releases the storage owned by the wrapped `Allocation` by passing it to
@@ -550,13 +550,13 @@ struct ManagedAllocation[T: AnyType, *, alignment: Alignment = .of[T]()](
         """
         dealloc(self._alloc^)
 
-    fn _into_allocation(
+    def _into_allocation(
         deinit self,
     ) -> Allocation[Self.T, alignment=Self.alignment]:
         """Return the underlying `Allocation`."""
         return self._alloc^
 
-    fn unsafe_ptr(
+    def unsafe_ptr(
         ref self,
     ) -> Pointer[Self.T, origin_of(self)]:
         """Returns a pointer to the allocated storage without consuming `self`.
@@ -576,7 +576,7 @@ struct ManagedAllocation[T: AnyType, *, alignment: Alignment = .of[T]()](
         """
         return self._alloc.unsafe_ptr().unsafe_origin_cast[origin_of(self)]()
 
-    fn unsafe_span(ref self) -> Span[Self.T, origin_of(self._alloc._alloc)]:
+    def unsafe_span(ref self) -> Span[Self.T, origin_of(self._alloc._alloc)]:
         """Returns a span over the allocated storage without consuming `self`.
 
         The returned span borrows from `self`, so the `ManagedAllocation`
@@ -593,7 +593,7 @@ struct ManagedAllocation[T: AnyType, *, alignment: Alignment = .of[T]()](
         """
         return self._alloc.unsafe_span()
 
-    fn layout(self) -> Layout[Self.T, alignment=Self.alignment]:
+    def layout(self) -> Layout[Self.T, alignment=Self.alignment]:
         """Returns the `Layout` the storage was allocated with.
 
         The returned `Layout` carries the element count used to allocate the
@@ -636,7 +636,7 @@ struct ThinAllocation[T: AnyType](not Deinitable, RegisterPassable, Writable):
     var _ptr: Pointer[Self.T, MutUntrackedOrigin]
     """The owning pointer to the allocated storage."""
 
-    fn __init__(
+    def __init__(
         out self,
         *,
         unsafe_owned_ptr: Pointer[Self.T, MutUntrackedOrigin],
@@ -656,7 +656,7 @@ struct ThinAllocation[T: AnyType](not Deinitable, RegisterPassable, Writable):
         """
         self._ptr = unsafe_owned_ptr
 
-    fn unsafe_with_layout[
+    def unsafe_with_layout[
         alignment: Alignment, //
     ](var self, layout: Layout[Self.T, alignment=alignment]) -> Allocation[
         Self.T, alignment=alignment
@@ -686,7 +686,7 @@ struct ThinAllocation[T: AnyType](not Deinitable, RegisterPassable, Writable):
         """
         return {_alloc = self^, _layout = layout}
 
-    fn unsafe_leak(
+    def unsafe_leak(
         deinit self,
     ) -> Pointer[Self.T, MutUntrackedOrigin]:
         """Consumes the `ThinAllocation` and returns its raw owning pointer.
@@ -705,7 +705,7 @@ struct ThinAllocation[T: AnyType](not Deinitable, RegisterPassable, Writable):
         """
         return self._ptr
 
-    fn unsafe_ptr[
+    def unsafe_ptr[
         origin: Origin,
         address_space: AddressSpace,
         //,
@@ -732,7 +732,7 @@ struct ThinAllocation[T: AnyType](not Deinitable, RegisterPassable, Writable):
             .unsafe_address_space_cast[address_space]()
         )
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes a human-readable representation of this allocation to `writer`.
 
         Args:
@@ -742,7 +742,7 @@ struct ThinAllocation[T: AnyType](not Deinitable, RegisterPassable, Writable):
             reflect[Self.T].name()
         ).fields(Named("pointer", self._ptr))
 
-    fn write_repr_to(self, mut writer: Some[Writer]):
+    def write_repr_to(self, mut writer: Some[Writer]):
         """Writes a debug representation of this allocation to `writer`.
 
         Args:
@@ -751,7 +751,7 @@ struct ThinAllocation[T: AnyType](not Deinitable, RegisterPassable, Writable):
         self.write_to(writer)
 
 
-fn _alloc_bytes(
+def _alloc_bytes(
     layout: Layout[Byte, alignment=_]
 ) -> Pointer[Byte, MutUntrackedOrigin]:
     var pointer = _malloc[Byte](
@@ -767,7 +767,7 @@ fn _alloc_bytes(
     " instead; as a temporary migration step, use `unsafe_alloc`"
 )
 @inline(.always)
-fn alloc[
+def alloc[
     type: AnyType, /
 ](count: Int, *, alignment: Int = align_of[type]()) -> Pointer[
     type, MutUntrackedOrigin
@@ -789,7 +789,7 @@ fn alloc[
 
 
 @inline(.always)
-fn unsafe_alloc[
+def unsafe_alloc[
     type: AnyType, /
 ](count: Int, *, alignment: Int = align_of[type]()) -> Pointer[
     type, MutUntrackedOrigin
@@ -843,7 +843,7 @@ fn unsafe_alloc[
     return pointer.unsafe_value()
 
 
-fn alloc[
+def alloc[
     T: AnyType, /, *, alignment: Alignment = .of[T]()
 ](layout: Layout[T, alignment=alignment], /) -> Allocation[
     T, alignment=alignment
@@ -899,7 +899,7 @@ fn alloc[
         ).unsafe_with_layout(layout)
 
 
-fn dealloc[T: AnyType, /](var allocation: Allocation[T, alignment=_], /):
+def dealloc[T: AnyType, /](var allocation: Allocation[T, alignment=_], /):
     """Deallocates the storage owned by an `Allocation`.
 
     Consumes `allocation` and releases its memory. This is the primary way to
@@ -966,7 +966,7 @@ struct Layout[T: AnyType, *, alignment: Alignment = .of[T]()](
     var _count: Int
 
     @inline(.always)
-    fn __init__(out self, *, count: Int):
+    def __init__(out self, *, count: Int):
         """Initializes a `Layout` describing `count` elements of type `T`.
 
         Args:
@@ -983,7 +983,7 @@ struct Layout[T: AnyType, *, alignment: Alignment = .of[T]()](
 
     @inline(.always)
     @staticmethod
-    fn single() -> Self:
+    def single() -> Self:
         """Creates a `Layout` for exactly one element of type `T`.
 
         Returns:
@@ -1003,7 +1003,7 @@ struct Layout[T: AnyType, *, alignment: Alignment = .of[T]()](
         return Self(count=1)
 
     @inline(.always)
-    fn as_byte_layout(self) -> Layout[Byte, alignment=Self.alignment]:
+    def as_byte_layout(self) -> Layout[Byte, alignment=Self.alignment]:
         """Converts this layout to an equivalent byte-level layout.
 
         Multiplies the element count by `size_of[T]()` to express the same
@@ -1016,7 +1016,7 @@ struct Layout[T: AnyType, *, alignment: Alignment = .of[T]()](
         return {count = self._count * size_of[Self.T]()}
 
     @inline(.always)
-    fn count(self) -> Int:
+    def count(self) -> Int:
         """Returns the number of elements described by this layout.
 
         Returns:
@@ -1024,7 +1024,7 @@ struct Layout[T: AnyType, *, alignment: Alignment = .of[T]()](
         """
         return self._count
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         """Writes a human-readable representation of this layout to `writer`.
 
         Args:
@@ -1034,7 +1034,7 @@ struct Layout[T: AnyType, *, alignment: Alignment = .of[T]()](
             reflect[Self.T].name(), Named("alignment", Self.alignment)
         ).fields(Named("count", self._count))
 
-    fn write_repr_to(self, mut writer: Some[Writer]):
+    def write_repr_to(self, mut writer: Some[Writer]):
         """Writes a debug representation of this layout to `writer`.
 
         Args:

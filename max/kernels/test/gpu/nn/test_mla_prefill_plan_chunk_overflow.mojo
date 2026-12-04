@@ -51,7 +51,7 @@ from _paged_prefill_test_utils import (
 comptime PAGE_SIZE = 128
 
 
-fn test_chunk_overflow(ctx: DeviceContext) raises:
+def test_chunk_overflow(ctx: DeviceContext) raises:
     comptime batch_size = 2
     comptime MAX_CHUNKS = 1
     var seq_len = 9
@@ -198,7 +198,7 @@ fn test_chunk_overflow(ctx: DeviceContext) raises:
     _ = buffer_lengths_device
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         # CHECK: {{.*}}start_chunk exceeds MAX_CHUNKS{{.*}}
         test_chunk_overflow(ctx)

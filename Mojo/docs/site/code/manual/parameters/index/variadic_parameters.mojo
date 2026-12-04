@@ -16,7 +16,7 @@ struct MyTensor[*dimensions: Int]:
     pass
 
 
-fn sum_params[*values: Int]() -> Int:
+def sum_params[*values: Int]() -> Int:
     var sum = 0
     for v in values:
         sum += v

@@ -116,7 +116,7 @@ comptime C_TMEM_OFFSET_0: UInt32 = 128  # WG0 O band (mirror TMEM_O0)
 comptime META_BYTES = 128  # tmem_addr scratch, padded
 
 
-fn o_smem_offset[depth: Int]() -> Int:
+def o_smem_offset[depth: Int]() -> Int:
     """F32-slot offset of `o_smem`, rounded up to 1 KiB: the SWIZZLE_128B
     store swizzles by absolute SMEM address, the writers relative to `o_smem`.
     """
@@ -154,7 +154,7 @@ comptime OStoreT[depth: Int] = RaggedTMA3DTile[
 # GPU kernel: inject known O_p into TMEM, run the two-level combine + TMA egress.
 # ---------------------------------------------------------------------------
 @__llvm_arg_metadata(o_store, `nvvm.grid_constant`)
-fn combine_kernel[
+def combine_kernel[
     depth: Int,
 ](
     O_in: TileTensor[
@@ -286,7 +286,7 @@ fn combine_kernel[
 # ---------------------------------------------------------------------------
 # Test driver
 # ---------------------------------------------------------------------------
-fn test_combine[depth: Int, mode: Int](ctx: DeviceContext) raises:
+def test_combine[depth: Int, mode: Int](ctx: DeviceContext) raises:
     comptime total_smem = (o_smem_offset[depth]() + ROWS * depth) * size_of[
         ACC_TYPE
     ]() + META_BYTES
@@ -473,7 +473,7 @@ fn test_combine[depth: Int, mode: Int](ctx: DeviceContext) raises:
     _ = o_dev^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime if not _is_sm10x_gpu(ctx.default_device_info):
             print("Skipping: this test requires B200 (SM100)")

@@ -47,11 +47,11 @@ from std.testing import assert_true
 comptime _LUT_TAIL_PAD = 16
 
 
-fn padded_lut_cols(cols: Int) -> Int:
+def padded_lut_cols(cols: Int) -> Int:
     return ((cols + 7) // 8) * 8 + _LUT_TAIL_PAD
 
 
-fn execute_pack_gqa_test[
+def execute_pack_gqa_test[
     MaskType: MHAMask,
     *,
     num_q_heads: Int,
@@ -311,7 +311,7 @@ fn execute_pack_gqa_test[
     print("  PASSED")
 
 
-fn ragged_batch(
+def ragged_batch(
     batch: Int, ctx_choices: List[Int]
 ) -> Tuple[List[Int], List[Int]]:
     """Batch of rows cycling 1..4 query tokens and `ctx_choices` cache lengths.
@@ -324,7 +324,7 @@ fn ragged_batch(
     return (valid^, cache^)
 
 
-fn main() raises:
+def main() raises:
     seed(0xC0FFEE)
     with DeviceContext() as ctx:
         var causal = CausalMask()

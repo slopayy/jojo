@@ -42,7 +42,7 @@ from std.utils.index import Index, IndexList
 from std.utils.static_tuple import StaticTuple
 
 
-fn test_blackwell_matmul_with_weight_prefetch[
+def test_blackwell_matmul_with_weight_prefetch[
     MType: CoordLike,
     NType: CoordLike,
     KType: CoordLike,
@@ -171,7 +171,7 @@ fn test_blackwell_matmul_with_weight_prefetch[
     _ = c_device_ref^
 
 
-fn main() raises:
+def main() raises:
     with DeviceContext() as ctx:
         comptime dtype = DType.bfloat16
 

@@ -117,7 +117,7 @@ comptime _CM_NUM_ROWS = 8
 # especially sensitive).
 @__llvm_arg_metadata(ref_tma, `nvvm.grid_constant`)
 @__llvm_arg_metadata(test_tma, `nvvm.grid_constant`)
-fn _rowmajor_fold_spike_kernel[
+def _rowmajor_fold_spike_kernel[
     dtype: DType,
     num_heads: Int,
     head_size: Int,
@@ -287,7 +287,7 @@ fn _rowmajor_fold_spike_kernel[
         first_mismatch[0] = first
 
 
-fn run_spike[
+def run_spike[
     dtype: DType,
     num_heads: Int,
     head_size: Int,
@@ -512,7 +512,7 @@ fn run_spike[
     _ = gmem^
 
 
-fn main() raises:
+def main() raises:
     comptime if default_accelerator().is_nvidia_gpu():
         with DeviceContext() as ctx:
             # Canonical config from the brief: bf16, SWIZZLE_128B, BN=128,

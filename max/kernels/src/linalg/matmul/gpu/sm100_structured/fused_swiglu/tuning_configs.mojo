@@ -55,7 +55,7 @@ struct TuningConfigSwiGLU(TrivialRegisterPassable, TuningConfig):
     var num_clc_pipeline_stages: Int
     var register_swiglu: Bool
 
-    fn __init__(
+    def __init__(
         out self,
         M: Int,
         M_end: Int,
@@ -87,7 +87,7 @@ struct TuningConfigSwiGLU(TrivialRegisterPassable, TuningConfig):
         self.num_clc_pipeline_stages = num_clc_pipeline_stages
         self.register_swiglu = register_swiglu
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "swiglu_cfg m:",
             self.M,
@@ -104,7 +104,7 @@ struct TuningConfigSwiGLU(TrivialRegisterPassable, TuningConfig):
         )
 
 
-fn _get_tuning_list_swiglu_bf16() -> List[TuningConfigSwiGLU]:
+def _get_tuning_list_swiglu_bf16() -> List[TuningConfigSwiGLU]:
     """BF16 SwiGLU tuning table for SM100.
 
     Returns M-range entries for N=8192, K=1536. Small-M ranges use

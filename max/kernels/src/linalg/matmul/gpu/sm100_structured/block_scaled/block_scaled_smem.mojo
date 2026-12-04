@@ -156,52 +156,52 @@ struct BlockScaledTileCore[
 
     # ========== Tile Accessors ==========
     @inline(.always)
-    fn a_tiles(ref[AddressSpace.SHARED] self) -> Self.ATileArray:
+    def a_tiles(ref[AddressSpace.SHARED] self) -> Self.ATileArray:
         """Get A tile array accessor."""
         return self.tiles.a_tiles()
 
     @inline(.always)
-    fn b_tiles(ref[AddressSpace.SHARED] self) -> Self.BTileArray:
+    def b_tiles(ref[AddressSpace.SHARED] self) -> Self.BTileArray:
         """Get B tile array accessor."""
         return self.tiles.b_tiles()
 
     @inline(.always)
-    fn c_tiles(ref[AddressSpace.SHARED] self) -> Self.CTileArray:
+    def c_tiles(ref[AddressSpace.SHARED] self) -> Self.CTileArray:
         """Get C tile array accessor."""
         return self.tiles.c_tiles()
 
     @inline(.always)
-    fn sfa_tiles(ref[AddressSpace.SHARED] self) -> Self.SFATileArray:
+    def sfa_tiles(ref[AddressSpace.SHARED] self) -> Self.SFATileArray:
         """Get SFA tile array accessor."""
         return self.tiles.sfa_tiles()
 
     @inline(.always)
-    fn sfb_tiles(ref[AddressSpace.SHARED] self) -> Self.SFBTileArray:
+    def sfb_tiles(ref[AddressSpace.SHARED] self) -> Self.SFBTileArray:
         """Get SFB tile array accessor."""
         return self.tiles.sfb_tiles()
 
     # ========== Size Utilities ==========
     @staticmethod
     @inline(.always)
-    fn ab_pipeline_size() -> Int:
+    def ab_pipeline_size() -> Int:
         """Total size of A+B tiles for all pipeline stages (in elements)."""
         return Self.ATileArray.num_elements + Self.BTileArray.num_elements
 
     @staticmethod
     @inline(.always)
-    fn sf_pipeline_size() -> Int:
+    def sf_pipeline_size() -> Int:
         """Total size of SFA+SFB tiles for all pipeline stages (in elements)."""
         return Self.SFATileArray.num_elements + Self.SFBTileArray.num_elements
 
     @staticmethod
     @inline(.always)
-    fn c_output_size() -> Int:
+    def c_output_size() -> Int:
         """Size of C tiles for all output stages (in elements)."""
         return Self.CTileArray.num_elements
 
     @staticmethod
     @inline(.always)
-    fn total_tile_size() -> Int:
+    def total_tile_size() -> Int:
         """Total tile storage size (A+B+SFA+SFB+C) in elements."""
         return (
             Self.ab_pipeline_size()
@@ -267,52 +267,52 @@ struct BlockScaledSmem[
 
     # ========== Tile Accessors (forwarding) ==========
     @inline(.always)
-    fn a_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.ATileArray:
+    def a_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.ATileArray:
         """Get A tile array accessor."""
         return self.core.a_tiles()
 
     @inline(.always)
-    fn b_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.BTileArray:
+    def b_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.BTileArray:
         """Get B tile array accessor."""
         return self.core.b_tiles()
 
     @inline(.always)
-    fn c_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.CTileArray:
+    def c_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.CTileArray:
         """Get C tile array accessor."""
         return self.core.c_tiles()
 
     @inline(.always)
-    fn sfa_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.SFATileArray:
+    def sfa_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.SFATileArray:
         """Get SFA tile array accessor."""
         return self.core.sfa_tiles()
 
     @inline(.always)
-    fn sfb_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.SFBTileArray:
+    def sfb_tiles(ref[AddressSpace.SHARED] self) -> Self.Core.SFBTileArray:
         """Get SFB tile array accessor."""
         return self.core.sfb_tiles()
 
     # ========== Size Utilities (forwarding) ==========
     @staticmethod
     @inline(.always)
-    fn ab_pipeline_size() -> Int:
+    def ab_pipeline_size() -> Int:
         """Total size of A+B tiles for all pipeline stages (in elements)."""
         return Self.Core.ab_pipeline_size()
 
     @staticmethod
     @inline(.always)
-    fn sf_pipeline_size() -> Int:
+    def sf_pipeline_size() -> Int:
         """Total size of SFA+SFB tiles for all pipeline stages (in elements)."""
         return Self.Core.sf_pipeline_size()
 
     @staticmethod
     @inline(.always)
-    fn c_output_size() -> Int:
+    def c_output_size() -> Int:
         """Size of C tiles for all output stages (in elements)."""
         return Self.Core.c_output_size()
 
     @staticmethod
     @inline(.always)
-    fn total_tile_size() -> Int:
+    def total_tile_size() -> Int:
         """Total tile storage size (A+B+SFA+SFB+C) in elements."""
         return Self.Core.total_tile_size()
 
@@ -323,7 +323,7 @@ struct BlockScaledSmem[
 
 
 @inline(.always)
-fn sf_k_group_size[config: BlockScaledMatmulConfig]() -> Int:
+def sf_k_group_size[config: BlockScaledMatmulConfig]() -> Int:
     """Compute SF_K_GROUP_SIZE from config.
 
     Parameters:
@@ -334,7 +334,7 @@ fn sf_k_group_size[config: BlockScaledMatmulConfig]() -> Int:
 
 
 @inline(.always)
-fn sf_bk[config: BlockScaledMatmulConfig]() -> Int:
+def sf_bk[config: BlockScaledMatmulConfig]() -> Int:
     """Compute SF_BK from config.
 
     Parameters:
@@ -345,7 +345,7 @@ fn sf_bk[config: BlockScaledMatmulConfig]() -> Int:
 
 
 @inline(.always)
-fn sfa_dim0[config: BlockScaledMatmulConfig]() -> Int:
+def sfa_dim0[config: BlockScaledMatmulConfig]() -> Int:
     """Compute SFA first dimension from config.
 
     Parameters:
@@ -356,7 +356,7 @@ fn sfa_dim0[config: BlockScaledMatmulConfig]() -> Int:
 
 
 @inline(.always)
-fn sfa_dim1[config: BlockScaledMatmulConfig]() -> Int:
+def sfa_dim1[config: BlockScaledMatmulConfig]() -> Int:
     """Compute SFA second dimension from config.
 
     Parameters:
@@ -369,7 +369,7 @@ fn sfa_dim1[config: BlockScaledMatmulConfig]() -> Int:
 
 
 @inline(.always)
-fn sfb_dim0[config: BlockScaledMatmulConfig]() -> Int:
+def sfb_dim0[config: BlockScaledMatmulConfig]() -> Int:
     """Compute SFB first dimension from config.
 
     Parameters:
@@ -382,7 +382,7 @@ fn sfb_dim0[config: BlockScaledMatmulConfig]() -> Int:
 
 
 @inline(.always)
-fn sfb_dim1[config: BlockScaledMatmulConfig]() -> Int:
+def sfb_dim1[config: BlockScaledMatmulConfig]() -> Int:
     """Compute SFB second dimension from config.
 
     Parameters:

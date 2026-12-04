@@ -55,7 +55,7 @@ comptime NWARMUP = 1
 comptime NRUN = 1
 
 
-fn time_kernel[
+def time_kernel[
     FuncType: def(DeviceContext) raises -> None
 ](
     mut m: Bench,
@@ -65,9 +65,9 @@ fn time_kernel[
     kernel_name: String,
 ) raises:
     @inline(.always)
-    fn bench_func(mut m: Bencher) {imm}:
+    def bench_func(mut m: Bencher) {imm}:
         @inline(.always)
-        fn kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
+        def kernel_launch(ctx: DeviceContext, iteration: Int) raises {imm}:
             func(ctx)
 
         bencher_iter_custom(m, kernel_launch, ctx)
@@ -79,7 +79,7 @@ fn time_kernel[
     )
 
 
-fn run_cublas[
+def run_cublas[
     dtype: DType, enable_tc: Bool = False
 ](
     mut m: Bench,
@@ -97,9 +97,9 @@ fn run_cublas[
 
     with vendor_blas.Handle() as _handle:
 
-        fn bench_func(mut m: Bencher) {imm}:
+        def bench_func(mut m: Bencher) {imm}:
             @inline(.always)
-            fn kernel_launch(ctx: DeviceContext) raises {imm}:
+            def kernel_launch(ctx: DeviceContext) raises {imm}:
                 vendor_blas.matmul[use_tf32=enable_tc](
                     ctx,
                     c_device_ref,
@@ -111,7 +111,7 @@ fn run_cublas[
 
             bencher_iter_custom(m, kernel_launch, ctx)
 
-        fn get_bench_id() -> String:
+        def get_bench_id() -> String:
             comptime if enable_tc:
                 return "cublas_tensorcore"
             else:
@@ -134,7 +134,7 @@ fn run_cublas[
         )
 
 
-fn gemm_kernel_1[
+def gemm_kernel_1[
     dtype: DType,
     a_layout: TensorLayout,
     b_layout: TensorLayout,
@@ -199,7 +199,7 @@ fn gemm_kernel_1[
     dst[row, col] += dst_reg
 
 
-fn run_gemm_kernel_1[
+def run_gemm_kernel_1[
     dtype: DType,
     a_layout: Layout,
     b_layout: Layout,
@@ -224,7 +224,7 @@ fn run_gemm_kernel_1[
     ]
 
     @inline(.always)
-    fn run_func(ctx: DeviceContext) raises {imm}:
+    def run_func(ctx: DeviceContext) raises {imm}:
         ctx.enqueue_function[func](
             a.as_imm().as_unsafe_any_origin(),
             b.as_imm().as_unsafe_any_origin(),
@@ -254,7 +254,7 @@ fn run_gemm_kernel_1[
     )
 
 
-fn gemm_kernel_2[
+def gemm_kernel_2[
     dtype: DType,
     a_layout: TensorLayout,
     b_layout: TensorLayout,
@@ -319,7 +319,7 @@ fn gemm_kernel_2[
     dst[row, col] += dst_reg
 
 
-fn run_gemm_kernel_2[
+def run_gemm_kernel_2[
     dtype: DType,
     a_layout: Layout,
     b_layout: Layout,
@@ -344,7 +344,7 @@ fn run_gemm_kernel_2[
     ]
 
     @inline(.always)
-    fn run_func(ctx: DeviceContext) raises {imm}:
+    def run_func(ctx: DeviceContext) raises {imm}:
         ctx.enqueue_function[kernel](
             a.as_imm().as_unsafe_any_origin(),
             b.as_imm().as_unsafe_any_origin(),
@@ -374,7 +374,7 @@ fn run_gemm_kernel_2[
     )
 
 
-fn gemm_kernel_3[
+def gemm_kernel_3[
     dtype: DType,
     a_layout: TensorLayout,
     b_layout: TensorLayout,
@@ -466,7 +466,7 @@ fn gemm_kernel_3[
     dst[row, col] += dst_reg
 
 
-fn run_gemm_kernel_3[
+def run_gemm_kernel_3[
     dtype: DType,
     a_layout: Layout,
     b_layout: Layout,
@@ -499,7 +499,7 @@ fn run_gemm_kernel_3[
     ]
 
     @inline(.always)
-    fn run_func(ctx: DeviceContext) raises {imm}:
+    def run_func(ctx: DeviceContext) raises {imm}:
         ctx.enqueue_function[kernel](
             a.as_imm().as_unsafe_any_origin(),
             b.as_imm().as_unsafe_any_origin(),
@@ -529,7 +529,7 @@ fn run_gemm_kernel_3[
     )
 
 
-fn gemm_kernel_4[
+def gemm_kernel_4[
     dtype: DType,
     a_layout: TensorLayout,
     b_layout: TensorLayout,
@@ -636,7 +636,7 @@ fn gemm_kernel_4[
     dst.copy_from(dst_reg)
 
 
-fn run_gemm_kernel_4[
+def run_gemm_kernel_4[
     dtype: DType,
     a_layout: Layout,
     b_layout: Layout,
@@ -672,7 +672,7 @@ fn run_gemm_kernel_4[
     ]
 
     @inline(.always)
-    fn run_func(ctx: DeviceContext) raises {imm}:
+    def run_func(ctx: DeviceContext) raises {imm}:
         ctx.enqueue_function[kernel](
             a.as_imm().as_unsafe_any_origin(),
             b.as_imm().as_unsafe_any_origin(),
@@ -702,7 +702,7 @@ fn run_gemm_kernel_4[
     )
 
 
-fn gemm_kernel_5[
+def gemm_kernel_5[
     dtype: DType,
     a_layout: TensorLayout,
     b_layout: TensorLayout,
@@ -813,7 +813,7 @@ fn gemm_kernel_5[
     dst.copy_from(dst_reg)
 
 
-fn run_gemm_kernel_5[
+def run_gemm_kernel_5[
     dtype: DType,
     a_layout: Layout,
     b_layout: Layout,
@@ -852,7 +852,7 @@ fn run_gemm_kernel_5[
     ]
 
     @inline(.always)
-    fn run_func(ctx: DeviceContext) raises {imm}:
+    def run_func(ctx: DeviceContext) raises {imm}:
         ctx.enqueue_function[kernel](
             a.as_imm().as_unsafe_any_origin(),
             b.as_imm().as_unsafe_any_origin(),
@@ -881,7 +881,7 @@ fn run_gemm_kernel_5[
     )
 
 
-fn gemm_kernel_6[
+def gemm_kernel_6[
     dtype: DType,
     a_layout: TensorLayout,
     b_layout: TensorLayout,
@@ -1009,7 +1009,7 @@ fn gemm_kernel_6[
     dst_vec.copy_from(dst_reg_vec)
 
 
-fn run_gemm_kernel_6[
+def run_gemm_kernel_6[
     dtype: DType,
     a_layout: Layout,
     b_layout: Layout,
@@ -1047,7 +1047,7 @@ fn run_gemm_kernel_6[
     ]
 
     @inline(.always)
-    fn run_func(ctx: DeviceContext) raises {imm}:
+    def run_func(ctx: DeviceContext) raises {imm}:
         ctx.enqueue_function[kernel](
             a.as_imm().as_unsafe_any_origin(),
             b.as_imm().as_unsafe_any_origin(),
@@ -1076,7 +1076,7 @@ fn run_gemm_kernel_6[
     )
 
 
-fn matmul_kernel_tc[
+def matmul_kernel_tc[
     dtype: DType,
     layout_a: TensorLayout,
     layout_b: TensorLayout,
@@ -1239,7 +1239,7 @@ fn matmul_kernel_tc[
             mma_op.store_d(C_mma_tile, c_reg_m_n)
 
 
-fn run_gemm_kernel_tc[
+def run_gemm_kernel_tc[
     dtype: DType,
     a_layout: Layout,
     b_layout: Layout,
@@ -1282,7 +1282,7 @@ fn run_gemm_kernel_tc[
     ]
 
     @inline(.always)
-    fn run_func(ctx: DeviceContext) raises {imm}:
+    def run_func(ctx: DeviceContext) raises {imm}:
         ctx.enqueue_function[kernel](
             a.as_imm().as_unsafe_any_origin(),
             b.as_imm().as_unsafe_any_origin(),

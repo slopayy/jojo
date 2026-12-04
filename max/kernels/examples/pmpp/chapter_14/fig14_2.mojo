@@ -18,7 +18,7 @@ from max.gpu.host import DeviceContext
 from std.random import random_ui64
 
 
-fn sort_kernel(
+def sort_kernel(
     data: UnsafePointer[UInt32, MutAnyOrigin],
     hasChanged: UnsafePointer[UInt32, MutAnyOrigin],
     N_dev: Int32,
@@ -50,7 +50,7 @@ fn sort_kernel(
             hasChanged[0] = 1
 
 
-fn cpu_odd_even_sort(data: UnsafePointer[mut=True, UInt32, _], N: Int):
+def cpu_odd_even_sort(data: UnsafePointer[mut=True, UInt32, _], N: Int):
     """CPU reference implementation of odd-even sort.
 
     Args:
@@ -78,7 +78,7 @@ fn cpu_odd_even_sort(data: UnsafePointer[mut=True, UInt32, _], N: Int):
                 sorted = False
 
 
-fn verify_sorted(data: UnsafePointer[UInt32, _], N: Int) -> Bool:
+def verify_sorted(data: UnsafePointer[UInt32, _], N: Int) -> Bool:
     """Verify if array is sorted.
 
     Args:
@@ -94,7 +94,7 @@ fn verify_sorted(data: UnsafePointer[UInt32, _], N: Int) -> Bool:
     return True
 
 
-fn main() raises:
+def main() raises:
     var N = 10000
 
     # Allocate host memory

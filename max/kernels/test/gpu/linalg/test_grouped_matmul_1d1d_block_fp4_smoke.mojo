@@ -42,7 +42,7 @@ from linalg.fp4_utils import (
 )
 
 
-fn _test_grouped_1d1d_block_fp4_impl[
+def _test_grouped_1d1d_block_fp4_impl[
     num_experts: Int,
     N: Int,
     K: Int,
@@ -250,7 +250,7 @@ fn _test_grouped_1d1d_block_fp4_impl[
     _ = es_buf^
 
 
-fn _test_grouped_1d1d_mixed_experts[
+def _test_grouped_1d1d_mixed_experts[
     num_experts: Int,
     N: Int,
     K: Int,
@@ -461,7 +461,7 @@ fn _test_grouped_1d1d_mixed_experts[
     _ = es_buf^
 
 
-fn run_grouped_1d1d_block_fp4_smoke_suite[
+def run_grouped_1d1d_block_fp4_smoke_suite[
     sf_dtype: DType,
     sf_vector_size: Int,
     scaling_kind: UMMAKind,
@@ -469,7 +469,7 @@ fn run_grouped_1d1d_block_fp4_smoke_suite[
     var ctx = DeviceContext()
 
     @inline(.always)
-    fn test_grouped_1d1d_block_fp4[
+    def test_grouped_1d1d_block_fp4[
         num_experts: Int,
         N: Int,
         K: Int,
@@ -621,7 +621,7 @@ fn run_grouped_1d1d_block_fp4_smoke_suite[
     print("\n=== Grouped 1D1D NVFP4 Mixed-Expert Dynamic Switching Tests ===")
 
     @inline(.always)
-    fn mixed4[
+    def mixed4[
         num_experts: Int,
         N: Int,
         K: Int,
@@ -699,7 +699,7 @@ fn run_grouped_1d1d_block_fp4_smoke_suite[
     _ = ctx^
 
 
-fn main() raises:
+def main() raises:
     run_grouped_1d1d_block_fp4_smoke_suite[
         sf_dtype=NVFP4_SF_DTYPE,
         sf_vector_size=NVFP4_SF_VECTOR_SIZE,

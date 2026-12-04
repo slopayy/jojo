@@ -106,7 +106,7 @@ comptime TOTAL_FP32 = NUM_CASES * PER_CASE_FP32
 # This is the same formula `_apply_causal_mask_fast` uses internally.
 # See `ACC_ROW_OFFSETS_32x32` in mha_mma_op.mojo.
 # --------------------------------------------------------------------------- #
-fn _per_lane_row_offset(k_local: Int) -> Int:
+def _per_lane_row_offset(k_local: Int) -> Int:
     # Pulled from ACC_ROW_OFFSETS_32x32 = [0,1,2,3, 8,9,10,11, 16,17,18,19, 24,25,26,27]
     var stripe, idx_in_stripe = divmod(k_local, 4)
     return stripe * 8 + idx_in_stripe
@@ -116,11 +116,11 @@ fn _per_lane_row_offset(k_local: Int) -> Int:
 # Compute (q_pos, k_pos) for a given (q_tile_idx, k_tile_idx, lane, i, k_local).
 # Identical to the formulas in `_apply_causal_mask_fast` / `_apply_mask_generic`.
 # --------------------------------------------------------------------------- #
-fn _expected_q_pos(q_tile_idx: Int, lane: Int, start_pos: Int) -> Int:
+def _expected_q_pos(q_tile_idx: Int, lane: Int, start_pos: Int) -> Int:
     return q_tile_idx * Q_BLOCK_SIZE + (lane & 31) + start_pos
 
 
-fn _expected_k_pos(k_tile_idx: Int, lane: Int, i: Int, k_local: Int) -> Int:
+def _expected_k_pos(k_tile_idx: Int, lane: Int, i: Int, k_local: Int) -> Int:
     var row_extra = (lane >> 5) << 2
     return (
         k_tile_idx * KV_BLOCK
@@ -135,7 +135,7 @@ fn _expected_k_pos(k_tile_idx: Int, lane: Int, i: Int, k_local: Int) -> Int:
 # mask configurations, then dumps att_block to `out_ptr` at
 # `case_idx * PER_CASE_FP32 + lane * ATT_PER_LANE + p`.
 # --------------------------------------------------------------------------- #
-fn kernel_mask_unit(
+def kernel_mask_unit(
     out_ptr: MutPointer[Float32, MutAnyOrigin],
 ):
     var l_id = Int(lane_id())
@@ -279,7 +279,7 @@ fn kernel_mask_unit(
 comptime FP32_NEG_INF_FILLER = Float32(-3.4028235e38)
 
 
-fn _idx(case_idx: Int, lane: Int, p: Int) -> Int:
+def _idx(case_idx: Int, lane: Int, p: Int) -> Int:
     return case_idx * PER_CASE_FP32 + lane * ATT_PER_LANE + p
 
 
@@ -293,7 +293,7 @@ fn _idx(case_idx: Int, lane: Int, p: Int) -> Int:
 # --------------------------------------------------------------------------- #
 
 
-fn main() raises:
+def main() raises:
     print("=" * 60)
     print("MaskApplier (apply_mask_to_att_block) unit test")
     print("=" * 60)

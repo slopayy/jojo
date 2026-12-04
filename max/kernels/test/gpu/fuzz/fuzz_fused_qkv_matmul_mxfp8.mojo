@@ -130,7 +130,7 @@ struct CaseSpec(Copyable, Movable, Writable):
     var seed: Int
     var dist: Int  # value distribution placeholder (ref-oracle only)
 
-    fn write_to(self, mut writer: Some[Writer]):
+    def write_to(self, mut writer: Some[Writer]):
         writer.write(
             "batch_size=",
             self.batch_size,
@@ -156,7 +156,7 @@ struct CaseSpec(Copyable, Movable, Writable):
 # ===----------------------------------------------------------------------=== #
 
 
-fn derive_cache_lengths(spec: CaseSpec) -> List[Int]:
+def derive_cache_lengths(spec: CaseSpec) -> List[Int]:
     var out = List[Int]()
     var bs = spec.batch_size
     var hi = spec.max_cache_len
@@ -176,7 +176,7 @@ fn derive_cache_lengths(spec: CaseSpec) -> List[Int]:
     return out^
 
 
-fn derive_seq_lens(spec: CaseSpec) -> List[Int]:
+def derive_seq_lens(spec: CaseSpec) -> List[Int]:
     var out = List[Int]()
     var sl = max(1, spec.seq_len)
     for i in range(spec.batch_size):
@@ -187,7 +187,7 @@ fn derive_seq_lens(spec: CaseSpec) -> List[Int]:
     return out^
 
 
-fn gen_specs(n: Int) -> List[CaseSpec]:
+def gen_specs(n: Int) -> List[CaseSpec]:
     """Generate `n` boundary-aware ragged fused-QKV-matmul cases.
 
     M (total tokens) is biased around SF_MN_GROUP_SIZE=128 (the scale row group
@@ -230,7 +230,7 @@ fn gen_specs(n: Int) -> List[CaseSpec]:
 # ===----------------------------------------------------------------------=== #
 
 
-fn fill_scales(
+def fill_scales(
     scales: TileTensor[mut=True, scale_dtype, ...],
     mn: Int,
     k: Int,
@@ -269,7 +269,7 @@ fn fill_scales(
 # ===----------------------------------------------------------------------=== #
 
 
-fn run_one_case(
+def run_one_case(
     ctx: DeviceContext, spec: CaseSpec, check: Bool = False
 ) raises:
     seed(spec.seed)
@@ -540,7 +540,7 @@ fn run_one_case(
 # ===----------------------------------------------------------------------=== #
 
 
-fn _verify_ref(
+def _verify_ref(
     ctx: DeviceContext,
     cache_lengths: List[Int],
     seq_lens: List[Int],
@@ -697,7 +697,7 @@ fn _verify_ref(
 # ===----------------------------------------------------------------------=== #
 
 
-fn main() raises:
+def main() raises:
     var args = collect_args()
     var mode = flag(args, "--mode", "fuzz")
     var the_seed = flag_int(args, "--seed", fuzz_seed)

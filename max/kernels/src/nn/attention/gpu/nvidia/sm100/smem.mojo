@@ -312,7 +312,7 @@ struct SM100AttentionSMem[
     # ---- construction --------------------------------------------------------
 
     @inline(.always)
-    fn __init__(out self):
+    def __init__(out self):
         """Obtain the base pointer from the kernel's dynamic shared memory."""
 
         comptime assert Self.rope_dtype_ or Self.rope_depth == 0
@@ -326,28 +326,28 @@ struct SM100AttentionSMem[
     # ---- accessors -----------------------------------------------------------
 
     @inline(.always)
-    fn misc_mbars(self) -> Self.MiscMBarsType:
+    def misc_mbars(self) -> Self.MiscMBarsType:
         """Return the FA4MiscMBars wrapper over the mbarrier region."""
         return Self.MiscMBarsType(
             (self.base + Self.mbar_byte_offset).bitcast[SharedMemBarrier]()
         )
 
     @inline(.always)
-    fn q_smem(self) -> SharedMemPointer[Scalar[Self.qkv_dtype]]:
+    def q_smem(self) -> SharedMemPointer[Scalar[Self.qkv_dtype]]:
         """Base of the Q region (offset 0)."""
         return (self.base + Self.q_byte_offset).bitcast[
             Scalar[Self.qkv_dtype]
         ]()
 
     @inline(.always)
-    fn q_rope_smem(self) -> SharedMemPointer[Scalar[Self.rope_dtype]]:
+    def q_rope_smem(self) -> SharedMemPointer[Scalar[Self.rope_dtype]]:
         """Base of the Q rope region (after Q nope in smem)."""
         return (self.base + Self.q_rope_byte_offset).bitcast[
             Scalar[Self.rope_dtype]
         ]()
 
     @inline(.always)
-    fn o_smem[
+    def o_smem[
         output_type: DType
     ](self) -> SharedMemPointer[Scalar[output_type]]:
         """Same physical memory as Q, bitcast to the output element type.
@@ -358,14 +358,14 @@ struct SM100AttentionSMem[
         return (self.base + Self.q_byte_offset).bitcast[Scalar[output_type]]()
 
     @inline(.always)
-    fn k_smem_base(self) -> SharedMemPointer[Scalar[Self.qkv_dtype]]:
+    def k_smem_base(self) -> SharedMemPointer[Scalar[Self.qkv_dtype]]:
         """Base of the K region (first stage, offset = kv_byte_offset)."""
         return (self.base + Self.kv_byte_offset).bitcast[
             Scalar[Self.qkv_dtype]
         ]()
 
     @inline(.always)
-    fn v_smem_base(self) -> SharedMemPointer[Scalar[Self.qkv_dtype]]:
+    def v_smem_base(self) -> SharedMemPointer[Scalar[Self.qkv_dtype]]:
         """Base of the V region (stage 0).
 
         Non-shared mode: V stage 0 starts after all K stages at
@@ -378,33 +378,33 @@ struct SM100AttentionSMem[
         ]()
 
     @inline(.always)
-    fn rope_smem_base(self) -> SharedMemPointer[Scalar[Self.rope_dtype]]:
+    def rope_smem_base(self) -> SharedMemPointer[Scalar[Self.rope_dtype]]:
         """Base of the rope region (shared mode only)."""
         return (self.base + Self.rope_byte_offset).bitcast[
             Scalar[Self.rope_dtype]
         ]()
 
     @inline(.always)
-    fn correction_smem(self) -> SharedMemPointer[Float32]:
+    def correction_smem(self) -> SharedMemPointer[Float32]:
         """Base of the correction region (BM Float32 elements)."""
         return (self.base + Self.correction_byte_offset).bitcast[Float32]()
 
     @inline(.always)
-    fn q_scale_smem(self) -> SharedMemPointer[Scalar[Self.scale_dtype]]:
+    def q_scale_smem(self) -> SharedMemPointer[Scalar[Self.scale_dtype]]:
         """Base of the q_scale region (BM elements)."""
         return (self.base + Self.q_scale_byte_offset).bitcast[
             Scalar[Self.scale_dtype]
         ]()
 
     @inline(.always)
-    fn k_scale_smem(self) -> SharedMemPointer[Scalar[Self.scale_dtype]]:
+    def k_scale_smem(self) -> SharedMemPointer[Scalar[Self.scale_dtype]]:
         """Base of the k_scale region (num_k_scale_bufs * BN elements)."""
         return (self.base + Self.k_scale_byte_offset).bitcast[
             Scalar[Self.scale_dtype]
         ]()
 
     @inline(.always)
-    fn p_smem(self) -> SharedMemPointer[Scalar[Self.qkv_dtype]]:
+    def p_smem(self) -> SharedMemPointer[Scalar[Self.qkv_dtype]]:
         """Base of the shared-key P staging region (0-sized when off).
 
         Two `BM x BN` tiles, one per softmax warpgroup; warpgroup `wg` owns
@@ -430,7 +430,7 @@ struct SM100AttentionSMem[
         ]()
 
     @inline(.always)
-    fn ws_exchange_smem(self) -> SharedMemPointer[Float32]:
+    def ws_exchange_smem(self) -> SharedMemPointer[Float32]:
         """Base of the shared-key cross-warp exchange region (0-sized off).
 
         `2 * 2 * WARPGROUP_SIZE` Float32 slots. Warpgroup `wg` at iteration
@@ -440,7 +440,7 @@ struct SM100AttentionSMem[
         return (self.base + Self.ws_exchange_byte_offset).bitcast[Float32]()
 
     @inline(.always)
-    fn blasst_vote_smem(self) -> SharedMemPointer[UInt8]:
+    def blasst_vote_smem(self) -> SharedMemPointer[UInt8]:
         """Base of the BLASST per-warp skip-vote region (0-sized when off).
 
         Slot `(wg*2 + phase)*4 + warp_in_wg` holds softmax warp `warp_in_wg`'s
@@ -450,6 +450,6 @@ struct SM100AttentionSMem[
 
     @staticmethod
     @inline(.always)
-    fn smem_size() -> Int:
+    def smem_size() -> Int:
         """Total dynamic shared memory bytes required."""
         return Self.blasst_vote_byte_offset + Self.blasst_vote_bytes

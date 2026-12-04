@@ -22,7 +22,7 @@ from std.testing import (
 from test_utils import Observable, CopyCounter
 
 
-fn test_product2() raises:
+def test_product2() raises:
     var l1 = ["hey", "hi", "hello"]
     var l2 = [10, 20, 30]
 
@@ -62,7 +62,7 @@ fn test_product2() raises:
         _ = it.__next__()  # raises StopIteration
 
 
-fn test_product2_param() raises:
+def test_product2_param() raises:
     var trip_count = 0
 
     comptime for i, j in product(range(2), range(2)):
@@ -73,7 +73,7 @@ fn test_product2_param() raises:
     assert_equal(trip_count, 4)
 
 
-fn test_product2_unequal() raises:
+def test_product2_unequal() raises:
     """Checks the product if the two input iterators are unequal."""
     var l1 = ["hey", "hi", "hello", "holla"]
     var l2 = [10, 20, 30]
@@ -124,7 +124,7 @@ fn test_product2_unequal() raises:
         _ = it.__next__()  # raises StopIteration
 
 
-fn test_product3() raises:
+def test_product3() raises:
     """Tests the product of three iterables."""
     var l1 = [1, 2]
     var l2 = [10, 20]
@@ -178,7 +178,7 @@ fn test_product3() raises:
         _ = it.__next__()  # raises StopIteration
 
 
-fn test_product3_param() raises:
+def test_product3_param() raises:
     """Tests the product of three iterables with parameter for loop."""
     var trip_count = 0
 
@@ -191,7 +191,7 @@ fn test_product3_param() raises:
     assert_equal(trip_count, 8)
 
 
-fn test_product4() raises:
+def test_product4() raises:
     """Tests the product of four iterables."""
     var l1 = [1, 2]
     var l2 = [3, 4]
@@ -210,7 +210,7 @@ fn test_product4() raises:
     assert_equal(count, 16)
 
 
-fn test_product4_param() raises:
+def test_product4_param() raises:
     """Tests the product of four iterables with parameter for loop."""
     var trip_count = 0
 
@@ -224,7 +224,7 @@ fn test_product4_param() raises:
     assert_equal(trip_count, 16)
 
 
-fn test_product4_order() raises:
+def test_product4_order() raises:
     """Tests that product(a, b, c, d) produces elements in the correct order."""
     var l1 = [0, 1]
     var l2 = [0, 1]
@@ -253,7 +253,7 @@ fn test_product4_order() raises:
     assert_equal(elem[3], 0)
 
 
-fn test_product_bounds() raises:
+def test_product_bounds() raises:
     var it = product(range(3), range(2))
     for i in range(6, -1, -1):
         assert_equal(it.bounds()[0], i)
@@ -271,16 +271,16 @@ struct TestCopyIterator[
 
     var counter: Observable[CopyOrigin=Self.CopyOrigin]
 
-    fn __init__(out self, ref[Self.CopyOrigin] copies: Int):
+    def __init__(out self, ref[Self.CopyOrigin] copies: Int):
         self.counter = Observable[CopyOrigin=Self.CopyOrigin](
             copies=Pointer(to=copies)
         )
 
-    fn __next__(mut self) raises StopIteration -> Self.Element:
+    def __next__(mut self) raises StopIteration -> Self.Element:
         return None
 
 
-fn test_product2_copies() raises:
+def test_product2_copies() raises:
     var copy_a = 0
     var copy_b = 0
     var _product_iter = _Product2(
@@ -290,7 +290,7 @@ fn test_product2_copies() raises:
     assert_equal(copy_b, 1)
 
 
-fn test_product3_copies() raises:
+def test_product3_copies() raises:
     var copy_a = 0
     var copy_b = 0
     var copy_c = 0
@@ -304,7 +304,7 @@ fn test_product3_copies() raises:
     assert_equal(copy_c, 3)
 
 
-fn test_product4_copies() raises:
+def test_product4_copies() raises:
     var copy_a = 0
     var copy_b = 0
     var copy_c = 0
@@ -330,17 +330,17 @@ struct _CopyableOwnedIter[size: Int](Copyable, IterableOwned, Iterator):
     var _data: Array[Int, Self.size]
     var _index: Int
 
-    fn __iter__(var self) -> Self.IteratorOwnedType:
+    def __iter__(var self) -> Self.IteratorOwnedType:
         return self^
 
-    fn __next__(mut self) raises StopIteration -> Int:
+    def __next__(mut self) raises StopIteration -> Int:
         if self._index >= Self.size:
             raise StopIteration()
         var val = self._data[self._index]
         self._index += 1
         return val
 
-    fn bounds(self) -> Tuple[Int, Optional[Int]]:
+    def bounds(self) -> Tuple[Int, Optional[Int]]:
         var remaining = Self.size - self._index
         return (remaining, remaining)
 
@@ -352,21 +352,21 @@ struct _CopyableOwned[size: Int](IterableOwned):
     comptime IteratorOwnedType: Iterator = _CopyableOwnedIter[Self.size]
     var _data: Array[Int, Self.size]
 
-    fn __iter__(var self) -> Self.IteratorOwnedType:
+    def __iter__(var self) -> Self.IteratorOwnedType:
         return _CopyableOwnedIter(self._data.copy(), 0)
 
 
-fn _owned2(a: Int, b: Int) -> _CopyableOwned[2]:
+def _owned2(a: Int, b: Int) -> _CopyableOwned[2]:
     var data: Array[Int, 2] = [a, b]
     return _CopyableOwned(data^)
 
 
-fn _owned3(a: Int, b: Int, c: Int) -> _CopyableOwned[3]:
+def _owned3(a: Int, b: Int, c: Int) -> _CopyableOwned[3]:
     var data: Array[Int, 3] = [a, b, c]
     return _CopyableOwned(data^)
 
 
-fn test_product2_owned() raises:
+def test_product2_owned() raises:
     var it = product(_owned3(1, 2, 3), _owned2(10, 20))
 
     var elem = next(it)
@@ -394,7 +394,7 @@ fn test_product2_owned() raises:
         _ = it.__next__()
 
 
-fn test_product3_owned() raises:
+def test_product3_owned() raises:
     var it = product(_owned2(1, 2), _owned2(10, 20), _owned2(100, 200))
 
     var elem = next(it)
@@ -441,7 +441,7 @@ fn test_product3_owned() raises:
         _ = it.__next__()
 
 
-fn test_product4_owned() raises:
+def test_product4_owned() raises:
     var count = 0
     for a, b, c, d in product(
         _owned2(1, 2), _owned2(3, 4), _owned2(5, 6), _owned2(7, 8)
@@ -462,7 +462,7 @@ fn test_product4_owned() raises:
 # regression that reintroduces a per-element copy in the flatten path is caught.
 
 
-fn test_product3_element_copies() raises:
+def test_product3_element_copies() raises:
     var l1 = [CopyCounter(1), CopyCounter(2)]
     var l2 = [CopyCounter(10), CopyCounter(20)]
     var l3 = [CopyCounter(100), CopyCounter(200)]
@@ -474,7 +474,7 @@ fn test_product3_element_copies() raises:
         assert_equal(c.copy_count, 1)
 
 
-fn test_product4_element_copies() raises:
+def test_product4_element_copies() raises:
     var l1 = [CopyCounter(1), CopyCounter(2)]
     var l2 = [CopyCounter(3), CopyCounter(4)]
     var l3 = [CopyCounter(5), CopyCounter(6)]
@@ -488,5 +488,5 @@ fn test_product4_element_copies() raises:
         assert_equal(d.copy_count, 1)
 
 
-fn main() raises:
+def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

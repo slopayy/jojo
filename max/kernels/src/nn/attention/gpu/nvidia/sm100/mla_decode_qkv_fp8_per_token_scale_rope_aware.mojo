@@ -302,7 +302,7 @@ struct MLA_SM100_Decode_QKV_FP8_PerTokenScale_RopeAware[
     @__name(
         t"sm100_mla_decode_qkv_fp8_per_token_scale_rope_aware_{Self.fp8_type}_{Self.bf16_type}_{Self.output_type}_nqh{Self.config.num_q_heads}_nkvh{Self.config.num_kv_heads}",
     )
-    fn kernel(
+    def kernel(
         # Q_nope TMA: FP8, 64×512, SWIZZLE_64B
         q_nope_tma: QOTMATile[
             dtype=Self.fp8_type,
@@ -685,7 +685,7 @@ struct MLA_SM100_Decode_QKV_FP8_PerTokenScale_RopeAware[
     # --------------------------------------------------------------------------
     @staticmethod
     @inline(.always)
-    fn load(
+    def load(
         q_nope_tma: QOTMATile[
             dtype=Self.fp8_type,
             BM=Self.config.BM,
@@ -936,7 +936,7 @@ struct MLA_SM100_Decode_QKV_FP8_PerTokenScale_RopeAware[
     # --------------------------------------------------------------------------
     @staticmethod
     @inline(.always)
-    fn mmaQK(
+    def mmaQK(
         tmem_addr: UInt32,
         q_nope_smem: SharedMemPointer[Scalar[Self.fp8_type]],
         q_rope_smem: SharedMemPointer[Scalar[Self.bf16_type]],
@@ -1037,7 +1037,7 @@ struct MLA_SM100_Decode_QKV_FP8_PerTokenScale_RopeAware[
     # --------------------------------------------------------------------------
     @staticmethod
     @inline(.always)
-    fn mmaPV(
+    def mmaPV(
         tmem_addr: UInt32,
         kv_content_smem: SharedMemPointer[Scalar[Self.fp8_type]],
         p_smem: SharedMemPointer[Scalar[Self.fp8_type]],

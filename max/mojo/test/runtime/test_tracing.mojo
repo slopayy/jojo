@@ -19,8 +19,8 @@ from std.runtime._asyncrt import create_task
 from max.runtime.tracing import Trace, TraceLevel
 
 
-fn test_tracing[level: TraceLevel, enabled: Bool]() raises:
-    __async fn test_tracing_add[enabled: Bool, lhs: Int](rhs: Int) -> Int:
+def test_tracing[level: TraceLevel, enabled: Bool]() raises:
+    __async def test_tracing_add[enabled: Bool, lhs: Int](rhs: Int) -> Int:
         comptime s1 = "ENABLED: trace event 2" if enabled else StaticString(
             "DISABLED: trace event 2"
         )
@@ -33,7 +33,7 @@ fn test_tracing[level: TraceLevel, enabled: Bool]() raises:
         except e:
             abort(String(e))
 
-    __async fn test_tracing_add_two_of_them[
+    __async def test_tracing_add_two_of_them[
         enabled: Bool
     ](a: Int, b: Int) -> Int:
         var t0 = create_task(test_tracing_add[enabled, 1](a))
@@ -51,7 +51,7 @@ fn test_tracing[level: TraceLevel, enabled: Bool]() raises:
         _ = task.wait()
 
 
-fn main() raises:
+def main() raises:
     # CHECK-LABEL: test_tracing_enabled
     print("== test_tracing_enabled")
     test_tracing[TraceLevel.ALWAYS, True]()

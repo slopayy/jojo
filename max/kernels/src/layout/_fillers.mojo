@@ -41,7 +41,7 @@ comptime BATCH_SIZE = 2048
 
 
 @inline(.always)
-fn _randt_sample[
+def _randt_sample[
     nu: Int
 ](mut rng: NormalRandom, amp: Float64, cap: Float64) -> Float64:
     """One Student-t sample, scaled to `amp` and clamped to `+/-cap`."""
@@ -61,7 +61,7 @@ fn _randt_sample[
 
 
 @inline(.always)
-fn _randt_amp[nu: Int](sigma: Float64) -> Float64:
+def _randt_amp[nu: Int](sigma: Float64) -> Float64:
     """Divides out the theoretical sd so a fill is one pass."""
     # Var(t_nu) = nu / (nu - 2) for nu > 2 and is undefined at or below it, so
     # `sigma` degenerates to a spread parameter there rather than an sd.
@@ -71,7 +71,7 @@ fn _randt_amp[nu: Int](sigma: Float64) -> Float64:
     return sigma / pop_sd
 
 
-fn _filler_impl[
+def _filler_impl[
     dtype: DType,
     layout: Layout,
     //,
@@ -129,7 +129,7 @@ fn _filler_impl[
         )
 
 
-fn arange[
+def arange[
     dtype: DType,
     layout: Layout,
     /,
@@ -176,7 +176,7 @@ fn arange[
         ```
     """
 
-    fn filler(i: Int) {imm} -> Scalar[dtype]:
+    def filler(i: Int) {imm} -> Scalar[dtype]:
         return (Scalar[dtype](i) * step + start) % end
 
     # Use layout info for 2D tensors with simple (non-nested) shapes
@@ -193,7 +193,7 @@ fn arange[
             tensor[m, n] = (Scalar[dtype](m * cols + n) * step + start) % end
 
 
-fn random[
+def random[
     dtype: DType,
     layout: Layout,
     /,
@@ -241,7 +241,7 @@ fn random[
     """
     comptime assert not is_nvidia_gpu(), "Cannot run random on the gpu"
 
-    fn filler(i: Int) {imm} -> Scalar[dtype]:
+    def filler(i: Int) {imm} -> Scalar[dtype]:
         return random_float64(min.cast[.float64](), max.cast[.float64]()).cast[
             dtype
         ]()
@@ -249,7 +249,7 @@ fn random[
     _filler_impl[use_runtime_layout=use_runtime_layout](tensor, filler)
 
 
-fn _filler_impl[
+def _filler_impl[
     dtype: DType,
     LayoutType: TensorLayout,
     //,
@@ -302,7 +302,7 @@ fn _filler_impl[
             tensor.raw_store(i, val.cast[tensor.dtype]())
 
 
-fn arange[
+def arange[
     dtype: DType,
     LayoutType: TensorLayout,
     /,
@@ -350,7 +350,7 @@ fn arange[
         ```
     """
 
-    fn filler(i: Int) {imm} -> Scalar[dtype]:
+    def filler(i: Int) {imm} -> Scalar[dtype]:
         return (Scalar[dtype](i) * step + start) % end
 
     # Use layout info for 2D tensors with simple (non-nested) shapes
@@ -369,7 +369,7 @@ fn arange[
             tensor[m, n] = (Scalar[dtype](m * cols + n) * step + start) % end
 
 
-fn random[
+def random[
     dtype: DType,
     LayoutType: TensorLayout,
     /,
@@ -418,7 +418,7 @@ fn random[
     """
     comptime assert not is_nvidia_gpu(), "Cannot run random on the gpu"
 
-    fn filler(i: Int) {imm} -> Scalar[dtype]:
+    def filler(i: Int) {imm} -> Scalar[dtype]:
         return random_float64(min.cast[.float64](), max.cast[.float64]()).cast[
             dtype
         ]()
