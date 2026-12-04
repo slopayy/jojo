@@ -28,9 +28,10 @@ claims. Reference text was corrected accordingly. The aliased-import
 workaround was also confirmed to compile.
 */}
 
-A *function declaration* introduces a named, callable unit
-of code. Every function in Mojo starts with the `def`
-keyword:
+A *function declaration* introduces a named, callable unit of code. In `.mojo`
+files, every function starts with the `def` keyword; in `.jojo` files (compiled
+or run with `jojo`), functions start with either `fn` (strict) or `def`
+(Python-style defaults):
 
 ```mojo
 def greet(name: String) -> String:
@@ -44,6 +45,16 @@ a body:
 def do_nothing():
     pass
 ```
+
+### `.mojo` versus `.jojo` declaration rules
+
+| Feature | `.mojo` (`def`) | `.jojo` (`fn`) | `.jojo` (`def`) |
+|---------|-----------------|----------------|-----------------|
+| Untyped argument (`x`) | Error (except `self`) | Error (except `self`) | `PythonObject` |
+| Untyped `*args` | Error | Error | `VariadicList` of `PythonObject` |
+| Untyped `**kwargs` | Error (`var **kwargs: T` required) | Error (`var **kwargs: T` required) | `var` `StringDict[PythonObject]` |
+| Omitted `->` return type | `None` (unless `out` result) | `None` (unless `out` result) | `PythonObject` if body has `return expr`, else `None` |
+| Omitted `raises` | Non-raising (`raises Never`) | Non-raising (`raises Never`) | Implicit `raises` (`Error`), except `abi("C")` and copy/move/deinit |
 
 ## Function names
 
@@ -511,7 +522,12 @@ def parse_strict(text: String) raises SomeError -> Int:
     # ...
 ```
 
-A function can specify at most one error type after `raises`.
+A function can specify at most one error type after `raises`. In `.mojo` files
+(and on `fn` in `.jojo` files), omitting `raises` means the function is
+non-raising (`raises Never`). On `def` in `.jojo` files, omitting `raises`
+behaves as though `raises` (`Error`) was written (except on `abi("C")` and
+non-raising copy/move/deinit lifecycle methods); write `raises Never` for a
+non-raising `.jojo` `def`.
 
 ### `thin` {#thin}
 
@@ -611,7 +627,10 @@ def square(x: Int) -> Int:
     return x * x
 ```
 
-Without `->`, the function returns `None`.
+Without `->` (and without an `out` argument), a `.mojo` `def` or `.jojo` `fn`
+returns `None`, while a `.jojo` `def` returns `PythonObject` if its body has a
+value-bearing `return` statement (returning a `None`-valued `PythonObject` on
+fallthrough paths) and `None` otherwise.
 
 ## Special methods
 
