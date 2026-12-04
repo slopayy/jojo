@@ -1,0 +1,148 @@
+---
+title: Jojo (.jojo) and Mojo (.mojo)
+sidebar_position: 3
+sidebar_label: Jojo (.jojo) mode
+description: Using the jojo CLI and .jojo files for strict fn declarations and Pythonic def defaults alongside regular .mojo modules.
+---
+
+Mojo supports two source file extensions and companion command-line drivers that
+compile through the same MLIR and LLVM backend:
+
+- **`.mojo` files (`mojo` CLI)**: Use standard Mojo 1.2 syntax. Every function
+  starts with `def`, requires explicit argument types (except `self` on methods),
+  returns `None` when `->` is omitted, and is non-raising unless `raises` is
+  written.
+- **`.jojo` files (`jojo` CLI)**: Restore the two-keyword split between strict
+  `fn` declarations and dynamic Python-style `def` declarations:
+  - `fn` requires explicit argument types (except `self`), defaults an omitted
+    `->` return type to `None`, and is non-raising unless `raises` is written.
+  - `def` defaults untyped arguments (and value-returning bodies without `->`)
+    to [`PythonObject`](/docs/std/python/python_object/PythonObject/) without
+    requiring an import, and behaves as `raises` when no `raises` clause is
+    written.
+
+Because `.mojo` `def` and `.jojo` `fn` lower to the exact same underlying
+function representation, `.jojo` and `.mojo` modules can freely import one
+another in the same project, and `.jojo` files use the unmodified `.mojo`
+standard library directly.
+
+## Side-by-side comparison
+
+| Feature | `.mojo` (`def`) | `.jojo` (`fn`) | `.jojo` (`def`) |
+|---------|-----------------|----------------|-----------------|
+| CLI shorthand | `mojo app.mojo` | `jojo app.jojo` | `jojo app.jojo` |
+| Untyped argument (`x`) | Compile error (except `self`) | Compile error (except `self`) | `PythonObject` |
+| Untyped `*args` | Compile error | Compile error | `VariadicList` of `PythonObject` |
+| Untyped `**kwargs` | Compile error (`var **kwargs: T`) | Compile error (`var **kwargs: T`) | `var` `StringDict[PythonObject]` |
+| Omitted `->` return type | `None` (unless `out` result) | `None` (unless `out` result) | `PythonObject` if body has `return expr`, else `None` |
+| Omitted `raises` | Non-raising (`raises Never`) | Non-raising (`raises Never`) | Implicit `raises` (`Error`), except `abi("C")` and copy/move/deinit |
+| Function type syntax | `def(...) -> ...` | `fn(...) -> ...` or `def(...) -> ...` | `fn(...) -> ...` or `def(...) -> ...` |
+
+## Running, building, and formatting `.jojo` files
+
+Use the `jojo` binary with the same subcommands as `mojo`:
+
+```sh
+jojo app.jojo
+jojo run app.jojo
+jojo build app.jojo -o app
+jojo format app.jojo
+```
+
+## Strict `fn` and dynamic `def` in `.jojo`
+
+In a `.jojo` file, reach for `fn` when you want compile-time type checking and
+explicit error boundaries, and `def` when you want concise Python-style code:
+
+```mojo title="app.jojo"
+fn clamp_int(x: Int, lo: Int, hi: Int) -> Int:
+    if x < lo:
+        return lo
+    if x > hi:
+        return hi
+    return x
+
+
+def scale_and_offset(x, scale, offset=0):
+    return x * scale + offset
+
+
+def maybe_label(active):
+    if active:
+        return "ready"
+
+
+def collect_all(*args, **kwargs):
+    return len(args) + len(kwargs)
+
+
+def main():
+    print(clamp_int(15, 0, 10))
+    print(scale_and_offset(3, 4, offset=2))
+    print(maybe_label(True))
+    print(maybe_label(False))
+    print(collect_all(1, "two", key="three"))
+```
+
+Notice what happens on `def` in `app.jojo`:
+
+- `scale_and_offset` omits types on `x`, `scale`, and `offset` (and omits `->`
+  and `raises`), so its arguments and return type default to `PythonObject` and
+  it propagates runtime Python/Mojo errors automatically.
+- `maybe_label` has a value-bearing `return "ready"` on one path and falls off
+  the end when `active` is false; its return type defaults to `PythonObject` and
+  the fallthrough path returns a `None`-valued `PythonObject`.
+- `collect_all` accepts arbitrary positional and keyword values in `*args` and
+  `**kwargs` without writing `var` or `: PythonObject`.
+- You can also annotate specific arguments, `-> ReturnType`, `raises ErrorType`,
+  or `raises Never` on a `.jojo` `def` whenever you want mixed or static types.
+
+## Mixing `.jojo` and `.mojo` modules
+
+Each file is parsed according to its own extension, even within a single build.
+A `.jojo` program can import a `.mojo` module (parsed with standard `.mojo`
+rules) alongside other `.jojo` modules:
+
+```mojo title="math_helpers.mojo"
+def fast_square(x: Int) -> Int:
+    return x * x
+```
+
+```mojo title="main.jojo"
+from math_helpers import fast_square
+
+
+def dynamic_hypotenuse_sq(a, b):
+    return a * a + b * b
+
+
+def main():
+    print(fast_square(9))
+    print(dynamic_hypotenuse_sq(3, 4))
+```
+
+## Conforming to standard library traits in `.jojo`
+
+Standard library traits in `std` (such as
+[`Writable`](/docs/std/format/Writable/),
+[`Equatable`](/docs/std/builtin/comparable/Equatable/),
+[`Comparable`](/docs/std/builtin/comparable/Comparable/), and
+[`Boolable`](/docs/std/builtin/bool/Boolable/)) are defined in `.mojo` files, so
+their required and provided methods are non-raising unless marked `raises`.
+
+When implementing a non-raising trait method inside a `.jojo` struct, declare
+the method with `fn` (or `def ... raises Never`) so its non-raising signature
+matches the trait requirement:
+
+```mojo title="tag.jojo"
+@fieldwise_init
+struct Tag(Copyable, Writable):
+    var name: String
+
+    fn write_to(self, mut writer: Some[Writer]):
+        writer.write("[", self.name, "]")
+
+
+def main():
+    print(Tag("jojo"))
+```
