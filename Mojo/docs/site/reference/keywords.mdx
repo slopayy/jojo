@@ -116,14 +116,15 @@ These keywords structure error propagation and recovery.
 
 These keywords introduce functions, types, and bindings.
 
-| Keyword  | Purpose                                  |
-|----------|------------------------------------------|
-| `def`    | Function declaration                     |
-| `lambda` | Anonymous single-expression function     |
-| `struct` | Struct type declaration                  |
-| `trait`  | Trait declaration                        |
-| `var`    | Scoped variable binding                  |
-| `ref`    | Scoped reference binding                 |
+| Keyword  | Purpose                                                                     |
+|----------|-----------------------------------------------------------------------------|
+| `def`    | Dynamic or typed function declaration (`PythonObject` and `raises` default) |
+| `fn`     | Strict function declaration (requires argument types, non-raising default)  |
+| `lambda` | Anonymous single-expression function                                        |
+| `struct` | Struct type declaration                                                     |
+| `trait`  | Trait declaration                                                           |
+| `var`    | Scoped variable binding                                                     |
+| `ref`    | Scoped reference binding                                                    |
 
 ### Keyword operators
 
@@ -178,7 +179,6 @@ can't be used as names unless escaped.
 |------------|--------------------------|
 | `class`    | Use `struct`             |
 | `del`      |                          |
-| `fn`       | Removed; use `def`       |
 | `global`   |                          |
 | `nonlocal` |                          |
 | `yield`    |                          |
@@ -260,11 +260,13 @@ def make_point(out result: Point) -> Point:  # Error: function can't have
 ```
 
 `raises` and `where` also have fixed meaning in declarations. `raises`
-declares that a function can raise errors. `where` introduces a constraint
-clause at the end of a declaration:
+declares that a function can raise errors (`fn` is non-raising unless marked
+`raises`, whereas `def` raises `Error` by default unless a typed error or
+`raises Never` is written). `where` introduces a constraint clause at the end of
+a declaration:
 
 ```mojo
-def validate(value: Int) raises:
+fn validate(value: Int) raises:
     if value < 0:
         raise Error("must be non-negative")
 

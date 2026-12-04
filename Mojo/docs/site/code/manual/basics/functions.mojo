@@ -12,11 +12,14 @@
 # ===----------------------------------------------------------------------=== #
 
 
-# start-greet
-def greet(name: String) -> String:
+fn greet(name: String) -> String:
     return "Hello, " + name + "!"
-    # end-greet
+
+
+def dynamic_add(a, b):
+    return a + b
 
 
 def main():
     print(greet("Mojo"))
+    print(dynamic_add(2, 3))

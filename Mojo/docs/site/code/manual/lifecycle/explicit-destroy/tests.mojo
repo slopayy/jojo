@@ -108,7 +108,7 @@ def recorder(mut events: List[String]) -> Recorder:
     return Pointer(to=events).unsafe_origin_cast[MutUntrackedOrigin]()
 
 
-def record(into: Recorder, var event: String):
+fn record(into: Recorder, var event: String):
     into[].append(event^)
 
 
@@ -136,7 +136,7 @@ def test_named_deinitializer_consumes() raises:
     assert_equal(events[0], "cleaned up")
 
 
-def hand_back(var value: Example) -> Example:
+fn hand_back(var value: Example) -> Example:
     return value^
 
 
@@ -249,7 +249,7 @@ struct Counters(not Deinitable else "call 'flush()' or 'drop()'", Movable):
         self.counts.unsafe_span().fill(0)
         self.events = events
 
-    def bump(mut self, bucket: Int):
+    fn bump(mut self, bucket: Int):
         self.counts.unsafe_span()[bucket] += 1
 
     # The linear field is released first, so the raise happens with no field
@@ -319,12 +319,11 @@ def deinitable_function[T: Deinitable](var value: T):
     pass  # value.__deinit__() called automatically
 
 
-def pass_through[T: Movable](var value: T) -> T:
-    # perform work with value
+fn pass_through[T: Movable](var value: T) -> T:
     return value^
 
 
-def consuming_method[
+fn consuming_method[
     T: Movable, //, Cleanup: def(var T)
 ](var value: T, consume: Cleanup) -> String:
     var name = String(reflect[T].name())
@@ -355,10 +354,10 @@ struct Tally(
         self.counts.unsafe_span().fill(0)
         self.events = events
 
-    def record_bucket(mut self, bucket: Int):
+    fn record_bucket(mut self, bucket: Int):
         self.counts.unsafe_span()[bucket] += 1
 
-    def destroy(deinit self):
+    fn destroy(deinit self):
         record(
             self.events,
             String("Destroying Tally: ", self.counts.unsafe_span()),

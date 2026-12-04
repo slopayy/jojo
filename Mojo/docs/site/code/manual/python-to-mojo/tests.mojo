@@ -360,12 +360,20 @@ def test_trait_bound() raises:
 # --- Error propagation is explicit ---
 
 
-def validate(value: Int) raises:
+def py_style(a, b):
+    return a + b
+
+
+fn strict_add(a: Int, b: Int) -> Int:
+    return a + b
+
+
+fn validate(value: Int) raises:
     if value < 0:
         raise Error("value must be nonnegative")
 
 
-def check(value: Int) -> String:
+fn check(value: Int) -> String:
     try:
         validate(value)
     except e:
@@ -374,6 +382,7 @@ def check(value: Int) -> String:
 
 
 def test_validate_raises() raises:
+    assert_equal(Int(py=py_style(2, 3)), strict_add(2, 3))
     validate(5)
     with assert_raises(contains="value must be nonnegative"):
         validate(-1)

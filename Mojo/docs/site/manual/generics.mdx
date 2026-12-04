@@ -666,7 +666,7 @@ struct Wrapper[T: BaseTraits](
     ):
     var value: Self.T
 
-    def __bool__(self) -> Bool where conforms_to(Self.T, Boolable):
+    fn __bool__(self) -> Bool where conforms_to(Self.T, Boolable):
         return self.value.__bool__()
 ```
 
@@ -775,10 +775,10 @@ struct SizedListWrapper[capacity: Int, T: ElementTraits](
         for _ in range(Self.capacity):
             self.data.append(value.copy())
 
-    def __len__(self) -> Int:
+    fn __len__(self) -> Int:
         return len(self.data)
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(repr(self.data))
 ```
 

@@ -21,7 +21,7 @@ struct FileError(Equatable, ImplicitlyCopyable, Writable):
     comptime permission_denied = FileError(_variant=2)
     comptime already_exists = FileError(_variant=3)
 
-    def variant_name(self) -> String:
+    fn variant_name(self) -> String:
         if self._variant == 1:
             return "not_found"
         elif self._variant == 2:
@@ -30,7 +30,7 @@ struct FileError(Equatable, ImplicitlyCopyable, Writable):
             return "already_exists"
         return "unknown"
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("FileError.", self.variant_name())
 
 

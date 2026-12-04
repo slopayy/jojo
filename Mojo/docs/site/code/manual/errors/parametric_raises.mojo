@@ -16,7 +16,7 @@
 struct NetworkError(Copyable, Writable):
     var code: Int
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("NetworkError(code=", self.code, ")")
 
 
@@ -24,7 +24,7 @@ struct NetworkError(Copyable, Writable):
 struct ParseError(Copyable, Writable):
     var position: Int
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("ParseError(position=", self.position, ")")
 
 
@@ -42,7 +42,7 @@ def parse_config() raises ParseError -> Int:
     raise ParseError(position=42)
 
 
-def get_value() -> Int:
+fn get_value() -> Int:
     return 99
 
 

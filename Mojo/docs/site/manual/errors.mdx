@@ -60,10 +60,12 @@ raise "file not found"
 The string literal form is a convenience—the compiler automatically wraps it in
 an `Error`.
 
-By declaring `raises`, you tell Mojo that a function may raise an error:
+By declaring `raises`, you tell Mojo that a `fn` function may raise an error
+(`def` functions already behave as `raises` by default when no `raises` clause
+is written):
 
 ```mojo
-def read_file_fn(path: String) raises -> String:
+fn read_file_fn(path: String) raises -> String:
     if not path:
         raise "path cannot be empty"
     return "contents of " + path
@@ -229,9 +231,12 @@ struct ValidationError(Copyable, Writable):
     var field: String
     var reason: String
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("ValidationError(", self.field, "): ", self.reason)
 ```
+
+Declare `write_to()` with `fn` because `Writable.write_to()` is a non-raising
+trait method.
 
 The [`@fieldwise_init`](/docs/reference/decorators/fieldwise-init/) decorator
 generates an `__init__()` method with an argument for each field, so you
@@ -262,22 +267,20 @@ def validate_username(username: String) raises ValidationError -> String:
     return username
 ```
 
-Mojo functions are non-raising by default. Including `raises` (with or
-without a type) makes it a raising function. Each function can declare
-at most one error type. The compiler enforces this—if any `raise`
-statement in the function body doesn't match the declared type, the
-program won't compile.
+`fn` functions are non-raising by default, whereas `def` functions raise `Error`
+by default when `raises` is omitted. Including `raises` (with or without a
+type) declares the error effect explicitly. Each function can declare at most
+one error type. The compiler enforces this—if any `raise` statement in the
+function body doesn't match the declared type, the program won't compile.
 
-If a non-raising function calls a raising function, it must handle the error
-locally:
+If a non-raising function (such as a `fn` without `raises`, or a `def` marked
+`raises Never`) calls a raising function, it must handle the error locally:
 
 ```mojo
-# This doesn't compile — validate_username() can raise
-def process_name(name: String):
+fn process_name(name: String):
     print(validate_username(name))
 
-# This compiles — the error is handled
-def process_name_safe(name: String):
+fn process_name_safe(name: String):
     try:
         print(validate_username(name))
     except e:
@@ -376,7 +379,7 @@ struct FileError(Equatable, ImplicitlyCopyable, Writable):
     comptime permission_denied = FileError(_variant=2)
     comptime already_exists = FileError(_variant=3)
 
-    def variant_name(self) -> String:
+    fn variant_name(self) -> String:
         if self._variant == 1:
             return "not_found"
         elif self._variant == 2:
@@ -385,7 +388,7 @@ struct FileError(Equatable, ImplicitlyCopyable, Writable):
             return "already_exists"
         return "unknown"
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("FileError.", self.variant_name())
 ```
 
@@ -435,7 +438,7 @@ from std.utils import Variant
 struct NotFoundError(Copyable, Writable):
     var path: String
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("file not found: ", self.path)
 
 
@@ -444,7 +447,7 @@ struct PermissionError(Copyable, Writable):
     var path: String
     var required_role: String
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(
             "permission denied on ",
             self.path,
@@ -523,14 +526,13 @@ def get_value_or_panic(maybe: Optional[Int]) raises -> Int:
 ### Functions that never raise
 
 A function with `raises Never` guarantees at compile time that it never raises.
-This is equivalent to writing a plain non-raising function:
+This is equivalent to writing a plain non-raising `fn` function:
 
 ```mojo
-# These two signatures are equivalent:
-def safe_add(a: Int, b: Int) raises Never -> Int:
+fn safe_add(a: Int, b: Int) raises Never -> Int:
     return a + b
 
-def safe_add(a: Int, b: Int) -> Int:
+fn safe_add(a: Int, b: Int) -> Int:
     return a + b
 ```
 
@@ -581,17 +583,14 @@ except e:
     print("Parse failure:", e)
 ```
 
-If the function argument doesn't raise at all, the compiler infers `Never` as
-the error type. This means `run_action` itself becomes non-raising, and no `try`
-block is needed:
+If the function argument doesn't raise at all (for example, a `fn` without
+`raises`), the compiler infers `Never` as the error type. This means
+`run_action` itself becomes non-raising, and no `try` block is needed:
 
 ```mojo
-def get_value() -> Int:
+fn get_value() -> Int:
     return 99
 
-# ...
-
-# ErrorType inferred as Never — no try block needed
 var result = run_action(get_value)
 print("Got value:", result)
 ```
@@ -1192,7 +1191,7 @@ from std.reflection import *
 struct ConnectionError(Copyable, Writable):
     var message: String
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("ConnectionError: ", self.message)
 
 

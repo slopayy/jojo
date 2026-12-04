@@ -215,7 +215,7 @@ Separate multiple traits with commas or compose them with `&`:
 struct MyInt(Writable, Copyable):
     var value: Int
 
-    def write_to[W: Writer](self, mut writer: W):
+    fn write_to[W: Writer](self, mut writer: W):
         writer.write(self.value)
 
 def main():

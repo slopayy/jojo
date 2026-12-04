@@ -22,7 +22,7 @@ def main() raises:
     assert_true(nine == 9)
 
     # start-function-example
-    def add_one(a: Int) -> Int:
+    fn add_one(a: Int) -> Int:
         return a + 1
 
     comptime ten = add_one(9)

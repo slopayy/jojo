@@ -403,8 +403,7 @@ The following parameterized function accepts any callable with the expected
 signature. The closure carries the configuration:
 
 ```mojo
-# `G` matches any `def(String) -> None` callable
-def greet_all[G: def(String) -> None](names: List[String], greet: G):
+fn greet_all[G: fn(String) -> None](names: List[String], greet: G):
     for n in names:
         greet(n)
 
@@ -412,25 +411,21 @@ def main():
     var names: List[String] = ["Alice", "Bob"]
     var greeting = "Hello"
 
-    def greeter(name: String) {imm greeting}:
+    fn greeter(name: String) {imm greeting}:
         print(greeting + ", " + name + "!")
 
     greet_all(names, greeter)
-    # Hello, Alice!
-    # Hello, Bob!
 
     greeting = "Hi"
     greet_all(names, greeter)
-    # Hi, Alice!
-    # Hi, Bob!
 ```
 
-The inner function `greeter` captures `greeting` as an immutable read-only
-reference.
+The inner function `greeter` uses `fn` so it is non-raising and captures
+`greeting` as an immutable read-only reference.
 
 `greet_all` doesn't know anything about the greeting itself. It only
 knows how to call a function with the type
-`def(String) -> None`.
+`fn(String) -> None`.
 
 Because the closure captures `greeting` by reference instead of by
 copy, changes to `greeting` between calls are visible inside the

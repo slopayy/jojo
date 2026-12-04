@@ -74,7 +74,7 @@ def recorder(mut events: List[String]) -> Recorder:
     return Pointer(to=events).unsafe_origin_cast[MutUntrackedOrigin]()
 
 
-def record(into: Recorder, var event: String):
+fn record(into: Recorder, var event: String):
     into[].append(event^)
 
 
@@ -98,7 +98,7 @@ struct Number(Copyable, Writable):
     def __mul__(self, other: Self) -> Self:
         return Number(self.value * other.value, self.events)
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("Number(value=", self.value, ")")
 
 
@@ -218,7 +218,7 @@ struct Marker(Movable):
     var name: String
     var events: Recorder
 
-    def use(self):
+    fn use(self):
         record(self.events, String("use ", self.name))
 
     def __deinit__(deinit self):

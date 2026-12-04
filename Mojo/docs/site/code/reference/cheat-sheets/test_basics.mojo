@@ -30,11 +30,15 @@ from std.math import sqrt as root
 from std.testing import assert_equal, assert_false, assert_true
 
 
-def risky() raises:
+fn risky() raises:
     raise Error("boom")
 
 
-def add_two(a: Int, b: Int) -> Int:
+fn add_two(a: Int, b: Int) -> Int:
+    return a + b
+
+
+def dynamic_add(a, b):
     return a + b
 
 
@@ -167,10 +171,11 @@ def test_loops() raises:
 
 def test_functions() raises:
     assert_equal(add_two(2, 3), 5)
+    assert_equal(Int(py=dynamic_add(2, 3)), 5)
 
     var c = 10
 
-    def add_c(a: Int) {imm c} -> Int:
+    fn add_c(a: Int) {imm c} -> Int:
         return a + c
 
     assert_equal(add_c(5), 15)

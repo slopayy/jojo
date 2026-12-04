@@ -6,14 +6,27 @@ description: Introduction to Mojo functions.
 
 <!-- markdownlint-disable MD033 -->
 
-Mojo uses the `def` keyword to define functions.
+Mojo provides two keywords to define functions: `def` and `fn`.
+
+- `def` defines Python-style dynamic or mixed-typed functions: arguments without
+  a type annotation default to
+  [`PythonObject`](/docs/std/python/python_object/PythonObject/), a
+  value-returning body without an explicit `->` return type defaults to
+  returning `PythonObject`, and omitting `raises` behaves as though `raises` was
+  written. You can still add explicit types and typed `raises` clauses to `def`
+  declarations whenever you want static types.
+- `fn` defines strict functions: every argument (except `self` on struct and
+  trait methods) must have an explicit type annotation, omitting `->` defaults
+  the return type to `None`, and the function is non-raising unless `raises` is
+  explicitly written.
 
 ## Anatomy of a function
 
-A Mojo function declaration can include the following elements:
+A Mojo function declaration starts with either `def` or `fn` and can include the
+following elements:
 
 <pre>
-<strong>def</strong> <var>function_name</var><strong>[
+<strong>def</strong>|<strong>fn</strong> <var>function_name</var><strong>[
 &#8203;    </strong><var>parameters ...</var><strong>
 ](
 &#8203;    </strong><var>arguments ...</var><strong>
@@ -102,41 +115,71 @@ For more information on arguments, see [Function arguments](#function-arguments)
 on this page. For more information on parameters, see
 [Parameterization: compile-time metaprogramming](/docs/manual/parameters/).
 
-## Function requirements
+## `def` and `fn` requirements
 
-A function has the following requirements:
+Compile-time parameters in square brackets always require explicit type
+annotations on both `def` and `fn`. Runtime arguments, return types, and
+error propagation differ between the two keywords:
 
-- You must declare the type of each function parameter and argument.
+### `fn` functions
 
-- If a function doesn't return a value, you can either omit the return type or
-  declare `None` as the return type.
+A `fn` declaration enforces strict static contracts:
+
+- Every argument must declare an explicit type (except `self` on struct and
+  trait methods, which defaults to `Self`).
+- If a `fn` doesn't return a value, you can omit `->` or write `-> None`:
 
   ```mojo no-test
-  # The following function definitions are equivalent
-
-  def greet(name: String):
+  fn greet(name: String):
     print("Hello,", name)
 
-  def greet(name: String) -> None:
+  fn greet(name: String) -> None:
     print("Hello,", name)
   ```
 
-- If the function returns a value, you must either declare the return type using
-  the <code><strong>-></strong> <var>type</var></code> syntax or provide a
-  [named result](#named-results) in the argument list.
+- If a `fn` returns a value, you must declare the return type with
+  <code><strong>-></strong> <var>type</var></code> or provide a
+  [named result](#named-results) (`out`) in the argument list:
 
   ```mojo no-test
-  # The following function definitions are equivalent
-
-  def incr(a: Int) -> Int:
+  fn incr(a: Int) -> Int:
     return a + 1
 
-  def incr(a: Int, out b: Int):
+  fn incr(a: Int, out b: Int):
     b = a + 1
   ```
 
-  For more information, see the [Return values](#return-values) section of this
-  page.
+- A `fn` is non-raising by default. Add `raises` (or `raises ErrorType`) when
+  it may propagate an error.
+
+### `def` functions
+
+A `def` declaration supports optional type annotations and Pythonic defaults:
+
+- Any argument without a type annotation (except `self` on struct and trait
+  methods) defaults to
+  [`PythonObject`](/docs/std/python/python_object/PythonObject/) without
+  needing an explicit import:
+
+  ```mojo
+  def dynamic_add(a, b):
+      return a + b
+  ```
+
+- When `->` is omitted on `def`:
+  - If the body contains a value-bearing `return` statement, the return type
+    defaults to `PythonObject` (and any fallthrough path implicitly returns a
+    `None`-valued `PythonObject`).
+  - If the body has no value-bearing `return` statement (or the function is
+    `main()` or uses an `out` result), the return type defaults to `None`.
+- When `raises` is omitted on `def`, the function behaves as though `raises`
+  was written (implicitly raising `Error`), except on `abi("C")` functions and
+  non-raising lifecycle methods (`__deinit__` and copy/move initializers). You
+  can still write explicit argument types, `-> ReturnType`, `raises ErrorType`,
+  or `raises Never` on `def`.
+
+  For more information on returning values, see the
+  [Return values](#return-values) section of this page.
 
 ## Function arguments
 
@@ -381,16 +424,19 @@ the arguments as a dictionary of keywords and argument values (specifically,
 an instance of
 [`StringDict`](/docs/std/collections/dict/StringDict/)).
 
-There are currently a few limitations:
+There are currently a few rules and limitations:
 
-- Variadic keyword arguments must be declared with the `var` [argument
+- On `def`, an untyped `**kwargs` (with or without `var`) automatically uses
+  the `var` convention and has type `StringDict[PythonObject]`. Similarly, an
+  untyped `*args` on `def` is a `VariadicList` of `PythonObject`.
+- Typed variadic keyword arguments (and all variadic keyword arguments on `fn`)
+  must be declared with the `var` [argument
   convention](/docs/manual/values/ownership#argument-conventions) (the
   function owns the argument dictionary and may mutate it); no other
   convention is supported:
 
   ```mojo no-test
-  # Not supported.
-  def imm_kwargs(imm **kwargs: Int): ...
+  fn imm_kwargs(imm **kwargs: Int): ...
   ```
 
 - All the variadic keyword arguments must have the same type, and this
@@ -497,10 +543,11 @@ Arguments](https://peps.python.org/pep-3102/).
 
 ## Overloaded functions
 
-All function declarations must specify argument types, so if you want a
-function to work with different data types, you need to implement
-separate versions of the function that each specify different argument types.
-This is called "overloading" a function.
+If a `def` function omits argument types, those arguments accept `PythonObject`
+values. When you use `fn` (which requires explicit argument types) or typed
+`def` signatures and want a function to work statically with different Mojo
+types, you can implement separate versions of the function that each specify
+different argument types. This is called "overloading" a function.
 
 For example, here's an overloaded `add()` function that can accept either
 `Int` or `String` types:
@@ -714,34 +761,41 @@ def create_immovable_object3(var name: String) -> ImmovableObject:
 
 ## Raising and non-raising functions
 
-By default, when a function raises an error, the function terminates immediately
-and the error propagates to the calling function. If the calling function
-doesn't handle the error, it continues to propagate up the call stack.
+When a function raises an error, the function terminates immediately and the
+error propagates to the calling function. If the calling function doesn't
+handle the error, it continues to propagate up the call stack.
 
 ```mojo
-def raises_error() raises:
+fn raises_error() raises:
     raise Error("There was an error.")
 ```
 
-Mojo functions are _non-raising_ by default. To declare that a function can
-propagate an error to its caller, add the `raises` keyword to the function
-signature. A non-raising function that calls a raising function **must handle
-any possible errors**.
+Default error behavior depends on how the function is declared:
+
+- `fn` functions are _non-raising_ by default. To declare that a `fn` can
+  propagate an error to its caller, add the `raises` keyword to its signature.
+- `def` functions are _raising_ by default: omitting `raises` on `def` behaves
+  as though `raises` was written (propagating `Error`). You can also write
+  `raises` explicitly, specify a typed error (`raises ValidationError`), or
+  write `raises Never` for a non-raising `def`.
+
+A non-raising function that calls a raising function **must handle any possible
+errors**:
 
 ```mojo no-test
-# This function will not compile
-def unhandled_error():
-    raises_error()   # Error: can't call raising function in a non-raising context
+fn unhandled_error():
+    raises_error()
 
-# Explicitly handle the error
-def handle_error():
+fn handle_error():
     try:
         raises_error()
     except e:
         print("Handled an error:", e)
 
-# Explicitly propagate the error
-def propagate_error() raises:
+fn propagate_error() raises:
+    raises_error()
+
+def propagate_from_def():
     raises_error()
 ```
 

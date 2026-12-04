@@ -88,18 +88,17 @@ Mojo also has a `while` loop.
 
 ## Functions
 
-Add a function above `main()` to calculate the average temperature:
+Add a strict `fn` function above `main()` to calculate the average temperature:
 
 ```mojo
-def calculate_average(temps: List[Float64]) -> Float64:
-    # A literal with a decimal component defaults to Float64
+fn calculate_average(temps: List[Float64]) -> Float64:
     var total = 0.0
     for temp in temps:
         total += temp
     return total / Float64(len(temps))
 
-def main():
-    # ... existing code ...
+fn main():
+    ...
 ```
 
 Call the function by adding this to the end of `main()`:
@@ -111,7 +110,9 @@ Call the function by adding this to the end of `main()`:
 
 ### Takeaways
 
-- Mojo's `def` functions don't raise by default.
+- Mojo provides `fn` (requires argument types and is non-raising by default) and
+  `def` (untyped arguments default to `PythonObject`, and `raises` is implied by
+  default).
 - `round()` returns `avg` rounded to two decimal places.
 
 ## Conditionals
@@ -137,7 +138,7 @@ error:
 - Raise an `Error` if it's empty.
 
 ```mojo
-def calculate_average(temps: List[Float64]) raises -> Float64:
+fn calculate_average(temps: List[Float64]) raises -> Float64:
     if len(temps) == 0:
         raise Error("No temperature data")
 
@@ -147,7 +148,8 @@ def calculate_average(temps: List[Float64]) raises -> Float64:
     return total / Float64(len(temps))
 ```
 
-After updating, your app will no longer compile.
+After updating, a `fn main():` caller will no longer compile until it handles
+the error.
 
 Once `calculate_average()` can raise, its callers must handle or propagate
 the error. You do that in the next step.
@@ -234,7 +236,7 @@ from std.python import Python
 from std.python.numpy import copy_to_numpy_array
 
 
-def calculate_average(temps: List[Float64]) raises -> Float64:
+fn calculate_average(temps: List[Float64]) raises -> Float64:
     if len(temps) == 0:
         raise Error("No temperature data")
 
@@ -244,7 +246,7 @@ def calculate_average(temps: List[Float64]) raises -> Float64:
     return total / Float64(len(temps))
 
 
-def main():
+fn main():
     print("Temperature Analyzer")
     var temps: List[Float64] = [20.5, 22.3, 19.8, 25.1]
     print("Recorded", len(temps), "temperatures")

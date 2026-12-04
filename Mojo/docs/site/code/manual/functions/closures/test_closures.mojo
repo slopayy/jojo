@@ -305,14 +305,14 @@ def test_greet_all() raises:
     """Practical example: parametric function accepts closure."""
     var results = List[String]()
 
-    def greet_all[G: def(String) -> None](names: List[String], greet: G):
+    fn greet_all[G: fn(String) -> None](names: List[String], greet: G):
         for n in names:
             greet(n)
 
     var names: List[String] = ["Alice", "Bob"]
     var greeting = "Hello"
 
-    def greeter(name: String) {imm greeting, mut results}:
+    fn greeter(name: String) {imm greeting, mut results}:
         results.append(greeting + ", " + name + "!")
 
     greet_all(names, greeter)

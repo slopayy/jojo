@@ -34,16 +34,16 @@ from std.testing import assert_equal, assert_true, assert_false, assert_raises
 struct Celsius(Boolable, Floatable, Intable, Writable):
     var deg: Float64
 
-    def __float__(self) -> Float64:
+    fn __float__(self) -> Float64:
         return self.deg
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return Int(self.deg)
 
-    def __bool__(self) -> Bool:
+    fn __bool__(self) -> Bool:
         return self.deg != 0
 
-    def write_to(self, mut w: Some[Writer]):
+    fn write_to(self, mut w: Some[Writer]):
         w.write(self.deg, "C")
 
 

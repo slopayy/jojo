@@ -49,21 +49,26 @@ a built-in mechanism for heap-allocated or existential closures.
 <!-- VERIFIED: From parseCaptureList in Signatures.cpp:1327-1424 -->
 
 ```text
+fn name(argument-list) {capture-list} -> ReturnType:
+    body
+
 def name(argument-list) {capture-list} -> ReturnType:
     body
 
-def name[parameter-list](argument-list) {capture-list}
+fn name[parameter-list](argument-list) {capture-list}
     -> ReturnType:
     body
 
-def name(argument-list) raises {capture-list} -> ReturnType:
+fn name(argument-list) raises {capture-list} -> ReturnType:
     body
 ```
 
-Effects (for example, `raises`) go between the argument list and
-the capture list. The capture list appears immediately before the
-return arrow. It can be empty (`{}`) or omitted entirely; both forms
-prohibit references to outer values.
+Closures can be declared with either `fn` (non-raising by default, requires
+argument types, returns `None` without `->`) or `def` (`PythonObject` defaults
+on untyped arguments and value-returning bodies, `raises` by default). Effects
+(for example, `raises`) go between the argument list and the capture list. The
+capture list appears immediately before the return arrow. It can be empty (`{}`)
+or omitted entirely; both forms prohibit references to outer values.
 
 The argument list, parameter list, effects, return type, and `where`
 clauses follow the same rules as top-level functions. See

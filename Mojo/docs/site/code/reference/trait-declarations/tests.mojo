@@ -278,7 +278,7 @@ struct Pair_1[T: Writable & Copyable & Deinitable](Writable):
     var first: Self.T
     var second: Self.T
 
-    def write_to[W: Writer](self, mut writer: W):
+    fn write_to[W: Writer](self, mut writer: W):
         writer.write(t"({self.first}, {self.second})")
 
 

@@ -39,16 +39,16 @@ from std.math import ceil, floor, trunc
 struct Meters(Comparable, Copyable, Movable, Writable):
     var v: Int
 
-    def __init__(out self, v: Int):
+    fn __init__(out self, v: Int):
         self.v = v
 
-    def __eq__(self, other: Self) -> Bool:
+    fn __eq__(self, other: Self) -> Bool:
         return self.v == other.v
 
-    def __lt__(self, rhs: Self) -> Bool:
+    fn __lt__(self, rhs: Self) -> Bool:
         return self.v < rhs.v
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(self.v, "m")
 
 
@@ -71,10 +71,10 @@ def test_value_compare_format_floor() raises:
 struct Seven(Floatable, Intable):  # conforms by implementing the methods
     var v: Int
 
-    def __int__(self) -> Int:
+    fn __int__(self) -> Int:
         return self.v
 
-    def __float__(self) -> Float64:
+    fn __float__(self) -> Float64:
         return Float64(self.v)
 
 

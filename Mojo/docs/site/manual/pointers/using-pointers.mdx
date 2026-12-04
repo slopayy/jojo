@@ -767,7 +767,7 @@ Each chunk begins with an 8-bit integer that identifies the number of values
 in the chunk.
 
 ```mojo
-def read_chunks(
+fn read_chunks(
     var ptr: Pointer[mut=False, UInt8, _],
 ) -> List[List[UInt32]]:
     var chunks = List[List[UInt32]]()
@@ -850,7 +850,7 @@ that this function only handles images where the number of pixels is evenly
 divisible by eight.)
 
 ```mojo
-def invert_red_channel(ptr: Pointer[mut=True, UInt8, _], pixel_count: Int):
+fn invert_red_channel(ptr: Pointer[mut=True, UInt8, _], pixel_count: Int):
     # Number of values loaded or stored at a time
     comptime simd_width = 8
     # Bytes per pixel, which is also the stride size

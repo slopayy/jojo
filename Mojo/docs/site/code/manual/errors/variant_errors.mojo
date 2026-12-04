@@ -18,7 +18,7 @@ from std.utils import Variant
 struct NotFoundError(Copyable, Writable):
     var path: String
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("file not found: ", self.path)
 
 
@@ -27,7 +27,7 @@ struct PermissionError(Copyable, Writable):
     var path: String
     var required_role: String
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(
             "permission denied on ",
             self.path,

@@ -57,7 +57,7 @@ def apply[T: Copyable, F: def(T) -> None, //](f: F, i: List[T]):
         f(item)
 
 
-def increment[
+fn increment[
     Key: ImplicitlyCopyable & Hashable & Equatable & Deinitable
 ](mut d: Dict[Key, Int], key: Key):
     d[key] = d.get(key, 0) + 1
@@ -80,7 +80,7 @@ def test_creating_a_lambda() raises:
 # --- Supplying behavior: a named comparator and an inline lambda agree ---
 
 
-def ascending(x: Int, y: Int) -> Bool:
+fn ascending(x: Int, y: Int) -> Bool:
     return x > y
 
 

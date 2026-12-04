@@ -33,7 +33,7 @@ struct NetworkError(Copyable, Writable):
     var code: Int
     var message: String
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("NetworkError[", self.code, "]: ", self.message)
 
 
@@ -44,7 +44,7 @@ struct ParseError(Copyable, Writable):
     var position: Int
     var expected: String
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write(
             "ParseError at ", self.position, ": expected ", self.expected
         )
@@ -57,16 +57,16 @@ struct ApplicationError(Copyable, Writable):
     var source: String
     var details: String
 
-    def write_to(self, mut writer: Some[Writer]):
+    fn write_to(self, mut writer: Some[Writer]):
         writer.write("ApplicationError[", self.source, "]: ", self.details)
 
     @staticmethod
-    def from_network(e: NetworkError) -> Self:
+    fn from_network(e: NetworkError) -> Self:
         """Convert a NetworkError to ApplicationError."""
         return Self(source="network", details=String(e))
 
     @staticmethod
-    def from_parse(e: ParseError) -> Self:
+    fn from_parse(e: ParseError) -> Self:
         """Convert a ParseError to ApplicationError."""
         return Self(source="parse", details=String(e))
 

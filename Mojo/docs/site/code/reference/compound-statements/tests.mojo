@@ -523,7 +523,7 @@ struct NetworkError(ImplicitlyCopyable, Movable, Writable):
     var message: String
     var code: Int
 
-    def write_to[W: Writer](self, mut writer: W):
+    fn write_to[W: Writer](self, mut writer: W):
         writer.write("NetworkError(code=", self.code, "): ", self.message)
 
 

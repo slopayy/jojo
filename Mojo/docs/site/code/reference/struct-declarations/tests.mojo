@@ -153,7 +153,7 @@ def test_defaulted_parameters() raises:
 struct MyInt(Copyable, Writable):
     var value: Int
 
-    def write_to[W: Writer](self, mut writer: W):
+    fn write_to[W: Writer](self, mut writer: W):
         writer.write(self.value)
 
 

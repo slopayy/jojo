@@ -114,7 +114,7 @@ def deinitable_function[T: Deinitable](var value: T):
     pass  # value.__deinit__() called automatically
 
 # Return the value so the caller keeps destruction responsibility
-def pass_through_function[T: Movable](var value: T) -> T:
+fn pass_through_function[T: Movable](var value: T) -> T:
     return value^
 
 # Accept a deinitializer so the function can destroy the value
@@ -162,7 +162,7 @@ destruction model. The caller retains responsibility for ending the value's
 lifetime:
 
 ```mojo
-def pass_through[T: Movable](var value: T) -> T:
+fn pass_through[T: Movable](var value: T) -> T:
     # perform work with value
     return value^
 ```
@@ -187,7 +187,7 @@ any `Movable` value. The caller may transfer the value or a copy, knowing
 it won't be abandoned.
 
 ```mojo
-def consuming_method[
+fn consuming_method[
     T: Movable, //, Cleanup: def(var T)
 ](var value: T, consume: Cleanup):
     print(t"Consuming: {reflect[T].name()}")

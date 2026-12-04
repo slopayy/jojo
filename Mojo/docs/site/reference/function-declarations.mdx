@@ -29,16 +29,26 @@ workaround was also confirmed to compile.
 */}
 
 A *function declaration* introduces a named, callable unit
-of code. Every function in Mojo starts with the `def`
-keyword:
+of code. Functions in Mojo start with either `def` or `fn`:
 
 ```mojo
-def greet(name: String) -> String:
+fn greet(name: String) -> String:
     return "Hello, " + name
+
+def dynamic_add(a, b):
+    return a + b
 ```
 
-The simplest function has a name, empty parentheses, and
-a body:
+- `fn` declares a strict function: every argument (except `self` on struct and
+  trait methods) must have a type annotation, omitting `->` defaults the return
+  type to `None`, and the function is non-raising unless `raises` is specified.
+- `def` declares a Python-style function: arguments without a type annotation
+  (except `self`) default to `PythonObject`, a value-returning body without `->`
+  defaults to returning `PythonObject`, and omitting `raises` behaves as though
+  `raises` was specified. Explicit types and typed `raises` clauses are also
+  supported on `def`.
+
+The simplest function has a keyword, a name, empty parentheses, and a body:
 
 ```mojo
 def do_nothing():
@@ -63,27 +73,40 @@ def main():
 {/* VERIFIED: From ParserStmts.cpp, Signatures.h */}
 
 ```text
+fn name(argument-list) -> ReturnType:
+    body
+
 def name(argument-list) -> ReturnType:
     body
 
-def name[parameter-list](argument-list) -> ReturnType:
+fn name[parameter-list](argument-list) -> ReturnType:
     body
 
-def name(argument-list) raises -> ReturnType:
+fn name(argument-list) raises -> ReturnType:
     body
 
-def name[parameter-list](argument-list)
+fn name[parameter-list](argument-list)
     -> ReturnType where constraint:
     body
 
-def name[parameter-list](argument-list) raises
+fn name[parameter-list](argument-list) raises
     -> ReturnType where constraint:
     body
 ```
 
-A signature can include a name, a parameter list, an
-argument list, effects, a return type, and a `where` clause.
-Only the parentheses and the colon are required.
+Both `fn` and `def` accept the same clause order: an optional parameter list, an
+argument list, optional effects, an optional return type, and an optional
+`where` clause. Only the keyword, name, parentheses, and colon are required.
+
+### `def` versus `fn` defaults
+
+| Feature | `fn` | `def` |
+|---------|------|-------|
+| Untyped argument (`x`) | Compile error (except `self`) | Defaults to `PythonObject` |
+| Untyped `*args` | Compile error | `VariadicList` of `PythonObject` |
+| Untyped `**kwargs` | Compile error (`var **kwargs: T` required) | `var` `StringDict[PythonObject]` |
+| Omitted `->` return type | `None` (unless `out` result) | `PythonObject` if body has `return expr`, else `None` |
+| Omitted `raises` | Non-raising (`raises Never`) | Implicit `raises` (`Error`), except `abi("C")` and copy/move/deinit |
 
 *Arguments* are runtime values in parentheses. *Parameters*
 are compile-time values in square brackets. In other
@@ -500,42 +523,50 @@ Effects appear after the closing parenthesis and before `->`.
 
 ### `raises` {#raises}
 
-Declares that the function can raise an error. An optional
-error type can follow `raises`:
+Declares that the function can raise an error.
+
+- `fn` declarations are non-raising unless `raises` is written.
+- `def` declarations without an explicit `raises` behave as though `raises` was
+  written (implicitly raising `Error`), except when marked `abi("C")` or on
+  non-raising lifecycle methods (`__deinit__` and copy/move initializers). Write
+  `raises Never` on a `def` if you want a non-raising `def`.
+
+An optional error type can follow `raises`:
 
 ```mojo
-def parse(text: String) raises -> Int:
-    # ...
+fn parse(text: String) raises -> Int:
+    ...
 
-def parse_strict(text: String) raises SomeError -> Int:
-    # ...
+fn parse_strict(text: String) raises SomeError -> Int:
+    ...
 ```
 
 A function can specify at most one error type after `raises`.
 
 ### `thin` {#thin}
 
-Used only in function *types*, `thin` indicates a function pointer type
-(not a closure) and ensures the function value doesn't capture values from
-its defining scope. Don't use `thin` in function declarations.
+Function *types* can be written with either `fn(...)` or `def(...)`, and are
+non-raising unless `raises` appears in the type. Used only in function types,
+`thin` indicates a function pointer type (not a closure) and ensures the
+function value doesn't capture values from its defining scope. Don't use `thin`
+in function declarations.
 
 ```mojo
-def map[
+fn map[
     T: Copyable, U: Copyable
-](f: def(T) thin -> U, input: List[T]) -> List[U]:  # Used as type
+](f: fn(T) thin -> U, input: List[T]) -> List[U]:
     var result: List[U] = []
     for item in input:
         result.append(f(item))
     return result^
 
-# `square` doesn't capture values. It can be passed to a thin type
-def square(x: Int) -> Int:
+fn square(x: Int) -> Int:
     return x * x
 
 def main():
     var nums: List[Int] = [1, 2, 3]
     var squares = map(square, nums)
-    print(squares)  # Output: [1, 4, 9]
+    print(squares)
 ```
 
 #### Constrained function types {#constrained-function-types}
@@ -607,11 +638,17 @@ The Mojo compiler:
 effects:
 
 ```mojo
-def square(x: Int) -> Int:
+fn square(x: Int) -> Int:
     return x * x
 ```
 
-Without `->`, the function returns `None`.
+Without `->` (and without an `out` argument):
+
+- A `fn` function returns `None`.
+- A `def` function returns `PythonObject` if its body contains a value-bearing
+  `return` statement (implicitly returning a `None`-valued `PythonObject` on any
+  fallthrough path), or `None` if its body returns no value (and for `main()`
+  and in-place operator methods).
 
 ## Special methods
 

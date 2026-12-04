@@ -130,15 +130,30 @@ For more information on loops and conditional statements, see
 
 ## Functions
 
-Define Mojo functions with the `def` keyword. For example, the
-following uses the `def` keyword to define a function named `greet()`
-that requires a single [`String`](/docs/std/collections/string/string/String/)
-argument and returns a `String`:
+Mojo supports two function keywords: `def` and `fn`.
+
+`fn` declares a strict function: every argument requires a type annotation, an
+omitted return type means `None`, and the function cannot raise an error unless
+marked `raises`:
 
 ```mojo
-def greet(name: String) -> String:
+fn greet(name: String) -> String:
     return "Hello, " + name + "!"
 ```
+
+`def` declares a flexible Python-style function: any argument without a type
+annotation defaults to
+[`PythonObject`](/docs/std/python/python_object/PythonObject/), a value-returning
+body without `->` returns `PythonObject`, and omitting `raises` behaves as
+though `raises` was written:
+
+```mojo
+def dynamic_add(a, b):
+    return a + b
+```
+
+You can also add explicit argument and return types to `def` functions. For
+details, see [Functions](/docs/manual/functions/).
 
 ## Code comments
 

@@ -206,31 +206,36 @@ Using the discard pattern `_` ignores the value.
 <Panel title="Functions, closures, and lambda expressions" summary="Defining and using functions, closures, and lambda expressions in Mojo.">
 
 ```mojo
-def add_two(a: Int, b: Int) -> Int: # basic
+fn add_two(a: Int, b: Int) -> Int:
     return a + b
-print(add_two(2, 3)) # 5
+print(add_two(2, 3))
+
+def dynamic_add(a, b):
+    return a + b
 
 var c = 10
-def add_c(a: Int) {imm c} -> Int: # closure
+fn add_c(a: Int) {imm c} -> Int:
     return a + c
-print(add_c(5)) # 15
+print(add_c(5))
 
 var anon = lambda (a: Int) {imm c} -> Int: a + c
-print(anon(10)) # 20, the same as add_c
+print(anon(10))
 
-def greet(name: String = "world"): # default
+fn greet(name: String = "world"):
     print(t"Hi, {name}")
 
-def risky() raises: # raising
+fn risky() raises:
     raise Error("boom")
 
 def nothing():
-    pass # do-nothing body
+    pass
 ```
 
-No return arrow means a function returns `None`.
+`fn` requires argument types, returns `None` when `->` is omitted, and can raise
+only if marked `raises`.
 
-`def` can raise only if marked `raises`, so callers can see it coming.
+`def` defaults untyped arguments (and value-returning untyped bodies) to
+`PythonObject` and behaves as `raises` by default.
 
 </Panel>
 
