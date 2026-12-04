@@ -262,11 +262,13 @@ def validate_username(username: String) raises ValidationError -> String:
     return username
 ```
 
-Mojo functions are non-raising by default. Including `raises` (with or
-without a type) makes it a raising function. Each function can declare
-at most one error type. The compiler enforces this—if any `raise`
-statement in the function body doesn't match the declared type, the
-program won't compile.
+Functions in `.mojo` files (and `fn` functions in `.jojo` files) are
+non-raising by default, whereas `def` functions in `.jojo` files implicitly
+behave as `raises` (`Error`) unless another error type or `raises Never` is
+specified. Including `raises` (with or without a type) makes a function
+raising. Each function can declare at most one error type. The compiler enforces
+this—if any `raise` statement in the function body doesn't match the declared
+type, the program won't compile.
 
 If a non-raising function calls a raising function, it must handle the error
 locally:
